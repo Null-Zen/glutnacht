@@ -22,3 +22,25 @@ test('Kleine Fingerbewegung: sofort volles Tempo; Umkehren und Loslassen wirken 
     assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });
+
+// Misst auf dem Bild, wo die Zauberin steht, damit Bild und Trefferzone nie wieder auseinanderlaufen
+test('Die Zauberin ist um ihre Trefferzone gezeichnet', async () => {
+  const st = G.Stand.neu(2); st.profil.raenge = { funken: 1 }; st.profil.punkte = 0; G.Nacht.neu(st, 3);
+  const s = await starten({ stand: G.Stand.schreiben(st) }), { p, tippen, lesen } = s;
+  try {
+    await tippen('[data-tat=fortsetzen]');
+    const r = await lesen(() => new Promise(fertig => {
+      const N = Glutnacht.Nacht, L = Glutnacht.Leinwand, alt = L.malen; N.schritt = () => [];
+      L.malen = (stand, a, dt) => {
+        L.malen = alt; const S = stand.nacht, cv = document.querySelector('canvas'), cx = cv.getContext('2d'); S.gegner.length = S.feind.length = S.schuss.length = S.funde.length = 0; S.geht = false;
+        // Alle gezeichneten Bilder mitschreiben, die Figur ist das letzte in ihrer Größe. Die Trefferzone liegt immer bei 52 % der Bildhöhe
+        const bilder = [], z0 = cx.drawImage; cx.drawImage = function (b, x, y, w, h) { const m = cx.getTransform(); if (h) bilder.push({ w: w, h: h, x: m.a * (x + w / 2) + m.c * (y + h / 2) + m.e, y: m.b * (x + w / 2) + m.d * (y + h / 2) + m.f }); return z0.apply(cx, arguments); };
+        alt(stand, 1, 0); delete cx.drawImage;
+        fertig({ bilder: bilder.filter(b => b.h > 60 && b.h < 90 && b.w > 50 && b.w < 80), breite: cv.width, hoehe: cv.height, k: N.KOERPER });
+      };
+    }));
+    const f = r.bilder.at(-1); assert.ok(f, 'Figur gefunden'); assert.ok(Math.abs(f.x - r.breite / 2) < 3, 'waagerecht mittig');
+    assert.ok(Math.abs(f.y - r.hoehe * 0.52) < 6, 'senkrecht mittig: ' + (f.y - r.hoehe * 0.52)); assert.ok(f.h / 2 > r.k.h + r.k.r && f.h / 2 < r.k.h + r.k.r + 16, 'Zone passt zur Figur: ' + f.h);
+    assert.deepEqual(s.fehler, []);
+  } finally { await s.ende(); }
+});

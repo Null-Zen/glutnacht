@@ -49,6 +49,12 @@ test('Volles Tempo vom ersten Schritt an, gleich wie weit der Finger zieht', () 
   assert.equal(weit({ x: 0, y: 0 }), 0);
 });
 
+test('Dornen treffen den ganzen Körper der Zauberin, nicht daneben, oben wie unten', () => {
+  const trifft = (x, y) => { const s = mitZauber(3, { funken: 1 }); N.neu(s, 1); const S = s.nacht, vor = S.leben; S.feind.push({ x: S.x + x, y: S.y + y, ax: 0, ay: 0, vx: 0, vy: 0, s: 5, rest: 1 }); N.schritt(s, { x: 0, y: 0 }); return S.leben < vor; };
+  for (const y of [-24, -12, 0, 12, 24]) assert.ok(trifft(0, y), 'Höhe ' + y);
+  for (const v of [-1, 1]) { assert.ok(trifft(10 * v, 14 * v)); assert.ok(!trifft(14 * v, 0)); assert.ok(!trifft(0, 28 * v)); assert.ok(!trifft(11 * v, 24 * v)); }
+});
+
 test('Stundenglas rettet genau einmal', () => {
   const s = mitZauber(9, { funken: 1 }); s.profil.angelegt.amulett = G.Beute.erzeugen(s.profil, 20, 0, { einzel: 'ahninnenglas' }); N.neu(s, 1);
   s.nacht.leben = -5; N.schritt(s, { x: 0, y: 0 }); assert.equal(s.nacht.phase, 'lauf'); assert.ok(s.nacht.leben > 0); s.nacht.leben = -5; N.schritt(s, { x: 0, y: 0 }); assert.equal(s.nacht.phase, 'ende');
