@@ -1,0 +1,642 @@
+// Eine Nacht im Rußmoor: feste Zeitschritte, Zustand als reines JSON.
+// Nacht.schritt(stand, eingabe) rechnet einen Schritt weiter und liefert Ereignisse für die Oberfläche.
+(function (G) {
+  'use strict';
+  const Z = G.Zufall, { ZAUBER, LISTE } = G.Zauber, Heldin = G.Heldin, Beute = G.Beute;
+  const DT = 1 / 30, SCHRITTE = 30, DAUER = 600;     // Der Moorkönig kommt nach 10 Minuten
+  const LAUF = 96, SAMMELN = 46, SICHT_X = 235, SICHT_Y = 470;
+  const ZELLE = 48, FACH = 4096;
+
+  const ARTEN = {
+    moorling: { name: 'Moorling', leben: 11, v: 43, s: 8, r: 13, glut: 1 },
+    falter: { name: 'Nachtfalter', leben: 6, v: 70, s: 5, r: 10, glut: 1 },
+    wicht: { name: 'Wurzelwicht', leben: 52, v: 31, s: 14, r: 18, glut: 4 },
+    spucker: { name: 'Dornspucker', leben: 24, v: 42, s: 8, r: 14, glut: 3 },
+    hund: { name: 'Rußhund', leben: 28, v: 55, s: 11, r: 14, glut: 3 },
+    koenig: { name: 'Der Moorkönig', leben: 5200, v: 40, s: 22, r: 38, glut: 0 }
+  };
+  // Anführer tragen eine Eigenart
+  const EIGENART = {
+    flink: 'die Flinke Plage', zaeh: 'der Unverwüstliche', dornig: 'der Dornenwerfer', eisig: 'der Kalthauch'
+  };
+  const RUFNAMEN = ['Grimmbart', 'Modderzahn', 'Rußnase', 'Krummwurz', 'Schlickauge', 'Fahlhaut', 'Torfmaul', 'Nebelpranke'];
+  const SEGEN = {
+    wut: { name: 'Schrein der Wut', text: '50 % mehr Schaden' }, eile: { name: 'Schrein der Eile', text: '35 % schneller' },
+    fuelle: { name: 'Schrein der Fülle', text: 'Doppelte Glut' }, schutz: { name: 'Schrein der Ruhe', text: 'Halber Schaden' }
+  };
+  const SEGENSDAUER = 25;
+  // Besondere Augenblicke der Nacht: [Minute, was]
+  const REGIE = [[1.2, 'schwarm'], [2, 'anfuehrer'], [3, 'kreis'], [3.8, 'anfuehrer'], [4.6, 'schwarm'], [5.3, 'anfuehrer'],
+    [6, 'kreis2'], [6.7, 'anfuehrer'], [7.4, 'schwarm'], [8, 'anfuehrer'], [8.4, 'anfuehrer'], [9, 'kreis2'], [9.4, 'anfuehrer'], [10, 'koenig']];
+
+  const bedarf = stufe => Math.round(5 + 5 * (stufe - 1) + 0.55 * (stufe - 1) * (stufe - 1));
+
+  function neu(stand, seed) {
+    const P = stand.profil;
+    const S = stand.nacht = {
+      zufall: seed | 0, nr: 1, zeit: 0, grad: P.grad, phase: 'lauf',
+      x: 0, y: 0, ax: 0, ay: 0, lx: 1, ly: 0, blick: 1, geht: false,
+      leben: 1, stufe: 1, erf: 0, erfGesamt: 0, karten: {}, offen: 0, wahl: null, mischen: 2,
+      takt: {}, spiegel: false, dreh: 0, lang: 0, zweites: false, segen: {},
+      gegner: [], schuss: [], feind: [], felder: [], funde: [], orte: [],
+      regie: { naechste: 1, i: 0, truhe: 12, schrein: 35 }, koenig: 0,
+      besiegt: 0, anfuehrer: 0, gold: 0, dinge: [], schadenNach: {}, W: null, ergebnis: null
+    };
+    werteNeu(stand);
+    S.leben = S.W.leben;
+    if (S.W.besonders.fruehstart) { S.offen = 1; kartenLegen(stand); }
+    return S;
+  }
+
+  // Nach Änderungen an Ausrüstung oder Rängen aufrufen
+  function werteNeu(stand) {
+    const S = stand.nacht, alt = S.W && S.W.leben, W = S.W = Heldin.werte(stand.profil, S.karten);
+    W.zauber = {};
+    for (const id in W.raenge) W.zauber[id] = G.Zauber.werte(id, W);
+    if (alt && W.leben > alt) S.leben += W.leben - alt;
+    S.leben = Math.min(S.leben, W.leben);
+    if (!W.raenge.eisspiegel) S.spiegel = false;
+  }
+
+  // ---------- Raster für schnelle Nachbarsuche (abgeleitet, wird nie gespeichert) ----------
+  const kopf = new Int32Array(FACH), weiter = new Int32Array(1024), zx = new Int32Array(1024), zy = new Int32Array(1024);
+  let rasterListe = [];
+  const fach = (cx, cy) => ((cx * 73856093) ^ (cy * 19349663)) & (FACH - 1);
+  function rastern(S) {
+    kopf.fill(-1); rasterListe = S.gegner;
+    const n = Math.min(S.gegner.length, 1024);
+    for (let i = 0; i < n; i++) {
+      const e = S.gegner[i], cx = zx[i] = Math.floor(e.x / ZELLE), cy = zy[i] = Math.floor(e.y / ZELLE), h = fach(cx, cy);
+      weiter[i] = kopf[h]; kopf[h] = i;
+    }
+  }
+  // Ruft fn für jeden lebenden Gegner auf, dessen Rand den Kreis berührt. fn liefert true zum Abbrechen.
+  function imKreis(x, y, r, fn) {
+    const R = r + 40, x0 = Math.floor((x - R) / ZELLE), x1 = Math.floor((x + R) / ZELLE), y0 = Math.floor((y - R) / ZELLE), y1 = Math.floor((y + R) / ZELLE);
+    for (let cx = x0; cx <= x1; cx++) for (let cy = y0; cy <= y1; cy++) {
+      for (let i = kopf[fach(cx, cy)]; i >= 0; i = weiter[i]) {
+        if (zx[i] !== cx || zy[i] !== cy) continue;
+        const e = rasterListe[i];
+        if (e.leben <= 0) continue;
+        const dx = e.x - x, dy = e.y - y, d = r + e.r;
+        if (dx * dx + dy * dy <= d * d && fn(e)) return;
+      }
+    }
+  }
+  const sichtbar = (S, e) => Math.abs(e.x - S.x) < SICHT_X && Math.abs(e.y - S.y) < SICHT_Y;
+  // Die n nächsten sichtbaren Gegner
+  function naechste(S, n, weite) {
+    const l = [];
+    for (const e of S.gegner) {
+      if (e.leben <= 0 || !sichtbar(S, e)) continue;
+      const d = (e.x - S.x) ** 2 + (e.y - S.y) ** 2;
+      if (weite && d > weite * weite) continue;
+      if (l.length < n || d < l[l.length - 1][0]) {
+        let i = l.length; while (i > 0 && l[i - 1][0] > d) i--;
+        l.splice(i, 0, [d, e]); if (l.length > n) l.pop();
+      }
+    }
+    return l.map(a => a[1]);
+  }
+
+  // ---------- Gegner ----------
+  const minute = S => S.zeit / SCHRITTE / 60;
+  function gegnerNeu(S, art, x, y, eigenart) {
+    if (S.gegner.length >= 320) return null;
+    const A = ARTEN[art], m = Math.min(minute(S), 12), g = Heldin.GRADE[S.grad];
+    const zaehigkeit = art === 'koenig' ? g.leben : (1 + 0.3 * m + 0.05 * m * m) * g.leben;
+    const e = {
+      nr: S.nr++, art, x, y, ax: x, ay: y, leben: A.leben * zaehigkeit, voll: 0, v: A.v * Z.zwischen(S, 0.9, 1.1),
+      s: A.s * (1 + 0.06 * m) * g.schaden, r: A.r, t: Z.zwischen(S, 0, 2), z: 0, hieb: 0, starr: 0, lang: 0, wund: 0
+    };
+    if (eigenart) {
+      e.elite = eigenart; e.name = Z.waehle(S, RUFNAMEN) + ', ' + EIGENART[eigenart];
+      e.leben *= eigenart === 'zaeh' ? 22 : 13; e.r *= 1.6; e.s *= 1.5; e.v *= eigenart === 'flink' ? 1.7 : 1.1; e.tt = 0;
+    }
+    e.voll = e.leben;
+    S.gegner.push(e);
+    return e;
+  }
+  // Ein Punkt knapp außerhalb der Sicht
+  function rand(S) {
+    const X = SICHT_X + 25, Y = SICHT_Y + 25;
+    // Oben und unten etwas häufiger, damit nicht alles von den Seiten kommt
+    if (Z.chance(S, 0.45)) return [S.x + Z.zwischen(S, -X, X), S.y + (Z.chance(S, 0.5) ? -Y : Y)];
+    return [S.x + (Z.chance(S, 0.5) ? -X : X), S.y + Z.zwischen(S, -Y, Y) * 0.8];
+  }
+  function mischung(m) {
+    const l = [['moorling', 10]];
+    if (m > 0.6) l.push(['falter', 5]);
+    if (m > 1.8) l.push(['spucker', 1 + m * 0.2]);
+    if (m > 2.3) l.push(['wicht', 1 + m * 0.6]);
+    if (m > 3.6) l.push(['hund', 1.5 + m * 0.35]);
+    return l;
+  }
+  function regie(S, ev) {
+    const m = minute(S), R = S.regie;
+    R.naechste -= DT;
+    if (R.naechste <= 0) {
+      R.naechste = 0.8;
+      const ziel = S.koenig ? 45 : Math.min(190, 16 + m * 19), frei = ziel - S.gegner.length;
+      const n = Math.min(frei, 2 + m * 0.95), liste = mischung(m);
+      let spucker = 0;
+      for (const e of S.gegner) if (e.art === 'spucker') spucker++;
+      for (let i = 0; i < n; i++) {
+        let art = Z.gewichtet(S, liste, a => a[1])[0];
+        if (art === 'spucker' && spucker++ > 11) art = 'moorling';
+        const [x, y] = rand(S);
+        gegnerNeu(S, art, x, y);
+      }
+    }
+    while (R.i < REGIE.length && m >= REGIE[R.i][0]) {
+      const was = REGIE[R.i++][1];
+      if (was === 'schwarm') {
+        const w = Z.zwischen(S, 0, Math.PI * 2);
+        for (let i = 0; i < 16 + m * 3; i++) gegnerNeu(S, 'falter', S.x + Math.cos(w) * 420 + Z.zwischen(S, -110, 110), S.y + Math.sin(w) * 520 + Z.zwischen(S, -110, 110));
+        ev.push({ a: 'ansage', text: 'Ein Schwarm Nachtfalter' });
+      } else if (was === 'kreis' || was === 'kreis2') {
+        const n = 26, art = was === 'kreis' ? 'moorling' : 'wicht';
+        for (let i = 0; i < n; i++) gegnerNeu(S, i % 3 && was === 'kreis2' ? 'moorling' : art, S.x + Math.cos(i / n * 6.283) * 250, S.y + Math.sin(i / n * 6.283) * 290);
+        ev.push({ a: 'ansage', text: 'Sie kreisen dich ein' });
+      } else if (was === 'anfuehrer') {
+        const [x, y] = rand(S), art = Z.waehle(S, m < 3 ? ['moorling'] : ['moorling', 'wicht', 'hund']);
+        const e = gegnerNeu(S, art, x, y, Z.waehle(S, Object.keys(EIGENART)));
+        if (e) ev.push({ a: 'ansage', text: e.name });
+      } else {
+        const e = gegnerNeu(S, 'koenig', S.x, S.y - SICHT_Y * 0.9);
+        S.koenig = e.nr;
+        ev.push({ a: 'koenig' });
+      }
+    }
+    // Truhen und Schreine
+    for (const art of ['truhe', 'schrein']) {
+      if (S.orte.some(o => o.art === art)) continue;
+      R[art] -= DT;
+      if (R[art] <= 0) {
+        const w = Z.zwischen(S, 0, Math.PI * 2), d = Z.zwischen(S, 380, 620);
+        S.orte.push({ art, x: S.x + Math.cos(w) * d, y: S.y + Math.sin(w) * d, segen: art === 'schrein' ? Z.waehle(S, Object.keys(SEGEN)) : '' });
+        R[art] = art === 'truhe' ? 50 : 55;
+      }
+    }
+  }
+
+  function treffen(S, e, menge, ast, id, ev) {
+    if (e.leben <= 0) return;
+    if (S.segen.wut) menge *= 1.5;
+    const krit = Z.chance(S, S.W.krit);
+    if (krit) menge *= 1.5 + S.W.kritschaden;
+    S.schadenNach[id] = (S.schadenNach[id] || 0) + Math.min(menge, e.leben);
+    e.leben -= menge; e.wund = 3;
+    ev.push({ a: 'schaden', x: e.x, y: e.y - e.r, n: Math.max(1, Math.round(menge)), k: krit, ast });
+  }
+  const bremsen = (e, s) => { e.lang = Math.max(e.lang, e.art === 'koenig' ? s * 0.4 : s); };
+  const erstarren = (e, s) => { e.starr = Math.max(e.starr, e.art === 'koenig' ? 0 : e.elite ? s * 0.35 : s); if (e.art === 'koenig') bremsen(e, s); };
+
+  function verletzen(S, menge, e, ev) {
+    if (S.phase !== 'lauf') return;
+    const W = S.W;
+    if (W.besonders.dornen && e) treffen(S, e, 40 + menge * 6, 'dorn', 'dornen', ev);
+    if (W.besonders.ausweichen && Z.chance(S, 0.12)) { ev.push({ a: 'ausgewichen', x: S.x, y: S.y }); return; }
+    if (S.spiegel) {
+      const w = W.zauber.eisspiegel;
+      S.spiegel = false; S.takt.eisspiegel = w.takt;
+      ev.push({ a: 'splitter', x: S.x, y: S.y, r: w.radius });
+      imKreis(S.x, S.y, w.radius, g => { treffen(S, g, w.schaden, 'frost', 'eisspiegel', ev); bremsen(g, 2); });
+      return;
+    }
+    menge *= 1 - Heldin.schutz(W.ruestung);
+    if (S.segen.schutz) menge *= 0.5;
+    S.leben -= menge;
+    ev.push({ a: 'verletzt', n: Math.max(1, Math.round(menge)) });
+  }
+
+  function gegnerZiehen(S, ev) {
+    const mittel = {
+      schiessen(e, w, v, s) { if (S.feind.length < 160) S.feind.push({ x: e.x, y: e.y, ax: e.x, ay: e.y, vx: Math.cos(w) * v, vy: Math.sin(w) * v, s, rest: 5 }); },
+      rufen(art, x, y) { gegnerNeu(S, art, x, y); }
+    };
+    const mantel = S.W.zauber.reifmantel, n = S.gegner.length;
+    let kalt = false;
+    for (let i = 0; i < n; i++) {
+      const e = S.gegner[i];
+      e.ax = e.x; e.ay = e.y;
+      if (e.leben <= 0) continue;
+      if (e.wund) e.wund--;
+      e.hieb -= DT;
+      const dx = S.x - e.x, dy = S.y - e.y, d = Math.hypot(dx, dy) || 1;
+      if (e.starr > 0) e.starr -= DT;
+      else {
+        let f = 1;
+        if (e.lang > 0) { e.lang -= DT; f = 0.6; }
+        if (mantel && d < mantel.radius) f *= 1 - Math.min(0.6, mantel.bremse);
+        const [vx, vy] = G.KI.gegner[e.art](S, e, DT, mittel);
+        e.x += vx * f * DT; e.y += vy * f * DT;
+        if (e.elite === 'dornig') { e.tt += DT; if (e.tt > 3.4) { e.tt = 0; for (let k = 0; k < 8; k++) mittel.schiessen(e, k / 8 * 6.283, 105, e.s * 0.5); } }
+        if (e.elite === 'eisig' && d < 115) kalt = true;
+      }
+      // Zu weit abgehängt: auf der anderen Seite wieder auftauchen
+      if (Math.abs(dx) > SICHT_X + 190 || Math.abs(dy) > SICHT_Y + 190) {
+        if (e.elite || e.art === 'koenig') { e.x += dx * 0.45; e.y += dy * 0.45; } else { const p = rand(S); e.x = p[0]; e.y = p[1]; }
+        e.ax = e.x; e.ay = e.y; continue;
+      }
+      // Berührung
+      const nah = e.r + 11;
+      if (d < nah) {
+        if (e.hieb <= 0 && e.starr <= 0) { e.hieb = 0.8; verletzen(S, e.s, e, ev); }
+        if (e.art !== 'koenig') { e.x = S.x - dx / d * nah; e.y = S.y - dy / d * nah; }
+      }
+    }
+    S.lang = kalt ? 0.3 : Math.max(0, S.lang - DT);
+    // Auseinanderschieben, je Schritt die Hälfte der Gegner
+    for (let i = S.zeit & 1; i < n; i += 2) {
+      const e = S.gegner[i];
+      if (e.leben <= 0 || e.art === 'koenig') continue;
+      const cx = zx[i], cy = zy[i];
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+        for (let j = kopf[fach(cx + a, cy + b)]; j >= 0; j = weiter[j]) {
+          if (j === i || zx[j] !== cx + a || zy[j] !== cy + b) continue;
+          const o = S.gegner[j], dx = e.x - o.x, dy = e.y - o.y, R = (e.r + o.r) * 0.86, q = dx * dx + dy * dy;
+          if (q >= R * R || o.leben <= 0) continue;
+          const d = Math.sqrt(q) || 0.01, s = (R - d) * (o.r > e.r ? 0.45 : 0.28);
+          e.x += dx / d * s; e.y += (dy || 0.01) / d * s;
+        }
+      }
+    }
+  }
+
+  // ---------- Zauber ----------
+  const schuss = (S, art, w, v, s, durch, rest) => S.schuss.push({ art, x: S.x, y: S.y - 8, ax: S.x, ay: S.y - 8, vx: Math.cos(w) * v, vy: Math.sin(w) * v, s, durch, rest, t: 0, traf: [] });
+  const WIRKEN = {
+    funken(S, w, ev) {
+      const ziele = naechste(S, w.anzahl);
+      if (!ziele.length) return false;
+      for (let i = 0; i < w.anzahl; i++) {
+        const z = ziele[i % ziele.length], streu = i >= ziele.length ? (Math.ceil((i - ziele.length + 1) / 2) * 0.16 * (i % 2 ? 1 : -1)) : 0;
+        schuss(S, 'funke', Math.atan2(z.y - S.y, z.x - S.x) + streu, w.tempo, w.schaden, 1, 1.6);
+      }
+      ev.push({ a: 'wurf', ast: 'glut' });
+      return true;
+    },
+    eisdorn(S, w, ev) {
+      const z = naechste(S, 1)[0];
+      if (!z) return false;
+      const r = Math.atan2(z.y - S.y, z.x - S.x);
+      for (let i = 0; i < w.anzahl; i++) schuss(S, 'dorn', r + (i - (w.anzahl - 1) / 2) * 0.2, w.tempo, w.schaden, w.durch, 1.5);
+      ev.push({ a: 'wurf', ast: 'frost' });
+      return true;
+    },
+    zuckblitz(S, w, ev) {
+      const nah = S.gegner.filter(e => e.leben > 0 && sichtbar(S, e) && (e.x - S.x) ** 2 + (e.y - S.y) ** 2 < w.weite * w.weite);
+      if (!nah.length) return false;
+      for (let i = 0; i < w.anzahl; i++) {
+        const e = Z.waehle(S, nah);
+        ev.push({ a: 'blitz', x: e.x, y: e.y });
+        treffen(S, e, w.schaden * Z.zwischen(S, 0.3, 1.7), 'sturm', 'zuckblitz', ev);
+      }
+      return true;
+    },
+    springfunke(S, w, ev) {
+      let e = naechste(S, 1, 260)[0];
+      if (!e) return false;
+      const weg = [[S.x, S.y - 10]], traf = [];
+      for (let i = 0; i <= w.spruenge && e; i++) {
+        weg.push([e.x, e.y]); traf.push(e.nr);
+        treffen(S, e, w.schaden, 'sturm', 'springfunke', ev);
+        let best = null, bd = w.weite * w.weite;
+        imKreis(e.x, e.y, w.weite, g => { const d = (g.x - e.x) ** 2 + (g.y - e.y) ** 2; if (d < bd && !traf.includes(g.nr)) { bd = d; best = g; } });
+        e = best;
+      }
+      ev.push({ a: 'kette', weg });
+      return true;
+    },
+    frostring(S, w, ev) {
+      let da = false;
+      imKreis(S.x, S.y, w.radius, () => (da = true));
+      if (!da) return false;
+      imKreis(S.x, S.y, w.radius, e => { treffen(S, e, w.schaden, 'frost', 'frostring', ev); erstarren(e, w.starr); });
+      ev.push({ a: 'ring', x: S.x, y: S.y, r: w.radius });
+      return true;
+    },
+    sternenfall(S, w, ev) {
+      const da = S.gegner.filter(e => e.leben > 0 && sichtbar(S, e));
+      if (!da.length) return false;
+      for (let i = 0; i < w.anzahl; i++) {
+        const e = Z.waehle(S, da);
+        S.felder.push({ art: 'stern', x: e.x + Z.zwischen(S, -12, 12), y: e.y + Z.zwischen(S, -12, 12), r: w.radius, rest: 0.6 + i * 0.12, dauer: 0.6 + i * 0.12, s: w.schaden, t: 0 });
+      }
+      return true;
+    },
+    hagel(S, w) {
+      const da = S.gegner.filter(e => e.leben > 0 && sichtbar(S, e));
+      if (!da.length) return false;
+      // Dichteste Stelle aus einigen Stichproben
+      let best = da[0], bn = -1;
+      for (let i = 0; i < 8; i++) { const e = Z.waehle(S, da); let n = 0; imKreis(e.x, e.y, w.radius, () => { n++; }); if (n > bn) { bn = n; best = e; } }
+      S.felder.push({ art: 'hagel', x: best.x, y: best.y, r: w.radius, rest: w.dauer, dauer: w.dauer, s: w.schaden, t: 0, l: w.langsam });
+      return true;
+    },
+    sturmkugel(S, w, ev) {
+      const z = naechste(S, 1)[0], r = z ? Math.atan2(z.y - S.y, z.x - S.x) : Math.atan2(S.ly, S.lx);
+      S.schuss.push({ art: 'kugel', x: S.x, y: S.y - 8, ax: S.x, ay: S.y - 8, vx: Math.cos(r) * w.tempo, vy: Math.sin(r) * w.tempo, s: w.schaden, durch: w.ziele, rest: w.dauer, t: 0, r: w.radius, traf: [] });
+      ev.push({ a: 'wurf', ast: 'sturm' });
+      return true;
+    },
+    donner(S, w, ev) {
+      let best = null;
+      for (const e of S.gegner) if (e.leben > 0 && sichtbar(S, e) && (!best || e.leben > best.leben)) best = e;
+      if (!best) return false;
+      const { x, y } = best;
+      treffen(S, best, w.schaden, 'sturm', 'donner', ev);
+      imKreis(x, y, w.radius, e => { if (e !== best) treffen(S, e, w.schaden * 0.4, 'sturm', 'donner', ev); erstarren(e, w.starr); });
+      ev.push({ a: 'donner', x, y, r: w.radius });
+      return true;
+    }
+  };
+  function zaubern(S, ev) {
+    const W = S.W;
+    for (const id of LISTE) {
+      const w = W.zauber[id];
+      if (!w || !ZAUBER[id].aktiv) continue;
+      if (id === 'irrlicht') {
+        S.dreh = (S.dreh + w.dreh * DT) % (Math.PI * 2);
+        if (S.zeit % 6 === 0) for (let i = 0; i < w.anzahl; i++) {
+          const a = S.dreh + i / w.anzahl * Math.PI * 2;
+          imKreis(S.x + Math.cos(a) * w.radius, S.y + Math.sin(a) * w.radius, 15, e => { treffen(S, e, w.schaden, 'glut', id, ev); });
+        }
+        continue;
+      }
+      if (id === 'eisspiegel') {
+        if (!S.spiegel) { S.takt[id] = (S.takt[id] == null ? 1 : S.takt[id]) - DT; if (S.takt[id] <= 0) { S.spiegel = true; ev.push({ a: 'spiegel' }); } }
+        continue;
+      }
+      S.takt[id] = (S.takt[id] == null ? 0.4 : S.takt[id]) - DT;
+      if (S.takt[id] > 0) continue;
+      if (id === 'glutspur') {
+        if (S.geht) { S.felder.push({ art: 'spur', x: S.x, y: S.y + 6, r: w.radius, rest: w.dauer, dauer: w.dauer, s: w.schaden, t: 0 }); S.takt[id] = w.takt; }
+        else S.takt[id] = 0.1;
+        continue;
+      }
+      if (WIRKEN[id](S, w, ev)) {
+        S.takt[id] = w.takt;
+        if (W.besonders.doppelt && Z.chance(S, 0.15)) S.takt[id] = 0.15;
+      } else S.takt[id] = 0.15;
+    }
+  }
+
+  function schuesse(S, ev) {
+    const zunder = S.W.zauber.zunder;
+    for (const p of S.schuss) {
+      p.ax = p.x; p.ay = p.y;
+      p.x += p.vx * DT; p.y += p.vy * DT; p.rest -= DT; p.t += DT;
+      if (p.art === 'kugel') {
+        if (p.t >= 0.3) {
+          p.t = 0; let n = 0;
+          imKreis(p.x, p.y, p.r, e => { ev.push({ a: 'zack', x: p.x, y: p.y, zx: e.x, zy: e.y }); treffen(S, e, p.s, 'sturm', 'sturmkugel', ev); return ++n >= p.durch; });
+        }
+        continue;
+      }
+      imKreis(p.x, p.y, p.art === 'dorn' ? 8 : 6, e => {
+        if (p.traf.includes(e.nr)) return false;
+        p.traf.push(e.nr);
+        if (p.art === 'dorn') { treffen(S, e, p.s, 'frost', 'eisdorn', ev); bremsen(e, 1.5); }
+        else {
+          treffen(S, e, p.s, 'glut', 'funken', ev);
+          if (zunder) {
+            ev.push({ a: 'puff', x: p.x, y: p.y, r: zunder.radius });
+            imKreis(p.x, p.y, zunder.radius, g => { if (g !== e) treffen(S, g, p.s * zunder.anteil, 'glut', 'zunder', ev); });
+          }
+        }
+        if (--p.durch <= 0) { p.rest = 0; return true; }
+        return false;
+      });
+    }
+    S.schuss = S.schuss.filter(p => p.rest > 0);
+    for (const p of S.feind) {
+      p.ax = p.x; p.ay = p.y;
+      p.x += p.vx * DT; p.y += p.vy * DT; p.rest -= DT;
+      if ((p.x - S.x) ** 2 + (p.y - S.y) ** 2 < 15 * 15) { p.rest = 0; verletzen(S, p.s, null, ev); }
+    }
+    S.feind = S.feind.filter(p => p.rest > 0);
+  }
+
+  function felder(S, ev) {
+    for (const f of S.felder) {
+      f.rest -= DT; f.t -= DT;
+      if (f.art === 'stern') {
+        if (f.rest <= 0) { imKreis(f.x, f.y, f.r, e => { treffen(S, e, f.s, 'glut', 'sternenfall', ev); }); ev.push({ a: 'einschlag', x: f.x, y: f.y, r: f.r }); }
+      } else if (f.t <= 0) {
+        if (f.art === 'spur') { f.t = 0.5; imKreis(f.x, f.y, f.r, e => { treffen(S, e, f.s, 'glut', 'glutspur', ev); }); }
+        else { f.t = 0.4; imKreis(f.x, f.y, f.r, e => { treffen(S, e, f.s, 'frost', 'hagel', ev); bremsen(e, f.l); }); }
+      }
+    }
+    S.felder = S.felder.filter(f => f.rest > 0);
+  }
+
+  // ---------- Funde ----------
+  const fund = (S, art, x, y, mehr) => { const f = Object.assign({ art, x, y, ax: x, ay: y, zu: 0 }, mehr); S.funde.push(f); return f; };
+  function glutLegen(S, x, y, n) {
+    if (S.funde.length > 260) { const g = S.funde.find(f => f.art === 'glut' && !f.zu); if (g) { g.n += n; return; } }
+    fund(S, 'glut', x, y, { n });
+  }
+  const beutestufe = S => Math.round(1 + minute(S) * 0.9) + Heldin.GRADE[S.grad].beute;
+  function dingLegen(stand, x, y, wunsch, plus) {
+    const S = stand.nacht, ding = Beute.erzeugen(stand.profil, beutestufe(S) + (plus || 0), S.W.fund, wunsch);
+    fund(S, 'ding', x, y, { ding });
+  }
+  function gestorben(stand, e, ev) {
+    const S = stand.nacht, A = ARTEN[e.art];
+    S.besiegt++;
+    ev.push({ a: 'tod', art: e.art, x: e.x, y: e.y, r: e.r, elite: !!e.elite });
+    if (S.W.lebenjetod) S.leben = Math.min(S.W.leben, S.leben + S.W.lebenjetod);
+    if (S.W.besonders.totzunder && Z.chance(S, 0.12)) {
+      ev.push({ a: 'puff', x: e.x, y: e.y, r: 60 });
+      S.felder.push({ art: 'stern', x: e.x, y: e.y, r: 60, rest: 0.05, dauer: 0, s: e.voll * 0.6, t: 0 });
+    }
+    const streu = () => Z.zwischen(S, -26, 26);
+    if (e.art === 'koenig') {
+      dingLegen(stand, e.x, e.y, { mind: 2 }, 4); ende(stand, true, ev);
+      return;
+    }
+    if (e.elite) {
+      S.anfuehrer++;
+      for (let i = 0; i < 6; i++) glutLegen(S, e.x + streu(), e.y + streu(), 5 + Math.floor(minute(S)));
+      dingLegen(stand, e.x + streu(), e.y + streu(), { mind: 1 }, 3);
+      if (Z.chance(S, 0.4 * (1 + S.W.fund))) dingLegen(stand, e.x + streu(), e.y + streu(), null, 3);
+      fund(S, 'gold', e.x + streu(), e.y + streu(), { n: Z.ganz(S, 12, 24) });
+      if (Z.chance(S, 0.5)) fund(S, 'trank', e.x + streu(), e.y + streu());
+      return;
+    }
+    glutLegen(S, e.x, e.y, A.glut);
+    const r = Z.zahl(S), f = 1 + S.W.fund;
+    if (r < 0.0032 * f) dingLegen(stand, e.x, e.y, null);
+    else if (r < 0.028) fund(S, 'gold', e.x + 6, e.y, { n: Z.ganz(S, 2, 5) + Math.floor(minute(S) / 2) });
+    else if (r < 0.034) fund(S, 'trank', e.x - 6, e.y);
+    else if (r < 0.035) fund(S, 'sog', e.x, e.y);
+  }
+
+  function sammeln(stand, ev) {
+    const S = stand.nacht, W = S.W, weite = SAMMELN * (1 + W.sammeln);
+    for (const f of S.funde) {
+      f.ax = f.x; f.ay = f.y;
+      const dx = S.x - f.x, dy = S.y - f.y, d = Math.hypot(dx, dy);
+      if (!f.zu && d < (f.art === 'ding' ? Math.max(30, weite * 0.6) : weite)) f.zu = 120;
+      if (!f.zu) continue;
+      f.zu += 700 * DT;
+      const s = f.zu * DT;
+      if (d > s + 10) { f.x += dx / d * s; f.y += dy / d * s; continue; }
+      f.weg = true;
+      if (f.art === 'glut') {
+        const n = f.n * (1 + W.erfahrung) * (S.segen.fuelle ? 2 : 1);
+        S.erf += n; S.erfGesamt += n;
+        ev.push({ a: 'glut' });
+      } else if (f.art === 'gold') {
+        const n = Math.round(f.n * (1 + W.gold) * Heldin.GRADE[S.grad].lohn);
+        S.gold += n; ev.push({ a: 'gold', n, x: S.x, y: S.y });
+      } else if (f.art === 'trank') {
+        const n = W.leben * 0.25 * (W.besonders.trankplus ? 2 : 1);
+        S.leben = Math.min(W.leben, S.leben + n); ev.push({ a: 'trank', n: Math.round(n), x: S.x, y: S.y });
+      } else if (f.art === 'sog') {
+        for (const g of S.funde) if (g.art === 'glut' && !g.zu) g.zu = 200;
+        ev.push({ a: 'sog' });
+      } else {
+        const r = Heldin.aufnehmen(stand.profil, f.ding, stand.optionen.verwerten);
+        S.dinge.push({ nr: f.ding.nr, name: f.ding.name, basis: f.ding.basis, guete: f.ding.guete, gold: r.gold });
+        ev.push({ a: 'ding', ding: f.ding, gold: r.gold, voll: r.voll });
+      }
+    }
+    S.funde = S.funde.filter(f => !f.weg);
+    for (const o of S.orte) {
+      const d = Math.hypot(o.x - S.x, o.y - S.y);
+      if (d > 1300) o.weg = true;
+      if (d > 34) continue;
+      o.weg = true;
+      if (o.art === 'truhe') {
+        dingLegen(stand, o.x, o.y - 34, { mind: Z.chance(S, 0.45) ? 1 : 0 }, 2);
+        if (W.besonders.truhenplus) dingLegen(stand, o.x + 30, o.y - 24, null, 2);
+        fund(S, 'gold', o.x - 26, o.y - 20, { n: Z.ganz(S, 10, 20) });
+        ev.push({ a: 'truhe', x: o.x, y: o.y });
+      } else {
+        S.segen[o.segen] = SEGENSDAUER;
+        ev.push({ a: 'schrein', segen: o.segen, x: o.x, y: o.y });
+      }
+    }
+    S.orte = S.orte.filter(o => !o.weg);
+  }
+
+  // ---------- Aufstieg ----------
+  const gesamtraenge = stand => {
+    const r = Object.assign({}, stand.profil.raenge), k = stand.nacht.karten;
+    for (const id in k) r[id] = (r[id] || 0) + k[id];
+    return r;
+  };
+  const gesamtstufe = stand => stand.profil.stufe + stand.nacht.stufe - 1;
+  function kartenLegen(stand) {
+    const S = stand.nacht, r = gesamtraenge(stand), st = gesamtstufe(stand), n = S.W.besonders.vierkarten ? 4 : 3;
+    const frei = LISTE.filter(id => !Heldin.lernbar(id, r, st)), wahl = [];
+    while (wahl.length < n && frei.length) {
+      const id = Z.gewichtet(S, frei, x => r[x] ? 3 : 2.2);
+      wahl.push(id); frei.splice(frei.indexOf(id), 1);
+    }
+    for (const e of ['*heilung', '*gold', '*sog']) if (wahl.length < n) wahl.push(e);
+    S.wahl = wahl; S.phase = 'karten';
+  }
+  function waehlen(stand, i) {
+    const S = stand.nacht;
+    if (!S || S.phase !== 'karten' || !S.wahl[i]) return false;
+    const id = S.wahl[i];
+    if (id === '*heilung') S.leben = S.W.leben;
+    else if (id === '*gold') S.gold += 60;
+    else if (id === '*sog') { for (const f of S.funde) if (f.art === 'glut' && !f.zu) f.zu = 200; }
+    else S.karten[id] = (S.karten[id] || 0) + 1;
+    S.wahl = null; S.offen--;
+    werteNeu(stand);
+    if (S.offen > 0) kartenLegen(stand); else S.phase = 'lauf';
+    return true;
+  }
+  function mischen(stand) {
+    const S = stand.nacht;
+    if (!S || S.phase !== 'karten' || S.mischen < 1) return false;
+    S.mischen--; kartenLegen(stand);
+    return true;
+  }
+
+  // ---------- Ende ----------
+  function ende(stand, sieg, ev) {
+    const S = stand.nacht, P = stand.profil;
+    if (S.ergebnis) return;
+    S.phase = 'ende';
+    const g = Heldin.GRADE[S.grad];
+    // Was beim Sieg noch am Boden liegt, gehört der Zauberin
+    if (sieg) for (const f of S.funde) {
+      if (f.art === 'ding') {
+        const r = Heldin.aufnehmen(P, f.ding, stand.optionen.verwerten);
+        S.dinge.push({ nr: f.ding.nr, name: f.ding.name, basis: f.ding.basis, guete: f.ding.guete, gold: r.gold });
+      } else if (f.art === 'gold') S.gold += Math.round(f.n * g.lohn);
+    }
+    S.funde = [];
+    const gold = Math.round(sieg ? S.gold + 150 * g.lohn : S.gold / 2);
+    const erf = Math.round((S.erfGesamt * 0.3 + S.zeit / SCHRITTE * 0.25) * g.lohn * (sieg ? 1.35 : 1));
+    const vorher = P.stufe;
+    P.gold += gold;
+    const auf = Heldin.erfahren(P, erf);
+    P.bilanz.naechte++; P.bilanz.besiegt += S.besiegt;
+    P.bilanz.laengste = Math.max(P.bilanz.laengste, Math.floor(S.zeit / SCHRITTE));
+    let neuerGrad = false;
+    if (sieg) { P.bilanz.siege++; if (S.grad === P.freierGrad && P.freierGrad < Heldin.GRADE.length - 1) { P.freierGrad++; neuerGrad = true; } }
+    S.ergebnis = { sieg, gold, erf, vorher, auf, neuerGrad };
+    if (ev) ev.push({ a: 'ende', sieg });
+  }
+  const aufgeben = stand => { if (stand.nacht && !stand.nacht.ergebnis) ende(stand, false, null); };
+
+  // ---------- Ein Zeitschritt ----------
+  function schritt(stand, eingabe) {
+    const S = stand.nacht, ev = [];
+    if (!S || S.phase !== 'lauf') return ev;
+    const W = S.W;
+    S.zeit++;
+    for (const k in S.segen) { S.segen[k] -= DT; if (S.segen[k] <= 0) delete S.segen[k]; }
+    // Bewegung
+    S.ax = S.x; S.ay = S.y;
+    let ex = +eingabe.x || 0, ey = +eingabe.y || 0;
+    const l = Math.hypot(ex, ey);
+    if (l > 1) { ex /= l; ey /= l; }
+    S.geht = l > 0.12;
+    if (S.geht) {
+      const v = LAUF * (1 + W.tempo) * (S.segen.eile ? 1.35 : 1) * (S.lang > 0 ? 0.7 : 1);
+      S.x += ex * v * DT; S.y += ey * v * DT;
+      S.lx = ex; S.ly = ey;
+      if (Math.abs(ex) > 0.1) S.blick = ex < 0 ? -1 : 1;
+    }
+    S.leben = Math.min(W.leben, S.leben + W.regen * DT);
+
+    rastern(S);
+    regie(S, ev);
+    gegnerZiehen(S, ev);
+    rastern(S);
+    zaubern(S, ev);
+    schuesse(S, ev);
+    felder(S, ev);
+
+    const tote = [];
+    S.gegner = S.gegner.filter(e => e.leben > 0 || (tote.push(e), false));
+    for (const e of tote) gestorben(stand, e, ev);
+    if (S.phase !== 'lauf') return ev;
+    sammeln(stand, ev);
+
+    if (S.leben <= 0) {
+      if (W.besonders.zweitesleben && !S.zweites) {
+        S.zweites = true; S.leben = W.leben * 0.5;
+        for (const e of S.gegner) if (Math.hypot(e.x - S.x, e.y - S.y) < 260) erstarren(e, 3);
+        ev.push({ a: 'zweites', x: S.x, y: S.y });
+      } else { S.leben = 0; ende(stand, false, ev); return ev; }
+    }
+    while (S.erf >= bedarf(S.stufe)) { S.erf -= bedarf(S.stufe); S.stufe++; S.offen++; }
+    if (S.offen > 0) { ev.push({ a: 'aufstieg' }); kartenLegen(stand); }
+    return ev;
+  }
+
+  G.Nacht = {
+    DT, SCHRITTE, DAUER, ARTEN, EIGENART, SEGEN, SEGENSDAUER, SICHT_X, SICHT_Y, REGIE,
+    neu, schritt, waehlen, mischen, aufgeben, werteNeu, bedarf, gesamtraenge, gesamtstufe, kartenLegen, minute
+  };
+})(globalThis.Glutnacht = globalThis.Glutnacht || {});
