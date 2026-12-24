@@ -41,8 +41,9 @@
   }
   function schein(farbe, r) {
     const k = px * zoom * 0.5, c = leer(2 * r * k, 2 * r * k), x = c.getContext('2d'), g = x.createRadialGradient(r * k, r * k, 0, r * k, r * k, r * k);
-    g.addColorStop(0, farbe + 'cc'); g.addColorStop(0.4, farbe + '55'); g.addColorStop(1, farbe + '00');
-    x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
+    // Weicher Abfall, der schon vor dem Bildrand bei null ist, und nur als Kreis gefüllt: So kann nie eine eckige Kante entstehen
+    for (let i = 0; i <= 12; i++) { const a = Math.pow(1 - i / 12, 2.2) * 0.8; g.addColorStop(i / 12 * 0.94, farbe + Math.round(a * 255).toString(16).padStart(2, '0')); }
+    x.fillStyle = g; x.beginPath(); x.arc(r * k, r * k, r * k * 0.95, 0, 6.2832); x.fill();
     return { c, w: 2 * r, h: 2 * r };
   }
   // Boden: unregelmäßige dunkle Scheiben, an den Rändern nahtlos
@@ -90,7 +91,7 @@
     nimm('glut1', backen(Gr.klein('glut'), 15, 15, '#ff7a1c')); nimm('glut2', backen(Gr.klein('glut'), 20, 20, '#ff7a1c')); nimm('glut3', backen(Gr.klein('glut'), 27, 27, '#ffb52e', 10));
     nimm('gold', backen(Gr.klein('gold'), 19, 19)); nimm('trank', backen(Gr.klein('trank'), 24, 24, '#ff3b57', 6)); nimm('sog', backen(Gr.klein('sog'), 24, 24, '#2fd6a0'));
     nimm('funke', backen(Gr.klein('funke'), 30, 30, '#ff8a2b', 10)); nimm('dorn', backen(Gr.klein('dorn'), 32, 32, '#5fd0ff', 10));
-    nimm('dornfeind', backen(Gr.klein('dornfeind'), 24, 24, '#ff3b7a', 8)); nimm('kugel', backen(Gr.klein('kugel'), 40, 40, '#a98bff', 16)); nimm('stern', backen(Gr.klein('stern'), 40, 40, '#ff8a2b', 14));
+    nimm('dornfeind', backen(Gr.klein('dornfeind'), 24, 24, '#ff3b7a', 8)); nimm('kugel', backen(Gr.klein('kugel'), 40, 40)); nimm('stern', backen(Gr.klein('stern'), 40, 40, '#ff8a2b', 14));
     for (const o in Gr.ORTE) nimm(o, backen(Gr.ort(o), (Gr.ORTE[o][0] + 8) * 0.9, (Gr.ORTE[o][1] + 8) * 0.9, o === 'truhe' ? '#ffcf45' : o === 'schrein' ? '#7de0ff' : null));
     for (let q = 0; q < 4; q++) for (const d in Gr.DINGE) nimm('ding' + q + d, backen(Gr.fenster(q, d), 31, 39, Gr.FENSTER[q].leuchten));
     await Promise.all(auf);
@@ -271,7 +272,7 @@
     if (wl) for (let i = 0; i < wl.anzahl; i++) { const q = S.dreh + (a - 1) * wl.dreh * N.DT + i / wl.anzahl * 6.283; stDreh(B.funke, X + Math.cos(q) * wl.radius, Y + Math.sin(q) * wl.radius, q + 1.571); }
     for (const p of S.schuss) {
       const x = ip(p, 'x'), y = ip(p, 'y'); if (!da(x, y, 40)) continue;
-      if (p.art === 'kugel') { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5; cx.drawImage(B.lila.c, x - p.r, y - p.r, 2 * p.r, 2 * p.r); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; stDreh(B.kugel, x, y, uhr * 4); }
+      if (p.art === 'kugel') { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.6; const R = p.r * 1.15; cx.drawImage(B.lila.c, x - R, y - R, 2 * R, 2 * R); cx.globalAlpha = 0.9; cx.drawImage(B.lila.c, x - 42, y - 42, 84, 84); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; stDreh(B.kugel, x, y, uhr * 4); }
       else stDreh(B[p.art], x, y, Math.atan2(p.vy, p.vx));
     }
     for (const p of S.feind) { const x = ip(p, 'x'), y = ip(p, 'y'); if (da(x, y, 20)) stDreh(B.dornfeind, x, y, Math.atan2(p.vy, p.vx)); }

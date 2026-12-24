@@ -40,10 +40,11 @@
     if (!lager) anzeige(true);
   }
   let meldNr = 0;
-  function melden(text, kl, bild) {
-    const e = document.createElement('div'); e.className = 'meldung ' + (kl || ''); e.innerHTML = (bild || '') + '<span>' + M.sicher(text) + '</span>';
+  // fund: Nummer des Stücks. Ein Tipp auf so eine Meldung öffnet die Ausrüstung.
+  function melden(text, kl, bild, fund) {
+    const e = document.createElement('div'); e.className = 'meldung ' + (kl || '') + (fund ? ' fund' : ''); if (fund) e.dataset.fund = fund; e.innerHTML = (bild || '') + '<span>' + M.sicher(text) + '</span>';
     const m = $('meldungen'); m.appendChild(e); while (m.children.length > 3) m.firstChild.remove();
-    meldNr++; setTimeout(() => e.remove(), 2600);
+    meldNr++; setTimeout(() => e.remove(), fund ? 4500 : 2600);
   }
   let ansageUhr = 0;
   function ansagen(text, kl) { const e = $('ansage'); e.textContent = text; e.className = 'an ' + (kl || ''); clearTimeout(ansageUhr); if (kl !== 'lang') ansageUhr = setTimeout(() => { e.className = ''; }, 2400); }
@@ -76,7 +77,7 @@
     const f = A.stand.nacht.phase; A.fenster = f === 'karten' ? 'karten' : f === 'ende' ? 'ende' : null; oeffnung = performance.now();
     rest = 0; zeigen(); messen(); speichern();
   }
-  function pausieren() { if (A.ansicht === 'nacht' && !A.fenster && A.stand.nacht) { A.fenster = 'pause'; A.unter = ''; stickAus(); zeigen(); speichern(); } }
+  function pausieren() { if (A.ansicht === 'nacht' && !A.fenster && A.stand.nacht) { A.fenster = 'pause'; A.unter = ''; A.direkt = false; A.frisch = 0; stickAus(); zeigen(); speichern(); } }
 
   let zaehler = 0, dauer = 0, rest = 0, letzte = 0, seitSpeichern = 0, oeffnung = 0, hudUhr = 0;
   const eingabe = { x: 0, y: 0 }, tasten = {};
@@ -113,7 +114,7 @@
     else if (e.a === 'koenig') ansagen('Das Moor erhebt sich', 'gross');
     else if (e.a === 'schrein') ansagen(N.SEGEN[e.segen].name + ': ' + N.SEGEN[e.segen].text);
     else if (e.a === 'zweites') ansagen('Das Stundenglas dreht sich');
-    else if (e.a === 'ding') melden(e.gold ? `${e.ding.name}: ${e.gold} Gold${e.voll ? ', Rucksack voll' : ''}` : e.ding.name, 'g' + e.ding.guete, M.fenster(e.ding, 34));
+    else if (e.a === 'ding') melden(e.gold ? `${e.ding.name}: ${e.gold} Gold${e.voll ? ', Rucksack voll' : ''}` : e.ding.name, 'g' + e.ding.guete, M.fenster(e.ding, 34), e.ding.nr);
   }
 
   // ---------- Eingabe: ein Finger irgendwo aufs Feld ----------
@@ -125,13 +126,27 @@
     if (d > WEITE) { st.x = x - dx / d * WEITE; st.y = y - dy / d * WEITE; dx = x - st.x; dy = y - st.y; }   // der Kreis folgt dem Finger
     st.kx = x; st.ky = y; eingabe.x = dx / WEITE; eingabe.y = dy / WEITE;
   }
+  // Meldungen fangen den Finger nicht ab, damit man über ihnen weiter steuern kann. Nur ein kurzer Tipp ohne Ziehen zählt.
+  const tipps = {}; let sperre = 0;
+  function fundBei(x, y) {
+    for (const e of document.querySelectorAll('.meldung.fund')) { const r = e.getBoundingClientRect(); if (x > r.left - 8 && x < r.right + 8 && y > r.top - 4 && y < r.bottom + 4) return +e.dataset.fund; }
+    return 0;
+  }
+  function zurAusruestung(nr) {
+    if (A.fenster || !A.stand.nacht || A.stand.nacht.phase !== 'lauf') return;
+    pausieren(); T.spielen('tippen'); A.unter = 'ausruestung'; A.direkt = true; A.frisch = nr; sperre = performance.now() + 350; $('meldungen').innerHTML = ''; zeigen();
+    const z = document.querySelector('.zelle.frisch'); if (z) z.scrollIntoView({ block: 'center' });
+  }
   function eingaben() {
     const f = $('feld');
+    f.addEventListener('pointerdown', e => { const nr = A.fenster ? 0 : fundBei(e.clientX, e.clientY); if (nr) tipps[e.pointerId] = { nr, x: e.clientX, y: e.clientY, t: performance.now() }; });
+    f.addEventListener('pointerup', e => { const t = tipps[e.pointerId]; delete tipps[e.pointerId]; if (t && performance.now() - t.t < 300 && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 12) zurAusruestung(t.nr); });
+    f.addEventListener('pointercancel', e => { delete tipps[e.pointerId]; });
     f.addEventListener('pointerdown', e => { T.wecken(); if (A.fenster || finger != null) return; finger = e.pointerId; try { f.setPointerCapture(finger); } catch (x) { /* egal */ } const [x, y] = stelle(e); st.an = true; st.x = st.kx = x; st.y = st.ky = y; eingabe.x = eingabe.y = 0; if ($('ansage').className === 'an lang') setTimeout(() => { if ($('ansage').className === 'an lang') $('ansage').className = ''; }, 900); });
     f.addEventListener('pointermove', e => { if (e.pointerId === finger) fuehren(e); });
     for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) f.addEventListener(n, e => { if (e.pointerId === finger) stickAus(); });
     document.addEventListener('click', e => {
-      T.wecken(); const b = e.target.closest('[data-tat]'); if (!b || b.disabled) return;
+      T.wecken(); if (performance.now() < sperre) return; const b = e.target.closest('[data-tat]'); if (!b || b.disabled) return;
       const [tat, ...w] = b.dataset.tat.split(':');
       if (TATEN[tat]) { TATEN[tat](...w); }
     });
@@ -173,6 +188,7 @@
     ding(nr) { T.spielen('tippen'); A.blatt = { art: 'ding', nr: +nr }; zeigen(); },
     platz(p) { T.spielen('tippen'); A.blatt = { art: 'platz', platz: p }; zeigen(); },
     leer(p) { melden('Dafür hast du noch nichts angelegt: ' + Be.PLAETZE[p].name); },
+    seite(p) { T.spielen('tippen'); if (A.blatt) A.blatt.seite = p; zeigen(); },
     zu() { A.blatt = null; zeigen(); },
     anlegen(nr, platz) { if (H.anlegen(A.stand.profil, +nr, platz)) T.spielen('ding1'); A.blatt = null; nachAusruestung(); },
     ablegen(p) { H.ablegen(A.stand.profil, p); A.blatt = null; nachAusruestung(); },

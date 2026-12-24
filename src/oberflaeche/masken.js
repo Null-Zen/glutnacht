@@ -47,8 +47,8 @@
   }
 
   // ---------- Ausrüstung ----------
-  function zelle(P, d, tat) {
-    return `<button class="zelle g${d.guete}" data-tat="${tat}" aria-label="${sicher(d.name)}">${fenster(d, 56)}${tat.startsWith('ding') && besser(P, d) ? '<i class="auf"></i>' : ''}</button>`;
+  function zelle(P, d, tat, frisch) {
+    return `<button class="zelle g${d.guete}${frisch ? ' frisch' : ''}" data-tat="${tat}" aria-label="${sicher(d.name)}">${fenster(d, 56)}${tat.startsWith('ding') && besser(P, d) ? '<i class="auf"></i>' : ''}</button>`;
   }
   function ausruestung(stand, A) {
     const P = stand.profil, W = stand.nacht ? stand.nacht.W : H.werte(P);
@@ -62,7 +62,7 @@
         <div class="mitte"><div class="oben">${platz('kopf')}${platz('amulett')}</div>${figur('zauberin', 132)}<dl>${w.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>
         <div>${['nebenhand', 'leib', 'fuesse', 'ring2'].map(platz).join('')}</div></div>
       <div class="zeile"><h3>Rucksack <small>${P.rucksack.length} von ${H.RUCKSACK}</small></h3>${weg.length ? knopf('frage:aufraeumen', 'Aufräumen', 'still klein') : ''}</div>
-      <div class="raster rollen" data-rolle="rucksack">${sortiert.map(d => zelle(P, d, 'ding:' + d.nr)).join('') || '<p class="leerhinweis">Noch leer. Anführer und Truhen geben die beste Beute her.</p>'}</div>`;
+      <div class="raster rollen" data-rolle="rucksack">${sortiert.map(d => zelle(P, d, 'ding:' + d.nr, A.frisch === d.nr)).join('') || '<p class="leerhinweis">Noch leer. Anführer und Truhen geben die beste Beute her.</p>'}</div>`;
   }
   // Karte eines Stücks, auf Wunsch mit Vergleich zum Angelegten
   function dingkarte(d) {
@@ -83,9 +83,10 @@
     let i = '';
     if (b.art === 'ding' || b.art === 'wagnis') {
       const d = P.rucksack.find(x => x.nr === b.nr); if (!d) return '';
-      const art = Be.BASEN[d.basis].art, zu = H.platzFuer(P, d);
-      i = `${b.art === 'wagnis' ? '<p class="oberzeile">Die Händlerin schlägt das Tuch zurück:</p>' : ''}${dingkarte(d)}${vergleich(d, P.angelegt[zu])}<div class="knoepfe">${art === 'ring' && P.angelegt.ring1 && P.angelegt.ring2
-        ? knopf(`anlegen:${d.nr}:ring1`, 'Links anlegen', 'glut') + knopf(`anlegen:${d.nr}:ring2`, 'Rechts anlegen', 'glut') : knopf('anlegen:' + d.nr, 'Anlegen', 'glut')}</div>
+      // Ringe: zwischen linker und rechter Hand umschalten, Vergleich und „Anlegen“ gelten für die gewählte Seite
+      const ringe = Be.BASEN[d.basis].art === 'ring' && (P.angelegt.ring1 || P.angelegt.ring2), zu = ringe && b.seite || H.platzFuer(P, d);
+      const seiten = !ringe ? '' : `<div class="seiten" role="group" aria-label="Vergleichen mit">${[['ring1', 'Links'], ['ring2', 'Rechts']].map(([p, n]) => `<button data-tat="seite:${p}"${p === zu ? ' aria-pressed="true"' : ''}>${P.angelegt[p] ? fenster(P.angelegt[p], 32) : ''}<span>${n}${P.angelegt[p] ? '' : ' (frei)'}</span></button>`).join('')}</div>`;
+      i = `${b.art === 'wagnis' ? '<p class="oberzeile">Die Händlerin schlägt das Tuch zurück:</p>' : ''}${dingkarte(d)}${vergleich(d, P.angelegt[zu])}${seiten}<div class="knoepfe">${knopf(`anlegen:${d.nr}:${zu}`, 'Anlegen', 'glut')}</div>
         <div class="knoepfe">${knopf('verkaufen:' + d.nr, `Verkaufen für ${zahl(Be.preis(d))} Gold`, 'still')}${knopf('zu', 'Behalten', 'still')}</div>`;
     } else if (b.art === 'platz') {
       const d = P.angelegt[b.platz]; if (!d) return '';
@@ -99,7 +100,7 @@
       }[b.was];
       i = `<h3 class="frage">${F[0]}</h3><p>${F[1]}</p><div class="knoepfe">${knopf(F[2], F[3], b.was === 'loeschen' ? 'gefahr' : 'glut')}${knopf('zu', 'Zurück', 'still')}</div>`;
     }
-    return `<div class="schleier" data-tat="zu"></div><div class="blatt rollen" role="dialog" aria-modal="true">${i}</div>`;
+    return `<div class="schleier" data-tat="zu"></div><div class="blatt rollen${b.seite ? ' ruhig' : ''}" role="dialog" aria-modal="true">${i}</div>`;
   }
 
   // ---------- Zauberbaum ----------
@@ -163,7 +164,7 @@
       <h3>Zauberbaum</h3><p>Nach jeder Nacht bekommt die Zauberin Erfahrung. Jede Stufe bringt einen Zauberpunkt, und Punkte im Baum bleiben dauerhaft. Mit ihnen startest du stärker, und die Karten der Nacht bauen darauf auf.</p>
       <p>Tiefere Reihen öffnen sich ab Stufe ${REIHENSTUFE.slice(2).join(', ').replace(/, (\d+)$/, ' und $1')}. In der Nacht zählen deine Aufstiege dabei mit. Jeder Zauber braucht seinen Vorgänger. Mehr als ${HOECHSTRANG} Ränge gibt es nur durch Ausrüstung. Viele Zauber stärken sich gegenseitig, das steht jeweils dabei.</p>
       <h3>Beute</h3><p>Ein Lichtstrahl zeigt, wo etwas liegt. Je mehr Strahlen das Fenster hat, desto besser ist das Stück: schlicht, verzaubert, meisterlich, sagenhaft. Sagenhafte Stücke haben eine eigene Wirkung. Der grüne Pfeil bedeutet: vermutlich stärker als das, was du trägst.</p>
-      <p>Anlegen kannst du jederzeit, auch mitten in der Nacht über die Pause. Der Rucksack fasst ${H.RUCKSACK} Stücke. Was nicht mehr hineinpasst, wird zu Gold.</p>
+      <p>Anlegen kannst du jederzeit, auch mitten in der Nacht: über die Pause oder mit einem Tipp auf die Meldung, die nach dem Aufsammeln unten erscheint. Bei Ringen wählst du, mit welcher Hand du vergleichst und wo du anlegst. Der Rucksack fasst ${H.RUCKSACK} Stücke. Was nicht mehr hineinpasst, wird zu Gold.</p>
       <h3>Truhen und Schreine</h3><p>Pfeile am Rand zeigen den Weg. Truhen geben Beute und Gold. Schreine segnen dich ${N.SEGENSDAUER} Sekunden lang: ${Object.values(N.SEGEN).map(s => s.text.replace(/^(Doppelte|Halber)/, w => w.toLowerCase())).join(', ')}.</p>
       <h3>Wer dort lebt</h3><ul class="arten">${g('moorling', 'Kommt langsam, aber nie allein.')}${g('falter', 'Schnell und zerbrechlich, taucht in Schwärmen auf.')}${g('spucker', 'Hält Abstand und spuckt Dornen.')}${g('wicht', 'Zäh, langsam, schlägt hart zu.')}${g('hund', 'Duckt sich, dann springt er. Weich zur Seite aus.')}${g('koenig', 'Wartet am Ende der Nacht. Zeigt er eine rote Bahn, stürmt er gleich los.')}</ul>
       <h3>Anführer</h3><p>Sie sind größer, golden umrandet und lassen immer Beute fallen. Manche sind besonders schnell oder zäh. Umgibt sie blaues Licht, macht ihre Nähe dich langsam. Violettes Licht bedeutet, dass sie Dornen in alle Richtungen werfen.</p>
@@ -192,7 +193,7 @@
   }
   function pause(stand, A) {
     const S = stand.nacht;
-    if (A.unter === 'ausruestung') return `<div class="voll r-ausruestung">${ausruestung(stand, A)}<div class="unterfuss">${knopf('unter:', 'Zurück', 'glut')}</div></div>`;
+    if (A.unter === 'ausruestung') return `<div class="voll r-ausruestung">${ausruestung(stand, A)}<div class="unterfuss">${A.direkt ? knopf('weiter', 'Weiterspielen', 'glut') : knopf('unter:', 'Zurück', 'glut')}</div></div>`;
     if (A.unter === 'baum') return `<div class="voll r-zauber"><header class="kopf"><h2>Diese Nacht</h2></header>${zauber(stand, A)}<div class="unterfuss">${knopf('unter:', 'Zurück', 'glut')}</div></div>`;
     if (A.unter === 'regeln') return `<div class="voll"><header class="kopf"><h2>Regeln</h2></header><div class="rollen regeln">${regeln()}</div><div class="unterfuss">${knopf('unter:', 'Zurück', 'glut')}</div></div>`;
     const b = anzahlBesser(stand.profil);

@@ -62,6 +62,8 @@ h2 { font-size: 34px; } h3 { font-size: 23px; } h3 small { font: 400 16px Overlo
 .raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 9px 6px; justify-items: center; align-content: start; } .raster.rollen { flex: 1; min-height: 0; padding-top: 4px; }
 .leerhinweis { grid-column: 1 / -1; color: var(--matt); justify-self: start; }
 
+.zelle.frisch { animation: frisch .7s ease-in-out 6 alternate; } @keyframes frisch { to { transform: scale(1.14); filter: brightness(1.35); } }
+
 /* Blatt von unten */
 #blatt { position: absolute; inset: 0; z-index: 30; } .schleier { position: absolute; inset: 0; background: #05060bb8; }
 .blatt { position: absolute; left: 0; right: 0; bottom: 0; max-height: 88%; overflow-y: auto; padding: 20px 18px calc(var(--unten) + 10px); background: #121624; border-radius: 20px 20px 0 0; box-shadow: 0 -3px 0 var(--blei), 0 -5px 0 #4a5678; animation: hoch .18s ease-out; }
@@ -72,7 +74,8 @@ h2 { font-size: 34px; } h3 { font-size: 23px; } h3 small { font: 400 16px Overlo
 .g1 > img { filter: drop-shadow(0 0 6px #1fa6c9); } .g2 > img { filter: drop-shadow(0 0 9px #8a4dff); } .g3 > img { filter: drop-shadow(0 0 13px #ff8a2b); }
 .wirkung { color: #ffb35c; margin-top: 6px; } .spruch { color: var(--matt); margin-top: 6px; font-size: 16px; }
 .vergleich { margin-top: 14px; padding: 11px 14px; background: #0b0e17; border-radius: 10px; } .plus { color: var(--plus); } .minus { color: var(--minus); }
-.frage { font-size: 28px; margin-bottom: 8px; }
+.seiten { display: flex; gap: 10px; margin-top: 14px; } .seiten button { flex: 1; min-height: 54px; display: flex; align-items: center; justify-content: center; gap: 9px; border-radius: 10px; background: var(--scheibe); box-shadow: 0 0 0 2px #39435f; font-weight: 700; } .seiten button[aria-pressed] { background: #5d2a9c; box-shadow: 0 0 0 2px #b78cff; }
+.blatt.ruhig { animation: none; } .frage { font-size: 28px; margin-bottom: 8px; }
 
 /* Zauberbaum */
 .aeste { display: flex; justify-content: space-between; margin: 0 -13px; } .ast { width: 33.33%; } .ast h3 { text-align: center; font-size: 21px; }
@@ -109,7 +112,7 @@ h2 { font-size: 34px; } h3 { font-size: 23px; } h3 small { font: 400 16px Overlo
 #h-segen { position: absolute; left: 14px; top: 72px; display: flex; flex-direction: column; gap: 2px; font-size: 16px; color: #b9f0ff; } #h-segen b { color: #fff; }
 #ansage { position: absolute; left: 20px; right: 20px; top: 24%; text-align: center; font: 400 27px/1.1 Rakkas; color: var(--licht); text-shadow: 0 2px 0 var(--blei), 0 0 6px #000, 0 0 18px #ff7a1c; opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .25s; pointer-events: none; } #ansage.an { opacity: 1; transform: none; } #ansage.gross { font-size: 38px; color: #ffb0b8; }
 #meldungen { position: absolute; left: 16px; right: 16px; bottom: calc(var(--unten) + 86px); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; z-index: 40; } .meldung { display: flex; align-items: center; gap: 9px; padding: 6px 15px 6px 10px; border-radius: 12px; background: #0b0e17ee; box-shadow: 0 0 0 2px #39435f; font-weight: 700; animation: melden 2.6s both; } .meldung.g1 { box-shadow: 0 0 0 2px #1fa6c9; } .meldung.g2 { box-shadow: 0 0 0 2px #8a4dff, 0 0 14px #8a4dff88; } .meldung.g3 { box-shadow: 0 0 0 2px #ffcf45, 0 0 22px #ff8a2b; }
-@keyframes melden { 0% { opacity: 0; transform: translateY(14px); } 8%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.meldung.fund { animation-duration: 4.5s; } .meldung.fund::after { content: ""; width: 9px; height: 9px; margin-left: 2px; border: solid currentColor; border-width: 3px 3px 0 0; transform: rotate(45deg); } @keyframes melden { 0% { opacity: 0; transform: translateY(14px); } 8%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 
 /* Fenster in der Nacht */
 #fenster { position: absolute; inset: 0; z-index: 20; background: #05060ba8; display: flex; flex-direction: column; }
@@ -126,4 +129,4 @@ h2 { font-size: 34px; } h3 { font-size: 23px; } h3 small { font: 400 16px Overlo
 #drehen { display: none; position: absolute; inset: 0; z-index: 50; background: var(--nacht); align-items: center; justify-content: center; font: 400 26px Rakkas; color: var(--licht); }
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) { #spiel { max-width: none; } #drehen { display: flex; } }
 @media (max-height: 760px) { .baum { zoom: .8; } .aeste .ast h3 { font-size: 19px; } .zauberinfo { padding: 10px 14px; } .puppe .mitte > img { height: 90px; width: auto; } .titel h1 { font-size: 48px; } .karte { min-height: 92px; } }
-@media (prefers-reduced-motion: reduce) { .blatt, .tafel.unten, .knoten.offen::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .blatt, .tafel.unten, .knoten.offen::after, .zelle.frisch { animation: none; } }
