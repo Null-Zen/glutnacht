@@ -5,7 +5,7 @@ const { Stand, Heldin: H, KI } = G;
 
 function pruefen(stand) {
   const S = stand.nacht; endlich(S);
-  assert.ok(S.leben <= S.W.leben + 1e-9); assert.ok(S.gegner.length <= 320); assert.ok(S.funde.length <= 420, 'Funde ' + S.funde.length);
+  assert.ok(S.leben <= S.W.leben + 1e-9); assert.ok(S.gegner.length <= G.Nacht.MENGE); assert.ok(S.funde.length <= 420, 'Funde ' + S.funde.length);
   assert.ok(S.gegner.every(e => e.leben > 0)); assert.equal(new Set(S.gegner.map(e => e.nr)).size, S.gegner.length);
   assert.ok(stand.profil.rucksack.length <= H.RUCKSACK);
 }

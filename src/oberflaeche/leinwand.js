@@ -2,9 +2,9 @@
 (function (G) {
   'use strict';
   const Gr = G.Grafik, N = G.Nacht, BLEI = Gr.BLEI;
-  const BREITE = 460;           // so viele Welteinheiten passen in die Breite
+  const BREITE = N.BREITE;
   const MITTE = 0.52;           // Höhe der Zauberin auf dem Bildschirm
-  const KACHEL = 560;
+  const KACHEL = 780;
   const FARBEN = {
     moorling: ['#5cc46e', '#2f9a5c', '#74d27a'], falter: ['#b48cf5', '#7d55d6', '#f3e6ff'], wicht: ['#c98435', '#9c5f26', '#f0c27a'],
     spucker: ['#ff5fa2', '#d93a84', '#2fc4a2'], hund: ['#8fa9d6', '#4a6aa8', '#ff6a1f'], koenig: ['#25b3a5', '#137d84', '#ffcf45', '#7ccf6b']
@@ -88,12 +88,12 @@
       nimm(a, backen(Gr.figur(a), w * K, h * K));
       if (a !== 'zauberin' && a !== 'koenig') nimm(a + '!', backen(Gr.figur(a), w * K * 1.65, h * K * 1.65));
     }
-    nimm('glut1', backen(Gr.klein('glut'), 15, 15, '#ff7a1c')); nimm('glut2', backen(Gr.klein('glut'), 20, 20, '#ff7a1c')); nimm('glut3', backen(Gr.klein('glut'), 27, 27, '#ffb52e', 10));
-    nimm('gold', backen(Gr.klein('gold'), 19, 19)); nimm('trank', backen(Gr.klein('trank'), 24, 24, '#ff3b57', 6)); nimm('sog', backen(Gr.klein('sog'), 24, 24, '#2fd6a0'));
-    nimm('funke', backen(Gr.klein('funke'), 30, 30, '#ff8a2b', 10)); nimm('dorn', backen(Gr.klein('dorn'), 32, 32, '#5fd0ff', 10));
-    nimm('dornfeind', backen(Gr.klein('dornfeind'), 24, 24, '#ff3b7a', 8)); nimm('kugel', backen(Gr.klein('kugel'), 40, 40)); nimm('stern', backen(Gr.klein('stern'), 40, 40, '#ff8a2b', 14));
+    nimm('glut1', backen(Gr.klein('glut'), 19, 19, '#ff7a1c')); nimm('glut2', backen(Gr.klein('glut'), 25, 25, '#ff7a1c')); nimm('glut3', backen(Gr.klein('glut'), 33, 33, '#ffb52e', 10));
+    nimm('gold', backen(Gr.klein('gold'), 24, 24)); nimm('trank', backen(Gr.klein('trank'), 31, 31, '#ff3b57', 6)); nimm('sog', backen(Gr.klein('sog'), 31, 31, '#2fd6a0'));
+    nimm('funke', backen(Gr.klein('funke'), 36, 36, '#ff8a2b', 10)); nimm('dorn', backen(Gr.klein('dorn'), 38, 38, '#5fd0ff', 10));
+    nimm('dornfeind', backen(Gr.klein('dornfeind'), 30, 30, '#ff3b7a', 8)); nimm('kugel', backen(Gr.klein('kugel'), 40, 40)); nimm('stern', backen(Gr.klein('stern'), 40, 40, '#ff8a2b', 14));
     for (const o in Gr.ORTE) nimm(o, backen(Gr.ort(o), (Gr.ORTE[o][0] + 8) * 0.9, (Gr.ORTE[o][1] + 8) * 0.9, o === 'truhe' ? '#ffcf45' : o === 'schrein' ? '#7de0ff' : null));
-    for (let q = 0; q < 4; q++) for (const d in Gr.DINGE) nimm('ding' + q + d, backen(Gr.fenster(q, d), 31, 39, Gr.FENSTER[q].leuchten));
+    for (let q = 0; q < 4; q++) for (const d in Gr.DINGE) nimm('ding' + q + d, backen(Gr.fenster(q, d), 40, 50, Gr.FENSTER[q].leuchten));
     await Promise.all(auf);
     for (const a in Gr.FIGUREN) {
       T[a + '_w'] = toenen(T[a], '#ffffff', 0.7); T[a + '_e'] = toenen(T[a], '#8fe4ff', 0.5);
@@ -157,20 +157,20 @@
       case 'schaden': {
         if (!opt.zahlen || zahlen > 45) return;
         zahlen++;
-        const x = e.x + zufall(-8, 8), y = e.y, n = String(e.n), g = e.k ? 21 : 14, f = e.k ? '#fff3b8' : ASTLICHT[e.ast];
+        const x = e.x + zufall(-8, 8), y = e.y, n = String(e.n), g = e.k ? 29 : 20, f = e.k ? '#fff3b8' : ASTLICHT[e.ast];
         fx.push({ t: 0, dauer: e.k ? 0.75 : 0.5, zahl: true, malen(p) {
           cx.globalAlpha = p < 0.6 ? 1 : 1 - (p - 0.6) / 0.4; cx.font = '700 ' + g + 'px Overlock'; cx.textAlign = 'center';
-          cx.lineWidth = 3.5; cx.lineJoin = 'round'; cx.strokeStyle = BLEI; cx.fillStyle = f;
+          cx.lineWidth = 5; cx.lineJoin = 'round'; cx.strokeStyle = BLEI; cx.fillStyle = f;
           const Y = y - 24 * (1 - (1 - p) ** 2); cx.strokeText(n, x, Y); cx.fillText(n, x, Y);
         } });
         return;
       }
       case 'tod': splittern(e.x, e.y, FARBEN[e.art], e.art === 'koenig' ? 60 : e.elite ? 26 : 6, e.art === 'koenig' ? 340 : e.elite ? 220 : 130, e.elite || e.art === 'koenig' ? 9 : 6); if (e.elite) beben = Math.max(beben, 5); if (e.art === 'koenig') beben = 14; return;
       case 'verletzt': schmerz = 1; beben = Math.max(beben, 3 + Math.min(5, e.n / 6)); return;
-      case 'ausgewichen': dazu(0.6, p => schrift('Ausgewichen', e.x, e.y - 46 - p * 18, 15, '#d8c9ff', 1 - p)); return;
+      case 'ausgewichen': dazu(0.6, p => schrift('Ausgewichen', e.x, e.y - 46 - p * 18, 21, '#d8c9ff', 1 - p)); return;
       case 'ring': splitterring(e.x, e.y, e.r, EIS, 0.5, 30); return;
       case 'splitter': splitterring(e.x, e.y, e.r, EIS, 0.45, 22); splittern(e.x, e.y, EIS, 16, 200, 7); return;
-      case 'zweites': splitterring(e.x, e.y, 260, FEUER, 0.9, 44); beben = 10; return;
+      case 'zweites': splitterring(e.x, e.y, 390, FEUER, 0.9, 56); beben = 10; return;
       case 'kette': { const p = [e.weg[0]]; for (let i = 1; i < e.weg.length; i++) p.push(...zacken(e.weg[i - 1], e.weg[i], 10)); dazu(0.24, q => { cx.globalAlpha = 1 - q; linienzug(p, 2.2); }); return; }
       case 'blitz': { const a = [e.x + zufall(-50, 50), e.y - 240], p = [a, ...zacken(a, [e.x, e.y], 13)]; dazu(0.22, q => { cx.globalAlpha = 1 - q; linienzug(p, 2.3); }); return; }
       case 'donner': {
@@ -183,14 +183,14 @@
         dazu(0.35, p => { cx.globalAlpha = 1 - p; cx.globalCompositeOperation = 'lighter'; const r = e.r * 1.7; cx.drawImage(B.glutschein.c, e.x - r, e.y - r, 2 * r, 2 * r); cx.globalCompositeOperation = 'source-over'; }); return;
       case 'truhe': splittern(e.x, e.y, ['#ffcf45', '#ffe08a', '#c9762f'], 18, 200, 7); return;
       case 'schrein': splitterring(e.x, e.y, 90, ['#7de0ff', '#ffcf45', '#fff'], 0.6, 20); return;
-      case 'trank': dazu(0.8, p => schrift('+' + e.n, S.x, S.y - 46 - p * 22, 17, '#7dffcf', 1 - p)); return;
+      case 'trank': dazu(0.8, p => schrift('+' + e.n, S.x, S.y - 46 - p * 22, 24, '#7dffcf', 1 - p)); return;
       case 'sog': splitterring(S.x, S.y, 200, ['#7dffcf', '#2fd6a0'], 0.6, 26); return;
       case 'aufstieg': splitterring(S.x, S.y, 110, FEUER, 0.7, 24); return;
     }
   }
   function schrift(t, x, y, g, f, a) {
     cx.globalAlpha = Math.max(0, a); cx.font = '700 ' + g + 'px Overlock'; cx.textAlign = 'center'; cx.lineJoin = 'round';
-    cx.lineWidth = 4; cx.strokeStyle = BLEI; cx.strokeText(t, x, y); cx.fillStyle = f; cx.fillText(t, x, y);
+    cx.lineWidth = 5.5; cx.strokeStyle = BLEI; cx.strokeText(t, x, y); cx.fillStyle = f; cx.fillText(t, x, y);
   }
 
   // ---------- Malen ----------
@@ -217,7 +217,7 @@
     cx.globalAlpha = 0.34 + 0.03 * Math.sin(uhr * 3); st(B.licht, X, Y); cx.globalAlpha = 1;
     cx.globalCompositeOperation = 'source-over';
     // Bewuchs
-    const Z = 165;
+    const Z = 210;
     for (let i = Math.floor((X - hb - 40) / Z); i * Z < X + hb + 40; i++) for (let j = Math.floor((Y - ho - 40) / Z); j * Z < Y + hu + 40; j++) {
       const r = streu(i, j); if (r > 0.42) continue;
       st(B[r < 0.24 ? 'schilf' : r < 0.33 ? 'pilz' : 'grabstein'], (i + 0.2 + 0.6 * streu(j, i + 99)) * Z, (j + 0.2 + 0.6 * streu(i + 7, j)) * Z);
@@ -253,9 +253,9 @@
       const x = ip(e, 'x'), y = ip(e, 'y');
       const s0 = B[e.art + (e.elite ? '!' : '')], s = e.starr > 0 ? B[e.art + (e.elite ? '!' : '') + '_e'] : e.wund ? B[e.art + (e.elite ? '!' : '') + '_w'] : s0;
       cx.globalAlpha = 0.5; cx.drawImage(B.schatten.c, x - e.r * 1.4, y + e.r * 0.45, e.r * 2.8, e.r * 1.1); cx.globalAlpha = 1;
-      if (e.elite) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5; const m = { eisig: B.eisschein, dornig: B.lila }[e.elite] || B.goldschein; const R = e.elite === 'eisig' ? 115 : 62; cx.drawImage(m.c, x - R, y - R, 2 * R, 2 * R); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
+      if (e.elite) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5; const m = { eisig: B.eisschein, dornig: B.lila }[e.elite] || B.goldschein; const R = e.elite === 'eisig' ? 138 : 62; cx.drawImage(m.c, x - R, y - R, 2 * R, 2 * R); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
       if (e.art === 'koenig' && e.z === 1) {
-        cx.save(); cx.translate(x, y); cx.rotate(e.w); cx.globalAlpha = 0.18 + 0.3 * Math.min(1, e.t); cx.fillStyle = '#ff3b30'; cx.fillRect(0, -30, 300, 60); cx.restore(); cx.globalAlpha = 1;
+        cx.save(); cx.translate(x, y); cx.rotate(e.w); cx.globalAlpha = 0.18 + 0.3 * Math.min(1, e.t); cx.fillStyle = '#ff3b30'; cx.fillRect(0, -30, 350, 60); cx.restore(); cx.globalAlpha = 1;
       }
       const u = e.starr > 0 ? 0 : uhr, wuchs = Math.min(1, (S.zeit - e.seit + a) / 9);
       let w = 0, sx = 1, sy = 1, dy = 0;
@@ -325,7 +325,7 @@
     cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5; st(B.glutschein, x, y - 13); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
     stDreh(schmerz > 0.6 ? B.zauberin_w : s, x, y + dy, w, S.blick, 1);
     if (S.spiegel) { cx.globalAlpha = 0.6 + 0.2 * Math.sin(uhr * 4); cx.strokeStyle = '#a9e8ff'; cx.lineWidth = 2.5; cx.beginPath(); for (let i = 0; i <= 8; i++) { const q = i / 8 * 6.283 + uhr * 0.4; cx.lineTo(x + Math.cos(q) * 40, y + Math.sin(q) * 44); } cx.stroke(); cx.globalAlpha = 1; }
-    const b = 46; cx.fillStyle = BLEI; cx.fillRect(x - b / 2 - 2, fuss + 5, b + 4, 8); cx.fillStyle = '#ff3b57'; cx.fillRect(x - b / 2, fuss + 7, b * Math.max(0, S.leben / S.W.leben), 4);
+    const b = 46; cx.fillStyle = BLEI; cx.fillRect(x - b / 2 - 2, fuss + 5, b + 4, 10); cx.fillStyle = '#ff3b57'; cx.fillRect(x - b / 2, fuss + 7, b * Math.max(0, S.leben / S.W.leben), 6);
   }
   // Pfeile am Rand zeigen auf Truhen, Schreine, Beute und den Endgegner
   function zeiger(S, X, Y, ho) {

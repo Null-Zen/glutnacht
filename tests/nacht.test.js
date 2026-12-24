@@ -44,7 +44,7 @@ test('Sieg gibt den nächsten Grad frei, Niederlage halbiert das Gold', () => {
 
 test('Volles Tempo vom ersten Schritt an, gleich wie weit der Finger zieht', () => {
   const weit = e => { const s = mitZauber(3, { funken: 1 }); N.neu(s, 1); const S = s.nacht, x = S.x, y = S.y; N.schritt(s, e); return Math.hypot(S.x - x, S.y - y); };
-  const voll = weit({ x: 1, y: 0 }); assert.ok(Math.abs(voll - 96 / 30) < 1e-9);
+  const voll = weit({ x: 1, y: 0 }); assert.ok(Math.abs(voll - N.LAUF / 30) < 1e-9);
   for (const e of [{ x: 0.2, y: 0 }, { x: -0.5, y: 0.1 }, { x: 0.7, y: 0.7 }, { x: 3, y: -4 }]) assert.ok(Math.abs(weit(e) - voll) < 1e-9, JSON.stringify(e));
   assert.equal(weit({ x: 0, y: 0 }), 0);
 });
@@ -67,6 +67,17 @@ test('Geschosse bleiben sparsam: wenige zugleich, nie ohne Ankündigung', () => 
     }
   }
   assert.ok(schuesse > 20, 'es wird noch geschossen: ' + schuesse); assert.ok(summe / bilder < 2.5, 'im Schnitt zugleich: ' + summe / bilder);
+});
+
+test('Gegner tauchen außerhalb des sichtbaren Feldes auf', () => {
+  // Sicht auf dem iPhone 13 Pro Max, die Zauberin steht bei 52 % der Höhe
+  const b = N.BREITE / 2, hoch = N.BREITE * 926 / 428, oben = hoch * 0.52, unten = hoch * 0.48; assert.ok(Math.abs(N.SICHT_X - b) < 15 && N.SICHT_Y > unten - 20 && N.SICHT_Y < oben);
+  const s = mitZauber(4, { funken: 1 }); N.neu(s, 5); const S = s.nacht; let n = 0;
+  for (let i = 0; i < 30 * 68; i++) {   // bis kurz vor den ersten Schwarm
+    if (S.phase === 'karten') { N.waehlen(s, 0); continue; } const alt = S.nr, ax = S.x, ay = S.y; N.schritt(s, { x: 0, y: 0 }); S.leben = S.W.leben;
+    for (const e of S.gegner) if (e.seit === S.zeit && e.nr >= alt) { n++; assert.ok(Math.abs(e.x - S.x) > b || e.y - S.y < -oben || e.y - S.y > unten, `sichtbar aufgetaucht: ${e.x - S.x}, ${e.y - S.y}`); }
+  }
+  assert.ok(n > 30, 'aufgetaucht: ' + n);
 });
 
 test('Stundenglas rettet genau einmal', () => {

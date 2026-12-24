@@ -7,16 +7,17 @@
   // Trefferzone der Zauberin für Geschosse: ein Kreis genau in der Mitte der Figur, bewusst viel kleiner als sie
   // (gut 40 % ihrer Höhe). Die Oberfläche zeichnet sie um denselben Punkt
   const TREFFER = 15;
-  const LAUF = 96, SAMMELN = 46, SICHT_X = 235, SICHT_Y = 470;
+  // SICHT: halbe Breite und Höhe des sichtbaren Feldes. BREITE: so viele Welteinheiten zeigt der Bildschirm nebeneinander
+  const BREITE = 690, LAUF = 120, SAMMELN = 62, SICHT_X = 352, SICHT_Y = 705, MENGE = 440;
   const ZELLE = 48, FACH = 4096;
 
   const ARTEN = {
-    moorling: { leben: 11, v: 43, s: 8, r: 13, glut: 1 },
-    falter: { leben: 6, v: 70, s: 5, r: 10, glut: 1 },
-    wicht: { leben: 52, v: 31, s: 14, r: 18, glut: 4 },
-    spucker: { leben: 24, v: 42, s: 8, r: 14, glut: 3 },
-    hund: { leben: 28, v: 55, s: 11, r: 14, glut: 3 },
-    koenig: { leben: 5200, v: 40, s: 22, r: 38, glut: 0 }
+    moorling: { leben: 11, v: 54, s: 8, r: 13, glut: 1 },
+    falter: { leben: 6, v: 88, s: 5, r: 10, glut: 1 },
+    wicht: { leben: 52, v: 39, s: 14, r: 18, glut: 4 },
+    spucker: { leben: 24, v: 53, s: 8, r: 14, glut: 3 },
+    hund: { leben: 28, v: 69, s: 11, r: 14, glut: 3 },
+    koenig: { leben: 5200, v: 50, s: 22, r: 38, glut: 0 }
   };
   // Anführer tragen eine Eigenart. Namen haben Gegner im Spiel nicht, ihr Aussehen genügt.
   const EIGENART = ['flink', 'zaeh', 'dornig', 'eisig'];
@@ -29,7 +30,7 @@
   const REGIE = [[1.2, 'schwarm'], [2, 'anfuehrer'], [3, 'kreis'], [3.8, 'anfuehrer'], [4.6, 'schwarm'], [5.3, 'anfuehrer'],
     [6, 'kreis2'], [6.7, 'anfuehrer'], [7.4, 'schwarm'], [8, 'anfuehrer'], [8.4, 'anfuehrer'], [9, 'kreis2'], [9.4, 'anfuehrer'], [10, 'koenig']];
 
-  const bedarf = stufe => Math.round(5 + 6 * (stufe - 1) + 0.9 * (stufe - 1) * (stufe - 1));
+  const bedarf = stufe => Math.round(5 + 6.6 * (stufe - 1) + 0.9 * (stufe - 1) * (stufe - 1));
 
   function neu(stand, seed) {
     const P = stand.profil;
@@ -104,7 +105,7 @@
   // Sanfter Auftakt: In den ersten zweieinhalb Minuten sind Gegner langsamer, schwächer und weniger. 0 → 1
   const auftakt = m => Math.min(1, m / 2.5);
   function gegnerNeu(S, art, x, y, eigenart) {
-    if (S.gegner.length >= 320) return null;
+    if (S.gegner.length >= MENGE) return null;
     const A = ARTEN[art], m = Math.min(minute(S), 12), g = Heldin.GRADE[S.grad];
     const zaehigkeit = art === 'koenig' ? g.leben : (1 + 0.45 * m + 0.11 * m * m) * g.leben;
     const e = {
@@ -121,7 +122,7 @@
   }
   // Ein Punkt knapp außerhalb der Sicht
   function rand(S) {
-    const X = SICHT_X + 25, Y = SICHT_Y + 65;
+    const X = SICHT_X + 25, Y = SICHT_Y + 95;
     // Oben und unten etwas häufiger, damit nicht alles von den Seiten kommt
     if (Z.chance(S, 0.45)) return [S.x + Z.zwischen(S, -X, X), S.y + (Z.chance(S, 0.5) ? -Y : Y)];
     return [S.x + (Z.chance(S, 0.5) ? -X : X), S.y + Z.zwischen(S, -Y, Y) * 0.8];
@@ -139,8 +140,8 @@
     R.naechste -= DT;
     if (R.naechste <= 0) {
       R.naechste = 0.8;
-      const ziel = S.koenig ? 45 : Math.min(190, (16 + m * 19) * (0.5 + 0.5 * auftakt(m))), frei = ziel - S.gegner.length;
-      const n = Math.min(frei, 2 + m * 0.95), liste = mischung(m);
+      const ziel = S.koenig ? 65 : Math.min(320, (26 + m * 33) * (0.5 + 0.5 * auftakt(m))), frei = ziel - S.gegner.length;
+      const n = Math.min(frei, 3.2 + m * 1.75), liste = mischung(m);
       let spucker = 0;
       for (const e of S.gegner) if (e.art === 'spucker') spucker++;
       for (let i = 0; i < n; i++) {
@@ -154,11 +155,11 @@
       const was = REGIE[R.i++][1];
       if (was === 'schwarm') {
         const w = Z.zwischen(S, 0, Math.PI * 2);
-        for (let i = 0; i < 16 + m * 3; i++) gegnerNeu(S, 'falter', S.x + Math.cos(w) * 420 + Z.zwischen(S, -110, 110), S.y + Math.sin(w) * 520 + Z.zwischen(S, -110, 110));
+        for (let i = 0; i < 22 + m * 4; i++) gegnerNeu(S, 'falter', S.x + Math.cos(w) * 560 + Z.zwischen(S, -150, 150), S.y + Math.sin(w) * 800 + Z.zwischen(S, -150, 150));
         ev.push({ a: 'ansage', text: 'Ein Schwarm zieht auf' });
       } else if (was === 'kreis' || was === 'kreis2') {
-        const n = 26, art = was === 'kreis' ? 'moorling' : 'wicht';
-        for (let i = 0; i < n; i++) gegnerNeu(S, i % 3 && was === 'kreis2' ? 'moorling' : art, S.x + Math.cos(i / n * 6.283) * 250, S.y + Math.sin(i / n * 6.283) * 290);
+        const n = 38, art = was === 'kreis' ? 'moorling' : 'wicht';
+        for (let i = 0; i < n; i++) gegnerNeu(S, i % 3 && was === 'kreis2' ? 'moorling' : art, S.x + Math.cos(i / n * 6.283) * 365, S.y + Math.sin(i / n * 6.283) * 430);
         ev.push({ a: 'ansage', text: 'Sie kreisen dich ein' });
       } else if (was === 'anfuehrer') {
         const [x, y] = rand(S), art = Z.waehle(S, m < 3 ? ['moorling'] : ['moorling', 'wicht', 'hund']);
@@ -175,7 +176,7 @@
       if (S.orte.some(o => o.art === art)) continue;
       R[art] -= DT;
       if (R[art] <= 0) {
-        const w = Z.zwischen(S, 0, Math.PI * 2), d = Z.zwischen(S, 380, 620);
+        const w = Z.zwischen(S, 0, Math.PI * 2), d = Z.zwischen(S, 540, 880);
         S.orte.push({ art, x: S.x + Math.cos(w) * d, y: S.y + Math.sin(w) * d, segen: art === 'schrein' ? Z.waehle(S, Object.keys(SEGEN)) : '' });
         R[art] = art === 'truhe' ? 65 : 55;
       }
@@ -234,8 +235,8 @@
         const [vx, vy] = G.KI.gegner[e.art](S, e, DT, mittel);
         e.x += vx * f * DT; e.y += vy * f * DT;
         // Dornige Anführer spucken nach sichtbarem Ausholen drei Dornen im Fächer auf die Zauberin
-        if (e.elite === 'dornig') { e.tt += DT; if (e.tt > 4.5) { e.tt = 0; if (d < 380) for (let k = -1; k < 2; k++) mittel.schiessen(e, Math.atan2(dy, dx) + k * 0.35, 105, e.s * 0.6); } }
-        if (e.elite === 'eisig' && d < 115) kalt = true;
+        if (e.elite === 'dornig') { e.tt += DT; if (e.tt > 4.5) { e.tt = 0; if (d < 450) for (let k = -1; k < 2; k++) mittel.schiessen(e, Math.atan2(dy, dx) + k * 0.35, 125, e.s * 0.6); } }
+        if (e.elite === 'eisig' && d < 138) kalt = true;
       }
       // Zu weit abgehängt: auf der anderen Seite wieder auftauchen
       if (Math.abs(dx) > SICHT_X + 190 || Math.abs(dy) > SICHT_Y + 190) {
@@ -275,7 +276,7 @@
       if (!ziele.length) return false;
       for (let i = 0; i < w.anzahl; i++) {
         const z = ziele[i % ziele.length], streu = i >= ziele.length ? (Math.ceil((i - ziele.length + 1) / 2) * 0.16 * (i % 2 ? 1 : -1)) : 0;
-        schuss(S, 'funke', Math.atan2(z.y - S.y, z.x - S.x) + streu, w.tempo, w.schaden, 1, 1.6);
+        schuss(S, 'funke', Math.atan2(z.y - S.y, z.x - S.x) + streu, w.tempo, w.schaden, 1, 2.2);
       }
       ev.push({ a: 'wurf', ast: 'glut' });
       return true;
@@ -284,7 +285,7 @@
       const z = naechste(S, 1)[0];
       if (!z) return false;
       const r = Math.atan2(z.y - S.y, z.x - S.x);
-      for (let i = 0; i < w.anzahl; i++) schuss(S, 'dorn', r + (i - (w.anzahl - 1) / 2) * 0.2, w.tempo, w.schaden, w.durch, 1.5);
+      for (let i = 0; i < w.anzahl; i++) schuss(S, 'dorn', r + (i - (w.anzahl - 1) / 2) * 0.2, w.tempo, w.schaden, w.durch, 2);
       ev.push({ a: 'wurf', ast: 'frost' });
       return true;
     },
@@ -300,7 +301,7 @@
       return true;
     },
     springfunke(S, w, ev) {
-      let e = naechste(S, 1, 260)[0];
+      let e = naechste(S, 1, 390)[0];
       if (!e) return false;
       const weg = [[S.x, S.y - 10]], traf = [];
       for (let i = 0; i <= w.spruenge && e; i++) {
@@ -483,7 +484,7 @@
     for (const f of S.funde) {
       f.ax = f.x; f.ay = f.y;
       const dx = S.x - f.x, dy = S.y - f.y, d = Math.hypot(dx, dy);
-      if (!f.zu && d < (f.art === 'ding' ? Math.max(30, weite * 0.6) : weite)) f.zu = 120;
+      if (!f.zu && d < (f.art === 'ding' ? Math.max(40, weite * 0.6) : weite)) f.zu = 120;
       if (!f.zu) continue;
       f.zu += 700 * DT;
       const s = f.zu * DT;
@@ -511,7 +512,7 @@
     S.funde = S.funde.filter(f => !f.weg);
     for (const o of S.orte) {
       const d = Math.hypot(o.x - S.x, o.y - S.y);
-      if (d > 1300) o.weg = true;
+      if (d > 1900) o.weg = true;
       if (d > 34) continue;
       o.weg = true;
       if (o.art === 'truhe') {
@@ -631,7 +632,7 @@
     if (S.leben <= 0) {
       if (W.besonders.zweitesleben && !S.zweites) {
         S.zweites = true; S.leben = W.leben * 0.5;
-        for (const e of S.gegner) if (Math.hypot(e.x - S.x, e.y - S.y) < 260) erstarren(e, 3);
+        for (const e of S.gegner) if (Math.hypot(e.x - S.x, e.y - S.y) < 390) erstarren(e, 3);
         ev.push({ a: 'zweites', x: S.x, y: S.y });
       } else { S.leben = 0; ende(stand, false, ev); return ev; }
     }
@@ -641,7 +642,7 @@
   }
 
   G.Nacht = {
-    DT, SCHRITTE, DAUER, TREFFER, ARTEN, EIGENART, SEGEN, SEGENSDAUER, SICHT_X, SICHT_Y, REGIE,
+    DT, SCHRITTE, DAUER, TREFFER, BREITE, LAUF, MENGE, ARTEN, EIGENART, SEGEN, SEGENSDAUER, SICHT_X, SICHT_Y, REGIE,
     neu, schritt, waehlen, mischen, aufgeben, werteNeu, bedarf, gesamtraenge, gesamtstufe, kartenLegen, minute
   };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

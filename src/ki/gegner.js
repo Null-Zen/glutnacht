@@ -25,12 +25,12 @@
       const [vx, vy, d] = zu(S, e, e.v);
       e.t += dt;
       if (e.z === 1) {
-        if (e.t > 0.6) { e.z = 0; e.t = Z.zwischen(S, 0, 0.8); mittel.schiessen(e, Math.atan2(S.y - e.y, S.x - e.x), 110, e.s); }
+        if (e.t > 0.6) { e.z = 0; e.t = Z.zwischen(S, 0, 0.8); mittel.schiessen(e, Math.atan2(S.y - e.y, S.x - e.x), 130, e.s); }
         return [0, 0];
       }
-      if (e.t > 4 && d < 260 && S.feind.length < 2) { e.z = 1; e.t = 0; return [0, 0]; }
-      if (d < 150) return [-vx * 0.8, -vy * 0.8];
-      if (d < 200) return [-vy * 0.4, vx * 0.4];
+      if (e.t > 4 && d < 360 && S.feind.length < 2) { e.z = 1; e.t = 0; return [0, 0]; }
+      if (d < 190) return [-vx * 0.8, -vy * 0.8];
+      if (d < 260) return [-vy * 0.4, vx * 0.4];
       return [vx, vy];
     },
 
@@ -44,9 +44,9 @@
       }
       if (e.z === 2) {
         if (e.t > 0.6) { e.z = 0; e.t = 0; }
-        return [Math.cos(e.w) * 255, Math.sin(e.w) * 255];
+        return [Math.cos(e.w) * 310, Math.sin(e.w) * 310];
       }
-      if (d < 165 && e.t > 2.4) { e.z = 1; e.t = 0; }
+      if (d < 200 && e.t > 2.4) { e.z = 1; e.t = 0; }
       return [vx, vy];
     },
 
@@ -70,13 +70,13 @@
       }
       if (e.z === 2) {
         if (e.t > 0.95) { e.z = 0; e.t = 0; }
-        return [Math.cos(e.w) * 300, Math.sin(e.w) * 300];
+        return [Math.cos(e.w) * 370, Math.sin(e.w) * 370];
       }
       if (e.z === 3) {   // kurz stillstehen, dann ein Kranz
         const n = wild ? 10 : 8;
         if (e.t > 0.8) {
           e.t = 0; e.z = 0;
-          for (let i = 0; i < n; i++) mittel.schiessen(e, e.w + i / n * Math.PI * 2, 100, e.s * 0.6);
+          for (let i = 0; i < n; i++) mittel.schiessen(e, e.w + i / n * Math.PI * 2, 120, e.s * 0.6);
         }
         return [0, 0];
       }

@@ -8,14 +8,14 @@
     let x = 0, y = 0, druck = 0;
     for (const e of S.gegner) {
       const dx = S.x - e.x, dy = S.y - e.y, d = Math.hypot(dx, dy) - e.r;
-      const weit = e.art === 'koenig' ? 190 : 95;
+      const weit = e.art === 'koenig' ? 230 : 115;
       if (d > weit) continue;
       const k = (weit - d) / weit, s = k * k * (e.elite || e.art === 'koenig' ? 4 : 1);
       x += dx / (d + e.r) * s; y += dy / (d + e.r) * s; druck += s;
     }
     for (const p of S.feind) {
       const dx = S.x - p.x, dy = S.y - p.y, d = Math.hypot(dx, dy);
-      if (d > 90 || dx * p.vx + dy * p.vy < 0) continue;
+      if (d > 110 || dx * p.vx + dy * p.vy < 0) continue;
       // seitlich aus der Flugbahn
       const v = Math.hypot(p.vx, p.vy), seite = (dx * -p.vy + dy * p.vx) >= 0 ? 1 : -1;
       x += -p.vy / v * seite * 1.2; y += p.vx / v * seite * 1.2;
