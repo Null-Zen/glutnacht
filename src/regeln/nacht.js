@@ -145,7 +145,7 @@
       for (const e of S.gegner) if (e.art === 'spucker') spucker++;
       for (let i = 0; i < n; i++) {
         let art = Z.gewichtet(S, liste, a => a[1])[0];
-        if (art === 'spucker' && spucker++ > 11) art = 'moorling';
+        if (art === 'spucker' && spucker++ >= (m < 6 ? 2 : 3)) art = 'moorling';
         const [x, y] = rand(S);
         gegnerNeu(S, art, x, y);
       }
@@ -214,7 +214,7 @@
 
   function gegnerZiehen(S, ev) {
     const mittel = {
-      schiessen(e, w, v, s) { if (S.feind.length < 160) S.feind.push({ x: e.x, y: e.y, ax: e.x, ay: e.y, vx: Math.cos(w) * v, vy: Math.sin(w) * v, s, rest: 5 }); },
+      schiessen(e, w, v, s) { if (S.feind.length < 24) S.feind.push({ x: e.x, y: e.y, ax: e.x, ay: e.y, vx: Math.cos(w) * v, vy: Math.sin(w) * v, s, rest: 5 }); },
       rufen(art, x, y) { gegnerNeu(S, art, x, y); }
     };
     const mantel = S.W.zauber.reifmantel, n = S.gegner.length;
@@ -233,7 +233,8 @@
         if (mantel && d < mantel.radius) f *= 1 - Math.min(0.6, mantel.bremse);
         const [vx, vy] = G.KI.gegner[e.art](S, e, DT, mittel);
         e.x += vx * f * DT; e.y += vy * f * DT;
-        if (e.elite === 'dornig') { e.tt += DT; if (e.tt > 3.4) { e.tt = 0; for (let k = 0; k < 8; k++) mittel.schiessen(e, k / 8 * 6.283, 105, e.s * 0.5); } }
+        // Dornige Anführer spucken nach sichtbarem Ausholen drei Dornen im Fächer auf die Zauberin
+        if (e.elite === 'dornig') { e.tt += DT; if (e.tt > 4.5) { e.tt = 0; if (d < 380) for (let k = -1; k < 2; k++) mittel.schiessen(e, Math.atan2(dy, dx) + k * 0.35, 105, e.s * 0.6); } }
         if (e.elite === 'eisig' && d < 115) kalt = true;
       }
       // Zu weit abgehängt: auf der anderen Seite wieder auftauchen

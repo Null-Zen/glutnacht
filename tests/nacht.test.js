@@ -54,6 +54,21 @@ test('Dornen treffen nur in der Mitte der Zauberin, in alle Richtungen gleich we
   assert.ok(trifft(0, 0)); for (let i = 0; i < 16; i++) { const c = Math.cos(i / 16 * 6.283), d = Math.sin(i / 16 * 6.283); assert.ok(trifft(c * 14.5, d * 14.5)); assert.ok(!trifft(c * 15.5, d * 15.5)); }
 });
 
+test('Geschosse bleiben sparsam: wenige zugleich, nie ohne Ankündigung', () => {
+  let bilder = 0, summe = 0, schuesse = 0;
+  for (let b = 0; b < 6; b++) {
+    const s = Stand.neu(b * 31 + 5); G.KI.spieler.lager(s, ['glut', 'frost', 'sturm'][b % 3]); N.neu(s, b * 77 + 1); const S = s.nacht, bereit = new Map();
+    for (let i = 0; i < 30 * 60 * 11 && S.phase !== 'ende'; i++) {
+      if (S.phase === 'karten') { N.waehlen(s, 0); continue; }
+      for (const e of S.gegner) if (e.art === 'spucker') bereit.set(e.nr, e.z === 1 ? (bereit.get(e.nr) || 0) + 1 : 0);
+      const spuckt = S.gegner.filter(e => e.art === 'spucker' && e.z === 1).map(e => e.nr); N.schritt(s, G.KI.spieler.bewegung(S)); S.leben = S.W.leben;
+      for (const e of S.gegner) if (spuckt.includes(e.nr) && e.z === 0) { schuesse++; assert.ok(bereit.get(e.nr) >= 15, 'vor dem Spucken mindestens eine halbe Sekunde aufgebläht'); }
+      assert.ok(S.feind.length <= 24); if (!S.koenig) { bilder++; summe += S.feind.length; assert.ok(S.gegner.filter(e => e.art === 'spucker').length <= 3); }
+    }
+  }
+  assert.ok(schuesse > 20, 'es wird noch geschossen: ' + schuesse); assert.ok(summe / bilder < 2.5, 'im Schnitt zugleich: ' + summe / bilder);
+});
+
 test('Stundenglas rettet genau einmal', () => {
   const s = mitZauber(9, { funken: 1 }); s.profil.angelegt.amulett = G.Beute.erzeugen(s.profil, 20, 0, { einzel: 'ahninnenglas' }); N.neu(s, 1);
   s.nacht.leben = -5; N.schritt(s, { x: 0, y: 0 }); assert.equal(s.nacht.phase, 'lauf'); assert.ok(s.nacht.leben > 0); s.nacht.leben = -5; N.schritt(s, { x: 0, y: 0 }); assert.equal(s.nacht.phase, 'ende');

@@ -261,8 +261,10 @@
       let w = 0, sx = 1, sy = 1, dy = 0;
       if (e.art === 'falter') { sx = 0.72 + 0.28 * Math.abs(Math.sin(u * 11 + e.nr)); dy = -6 + Math.sin(u * 4 + e.nr) * 3; }
       else if (e.art === 'hund') { sx = (e.z === 2 ? Math.cos(e.w) : S.x - e.x) < 0 ? -1 : 1; if (e.z === 1) { sy = 0.8; dy = 4; } else w = Math.sin(u * 9 + e.nr) * 0.07; }
-      else if (e.art === 'koenig') { w = e.z === 1 ? zufall(-0.03, 0.03) : Math.sin(u * 2.4) * 0.035; sy = 1 + Math.sin(u * 3) * 0.02; }
+      else if (e.art === 'koenig') { w = e.z === 1 ? zufall(-0.03, 0.03) : Math.sin(u * 2.4) * 0.035; sy = 1 + Math.sin(u * 3) * 0.02; if (e.z === 3) sx = sy = 1 + 0.18 * Math.min(1, e.t / 0.7); }
+      else if (e.art === 'spucker' && e.z === 1) sx = sy = 1 + 0.35 * Math.min(1, e.t / 0.5);   // bläht sich vor dem Spucken auf
       else { w = Math.sin(u * 5.5 + e.nr) * 0.09; sy = 1 + Math.sin(u * 11 + e.nr) * 0.04; }
+      if (e.elite === 'dornig' && e.tt > 3.8) { const q = 1 + 0.25 * Math.min(1, (e.tt - 3.8) / 0.5); sx *= q; sy *= q; }
       stDreh(s, x, y + e.r + 3 - s.h / 2 * sy + dy, w, sx * wuchs, sy * wuchs);
       if (e.elite && e.leben < e.voll) { const b = 58, Y0 = y + e.r + 3 - s.h - 6; cx.fillStyle = BLEI; cx.fillRect(x - b / 2 - 1.5, Y0 - 1.5, b + 3, 7); cx.fillStyle = '#ff3b57'; cx.fillRect(x - b / 2, Y0, b * Math.max(0, e.leben / e.voll), 4); }
     }

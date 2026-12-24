@@ -19,14 +19,16 @@
       return [vx - vy * s, vy + vx * s];
     },
 
-    // Hält Abstand und spuckt Dornen
+    // Hält Abstand, bläht sich sichtbar auf und spuckt dann einen einzelnen Dorn. z: 0 = laufen, 1 = aufblähen
+    // Fliegt schon genug, wartet er: Geschosse sind die Ausnahme, die Gefahr ist das Gedränge
     spucker(S, e, dt, mittel) {
       const [vx, vy, d] = zu(S, e, e.v);
       e.t += dt;
-      if (e.t > 3.2 && d < 330) {
-        e.t = Z.zwischen(S, 0, 0.6);
-        mittel.schiessen(e, Math.atan2(S.y - e.y, S.x - e.x), 125, e.s);
+      if (e.z === 1) {
+        if (e.t > 0.6) { e.z = 0; e.t = Z.zwischen(S, 0, 0.8); mittel.schiessen(e, Math.atan2(S.y - e.y, S.x - e.x), 110, e.s); }
+        return [0, 0];
       }
+      if (e.t > 4 && d < 260 && S.feind.length < 2) { e.z = 1; e.t = 0; return [0, 0]; }
       if (d < 150) return [-vx * 0.8, -vy * 0.8];
       if (d < 200) return [-vy * 0.4, vx * 0.4];
       return [vx, vy];
@@ -48,7 +50,7 @@
       return [vx, vy];
     },
 
-    // Der Moorkönig wechselt zwischen Schreiten, Sporenkranz, Ansturm und Ruf.
+    // Der Moorkönig wechselt zwischen Schreiten, Ansturm, Ruf und einem einzelnen Sporenkranz mit breiten Lücken.
     // z: 0 schreiten, 1 ausholen (Ansturm), 2 Ansturm, 3 Sporen, 4 Ruf
     koenig(S, e, dt, mittel) {
       const [vx, vy] = zu(S, e, e.v), wild = e.leben < e.voll * 0.5;
@@ -56,7 +58,7 @@
       if (e.z === 0) {
         if (e.t > (wild ? 1.8 : 2.8)) {
           e.t = 0; e.folge = (e.folge || 0) + 1;
-          e.z = [1, 3, 4, 3][e.folge % 4];
+          e.z = [1, 3, 1, 4][e.folge % 4];
           e.w = Math.atan2(S.y - e.y, S.x - e.x); e.n = 0;
         }
         return [vx, vy];
@@ -70,12 +72,11 @@
         if (e.t > 0.95) { e.z = 0; e.t = 0; }
         return [Math.cos(e.w) * 300, Math.sin(e.w) * 300];
       }
-      if (e.z === 3) {
-        const ringe = wild ? 3 : 2, n = 12;
-        if (e.t > 0.5) {
-          e.t = 0;
-          for (let i = 0; i < n; i++) mittel.schiessen(e, e.w + (i + e.n * 0.5) / n * Math.PI * 2, 100, e.s * 0.6);
-          if (++e.n >= ringe) e.z = 0;
+      if (e.z === 3) {   // kurz stillstehen, dann ein Kranz
+        const n = wild ? 10 : 8;
+        if (e.t > 0.8) {
+          e.t = 0; e.z = 0;
+          for (let i = 0; i < n; i++) mittel.schiessen(e, e.w + i / n * Math.PI * 2, 100, e.s * 0.6);
         }
         return [0, 0];
       }
