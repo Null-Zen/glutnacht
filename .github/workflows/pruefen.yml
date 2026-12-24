@@ -49,19 +49,29 @@ jobs:
       - run: npm run bauen
       - run: gh release create "$FASSUNG" dist/Glutnacht.html --target "$GITHUB_SHA" --title "Glutnacht $FASSUNG" --notes "Eine Datei, läuft ohne Internet. Fürs iPhone besser die Seite aus der README auf den Home-Bildschirm legen, sie aktualisiert sich selbst."
         env: { GH_TOKEN: "${{ github.token }}" }
-  seite:
-    name: Seite
+  # Verpacken und Veröffentlichen sind getrennt: Hakt GitHub beim Veröffentlichen, lässt sich nur das wiederholen.
+  # Der Name enthält den Versuch, denn zwei gleichnamige Pakete in einem Lauf lehnt GitHub ab.
+  paket:
+    name: Paket für die Seite
     needs: [regeln, oberflaeche]
     runs-on: ubuntu-latest
-    permissions: { contents: read, pages: write, id-token: write }
-    environment: { name: github-pages, url: "${{ steps.seite.outputs.page_url }}" }
+    outputs: { name: "${{ steps.name.outputs.name }}" }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - run: npm run bauen
-      - uses: actions/configure-pages@v6
+      - id: name
+        run: echo "name=seite-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v5
-        with: { path: dist/seite }
+        with: { path: dist/seite, name: "${{ steps.name.outputs.name }}" }
+  seite:
+    name: Seite
+    needs: paket
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write, actions: read }
+    environment: { name: github-pages, url: "${{ steps.seite.outputs.page_url }}" }
+    steps:
       - id: seite
         uses: actions/deploy-pages@v5
+        with: { artifact_name: "${{ needs.paket.outputs.name }}" }
