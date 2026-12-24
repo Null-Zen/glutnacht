@@ -102,15 +102,15 @@
     zuckblitz: {
       name: 'Zuckblitz', ast: 'sturm', reihe: 1, spalte: 1, aktiv: true, braucht: [],
       synergie: { springfunke: 0.04, donner: 0.05 },
-      text: 'Ein Blitz schlägt in einen zufälligen Gegner ein. Mal kitzelt er, mal fällt er Bäume.',
-      werte: r => ({ schaden: 18 + 8 * (r - 1), takt: 0.95, anzahl: 1 + Math.floor(r / 3), weite: 230 }),
-      zeilen: w => [['Schaden', f0(w.schaden * 0.3) + '–' + f0(w.schaden * 1.7)], ['Blitze', w.anzahl], ['Alle', f1(w.takt) + ' s']]
+      text: 'Ein Blitz betäubt einen nahen Gegner kurz. Mal kitzelt er, mal fällt er Bäume.',
+      werte: r => ({ schaden: 25 + 11 * (r - 1), takt: 0.85, anzahl: 1 + Math.floor((r + 1) / 3), weite: 230, starr: 0.4 }),
+      zeilen: w => [['Schaden', f0(w.schaden * 0.3) + '–' + f0(w.schaden * 1.7)], ['Blitze', w.anzahl], ['Betäubt', f1(w.starr) + ' s'], ['Alle', f1(w.takt) + ' s']]
     },
     springfunke: {
       name: 'Springfunke', ast: 'sturm', reihe: 2, spalte: 0, aktiv: true, braucht: ['zuckblitz'],
       synergie: { zuckblitz: 0.05 },
       text: 'Ein Funke springt von Gegner zu Gegner.',
-      werte: r => ({ schaden: 15 + 7.5 * (r - 1), takt: 2.1, spruenge: 3 + Math.floor(r / 2), weite: 120 }),
+      werte: r => ({ schaden: 19 + 9.5 * (r - 1), takt: 1.8, spruenge: 3 + Math.floor(r / 2), weite: 120 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Ziele', w.spruenge + 1], ['Alle', f1(w.takt) + ' s']]
     },
     windschritt: {
@@ -123,7 +123,7 @@
       name: 'Sturmkugel', ast: 'sturm', reihe: 3, spalte: 0, aktiv: true, braucht: ['springfunke'],
       synergie: { springfunke: 0.05, zuckblitz: 0.03 },
       text: 'Eine träge Kugel treibt davon und überschüttet Gegner mit Schlägen.',
-      werte: r => ({ schaden: 9 + 4.5 * (r - 1), takt: 5, dauer: 4, radius: 88 + 3 * r, ziele: 3 + Math.floor(r / 4), tempo: 52 }),
+      werte: r => ({ schaden: 12 + 6 * (r - 1), takt: 4.6, dauer: 4, radius: 88 + 3 * r, ziele: 3 + Math.floor(r / 4), tempo: 52 }),
       zeilen: w => [['Schaden je 0,3 s', f0(w.schaden)], ['Ziele', w.ziele], ['Umkreis', f0(w.radius)], ['Alle', f1(w.takt) + ' s']]
     },
     donner: {

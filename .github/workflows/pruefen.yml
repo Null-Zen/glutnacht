@@ -1,0 +1,67 @@
+# Nach jeder Änderung auf main: Tests, dann Veröffentlichung. Schlägt ein Test fehl, wird nichts veröffentlicht.
+name: Prüfen und veröffentlichen
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: veroeffentlichen
+  cancel-in-progress: false
+env:
+  FASSUNG: v1.0.${{ github.run_number }}
+jobs:
+  regeln:
+    name: Regeln
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm run test:regeln
+  oberflaeche:
+    name: Oberfläche (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run test:oberflaeche
+        env: { BROWSER: "${{ matrix.browser }}" }
+  release:
+    name: Release
+    needs: [regeln, oberflaeche]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm run bauen
+      - run: gh release create "$FASSUNG" dist/Glutnacht.html --target "$GITHUB_SHA" --title "Glutnacht $FASSUNG" --notes "Eine Datei, läuft ohne Internet. Fürs iPhone besser die Seite aus der README auf den Home-Bildschirm legen, sie aktualisiert sich selbst."
+        env: { GH_TOKEN: "${{ github.token }}" }
+  seite:
+    name: Seite
+    needs: [regeln, oberflaeche]
+    runs-on: ubuntu-latest
+    permissions: { contents: read, pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.seite.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm run bauen
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: dist/seite }
+      - id: seite
+        uses: actions/deploy-pages@v5

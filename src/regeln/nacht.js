@@ -26,7 +26,7 @@
   const REGIE = [[1.2, 'schwarm'], [2, 'anfuehrer'], [3, 'kreis'], [3.8, 'anfuehrer'], [4.6, 'schwarm'], [5.3, 'anfuehrer'],
     [6, 'kreis2'], [6.7, 'anfuehrer'], [7.4, 'schwarm'], [8, 'anfuehrer'], [8.4, 'anfuehrer'], [9, 'kreis2'], [9.4, 'anfuehrer'], [10, 'koenig']];
 
-  const bedarf = stufe => Math.round(5 + 5 * (stufe - 1) + 0.55 * (stufe - 1) * (stufe - 1));
+  const bedarf = stufe => Math.round(5 + 6 * (stufe - 1) + 0.9 * (stufe - 1) * (stufe - 1));
 
   function neu(stand, seed) {
     const P = stand.profil;
@@ -98,13 +98,15 @@
 
   // ---------- Gegner ----------
   const minute = S => S.zeit / SCHRITTE / 60;
+  // Sanfter Auftakt: In den ersten zweieinhalb Minuten sind Gegner langsamer, schwächer und weniger. 0 → 1
+  const auftakt = m => Math.min(1, m / 2.5);
   function gegnerNeu(S, art, x, y, eigenart) {
     if (S.gegner.length >= 320) return null;
     const A = ARTEN[art], m = Math.min(minute(S), 12), g = Heldin.GRADE[S.grad];
-    const zaehigkeit = art === 'koenig' ? g.leben : (1 + 0.3 * m + 0.05 * m * m) * g.leben;
+    const zaehigkeit = art === 'koenig' ? g.leben : (1 + 0.45 * m + 0.11 * m * m) * g.leben;
     const e = {
-      nr: S.nr++, art, x, y, ax: x, ay: y, leben: A.leben * zaehigkeit, voll: 0, v: A.v * Z.zwischen(S, 0.9, 1.1),
-      s: A.s * (1 + 0.06 * m) * g.schaden, r: A.r, t: Z.zwischen(S, 0, 2), z: 0, hieb: 0, starr: 0, lang: 0, wund: 0
+      nr: S.nr++, art, x, y, ax: x, ay: y, leben: A.leben * zaehigkeit, voll: 0, v: A.v * Z.zwischen(S, 0.9, 1.1) * (0.7 + 0.3 * auftakt(m)),
+      s: A.s * (0.8 + 0.12 * m) * (0.45 + 0.55 * auftakt(m)) * g.schaden, r: A.r, t: Z.zwischen(S, 0, 2), z: 0, hieb: 0, starr: 0, lang: 0, wund: 0, seit: S.zeit
     };
     if (eigenart) {
       e.elite = eigenart;
@@ -116,7 +118,7 @@
   }
   // Ein Punkt knapp außerhalb der Sicht
   function rand(S) {
-    const X = SICHT_X + 25, Y = SICHT_Y + 25;
+    const X = SICHT_X + 25, Y = SICHT_Y + 65;
     // Oben und unten etwas häufiger, damit nicht alles von den Seiten kommt
     if (Z.chance(S, 0.45)) return [S.x + Z.zwischen(S, -X, X), S.y + (Z.chance(S, 0.5) ? -Y : Y)];
     return [S.x + (Z.chance(S, 0.5) ? -X : X), S.y + Z.zwischen(S, -Y, Y) * 0.8];
@@ -134,7 +136,7 @@
     R.naechste -= DT;
     if (R.naechste <= 0) {
       R.naechste = 0.8;
-      const ziel = S.koenig ? 45 : Math.min(190, 16 + m * 19), frei = ziel - S.gegner.length;
+      const ziel = S.koenig ? 45 : Math.min(190, (16 + m * 19) * (0.5 + 0.5 * auftakt(m))), frei = ziel - S.gegner.length;
       const n = Math.min(frei, 2 + m * 0.95), liste = mischung(m);
       let spucker = 0;
       for (const e of S.gegner) if (e.art === 'spucker') spucker++;
@@ -172,7 +174,7 @@
       if (R[art] <= 0) {
         const w = Z.zwischen(S, 0, Math.PI * 2), d = Z.zwischen(S, 380, 620);
         S.orte.push({ art, x: S.x + Math.cos(w) * d, y: S.y + Math.sin(w) * d, segen: art === 'schrein' ? Z.waehle(S, Object.keys(SEGEN)) : '' });
-        R[art] = art === 'truhe' ? 50 : 55;
+        R[art] = art === 'truhe' ? 65 : 55;
       }
     }
   }
@@ -283,12 +285,13 @@
       return true;
     },
     zuckblitz(S, w, ev) {
-      const nah = S.gegner.filter(e => e.leben > 0 && sichtbar(S, e) && (e.x - S.x) ** 2 + (e.y - S.y) ** 2 < w.weite * w.weite);
+      const nah = naechste(S, 5 + w.anzahl, w.weite);
       if (!nah.length) return false;
       for (let i = 0; i < w.anzahl; i++) {
         const e = Z.waehle(S, nah);
         ev.push({ a: 'blitz', x: e.x, y: e.y });
         treffen(S, e, w.schaden * Z.zwischen(S, 0.3, 1.7), 'sturm', 'zuckblitz', ev);
+        erstarren(e, w.starr);
       }
       return true;
     },
@@ -458,17 +461,17 @@
       S.anfuehrer++;
       for (let i = 0; i < 6; i++) glutLegen(S, e.x + streu(), e.y + streu(), 5 + Math.floor(minute(S)));
       dingLegen(stand, e.x + streu(), e.y + streu(), { mind: 1 }, 3);
-      if (Z.chance(S, 0.4 * (1 + S.W.fund))) dingLegen(stand, e.x + streu(), e.y + streu(), null, 3);
+      if (Z.chance(S, 0.25 * (1 + S.W.fund))) dingLegen(stand, e.x + streu(), e.y + streu(), null, 3);
       fund(S, 'gold', e.x + streu(), e.y + streu(), { n: Z.ganz(S, 12, 24) });
       if (Z.chance(S, 0.5)) fund(S, 'trank', e.x + streu(), e.y + streu());
       return;
     }
     glutLegen(S, e.x, e.y, A.glut);
     const r = Z.zahl(S), f = 1 + S.W.fund;
-    if (r < 0.0032 * f) dingLegen(stand, e.x, e.y, null);
-    else if (r < 0.028) fund(S, 'gold', e.x + 6, e.y, { n: Z.ganz(S, 2, 5) + Math.floor(minute(S) / 2) });
-    else if (r < 0.034) fund(S, 'trank', e.x - 6, e.y);
-    else if (r < 0.035) fund(S, 'sog', e.x, e.y);
+    if (r < 0.0009 * f) dingLegen(stand, e.x, e.y, null);
+    else if (r < 0.018) fund(S, 'gold', e.x + 6, e.y, { n: Z.ganz(S, 2, 5) + Math.floor(minute(S) / 2) });
+    else if (r < 0.0235) fund(S, 'trank', e.x - 6, e.y);
+    else if (r < 0.0243) fund(S, 'sog', e.x, e.y);
   }
 
   function sammeln(stand, ev) {

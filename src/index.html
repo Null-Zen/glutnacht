@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glutnacht">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#0b0d14">
+<title>Glutnacht</title>
+<link rel="stylesheet" href="stil/schriften.css">
+<link rel="stylesheet" href="stil/spiel.css">
+</head>
+<body>
+<main id="spiel">
+  <canvas id="feld" aria-label="Spielfeld"></canvas>
+  <div id="anzeige" hidden>
+    <div class="erf"><i id="h-erf"></i></div>
+    <div class="links"><b id="h-stufe"></b><span id="h-besiegt"></span></div>
+    <div id="h-zeit"></div>
+    <div class="rechts"><span class="muenzen"><i></i><b id="h-gold"></b></span><button data-tat="pause" aria-label="Pause"><span></span><em id="h-besser"></em></button></div>
+    <div id="h-gegner" hidden><i id="h-gegnerleben"></i></div>
+    <div id="h-segen"></div>
+  </div>
+  <div id="ansage" role="status"></div>
+  <div id="lager"></div>
+  <div id="fenster" hidden></div>
+  <div id="blatt" hidden></div>
+  <div id="meldungen" role="status"></div>
+  <div id="drehen"><p>Bitte halte das Handy hochkant.</p></div>
+</main>
+<script src="regeln/zufall.js"></script>
+<script src="regeln/zauber.js"></script>
+<script src="regeln/beute.js"></script>
+<script src="regeln/heldin.js"></script>
+<script src="ki/gegner.js"></script>
+<script src="regeln/nacht.js"></script>
+<script src="regeln/stand.js"></script>
+<script src="oberflaeche/grafik.js"></script>
+<script src="oberflaeche/leinwand.js"></script>
+<script src="oberflaeche/ton.js"></script>
+<script src="oberflaeche/masken.js"></script>
+<script src="oberflaeche/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+// Eine ganze Nacht mit dem Finger, vom ersten Start bis zurück ins Lager
+const test = require('node:test'), assert = require('node:assert/strict');
+const { starten } = require('./browser');
+const { G } = require('./hilfe');
+
+test('Erste Nacht komplett: Zauber wählen, wischen, Karten, Pause, Ende, Punkt vergeben', { timeout: 170000 }, async () => {
+  const s = await starten(), { p, finger, tippen, lesen } = s;
+  try {
+    await tippen('[data-tat=los]'); await p.waitForSelector('[data-tat="anfang:eisdorn"]'); await tippen('[data-tat="anfang:eisdorn"]');
+    assert.match(await p.textContent('#ansage'), /Ziehe den Finger/);
+    // Wischen in vier Richtungen bewegt die Zauberin dorthin
+    for (const [dx, dy] of [[120, 0], [0, 120], [-120, 0], [0, -120]]) {
+      const vor = await lesen(() => [Glutnacht.App.A.stand.nacht.x, Glutnacht.App.A.stand.nacht.y]);
+      await finger.wischen(214, 640, 214 + dx, 640 + dy, 350);
+      const nach = await lesen(() => [Glutnacht.App.A.stand.nacht.x, Glutnacht.App.A.stand.nacht.y]);
+      const weg = (nach[0] - vor[0]) * Math.sign(dx) + (nach[1] - vor[1]) * Math.sign(dy); assert.ok(weg > 15, `Richtung ${dx},${dy}: ${weg}`);
+      assert.ok(Math.abs(dx ? nach[1] - vor[1] : nach[0] - vor[0]) < 6);
+    }
+    // Losgelassen bleibt sie stehen
+    const a = await lesen(() => Glutnacht.App.A.stand.nacht.x); await p.waitForTimeout(150); const b = await lesen(() => Glutnacht.App.A.stand.nacht.x); await p.waitForTimeout(150);
+    assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht.x), b, 'steht still, vorher ' + a);
+    // Pause hält die Zeit an
+    await tippen('[data-tat=pause]'); const z = await lesen(() => Glutnacht.App.A.stand.nacht.zeit); await p.waitForTimeout(300); assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht.zeit), z);
+    for (const u of ['ausruestung', 'baum', 'regeln']) { await tippen(`[data-tat="unter:${u}"]`); await tippen('.voll [data-tat="unter:"]'); }
+    await tippen('[data-tat=weiter]');
+    // Schneller, damit die Nacht im Test nicht Minuten dauert
+    await lesen(() => { Glutnacht.App.A.tempo = 10; });
+    let karten = 0, geladen = false, w = 0; const start = Date.now();
+    for (;;) {
+      const f = await lesen(() => Glutnacht.App.A.fenster);
+      if (f === 'ende') break;
+      assert.ok(Date.now() - start < 120000, 'Nacht endet nicht');
+      if (f === 'karten') {
+        assert.ok(await p.locator('.karte').count() >= 3); await p.waitForTimeout(380); await tippen(`[data-tat="karte:${karten++ % 3}"]`); continue;
+      }
+      if (karten === 3 && !geladen) {
+        // Mitten in der Nacht neu laden: sie geht genau dort weiter
+        geladen = true; await lesen(() => Glutnacht.App.pausieren()); const vor = await lesen(() => [Glutnacht.App.A.stand.nacht.zeit, Glutnacht.App.A.stand.nacht.besiegt]);
+        await p.reload(); await p.waitForFunction(() => Glutnacht.Leinwand.bereit()); await tippen('[data-tat=fortsetzen]');
+        const nach = await lesen(() => [Glutnacht.App.A.stand.nacht.zeit, Glutnacht.App.A.stand.nacht.besiegt]); assert.ok(nach[0] >= vor[0] && nach[0] < vor[0] + 60 && nach[1] >= vor[1]);
+        await lesen(() => { Glutnacht.App.A.tempo = 10; }); continue;
+      }
+      // Blindes Wischen endet manchmal sehr früh. Bis zur vierten Karte bleibt sie darum gesund, danach gilt es.
+      if (karten < 4) await lesen(() => { const N = Glutnacht.App.A.stand.nacht; N.leben = N.W.leben; });
+      w += 0.9; await finger.wischen(214, 640, 214 + Math.cos(w) * 130, 640 + Math.sin(w) * 130, 160);
+    }
+    assert.ok(karten >= 3, 'Karten: ' + karten); assert.ok(geladen);
+    assert.ok(await lesen(() => Glutnacht.App.A.stand.nacht.besiegt) > 20);
+    await tippen('[data-tat=abschluss]'); assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht), null);
+    const P = await lesen(() => Glutnacht.App.A.stand.profil); assert.ok(P.stufe >= 2 && P.punkte >= 1, 'Stufe ' + P.stufe);
+    await tippen('[data-tat="reiter:zauber"]'); await tippen('[data-tat^="lernen:"]');
+    assert.equal(await lesen(() => Object.values(Glutnacht.App.A.stand.profil.raenge).reduce((x, y) => x + y, 0)), 2);
+    assert.deepEqual(s.fehler, []);
+  } finally { await s.ende(); }
+});
+
+test('Der letzte Kampf: Sieg, Morgen, nächste Nacht wird frei', { timeout: 120000 }, async () => {
+  // Starke Zauberin kurz vor Mitternacht ihrer ersten Nacht
+  const st = G.Stand.neu(3), P = st.profil; P.stufe = 40; P.punkte = 40;
+  for (let i = 0; i < 40; i++) G.KI.spieler.lager(st, 'glut'); G.Nacht.neu(st, 4); st.nacht.zeit = 30 * 597; st.nacht.regie.i = G.Nacht.REGIE.length - 2;
+  const s = await starten({ stand: G.Stand.schreiben(st) }), { p, finger, tippen, lesen } = s;
+  try {
+    await tippen('[data-tat=fortsetzen]'); await lesen(() => { Glutnacht.App.A.tempo = 6; }); let w = 0, balken = false; const start = Date.now();
+    for (;;) {
+      const f = await lesen(() => Glutnacht.App.A.fenster); if (f === 'ende') break; assert.ok(Date.now() - start < 90000, 'Kampf endet nicht');
+      if (f === 'karten') { await p.waitForTimeout(380); await tippen('[data-tat="karte:0"]'); continue; }
+      await lesen(() => { const N = Glutnacht.App.A.stand.nacht; N.leben = N.W.leben; });   // hier geht es um den Ablauf, nicht ums Überleben
+      balken = balken || await p.locator('#h-gegner').isVisible(); w += 0.7; await finger.wischen(214, 640, 214 + Math.cos(w) * 130, 640 + Math.sin(w) * 130, 120);
+    }
+    assert.ok(balken, 'Lebensbalken war zu sehen'); assert.match(await p.textContent('.ende h2'), /Morgen/); assert.match(await p.textContent('.ende'), /Neu geöffnet: Mitternacht/);
+    await tippen('[data-tat=abschluss]'); await tippen('[data-tat="grad:1"]'); assert.equal(await lesen(() => Glutnacht.App.A.stand.profil.grad), 1);
+    assert.deepEqual(s.fehler, []);
+  } finally { await s.ende(); }
+});

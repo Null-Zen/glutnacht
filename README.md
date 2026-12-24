@@ -1,0 +1,62 @@
+# Glutnacht
+
+Ein Loot-Roguelite fürs Handy. Eine Zauberin übersteht eine Nacht im Rußmoor, sammelt Beute und
+verteilt Punkte in einem Zauberbaum. Hochformat, ein Finger, läuft ohne Internet.
+
+![Symbol](symbole/symbol-192.png)
+
+## Aufs iPhone holen
+
+1. **https://null-zen.github.io/glutnacht/** in Safari öffnen.
+2. Auf **Teilen** tippen, dann **Zum Home-Bildschirm**.
+3. Glutnacht über das neue Symbol starten.
+
+Nach dem ersten Start läuft das Spiel auch ohne Internet. Mit Internet holt es sich beim Starten die
+neueste Fassung. Erscheint im Lager „Neue Fassung – tippen“, genügt ein Tipp. Eine laufende Nacht
+wird dafür nie unterbrochen.
+
+Der Spielstand liegt nur auf dem Gerät. Safari und das Symbol auf dem Home-Bildschirm haben getrennte
+Spielstände. Wer das Symbol löscht, löscht auch den Spielstand.
+
+Als einzelne Datei gibt es das Spiel unter
+[Releases](https://github.com/Null-Zen/glutnacht/releases/latest). `Glutnacht.html` läuft in jedem
+aktuellen Browser, aktualisiert sich aber nicht selbst.
+
+## Bedienung
+
+- **Laufen:** Finger irgendwo aufs Feld legen und ziehen. Am PC gehen auch WASD und die Pfeiltasten.
+- **Zaubern:** geht von allein.
+- **Pause:** Knopf oben rechts. Dort lässt sich auch Beute anlegen.
+
+Alle Regeln stehen im Spiel unter „Mehr“ und in der Pause.
+
+## Entwickeln
+
+Es braucht Node 22 oder neuer. Für die Oberflächentests zusätzlich `npm ci` und
+`npx playwright install chromium`.
+
+| Befehl | Wirkung |
+| --- | --- |
+| `npm run bauen` | baut nach `dist/`: `Glutnacht.html` und `seite/` für den Home-Bildschirm |
+| `npm test` | alle Tests |
+| `npm run test:regeln` | nur die Tests ohne Browser |
+| `npm run balance` | spielt viele Nächte mit der Test-KI und zeigt Kennzahlen |
+| `npm run symbole` | malt die App-Symbole neu |
+
+Zum Ausprobieren ohne Build genügt es, `src/index.html` im Browser zu öffnen.
+
+| Ordner | Inhalt |
+| --- | --- |
+| `src/regeln/` | Zufall, Zauber, Beute, Heldin, Ablauf der Nacht, Spielstand |
+| `src/ki/` | Verhalten der Gegner, dazu ein Computerspieler für Tests und Balance |
+| `src/oberflaeche/` | Grafik, Spielfeld, Töne, Masken, Ablauf |
+| `src/stil/` | Schriften und Aussehen |
+| `werkzeuge/` | Build, Symbole, Balance |
+| `tests/` | automatische Tests |
+
+Jede Änderung auf `main` wird in GitHub Actions geprüft. Nur wenn alle Tests bestehen, entstehen ein
+neues Release und die neue Fassung der Seite. Die Grundsätze des Projekts stehen in [CLAUDE.md](CLAUDE.md).
+
+## Schriften
+
+Rakkas und Overlock stehen unter der SIL Open Font License. Die Lizenztexte liegen in `fonts/`.

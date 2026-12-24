@@ -1,0 +1,91 @@
+// Zauberbaum, Beute und Lager
+const test = require('node:test'), assert = require('node:assert/strict');
+const { G, endlich } = require('./hilfe');
+const { Zauber: Zb, Beute: B, Heldin: H, Zufall: Z } = G;
+
+test('Zufall ist wiederholbar und gleichmäßig', () => {
+  const a = { zufall: 42 }, b = { zufall: 42 }; let s = 0;
+  for (let i = 0; i < 20000; i++) { const x = Z.zahl(a); assert.equal(x, Z.zahl(b)); assert.ok(x >= 0 && x < 1); s += x; }
+  assert.ok(Math.abs(s / 20000 - 0.5) < 0.01);
+});
+
+test('Zauberbaum: Voraussetzungen stimmen und jeder Zauber ist erreichbar', () => {
+  assert.equal(Zb.LISTE.length, 18);
+  for (const id of Zb.LISTE) {
+    const z = Zb.ZAUBER[id];
+    for (const b of z.braucht) { assert.equal(Zb.ZAUBER[b].ast, z.ast); assert.ok(Zb.ZAUBER[b].reihe < z.reihe, id); }
+    for (const s in z.synergie) assert.ok(Zb.ZAUBER[s], id + ' verweist auf ' + s);
+    for (let r = 1; r <= 20; r++) { endlich(z.werte(r)); for (const [k, v] of z.zeilen(z.werte(r))) assert.ok(k && !/NaN|undefined/.test(String(v)), id); }
+  }
+  const P = H.neu(1); P.stufe = 50; P.punkte = 180;
+  for (let i = 0; i < 180; i++) { const id = Zb.LISTE.find(x => !H.lernbar(x, P.raenge, P.stufe)); assert.ok(id); assert.ok(H.lernen(P, id)); }
+  assert.ok(Zb.LISTE.every(id => P.raenge[id] === Zb.HOECHSTRANG));
+});
+
+test('Höherer Rang macht mehr Schaden', () => {
+  for (const id of Zb.LISTE) { const w = r => Zb.grundwerte(id, r, { [id]: r }).schaden; if (w(1)) for (let r = 1; r < 15; r++) assert.ok(w(r + 1) > w(r), id); }
+});
+
+test('Lernen verlangt Punkt, Stufe und Vorgänger; Umlernen gibt alles zurück', () => {
+  const P = H.neu(1);
+  assert.equal(H.lernen(P, 'irrlicht'), false); assert.equal(H.lernen(P, 'funken'), true); assert.equal(H.lernen(P, 'funken'), false);
+  P.stufe = 4; P.punkte = 3; assert.equal(H.lernen(P, 'irrlicht'), true); assert.equal(H.lernen(P, 'glutspur'), false);
+  assert.equal(H.umlernen(P), true); assert.equal(P.punkte, 4); assert.deepEqual(P.raenge, {});
+  P.stufe = 20; P.punkte = 20; H.lernen(P, 'funken'); P.gold = 0; assert.equal(H.umlernen(P), false);
+});
+
+test('Beute: 20.000 Stücke sind gültig, benannt und passen in ihre Grenzen', () => {
+  const o = { zufall: 7, naechste: 1 }, guete = [0, 0, 0, 0], nummern = new Set();
+  for (let i = 0; i < 20000; i++) {
+    const stufe = 1 + i % 45, d = B.erzeugen(o, stufe, (i % 5) * 0.2);
+    assert.ok(B.gueltig(d), JSON.stringify(d)); assert.ok(!nummern.has(d.nr)); nummern.add(d.nr); guete[d.guete]++;
+    assert.ok(B.BASEN[d.basis].ab <= stufe || d.einzel); assert.ok(d.name.length > 2 && !/undefined|NaN/.test(d.name), d.name);
+    for (const [k, v] of d.werte) { assert.ok(v > 0, k); assert.ok(!/undefined|NaN/.test(B.wertText(k, v))); }
+    if (!d.einzel) assert.equal(new Set(d.werte.slice(B.BASEN[d.basis].stat ? 1 : 0).map(w => w[0])).size, d.werte.length - (B.BASEN[d.basis].stat ? 1 : 0));
+    assert.ok(B.preis(d) > 0);
+  }
+  assert.ok(guete[3] > 100 && guete[2] > guete[3] && guete[1] > guete[2], guete.join());
+});
+
+test('Jedes sagenhafte Stück lässt sich finden und hat eine Wirkung im Spiel', () => {
+  const o = { zufall: 3, naechste: 1 }, da = new Set();
+  for (let i = 0; i < 4000; i++) { const d = B.erzeugen(o, 45, 0, { guete: 3 }); if (d.einzel) da.add(d.einzel); }
+  assert.equal(da.size, Object.keys(B.EINZEL).length);
+  const code = ['nacht', 'zauber'].map(f => require('fs').readFileSync(require('path').join(__dirname, '../src/regeln', f + '.js'), 'utf8')).join('');
+  for (const e of Object.values(B.EINZEL)) assert.ok(code.includes('besonders.' + e.wirkung), e.wirkung);
+});
+
+test('Anlegen, tauschen, ablegen, verkaufen: kein Stück geht verloren', () => {
+  const P = H.neu(5), zaehlen = () => P.rucksack.length + Object.keys(P.angelegt).length;
+  for (let i = 0; i < 40; i++) H.aufnehmen(P, B.erzeugen(P, 20, 0), 0);
+  assert.equal(zaehlen(), 40);
+  for (const d of P.rucksack.slice()) { assert.ok(H.anlegen(P, d.nr)); assert.equal(zaehlen(), 40); }
+  for (const p in B.PLAETZE) if (P.angelegt[p]) assert.equal(B.BASEN[P.angelegt[p].basis].art, B.PLAETZE[p].art);
+  const ring = P.rucksack.find(d => B.BASEN[d.basis].art !== 'ring'); assert.equal(H.anlegen(P, ring.nr, 'ring1'), false);
+  assert.ok(H.ablegen(P, 'waffe')); assert.equal(zaehlen(), 40);
+  const g = P.gold, d = P.rucksack[0]; assert.equal(H.verkaufen(P, d.nr), P.gold - g); assert.equal(zaehlen(), 39); assert.equal(H.verkaufen(P, d.nr), 0);
+});
+
+test('Voller Rucksack und Aussortieren geben Gold', () => {
+  const P = H.neu(6); let n = 0;
+  while (P.rucksack.length < H.RUCKSACK) H.aufnehmen(P, B.erzeugen(P, 5, 0), 0);
+  const g = P.gold, r = H.aufnehmen(P, B.erzeugen(P, 5, 0), 0); assert.ok(r.voll && P.gold > g); assert.equal(P.rucksack.length, H.RUCKSACK);
+  const Q = H.neu(7); H.aufnehmen(Q, B.erzeugen(Q, 5, 0, { guete: 0 }), 1); assert.equal(Q.rucksack.length, 0); assert.ok(Q.gold > 0);
+});
+
+test('Aufräumen trifft nur Schwächeres bis zur Güte verzaubert', () => {
+  const P = H.neu(8); for (let i = 0; i < 45; i++) H.aufnehmen(P, B.erzeugen(P, 1 + i, 0.5), 0);
+  for (const d of P.rucksack.slice()) { const a = P.angelegt[H.platzFuer(P, d)]; if (!a || B.macht(d) > B.macht(a)) H.anlegen(P, d.nr); }
+  const weg = H.entbehrlich(P); assert.ok(weg.length > 3); for (const d of weg) { assert.ok(d.guete <= 1); assert.ok(B.macht(P.angelegt[H.platzFuer(P, d)]) >= B.macht(d)); }
+});
+
+test('Händlerin: Preis wird bezahlt, Art stimmt, ohne Gold gibt es nichts', () => {
+  const P = H.neu(9); assert.equal(H.wagen(P, 'ring'), null); P.gold = 100000;
+  for (let i = 0; i < 40; i++) { const art = Object.keys(B.ARTEN)[i % 9], k = H.wagnisPreis(P, art), g = P.gold, d = H.wagen(P, art); assert.equal(g - P.gold, k); assert.equal(B.BASEN[d.basis].art, art); assert.ok(d.guete >= 1); assert.ok(B.preis(d) < k * 3); }
+});
+
+test('Ausrüstung wirkt auf die Werte; geschenkte Ränge gelten auch ohne Lernen', () => {
+  const P = H.neu(10), vor = H.werte(P); P.angelegt.ring1 = { nr: 1, basis: 'ring', guete: 1, stufe: 1, name: 'x', werte: [['leben', 30], ['r:funken', 2], ['alle', 1]] };
+  const W = H.werte(P); assert.equal(W.leben, vor.leben + 30); assert.equal(W.raenge.funken, 2); assert.equal(W.raenge.eisdorn, undefined);
+  P.raenge.funken = 1; assert.equal(H.werte(P).raenge.funken, 4);
+});

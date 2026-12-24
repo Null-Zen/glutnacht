@@ -5,8 +5,8 @@
   const RUCKSACK = 48, HOECHSTSTUFE = 50;
   const GRADE = [
     { id: 0, name: 'Zwielicht', leben: 1, schaden: 1, beute: 0, lohn: 1 },
-    { id: 1, name: 'Mitternacht', leben: 3.2, schaden: 1.7, beute: 13, lohn: 1.8 },
-    { id: 2, name: 'Schwarznacht', leben: 9, schaden: 2.6, beute: 26, lohn: 3 }
+    { id: 1, name: 'Mitternacht', leben: 6, schaden: 2.4, beute: 13, lohn: 1.8 },
+    { id: 2, name: 'Schwarznacht', leben: 34, schaden: 5, beute: 26, lohn: 3 }
   ];
 
   function neu(seed) {
@@ -16,7 +16,7 @@
       bilanz: { naechte: 0, siege: 0, besiegt: 0, laengste: 0, sagenhaft: 0 }, gesehen: {}
     };
   }
-  const bedarf = stufe => Math.round(70 * Math.pow(stufe, 1.45));
+  const bedarf = stufe => Math.round(70 * Math.pow(stufe, 1.45) - 40);   // die erste Stufe soll schon die erste Nacht bringen
 
   // Schreibt Erfahrung gut und liefert die Zahl der Aufstiege
   function erfahren(P, menge) {
@@ -101,7 +101,7 @@
 
   // Händlerin: ein unbekanntes Stück der gewünschten Art
   const wagnisStufe = P => Math.max(1, Math.round(P.stufe * 0.8) + GRADE[P.freierGrad].beute);
-  const wagnisPreis = (P, art) => Math.round((art === 'ring' || art === 'amulett' ? 90 : 60) * (1 + wagnisStufe(P) * 0.12));
+  const wagnisPreis = (P, art) => Math.round((art === 'ring' || art === 'amulett' ? 90 : 65) * (1 + wagnisStufe(P) * 0.2));
   function wagen(P, art) {
     const kosten = wagnisPreis(P, art);
     if (!Beute.ARTEN[art] || P.gold < kosten || P.rucksack.length >= RUCKSACK) return null;
