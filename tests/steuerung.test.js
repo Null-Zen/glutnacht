@@ -36,11 +36,11 @@ test('Die Zauberin ist um ihre Trefferzone gezeichnet', async () => {
         // Alle gezeichneten Bilder mitschreiben, die Figur ist das letzte in ihrer Größe. Die Trefferzone liegt immer bei 52 % der Bildhöhe
         const bilder = [], z0 = cx.drawImage; cx.drawImage = function (b, x, y, w, h) { const m = cx.getTransform(); if (h) bilder.push({ w: w, h: h, x: m.a * (x + w / 2) + m.c * (y + h / 2) + m.e, y: m.b * (x + w / 2) + m.d * (y + h / 2) + m.f }); return z0.apply(cx, arguments); };
         alt(stand, 1, 0); delete cx.drawImage;
-        fertig({ bilder: bilder.filter(b => b.h > 60 && b.h < 90 && b.w > 50 && b.w < 80), breite: cv.width, hoehe: cv.height, k: N.KOERPER });
+        fertig({ bilder: bilder.filter(b => b.h > 60 && b.h < 90 && b.w > 50 && b.w < 80), breite: cv.width, hoehe: cv.height, zone: 2 * N.TREFFER });
       };
     }));
     const f = r.bilder.at(-1); assert.ok(f, 'Figur gefunden'); assert.ok(Math.abs(f.x - r.breite / 2) < 3, 'waagerecht mittig');
-    assert.ok(Math.abs(f.y - r.hoehe * 0.52) < 6, 'senkrecht mittig: ' + (f.y - r.hoehe * 0.52)); assert.ok(f.h / 2 > r.k.h + r.k.r && f.h / 2 < r.k.h + r.k.r + 16, 'Zone passt zur Figur: ' + f.h);
+    assert.ok(Math.abs(f.y - r.hoehe * 0.52) < 1, 'senkrecht mittig: ' + (f.y - r.hoehe * 0.52)); const teil = r.zone / f.h; assert.ok(teil > 1 / 3 && teil < 1 / 2, 'Zone zwischen einem Drittel und der Hälfte der Figur: ' + teil);
     assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });

@@ -315,14 +315,14 @@
       cx.globalAlpha = 0.85; cx.drawImage(B.glut3.c, stick.kx - 24, stick.ky - 24, 48, 48); cx.globalAlpha = 1;
     }
   }
-  // Gezeichnet um die Körpermitte (x, y), dort sitzt auch die Trefferzone und dorthin fliegt die Glut
+  // Gezeichnet mit der Mitte auf (x, y), dort sitzt auch die Trefferzone und dorthin fliegt die Glut
   function zauberin(S, x, y) {
     const s = B.zauberin, geht = S.geht, w = geht ? Math.sin(uhr * 9) * 0.06 : Math.sin(uhr * 2) * 0.015, dy = geht ? -Math.abs(Math.sin(uhr * 9)) * 3 : 0;
-    const mitte = y - 3, fuss = mitte + s.h / 2;
+    const fuss = y + s.h / 2;
     cx.globalAlpha = 0.6; cx.drawImage(B.schatten.c, x - 24, fuss - 9, 48, 18); cx.globalAlpha = 1;
-    cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5; st(B.glutschein, x, mitte - 13); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
-    stDreh(schmerz > 0.6 ? B.zauberin_w : s, x, mitte + dy, w, S.blick, 1);
-    if (S.spiegel) { cx.globalAlpha = 0.6 + 0.2 * Math.sin(uhr * 4); cx.strokeStyle = '#a9e8ff'; cx.lineWidth = 2.5; cx.beginPath(); for (let i = 0; i <= 8; i++) { const q = i / 8 * 6.283 + uhr * 0.4; cx.lineTo(x + Math.cos(q) * 40, mitte + Math.sin(q) * 44); } cx.stroke(); cx.globalAlpha = 1; }
+    cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5; st(B.glutschein, x, y - 13); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
+    stDreh(schmerz > 0.6 ? B.zauberin_w : s, x, y + dy, w, S.blick, 1);
+    if (S.spiegel) { cx.globalAlpha = 0.6 + 0.2 * Math.sin(uhr * 4); cx.strokeStyle = '#a9e8ff'; cx.lineWidth = 2.5; cx.beginPath(); for (let i = 0; i <= 8; i++) { const q = i / 8 * 6.283 + uhr * 0.4; cx.lineTo(x + Math.cos(q) * 40, y + Math.sin(q) * 44); } cx.stroke(); cx.globalAlpha = 1; }
     const b = 46; cx.fillStyle = BLEI; cx.fillRect(x - b / 2 - 2, fuss + 5, b + 4, 8); cx.fillStyle = '#ff3b57'; cx.fillRect(x - b / 2, fuss + 7, b * Math.max(0, S.leben / S.W.leben), 4);
   }
   // Pfeile am Rand zeigen auf Truhen, Schreine, Beute und den Endgegner

@@ -4,9 +4,9 @@
   'use strict';
   const Z = G.Zufall, { ZAUBER, LISTE } = G.Zauber, Heldin = G.Heldin, Beute = G.Beute;
   const DT = 1 / 30, SCHRITTE = 30, DAUER = 600;     // Der Moorkönig kommt nach 10 Minuten
-  // Trefferzone der Zauberin um ihre Körpermitte (S.x, S.y): aufrecht, r breit, oben und unten um h verlängert.
-  // Die Oberfläche zeichnet sie um denselben Punkt
-  const KOERPER = { r: 12, h: 14 };
+  // Trefferzone der Zauberin für Geschosse: ein Kreis genau in der Mitte der Figur, bewusst viel kleiner als sie
+  // (gut 40 % ihrer Höhe). Die Oberfläche zeichnet sie um denselben Punkt
+  const TREFFER = 15;
   const LAUF = 96, SAMMELN = 46, SICHT_X = 235, SICHT_Y = 470;
   const ZELLE = 48, FACH = 4096;
 
@@ -417,7 +417,7 @@
     for (const p of S.feind) {
       p.ax = p.x; p.ay = p.y;
       p.x += p.vx * DT; p.y += p.vy * DT; p.rest -= DT;
-      if ((p.x - S.x) ** 2 + Math.max(0, Math.abs(p.y - S.y) - KOERPER.h) ** 2 < KOERPER.r ** 2) { p.rest = 0; verletzen(S, p.s, null, ev); }
+      if ((p.x - S.x) ** 2 + (p.y - S.y) ** 2 < TREFFER ** 2) { p.rest = 0; verletzen(S, p.s, null, ev); }
     }
     S.feind = S.feind.filter(p => p.rest > 0);
   }
@@ -640,7 +640,7 @@
   }
 
   G.Nacht = {
-    DT, SCHRITTE, DAUER, KOERPER, ARTEN, EIGENART, SEGEN, SEGENSDAUER, SICHT_X, SICHT_Y, REGIE,
+    DT, SCHRITTE, DAUER, TREFFER, ARTEN, EIGENART, SEGEN, SEGENSDAUER, SICHT_X, SICHT_Y, REGIE,
     neu, schritt, waehlen, mischen, aufgeben, werteNeu, bedarf, gesamtraenge, gesamtstufe, kartenLegen, minute
   };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

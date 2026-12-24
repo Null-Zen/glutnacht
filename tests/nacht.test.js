@@ -49,10 +49,9 @@ test('Volles Tempo vom ersten Schritt an, gleich wie weit der Finger zieht', () 
   assert.equal(weit({ x: 0, y: 0 }), 0);
 });
 
-test('Dornen treffen den ganzen Körper der Zauberin, nicht daneben, oben wie unten', () => {
+test('Dornen treffen nur in der Mitte der Zauberin, in alle Richtungen gleich weit', () => {
   const trifft = (x, y) => { const s = mitZauber(3, { funken: 1 }); N.neu(s, 1); const S = s.nacht, vor = S.leben; S.feind.push({ x: S.x + x, y: S.y + y, ax: 0, ay: 0, vx: 0, vy: 0, s: 5, rest: 1 }); N.schritt(s, { x: 0, y: 0 }); return S.leben < vor; };
-  for (const y of [-24, -12, 0, 12, 24]) assert.ok(trifft(0, y), 'Höhe ' + y);
-  for (const v of [-1, 1]) { assert.ok(trifft(10 * v, 14 * v)); assert.ok(!trifft(14 * v, 0)); assert.ok(!trifft(0, 28 * v)); assert.ok(!trifft(11 * v, 24 * v)); }
+  assert.ok(trifft(0, 0)); for (let i = 0; i < 16; i++) { const c = Math.cos(i / 16 * 6.283), d = Math.sin(i / 16 * 6.283); assert.ok(trifft(c * 14.5, d * 14.5)); assert.ok(!trifft(c * 15.5, d * 15.5)); }
 });
 
 test('Stundenglas rettet genau einmal', () => {
