@@ -27,7 +27,8 @@ mit selbsttätigen Angriffen, dazu Beute und Fertigkeitsbaum klassischer Action-
 - **Grafiken** als SVG im Code, keine Bilder aus fremden Quellen. Stil: Buntglas wie in
   alten Kirchenfenstern, also leuchtende Farbflächen mit kräftigen dunklen Konturen (Bleiruten)
   auf fast schwarzem Grund. Kleine Figuren bestehen aus wenigen großen Flächen, der Boden bleibt
-  dunkel und ruhig. Je seltener ein Beutestück, desto stärker strahlt es.
+  dunkel und ruhig. Je seltener ein Beutestück, desto stärker strahlt es. Gegner tragen im Spiel
+  keine Namen, sie sprechen für sich.
 - **Vorbilder:** Nur Mechanik übernehmen. Alle Namen, Texte und Grafiken sind eigene, auch die
   Regeltexte; der Grafikstil imitiert kein Original.
 - **Sprache** in Spiel und Doku: Deutsch. Auch Bezeichner im Code sind deutsch.

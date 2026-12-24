@@ -8,18 +8,15 @@
   const ZELLE = 48, FACH = 4096;
 
   const ARTEN = {
-    moorling: { name: 'Moorling', leben: 11, v: 43, s: 8, r: 13, glut: 1 },
-    falter: { name: 'Nachtfalter', leben: 6, v: 70, s: 5, r: 10, glut: 1 },
-    wicht: { name: 'Wurzelwicht', leben: 52, v: 31, s: 14, r: 18, glut: 4 },
-    spucker: { name: 'Dornspucker', leben: 24, v: 42, s: 8, r: 14, glut: 3 },
-    hund: { name: 'Rußhund', leben: 28, v: 55, s: 11, r: 14, glut: 3 },
-    koenig: { name: 'Der Moorkönig', leben: 5200, v: 40, s: 22, r: 38, glut: 0 }
+    moorling: { leben: 11, v: 43, s: 8, r: 13, glut: 1 },
+    falter: { leben: 6, v: 70, s: 5, r: 10, glut: 1 },
+    wicht: { leben: 52, v: 31, s: 14, r: 18, glut: 4 },
+    spucker: { leben: 24, v: 42, s: 8, r: 14, glut: 3 },
+    hund: { leben: 28, v: 55, s: 11, r: 14, glut: 3 },
+    koenig: { leben: 5200, v: 40, s: 22, r: 38, glut: 0 }
   };
-  // Anführer tragen eine Eigenart
-  const EIGENART = {
-    flink: 'die Flinke Plage', zaeh: 'der Unverwüstliche', dornig: 'der Dornenwerfer', eisig: 'der Kalthauch'
-  };
-  const RUFNAMEN = ['Grimmbart', 'Modderzahn', 'Rußnase', 'Krummwurz', 'Schlickauge', 'Fahlhaut', 'Torfmaul', 'Nebelpranke'];
+  // Anführer tragen eine Eigenart. Namen haben Gegner im Spiel nicht, ihr Aussehen genügt.
+  const EIGENART = ['flink', 'zaeh', 'dornig', 'eisig'];
   const SEGEN = {
     wut: { name: 'Schrein der Wut', text: '50 % mehr Schaden' }, eile: { name: 'Schrein der Eile', text: '35 % schneller' },
     fuelle: { name: 'Schrein der Fülle', text: 'Doppelte Glut' }, schutz: { name: 'Schrein der Ruhe', text: 'Halber Schaden' }
@@ -110,7 +107,7 @@
       s: A.s * (1 + 0.06 * m) * g.schaden, r: A.r, t: Z.zwischen(S, 0, 2), z: 0, hieb: 0, starr: 0, lang: 0, wund: 0
     };
     if (eigenart) {
-      e.elite = eigenart; e.name = Z.waehle(S, RUFNAMEN) + ', ' + EIGENART[eigenart];
+      e.elite = eigenart;
       e.leben *= eigenart === 'zaeh' ? 22 : 13; e.r *= 1.6; e.s *= 1.5; e.v *= eigenart === 'flink' ? 1.7 : 1.1; e.tt = 0;
     }
     e.voll = e.leben;
@@ -153,15 +150,15 @@
       if (was === 'schwarm') {
         const w = Z.zwischen(S, 0, Math.PI * 2);
         for (let i = 0; i < 16 + m * 3; i++) gegnerNeu(S, 'falter', S.x + Math.cos(w) * 420 + Z.zwischen(S, -110, 110), S.y + Math.sin(w) * 520 + Z.zwischen(S, -110, 110));
-        ev.push({ a: 'ansage', text: 'Ein Schwarm Nachtfalter' });
+        ev.push({ a: 'ansage', text: 'Ein Schwarm zieht auf' });
       } else if (was === 'kreis' || was === 'kreis2') {
         const n = 26, art = was === 'kreis' ? 'moorling' : 'wicht';
         for (let i = 0; i < n; i++) gegnerNeu(S, i % 3 && was === 'kreis2' ? 'moorling' : art, S.x + Math.cos(i / n * 6.283) * 250, S.y + Math.sin(i / n * 6.283) * 290);
         ev.push({ a: 'ansage', text: 'Sie kreisen dich ein' });
       } else if (was === 'anfuehrer') {
         const [x, y] = rand(S), art = Z.waehle(S, m < 3 ? ['moorling'] : ['moorling', 'wicht', 'hund']);
-        const e = gegnerNeu(S, art, x, y, Z.waehle(S, Object.keys(EIGENART)));
-        if (e) ev.push({ a: 'ansage', text: e.name });
+        const e = gegnerNeu(S, art, x, y, Z.waehle(S, EIGENART));
+        if (e) ev.push({ a: 'anfuehrer' });
       } else {
         const e = gegnerNeu(S, 'koenig', S.x, S.y - SICHT_Y * 0.9);
         S.koenig = e.nr;
