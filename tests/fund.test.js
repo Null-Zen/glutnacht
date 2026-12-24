@@ -28,12 +28,12 @@ test('Tipp auf die Fundmeldung öffnet die Ausrüstung, Ziehen darüber steuert 
   const fund = async () => { await lesen(() => { const S = Glutnacht.App.A.stand.nacht; S.leben = S.W.leben; S.gegner.length = 0; S.funde.push({ art: 'ding', x: S.x, y: S.y, ding: Glutnacht.Beute.erzeugen(Glutnacht.App.A.stand.profil, 5, 0) }); }); await p.waitForSelector('.meldung.fund'); await p.waitForTimeout(400); const r = await p.locator('.meldung.fund').last().boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; };
   try {
     await tippen('[data-tat=fortsetzen]'); let [x, y] = await fund();
-    const vor = await lesen(() => Glutnacht.App.A.stand.nacht.x); await finger.wischen(x, y, x + 100, y, 350);
+    const vor = await lesen(() => Glutnacht.App.A.stand.nacht.x); await finger.ziehen(x, y, x + 100, y, 14);
     assert.equal(await lesen(() => Glutnacht.App.A.fenster), null, 'Ziehen öffnet nichts'); assert.ok(await lesen(() => Glutnacht.App.A.stand.nacht.x) > vor + 15);
     [x, y] = await fund(); await p.touchscreen.tap(x, y); await p.waitForSelector('.voll .puppe'); await p.waitForTimeout(400);
     assert.equal(await lesen(() => Glutnacht.App.A.blatt), null, 'der Tipp trifft nichts dahinter'); assert.equal(await p.locator('.zelle.frisch').count(), 1);
     const z = await lesen(() => Glutnacht.App.A.stand.nacht.zeit); await tippen('.zelle.frisch'); await tippen('.blatt [data-tat^="anlegen:"]'); assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht.zeit), z);
-    await tippen('[data-tat=weiter]'); await p.waitForTimeout(200); assert.ok(await lesen(() => Glutnacht.App.A.stand.nacht.zeit) > z);
+    await tippen('[data-tat=weiter]'); await p.waitForFunction(z => Glutnacht.App.A.stand.nacht.zeit > z, z);
     // Über das Pausemenü bleibt es beim Knopf „Zurück“
     await tippen('[data-tat=pause]'); await tippen('[data-tat="unter:ausruestung"]'); assert.equal(await p.locator('.voll [data-tat=weiter]').count(), 0);
     assert.deepEqual(s.fehler, []);

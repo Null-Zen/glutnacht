@@ -17,6 +17,8 @@ async function starten({ groesse = IPHONE, url, stand } = {}) {
     async runter(x, y) { if (cdp) await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); else { await p.mouse.move(x, y); await p.mouse.down(); } },
     async zu(x, y) { if (cdp) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] }); else await p.mouse.move(x, y); },
     async hoch() { if (cdp) await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); else await p.mouse.up(); },
+    // Hält den Finger, bis das Spiel n Schritte weiter ist. So zählt Spielzeit, auch auf langsamen Testrechnern.
+    async ziehen(x1, y1, x2, y2, n) { const z = await p.evaluate(() => Glutnacht.App.A.stand.nacht.zeit); await this.runter(x1, y1); for (let i = 1; i <= 4; i++) await this.zu(x1 + (x2 - x1) * i / 4, y1 + (y2 - y1) * i / 4); await p.waitForFunction(m => Glutnacht.App.A.stand.nacht.zeit >= m, z + n); await this.hoch(); },
     async wischen(x1, y1, x2, y2, halten = 0) { await this.runter(x1, y1); for (let i = 1; i <= 4; i++) await this.zu(x1 + (x2 - x1) * i / 4, y1 + (y2 - y1) * i / 4); if (halten) await p.waitForTimeout(halten); await this.hoch(); }
   };
   const tippen = async s => { await p.locator(s).first().scrollIntoViewIfNeeded(); await p.locator(s).first().tap(); };

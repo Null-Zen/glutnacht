@@ -11,7 +11,7 @@ test('Erste Nacht komplett: Zauber wählen, wischen, Karten, Pause, Ende, Punkt 
     // Wischen in vier Richtungen bewegt die Zauberin dorthin
     for (const [dx, dy] of [[120, 0], [0, 120], [-120, 0], [0, -120]]) {
       const vor = await lesen(() => [Glutnacht.App.A.stand.nacht.x, Glutnacht.App.A.stand.nacht.y]);
-      await finger.wischen(214, 640, 214 + dx, 640 + dy, 350);
+      await finger.ziehen(214, 640, 214 + dx, 640 + dy, 14);
       const nach = await lesen(() => [Glutnacht.App.A.stand.nacht.x, Glutnacht.App.A.stand.nacht.y]);
       const weg = (nach[0] - vor[0]) * Math.sign(dx) + (nach[1] - vor[1]) * Math.sign(dy); assert.ok(weg > 15, `Richtung ${dx},${dy}: ${weg}`);
       assert.ok(Math.abs(dx ? nach[1] - vor[1] : nach[0] - vor[0]) < 6);
