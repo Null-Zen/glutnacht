@@ -159,7 +159,7 @@
   function regeln() {
     const g = (n, t) => `<li>${figur(n, 50)}<span>${t}</span></li>`;
     return `<h3>Worum es geht</h3><p>Überstehe eine Nacht im Rußmoor. Nach ${N.DAUER / 60} Minuten erhebt sich der größte Bewohner des Moors. Besiegst du ihn, graut der Morgen und die Nacht ist gewonnen.</p>
-      <h3>Laufen und zaubern</h3><p>Lege den Finger irgendwo aufs Feld und ziehe in die Richtung, in die du laufen willst. Zaubern geht von allein. Berühren dich Gegner oder Dornen, verlierst du Leben. Der rote Balken unter der Zauberin zeigt, wie viel noch da ist.</p>
+      <h3>Laufen und zaubern</h3><p>Lege den Finger irgendwo aufs Feld und ziehe in die Richtung, in die du laufen willst. Schon eine kleine Bewegung genügt, die Zauberin läuft immer mit vollem Tempo. Lässt du los, bleibt sie stehen. Zaubern geht von allein. Berühren dich Gegner oder Dornen, verlierst du Leben. Der rote Balken unter der Zauberin zeigt, wie viel noch da ist.</p>
       <h3>Glut und Karten</h3><p>Besiegte Gegner lassen Glut fallen. Ist der Balken oben voll, steigst du auf und wählst eine von drei Karten. Jede Karte gibt einem Zauber einen Rang, aber nur für diese Nacht. Zweimal je Nacht darfst du neu mischen.</p>
       <h3>Zauberbaum</h3><p>Nach jeder Nacht bekommt die Zauberin Erfahrung. Jede Stufe bringt einen Zauberpunkt, und Punkte im Baum bleiben dauerhaft. Mit ihnen startest du stärker, und die Karten der Nacht bauen darauf auf.</p>
       <p>Tiefere Reihen öffnen sich ab Stufe ${REIHENSTUFE.slice(2).join(', ').replace(/, (\d+)$/, ' und $1')}. In der Nacht zählen deine Aufstiege dabei mit. Jeder Zauber braucht seinen Vorgänger. Mehr als ${HOECHSTRANG} Ränge gibt es nur durch Ausrüstung. Viele Zauber stärken sich gegenseitig, das steht jeweils dabei.</p>

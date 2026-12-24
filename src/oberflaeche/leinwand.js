@@ -311,7 +311,7 @@
     if (rot > 0.01) { const g = cx.createRadialGradient(breit / 2, hoch * MITTE, breit * 0.4, breit / 2, hoch * MITTE, hoch * 0.6); g.addColorStop(0, 'rgba(220,20,50,0)'); g.addColorStop(1, 'rgba(220,20,50,' + rot + ')'); cx.fillStyle = g; cx.fillRect(0, 0, breit, hoch); }
     zeiger(S, X, Y, ho);
     if (stick.an) {
-      cx.globalAlpha = 0.5; cx.lineWidth = 3; cx.strokeStyle = '#ffcf45'; cx.fillStyle = '#0b0d14'; cx.beginPath(); cx.arc(stick.x, stick.y, 46, 0, 6.283); cx.stroke(); cx.globalAlpha = 0.22; cx.fill();
+      cx.globalAlpha = 0.5; cx.lineWidth = 3; cx.strokeStyle = '#ffcf45'; cx.fillStyle = '#0b0d14'; cx.beginPath(); cx.arc(stick.x, stick.y, 34, 0, 6.283); cx.stroke(); cx.globalAlpha = 0.22; cx.fill();
       cx.globalAlpha = 0.85; cx.drawImage(B.glut3.c, stick.kx - 24, stick.ky - 24, 48, 48); cx.globalAlpha = 1;
     }
   }

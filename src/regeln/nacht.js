@@ -599,9 +599,10 @@
     S.ax = S.x; S.ay = S.y;
     let ex = +eingabe.x || 0, ey = +eingabe.y || 0;
     const l = Math.hypot(ex, ey);
-    if (l > 1) { ex /= l; ey /= l; }
     S.geht = l > 0.12;
     if (S.geht) {
+      // Die Eingabe gibt nur die Richtung vor: vom ersten Schritt an volles Tempo
+      ex /= l; ey /= l;
       const v = LAUF * (1 + W.tempo) * (S.segen.eile ? 1.35 : 1) * (S.lang > 0 ? 0.7 : 1);
       S.x += ex * v * DT; S.y += ey * v * DT;
       S.lx = ex; S.ly = ey;

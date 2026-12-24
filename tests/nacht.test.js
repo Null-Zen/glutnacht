@@ -42,6 +42,13 @@ test('Sieg gibt den nächsten Grad frei, Niederlage halbiert das Gold', () => {
   assert.equal(s.nacht.phase, 'ende'); assert.ok(s.nacht.ergebnis.sieg && s.nacht.ergebnis.neuerGrad); assert.equal(s.profil.freierGrad, 1); assert.ok(s.nacht.dinge.some(d => d.guete >= 2));
 });
 
+test('Volles Tempo vom ersten Schritt an, gleich wie weit der Finger zieht', () => {
+  const weit = e => { const s = mitZauber(3, { funken: 1 }); N.neu(s, 1); const S = s.nacht, x = S.x, y = S.y; N.schritt(s, e); return Math.hypot(S.x - x, S.y - y); };
+  const voll = weit({ x: 1, y: 0 }); assert.ok(Math.abs(voll - 96 / 30) < 1e-9);
+  for (const e of [{ x: 0.2, y: 0 }, { x: -0.5, y: 0.1 }, { x: 0.7, y: 0.7 }, { x: 3, y: -4 }]) assert.ok(Math.abs(weit(e) - voll) < 1e-9, JSON.stringify(e));
+  assert.equal(weit({ x: 0, y: 0 }), 0);
+});
+
 test('Stundenglas rettet genau einmal', () => {
   const s = mitZauber(9, { funken: 1 }); s.profil.angelegt.amulett = G.Beute.erzeugen(s.profil, 20, 0, { einzel: 'ahninnenglas' }); N.neu(s, 1);
   s.nacht.leben = -5; N.schritt(s, { x: 0, y: 0 }); assert.equal(s.nacht.phase, 'lauf'); assert.ok(s.nacht.leben > 0); s.nacht.leben = -5; N.schritt(s, { x: 0, y: 0 }); assert.equal(s.nacht.phase, 'ende');

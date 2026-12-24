@@ -24,7 +24,7 @@ aktuellen Browser, aktualisiert sich aber nicht selbst.
 
 ## Bedienung
 
-- **Laufen:** Finger irgendwo aufs Feld legen und ziehen. Am PC gehen auch WASD und die Pfeiltasten.
+- **Laufen:** Finger irgendwo aufs Feld legen und ziehen. Nur die Richtung zählt, das Tempo ist immer voll. Am PC gehen auch WASD und die Pfeiltasten.
 - **Zaubern:** geht von allein.
 - **Pause:** Knopf oben rechts. Dort lässt sich auch Beute anlegen.
 

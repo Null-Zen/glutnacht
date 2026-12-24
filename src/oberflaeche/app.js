@@ -118,13 +118,16 @@
   }
 
   // ---------- Eingabe: ein Finger irgendwo aufs Feld ----------
-  const st = L.stick, WEITE = 46; let finger = null;
+  // Nur die Richtung zählt, gelaufen wird immer mit vollem Tempo. ANLAUF: so weit muss sich der Finger mindestens bewegen.
+  // WEITE: so dicht folgt der Kreis dem Finger. Je kleiner, desto schneller wirkt eine Kehrtwende.
+  const st = L.stick, WEITE = 24, ANLAUF = 4; let finger = null;
   function stickAus() { st.an = false; finger = null; eingabe.x = eingabe.y = 0; }
   function stelle(e) { const r = $('feld').getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
   function fuehren(e) {
     const [x, y] = stelle(e); let dx = x - st.x, dy = y - st.y; const d = Math.hypot(dx, dy);
     if (d > WEITE) { st.x = x - dx / d * WEITE; st.y = y - dy / d * WEITE; dx = x - st.x; dy = y - st.y; }   // der Kreis folgt dem Finger
-    st.kx = x; st.ky = y; eingabe.x = dx / WEITE; eingabe.y = dy / WEITE;
+    st.kx = x; st.ky = y; const l = Math.hypot(dx, dy);
+    if (l >= ANLAUF) { eingabe.x = dx / l; eingabe.y = dy / l; }   // genau in der Mitte gilt die Richtung von eben weiter
   }
   // Meldungen fangen den Finger nicht ab, damit man über ihnen weiter steuern kann. Nur ein kurzer Tipp ohne Ziehen zählt.
   const tipps = {}; let sperre = 0;
