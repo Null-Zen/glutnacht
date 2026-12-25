@@ -195,6 +195,7 @@
       case 'schrein': splitterring(e.x, e.y, 90, ['#7de0ff', '#ffcf45', '#fff'], 0.6, 20); return;
       case 'trank': dazu(0.8, p => schrift('+' + e.n, S.x, S.y - 46 - p * 22, 24, '#7dffcf', 1 - p)); return;
       case 'sog': splitterring(S.x, S.y, 200, ['#7dffcf', '#2fd6a0'], 0.6, 26); return;
+      case 'entwickelt': splitterring(S.x, S.y, 170, { glut: FEUER, frost: EIS, sturm: ['#fff6c9', '#b9a0ff', '#8f7bff'] }[e.ast], 0.8, 34); return;
       case 'aufstieg': splitterring(S.x, S.y, 110, FEUER, 0.7, 24); return;
     }
   }
@@ -290,8 +291,18 @@
     // Geschosse
     const wl = S.W.zauber.irrlicht;
     if (wl) for (let i = 0; i < wl.anzahl; i++) { const q = S.dreh + (a - 1) * wl.dreh * N.DT + i / wl.anzahl * 6.283; stDreh(B.funke, X + Math.cos(q) * wl.radius, Y + Math.sin(q) * wl.radius, q + 1.571); }
+    for (const l of S.lichter) stDreh(B.funke, ip(l, 'x'), ip(l, 'y'), l.z ? Math.atan2(l.y - l.ay, l.x - l.ax) : uhr * 3, l.z ? 1.15 : 0.95, l.z ? 1.15 : 0.95);
+    if (S.W.zauber.gewitterkrone) {   // schwebt über ihrem Kopf
+      const y = Y - 62 + Math.sin(uhr * 2.4) * 3; cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.75; cx.drawImage(B.lila.c, X - 40, y - 40, 80, 80); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; stDreh(B.kugel, X, y, uhr * 2.6, 0.72, 0.72);
+    }
     for (const p of S.schuss) {
       const x = ip(p, 'x'), y = ip(p, 'y'); if (!da(x, y, 40)) continue;
+      if (p.art === 'lanze') { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.7; cx.drawImage(B.eisschein.c, x - 58, y - 58, 116, 116); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; stDreh(B.dorn, x, y, Math.atan2(p.vy, p.vx), 2.6, p.r / 10); continue; }
+      if (p.art === 'wirbel') {   // Bänder, die sich nach innen drehen
+        const auf = Math.min(1, p.rest * 3); cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5 * auf; const R = p.r * 1.1; cx.drawImage(B.lila.c, x - R, y - R, 2 * R, 2 * R); cx.globalCompositeOperation = 'source-over'; cx.lineCap = 'round';
+        for (let i = 0; i < 6; i++) { const q = (uhr * 0.9 + i / 6) % 1, r = p.r * (1 - q) + 16, w = i * 2.4 + uhr * 5; cx.globalAlpha = 0.85 * Math.min(1, q * 4) * auf; for (const [f, b] of [[BLEI, 7], ['#b9a0ff', 3.6]]) { cx.strokeStyle = f; cx.lineWidth = b; cx.beginPath(); cx.arc(x, y, r, w, w + 1.5); cx.stroke(); } }
+        cx.globalAlpha = 1; stDreh(B.kugel, x, y, uhr * 6, 1, 1); continue;
+      }
       if (p.art === 'kugel') { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.6; const R = p.r * 1.15; cx.drawImage(B.lila.c, x - R, y - R, 2 * R, 2 * R); cx.globalAlpha = 0.9; cx.drawImage(B.lila.c, x - 42, y - 42, 84, 84); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; stDreh(B.kugel, x, y, uhr * 4); }
       else stDreh(B[p.art], x, y, Math.atan2(p.vy, p.vx));
     }

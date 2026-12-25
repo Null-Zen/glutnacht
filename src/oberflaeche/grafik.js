@@ -139,6 +139,11 @@
     springfunke: () => '<path d="M9 34L19 14L29 32L40 13" fill="none" stroke="' + BLEI + '" stroke-width="8" stroke-linejoin="round"/><path d="M9 34L19 14L29 32L40 13" fill="none" stroke="#b48cf5" stroke-width="4" stroke-linejoin="round"/>' + [[9, 34], [19, 14], [29, 32], [40, 13]].map(([x, y]) => glas([['#ffe14d', `${x},${y - 5.5} ${x + 5.5},${y} ${x},${y + 5.5} ${x - 5.5},${y}`]], 3, 1)).join(''),
     sturmkugel: () => glas(kranz(24, 24, 7, 17, 9, ['#8f7bff', '#c9b8ff', '#6b5cf0'], 0.4).concat([['#fff6c9', 'M24 17a7 7 0 1 0 .01 0Z']]), 4.5, 1.5),
     donner: () => glas([['#a99bd6', '4,17 13,6 24,4 24,18'], ['#7d6cb8', '24,4 35,6 44,17 24,18']], 4.5) + glas(blitz(24, 29, 0.9), 4, 1.4),
+    jagdlichter: () => '<path d="M5 40Q8 17 30 12" fill="none" stroke="#ff9a2b" stroke-width="2.4" stroke-dasharray="4 4"/><path d="M14 44Q22 30 38 32" fill="none" stroke="#ff9a2b" stroke-width="2.4" stroke-dasharray="4 4"/><g transform="translate(20 -3) rotate(18 16 16) scale(.86)">' + KLEIN.funke() + '</g><g transform="translate(24 18) rotate(8 16 16) scale(.72)">' + KLEIN.funke() + '</g>',
+    eislanze: () => '<g transform="rotate(-45 24 24)">' + glas([['#f2fdff', '52,24 26,17 22,24'], ['#8fe4ff', '52,24 26,31 22,24'], ['#6cc9f5', '26,17 -5,22 -5,24 22,24'], ['#2c8bd0', '26,31 -5,26 -5,24 22,24']], 4.5, 1.5) + glas([['#d9f7ff', '17,24 9,11 12,24'], ['#4fb8f0', '17,24 9,37 12,24']], 3, 1.2) + '</g>',
+    gewitterkrone: () => glas([['#c9b8ff', '8,42 5,22 17,31'], ['#8f7bff', '8,42 17,31 24,18 24,42'], ['#6b5cf0', '40,42 31,31 24,18 24,42'], ['#5a45d0', '40,42 43,22 31,31']], 4.5, 1.5) + glas(kranz(24, 10, 3, 7, 6, ['#fff6c9', '#ffd84a', '#c9b8ff'], 0.3), 3, 1),
+    wirbelsturm: () => glas([['#e2d8ff', 'M6 8Q24 1 42 8Q43 15 24 16Q5 15 6 8Z'], ['#a99bff', 'M10 18Q25 23 39 17Q38 26 24 26Q12 25 10 18Z'], ['#7d6cf0', 'M15 28Q25 32 34 27Q33 35 25 35Q17 34 15 28Z'], ['#5a45d0', 'M20 37Q26 39 30 36Q29 43 22 46Q24 41 20 37Z']], 4, 1.5),
+    schloss: () => '<path d="M17 23v-6a7 7 0 0 1 14 0v6" fill="none" stroke="' + BLEI + '" stroke-width="8"/><path d="M17 23v-6a7 7 0 0 1 14 0v6" fill="none" stroke="#c0cbe0" stroke-width="3.6"/>' + glas([['#ffcf45', '12,22 24,22 24,41 12,41'], ['#d98a1b', '36,22 24,22 24,41 36,41']], 4.5, 1.5) + '<path d="M24 28v6" stroke="' + BLEI + '" stroke-width="4" stroke-linecap="round"/>',
     // Talente
     leben: () => herz('#ff8a9c', '#ff3b57', '#c21f45', '#8a1745'),
     regen: () => glas([['#d5ffe9', '24,4 13,25 24,29'], ['#5fe3b0', '24,4 35,25 24,29'], ['#2fae83', '13,25 24,29 24,44 12,36'], ['#17806f', '35,25 36,36 24,44 24,29']], 4.5, 1.6) + '<path d="M18 32a7 7 0 0 0 5 6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/>',
@@ -200,13 +205,30 @@
       '<circle cx="32" cy="40" r="30" fill="url(#d)"/></g><path d="' + BOGEN + '" fill="none" stroke="' + BLEI + '" stroke-width="5.5"/><path d="' + BOGEN + '" fill="none" stroke="' + F.rahmen + '" stroke-width="2"/>' +
       (ding ? '<g transform="translate(9 17) scale(.72)">' + DINGE[ding]() + '</g>' : '') + punkte;
   }
+  // Der Zauberbaum als rundes Kirchenfenster: innen die sechs Grundzauber, außen je zwei Wege.
+  // felder: je Grundzauber { ast, an, wege: [an, an] }. Was offen oder wach ist, leuchtet. Maße siehe ROSETTE
+  const ROSETTE = { breite: 396, mitte: 198, innen: 84, aussen: 162, r: [40, 122, 194] };
+  function rosette(felder) {
+    const { mitte: M, r } = ROSETTE, l = [], T = Math.PI / 180;
+    const p = (q, a) => (M + Math.cos(a * T) * q).toFixed(2) + ' ' + (M + Math.sin(a * T) * q).toFixed(2);
+    const scheibe = (farbe, a0, a1, r0, r1) => l.push([farbe, 'M' + p(r0, a0) + 'L' + p(r1, a0) + 'A' + r1 + ' ' + r1 + ' 0 0 1 ' + p(r1, a1) + 'L' + p(r0, a1) + 'A' + r0 + ' ' + r0 + ' 0 0 0 ' + p(r0, a0) + 'Z']);
+    felder.forEach((f, i) => {
+      const a = i * 60 - 150, [f0, f1, f2] = ASTFARBEN[f.ast], aus = ['#1b2132', '#161b2a', '#1e2437'];
+      for (let k = 0; k < 2; k++) scheibe(f.an ? [f1, f0][k] : aus[k], a + k * 30, a + k * 30 + 30, r[0], r[1]);
+      for (let k = 0; k < 4; k++) scheibe(f.wege[k >> 1] ? [f0, f2, f0, f2][k] : aus[(k + i) % 3], a + k * 15, a + k * 15 + 15, r[1], r[2]);
+    });
+    const speichen = felder.map((f, i) => '<path d="M' + p(r[0], i * 60 - 150) + 'L' + p(r[2], i * 60 - 150) + '" stroke="' + BLEI + '" stroke-width="7"/>').join('');
+    return glas(l, 4, 2) + '<circle cx="' + M + '" cy="' + M + '" r="' + r[1] + '" fill="none" stroke="' + BLEI + '" stroke-width="5"/>' + speichen +
+      '<circle cx="' + M + '" cy="' + M + '" r="' + (r[2] + 1) + '" fill="none" stroke="#c9992e" stroke-width="2"/>' +
+      glas(kranz(M, M, 24, 40, 12, ['#ffc53d', '#ff7a1c', '#ffe08a', '#ff9a2b'], 0), 6, 1.6) + '<circle cx="' + M + '" cy="' + M + '" r="24" fill="#141826"/><g transform="translate(' + (M - 19) + ' ' + (M - 19) + ') scale(.8)">' + ZEICHEN['*zauber']() + '</g>';
+  }
   // Dunkelt die Mitte des Fensters ab, damit sich das Stück abhebt
   const DUNKEL = '<radialGradient id="d"><stop offset="0" stop-color="#08070d" stop-opacity=".72"/><stop offset=".6" stop-color="#08070d" stop-opacity=".42"/><stop offset="1" stop-color="#08070d" stop-opacity="0"/></radialGradient>';
 
   const huelle = (b, h, inhalt, zug) => '<svg xmlns="http://www.w3.org/2000/svg" width="' + b + '" height="' + h + '" viewBox="' + (zug || '0 0 ' + b + ' ' + h) + '"><defs>' + LICHT + DUNKEL + '</defs>' + inhalt + '</svg>';
 
   G.Grafik = {
-    BLEI, FIGUREN, DINGE, KLEIN, ORTE, ZEICHEN, ASTFARBEN, FENSTER, ton, glas, kranz, huelle,
+    BLEI, FIGUREN, DINGE, KLEIN, ORTE, ZEICHEN, ASTFARBEN, FENSTER, ROSETTE, ton, glas, kranz, huelle,
     // Figuren mit etwas Rand, damit keine Kontur abgeschnitten wird
     masse: n => [FIGUREN[n][0] + 8, FIGUREN[n][1] + 8],
     figur: n => huelle(FIGUREN[n][0] + 8, FIGUREN[n][1] + 8, FIGUREN[n][2](), '-4 -4 ' + (FIGUREN[n][0] + 8) + ' ' + (FIGUREN[n][1] + 8)),
@@ -214,6 +236,7 @@
     klein: n => huelle(32, 32, KLEIN[n]()),
     ort: n => huelle(ORTE[n][0] + 8, ORTE[n][1] + 8, ORTE[n][2](), '-4 -4 ' + (ORTE[n][0] + 8) + ' ' + (ORTE[n][1] + 8)),
     medaillon: (id, ast, matt) => huelle(72, 72, medaillon(id, ast, matt)),
+    rosette: felder => huelle(ROSETTE.breite, ROSETTE.breite, rosette(felder)),
     titel: (b, h) => huelle(b, h, titel(b, h)),
     symbol: () => huelle(512, 512, symbol()),
     fenster: (guete, ding) => huelle(64, 80, fenster(guete, ding))

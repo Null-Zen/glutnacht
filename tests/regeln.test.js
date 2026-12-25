@@ -9,30 +9,33 @@ test('Zufall ist wiederholbar und gleichmäßig', () => {
   assert.ok(Math.abs(s / 20000 - 0.5) < 0.01);
 });
 
-test('Zauberbaum: Voraussetzungen stimmen und jeder Zauber ist erreichbar', () => {
-  assert.equal(Zb.LISTE.length, 14);
-  for (const id of Zb.LISTE) {
-    const z = Zb.ZAUBER[id];
-    for (const b of z.braucht) { assert.equal(Zb.ZAUBER[b].ast, z.ast); assert.ok(Zb.ZAUBER[b].reihe < z.reihe, id); }
-    for (const s in z.synergie) assert.ok(Zb.ZAUBER[s], id + ' verweist auf ' + s);
-    for (let r = 1; r <= 20; r++) { endlich(z.werte(r)); for (const [k, v] of z.zeilen(z.werte(r))) assert.ok(k && !/NaN|undefined/.test(String(v)), id); }
-  }
-  const P = H.neu(1); P.stufe = 50; P.punkte = 140;
-  for (let i = 0; i < 140; i++) { const id = Zb.LISTE.find(x => !H.lernbar(x, P.raenge, P.stufe)); assert.ok(id); assert.ok(H.lernen(P, id)); }
-  assert.ok(Zb.LISTE.every(id => P.raenge[id] === Zb.HOECHSTRANG));
+test('Zauberbaum: sechs Grundzauber, zwei je Element, jeder mit einem offenen und einem käuflichen Weg', () => {
+  assert.equal(Zb.LISTE.length, 6); assert.equal(Zb.WEGLISTE.length, 12);
+  for (const id of Zb.LISTE) { const z = Zb.ZAUBER[id]; assert.equal(z.wege.length, 2); assert.equal(z.wege.filter(w => Zb.WEGE[w].frei).length, 1, id); assert.equal(Zb.ZAUBER[z.partner].partner, id); assert.equal(Zb.ZAUBER[z.partner].ast, z.ast); }
+  for (const id in Zb.ALLES) for (let r = 1; r <= 20; r++) { const z = Zb.ALLES[id]; endlich(z.werte(r)); for (const [k, v] of z.zeilen(z.werte(r))) assert.ok(k && !/NaN|undefined/.test(String(v)), id); }
+  const P = H.neu(1); P.punkte = 60; for (let i = 0; i < 60; i++) assert.ok(H.lernen(P, Zb.LISTE[i % 6])); P.punkte = 5;
+  assert.ok(Zb.LISTE.every(id => P.raenge[id] === Zb.HOECHSTRANG && !H.lernen(P, id))); assert.ok(H.HOECHSTSTUFE < 60, 'Punkte reichen nie für alles');
 });
 
-test('Höherer Rang macht mehr Schaden', () => {
-  for (const id of Zb.LISTE) { const w = r => Zb.grundwerte(id, r, { [id]: r }).schaden; if (w(1)) for (let r = 1; r < 15; r++) assert.ok(w(r + 1) > w(r), id); }
+test('Höherer Rang macht mehr Schaden, der Partner im Element und passende Beute auch', () => {
+  const W = (raenge, wegstark) => Object.assign(H.werte(H.neu(1)), { raenge, wegstark: wegstark || {} });
+  for (const id in Zb.ALLES) { const von = Zb.ALLES[id].von || id, w = r => Zb.werte(id, W({ [von]: r })).schaden; if (!w(1)) continue; for (let r = 1; r < 15; r++) assert.ok(w(r + 1) > w(r), id);
+    assert.ok(Math.abs(Zb.werte(id, W({ [von]: 5, [Zb.ZAUBER[von].partner]: 5 })).schaden / w(5) - 1 - 5 * Zb.SYNERGIE) < 1e-9, id); assert.ok(Math.abs(Zb.werte(id, W({ [von]: 5 }, { [id]: 0.3 })).schaden / w(5) - 1.3) < 1e-9, id); }
 });
 
-test('Lernen verlangt Punkt, Stufe und Vorgänger; Umlernen gibt alles zurück', () => {
+test('Lernen kostet einen Punkt, Umlernen gibt alles zurück', () => {
   const P = H.neu(1);
-  assert.equal(H.lernen(P, 'irrlicht'), false); assert.equal(H.lernen(P, 'funken'), true); assert.equal(H.lernen(P, 'funken'), false);
-  P.stufe = 4; P.punkte = 3; assert.equal(H.lernen(P, 'irrlicht'), true); assert.equal(H.lernen(P, 'glutspur'), false);
-  assert.equal(H.umlernen(P), true); assert.equal(P.punkte, 4); assert.deepEqual(P.raenge, {});
+  assert.equal(H.lernen(P, 'sturmkugel'), true); assert.equal(H.lernen(P, 'funken'), false); P.punkte = 3; assert.equal(H.lernen(P, 'zunder'), false, 'Wege lernt man nicht'); assert.ok(H.lernen(P, 'irrlicht'));
+  P.stufe = 4; assert.equal(H.umlernen(P), true); assert.equal(P.punkte, 4); assert.deepEqual(P.raenge, {});
   const Q = H.neu(1); Q.stufe = 20; Q.punkte = 20; Q.freiUmlernen = true; H.lernen(Q, 'funken'); assert.equal(H.umlernPreis(Q), 0); assert.ok(H.umlernen(Q)); assert.ok(H.umlernPreis(Q) > 0, 'nur einmal geschenkt');
   P.stufe = 20; P.punkte = 20; H.lernen(P, 'funken'); P.gold = 0; assert.equal(H.umlernen(P), false);
+});
+
+test('Wege freischalten: kostet Gold, wird teurer, gilt dauerhaft', () => {
+  const P = H.neu(1), zu = Zb.WEGLISTE.filter(w => !Zb.WEGE[w].frei); assert.equal(zu.length, Zb.WEGPREISE.length); assert.equal(H.wegKaufen(P, zu[0]), false, 'ohne Gold nichts'); P.gold = 100000;
+  assert.equal(H.wegKaufen(P, 'zunder'), false, 'schon offen'); for (const w of ['funken', 'toString', '__proto__', undefined]) assert.equal(H.wegKaufen(P, w), false);
+  zu.forEach((w, i) => { const g = P.gold; assert.ok(!H.wegOffen(P, w)); assert.ok(H.wegKaufen(P, w)); assert.equal(g - P.gold, Zb.WEGPREISE[i]); assert.ok(H.wegOffen(P, w)); assert.equal(H.wegKaufen(P, w), false); });
+  assert.ok(Zb.WEGPREISE.every((p, i, l) => !i || p > l[i - 1]));
 });
 
 test('Beute: 20.000 Stücke sind gültig, benannt und passen in ihre Grenzen', () => {

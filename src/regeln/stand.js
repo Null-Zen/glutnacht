@@ -1,7 +1,7 @@
 // Spielstand: ein JSON-Objekt { version, profil, nacht, optionen }. Lesen, prüfen, umwandeln.
 (function (G) {
   'use strict';
-  const VERSION = 3;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 4;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 1;   // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const { Heldin, Beute, Zauber, Talente } = G;
 
@@ -26,11 +26,41 @@
       if (objekt(S)) {
         liste(S.funde).forEach(f => objekt(f) && ding(f.ding));
         // In der angefangenen Nacht bleibt wach, was schon gezaubert hat
-        S.talente = {}; S.wach = {}; for (const id of Zauber.LISTE) S.wach[id] = true;
+        S.talente = {}; S.wach = {}; for (const id of ['funken', 'irrlicht', 'zunder', 'glutspur', 'sternenfall', 'eisdorn', 'frostring', 'reifmantel', 'hagel', 'eisspiegel', 'zuckblitz', 'springfunke', 'sturmkugel', 'donner']) S.wach[id] = true;
         if (objekt(S.karten)) for (const id in S.karten) if (weg(id)) delete S.karten[id];
         if (Array.isArray(S.wahl)) { const gaben = ['*heilung', '*gold', '*sog']; S.wahl = S.wahl.map(id => weg(id) ? gaben.pop() || '*gold' : id); }
       }
       roh.version = 3;
+      return roh;
+    },
+    // Version 4: Aus 14 Zaubern werden sechs Grundzauber mit je zwei Wegen. Alle Zauberpunkte werden frei.
+    // Ein Weg, dessen Zauber schon gelernt war, bleibt offen.
+    3(roh) {
+      const objekt = x => !!x && typeof x === 'object', liste = x => Array.isArray(x) ? x : [], n = x => Number.isFinite(x) && x > 0 ? Math.floor(x) : 0;
+      const von = id => Object.hasOwn(Zauber.WEGE, id) ? Zauber.WEGE[id].von : id, P = roh.profil, S = roh.nacht;
+      const ding = d => { if (objekt(d)) for (const w of liste(d.werte)) if (Array.isArray(w) && typeof w[0] === 'string' && w[0].slice(0, 2) === 'r:') w[0] = 'r:' + von(w[0].slice(2)); };
+      const alt = objekt(P) && objekt(P.raenge) ? P.raenge : {};
+      if (objekt(P)) {
+        liste(P.rucksack).forEach(ding); if (objekt(P.angelegt)) Object.values(P.angelegt).forEach(ding);
+        P.wege = {}; for (const w of Zauber.WEGLISTE) if (!Zauber.WEGE[w].frei && n(alt[w])) P.wege[w] = true;
+        P.raenge = {}; if (typeof P.beginn === 'string') P.beginn = von(P.beginn);
+      }
+      if (objekt(S)) {
+        liste(S.funde).forEach(f => objekt(f) && ding(f.ding));
+        // Die angefangene Nacht geht mit den alten Rängen weiter, sie stecken jetzt in ihren Karten
+        const k = objekt(S.karten) ? S.karten : {}, wach = objekt(S.wach) ? S.wach : {}, rang = id => n(alt[id]) + n(k[id]), da = id => wach[id] && rang(id);
+        const karten = {}, neu = {}; S.wege = {};
+        for (const id of Zauber.LISTE) {
+          const wege = Zauber.ZAUBER[id].wege.filter(da).sort((a, b) => rang(b) - rang(a)), r = Math.max(rang(id), ...wege.map(rang));
+          if (r) karten[id] = Math.min(Zauber.HOECHSTRANG, r);
+          if (wach[id] || wege.length) neu[id] = true;
+          if (wege.length) S.wege[id] = wege[0];
+        }
+        for (const id in k) if (!Zauber.ALLES[id]) karten[id] = k[id];
+        S.karten = karten; S.wach = neu; S.lichter = []; S.zurueck = null;
+        if (Array.isArray(S.wahl)) { const gaben = ['*heilung', '*gold', '*sog'], w = []; for (const id of S.wahl) { const x = typeof id === 'string' ? von(id) : id; w.push(w.includes(x) ? gaben.pop() || '*gold' : x); } S.wahl = w; }
+      }
+      roh.version = 4;
       return roh;
     }
   };
@@ -53,11 +83,12 @@
     const raenge = roh.raenge && typeof roh.raenge === 'object' ? roh.raenge : {};
     for (const id of Zauber.LISTE) {
       const r = Math.floor(zahl(raenge[id], 0, 0, Zauber.HOECHSTRANG));
-      if (r > 0 && vergeben + r <= soll && Zauber.ZAUBER[id].braucht.every(b => P.raenge[b])) { P.raenge[id] = r; vergeben += r; }
+      if (r > 0 && vergeben + r <= soll) { P.raenge[id] = r; vergeben += r; }
     }
     P.punkte = soll - vergeben;
     const talente = roh.talente && typeof roh.talente === 'object' ? roh.talente : {};
     for (const id of Talente.LISTE) { const r = Math.floor(zahl(talente[id], 0, 0, Talente.KAUFBAR)); if (r) P.talente[id] = r; }
+    for (const w of Zauber.WEGLISTE) if (!Zauber.WEGE[w].frei && roh.wege && roh.wege[w] === true) P.wege[w] = true;
     P.beginn = Zauber.ZAUBER[roh.beginn] ? roh.beginn : '';
     P.ware = Math.floor(zahl(roh.ware, Heldin.WARE, 0, Heldin.WARE));
     P.freiUmlernen = roh.freiUmlernen === true;
@@ -72,6 +103,7 @@
     for (const id in Beute.EINZEL) if (roh.gesehen && roh.gesehen[id]) P.gesehen[id] = 1;
     return P;
   }
+  const karteGueltig = id => typeof id === 'string' && (!!Zauber.ALLES[id] || !!Talente.TALENTE[id] || ['*heilung', '*gold', '*sog'].includes(id) || (id[0] === '+' && !!Zauber.ZAUBER[id.slice(1)]));
   // Prüft eine laufende Nacht auf Vollständigkeit. Im Zweifel wird nur sie verworfen.
   function nachtPruefen(S) {
     if (!S || typeof S !== 'object' || S.v !== NACHTVERSION) return null;
@@ -80,15 +112,17 @@
     // Unsinnig große Zähler ließen das Spiel endlos nachrechnen
     if (Math.abs(S.erf) > 1e6 || S.stufe < 1 || S.stufe > 1000 || Math.abs(S.offen) > 100 || S.zeit < 0 || S.zeit > G.Nacht.SCHRITTE * 86400) return null;
     if (!Heldin.GRADE[S.grad] || !['lauf', 'karten', 'ende'].includes(S.phase)) return null;
-    for (const k of ['gegner', 'schuss', 'feind', 'felder', 'funde', 'orte', 'dinge']) if (!Array.isArray(S[k])) return null;
-    for (const k of ['gegner', 'schuss', 'feind', 'felder', 'funde', 'orte']) if (!S[k].every(e => e && Number.isFinite(e.x) && Number.isFinite(e.y))) return null;
+    for (const k of ['gegner', 'schuss', 'feind', 'felder', 'funde', 'orte', 'dinge', 'lichter']) if (!Array.isArray(S[k])) return null;
+    for (const k of ['gegner', 'schuss', 'feind', 'felder', 'funde', 'orte', 'lichter']) if (!S[k].every(e => e && Number.isFinite(e.x) && Number.isFinite(e.y))) return null;
     if (!S.gegner.every(e => G.Nacht.ARTEN[e.art] && Number.isFinite(e.leben) && Number.isFinite(e.r))) return null;
     if (!S.funde.every(f => f.art !== 'ding' || Beute.gueltig(f.ding))) return null;
-    for (const k of ['karten', 'talente', 'wach', 'takt', 'segen', 'regie', 'schadenNach']) if (!S[k] || typeof S[k] !== 'object') return null;
+    for (const k of ['karten', 'talente', 'wach', 'wege', 'takt', 'segen', 'regie', 'schadenNach']) if (!S[k] || typeof S[k] !== 'object') return null;
     if (!['naechste', 'i', 'truhe', 'schrein'].every(k => Number.isFinite(S.regie[k]) && Math.abs(S.regie[k]) < 1e5)) return null;
     if (!Object.keys(S.karten).concat(Object.keys(S.wach)).every(id => Zauber.ZAUBER[id])) return null;
     if (!Object.entries(S.talente).every(([id, r]) => Talente.TALENTE[id] && Number.isFinite(r) && r >= 0)) return null;
-    if (S.phase === 'karten' && !(Array.isArray(S.wahl) && S.wahl.length && S.wahl.every(id => Zauber.ZAUBER[id] || Talente.TALENTE[id] || ['*heilung', '*gold', '*sog'].includes(id)))) return null;
+    if (!Object.entries(S.wege).every(([id, w]) => typeof w === 'string' && Object.hasOwn(Zauber.WEGE, w) && Zauber.WEGE[w].von === id)) return null;
+    if (S.phase === 'karten' && !(Array.isArray(S.wahl) && S.wahl.length && S.wahl.every(karteGueltig))) return null;
+    if (S.zurueck != null && !(S.phase === 'karten' && Array.isArray(S.zurueck) && S.zurueck.length && S.zurueck.every(karteGueltig))) return null;
     if (S.phase === 'ende' && !S.ergebnis) return null;
     return S;
   }

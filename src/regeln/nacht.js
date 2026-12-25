@@ -2,7 +2,7 @@
 // Nacht.schritt(stand, eingabe) rechnet einen Schritt weiter und liefert Ereignisse für die Oberfläche.
 (function (G) {
   'use strict';
-  const Z = G.Zufall, { Zauber, Talente } = G, { ZAUBER, LISTE } = Zauber, Heldin = G.Heldin, Beute = G.Beute;
+  const Z = G.Zufall, { Zauber, Talente } = G, { ZAUBER, LISTE, WEGE } = Zauber, Heldin = G.Heldin, Beute = G.Beute;
   const DT = 1 / 30, SCHRITTE = 30, DAUER = 600;     // Der Endgegner kommt nach 10 Minuten
   // Trefferzone der Zauberin für Geschosse: ein Kreis genau in der Mitte der Figur, bewusst viel kleiner als sie
   // (gut 40 % ihrer Höhe). Die Oberfläche zeichnet sie um denselben Punkt
@@ -17,7 +17,7 @@
     gargoyle: { leben: 52, v: 39, s: 14, r: 18, glut: 4 },
     succubus: { leben: 24, v: 53, s: 8, r: 13, glut: 3 },
     vampir: { leben: 28, v: 69, s: 11, r: 14, glut: 3 },
-    engel: { leben: 5200, v: 50, s: 22, r: 36, glut: 0 }
+    engel: { leben: 7000, v: 50, s: 22, r: 36, glut: 0 }
   };
   // Anführer tragen eine Eigenart. Namen haben Gegner im Spiel nicht, ihr Aussehen genügt.
   const EIGENART = ['flink', 'zaeh', 'dornig', 'eisig'];
@@ -32,12 +32,8 @@
 
   const bedarf = stufe => Math.round(5 + 6.6 * (stufe - 1) + 0.9 * (stufe - 1) * (stufe - 1));
 
-  // Angriffszauber, mit denen eine Nacht beginnen kann. Der Eisspiegel allein besiegt niemanden.
-  function anfaenge(P) {
-    const r = Heldin.werte(P).raenge, l = LISTE.filter(id => ZAUBER[id].aktiv && r[id]);
-    const ohne = l.filter(id => id !== 'eisspiegel');
-    return ohne.length ? ohne : l;
-  }
+  // Zauber, mit denen eine Nacht beginnen kann: gelernte und von der Ausrüstung geschenkte
+  function anfaenge(P) { const r = Heldin.werte(P).raenge; return LISTE.filter(id => r[id]); }
   // beginn: der Zauber, der von Anfang an wach ist. Alle anderen schlafen, bis eine Karte sie weckt.
   function neu(stand, seed, beginn) {
     const P = stand.profil, frei = anfaenge(P);
@@ -46,8 +42,8 @@
     const S = stand.nacht = {
       zufall: seed | 0, nr: 1, zeit: 0, grad: P.grad, phase: 'lauf',
       x: 0, y: 0, ax: 0, ay: 0, lx: 1, ly: 0, blick: 1, geht: false,
-      leben: 1, stufe: 1, erf: 0, erfGesamt: 0, karten: {}, talente: {}, wach: beginn ? { [beginn]: true } : {}, offen: 0, wahl: null, mischen: 2,
-      takt: {}, spiegel: false, dreh: 0, lang: 0, zweites: false, segen: {},
+      leben: 1, stufe: 1, erf: 0, erfGesamt: 0, karten: {}, talente: {}, wach: beginn ? { [beginn]: true } : {}, wege: {}, offen: 0, wahl: null, zurueck: null, mischen: 2,
+      takt: {}, spiegel: false, lichter: [], dreh: 0, lang: 0, zweites: false, segen: {},
       gegner: [], schuss: [], feind: [], felder: [], funde: [], orte: [],
       regie: { naechste: 1, i: 0, truhe: 12, schrein: 35 }, endgegner: 0,
       besiegt: 0, anfuehrer: 0, gold: 0, dinge: [], schadenNach: {}, W: null, ergebnis: null
@@ -63,10 +59,11 @@
     const S = stand.nacht, alt = S.W && S.W.leben, W = S.W = Heldin.werte(stand.profil, S);
     W.voll = Heldin.werte(stand.profil, { karten: S.karten, talente: S.talente }).raenge;   // auch die schlafenden Zauber
     W.zauber = {};
-    for (const id in W.raenge) W.zauber[id] = G.Zauber.werte(id, W);
+    for (const von in W.raenge) for (const id of Zauber.formen(von, S.wege[von])) W.zauber[id] = Zauber.werte(id, W);
     if (alt && W.leben > alt) S.leben += W.leben - alt;
     S.leben = Math.min(S.leben, W.leben);
-    if (!W.raenge.eisspiegel) S.spiegel = false;
+    if (!W.zauber.eisspiegel) S.spiegel = false;
+    if (!W.zauber.jagdlichter) S.lichter = [];
   }
 
   // ---------- Raster für schnelle Nachbarsuche (abgeleitet, wird nie gespeichert) ----------
@@ -117,10 +114,10 @@
   function gegnerNeu(S, art, x, y, eigenart) {
     if (S.gegner.length >= MENGE) return null;
     const A = ARTEN[art], m = Math.min(minute(S), 12), g = Heldin.GRADE[S.grad];
-    const zaehigkeit = art === 'engel' ? g.leben : (1 + 0.45 * m + 0.11 * m * m) * g.leben;
+    const zaehigkeit = art === 'engel' ? g.leben : (1 + 0.45 * m + 0.18 * m * m) * g.leben;
     const e = {
       nr: S.nr++, art, x, y, ax: x, ay: y, leben: A.leben * zaehigkeit, voll: 0, v: A.v * Z.zwischen(S, 0.9, 1.1) * (0.7 + 0.3 * auftakt(m)),
-      s: A.s * (0.8 + 0.12 * m) * (0.45 + 0.55 * auftakt(m)) * g.schaden, r: A.r, t: Z.zwischen(S, 0, 2), z: 0, hieb: 0, starr: 0, lang: 0, wund: 0, seit: S.zeit
+      s: A.s * (0.8 + 0.2 * m) * (0.45 + 0.55 * auftakt(m)) * g.schaden, r: A.r, t: Z.zwischen(S, 0, 2), z: 0, hieb: 0, starr: 0, lang: 0, wund: 0, seit: S.zeit
     };
     if (eigenart) {
       e.elite = eigenart;
@@ -356,22 +353,63 @@
       ev.push({ a: 'wurf', ast: 'sturm' });
       return true;
     },
+    wirbelsturm(S, w, ev) {
+      const z = naechste(S, 1)[0], r = z ? Math.atan2(z.y - S.y, z.x - S.x) : Math.atan2(S.ly, S.lx);
+      S.schuss.push({ art: 'wirbel', x: S.x, y: S.y - 8, ax: S.x, ay: S.y - 8, vx: Math.cos(r) * w.tempo, vy: Math.sin(r) * w.tempo, s: w.schaden, durch: w.ziele, rest: w.dauer, t: 0, r: w.radius, sog: w.sog, traf: [] });
+      ev.push({ a: 'wurf', ast: 'sturm' });
+      return true;
+    },
+    gewitterkrone(S, w, ev) {
+      const nah = naechste(S, w.ziele, w.radius);
+      for (const e of nah) { ev.push({ a: 'zack', x: S.x, y: S.y - 58, zx: e.x, zy: e.y }); treffen(S, e, w.schaden, 'sturm', 'gewitterkrone', ev); }
+      return nah.length > 0;
+    },
+    eislanze(S, w, ev) {
+      const z = naechste(S, 1)[0];
+      if (!z) return false;
+      schuss(S, 'lanze', Math.atan2(z.y - S.y, z.x - S.x), w.tempo, w.schaden, 999, 2.2);
+      Object.assign(S.schuss[S.schuss.length - 1], { r: w.dick, starr: w.starr });
+      ev.push({ a: 'wurf', ast: 'frost' });
+      return true;
+    },
     donner(S, w, ev) {
       let best = null;
       for (const e of S.gegner) if (e.leben > 0 && sichtbar(S, e) && (!best || e.leben > best.leben)) best = e;
       if (!best) return false;
       const { x, y } = best;
       treffen(S, best, w.schaden, 'sturm', 'donner', ev);
-      imKreis(x, y, w.radius, e => { if (e !== best) treffen(S, e, w.schaden * 0.4, 'sturm', 'donner', ev); erstarren(e, w.starr); });
+      imKreis(x, y, w.radius, e => { if (e !== best) treffen(S, e, w.schaden * 0.5, 'sturm', 'donner', ev); erstarren(e, w.starr); });
       ev.push({ a: 'donner', x, y, r: w.radius });
       return true;
     }
   };
+  // Jagdlichter: Jedes Licht sucht sich ein Ziel, stürzt hin, zerplatzt dort in Glut und kehrt in den Kreis zurück
+  function jagen(S, w, ev) {
+    S.dreh = (S.dreh + 2 * DT) % (Math.PI * 2);
+    while (S.lichter.length < w.anzahl) S.lichter.push({ x: S.x, y: S.y, ax: S.x, ay: S.y, z: 0, t: S.lichter.length * 0.15 });
+    S.lichter.length = w.anzahl;
+    let ziele = null;
+    S.lichter.forEach((l, i) => {
+      l.ax = l.x; l.ay = l.y; l.t -= DT;
+      let e = l.z ? S.gegner.find(g => g.nr === l.z && g.leben > 0) : null;
+      if (l.z && (!e || Math.hypot(e.x - S.x, e.y - S.y) > w.weite * 1.6)) { l.z = 0; e = null; }
+      if (!e && l.t <= 0) { ziele = ziele || naechste(S, w.anzahl * 3, w.weite); if (ziele.length) { e = Z.waehle(S, ziele); l.z = e.nr; } }
+      const a = S.dreh + i / w.anzahl * Math.PI * 2, zx = e ? e.x : S.x + Math.cos(a) * 62, zy = e ? e.y : S.y + Math.sin(a) * 62;
+      const dx = zx - l.x, dy = zy - l.y, d = Math.hypot(dx, dy), s = w.tempo * DT;
+      if (d > s) { l.x += dx / d * s; l.y += dy / d * s; } else { l.x = zx; l.y = zy; }
+      if (e && d <= s + e.r) {
+        imKreis(e.x, e.y, w.radius, g => { treffen(S, g, g === e ? w.schaden : w.schaden * 0.5, 'glut', 'jagdlichter', ev); });
+        ev.push({ a: 'puff', x: e.x, y: e.y, r: w.radius });
+        l.z = 0; l.t = w.takt;
+      }
+    });
+  }
   function zaubern(S, ev) {
     const W = S.W;
-    for (const id of LISTE) {
+    for (const id in W.zauber) {
       const w = W.zauber[id];
-      if (!w || !ZAUBER[id].aktiv) continue;
+      if (id === 'zunder' || id === 'reifmantel') continue;   // wirken über Funkenwurf und in gegnerZiehen
+      if (id === 'jagdlichter') { jagen(S, w, ev); continue; }
       if (id === 'irrlicht') {
         S.dreh = (S.dreh + w.dreh * DT) % (Math.PI * 2);
         if (S.zeit % 6 === 0) for (let i = 0; i < w.anzahl; i++) {
@@ -403,17 +441,22 @@
     for (const p of S.schuss) {
       p.ax = p.x; p.ay = p.y;
       p.x += p.vx * DT; p.y += p.vy * DT; p.rest -= DT; p.t += DT;
-      if (p.art === 'kugel') {
+      if (p.art === 'wirbel') imKreis(p.x, p.y, p.r, e => {   // zieht Gegner zur Mitte, schwere kaum
+        const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy), k = p.sog * DT * (e.art === 'engel' ? 0 : e.elite ? 0.3 : 1);
+        if (d > 22) { e.x += dx / d * k; e.y += dy / d * k; }
+      });
+      if (p.art === 'kugel' || p.art === 'wirbel') {
         if (p.t >= 0.3) {
           p.t = 0; let n = 0;
-          imKreis(p.x, p.y, p.r, e => { ev.push({ a: 'zack', x: p.x, y: p.y, zx: e.x, zy: e.y }); treffen(S, e, p.s, 'sturm', 'sturmkugel', ev); return ++n >= p.durch; });
+          imKreis(p.x, p.y, p.r, e => { ev.push({ a: 'zack', x: p.x, y: p.y, zx: e.x, zy: e.y }); treffen(S, e, p.s, 'sturm', p.art === 'wirbel' ? 'wirbelsturm' : 'sturmkugel', ev); return ++n >= p.durch; });
         }
         continue;
       }
-      imKreis(p.x, p.y, p.art === 'dorn' ? 8 : 6, e => {
+      imKreis(p.x, p.y, p.art === 'lanze' ? p.r : p.art === 'dorn' ? 8 : 6, e => {
         if (p.traf.includes(e.nr)) return false;
         p.traf.push(e.nr);
         if (p.art === 'dorn') { treffen(S, e, p.s, 'frost', 'eisdorn', ev); bremsen(e, 1.5); }
+        else if (p.art === 'lanze') { treffen(S, e, p.s, 'frost', 'eislanze', ev); erstarren(e, p.starr); }
         else {
           treffen(S, e, p.s, 'glut', 'funken', ev);
           if (zunder) {
@@ -544,18 +587,22 @@
     for (const id in k) r[id] = (r[id] || 0) + k[id];
     return r;
   };
-  const gesamtstufe = stand => stand.profil.stufe + stand.nacht.stufe - 1;
   // Gelernt oder von der Ausrüstung geschenkt, aber noch nicht erweckt
   const schlaeft = (stand, id) => !stand.nacht.wach[id] && stand.nacht.W.voll[id] > 0;
-  // Drei Karten: Solange etwas schläft, weckt mindestens eine. Höchstens eine gibt ein Talent.
-  // Nicht gelernte Zauber kommen einzeln, solange es genug eigene gibt.
+  // Wach, weit genug und noch ohne Weg: Der Zauber kann sich entwickeln
+  const reif = (stand, id) => { const S = stand.nacht; return !!S.wach[id] && !S.wege[id] && S.W.raenge[id] >= Zauber.ENTWICKELN_AB; };
+  const offeneWege = (stand, id) => ZAUBER[id].wege.filter(w => Heldin.wegOffen(stand.profil, w));
+  // Drei Karten: Solange etwas schläft, weckt mindestens eine. Kann sich etwas entwickeln, ist genau eine Karte dafür da.
+  // Höchstens eine gibt ein Talent. Nicht gelernte Zauber kommen einzeln, solange es genug eigene gibt.
+  // Eine Karte ist ein Grundzauber, ein Weg, ein Talent, eine Gabe („*gold“) oder „+funken“: zwischen Wegen wählen.
   function kartenLegen(stand) {
-    const S = stand.nacht, r = gesamtraenge(stand), st = gesamtstufe(stand), n = S.W.besonders.vierkarten ? 4 : 3, wahl = [];
-    const schlafend = LISTE.filter(id => schlaeft(stand, id)), wach = LISTE.filter(id => S.wach[id] && (r[id] || 0) < Zauber.HOECHSTRANG);
-    const fremd = LISTE.filter(id => !S.wach[id] && !schlafend.includes(id) && !Heldin.lernbar(id, r, st));
+    const S = stand.nacht, r = gesamtraenge(stand), n = S.W.besonders.vierkarten ? 4 : 3, wahl = [];
+    const schlafend = LISTE.filter(id => schlaeft(stand, id)), wach = LISTE.filter(id => S.wach[id] && Heldin.lernbar(id, r)), fertig = LISTE.filter(id => reif(stand, id));
+    const fremd = LISTE.filter(id => !S.wach[id] && !schlafend.includes(id));
     const talente = Talente.LISTE.filter(id => Talente.rang(id, stand.profil.talente, S.talente) < Talente.HOECHST);
     const nehmen = l => { const id = Z.waehle(S, l); l.splice(l.indexOf(id), 1); wahl.push(id); };
     if (schlafend.length) nehmen(schlafend);
+    if (fertig.length) { const id = Z.waehle(S, fertig), w = offeneWege(stand, id); wahl.push(w.length > 1 ? '+' + id : w[0]); }
     if (talente.length && Z.chance(S, 0.5)) { nehmen(talente); talente.length = 0; }
     let neue = 0;
     while (wahl.length < n) {
@@ -568,12 +615,13 @@
     if (wahl.length < n && talente.length) nehmen(talente);
     for (const e of ['*heilung', '*gold', '*sog']) if (wahl.length < n) wahl.push(e);
     for (let i = wahl.length - 1; i > 0; i--) { const j = Z.ganz(S, 0, i); [wahl[i], wahl[j]] = [wahl[j], wahl[i]]; }
-    S.wahl = wahl; S.phase = 'karten';
+    S.wahl = wahl; S.zurueck = null; S.phase = 'karten';
   }
-  // Karten, Talente und wache Zauber, wie sie nach Wahl der Karte wären
+  // Karten, Talente, wache Zauber und Wege, wie sie nach Wahl der Karte wären
   function mitKarte(stand, id) {
-    const S = stand.nacht, n = { karten: Object.assign({}, S.karten), talente: Object.assign({}, S.talente), wach: Object.assign({}, S.wach) };
+    const S = stand.nacht, n = {}; for (const k of ['karten', 'talente', 'wach', 'wege']) n[k] = Object.assign({}, S[k]);
     if (Talente.TALENTE[id]) n.talente[id] = (n.talente[id] || 0) + Talente.JE_KARTE;
+    else if (WEGE[id]) n.wege[WEGE[id].von] = id;
     else if (schlaeft(stand, id)) n.wach[id] = true;   // erwacht mit vollem Rang
     else { n.karten[id] = (n.karten[id] || 0) + 1; n.wach[id] = true; }
     return n;
@@ -582,18 +630,26 @@
     const S = stand.nacht;
     if (!S || S.phase !== 'karten' || !S.wahl[i]) return false;
     const id = S.wahl[i];
+    if (id[0] === '+') { S.zurueck = S.wahl; S.wahl = offeneWege(stand, id.slice(1)); return true; }   // erst noch den Weg wählen
     if (id === '*heilung') S.leben = S.W.leben;
     else if (id === '*gold') S.gold += 60;
     else if (id === '*sog') { for (const f of S.funde) if (f.art === 'glut' && !f.zu) f.zu = 200; }
     else Object.assign(S, mitKarte(stand, id));
-    S.wahl = null; S.offen--;
+    S.wahl = S.zurueck = null; S.offen--;
     werteNeu(stand);
     if (S.offen > 0) kartenLegen(stand); else S.phase = 'lauf';
     return true;
   }
+  // Doch noch kein Weg: zurück zu den Karten dieses Aufstiegs
+  function zurueck(stand) {
+    const S = stand.nacht;
+    if (!S || S.phase !== 'karten' || !S.zurueck) return false;
+    S.wahl = S.zurueck; S.zurueck = null;
+    return true;
+  }
   function mischen(stand) {
     const S = stand.nacht;
-    if (!S || S.phase !== 'karten' || S.mischen < 1) return false;
+    if (!S || S.phase !== 'karten' || S.zurueck || S.mischen < 1) return false;
     S.mischen--; kartenLegen(stand);
     return true;
   }
@@ -677,6 +733,6 @@
 
   G.Nacht = {
     DT, SCHRITTE, DAUER, TREFFER, BREITE, LAUF, MENGE, ARTEN, EIGENART, SEGEN, SEGENSDAUER, SICHT_X, SICHT_Y, REGIE,
-    neu, schritt, waehlen, mischen, aufgeben, werteNeu, bedarf, gesamtraenge, gesamtstufe, kartenLegen, anfaenge, schlaeft, mitKarte, minute
+    neu, schritt, waehlen, zurueck, mischen, aufgeben, werteNeu, bedarf, gesamtraenge, kartenLegen, anfaenge, schlaeft, reif, offeneWege, mitKarte, minute
   };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

@@ -19,7 +19,7 @@
     try { text = localStorage.getItem(SCHLUESSEL); } catch (e) { /* kein Speicher verfügbar */ }
     const { stand, meldung, von } = Stand.lesen(text, same());
     A.stand = stand;
-    if (von < 3 && stand.profil.stufe > 1) A.blatt = { art: 'frage', was: 'neues' };
+    if (von < 4 && stand.profil.stufe > 1) A.blatt = { art: 'frage', was: 'neues', schlaf: von < 3 };
     if (meldung === 'defekt' || meldung === 'zukunft') {
       // Den unlesbaren Stand aufheben, statt ihn zu überschreiben
       try { localStorage.setItem(ALT, text); } catch (e) { /* egal */ }
@@ -67,7 +67,7 @@
   function nachtBeginnen(beginn) {
     const P = A.stand.profil;
     const frei = N.anfaenge(P);
-    if (!frei.some(id => id !== 'eisspiegel')) {
+    if (!frei.length) {
       if (P.stufe === 1) { A.fenster = 'anfang'; zeigen(); } else { A.reiter = 'zauber'; zeigen(); melden('Lerne zuerst einen Zauber.'); }
       return;
     }
@@ -179,7 +179,7 @@
   // ---------- Was die Knöpfe tun ----------
   const nachAusruestung = () => { if (A.stand.nacht && !A.stand.nacht.ergebnis) N.werteNeu(A.stand); speichern(); zeigen(); };
   const TATEN = {
-    reiter(r) { T.spielen('tippen'); A.reiter = r; A.unter = ''; A.blatt = null; if (r === 'zauber' && A.stand.profil.punkte && H.lernbar(A.zauber, A.stand.profil.raenge, A.stand.profil.stufe)) A.zauber = G.Zauber.LISTE.find(id => !H.lernbar(id, A.stand.profil.raenge, A.stand.profil.stufe)) || A.zauber; zeigen(); },
+    reiter(r) { T.spielen('tippen'); A.reiter = r; A.unter = ''; A.blatt = null; if (r === 'zauber') A.zauber = G.Zauber.WEGE[A.zauber] ? G.Zauber.WEGE[A.zauber].von : A.zauber; zeigen(); },
     unter(u) { T.spielen('tippen'); A.unter = u || ''; A.blatt = null; zeigen(); },
     grad(g) { T.spielen('tippen'); A.stand.profil.grad = Math.min(+g, A.stand.profil.freierGrad); speichern(); zeigen(); },
     los() { T.spielen('tippen'); nachtBeginnen(); },
@@ -191,7 +191,8 @@
     insLager() { A.ansicht = 'lager'; A.reiter = 'nacht'; A.fenster = null; A.unter = ''; speichern(); zeigen(); pruefen(); },
     abschluss() { T.spielen('tippen'); A.stand.nacht = null; TATEN.insLager(); },
     aufgeben() { N.aufgeben(A.stand); A.blatt = null; A.ansicht = 'nacht'; oeffnen('ende'); speichern(); },
-    karte(i) { if (performance.now() - oeffnung < 350) return; if (!N.waehlen(A.stand, +i)) return; T.spielen('karte'); if (A.stand.nacht.phase === 'karten') oeffnen('karten'); else { A.fenster = null; letzte = performance.now(); zeigen(); } speichern(); },
+    karte(i) { if (performance.now() - oeffnung < 350) return; const S = A.stand.nacht, weg = S.wahl && G.Zauber.WEGE[S.wahl[+i]]; if (!N.waehlen(A.stand, +i)) return; T.spielen(weg ? 'schrein' : 'karte'); if (weg) { ansagen(weg.name, 'gross'); L.ereignis({ a: 'entwickelt', ast: weg.ast }, S, A.stand.optionen); } if (A.stand.nacht.phase === 'karten') oeffnen('karten'); else { A.fenster = null; letzte = performance.now(); zeigen(); } speichern(); },
+    zurueck() { if (N.zurueck(A.stand)) { T.spielen('tippen'); oeffnen('karten'); speichern(); } },
     mischen() { if (N.mischen(A.stand)) { T.spielen('schrein'); oeffnen('karten'); speichern(); } },
     ding(nr) { T.spielen('tippen'); A.blatt = { art: 'ding', nr: +nr }; zeigen(); },
     platz(p) { T.spielen('tippen'); A.blatt = { art: 'platz', platz: p }; zeigen(); },
@@ -208,6 +209,8 @@
     umlernen() { if (H.umlernen(A.stand.profil)) T.spielen('splitter'); A.blatt = null; A.zauber = 'funken'; speichern(); zeigen(); },
     wagen(art) { const d = H.wagen(A.stand.profil, art); if (!d) return T.spielen('nein'); T.spielen('ding' + d.guete); A.blatt = { art: 'wagnis', nr: d.nr }; speichern(); zeigen(); },
     talent(id) { T.spielen(H.talentKaufen(A.stand.profil, id) ? 'karte' : 'nein'); speichern(); zeigen(); },
+    weg(id) { const da = H.wegKaufen(A.stand.profil, id); T.spielen(da ? 'schrein' : 'nein'); if (da) melden(G.Zauber.WEGE[id].name + ' ist jetzt offen'); speichern(); zeigen(); },
+    zeigeweg(id) { TATEN.reiter('zauber'); TATEN.zauber(id); },
     option(k) { const o = A.stand.optionen; o[k] = !o[k]; if (k === 'ton') T.schalten(o.ton); T.spielen('tippen'); speichern(); zeigen(); },
     verwerten(n) { A.stand.optionen.verwerten = +n; T.spielen('tippen'); speichern(); zeigen(); },
     loeschen() { try { localStorage.removeItem(SCHLUESSEL); } catch (e) { /* egal */ } A.stand = Stand.neu(same()); A.blatt = null; A.reiter = 'nacht'; speichern(); zeigen(); },

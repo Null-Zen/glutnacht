@@ -34,14 +34,15 @@
     return l < 0.05 ? { x: 0, y: 0 } : { x: x / l, y: y / l };
   }
 
-  // Bevorzugt den Ast mit den meisten Rängen, weckt früh und nimmt jedes vierte Mal ein Talent
+  // Bevorzugt den Ast mit den meisten Rängen, entwickelt und weckt sofort und nimmt jedes vierte Mal ein Talent. Wege wechseln je Nacht
   function karte(stand) {
     const S = stand.nacht, r = Nacht.gesamtraenge(stand), ast = { glut: 0, frost: 0, sturm: 0 };
     for (const id in r) ast[Zauber.ZAUBER[id].ast] += r[id];
     let best = 0, bw = -1;
     S.wahl.forEach((id, i) => {
+      if (id[0] === '+' || Zauber.WEGE[id]) { const w = 60 + (S.zurueck && i === stand.profil.bilanz.naechte % S.wahl.length ? 1 : 0); if (w > bw) { bw = w; best = i; } return; }
       const z = Zauber.ZAUBER[id];
-      const w = z ? ast[z.ast] + (z.aktiv ? 4 : 1) + (r[id] ? 2 : 0) + z.reihe + (Nacht.schlaeft(stand, id) ? 12 : 0) : Talente.TALENTE[id] ? (S.stufe % 4 === 0 ? 99 : 1) : 0;
+      const w = z ? ast[z.ast] + (r[id] ? 2 : 0) + (Nacht.schlaeft(stand, id) ? 12 : 0) : Talente.TALENTE[id] ? (S.stufe % 4 === 0 ? 99 : 1) : 0;
       if (w > bw) { bw = w; best = i; }
     });
     return best;
@@ -53,15 +54,17 @@
     ruesten(stand);
     const reihen = Zauber.LISTE.filter(id => Zauber.ZAUBER[id].ast === ast);
     while (P.punkte > 0) {
-      const frei = reihen.filter(id => !Heldin.lernbar(id, P.raenge, P.stufe));
-      const id = frei.sort((a, b) => (Zauber.ZAUBER[b].reihe - Zauber.ZAUBER[a].reihe) * 2 + (P.raenge[a] || 0) - (P.raenge[b] || 0))[0]
-        || Zauber.LISTE.find(i => !Heldin.lernbar(i, P.raenge, P.stufe));
+      // Erst fünf Ränge im ersten Zauber, dann beide gleich hoch, dann die übrigen
+      const frei = l => l.filter(id => Heldin.lernbar(id, P.raenge)).sort((a, b) => (P.raenge[a] || 0) - (P.raenge[b] || 0))[0];
+      const id = (P.raenge[reihen[0]] || 0) < Zauber.ENTWICKELN_AB ? reihen[0] : frei(reihen) || frei(Zauber.LISTE);
       if (!id || !Heldin.lernen(P, id)) break;
     }
     for (const d of P.rucksack.slice()) Heldin.verkaufen(P, d.nr);
-    // Talente, die billigsten zuerst. Was übrig bleibt, bekommt die Händlerin für ihre Ware
+    // Talente und Wege, das Billigste zuerst. Was übrig bleibt, bekommt die Händlerin für ihre Ware
     for (;;) {
       const id = Talente.LISTE.filter(t => Heldin.talentPreis(P, t)).sort((a, b) => Heldin.talentPreis(P, a) - Heldin.talentPreis(P, b))[0];
+      const weg = Zauber.WEGLISTE.filter(w => !Heldin.wegOffen(P, w)).sort((a, b) => (Zauber.WEGE[b].ast === ast) - (Zauber.WEGE[a].ast === ast))[0];
+      if (weg && (!id || Heldin.wegPreis(P) <= Heldin.talentPreis(P, id)) && Heldin.wegKaufen(P, weg)) continue;
       if (!id || !Heldin.talentKaufen(P, id)) break;
     }
     for (let i = 0; P.ware > 0 && i < 20; i++) {

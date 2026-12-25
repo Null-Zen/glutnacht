@@ -1,18 +1,18 @@
 // Die Zauberin zwischen den Nächten: Stufe, Zauberpunkte, Ausrüstung, Rucksack, Gold.
 (function (G) {
   'use strict';
-  const { ZAUBER, LISTE, REIHENSTUFE, HOECHSTRANG } = G.Zauber, Beute = G.Beute, Talente = G.Talente;
+  const { ZAUBER, LISTE, WEGE, WEGLISTE, WEGPREISE, HOECHSTRANG } = G.Zauber, Beute = G.Beute, Talente = G.Talente;
   const RUCKSACK = 48, HOECHSTSTUFE = 50, WARE = 3;   // WARE: so viele Stücke hat die Händlerin nach jeder Nacht
   const GRADE = [
     { id: 0, name: 'Zwielicht', leben: 1, schaden: 1, beute: 0, lohn: 1 },
-    { id: 1, name: 'Mitternacht', leben: 5, schaden: 2.2, beute: 13, lohn: 1.8 },
-    { id: 2, name: 'Schwarznacht', leben: 24, schaden: 4.5, beute: 26, lohn: 3 }
+    { id: 1, name: 'Mitternacht', leben: 5, schaden: 2.7, beute: 13, lohn: 1.8 },
+    { id: 2, name: 'Schwarznacht', leben: 24, schaden: 6.5, beute: 26, lohn: 3 }
   ];
 
   function neu(seed) {
     return {
       zufall: seed | 0, naechste: 1, stufe: 1, erfahrung: 0, punkte: 1, gold: 0,
-      raenge: {}, talente: {}, beginn: '', ware: WARE, freiUmlernen: false, angelegt: {}, rucksack: [], grad: 0, freierGrad: 0,
+      raenge: {}, talente: {}, wege: {}, beginn: '', ware: WARE, freiUmlernen: false, angelegt: {}, rucksack: [], grad: 0, freierGrad: 0,
       bilanz: { naechte: 0, siege: 0, besiegt: 0, laengste: 0, sagenhaft: 0 }, gesehen: {}
     };
   }
@@ -27,16 +27,9 @@
     return auf;
   }
 
-  // Kann der Zauber gesteigert werden? stufe = maßgebliche Stufe, raenge = erlernte Ränge
-  function lernbar(id, raenge, stufe) {
-    const z = ZAUBER[id];
-    if ((raenge[id] || 0) >= HOECHSTRANG) return 'Höchster Rang erreicht';
-    if (stufe < REIHENSTUFE[z.reihe]) return 'Ab Stufe ' + REIHENSTUFE[z.reihe];
-    for (const b of z.braucht) if (!raenge[b]) return 'Braucht ' + ZAUBER[b].name;
-    return '';
-  }
+  const lernbar = (id, raenge) => (raenge[id] || 0) < HOECHSTRANG;
   function lernen(P, id) {
-    if (P.punkte < 1 || !ZAUBER[id] || lernbar(id, P.raenge, P.stufe)) return false;
+    if (P.punkte < 1 || !ZAUBER[id] || !lernbar(id, P.raenge)) return false;
     P.raenge[id] = (P.raenge[id] || 0) + 1; P.punkte--;
     return true;
   }
@@ -56,7 +49,14 @@
     P.gold -= preis; P.talente[id] = (P.talente[id] || 0) + 1;
     return true;
   }
-  const hatAngriff = raenge => LISTE.some(id => ZAUBER[id].aktiv && raenge[id] > 0);
+  // Wege: Ein Weg je Grundzauber ist immer offen, die übrigen schaltet Gold dauerhaft frei
+  const wegOffen = (P, weg) => !!(WEGE[weg].frei || P.wege[weg]);
+  const wegPreis = P => WEGPREISE[Math.min(WEGPREISE.length - 1, WEGLISTE.filter(w => !WEGE[w].frei && P.wege[w]).length)];
+  function wegKaufen(P, weg) {
+    if (!Object.hasOwn(WEGE, weg) || wegOffen(P, weg) || P.gold < wegPreis(P)) return false;
+    P.gold -= wegPreis(P); P.wege[weg] = true;
+    return true;
+  }
 
   const platzFuer = (P, ding) => {
     const art = Beute.BASEN[ding.basis].art;
@@ -121,19 +121,19 @@
   }
 
   // Alle Werte der Zauberin aus Stufe, Baum, Talenten und Ausrüstung.
-  // nacht: { karten, talente, wach } der laufenden Nacht. Mit `wach` zählen nur die erweckten Zauber.
+  // nacht: { karten, talente, wach, wege } der laufenden Nacht. Mit `wach` zählen nur die erweckten Zauber.
   function werte(P, nacht) {
-    const { karten, talente, wach } = nacht || {};
+    const { karten, talente, wach, wege } = nacht || {};
     const W = {
       leben: 100 + 5 * (P.stufe - 1), regen: 0.3, ruestung: 0, tempo: 0, zaubertempo: 0, schaden: 0.02 * (P.stufe - 1),
       glut: 0, frost: 0, sturm: 0, krit: 0.05, kritschaden: 0.5, weite: 0, sammeln: 0, fund: 0, gold: 0, erfahrung: 0,
-      lebenjetod: 0, alle: 0, glutrang: 0, frostrang: 0, sturmrang: 0, raenge: {}, besonders: {}
+      lebenjetod: 0, alle: 0, glutrang: 0, frostrang: 0, sturmrang: 0, raenge: {}, besonders: {}, wegstark: {}
     };
     for (const id of Talente.LISTE) W[Talente.TALENTE[id].stat] += Talente.TALENTE[id].je * Talente.rang(id, P.talente, talente);
     const extra = {};
     for (const p in P.angelegt) {
       const d = P.angelegt[p];
-      for (const [k, v] of d.werte) { if (k.slice(0, 2) === 'r:') extra[k.slice(2)] = (extra[k.slice(2)] || 0) + v; else W[k] += v; }
+      for (const [k, v] of d.werte) { if (k.slice(0, 2) === 'r:') extra[k.slice(2)] = (extra[k.slice(2)] || 0) + v; else if (k.slice(0, 2) === 'w:') W.wegstark[k.slice(2)] = (W.wegstark[k.slice(2)] || 0) + v; else W[k] += v; }
       if (d.einzel) W.besonders[Beute.EINZEL[d.einzel].wirkung] = true;
     }
     for (const id of LISTE) {
@@ -143,14 +143,14 @@
       r += extra[id] || 0;
       if (r > 0) W.raenge[id] = r;
     }
-    if (W.raenge.reifmantel) W.ruestung += ZAUBER.reifmantel.werte(W.raenge.reifmantel).ruestung;
+    if (wege && wege.frostring === 'reifmantel' && W.raenge.frostring) W.ruestung += WEGE.reifmantel.werte(W.raenge.frostring).ruestung;
     return W;
   }
   // Anteil des Schadens, den Rüstung abhält
   const schutz = ruestung => ruestung / (ruestung + 90);
 
   G.Heldin = {
-    RUCKSACK, HOECHSTSTUFE, WARE, GRADE, neu, talentPreis, talentKaufen, bedarf, erfahren, lernbar, lernen, verteilt, umlernPreis, umlernen, hatAngriff,
+    RUCKSACK, HOECHSTSTUFE, WARE, GRADE, neu, talentPreis, talentKaufen, bedarf, erfahren, lernbar, lernen, verteilt, umlernPreis, umlernen, wegOffen, wegPreis, wegKaufen,
     platzFuer, anlegen, ablegen, verkaufen, entbehrlich, aufnehmen, wagnisPreis, wagen, werte, schutz
   };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

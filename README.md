@@ -25,7 +25,7 @@ aktuellen Browser, aktualisiert sich aber nicht selbst.
 ## Bedienung
 
 - **Laufen:** Finger irgendwo aufs Feld legen und ziehen. Nur die Richtung zählt, das Tempo ist immer voll. Am PC gehen auch WASD und die Pfeiltasten.
-- **Zaubern:** geht von allein.
+- **Zaubern:** geht von allein. Sechs Grundzauber, jeder kann sich in der Nacht auf einem von zwei Wegen entwickeln.
 - **Pause:** Knopf oben rechts. Dort lässt sich auch Beute anlegen.
 
 Alle Regeln stehen im Spiel unter „Mehr“ und in der Pause.

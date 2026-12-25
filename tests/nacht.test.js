@@ -4,11 +4,13 @@ const { G, zufallslauf } = require('./hilfe');
 const { Nacht: N, Stand, Heldin: H, Zauber: Zb, Talente: Ta } = G;
 const mitZauber = (seed, r) => { const s = Stand.neu(seed); s.profil.stufe = 20; s.profil.raenge = r; s.profil.punkte = Math.max(0, 20 - Object.values(r).reduce((a, b) => a + b, 0)); return s; };
 
+const alles = (s, wege) => { for (const id in s.profil.raenge) s.nacht.wach[id] = true; Object.assign(s.nacht.wege, wege); N.werteNeu(s); };
+
 test('Dieselbe Nacht läuft zweimal gleich, auch mit Speichern und Laden mittendrin', () => {
   for (const seed of [3, 8]) {
     const lauf = speichern => {
-      let s = mitZauber(seed, { funken: 3, irrlicht: 2, eisdorn: 2, frostring: 2, zuckblitz: 2, springfunke: 2, hagel: 1, eisspiegel: 1, reifmantel: 1, sternenfall: 1, zunder: 1 });
-      N.neu(s, 99); const weg = zufallslauf(4);
+      let s = mitZauber(seed, { funken: 3, irrlicht: 2, eisdorn: 2, frostring: 2, zuckblitz: 2, sturmkugel: 4 });
+      N.neu(s, 99); alles(s, seed === 3 ? { funken: 'sternenfall', irrlicht: 'jagdlichter', eisdorn: 'eislanze', frostring: 'eisspiegel', sturmkugel: 'wirbelsturm' } : { funken: 'zunder', irrlicht: 'glutspur', eisdorn: 'hagel', zuckblitz: 'springfunke', sturmkugel: 'gewitterkrone' }); const weg = zufallslauf(4);
       for (let i = 0; i < 30 * 150 && s.nacht.phase !== 'ende'; i++) {
         if (s.nacht.phase === 'karten') N.waehlen(s, 0); else N.schritt(s, weg());
         if (speichern && i % 700 === 350) { const r = Stand.lesen(Stand.schreiben(s), 1); assert.equal(r.meldung, ''); s = r.stand; }
@@ -19,34 +21,55 @@ test('Dieselbe Nacht läuft zweimal gleich, auch mit Speichern und Laden mittend
   }
 });
 
-test('Jeder Angriffszauber trifft und besiegt Gegner', () => {
-  for (const id of Zb.LISTE.filter(i => Zb.ZAUBER[i].aktiv)) {
-    const s = mitZauber(5, { [id]: 4 }), weg = zufallslauf(2); N.neu(s, 11);
-    for (let i = 0; i < 30 * 60; i++) { if (s.nacht.phase === 'karten') { s.nacht.phase = 'lauf'; s.nacht.offen = 0; s.nacht.wahl = null; } N.schritt(s, weg()); s.nacht.leben = 100; }
-    assert.ok(s.nacht.schadenNach[id] > 0, id + ' macht Schaden');
+test('Jeder Zauber und jeder Weg trifft; ersetzende Wege lösen den Grundzauber ab, ergänzende nicht', () => {
+  for (const von of Zb.LISTE) for (const weg of [null, ...Zb.ZAUBER[von].wege]) {
+    const s = mitZauber(5, { [von]: 6 }), weit = zufallslauf(2); N.neu(s, 11, von); if (weg) alles(s, { [von]: weg });
+    for (let i = 0; i < 30 * 60; i++) { if (s.nacht.phase === 'karten') { s.nacht.phase = 'lauf'; s.nacht.offen = 0; s.nacht.wahl = null; } N.schritt(s, weit()); s.nacht.leben = 100; }
+    const n = s.nacht.schadenNach; if (weg !== 'reifmantel') assert.ok(n[weg || von] > 0, (weg || von) + ' macht Schaden'); if (weg) assert.equal(n[von] > 0, !!Zb.WEGE[weg].dazu, weg);
   }
+});
+
+test('Neue Wege: Wirbel zieht heran, Lanze friert ein, Jagdlichter kehren zurück, Krone trifft nur in der Nähe', () => {
+  const bau = (von, weg, gegner) => { const s = mitZauber(5, { [von]: 6 }); N.neu(s, 1, von); alles(s, { [von]: weg }); const S = s.nacht; S.regie.naechste = 1e4; S.gegner = gegner.map(([x, y], i) => ({ nr: 900 + i, art: 'gargoyle', x, y, ax: x, ay: y, leben: 1e6, voll: 1e6, v: 0, s: 0, r: 18, t: 0, z: 0, hieb: 9, starr: 0, lang: 0, wund: 0, seit: 0 })); return s; };
+  const lauf = (s, n) => { for (let i = 0; i < n; i++) N.schritt(s, { x: 0, y: 0 }); return s.nacht; };
+  let s = bau('sturmkugel', 'wirbelsturm', [[150, 60], [150, -60]]); lauf(s, 100); assert.ok(Math.abs(s.nacht.gegner[0].y - s.nacht.gegner[1].y) < 80, 'zusammengezogen');
+  s = bau('eisdorn', 'eislanze', [[80, 0], [200, 0], [300, 5]]); lauf(s, 45); assert.ok(s.nacht.gegner.every(e => e.leben < 1e6), 'durchbohrt alle'); assert.ok(s.nacht.gegner.some(e => e.starr > 0));
+  s = bau('irrlicht', 'jagdlichter', [[260, 0]]); lauf(s, 60); assert.equal(s.nacht.lichter.length, 4); assert.ok(s.nacht.gegner[0].leben < 1e6); s.nacht.gegner = []; lauf(s, 60); assert.ok(s.nacht.lichter.every(l => Math.hypot(l.x - s.nacht.x, l.y - s.nacht.y) < 70), 'zurück im Kreis');
+  s = bau('sturmkugel', 'gewitterkrone', [[90, 0], [300, 0]]); lauf(s, 60); assert.ok(s.nacht.gegner[0].leben < 1e6); assert.equal(s.nacht.gegner[1].leben, 1e6);
 });
 
 test('Karten: nur Erlaubtes, Neu mischen zählt herunter, ausgereizter Baum gibt Gaben', () => {
   const s = mitZauber(6, { funken: 1 }); N.neu(s, 1); s.nacht.offen = 1; N.kartenLegen(s);
-  for (let i = 0; i < 200; i++) { const r = N.gesamtraenge(s); assert.ok(s.nacht.wahl.filter(id => Ta.TALENTE[id]).length <= 1); for (const id of s.nacht.wahl) assert.ok(Ta.TALENTE[id] || H.lernbar(id, r, N.gesamtstufe(s)) === '', id); assert.equal(new Set(s.nacht.wahl).size, 3); N.kartenLegen(s); }
+  for (let i = 0; i < 200; i++) { const r = N.gesamtraenge(s); assert.ok(s.nacht.wahl.filter(id => Ta.TALENTE[id]).length <= 1); for (const id of s.nacht.wahl) assert.ok(Ta.TALENTE[id] || (Zb.ZAUBER[id] && H.lernbar(id, r)), id); assert.equal(new Set(s.nacht.wahl).size, 3); N.kartenLegen(s); }
   assert.ok(N.mischen(s) && N.mischen(s)); assert.equal(N.mischen(s), false); assert.equal(N.waehlen(s, 9), false); assert.ok(N.waehlen(s, 1)); assert.equal(s.nacht.phase, 'lauf');
-  const v = mitZauber(7, Object.fromEntries(Zb.LISTE.map(id => [id, 10]))); N.neu(v, 1); for (const id of Zb.LISTE) v.nacht.wach[id] = true; for (const id of Ta.LISTE) v.nacht.talente[id] = Ta.HOECHST; N.werteNeu(v); v.nacht.offen = 1; v.nacht.leben = 1; N.kartenLegen(v);
+  const v = mitZauber(7, Object.fromEntries(Zb.LISTE.map(id => [id, 10]))); N.neu(v, 1); alles(v, Object.fromEntries(Zb.LISTE.map(id => [id, Zb.ZAUBER[id].wege[0]]))); for (const id of Ta.LISTE) v.nacht.talente[id] = Ta.HOECHST; N.werteNeu(v); v.nacht.offen = 1; v.nacht.leben = 1; N.kartenLegen(v);
   assert.deepEqual(v.nacht.wahl.slice().sort(), ['*gold', '*heilung', '*sog']); N.waehlen(v, v.nacht.wahl.indexOf('*heilung')); assert.equal(v.nacht.leben, v.nacht.W.leben);
 });
 
 test('Zauber schlafen, bis eine Karte sie weckt, und erwachen mit vollem Rang', () => {
-  const r = { funken: 3, irrlicht: 2, zunder: 4, sternenfall: 5, eisdorn: 1, reifmantel: 2 }, s = mitZauber(6, r); s.profil.angelegt.ring1 = { nr: 1, basis: 'ring', guete: 1, stufe: 1, name: 'x', werte: [['r:sternenfall', 2], ['r:zuckblitz', 1], ['glutrang', 1]] };
-  assert.deepEqual(N.anfaenge(s.profil).sort(), ['eisdorn', 'funken', 'irrlicht', 'sternenfall', 'zuckblitz']);
-  N.neu(s, 1, 'irrlicht'); const S = s.nacht; assert.deepEqual(Object.keys(S.W.raenge), ['irrlicht']); assert.equal(s.profil.beginn, 'irrlicht'); assert.ok(N.schlaeft(s, 'sternenfall') && N.schlaeft(s, 'zuckblitz') && !N.schlaeft(s, 'hagel'));
+  const s = mitZauber(6, { funken: 3, irrlicht: 2, eisdorn: 1 }); s.profil.angelegt.ring1 = { nr: 1, basis: 'ring', guete: 1, stufe: 1, name: 'x', werte: [['r:irrlicht', 2], ['r:zuckblitz', 1], ['glutrang', 1]] };
+  assert.deepEqual(N.anfaenge(s.profil), ['funken', 'irrlicht', 'eisdorn', 'zuckblitz']);
+  N.neu(s, 1, 'eisdorn'); const S = s.nacht; assert.deepEqual(Object.keys(S.W.raenge), ['eisdorn']); assert.equal(s.profil.beginn, 'eisdorn'); assert.ok(N.schlaeft(s, 'irrlicht') && N.schlaeft(s, 'zuckblitz') && !N.schlaeft(s, 'frostring'));
   // Solange etwas schläft, weckt mindestens eine Karte; fremde Zauber drängen sich nicht vor
   for (let i = 0; i < 300; i++) { S.offen = 1; N.kartenLegen(s); assert.ok(S.wahl.some(id => N.schlaeft(s, id))); assert.ok(S.wahl.filter(id => !Ta.TALENTE[id] && !S.wach[id] && !N.schlaeft(s, id)).length <= 1); }
-  S.wahl = ['sternenfall']; N.waehlen(s, 0); assert.equal(S.W.raenge.sternenfall, 8); assert.deepEqual(S.karten, {}); S.offen = 1; S.phase = 'karten'; S.wahl = ['sternenfall']; N.waehlen(s, 0); assert.equal(S.W.raenge.sternenfall, 9);
-  // Ein nie gelernter Zauber beginnt auf Rang 1 (hier +1 vom Ring)
-  S.offen = 1; S.phase = 'karten'; S.wahl = ['glutspur']; N.waehlen(s, 0); assert.equal(S.W.raenge.glutspur, 2);
-  const vor = S.W.leben; S.offen = 1; S.phase = 'karten'; S.wahl = ['leben']; N.waehlen(s, 0); assert.equal(S.W.leben, vor + 20); assert.deepEqual(s.profil.talente, {}, 'nur für diese Nacht');
+  const nimm = id => { S.offen = 1; S.phase = 'karten'; S.wahl = [id]; assert.ok(N.waehlen(s, 0)); };
+  nimm('irrlicht'); assert.equal(S.W.raenge.irrlicht, 5); assert.deepEqual(S.karten, {}); nimm('irrlicht'); assert.equal(S.W.raenge.irrlicht, 6);
+  nimm('sturmkugel'); assert.equal(S.W.raenge.sturmkugel, 1, 'nie gelernt: beginnt auf Rang 1');
+  const vor = S.W.leben; nimm('leben'); assert.equal(S.W.leben, vor + 20); assert.deepEqual(s.profil.talente, {}, 'nur für diese Nacht');
   // Ohne gültige Wahl beginnt der Zauber vom letzten Mal
-  s.nacht = null; N.neu(s, 2, 'quatsch'); assert.deepEqual(Object.keys(s.nacht.wach), ['irrlicht']);
+  s.nacht = null; N.neu(s, 2, 'quatsch'); assert.deepEqual(Object.keys(s.nacht.wach), ['eisdorn']);
+});
+
+test('Entwickeln: ab Rang 5 liegt genau eine Karte bereit, nur offene Wege stehen zur Wahl, einer gilt für die Nacht', () => {
+  const s = mitZauber(6, { frostring: 4, funken: 6 }); N.neu(s, 1, 'frostring'); const S = s.nacht, weg = id => id[0] === '+' || !!Zb.WEGE[id], legen = () => { S.offen = 1; N.kartenLegen(s); };
+  for (let i = 0; i < 60; i++) { legen(); assert.equal(S.wahl.filter(weg).length, 0, 'Rang 4 reicht nicht, Schlafende entwickeln sich nicht'); }
+  S.karten.frostring = 1; N.werteNeu(s); for (let i = 0; i < 60; i++) { legen(); assert.deepEqual(S.wahl.filter(weg), ['reifmantel'], 'nur ein Weg offen: gleich der Weg selbst'); assert.equal(new Set(S.wahl).size, 3); }
+  s.profil.wege.eisspiegel = true; legen(); const karten = S.wahl.slice(), i = karten.indexOf('+frostring'); assert.ok(i >= 0);
+  assert.ok(N.waehlen(s, i)); assert.deepEqual(S.wahl, ['reifmantel', 'eisspiegel']); assert.equal(S.phase, 'karten'); assert.equal(S.offen, 1); assert.equal(N.mischen(s), false); assert.equal(Stand.lesen(Stand.schreiben(s), 1).stand.nacht.wahl.length, 2);
+  assert.ok(N.zurueck(s)); assert.deepEqual(S.wahl, karten); assert.equal(N.zurueck(s), false); N.waehlen(s, i); assert.ok(N.waehlen(s, 1)); assert.deepEqual(S.wege, { frostring: 'eisspiegel' }); assert.equal(S.phase, 'lauf'); assert.ok(S.W.zauber.eisspiegel && S.W.zauber.frostring);
+  for (let k = 0; k < 60; k++) { legen(); assert.equal(S.wahl.filter(weg).length, 0, 'nur einmal je Nacht'); }
+  const vor = S.W.zauber.eisspiegel.schaden; S.wahl = ['frostring']; N.waehlen(s, 0); assert.ok(S.W.zauber.eisspiegel.schaden > vor, 'Ränge gelten weiter'); assert.deepEqual(s.profil.wege, { eisspiegel: true });
+  s.nacht = null; N.neu(s, 2); assert.deepEqual(s.nacht.wege, {});
 });
 
 test('Nach einer richtigen Nacht hat die Händlerin neue Ware, nach einer abgebrochenen nicht', () => {

@@ -48,10 +48,11 @@
     frostrang: { name: 'zu erlernten Frostzaubern', m: 22, rang: true },
     sturmrang: { name: 'zu erlernten Sturmzaubern', m: 22, rang: true }
   };
-  // „r:funken“ schenkt Ränge in einem bestimmten Zauber, auch wenn er nicht erlernt ist
+  // „r:funken“ schenkt Ränge in einem Grundzauber, auch wenn er nicht erlernt ist. „w:hagel“ stärkt einen Weg
   function wertInfo(k) {
     if (WERTE[k]) return WERTE[k];
     if (k.slice(0, 2) === 'r:' && G.Zauber.ZAUBER[k.slice(2)]) return { name: 'zu ' + G.Zauber.ZAUBER[k.slice(2)].name, m: 14, rang: true };
+    if (k.slice(0, 2) === 'w:' && G.Zauber.WEGE[k.slice(2)]) return { name: 'Schaden: ' + G.Zauber.WEGE[k.slice(2)].name, p: true, m: 60 };
     return null;
   }
   function wertText(k, v) {
@@ -127,19 +128,24 @@
     fund: A('nach', 'des Fuchses', 'fund', [[1, 0.05, 0.12], [12, 0.13, 0.22], [26, 0.23, 0.35]], ['kopf', 'haende', 'fuesse', 'ring', 'amulett'], 8),
     gold: A('nach', 'der Elster', 'gold', [[1, 0.1, 0.25], [12, 0.26, 0.45], [26, 0.46, 0.7]], ['guertel', 'haende', 'fuesse', 'ring'], 7)
   };
-  for (const id of ['funken', 'irrlicht', 'sternenfall', 'eisdorn', 'frostring', 'hagel', 'zuckblitz', 'springfunke', 'donner']) {
-    ZUSAETZE['r_' + id] = A('nach', { funken: 'des Funkenwurfs', irrlicht: 'der Irrlichter', sternenfall: 'des Sternenfalls', eisdorn: 'des Eisdorns', frostring: 'des Frostrings', hagel: 'der Hagelwolke', zuckblitz: 'des Zuckblitzes', springfunke: 'des Springfunkens', donner: 'des Donners' }[id],
-      'r:' + id, [[4, 1, 1], [18, 1, 2], [32, 2, 3]], ['waffe', 'nebenhand', 'haende', 'amulett', 'ring'], 2);
+  const RANGWORT = { funken: 'des Funkenwurfs', irrlicht: 'der Irrlichter', eisdorn: 'des Eisdorns', frostring: 'des Frostrings', zuckblitz: 'des Zuckblitzes', sturmkugel: 'der Sturmkugel' };
+  for (const id in RANGWORT) {
+    ZUSAETZE['r_' + id] = A('nach', RANGWORT[id], 'r:' + id, [[4, 1, 1], [18, 1, 2], [32, 2, 3]], ['waffe', 'nebenhand', 'haende', 'amulett', 'ring'], 3);
   }
+  const WEGWORT = {
+    zunder: 'des Zunders', sternenfall: 'des Sternenfalls', glutspur: 'der Glutspur', jagdlichter: 'der Jagdlichter', hagel: 'der Hagelwolke', eislanze: 'der Eislanze',
+    eisspiegel: 'des Eisspiegels', springfunke: 'des Springfunkens', donner: 'des Donners', gewitterkrone: 'der Gewitterkrone', wirbelsturm: 'des Wirbelsturms'
+  };
+  for (const id in WEGWORT) ZUSAETZE['w_' + id] = A('nach', WEGWORT[id], 'w:' + id, [[4, 0.12, 0.2], [18, 0.21, 0.34], [32, 0.35, 0.5]], ['waffe', 'nebenhand', 'haende', 'amulett', 'ring'], 1);
   for (const id in ZUSAETZE) ZUSAETZE[id].id = id;
 
   // Einzelstücke mit festen Eigenschaften [Wert, von, bis] und einer besonderen Wirkung
   const EINZEL = {
-    letzteglut: { name: 'Letzte Glut', basis: 'stab1', ab: 6, werte: [['glut', 0.25, 0.4], ['r:funken', 1, 2], ['zaubertempo', 0.06, 0.1]], wirkung: 'funkenplus', text: 'Funkenwurf schleudert ein weiteres Geschoss.', spruch: 'Eine reicht, um den Wald daran zu erinnern.' },
+    letzteglut: { name: 'Letzte Glut', basis: 'stab1', ab: 6, werte: [['glut', 0.25, 0.4], ['r:funken', 1, 2], ['zaubertempo', 0.06, 0.1]], wirkung: 'funkenplus', text: 'Funkenwurf schleudert ein weiteres Geschoss, Sternenfall einen weiteren Stern.', spruch: 'Eine reicht, um den Wald daran zu erinnern.' },
     wintermund: { name: 'Wintermund', basis: 'dolch2', ab: 8, werte: [['frost', 0.25, 0.4], ['r:frostring', 2, 3], ['krit', 0.04, 0.07]], wirkung: 'dauerfrost', text: 'Frostring lässt Gegner 60 % länger erstarren.', spruch: 'Er flüstert, und der See hält still.' },
-    gewittertochter: { name: 'Gewittertochter', basis: 'kugel2', ab: 8, werte: [['sturm', 0.25, 0.4], ['r:springfunke', 1, 2], ['weite', 0.05, 0.1]], wirkung: 'sprungplus', text: 'Springfunke springt dreimal öfter weiter.', spruch: 'Im Glas ist immer Juli, kurz vor sechs.' },
+    gewittertochter: { name: 'Gewittertochter', basis: 'kugel2', ab: 8, werte: [['sturm', 0.25, 0.4], ['r:zuckblitz', 1, 2], ['w:springfunke', 0.2, 0.35], ['weite', 0.05, 0.1]], wirkung: 'sprungplus', text: 'Springfunke springt dreimal öfter weiter.', spruch: 'Im Glas ist immer Juli, kurz vor sechs.' },
     mottenkleid: { name: 'Kleid der Motten', basis: 'robe', ab: 10, werte: [['leben', 25, 45], ['schaden', 0.1, 0.18], ['regen', 0.5, 1]], wirkung: 'totzunder', text: 'Besiegte Gegner zerplatzen manchmal und verletzen die Umstehenden.', spruch: 'Getragen von allem, was ans Licht will.' },
-    siebenschritt: { name: 'Siebenschritt', basis: 'fuss2', ab: 6, werte: [['tempo', 0.1, 0.15], ['r:glutspur', 2, 3], ['leben', 10, 25]], wirkung: 'ausweichen', text: 'Du weichst 12 % aller Treffer aus.', spruch: 'Der achte gehört schon der nächsten Nacht.' },
+    siebenschritt: { name: 'Siebenschritt', basis: 'fuss2', ab: 6, werte: [['tempo', 0.1, 0.15], ['r:irrlicht', 1, 2], ['w:glutspur', 0.25, 0.4], ['leben', 10, 25]], wirkung: 'ausweichen', text: 'Du weichst 12 % aller Treffer aus.', spruch: 'Der achte gehört schon der nächsten Nacht.' },
     elsternring: { name: 'Elsternring', basis: 'ring', ab: 4, werte: [['gold', 0.5, 0.9], ['fund', 0.25, 0.45], ['sammeln', 0.25, 0.4]], wirkung: 'truhenplus', text: 'Truhen enthalten ein weiteres Stück.', spruch: 'Gestohlen, verloren, gestohlen.' },
     zwillingsmond: { name: 'Zwillingsmond', basis: 'ring', ab: 14, werte: [['schaden', 0.08, 0.15], ['zaubertempo', 0.06, 0.1], ['krit', 0.03, 0.05]], wirkung: 'doppelt', text: 'Zauber wirken in 15 % der Fälle gleich noch einmal.', spruch: 'Einer für dich, einer für die im Brunnen.' },
     daemmerkrone: { name: 'Dämmerkrone', basis: 'krone', ab: 20, werte: [['alle', 1, 2], ['weite', 0.08, 0.14], ['leben', 20, 40]], wirkung: 'fruehstart', text: 'Du beginnst jede Nacht mit einer zusätzlichen Karte.', spruch: 'Wer sie trägt, hat den Morgen schon gesehen.' },
