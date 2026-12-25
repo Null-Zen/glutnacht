@@ -9,7 +9,7 @@
   const HOECHSTRANG = 10;
   const SYNERGIE = 0.04;      // Schaden je Rang des anderen Zaubers im selben Element, wenn beide wach sind
   // Preis des ersten, zweiten … freigeschalteten Wegs, gleich welcher es ist
-  const WEGPREISE = [300, 600, 1000, 1600, 2400, 3400];
+  const WEGPREISE = [150, 300, 450, 700, 1000, 1400, 1900, 2500, 3200, 4000, 5000, 6000];
 
   const f1 = x => String(Math.round(x * 10) / 10).replace('.', ',');
   const f0 = x => String(Math.round(x));
@@ -56,10 +56,10 @@
     }
   };
 
-  // Wege: von = Grundzauber, frei = von Anfang an offen, dazu = ergänzt den Grundzauber, statt ihn zu ersetzen
+  // Wege: von = Grundzauber, dazu = ergänzt den Grundzauber, statt ihn zu ersetzen
   const WEGE = {
     zunder: {
-      name: 'Zunder', von: 'funken', frei: true, dazu: true,
+      name: 'Zunder', von: 'funken', dazu: true,
       text: 'Funkenwurf zerplatzt beim Treffer und verletzt alle Gegner ringsum.',
       werte: r => ({ anteil: 0.35 + 0.05 * (r - 1), radius: 48 + 3.6 * r }),
       zeilen: w => [['Anteil am Schaden', pz(w.anteil)], ['Umkreis', f0(w.radius)]]
@@ -71,7 +71,7 @@
       zeilen: w => [['Schaden', f0(w.schaden)], ['Sterne', w.anzahl], ['Umkreis', f0(w.radius)], ['Alle', s(w.takt)]]
     },
     glutspur: {
-      name: 'Glutspur', von: 'irrlicht', frei: true,
+      name: 'Glutspur', von: 'irrlicht',
       text: 'Die Lichter sinken zu Boden: Wo du läufst, brennt es.',
       werte: r => ({ schaden: 10 + 4.6 * (r - 1), radius: 32 + 1.4 * r, dauer: 2.4 + 0.15 * r, takt: 0.3 }),
       zeilen: w => [['Schaden je ½ s', f0(w.schaden)], ['Brennt', s(w.dauer)], ['Breite', f0(w.radius * 2)]]
@@ -83,7 +83,7 @@
       zeilen: w => [['Schaden', f0(w.schaden)], ['Lichter', w.anzahl], ['Umkreis', f0(w.radius)], ['Pause', s(w.takt)]]
     },
     hagel: {
-      name: 'Hagelwolke', von: 'eisdorn', frei: true,
+      name: 'Hagelwolke', von: 'eisdorn',
       text: 'Statt Dornen geht über dem dichtesten Gedränge Hagel nieder.',
       werte: r => ({ schaden: 11 + 5.5 * (r - 1), takt: 3.7, radius: 87 + 5 * r, dauer: 3.2, langsam: 0.8 }),
       zeilen: w => [['Schaden je 0,4 s', f0(w.schaden)], ['Umkreis', f0(w.radius)], ['Hagelt', s(w.dauer)], ['Alle', s(w.takt)]]
@@ -95,7 +95,7 @@
       zeilen: w => [['Schaden', f0(w.schaden)], ['Breite', f0(w.dick * 2)], ['Friert ein', s(w.starr)], ['Alle', s(w.takt)]]
     },
     reifmantel: {
-      name: 'Reifmantel', von: 'frostring', frei: true, dazu: true,
+      name: 'Reifmantel', von: 'frostring', dazu: true,
       text: 'Zum Ring kommt ein Mantel aus Reif: Er schützt dich und macht nahe Gegner langsamer.',
       werte: r => ({ ruestung: 6 * r, bremse: 0.12 + 0.03 * r, radius: 96 + 5 * r }),
       zeilen: w => [['Rüstung', '+' + f0(w.ruestung)], ['Nahe Gegner', '−' + pz(w.bremse) + ' Tempo']]
@@ -107,7 +107,7 @@
       zeilen: w => [['Splitterschaden', f0(w.schaden)], ['Neuer Spiegel nach', s(w.takt)]]
     },
     springfunke: {
-      name: 'Springfunke', von: 'zuckblitz', frei: true,
+      name: 'Springfunke', von: 'zuckblitz',
       text: 'Der Blitz springt von Gegner zu Gegner.',
       werte: r => ({ schaden: 29 + 14.5 * (r - 1), takt: 1.05, spruenge: 5 + Math.floor(r / 2), weite: 155 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Ziele', w.spruenge + 1], ['Alle', s(w.takt)]]
@@ -119,7 +119,7 @@
       zeilen: w => [['Schaden', f0(w.schaden)], ['Umkreis', f0(w.radius)], ['Betäubt', s(w.starr)], ['Alle', s(w.takt)]]
     },
     gewitterkrone: {
-      name: 'Gewitterkrone', von: 'sturmkugel', frei: true,
+      name: 'Gewitterkrone', von: 'sturmkugel',
       text: 'Die Kugel bleibt über dir und trifft ständig, was dir zu nahe kommt.',
       werte: r => ({ schaden: 15 + 7.5 * (r - 1), takt: 0.4, ziele: 3 + Math.floor(r / 3), radius: 118 + 3.6 * r }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Ziele', w.ziele], ['Umkreis', f0(w.radius)], ['Alle', s(w.takt)]]

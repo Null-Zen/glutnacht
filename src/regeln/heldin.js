@@ -6,8 +6,8 @@
   // leben, schaden: Faktoren für alle Gegner. anf: weiterer Faktor für das Leben der Anführer, damit ihre Splitter erreichbar bleiben
   const GRADE = [
     { id: 0, name: 'Zwielicht', leben: 1, schaden: 1, beute: 0, lohn: 1 },
-    { id: 1, name: 'Mitternacht', leben: 5, schaden: 2.7, beute: 13, lohn: 1.8 },
-    { id: 2, name: 'Schwarznacht', leben: 17, schaden: 4.8, anf: 0.5, beute: 26, lohn: 3 }
+    { id: 1, name: 'Mitternacht', leben: 5, schaden: 2.5, beute: 13, lohn: 1.8 },
+    { id: 2, name: 'Schwarznacht', leben: 17.5, schaden: 5, anf: 0.5, beute: 26, lohn: 3 }
   ];
 
   function neu(seed) {
@@ -50,9 +50,9 @@
     P.gold -= preis; P.talente[id] = (P.talente[id] || 0) + 1;
     return true;
   }
-  // Wege: Ein Weg je Grundzauber ist immer offen, die übrigen schaltet Gold dauerhaft frei
-  const wegOffen = (P, weg) => !!(WEGE[weg].frei || P.wege[weg]);
-  const wegPreis = P => WEGPREISE[Math.min(WEGPREISE.length - 1, WEGLISTE.filter(w => !WEGE[w].frei && P.wege[w]).length)];
+  // Wege: Am Anfang sind alle verschlossen, Gold schaltet sie einzeln und dauerhaft frei
+  const wegOffen = (P, weg) => !!P.wege[weg];
+  const wegPreis = P => WEGPREISE[Math.min(WEGPREISE.length - 1, WEGLISTE.filter(w => P.wege[w]).length)];
   function wegKaufen(P, weg) {
     if (!Object.hasOwn(WEGE, weg) || wegOffen(P, weg) || P.gold < wegPreis(P)) return false;
     P.gold -= wegPreis(P); P.wege[weg] = true;

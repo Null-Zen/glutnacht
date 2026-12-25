@@ -60,20 +60,22 @@ test('Zauber schlafen, bis eine Karte sie weckt, und erwachen mit vollem Rang', 
   s.nacht = null; N.neu(s, 2, 'quatsch'); assert.deepEqual(Object.keys(s.nacht.wach), ['eisdorn']);
 });
 
-test('Splitter: Jeder Anführer hinterlässt einen, er entwickelt einen wachen Zauber nach Wahl', () => {
+test('Splitter: Jeder zweite Anführer hinterlässt einen, er entwickelt einen wachen Zauber nach Wahl', () => {
   const s = mitZauber(6, { frostring: 2, funken: 6, eisdorn: 3 }); N.neu(s, 1, 'frostring'); const S = s.nacht, ruhe = { x: 0, y: 0 }; S.regie.naechste = 1e4; S.regie.truhe = S.regie.schrein = 1e4;
   const da = () => S.funde.filter(f => f.art === 'splitter'), hol = (n = 1) => { for (let i = 0; i < n; i++) S.funde.push({ art: 'splitter', x: S.x, y: S.y, ax: S.x, ay: S.y, zu: 0 }); return N.schritt(s, ruhe).filter(e => e.a === 'splitterfund'); };
   // Aufstiegskarten entwickeln nichts mehr, auch nicht bei hohem Rang
   S.karten.frostring = 8; N.werteNeu(s); for (let i = 0; i < 60; i++) { S.offen = 1; N.kartenLegen(s); assert.ok(S.wahl.every(id => !Zb.WEGE[id] && id[0] !== '+')); assert.ok(!N.entwickelt(S)); } S.offen = 0; S.wahl = null; S.phase = 'lauf';
   const e = (nr, elite) => ({ nr, art: 'gargoyle', x: 400, y: 0, ax: 400, ay: 0, leben: -1, voll: 1, v: 0, s: 0, r: 18, t: 0, z: 0, hieb: 9, starr: 0, lang: 0, wund: 0, seit: 0, elite });
-  S.gegner = [e(900), e(901, 'zaeh')]; N.schritt(s, ruhe); assert.equal(da().length, 1, 'nur der Anführer'); assert.equal(S.phase, 'lauf', 'erst aufheben'); S.funde = [];
+  for (let i = 1; i < 7; i++) { S.gegner = [e(900), e(901, 'zaeh')]; N.schritt(s, ruhe); assert.equal(da().length, i >> 1, 'nur jeder zweite Anführer'); }
+  // Ohne freigeschalteten Weg gibt es nur eine Gabe
+  { const ev = hol()[0]; assert.equal(ev.gabe, true); assert.equal(ev.offen, false); assert.equal(S.phase, 'lauf'); } for (const w of ['zunder', 'hagel', 'reifmantel']) s.profil.wege[w] = true; assert.equal(S.phase, 'lauf', 'erst aufheben'); S.funde = [];
   // Nur ein wacher Zauber mit einem offenen Weg
   assert.equal(hol()[0].gabe, false); assert.deepEqual(S.wahl, ['reifmantel']); assert.equal(S.phase, 'karten'); assert.ok(N.entwickelt(S)); assert.equal(N.mischen(s), false); assert.ok(N.waehlen(s, 0)); assert.deepEqual(S.wege, { frostring: 'reifmantel' }); assert.equal(S.phase, 'lauf'); assert.equal(S.splitter, 0); assert.ok(S.W.zauber.reifmantel && S.W.zauber.frostring);
   // Mehrere wache: erst der Zauber, dann der Weg, und zurück. Schlafende stehen nicht zur Wahl
   s.profil.wege.sternenfall = true; S.wach.funken = true; N.werteNeu(s); hol(); assert.deepEqual(S.wahl, ['zunder', 'sternenfall'], 'ein Zauber übrig: gleich seine Wege'); assert.equal(N.zurueck(s), false); S.phase = 'lauf'; S.wahl = null; S.splitter = 0;
   S.wach.eisdorn = true; N.werteNeu(s); hol(); const karten = S.wahl.slice(); assert.deepEqual(karten, ['+funken', 'hagel']); assert.ok(N.waehlen(s, 0)); assert.deepEqual(S.wahl, ['zunder', 'sternenfall']); assert.equal(S.splitter, 1); const l = Stand.lesen(Stand.schreiben(s), 1).stand.nacht; assert.deepEqual(l.wahl, S.wahl); assert.deepEqual(l.zurueck, karten);
   assert.ok(N.zurueck(s)); assert.deepEqual(S.wahl, karten); assert.equal(N.zurueck(s), false); N.waehlen(s, 0); assert.ok(N.waehlen(s, 1)); assert.equal(S.wege.funken, 'sternenfall'); assert.equal(S.phase, 'lauf');
-  const vor = S.W.zauber.sternenfall.schaden; S.offen = 1; S.phase = 'karten'; S.wahl = ['funken']; N.waehlen(s, 0); assert.ok(S.W.zauber.sternenfall.schaden > vor, 'Ränge gelten weiter'); assert.deepEqual(s.profil.wege, { sternenfall: true });
+  const vor = S.W.zauber.sternenfall.schaden; S.offen = 1; S.phase = 'karten'; S.wahl = ['funken']; N.waehlen(s, 0); assert.ok(S.W.zauber.sternenfall.schaden > vor, 'Ränge gelten weiter'); assert.deepEqual(Object.keys(s.profil.wege), ['zunder', 'hagel', 'reifmantel', 'sternenfall']);
   // Zwei auf einmal, aber nur noch ein Zauber: Der zweite heilt und bringt Gold. Aufstieg geht vor
   S.leben = 1; const g = S.gold; S.erf = 1e4; const ev = hol(2); assert.deepEqual(ev.map(x => x.gabe), [false, true]); assert.equal(S.gold, g + N.SPLITTERGOLD); assert.ok(S.leben > S.W.leben * 0.5); assert.ok(!N.entwickelt(S)); S.offen = 1; S.wahl = ['*gold']; N.waehlen(s, 0); assert.deepEqual(S.wahl, ['hagel'], 'danach der Splitter'); N.waehlen(s, 0); assert.equal(S.phase, 'lauf');
   assert.equal(hol()[0].gabe, true); assert.equal(S.phase, 'lauf');

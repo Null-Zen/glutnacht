@@ -17,7 +17,7 @@
     gargoyle: { leben: 52, v: 39, s: 14, r: 18, glut: 4 },
     succubus: { leben: 24, v: 53, s: 8, r: 13, glut: 3 },
     vampir: { leben: 28, v: 69, s: 11, r: 14, glut: 3 },
-    engel: { leben: 7000, v: 50, s: 22, r: 36, glut: 0 }
+    engel: { leben: 6000, v: 50, s: 22, r: 36, glut: 0 }
   };
   // Anführer tragen eine Eigenart. Namen haben Gegner im Spiel nicht, ihr Aussehen genügt.
   const EIGENART = ['flink', 'zaeh', 'dornig', 'eisig'];
@@ -30,6 +30,7 @@
   const REGIE = [[1.2, 'schwarm'], [2, 'anfuehrer'], [3, 'kreis'], [3.8, 'anfuehrer'], [4.6, 'schwarm'], [5.3, 'anfuehrer'],
     [6, 'kreis2'], [6.7, 'anfuehrer'], [7.4, 'schwarm'], [8, 'anfuehrer'], [8.4, 'anfuehrer'], [9, 'kreis2'], [9.4, 'anfuehrer'], [10, 'endgegner']];
 
+  const JE_SPLITTER = 2;     // so viele besiegte Anführer braucht es für einen Splitter
   const SPLITTERGOLD = 60;   // gibt ein Splitter, wenn sich nichts mehr entwickeln kann
   const bedarf = stufe => Math.round(5 + 6.6 * (stufe - 1) + 0.9 * (stufe - 1) * (stufe - 1));
 
@@ -115,10 +116,10 @@
   function gegnerNeu(S, art, x, y, eigenart) {
     if (S.gegner.length >= MENGE) return null;
     const A = ARTEN[art], m = Math.min(minute(S), 12), g = Heldin.GRADE[S.grad];
-    const zaehigkeit = art === 'engel' ? g.leben : (1 + 0.45 * m + 0.18 * m * m) * g.leben;
+    const zaehigkeit = art === 'engel' ? g.leben : (1 + 0.45 * m + 0.11 * m * m) * g.leben;
     const e = {
       nr: S.nr++, art, x, y, ax: x, ay: y, leben: A.leben * zaehigkeit, voll: 0, v: A.v * Z.zwischen(S, 0.9, 1.1) * (0.7 + 0.3 * auftakt(m)),
-      s: A.s * (0.8 + 0.2 * m) * (0.45 + 0.55 * auftakt(m)) * g.schaden, r: A.r, t: Z.zwischen(S, 0, 2), z: 0, hieb: 0, starr: 0, lang: 0, wund: 0, seit: S.zeit
+      s: A.s * (0.8 + 0.125 * m) * (0.45 + 0.55 * auftakt(m)) * g.schaden, r: A.r, t: Z.zwischen(S, 0, 2), z: 0, hieb: 0, starr: 0, lang: 0, wund: 0, seit: S.zeit
     };
     if (eigenart) {
       e.elite = eigenart;
@@ -517,7 +518,7 @@
       return;
     }
     if (e.elite) {
-      S.anfuehrer++; fund(S, 'splitter', e.x, e.y);
+      S.anfuehrer++; if (S.anfuehrer % JE_SPLITTER === 0) fund(S, 'splitter', e.x, e.y);
       for (let i = 0; i < 6; i++) glutLegen(S, e.x + streu(), e.y + streu(), 5 + Math.floor(minute(S)));
       dingLegen(stand, e.x + streu(), e.y + streu(), { mind: 1 }, 3);
       if (Z.chance(S, 0.25 * (1 + S.W.fund))) dingLegen(stand, e.x + streu(), e.y + streu(), null, 3);
@@ -556,9 +557,9 @@
         S.leben = Math.min(W.leben, S.leben + n); ev.push({ a: 'trank', n: Math.round(n), x: S.x, y: S.y });
       } else if (f.art === 'splitter') {
         // Entwickelt einen wachen Zauber, siehe entwickelnLegen. Gibt es keinen mehr, heilt er und bringt Gold
-        const gabe = LISTE.filter(id => reif(S, id)).length <= S.splitter;
+        const gabe = LISTE.filter(id => reif(stand, id)).length <= S.splitter;
         if (gabe) { S.leben = Math.min(W.leben, S.leben + W.leben * 0.5); S.gold += SPLITTERGOLD; } else S.splitter++;
-        ev.push({ a: 'splitterfund', gabe });
+        ev.push({ a: 'splitterfund', gabe, offen: Object.keys(stand.profil.wege).length > 0 });
       } else if (f.art === 'sog') {
         for (const g of S.funde) if (g.art === 'glut' && !g.zu) g.zu = 200;
         ev.push({ a: 'sog' });
@@ -595,13 +596,13 @@
   };
   // Gelernt oder von der Ausrüstung geschenkt, aber noch nicht erweckt
   const schlaeft = (stand, id) => !stand.nacht.wach[id] && stand.nacht.W.voll[id] > 0;
-  // Wach und noch ohne Weg: Der Zauber kann sich entwickeln
-  const reif = (S, id) => !!S.wach[id] && !S.wege[id];
+  // Wach, noch ohne Weg, und mindestens einer ist freigeschaltet: Der Zauber kann sich entwickeln
+  const reif = (stand, id) => { const S = stand.nacht; return !!S.wach[id] && !S.wege[id] && offeneWege(stand, id).length > 0; };
   const offeneWege = (stand, id) => ZAUBER[id].wege.filter(w => Heldin.wegOffen(stand.profil, w));
   // Ein Splitter wartet: Jeder Zauber, der sich entwickeln kann, steht zur Wahl. Mit einem offenen Weg gleich als
   // dieser Weg, mit zweien als „+funken“, dann folgt die Wahl des Wegs. Ist nur ein Zauber übrig, kommt sie sofort.
   function entwickelnLegen(stand) {
-    const S = stand.nacht, l = LISTE.filter(id => reif(S, id));
+    const S = stand.nacht, l = LISTE.filter(id => reif(stand, id));
     if (!l.length) { S.splitter = 0; S.phase = 'lauf'; return; }
     S.wahl = l.length === 1 ? offeneWege(stand, l[0]) : l.map(id => { const w = offeneWege(stand, id); return w.length > 1 ? '+' + id : w[0]; });
     S.zurueck = null; S.phase = 'karten';
@@ -748,6 +749,6 @@
 
   G.Nacht = {
     DT, SCHRITTE, DAUER, TREFFER, BREITE, LAUF, MENGE, ARTEN, EIGENART, SEGEN, SEGENSDAUER, SICHT_X, SICHT_Y, REGIE,
-    neu, schritt, waehlen, zurueck, mischen, aufgeben, werteNeu, bedarf, gesamtraenge, kartenLegen, entwickelnLegen, entwickelt, SPLITTERGOLD, anfaenge, schlaeft, reif, offeneWege, mitKarte, minute
+    neu, schritt, waehlen, zurueck, mischen, aufgeben, werteNeu, bedarf, gesamtraenge, kartenLegen, entwickelnLegen, entwickelt, SPLITTERGOLD, JE_SPLITTER, anfaenge, schlaeft, reif, offeneWege, mitKarte, minute
   };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

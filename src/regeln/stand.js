@@ -42,7 +42,7 @@
       const alt = objekt(P) && objekt(P.raenge) ? P.raenge : {};
       if (objekt(P)) {
         liste(P.rucksack).forEach(ding); if (objekt(P.angelegt)) Object.values(P.angelegt).forEach(ding);
-        P.wege = {}; for (const w of Zauber.WEGLISTE) if (!Zauber.WEGE[w].frei && n(alt[w])) P.wege[w] = true;
+        P.wege = {}; for (const w of Zauber.WEGLISTE) if (n(alt[w])) P.wege[w] = true;
         P.raenge = {}; if (typeof P.beginn === 'string') P.beginn = von(P.beginn);
       }
       if (objekt(S)) {
@@ -69,7 +69,7 @@
       const S = roh.nacht;
       if (S && typeof S === 'object') {
         const wege = S.wege && typeof S.wege === 'object' ? Object.keys(S.wege).length : 0, alt = id => typeof id === 'string' && (id[0] === '+' || Object.hasOwn(Zauber.WEGE, id));
-        S.splitter = Math.max(0, Math.min(Zauber.LISTE.length, Number.isFinite(S.anfuehrer) ? Math.floor(S.anfuehrer) : 0) - wege);
+        S.splitter = Math.max(0, Math.min(Zauber.LISTE.length, Number.isFinite(S.anfuehrer) ? Math.floor(S.anfuehrer / 2) : 0) - wege);
         if (Array.isArray(S.zurueck)) S.wahl = S.zurueck;
         S.zurueck = null;
         if (Array.isArray(S.wahl)) S.wahl = S.wahl.map(id => alt(id) ? ['*heilung', '*gold', '*sog'].find(g => !S.wahl.includes(g)) || '*gold' : id);
@@ -102,7 +102,7 @@
     P.punkte = soll - vergeben;
     const talente = roh.talente && typeof roh.talente === 'object' ? roh.talente : {};
     for (const id of Talente.LISTE) { const r = Math.floor(zahl(talente[id], 0, 0, Talente.KAUFBAR)); if (r) P.talente[id] = r; }
-    for (const w of Zauber.WEGLISTE) if (!Zauber.WEGE[w].frei && roh.wege && roh.wege[w] === true) P.wege[w] = true;
+    for (const w of Zauber.WEGLISTE) if (roh.wege && roh.wege[w] === true) P.wege[w] = true;
     P.beginn = Zauber.ZAUBER[roh.beginn] ? roh.beginn : '';
     P.ware = Math.floor(zahl(roh.ware, Heldin.WARE, 0, Heldin.WARE));
     P.freiUmlernen = roh.freiUmlernen === true;

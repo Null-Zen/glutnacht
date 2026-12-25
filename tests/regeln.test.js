@@ -9,9 +9,9 @@ test('Zufall ist wiederholbar und gleichmäßig', () => {
   assert.ok(Math.abs(s / 20000 - 0.5) < 0.01);
 });
 
-test('Zauberbaum: sechs Grundzauber, zwei je Element, jeder mit einem offenen und einem käuflichen Weg', () => {
+test('Zauberbaum: sechs Grundzauber, zwei je Element, jeder mit zwei Wegen', () => {
   assert.equal(Zb.LISTE.length, 6); assert.equal(Zb.WEGLISTE.length, 12);
-  for (const id of Zb.LISTE) { const z = Zb.ZAUBER[id]; assert.equal(z.wege.length, 2); assert.equal(z.wege.filter(w => Zb.WEGE[w].frei).length, 1, id); assert.equal(Zb.ZAUBER[z.partner].partner, id); assert.equal(Zb.ZAUBER[z.partner].ast, z.ast); }
+  for (const id of Zb.LISTE) { const z = Zb.ZAUBER[id]; assert.equal(z.wege.length, 2); assert.equal(Zb.ZAUBER[z.partner].partner, id); assert.equal(Zb.ZAUBER[z.partner].ast, z.ast); }
   for (const id in Zb.ALLES) for (let r = 1; r <= 20; r++) { const z = Zb.ALLES[id]; endlich(z.werte(r)); for (const [k, v] of z.zeilen(z.werte(r))) assert.ok(k && !/NaN|undefined/.test(String(v)), id); }
   const P = H.neu(1); P.punkte = 60; for (let i = 0; i < 60; i++) assert.ok(H.lernen(P, Zb.LISTE[i % 6])); P.punkte = 5;
   assert.ok(Zb.LISTE.every(id => P.raenge[id] === Zb.HOECHSTRANG && !H.lernen(P, id))); assert.ok(H.HOECHSTSTUFE < 60, 'Punkte reichen nie für alles');
@@ -32,8 +32,8 @@ test('Lernen kostet einen Punkt, Umlernen gibt alles zurück', () => {
 });
 
 test('Wege freischalten: kostet Gold, wird teurer, gilt dauerhaft', () => {
-  const P = H.neu(1), zu = Zb.WEGLISTE.filter(w => !Zb.WEGE[w].frei); assert.equal(zu.length, Zb.WEGPREISE.length); assert.equal(H.wegKaufen(P, zu[0]), false, 'ohne Gold nichts'); P.gold = 100000;
-  assert.equal(H.wegKaufen(P, 'zunder'), false, 'schon offen'); for (const w of ['funken', 'toString', '__proto__', undefined]) assert.equal(H.wegKaufen(P, w), false);
+  const P = H.neu(1), zu = Zb.WEGLISTE; assert.ok(zu.every(w => !H.wegOffen(P, w)), 'am Anfang ist alles verschlossen'); assert.equal(zu.length, Zb.WEGPREISE.length); assert.equal(H.wegKaufen(P, zu[0]), false, 'ohne Gold nichts'); P.gold = 100000;
+  for (const w of ['funken', 'toString', '__proto__', undefined]) assert.equal(H.wegKaufen(P, w), false);
   zu.forEach((w, i) => { const g = P.gold; assert.ok(!H.wegOffen(P, w)); assert.ok(H.wegKaufen(P, w)); assert.equal(g - P.gold, Zb.WEGPREISE[i]); assert.ok(H.wegOffen(P, w)); assert.equal(H.wegKaufen(P, w), false); });
   assert.ok(Zb.WEGPREISE.every((p, i, l) => !i || p > l[i - 1]));
 });

@@ -117,7 +117,7 @@
     else if (e.a === 'anfuehrer') ansagen('Ein Anführer naht');
     else if (e.a === 'endgegner') ansagen('Der Himmel reißt auf', 'gross');
     else if (e.a === 'schrein') ansagen(N.SEGEN[e.segen].name + ': ' + N.SEGEN[e.segen].text);
-    else if (e.a === 'splitterfund' && e.gabe) ansagen('Splitter: Leben und ' + N.SPLITTERGOLD + ' Gold');
+    else if (e.a === 'splitterfund' && e.gabe) ansagen((e.offen ? 'Splitter: Leben und ' : 'Noch kein Weg offen: Leben und ') + N.SPLITTERGOLD + ' Gold');
     else if (e.a === 'zweites') ansagen('Das Stundenglas dreht sich');
     else if (e.a === 'ding') melden(e.gold ? `${e.ding.name}: ${e.gold} Gold${e.voll ? ', Rucksack voll' : ''}` : e.ding.name, 'g' + e.ding.guete, M.fenster(e.ding, 34), e.ding.nr);
   }

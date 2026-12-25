@@ -62,11 +62,13 @@
       if (!id || !Heldin.lernen(P, id)) break;
     }
     for (const d of P.rucksack.slice()) Heldin.verkaufen(P, d.nr);
-    // Talente und Wege, das Billigste zuerst. Was übrig bleibt, bekommt die Händlerin für ihre Ware
+    // Erst Zauber ohne offenen Weg, dann der eigene Ast
+    const wegwert = w => (Zauber.WEGE[w].ast === ast ? 1 : 0) + (Zauber.ZAUBER[Zauber.WEGE[w].von].wege.some(x => Heldin.wegOffen(P, x)) ? 0 : 2);
+    // Talente und Wege, Wege dürfen etwas teurer sein. Was übrig bleibt, bekommt die Händlerin für ihre Ware
     for (;;) {
       const id = Talente.LISTE.filter(t => Heldin.talentPreis(P, t)).sort((a, b) => Heldin.talentPreis(P, a) - Heldin.talentPreis(P, b))[0];
-      const weg = Zauber.WEGLISTE.filter(w => !Heldin.wegOffen(P, w)).sort((a, b) => (Zauber.WEGE[b].ast === ast) - (Zauber.WEGE[a].ast === ast))[0];
-      if (weg && (!id || Heldin.wegPreis(P) <= Heldin.talentPreis(P, id)) && Heldin.wegKaufen(P, weg)) continue;
+      const weg = Zauber.WEGLISTE.filter(w => !Heldin.wegOffen(P, w)).sort((a, b) => wegwert(b) - wegwert(a))[0];
+      if (weg && (!id || Heldin.wegPreis(P) <= 3 * Heldin.talentPreis(P, id)) && Heldin.wegKaufen(P, weg)) continue;
       if (!id || !Heldin.talentKaufen(P, id)) break;
     }
     for (let i = 0; P.ware > 0 && i < 20; i++) {
