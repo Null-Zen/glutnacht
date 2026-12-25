@@ -8,7 +8,6 @@
   };
   const HOECHSTRANG = 10;
   const SYNERGIE = 0.04;      // Schaden je Rang des anderen Zaubers im selben Element, wenn beide wach sind
-  // Preis des ersten, zweiten … freigeschalteten Wegs, gleich welcher es ist
 
   const f1 = x => String(Math.round(x * 10) / 10).replace('.', ',');
   const f0 = x => String(Math.round(x));
