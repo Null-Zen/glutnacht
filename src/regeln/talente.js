@@ -34,8 +34,9 @@
     erfahrung: T('beute', 'Wissensdurst', ['mehr Glut', 'erfahrung', 0.04]),
     gold: nurKauf(T('beute', 'Goldene Hand', ['Gold', 'gold', 0.1]), PREISE),
     mischen: nurKauf(T('beute', 'Freie Wahl', ['Neu mischen', 'mischen', 1, plus]), PREISE),
-    // Macht die Nacht schwerer. Mehr Gegner lassen auch mehr Glut, Gold und Beute fallen. Teuer, damit ihn niemand aus Versehen kauft
-    fluch: nurKauf(T('fluch', 'Fluch', ['Schaden, Tempo, Anzahl der Gegner', 'fluch', 0.1]), [500, 1000, 2000, 3000, 4000])
+    // Ein Wagnis für gute Spieler: stärkere Gegner gegen mehr Belohnung je Nacht. Die paar Gegner mehr bringen allein kaum
+    // etwas ein, deshalb gehören Gold und Finderglück fest dazu
+    fluch: nurKauf(T('fluch', 'Fluch', ['Schaden, Tempo, Anzahl der Gegner', 'fluch', 0.05], ['Gold', 'gold', 0.15], ['Finderglück', 'fund', 0.15]), [500, 1000])
   };
   for (const id in TALENTE) TALENTE[id].id = id;
   const LISTE = Object.keys(TALENTE);

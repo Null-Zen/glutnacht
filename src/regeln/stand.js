@@ -1,7 +1,7 @@
 // Spielstand: ein JSON-Objekt { version, profil, nacht, optionen }. Lesen, prüfen, umwandeln.
 (function (G) {
   'use strict';
-  const VERSION = 10;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 11;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 1;   // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const { Heldin, Beute, Zauber, Talente } = G;
 
@@ -124,6 +124,13 @@
         if (S.phase === 'karten' && Array.isArray(S.wahl) && S.wahl.some(id => alt.includes(id))) { S.phase = 'lauf'; S.wahl = null; S.zurueck = null; }
       }
       roh.version = 10;
+      return roh;
+    },
+    // Version 11: Der Fluch hat nur noch zwei Ränge, das Gold für höhere kommt zurück
+    10(roh) {
+      const P = roh.profil, r = P && P.talente && Math.floor(Number(P.talente.fluch));
+      if (r > 2) { P.gold = (Number.isFinite(P.gold) ? P.gold : 0) + [2000, 3000, 4000].slice(0, r - 2).reduce((a, b) => a + b, 0); P.talente.fluch = 2; }
+      roh.version = 11;
       return roh;
     }
   };

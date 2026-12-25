@@ -10,7 +10,7 @@
   // Schonfrist: So viele Sekunden nach einem Treffer verletzt sie nichts. Ein Schwarm trifft damit nacheinander statt auf einmal
   const SCHONFRIST = 0.24, AUFSTEHEN = 1.5, MISCHEN = 2;
   // SICHT: halbe Breite und Höhe des sichtbaren Feldes. BREITE: so viele Welteinheiten zeigt der Bildschirm nebeneinander
-  const BREITE = 690, LAUF = 120, SAMMELN = 62, SICHT_X = 352, SICHT_Y = 705, MENGE = 500;
+  const BREITE = 690, LAUF = 120, SAMMELN = 62, SICHT_X = 352, SICHT_Y = 705, MENGE = 440;
   const ZELLE = 48, FACH = 4096;
 
   // Die Kleinen im Gedränge schlagen mild zu. Hart trifft nur, wen man kommen sieht: der langsame Gargoyle, der angekündigte
