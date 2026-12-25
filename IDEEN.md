@@ -16,6 +16,10 @@ Besprochen, aber noch nicht gebaut.
     schon in den späten Minuten der Schwarznacht.
 - **Freiwillige Erschwernisse:** Vor der Nacht wählbar, dafür bessere Beute. Zum Beispiel „Anführer kommen zu
   zweit“ oder „keine Heilung“.
+- **Ausrüstung und Rucksack ausbauen:** Hier soll das Gefühl klassischer Action-Rollenspiele stärker werden.
+  Was genau am Rucksack besser werden soll, ist noch offen.
+  - Zusammengehörige Stücke: Wer mehrere davon trägt, bekommt einen gemeinsamen Bonus. Passt auch zur eigenen
+    Beute eines neuen Levels.
 - **Grundsatz für Gold:** Es kauft die Grundlage, nie das Beste, und Goldsammeln wird nie zur
   Hauptbeschäftigung. Keine Fertigkeit für mehr Gold.
 - **Talente freischalten:** Einige Talente erst durch Taten öffnen.
