@@ -1,7 +1,7 @@
 // Spielstand: ein JSON-Objekt { version, profil, nacht, optionen }. Lesen, prüfen, umwandeln.
 (function (G) {
   'use strict';
-  const VERSION = 9;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 10;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 1;   // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const { Heldin, Beute, Zauber, Talente } = G;
 
@@ -111,6 +111,20 @@
       if (roh.nacht && typeof roh.nacht === 'object') roh.nacht.wiederkehr = false;
       roh.version = 9;
       return roh;
+    },
+    // Version 10: Volltreffer gehören zum Glückskind, das Gold für das eigene Talent kommt zurück. Karten geben nur noch
+    // Zauber: Liegt gerade ein Talent zur Wahl, wird neu gemischt. Was die Nacht schon gab, bleibt bis zu ihrem Ende
+    9(roh) {
+      const P = roh.profil, S = roh.nacht, r = P && P.talente && Math.floor(Number(P.talente.krit));
+      if (r > 0) P.gold = (Number.isFinite(P.gold) ? P.gold : 0) + [60, 150, 350, 800, 1800].slice(0, r).reduce((a, b) => a + b, 0);
+      if (P && P.talente && typeof P.talente === 'object') delete P.talente.krit;
+      if (S && typeof S === 'object') {
+        if (S.talente && typeof S.talente === 'object') delete S.talente.krit;
+        const alt = ['leben', 'regen', 'ruestung', 'tempo', 'schaden', 'krit', 'zaubertempo', 'weite', 'dauer', 'sammeln', 'fund', 'erfahrung', 'schonfrist', 'flug'];
+        if (S.phase === 'karten' && Array.isArray(S.wahl) && S.wahl.some(id => alt.includes(id))) { S.phase = 'lauf'; S.wahl = null; S.zurueck = null; }
+      }
+      roh.version = 10;
+      return roh;
     }
   };
 
@@ -141,7 +155,7 @@
     for (const id in Beute.EINZEL) if (roh.gesehen && roh.gesehen[id]) P.gesehen[id] = 1;
     return P;
   }
-  const karteGueltig = id => typeof id === 'string' && (!!Zauber.ALLES[id] || (Object.hasOwn(Talente.TALENTE, id) && !Talente.TALENTE[id].nurKauf) || ['*heilung', '*gold', '*sog'].includes(id) || (id[0] === '+' && !!Zauber.ZAUBER[id.slice(1)]));
+  const karteGueltig = id => typeof id === 'string' && (!!Zauber.ALLES[id] || Talente.ALS_KARTE.includes(id) || ['*heilung', '*gold', '*sog'].includes(id) || (id[0] === '+' && !!Zauber.ZAUBER[id.slice(1)]));
   // Prüft eine laufende Nacht auf Vollständigkeit. Im Zweifel wird nur sie verworfen.
   function nachtPruefen(S) {
     if (!S || typeof S !== 'object' || S.v !== NACHTVERSION) return null;
@@ -162,7 +176,7 @@
     if (!['naechste', 'i', 'schrein', 'fenster'].every(k => Number.isFinite(S.regie[k]) && Math.abs(S.regie[k]) < 1e5)) return null;
     if (!Object.keys(S.karten).concat(Object.keys(S.wach)).every(id => Zauber.ZAUBER[id])) return null;
     if (!Object.values(S.karten).every(r => Number.isInteger(r) && r >= 0 && r <= Zauber.HOECHSTRANG)) return null;
-    if (!Object.entries(S.talente).every(([id, r]) => Talente.TALENTE[id] && Number.isFinite(r) && r >= 0)) return null;
+    if (!Object.entries(S.talente).every(([id, r]) => Object.hasOwn(Talente.TALENTE, id) && Number.isFinite(r) && r >= 0)) return null;
     if (!Object.entries(S.wege).every(([id, w]) => typeof w === 'string' && Object.hasOwn(Zauber.WEGE, w) && Zauber.WEGE[w].von === id)) return null;
     if (S.phase === 'karten' && !(Array.isArray(S.wahl) && S.wahl.length && S.wahl.every(karteGueltig))) return null;
     if (S.zurueck != null && !(S.phase === 'karten' && Array.isArray(S.zurueck) && S.zurueck.length && S.zurueck.every(karteGueltig))) return null;

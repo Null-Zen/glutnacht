@@ -41,7 +41,7 @@ test('Neue Wege: Wirbel zieht heran, Lanze friert ein, Jagdlichter kehren zurüc
 
 test('Karten: nur Erlaubtes, Neu mischen zählt herunter, ausgereizter Baum gibt Gaben', () => {
   const s = mitZauber(6, { funken: 1 }); N.neu(s, 1); s.nacht.offen = 1; N.kartenLegen(s);
-  for (let i = 0; i < 200; i++) { const r = s.nacht.karten; assert.ok(s.nacht.wahl.filter(id => Ta.TALENTE[id]).length <= 1); for (const id of s.nacht.wahl) assert.ok(Ta.TALENTE[id] || (Zb.ZAUBER[id] && H.lernbar(id, r)), id); assert.equal(new Set(s.nacht.wahl).size, 3); N.kartenLegen(s); }
+  for (let i = 0; i < 200; i++) { const r = s.nacht.karten; for (const id of s.nacht.wahl) assert.ok(Zb.ZAUBER[id] && H.lernbar(id, r), id); assert.equal(new Set(s.nacht.wahl).size, 3); N.kartenLegen(s); }
   assert.ok(N.mischen(s) && N.mischen(s)); assert.equal(N.mischen(s), false); assert.equal(N.waehlen(s, 9), false); assert.ok(N.waehlen(s, 1)); assert.equal(s.nacht.phase, 'lauf');
   const v = mitZauber(7, Object.fromEntries(Zb.LISTE.map(id => [id, 10]))); N.neu(v, 1); alles(v, Object.fromEntries(Zb.LISTE.map(id => [id, Zb.ZAUBER[id].wege[0]]))); for (const id of Ta.LISTE) v.nacht.talente[id] = Ta.HOECHST; N.werteNeu(v); v.nacht.offen = 1; v.nacht.leben = 1; N.kartenLegen(v);
   assert.deepEqual(v.nacht.wahl.slice().sort(), ['*gold', '*heilung', '*sog']); N.waehlen(v, v.nacht.wahl.indexOf('*heilung')); assert.equal(v.nacht.leben, v.nacht.W.leben);
@@ -203,10 +203,22 @@ test('Wiederkehr: einmal je Nacht aufstehen, mit halbem oder ganzem Leben, und d
   }
 });
 
-test('Was nur die Händlerin verkauft, liegt nie auf einer Karte', () => {
-  const s = Stand.neu(5); N.neu(s, 2); const S = s.nacht, da = new Set(); S.offen = 1; for (let i = 0; i < 600; i++) { N.kartenLegen(s); S.wahl.forEach(id => da.add(id)); }
-  for (const id of Ta.LISTE) assert.equal(da.has(id), !Ta.TALENTE[id].nurKauf, id); assert.deepEqual(Ta.LISTE.filter(id => Ta.TALENTE[id].nurKauf), ['wiederkehr', 'geschosse', 'gold', 'mischen']);
-  S.wahl = ['geschosse', 'funken', 'eisdorn']; assert.equal(Stand.lesen(Stand.schreiben(s), 1).stand.nacht, null);
+test('Karten geben nur Zauber. Später freigegebene Talente liegen höchstens einmal je Auswahl dabei', () => {
+  const s = Stand.neu(5); N.neu(s, 2); const S = s.nacht, zaehlen = () => { const da = new Set(); S.offen = 1; for (let i = 0; i < 400; i++) { N.kartenLegen(s); assert.ok(S.wahl.filter(id => Ta.TALENTE[id]).length <= 1); S.wahl.forEach(id => da.add(id)); } return da; };
+  assert.deepEqual(Ta.ALS_KARTE, []); assert.deepEqual([...zaehlen()].sort(), Zb.LISTE.slice().sort());
+  S.wahl = ['leben', 'funken', 'eisdorn']; assert.equal(Stand.lesen(Stand.schreiben(s), 1).stand.nacht, null);
+  try { Ta.ALS_KARTE.push('leben', 'flug'); const da = zaehlen(); for (const id of Ta.LISTE) assert.equal(da.has(id), Ta.ALS_KARTE.includes(id), id); S.wahl = ['leben', 'funken', 'eisdorn']; assert.ok(Stand.lesen(Stand.schreiben(s), 1).stand.nacht); } finally { Ta.ALS_KARTE.length = 0; }
+});
+
+test('Fluch: Gegner machen je Rang 10 % mehr Schaden, laufen schneller und sind mehr, Anführer aber nicht', () => {
+  const nacht = r => { const s = Stand.neu(3); s.profil.talente = { fluch: r }; N.neu(s, 7); return s; };
+  // Mitten in der Nacht: gleicher Zufall, also genau dieselben Gegner, nur stärker
+  const erster = r => { const s = nacht(r); s.nacht.zeit = 5 * 60 * N.SCHRITTE; Object.assign(s.nacht.regie, { i: 99, naechste: 0 }); N.schritt(s, { x: 0, y: 0 }); return s.nacht.gegner; };
+  const a = erster(0), b = erster(5); assert.ok(b.length > a.length); assert.equal(b.length, Math.ceil((3.2 + 5 * 1.75) * 1.5));
+  assert.equal(a[0].art, b[0].art); assert.ok(Math.abs(b[0].s / a[0].s - 1.5) < 1e-9); assert.ok(Math.abs(b[0].v / a[0].v - 1.5) < 1e-9); assert.equal(a[0].voll, b[0].voll, 'nicht zäher');
+  const menge = r => { const s = nacht(r), S = s.nacht, still = { x: 0, y: 0 }; S.regie.i = 99; S.W.leben = S.leben = 1e9; let summe = 0; for (let i = 0; i < 30 * 60; i++) { S.zeit = 6 * 60 * N.SCHRITTE; S.takt.funken = 9; S.leben = 1e9; if (S.phase !== 'lauf') break; N.schritt(s, still); summe = S.gegner.length; } return summe; };
+  const ohne = menge(0), mit = menge(3); assert.ok(mit / ohne > 1.2 && mit / ohne < 1.4, ohne + ' → ' + mit);
+  const anf = r => { const s = nacht(r), S = s.nacht; S.zeit = 2 * 60 * N.SCHRITTE; S.regie.i = 1; S.regie.naechste = 99; N.schritt(s, { x: 0, y: 0 }); return S.gegner.length; }; assert.equal(anf(0), 1); assert.equal(anf(5), 1);
 });
 
 test('Vergeltung trifft alle, die sie beim Treffer berühren, sonst niemanden', () => {

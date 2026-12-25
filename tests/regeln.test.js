@@ -105,9 +105,9 @@ test('Händlerin: Preis wird bezahlt, Art stimmt, ohne Gold gibt es nichts', () 
 });
 
 test('Talente: Kaufen kostet Gold, wirkt auf den richtigen Wert und endet beim letzten Rang', () => {
-  assert.equal(Ta.LISTE.length, 18); assert.ok(Ta.LISTE.every(id => Ta.GRUPPEN[Ta.TALENTE[id].gruppe]));
+  assert.equal(Ta.LISTE.length, 18); assert.ok(!Ta.TALENTE.krit); assert.deepEqual(Ta.TALENTE.fund.werte.map(w => w.stat), ['fund', 'krit'], 'Glück bringt auch Volltreffer'); assert.ok(Ta.LISTE.every(id => Ta.GRUPPEN[Ta.TALENTE[id].gruppe]));
   for (const id of Ta.LISTE) {
-    const P = H.neu(3), t = Ta.TALENTE[id], vor = H.werte(P); assert.equal(H.talentKaufen(P, id), false, 'ohne Gold nichts'); P.gold = 10000;
+    const P = H.neu(3), t = Ta.TALENTE[id], vor = H.werte(P); assert.equal(H.talentKaufen(P, id), false, 'ohne Gold nichts'); P.gold = 20000;
     for (let r = 1; r <= t.preise.length; r++) { const k = H.talentPreis(P, id), g = P.gold; assert.equal(k, t.preise[r - 1]); assert.ok(r === 1 || k > t.preise[r - 2]); assert.ok(H.talentKaufen(P, id)); assert.equal(g - P.gold, k); for (const w of t.werte) assert.ok(Math.abs(H.werte(P)[w.stat] - vor[w.stat] - w.je * r) < 1e-9, id); assert.equal(Ta.zeilen(id, r).length, t.werte.length); assert.ok(Ta.zeilen(id, r).every(z => /\d/.test(z[1]) && !/NaN|undefined/.test(z.join())), id); }
     const g = P.gold; assert.equal(H.talentKaufen(P, id), false); assert.equal(P.gold, g);
     for (const w of t.werte) assert.ok(Math.abs(H.werte(P, { talente: { [id]: 40 } })[w.stat] - vor[w.stat] - w.je * t.hoechst) < 1e-9, 'Höchstrang gilt für alles zusammen');
@@ -116,6 +116,11 @@ test('Talente: Kaufen kostet Gold, wirkt auf den richtigen Wert und endet beim l
   // Wiederkehr und Volle Hände: nur zwei Ränge, jeder teurer als bei den anderen
   for (const id of ['wiederkehr', 'geschosse']) { const p = Ta.TALENTE[id].preise; assert.equal(p.length, 2); assert.ok(p[0] > Ta.PREISE[1] && p[1] > Ta.PREISE[4], id); }
   assert.deepEqual([1, 2].map(r => H.werte(Object.assign(H.neu(1), { talente: { wiederkehr: r } })).wiederkehr), [0.5, 1]);
+});
+
+test('Talente zurücksetzen: alle auf einmal, das ganze Gold kommt wieder', () => {
+  const P = H.neu(3), leer = JSON.stringify(H.werte(P)); P.gold = 100000; for (const id of Ta.LISTE) for (let r = 0; r < Ta.TALENTE[id].preise.length; r++) assert.ok(H.talentKaufen(P, id));
+  const weg = 100000 - P.gold; assert.ok(weg > 0); assert.equal(H.talentWert(P), weg); assert.equal(H.talenteZurueck(P), weg); assert.equal(P.gold, 100000); assert.deepEqual(P.talente, {}); assert.equal(JSON.stringify(H.werte(P)), leer); assert.equal(H.talenteZurueck(P), 0); assert.equal(P.gold, 100000);
 });
 
 test('Ausrüstung wirkt auf die Werte; ihre Ränge kommen zu denen der Karten dazu', () => {

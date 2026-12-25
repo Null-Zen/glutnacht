@@ -8,7 +8,8 @@ in der Nacht für immer entdeckt: Zwei zerbrochene Fenster weit draußen bergen 
 Jeder Rang bringt einem Zauber etwas Passendes, nicht nur Schaden: Geschosse, kürzere Pausen, Umkreis, Wirkungsdauer, Ziele.
 Nach einem Treffer schützt eine kurze Schonfrist. Schwer wird die Nacht darum nicht nur durch mehr Gegner: Ihr Schaden
 steigt mit der Zeit. Die Kleinen im Schwarm bleiben mild, hart trifft, wen man kommen sieht.
-Dauerhaft stärker machen nur Ausrüstung und Talente (passiv, für Gold), keine Stufen oder Zauberpunkte. Beute kommt
+Dauerhaft stärker machen nur Ausrüstung und Talente (passiv, für Gold, jederzeit kostenlos zurückzusetzen), keine Stufen
+oder Zauberpunkte. In der Nacht geben Karten nur Zauber, keine Talente. Beute kommt
 von Gegnern, die beste aus den Truhen besiegter Anführer. Vertagte Ideen stehen in `IDEEN.md`.
 Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen, dazu Beute und Fertigkeitsbaum klassischer Action-Rollenspiele.
 

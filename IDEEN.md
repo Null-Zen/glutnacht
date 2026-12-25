@@ -25,10 +25,14 @@ Besprochen, aber noch nicht gebaut.
   - Schneller aufräumen: Stücke gegen versehentliches Verkaufen sperren und mehrere Ausrüstungen speichern, etwa
     eine für Frost und eine für Sturm.
 - **Grundsatz für Gold:** Es kauft die Grundlage, nie das Beste, und Goldsammeln wird nie zur
-  Hauptbeschäftigung. Das Talent Goldene Hand gibt es deshalb nur bei der Händlerin, nie als Karte: Beim Aufstieg
-  geht es nie um Gold gegen Stärke.
+  Hauptbeschäftigung. Beim Aufstieg geht es nie um Gold gegen Stärke. Lange zu überleben bringt weit mehr Gold als
+  viele kurze Nächte.
 - **Wohin mit dem Gold:** Seit Wege entdeckt statt gekauft werden, kauft Gold nur Talente und Ware. Wenn das nicht
   mehr reicht, passt am ehesten etwas rund um die Ausrüstung.
 - **Besondere Talente freischalten:** Achtzehn Talente gibt es von Anfang an. Später kommen besondere dazu, die sich auf
-  die Gegner beziehen und erst freigeschaltet werden. Welche das sind und wie man sie freischaltet, ist noch offen.
+  die Gegner beziehen. Man schaltet sie durch Taten in der Nacht frei, zum Beispiel „Besiege 25 Anführer“, nie für Gold.
+  Welche es werden, ist noch offen.
+- **Talente als Karten in der Nacht:** Vorerst keine, die Karten geben nur Zauber. Später Stück für Stück entscheiden, ob
+  einzelne dazukommen (`ALS_KARTE` in `src/regeln/talente.js`).
+- **Zauber in der Nacht ausbauen:** Weil Karten nur noch Zauber geben, soll dieser Teil wachsen. Wie, ist noch offen.
 - **Zweiter Endgegner:** Der Erzdämon liegt gezeichnet in `entwuerfe/erzdaemon.svg`.

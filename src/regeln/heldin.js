@@ -28,6 +28,9 @@
     P.gold -= preis; P.talente[id] = (P.talente[id] || 0) + 1;
     return true;
   }
+  // Alle Talente zurücksetzen: kostet nichts, das ganze Gold kommt wieder
+  const talentWert = P => Talente.LISTE.reduce((g, id) => g + Talente.TALENTE[id].preise.slice(0, P.talente[id] || 0).reduce((a, b) => a + b, 0), 0);
+  function talenteZurueck(P) { const g = talentWert(P); P.gold += g; P.talente = {}; return g; }
   // Wege: Am Anfang ist keiner bekannt. Entdeckt werden sie in der Nacht, in den zerbrochenen Fenstern
   const wegOffen = (P, weg) => !!P.wege[weg];
 
@@ -101,7 +104,7 @@
     const { karten, talente, wach, wege } = nacht || {};
     const W = {
       leben: 100, regen: 0.3, ruestung: 0, tempo: 0, zaubertempo: 0, schaden: 0,
-      glut: 0, frost: 0, sturm: 0, krit: 0.05, kritschaden: 0.5, weite: 0, dauer: 0, vergeltung: 0, schonfrist: 0, wiederkehr: 0, flug: 0, geschosse: 0, mischen: 0, sammeln: 0, fund: 0, gold: 0, erfahrung: 0,
+      glut: 0, frost: 0, sturm: 0, krit: 0.05, kritschaden: 0.5, weite: 0, dauer: 0, vergeltung: 0, schonfrist: 0, wiederkehr: 0, flug: 0, geschosse: 0, mischen: 0, fluch: 0, sammeln: 0, fund: 0, gold: 0, erfahrung: 0,
       lebenjetod: 0, alle: 0, glutrang: 0, frostrang: 0, sturmrang: 0, raenge: {}, besonders: {}, wegstark: {}
     };
     for (const id of Talente.LISTE) for (const w of Talente.TALENTE[id].werte) W[w.stat] += w.je * Talente.rang(id, P.talente, talente);
@@ -122,7 +125,7 @@
   const schutz = ruestung => ruestung / (ruestung + 90);
 
   G.Heldin = {
-    RUCKSACK, WARE, GRADE, neu, talentPreis, talentKaufen, lernbar, wegOffen,
+    RUCKSACK, WARE, GRADE, neu, talentPreis, talentKaufen, talentWert, talenteZurueck, lernbar, wegOffen,
     platzFuer, anlegen, ablegen, verkaufen, entbehrlich, aufnehmen, wagnisPreis, wagen, werte, schutz
   };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

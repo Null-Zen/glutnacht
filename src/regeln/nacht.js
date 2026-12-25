@@ -10,7 +10,7 @@
   // Schonfrist: So viele Sekunden nach einem Treffer verletzt sie nichts. Ein Schwarm trifft damit nacheinander statt auf einmal
   const SCHONFRIST = 0.24, AUFSTEHEN = 1.5, MISCHEN = 2;
   // SICHT: halbe Breite und Höhe des sichtbaren Feldes. BREITE: so viele Welteinheiten zeigt der Bildschirm nebeneinander
-  const BREITE = 690, LAUF = 120, SAMMELN = 62, SICHT_X = 352, SICHT_Y = 705, MENGE = 440;
+  const BREITE = 690, LAUF = 120, SAMMELN = 62, SICHT_X = 352, SICHT_Y = 705, MENGE = 500;
   const ZELLE = 48, FACH = 4096;
 
   // Die Kleinen im Gedränge schlagen mild zu. Hart trifft nur, wen man kommen sieht: der langsame Gargoyle, der angekündigte
@@ -121,12 +121,12 @@
   const auftakt = m => Math.min(1, m / 2.5);
   function gegnerNeu(S, art, x, y, eigenart) {
     if (S.gegner.length >= MENGE) return null;
-    const A = ARTEN[art], m = Math.min(minute(S), 12), g = Heldin.GRADE[S.grad];
-    const zaehigkeit = art === 'engel' ? g.leben : (1 + 0.45 * m + 0.06 * m * m) * g.leben;
+    const A = ARTEN[art], m = Math.min(minute(S), 12), g = Heldin.GRADE[S.grad], fluch = 1 + S.W.fluch;
+    const zaehigkeit = art === 'engel' ? g.leben : (1 + 0.45 * m + 0.068 * m * m) * g.leben;
     const e = {
-      nr: S.nr++, art, x, y, ax: x, ay: y, leben: A.leben * zaehigkeit, voll: 0, v: A.v * Z.zwischen(S, 0.9, 1.1) * (0.7 + 0.3 * auftakt(m)),
+      nr: S.nr++, art, x, y, ax: x, ay: y, leben: A.leben * zaehigkeit, voll: 0, v: A.v * Z.zwischen(S, 0.9, 1.1) * (0.7 + 0.3 * auftakt(m)) * fluch,
       // Nach dem sanften Auftakt verdoppelt sich der Schaden bis zum Ende der Nacht. Wegen der Schonfrist macht das mehr aus als noch mehr Gegner
-      s: A.s * (0.62 + 0.14 * m) * (0.45 + 0.55 * auftakt(m)) * g.schaden, r: A.r, t: Z.zwischen(S, 0, 2), z: 0, hieb: 0, starr: 0, lang: 0, wund: 0, seit: S.zeit
+      s: A.s * (0.62 + 0.14 * m) * (0.45 + 0.55 * auftakt(m)) * g.schaden * fluch, r: A.r, t: Z.zwischen(S, 0, 2), z: 0, hieb: 0, starr: 0, lang: 0, wund: 0, seit: S.zeit
     };
     if (eigenart) {
       e.elite = eigenart;
@@ -193,11 +193,12 @@
   }
   function regie(stand, ev) {
     const S = stand.nacht, m = minute(S), R = S.regie;
+    const mehr = 1 + S.W.fluch;   // der Fluch lockt mehr an, außer Anführern und dem Endgegner
     R.naechste -= DT;
     if (R.naechste <= 0) {
       R.naechste = 0.8;
-      const ziel = S.endgegner ? 65 : Math.min(320, (26 + m * 33) * (0.5 + 0.5 * auftakt(m))), frei = ziel - S.gegner.length;
-      const n = Math.min(frei, 3.2 + m * 1.75), liste = mischung(m);
+      const ziel = (S.endgegner ? 65 : Math.min(320, (26 + m * 33) * (0.5 + 0.5 * auftakt(m)))) * mehr, frei = ziel - S.gegner.length;
+      const n = Math.min(frei, (3.2 + m * 1.75) * mehr), liste = mischung(m);
       let succubus = 0;
       for (const e of S.gegner) if (e.art === 'succubus') succubus++;
       for (let i = 0; i < n; i++) {
@@ -211,10 +212,10 @@
       const was = REGIE[R.i++][1];
       if (was === 'schwarm') {
         const w = Z.zwischen(S, 0, Math.PI * 2);
-        for (let i = 0; i < 22 + m * 4; i++) gegnerNeu(S, 'fledermaus', S.x + Math.cos(w) * 560 + Z.zwischen(S, -150, 150), S.y + Math.sin(w) * 800 + Z.zwischen(S, -150, 150));
+        for (let i = 0; i < (22 + m * 4) * mehr; i++) gegnerNeu(S, 'fledermaus', S.x + Math.cos(w) * 560 + Z.zwischen(S, -150, 150), S.y + Math.sin(w) * 800 + Z.zwischen(S, -150, 150));
         ev.push({ a: 'ansage', text: 'Ein Schwarm zieht auf' });
       } else if (was === 'kreis' || was === 'kreis2') {
-        const n = 38, art = was === 'kreis' ? 'daemon' : 'gargoyle';
+        const n = Math.round(38 * mehr), art = was === 'kreis' ? 'daemon' : 'gargoyle';
         for (let i = 0; i < n; i++) gegnerNeu(S, i % 3 && was === 'kreis2' ? 'daemon' : art, S.x + Math.cos(i / n * 6.283) * 365, S.y + Math.sin(i / n * 6.283) * 430);
         ev.push({ a: 'ansage', text: 'Sie kreisen dich ein' });
       } else if (was === 'anfuehrer') {
@@ -685,12 +686,12 @@
   // Geht es in der offenen Auswahl ums Entwickeln und nicht um einen Aufstieg?
   const entwickelt = S => !!S.wahl && S.wahl.every(id => WEGE[id] || id[0] === '+');
   // Drei Karten: Solange etwas schläft, weckt mindestens eine. Mehr wecken nur, wenn es zu wenig zu verbessern gibt.
-  // Höchstens eine gibt ein Talent.
+  // Höchstens eine gibt ein Talent, falls Talente.ALS_KARTE welche nennt.
   // Eine Karte ist ein Grundzauber, ein Talent oder eine Gabe („*gold“).
   function kartenLegen(stand) {
     const S = stand.nacht, n = S.W.besonders.vierkarten ? 4 : 3, wahl = [];
     const schlafend = LISTE.filter(id => schlaeft(stand, id)), wach = LISTE.filter(id => S.wach[id] && Heldin.lernbar(id, S.karten));
-    const talente = Talente.LISTE.filter(id => !Talente.TALENTE[id].nurKauf && Talente.rang(id, stand.profil.talente, S.talente) < Talente.HOECHST);
+    const talente = Talente.ALS_KARTE.filter(id => Talente.rang(id, stand.profil.talente, S.talente) < Talente.HOECHST);
     const nehmen = l => { const id = Z.waehle(S, l); l.splice(l.indexOf(id), 1); wahl.push(id); };
     if (schlafend.length) nehmen(schlafend);
     if (talente.length && Z.chance(S, 0.5)) { nehmen(talente); talente.length = 0; }
