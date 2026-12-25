@@ -32,7 +32,7 @@ test('Die Zauberin ist um ihre Trefferzone gezeichnet', async () => {
     const r = await lesen(() => new Promise(fertig => {
       const N = Glutnacht.Nacht, L = Glutnacht.Leinwand, alt = L.malen; N.schritt = () => [];
       L.malen = (stand, a, dt) => {
-        L.malen = alt; const S = stand.nacht, cv = document.querySelector('canvas'), cx = cv.getContext('2d'); S.gegner.length = S.feind.length = S.schuss.length = S.funde.length = 0; S.geht = false;
+        L.malen = alt; const S = stand.nacht, cv = document.querySelector('canvas'), cx = cv.getContext('2d'); S.gegner.length = S.feind.length = S.wirkungen.length = S.funde.length = 0; S.geht = false;
         // Alle gezeichneten Bilder mitschreiben, die Figur ist das letzte in ihrer Größe. Die Trefferzone liegt immer bei 52 % der Bildhöhe
         const bilder = [], z0 = cx.drawImage; cx.drawImage = function (b, x, y, w, h) { const m = cx.getTransform(); if (h) bilder.push({ w: w, h: h, x: m.a * (x + w / 2) + m.c * (y + h / 2) + m.e, y: m.b * (x + w / 2) + m.d * (y + h / 2) + m.f }); return z0.apply(cx, arguments); };
         alt(stand, 1, 0); delete cx.drawImage;

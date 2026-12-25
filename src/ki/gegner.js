@@ -1,10 +1,10 @@
 // Verhalten der Gegner. Jede Funktion liefert die gewünschte Bewegung [vx, vy] und darf über
-// `mittel` handeln: schiessen(e, winkel, tempo, schaden), rufen(art, x, y).
+// `mittel` handeln: schiessen(e, winkel, tempo, Teil des Schadens), rufen(art, x, y).
 (function (G) {
   'use strict';
-  const Z = G.Zufall;
+  const Z = G.Zufall, { laenge } = G.Feld;
   const zu = (S, e, v) => {
-    const dx = S.x - e.x, dy = S.y - e.y, d = Math.hypot(dx, dy) || 1;
+    const dx = S.x - e.x, dy = S.y - e.y, d = laenge(dx, dy) || 1;
     return [dx / d * v, dy / d * v, d];
   };
 
@@ -25,7 +25,7 @@
       const [vx, vy, d] = zu(S, e, e.v);
       e.t += dt;
       if (e.z === 1) {
-        if (e.t > 0.6) { e.z = 0; e.t = Z.zwischen(S, 0, 0.8); mittel.schiessen(e, Math.atan2(S.y - e.y, S.x - e.x), 130, e.s); }
+        if (e.t > 0.6) { e.z = 0; e.t = Z.zwischen(S, 0, 0.8); mittel.schiessen(e, Math.atan2(S.y - e.y, S.x - e.x), 130, 1); }
         return [0, 0];
       }
       if (e.t > 4 && d < 360 && S.feind.length < 2) { e.z = 1; e.t = 0; return [0, 0]; }
@@ -76,7 +76,7 @@
         const n = wild ? 10 : 8;
         if (e.t > 0.8) {
           e.t = 0; e.z = 0;
-          for (let i = 0; i < n; i++) mittel.schiessen(e, e.w + i / n * Math.PI * 2, 120, e.s * 0.6);
+          for (let i = 0; i < n; i++) mittel.schiessen(e, e.w + i / n * Math.PI * 2, 120, 0.6);
         }
         return [0, 0];
       }

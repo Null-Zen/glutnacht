@@ -1,11 +1,11 @@
 // Ablauf: laden, speichern, Eingaben, Spielschleife, Fenster, Aktualisierung.
 (function (G) {
   'use strict';
-  const { Heldin: H, Nacht: N, Beute: Be, Leinwand: L, Ton: T, Masken: M, Stand } = G;
+  const { Heldin: H, Nacht: N, Leinwand: L, Ton: T, Masken: M, Stand } = G;
   const SCHLUESSEL = 'glutnacht.stand', ALT = 'glutnacht.alt';
   const $ = id => document.getElementById(id);
   // ansicht: lager | nacht. fenster: null | beginn | pause | karten | entdeckung | ende
-  const A = { stand: null, ansicht: 'lager', reiter: 'nacht', fenster: null, unter: '', blatt: null, zauber: 'funken', fassungNeu: false, tempo: 1, fund: null };
+  const A = { stand: null, ansicht: 'lager', reiter: 'nacht', fenster: null, unter: '', blatt: null, zauber: 'feuerball', fassungNeu: false, tempo: 1, fund: null };
   const same = () => (crypto.getRandomValues(new Int32Array(1))[0]);
 
   // ---------- Speichern ----------
@@ -17,15 +17,15 @@
   function laden() {
     let text = null;
     try { text = localStorage.getItem(SCHLUESSEL); } catch (e) { /* kein Speicher verfügbar */ }
-    const { stand, meldung, von } = Stand.lesen(text, same());
+    const { stand, meldung } = Stand.lesen(text, same());
     A.stand = stand;
-    if (von < 10 && stand.profil.bilanz.naechte) A.blatt = { art: 'frage', was: 'neues' };
+    if (meldung === 'neuanfang') A.blatt = { was: 'neuanfang' };
     if (meldung === 'defekt' || meldung === 'zukunft') {
       // Den unlesbaren Stand aufheben, statt ihn zu überschreiben
       try { localStorage.setItem(ALT, text); } catch (e) { /* egal */ }
       // Als Blatt, nicht als Meldung: Die wäre auf langsamen Geräten schon weg, bevor das Spiel zu sehen ist
-      A.blatt = { art: 'frage', was: 'unlesbar' };
-    } else if (meldung === 'nacht') A.blatt = { art: 'frage', was: 'nachtweg' };
+      A.blatt = { was: 'unlesbar' };
+    } else if (meldung === 'nacht') A.blatt = { was: 'nachtweg' };
     T.schalten(stand.optionen.ton);
   }
 
@@ -34,7 +34,6 @@
     const rollen = {}; document.querySelectorAll('.rollen').forEach((e, i) => { rollen[(e.dataset.rolle || '') + A.reiter + A.unter + i] = e.scrollTop; });
     const lager = A.ansicht === 'lager';
     $('lager').hidden = !lager; $('anzeige').hidden = lager; $('feld').style.visibility = lager ? 'hidden' : 'visible';
-    if (lager) $('funde').innerHTML = '';
     $('lager').innerHTML = lager ? M.lager(A.stand, A) : '';
     $('fenster').innerHTML = A.fenster ? M[A.fenster](A.stand, A) : '';
     $('fenster').hidden = !A.fenster;
@@ -42,12 +41,10 @@
     document.querySelectorAll('.rollen').forEach((e, i) => { e.scrollTop = rollen[(e.dataset.rolle || '') + A.reiter + A.unter + i] || 0; });
     if (!lager) anzeige(true);
   }
-  let meldNr = 0;
-  // fund: Nummer des Stücks. Ein Tipp auf so eine Meldung öffnet die Ausrüstung.
-  function melden(text, kl, bild, fund) {
-    const e = document.createElement('div'); e.className = 'meldung ' + (kl || '') + (fund ? ' fund' : ''); if (fund) e.dataset.fund = fund; e.innerHTML = (bild || '') + '<span>' + M.sicher(text) + '</span>';
-    const m = $(fund ? 'funde' : 'meldungen'); m.appendChild(e); while (m.children.length > 3) m.firstChild.remove();
-    meldNr++; if (fund) e.addEventListener('animationend', () => e.remove()); else setTimeout(() => e.remove(), 2600);
+  function melden(text) {
+    const e = document.createElement('div'), m = $('meldungen'); e.className = 'meldung'; e.textContent = text; m.appendChild(e);
+    while (m.children.length > 3) m.firstChild.remove();
+    setTimeout(() => e.remove(), 2600);
   }
   let ansageUhr = 0;
   function ansagen(text, kl) { const e = $('ansage'); e.textContent = text; e.className = 'an ' + (kl || ''); clearTimeout(ansageUhr); if (kl !== 'lang') ansageUhr = setTimeout(() => { e.className = ''; }, 2400); }
@@ -58,7 +55,6 @@
     const S = A.stand.nacht; if (!S) return;
     setzen('h-erf', Math.min(1, S.erf / N.bedarf(S.stufe)).toFixed(3), 'breite');
     setzen('h-stufe', 'Stufe ' + S.stufe); setzen('h-besiegt', M.zahl(S.besiegt) + ' besiegt'); setzen('h-zeit', M.zeit(S.zeit / N.SCHRITTE)); setzen('h-gold', M.zahl(S.gold));
-    const b = M.anzahlBesser(A.stand.profil); setzen('h-besser', b ? String(b) : '');
     const k = S.endgegner && S.gegner.find(e => e.nr === S.endgegner);
     setzen('h-gegner', !k, 'weg'); if (k) setzen('h-gegnerleben', Math.max(0, k.leben / k.voll).toFixed(3), 'breite');
     setzen('h-segen', Object.keys(S.segen).map(s => `<span>${N.SEGEN[s].text} <b>${Math.ceil(S.segen[s])}</b></span>`).join(''), 'html');
@@ -77,12 +73,12 @@
     const f = A.stand.nacht.phase; A.fenster = f === 'karten' ? 'karten' : f === 'ende' ? 'ende' : null; oeffnung = performance.now();
     rest = 0; zeigen(); messen(); speichern();
   }
-  function pausieren() { if (A.ansicht === 'nacht' && !A.fenster && !abgang && A.stand.nacht) { A.fenster = 'pause'; A.unter = ''; A.direkt = false; A.frisch = 0; stickAus(); zeigen(); speichern(); } }
+  function pausieren() { if (A.ansicht === 'nacht' && !A.fenster && !abgang && A.stand.nacht) { A.fenster = 'pause'; A.unter = ''; stickAus(); zeigen(); speichern(); } }
 
   let abgang = 0;   // Sekunden, bis nach dem Ende der Nacht das Ergebnis erscheint
   function abgehen(sieg) {
-    abgang = L.ABGANG[sieg ? 'sieg' : 'tot']; stickAus(); $('anzeige').classList.add('fort'); $('funde').innerHTML = ''; $('ansage').className = '';
-    speichern();   // die Beute ist schon sicher
+    abgang = L.ABGANG[sieg ? 'sieg' : 'tot']; stickAus(); $('anzeige').classList.add('fort'); $('ansage').className = '';
+    speichern();   // Gold und Wege sind schon sicher
   }
   let zaehler = 0, dauer = 0, rest = 0, letzte = 0, seitSpeichern = 0, oeffnung = 0, hudUhr = 0;
   const eingabe = { x: 0, y: 0 }, tasten = {};
@@ -110,7 +106,7 @@
     } catch (e) {
       // Ein Fehler in der Nacht darf nie das Spiel kosten: nur die Nacht wird beendet
       console.error(e); A.fehler = String(e && e.stack || e);
-      A.stand.nacht = null; A.ansicht = 'lager'; A.fenster = null; abgang = 0; zeigen(); speichern(); melden('Die Nacht ist wegen eines Fehlers zu Ende. Deine Beute ist sicher.');
+      A.stand.nacht = null; A.ansicht = 'lager'; A.fenster = null; abgang = 0; zeigen(); speichern(); melden('Die Nacht ist wegen eines Fehlers zu Ende. Gold und Talente sind noch da.');
     }
   }
   function oeffnen(f) { A.fenster = f; A.unter = ''; oeffnung = performance.now(); stickAus(); zeigen(); }
@@ -120,11 +116,9 @@
     else if (e.a === 'anfuehrer') ansagen('Ein Anführer naht');
     else if (e.a === 'endgegner') ansagen('Der Himmel reißt auf', 'gross');
     else if (e.a === 'waechter') ansagen('Der Wächter erwacht');
-    else if (e.a === 'fenster') { if (e.weg) { A.fund = e; speichern(); } else ansagen('Das Fenster gibt seinen Schatz frei'); }
+    else if (e.a === 'fenster') { if (e.weg) { A.fund = e; speichern(); } else ansagen('Das Fenster gibt eine Truhe frei'); }
     else if (e.a === 'schrein') ansagen(N.SEGEN[e.segen].name + ': ' + N.SEGEN[e.segen].text);
-    else if (e.a === 'splitterfund' && e.gabe) ansagen((e.offen ? 'Splitter: Leben und ' : 'Noch kein Weg entdeckt: Leben und ') + N.SPLITTERGOLD + ' Gold');
-    else if (e.a === 'zweites') ansagen(e.talent ? 'Du stehst wieder auf' : 'Das Stundenglas dreht sich');
-    else if (e.a === 'ding') melden(e.gold ? `${e.ding.name}: ${e.gold} Gold${e.voll ? ', Rucksack voll' : ''}` : e.ding.name, 'g' + e.ding.guete, M.fenster(e.ding, 34), e.ding.nr);
+    else if (e.a === 'wiederkehr') ansagen('Du stehst wieder auf');
   }
 
   // ---------- Eingabe: ein Finger irgendwo aufs Feld ----------
@@ -139,27 +133,13 @@
     st.kx = x; st.ky = y; const l = Math.hypot(dx, dy);
     if (l >= ANLAUF) { eingabe.x = dx / l; eingabe.y = dy / l; }   // genau in der Mitte gilt die Richtung von eben weiter
   }
-  // Meldungen fangen den Finger nicht ab, damit man über ihnen weiter steuern kann. Nur ein kurzer Tipp ohne Ziehen zählt.
-  const tipps = {}; let sperre = 0;
-  function fundBei(x, y) {
-    for (const e of document.querySelectorAll('.meldung.fund')) { const r = e.getBoundingClientRect(); if (x > r.left - 8 && x < r.right + 8 && y > r.top - 4 && y < r.bottom + 4) return +e.dataset.fund; }
-    return 0;
-  }
-  function zurAusruestung(nr) {
-    if (A.fenster || !A.stand.nacht || A.stand.nacht.phase !== 'lauf') return;
-    pausieren(); T.spielen('tippen'); A.unter = 'ausruestung'; A.direkt = true; A.frisch = nr; sperre = performance.now() + 350; $('funde').innerHTML = ''; zeigen();
-    const z = document.querySelector('.zelle.frisch'); if (z) z.scrollIntoView({ block: 'center' });
-  }
   function eingaben() {
     const f = $('feld');
-    f.addEventListener('pointerdown', e => { const nr = A.fenster ? 0 : fundBei(e.clientX, e.clientY); if (nr) tipps[e.pointerId] = { nr, x: e.clientX, y: e.clientY, t: performance.now() }; });
-    f.addEventListener('pointerup', e => { const t = tipps[e.pointerId]; delete tipps[e.pointerId]; if (t && performance.now() - t.t < 300 && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 12) zurAusruestung(t.nr); });
-    f.addEventListener('pointercancel', e => { delete tipps[e.pointerId]; });
     f.addEventListener('pointerdown', e => { T.wecken(); if (A.fenster || abgang || finger != null) return; finger = e.pointerId; try { f.setPointerCapture(finger); } catch (x) { /* egal */ } const [x, y] = stelle(e); st.an = true; st.x = st.kx = x; st.y = st.ky = y; eingabe.x = eingabe.y = 0; if ($('ansage').className === 'an lang') setTimeout(() => { if ($('ansage').className === 'an lang') $('ansage').className = ''; }, 900); });
     f.addEventListener('pointermove', e => { if (e.pointerId === finger) fuehren(e); });
     for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) f.addEventListener(n, e => { if (e.pointerId === finger) stickAus(); });
     document.addEventListener('click', e => {
-      T.wecken(); if (performance.now() < sperre || ((A.fenster === 'ende' || A.fenster === 'entdeckung') && performance.now() - oeffnung < 350)) return; const b = e.target.closest('[data-tat]'); if (!b || b.disabled) return;
+      T.wecken(); if ((A.fenster === 'ende' || A.fenster === 'entdeckung') && performance.now() - oeffnung < 350) return; const b = e.target.closest('[data-tat]'); if (!b || b.disabled) return;
       const [tat, ...w] = b.dataset.tat.split(':');
       if (TATEN[tat]) { TATEN[tat](...w); }
     });
@@ -183,9 +163,8 @@
   }
 
   // ---------- Was die Knöpfe tun ----------
-  const nachAusruestung = () => { if (A.stand.nacht && !A.stand.nacht.ergebnis) N.werteNeu(A.stand); speichern(); zeigen(); };
   const TATEN = {
-    reiter(r) { T.spielen('tippen'); A.reiter = r; A.unter = ''; A.blatt = null; if (r === 'zauber') A.zauber = G.Zauber.WEGE[A.zauber] ? G.Zauber.WEGE[A.zauber].von : A.zauber; zeigen(); },
+    reiter(r) { T.spielen('tippen'); A.reiter = r; A.unter = ''; A.blatt = null; zeigen(); },
     unter(u) { T.spielen('tippen'); A.unter = u || ''; A.blatt = null; zeigen(); },
     grad(g) { T.spielen('tippen'); A.stand.profil.grad = Math.min(+g, A.stand.profil.freierGrad); speichern(); zeigen(); },
     los() { T.spielen('tippen'); nachtBeginnen(); },
@@ -196,25 +175,21 @@
     insLager() { A.ansicht = 'lager'; A.reiter = 'nacht'; A.fenster = null; A.unter = ''; speichern(); zeigen(); pruefen(); },
     abschluss() { T.spielen('tippen'); A.stand.nacht = null; TATEN.insLager(); },
     aufgeben() { N.aufgeben(A.stand); A.blatt = null; A.ansicht = 'nacht'; oeffnen('ende'); speichern(); },
-    karte(i) { if (performance.now() - oeffnung < 350) return; const S = A.stand.nacht, weg = S.wahl && G.Zauber.WEGE[S.wahl[+i]]; if (!N.waehlen(A.stand, +i)) return; T.spielen(weg ? 'schrein' : 'karte'); if (weg) { ansagen(weg.name, 'gross'); L.ereignis({ a: 'entwickelt', ast: weg.ast }, S, A.stand.optionen); } if (A.stand.nacht.phase === 'karten') oeffnen('karten'); else { A.fenster = null; letzte = performance.now(); zeigen(); } speichern(); },
-    zurueck() { if (N.zurueck(A.stand)) { T.spielen('tippen'); oeffnen('karten'); speichern(); } },
+    karte(i) {
+      const S = A.stand.nacht; if (performance.now() - oeffnung < 350 || !S.wahl) return;
+      const id = S.wahl[+i], neu = G.Zauber.WEGE[id] || G.Zauber.WANDEL[id]; if (!N.waehlen(A.stand, +i)) return;
+      T.spielen(neu ? 'schrein' : 'karte');
+      if (neu) { ansagen(neu.name, 'gross'); L.ereignis({ a: 'entwickelt', element: neu.element }, S, A.stand.optionen); }
+      if (S.phase === 'karten') oeffnen('karten'); else { A.fenster = null; letzte = performance.now(); zeigen(); }
+      speichern();
+    },
     mischen() { if (N.mischen(A.stand)) { T.spielen('schrein'); oeffnen('karten'); speichern(); } },
-    ding(nr) { T.spielen('tippen'); A.blatt = { art: 'ding', nr: +nr }; zeigen(); },
-    platz(p) { T.spielen('tippen'); A.blatt = { art: 'platz', platz: p }; zeigen(); },
-    leer(p) { melden('Dafür hast du noch nichts angelegt: ' + Be.PLAETZE[p].name); },
-    seite(p) { T.spielen('tippen'); if (A.blatt) A.blatt.seite = p; zeigen(); },
-    zu() { A.blatt = null; zeigen(); },
-    anlegen(nr, platz) { if (H.anlegen(A.stand.profil, +nr, platz)) T.spielen('ding1'); A.blatt = null; nachAusruestung(); },
-    ablegen(p) { H.ablegen(A.stand.profil, p); A.blatt = null; nachAusruestung(); },
-    verkaufen(nr) { if (H.verkaufen(A.stand.profil, +nr)) T.spielen('gold'); A.blatt = null; speichern(); zeigen(); },
-    frage(was) { T.spielen('tippen'); A.blatt = { art: 'frage', was }; zeigen(); },
-    aufraeumen() { let g = 0; for (const d of H.entbehrlich(A.stand.profil)) g += H.verkaufen(A.stand.profil, d.nr); T.spielen('gold'); A.blatt = null; speichern(); zeigen(); melden(M.zahl(g) + ' Gold erhalten'); },
+    zu() { A.blatt = null; speichern(); zeigen(); },   // speichern, damit ein gelesener Hinweis nicht wiederkommt
+    frage(was) { T.spielen('tippen'); A.blatt = { was }; zeigen(); },
     zauber(id) { T.spielen('tippen'); A.zauber = id; zeigen(); },
-    wagen(art) { const d = H.wagen(A.stand.profil, art); if (!d) return T.spielen('nein'); T.spielen('ding' + d.guete); A.blatt = { art: 'wagnis', nr: d.nr }; speichern(); zeigen(); },
     talent(id) { T.spielen(H.talentKaufen(A.stand.profil, id) ? 'karte' : 'nein'); speichern(); zeigen(); },
     talenteZurueck() { const g = H.talenteZurueck(A.stand.profil); T.spielen('gold'); A.blatt = null; speichern(); zeigen(); melden(M.zahl(g) + ' Gold zurückbekommen'); },
     option(k) { const o = A.stand.optionen; o[k] = !o[k]; if (k === 'ton') T.schalten(o.ton); T.spielen('tippen'); speichern(); zeigen(); },
-    verwerten(n) { A.stand.optionen.verwerten = +n; T.spielen('tippen'); speichern(); zeigen(); },
     loeschen() { try { localStorage.removeItem(SCHLUESSEL); } catch (e) { /* egal */ } A.stand = Stand.neu(same()); A.blatt = null; A.reiter = 'nacht'; speichern(); zeigen(); },
     erneuern() { speichern(); $('lager').classList.add('laedt'); const weiter = () => location.reload(); const w = navigator.serviceWorker; if (w) w.getRegistration().then(r => r && r.update()).then(weiter, weiter); else weiter(); }
   };

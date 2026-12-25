@@ -1,86 +1,68 @@
-// Eine einfache Spielerin für Tests und Balance: weicht aus, sammelt, legt bessere Beute an.
+// Eine einfache Spielerin für Tests und Balance: weicht aus, sammelt, wählt Karten und kauft Talente.
 (function (G) {
   'use strict';
-  const { Heldin, Beute, Nacht, Zauber, Talente } = G;
+  const { Heldin, Nacht, Talente } = G, { laenge } = G.Feld;
 
   const sucht = { fenster: true };   // zum Messen abschaltbar
 
-  // Bewegung aus Abstoßung (Gegner, Geschosse) und Anziehung (Glut, Beute, Truhen)
+  // Bewegung aus Abstoßung (Gegner, Geschosse) und Anziehung (Glut, Funde, Truhen)
   function bewegung(S) {
     let x = 0, y = 0, druck = 0;
     for (const e of S.gegner) {
-      const dx = S.x - e.x, dy = S.y - e.y, d = Math.hypot(dx, dy) - e.r;
+      const dx = S.x - e.x, dy = S.y - e.y, d = laenge(dx, dy) - e.r;
       const weit = e.art === 'engel' ? 230 : 115;
       if (d > weit) continue;
       const k = (weit - d) / weit, s = k * k * (e.elite || e.art === 'engel' ? 4 : 1);
       x += dx / (d + e.r) * s; y += dy / (d + e.r) * s; druck += s;
     }
-    for (const p of S.feind) {
-      const dx = S.x - p.x, dy = S.y - p.y, d = Math.hypot(dx, dy);
-      if (d > 110 || dx * p.vx + dy * p.vy < 0) continue;
-      // seitlich aus der Flugbahn
-      const v = Math.hypot(p.vx, p.vy), seite = (dx * -p.vy + dy * p.vx) >= 0 ? 1 : -1;
-      x += -p.vy / v * seite * 1.2; y += p.vx / v * seite * 1.2;
-    }
+    // Dornen, Sprüngen und Anstürmen geht sie seitlich aus der Bahn
+    const ausweichen = (px, py, vx, vy, weit, k) => {
+      const dx = S.x - px, dy = S.y - py, v = laenge(vx, vy) || 1;
+      if (laenge(dx, dy) > weit || dx * vx + dy * vy < 0) return;
+      const seite = (dx * -vy + dy * vx) >= 0 ? 1 : -1;
+      x += -vy / v * seite * k; y += vx / v * seite * k;
+    };
+    for (const p of S.feind) ausweichen(p.x, p.y, p.vx, p.vy, 110, 1.2);
+    for (const e of S.gegner) if (e.z === 2 && (e.art === 'vampir' || e.art === 'engel')) ausweichen(e.x, e.y, Math.cos(e.w), Math.sin(e.w), e.art === 'engel' ? 330 : 190, 2);
     let ziel = null, best = 1e9;
-    for (const f of S.funde) {
-      if (f.art === 'splitter') { const d = Math.hypot(f.x - S.x, f.y - S.y) / 6; if (d < best) { best = d; ziel = f; } continue; }
-      const d = Math.hypot(f.x - S.x, f.y - S.y) / (f.art === 'ding' ? 4 : f.art === 'trank' ? (S.leben < S.W.leben * 0.6 ? 6 : 0.5) : 1 + f.n * 0.05);
-      if (d < best) { best = d; ziel = f; }
+    const naeher = (o, wert) => { if (wert < best) { best = wert; ziel = o; } };
+    for (const f of S.funde) naeher(f, laenge(f.x - S.x, f.y - S.y) / (f.art === 'trank' ? (S.leben < S.W.leben * 0.6 ? 6 : 0.5) : 1 + f.n * 0.05));
+    for (const o of S.orte) {
+      const d = laenge(o.x - S.x, o.y - S.y);
+      if (o.art !== 'fenster') naeher(o, d / (o.art === 'truhe' ? 6 : 5));
+      // Zerbrochene Fenster: hinlaufen, solange es ihr gut geht und nichts Besseres nahe liegt, und beim Wächter bleiben
+      else if (sucht.fenster && !o.ganz && !S.endgegner && S.leben > S.W.leben * 0.4) naeher(o, o.waechter ? (d > 260 ? 20 : 1e9) : 60 + d / 1e4);
     }
-    // Zerbrochene Fenster: hinlaufen, solange es ihr gut geht und nichts Besseres nahe liegt, und beim Wächter bleiben
-    if (sucht.fenster && !S.endgegner && S.leben > S.W.leben * 0.4) {
-      for (const o of S.orte) if (o.art === 'fenster' && !o.ganz) { const d = Math.hypot(o.x - S.x, o.y - S.y), w = o.waechter ? (d > 260 ? 20 : 1e9) : 60 + d / 1e4; if (w < best) { best = w; ziel = o; } }
-    }
-    for (const o of S.orte) if (o.art !== 'fenster') { const d = Math.hypot(o.x - S.x, o.y - S.y) / 5; if (d < best) { best = d; ziel = o; } }
     if (ziel) {
-      const dx = ziel.x - S.x, dy = ziel.y - S.y, d = Math.hypot(dx, dy) || 1, k = druck > 1.6 ? 0.25 : 0.9;
+      const dx = ziel.x - S.x, dy = ziel.y - S.y, d = laenge(dx, dy) || 1, k = druck > 1.6 ? 0.25 : 0.9;
       x += dx / d * k; y += dy / d * k;
     }
-    const l = Math.hypot(x, y);
+    const l = laenge(x, y);
     return l < 0.05 ? { x: 0, y: 0 } : { x: x / l, y: y / l };
   }
 
-  // Bevorzugt den Ast mit den meisten Rängen, weckt sofort und nimmt jedes vierte Mal ein Talent.
-  // Splitter entwickeln den stärksten Zauber, die Wege wechseln je Nacht
+  // Nimmt immer zuerst, was einen Zauber entwickelt, dann Linsen, die eine Verwandlung vorbereiten. Beim Aufstieg
+  // weckt sie früh und stärkt sonst am liebsten den Zauber, der schon weit ist. Bei Gleichstand wechselt sie je Nacht
   function karte(stand) {
-    const S = stand.nacht, r = S.karten, ast = { glut: 0, frost: 0, sturm: 0 };
-    for (const id in r) ast[Zauber.ZAUBER[id].ast] += r[id];
+    const S = stand.nacht, glatt = stand.profil.bilanz.naechte % S.wahl.length;
     let best = 0, bw = -1;
     S.wahl.forEach((id, i) => {
-      if (id[0] === '+' || Zauber.WEGE[id]) { const von = id[0] === '+' ? id.slice(1) : Zauber.WEGE[id].von, w = S.W.raenge[von] + (i === stand.profil.bilanz.naechte % S.wahl.length ? 0.5 : 0); if (w > bw) { bw = w; best = i; } return; }
-      const z = Zauber.ZAUBER[id];
-      const w = z ? ast[z.ast] + (r[id] ? 2 : 0) + (Nacht.schlaeft(stand, id) ? 12 : 0) : Talente.TALENTE[id] ? (S.stufe % 4 === 0 ? 99 : 1) : 0;
+      const k = Nacht.karteLesen(id), r = S.raenge[k.von] || 0;
+      const w = { wandel: 100, weg: 90 + r, linse: (Nacht.fuehrtZu(S, k.id, k.von) ? 60 : 30) + r, rang: r ? 10 + r : 14, gabe: 0 }[k.art] + (i === glatt ? 0.5 : 0);
       if (w > bw) { bw = w; best = i; }
     });
     return best;
   }
 
-  // Zwischen den Nächten: Besseres anlegen, Überflüssiges verkaufen, wagen
-  function lager(stand, ast) {
+  // Zwischen den Nächten: Startzauber festlegen und Talente kaufen, das billigste zuerst
+  function lager(stand, beginn) {
     const P = stand.profil;
-    ruesten(stand);
-    P.beginn = Zauber.LISTE.find(id => Zauber.ZAUBER[id].ast === ast) || '';
-    for (const d of P.rucksack.slice()) Heldin.verkaufen(P, d.nr);
-    // Erst Talente. Was übrig bleibt, bekommt die Händlerin für ihre Ware
+    P.beginn = beginn || P.beginn;
     for (;;) {
       const id = Talente.LISTE.filter(t => t !== 'mischen' && t !== 'fluch' && Heldin.talentPreis(P, t))   // sie mischt nie neu und will es nicht schwerer
         .sort((a, b) => Heldin.talentPreis(P, a) - Heldin.talentPreis(P, b))[0];
       if (!id || !Heldin.talentKaufen(P, id)) break;
     }
-    for (let i = 0; P.ware > 0 && i < 20; i++) {
-      const arten = Object.keys(Beute.ARTEN), art = arten[(P.naechste + i) % arten.length];
-      if (P.gold < Heldin.wagnisPreis(P, art)) break;
-      if (Heldin.wagen(P, art)) ruesten(stand);
-    }
-  }
-  function ruesten(stand) {
-    const P = stand.profil;
-    for (const d of P.rucksack.slice()) {
-      const platz = Heldin.platzFuer(P, d), alt = P.angelegt[platz];
-      if (!alt || Beute.macht(d) > Beute.macht(alt)) Heldin.anlegen(P, d.nr, platz);
-    }
-    if (stand.nacht) Nacht.werteNeu(stand);
   }
 
   // Spielt eine ganze Nacht. bei(stand) wird nach jedem Schritt aufgerufen.
@@ -90,12 +72,11 @@
     for (let i = 0; i < 30 * 60 * 25 && S.phase !== 'ende'; i++) {
       if (S.phase === 'karten') { Nacht.waehlen(stand, karte(stand)); continue; }
       const ev = Nacht.schritt(stand, bewegung(S));
-      if (ev.some(e => e.a === 'ding')) ruesten(stand);
       if (bei) bei(stand, ev);
     }
     return S;
   }
 
   G.KI = G.KI || {};
-  G.KI.spieler = { sucht, bewegung, karte, lager, ruesten, nacht };
+  G.KI.spieler = { sucht, bewegung, karte, lager, nacht };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

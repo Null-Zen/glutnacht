@@ -6,7 +6,7 @@ const { G } = require('./hilfe');
 test('Erste Nacht komplett: Zauber wählen, wischen, Karten, Pause, Ende, zurück ins Lager', { timeout: 170000 }, async () => {
   const s = await starten(), { p, finger, tippen, lesen } = s;
   try {
-    await tippen('[data-tat=los]'); await p.waitForSelector('[data-tat="beginn:eisdorn"]'); assert.equal(await p.locator('.karte').count(), 6); await tippen('[data-tat="beginn:eisdorn"]');
+    await tippen('[data-tat=los]'); await p.waitForSelector('[data-tat="beginn:lichtstrahl"]'); assert.equal(await p.locator('.karte').count(), 6); await tippen('[data-tat="beginn:lichtstrahl"]');
     assert.match(await p.textContent('#ansage'), /Ziehe den Finger/);
     // Wischen in vier Richtungen bewegt die Zauberin dorthin
     for (const [dx, dy] of [[120, 0], [0, 120], [-120, 0], [0, -120]]) {
@@ -21,7 +21,7 @@ test('Erste Nacht komplett: Zauber wählen, wischen, Karten, Pause, Ende, zurüc
     assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht.x), b, 'steht still, vorher ' + a);
     // Pause hält die Zeit an
     await tippen('[data-tat=pause]'); const z = await lesen(() => Glutnacht.App.A.stand.nacht.zeit); await p.waitForTimeout(300); assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht.zeit), z);
-    for (const u of ['ausruestung', 'baum', 'regeln']) { await tippen(`[data-tat="unter:${u}"]`); await tippen('.voll [data-tat="unter:"]'); }
+    for (const u of ['zauber', 'regeln']) { await tippen(`[data-tat="unter:${u}"]`); await tippen('.voll [data-tat="unter:"]'); }
     await tippen('[data-tat=weiter]');
     // Schneller, damit die Nacht im Test nicht Minuten dauert
     await lesen(() => { Glutnacht.App.A.tempo = 10; });
@@ -31,7 +31,7 @@ test('Erste Nacht komplett: Zauber wählen, wischen, Karten, Pause, Ende, zurüc
       if (f === 'ende') break;
       assert.ok(Date.now() - start < 120000, 'Nacht endet nicht');
       if (f === 'karten') {
-        assert.ok(await p.locator('.karte').count() >= 3); await p.waitForTimeout(380); await tippen(`[data-tat="karte:${karten++ % 3}"]`); continue;
+        assert.equal(await p.locator('.karte').count(), 3); await p.waitForTimeout(380); await tippen(`[data-tat="karte:${karten++ % 3}"]`); continue;
       }
       if (f === 'entdeckung') { await p.waitForTimeout(380); await tippen('[data-tat=weiter]'); continue; }
       if (karten === 3 && !geladen) {
@@ -48,24 +48,24 @@ test('Erste Nacht komplett: Zauber wählen, wischen, Karten, Pause, Ende, zurüc
     assert.ok(karten >= 3, 'Karten: ' + karten); assert.ok(geladen);
     assert.ok(await lesen(() => Glutnacht.App.A.stand.nacht.besiegt) > 20);
     await p.waitForTimeout(400); await tippen('[data-tat=abschluss]'); assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht), null);
-    const P = await lesen(() => Glutnacht.App.A.stand.profil); assert.equal(P.bilanz.naechte, 1); assert.ok(P.gold > 0 || P.rucksack.length); assert.match(await p.textContent('#lager .stufe'), /Nacht 2/);
+    const P = await lesen(() => Glutnacht.App.A.stand.profil); assert.equal(P.bilanz.naechte, 1); assert.ok(P.gold > 0); assert.match(await p.textContent('#lager .stufe'), /Nacht 2/);
     assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });
 
 test('Fenster entdecken: hinlaufen, Wächter besiegen, der Weg erscheint, dann geht der Aufstieg vor sich', { timeout: 60000 }, async () => {
-  const st = G.Stand.neu(3); G.Nacht.neu(st, 4, 'funken'); const N = st.nacht; Object.assign(N.regie, { naechste: 1e4, schrein: 1e4, i: 99, fenster: 1 });
-  N.orte = [{ art: 'fenster', x: 520, y: 0, segen: '', birgt: 'zunder', waechter: 0, rest: 1, ganz: false }];
+  const st = G.Stand.neu(3); G.Nacht.neu(st, 4, 'feuerball'); const N = st.nacht; Object.assign(N.regie, { naechste: 1e4, schrein: 1e4, i: 99, fenster: 1 });
+  N.orte = [{ art: 'fenster', x: 520, y: 0, segen: '', birgt: 'feuerwalze', waechter: 0, rest: 1, ganz: false }];
   const s = await starten({ stand: G.Stand.schreiben(st) }), { p, finger, tippen, lesen } = s;
   try {
     await tippen('[data-tat=fortsetzen]'); await p.waitForTimeout(200); await finger.runter(214, 640); await finger.zu(300, 640, 8);
     await p.waitForFunction(() => Glutnacht.App.A.stand.nacht.gegner.some(e => e.waechter), null, { timeout: 15000 }); assert.match(await p.textContent('#ansage'), /Wächter/);
     await lesen(() => { const S = Glutnacht.App.A.stand.nacht; S.erf = Glutnacht.Nacht.bedarf(1); S.gegner.find(e => e.waechter).leben = -1; });
-    await p.waitForSelector('.entdeckung'); assert.match(await p.textContent('.entdeckung'), /Neuer Weg entdeckt.*Zunder.*entwickelt sich sofort.*für immer/s);
-    assert.ok(await lesen(() => JSON.parse(localStorage.getItem('glutnacht.stand')).profil.wege.zunder), 'gleich gesichert');
+    await p.waitForSelector('.entdeckung'); assert.match(await p.textContent('.entdeckung'), /Neuer Weg entdeckt.*Feuerwalze.*entwickelt sich sofort.*für immer/s);
+    assert.ok(await lesen(() => JSON.parse(localStorage.getItem('glutnacht.stand')).profil.wege.feuerwalze), 'gleich gesichert');
     await finger.hoch(); assert.equal(await lesen(() => Glutnacht.App.A.fenster), 'entdeckung', 'Loslassen schließt nichts');
     await p.waitForTimeout(400); await tippen('[data-tat=weiter]'); await p.waitForSelector('.karte'); await p.waitForTimeout(400); await tippen('[data-tat="karte:0"]');
-    assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht.wege.funken), 'zunder'); await lesen(() => Glutnacht.App.TATEN.aufgeben()); assert.match(await p.textContent('.voll.ende'), /Entdeckt: Zunder/); assert.deepEqual(s.fehler, []);
+    assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht.wege.feuerball), 'feuerwalze'); await lesen(() => Glutnacht.App.TATEN.aufgeben()); assert.match(await p.textContent('.voll.ende'), /Entdeckt: Feuerwalze/); assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });
 
@@ -83,14 +83,14 @@ test('Ableben: erst zerspringt die Zauberin, dann kommt das Ergebnis', { timeout
     await p.waitForSelector('.voll.ende', { timeout: 15000 }); assert.ok(Date.now() - t > 1500, 'Zeit für den Effekt'); assert.match(await p.textContent('.ende h2'), /Ruine/);
     await p.waitForTimeout(400); await tippen('[data-tat=abschluss]'); assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht), null);
     // Die nächste Nacht beginnt wieder normal
-    await tippen('[data-tat=los]'); await tippen('[data-tat="beginn:funken"]'); await p.waitForFunction(() => Glutnacht.App.A.stand.nacht && Glutnacht.App.A.stand.nacht.zeit > 5); assert.equal(await p.locator('#anzeige.fort').count(), 0); assert.deepEqual(s.fehler, []);
+    await tippen('[data-tat=los]'); await tippen('[data-tat="beginn:geisterklinge"]'); await p.waitForFunction(() => Glutnacht.App.A.stand.nacht && Glutnacht.App.A.stand.nacht.zeit > 5); assert.equal(await p.locator('#anzeige.fort').count(), 0); assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });
 
 test('Der letzte Kampf: Sieg, Morgen, nächste Nacht wird frei', { timeout: 120000 }, async () => {
   // Starke Zauberin kurz vor Mitternacht ihrer ersten Nacht
   const st = G.Stand.neu(3), P = st.profil; for (const id of G.Talente.LISTE) if (id !== 'fluch') P.talente[id] = G.Talente.TALENTE[id].preise.length;
-  G.KI.spieler.lager(st, 'glut'); G.Nacht.neu(st, 4); for (const id of G.Zauber.LISTE) { st.nacht.wach[id] = true; st.nacht.karten[id] = 9; } G.Nacht.werteNeu(st); st.nacht.zeit = 30 * 597; st.nacht.regie.i = G.Nacht.REGIE.length - 2;
+  G.Nacht.neu(st, 4); Object.assign(st.nacht, { raenge: { feuerball: 8, kettenblitz: 8, geisterklinge: 8, frostwelle: 8 }, wege: { feuerball: 'sternenfall', kettenblitz: 'donnerkeil' }, wandel: { feuerball: 'sonnensturz' }, linsen: { feuerball: ['sammellinse'] } }); G.Nacht.werteNeu(st); st.nacht.zeit = 30 * 597; st.nacht.regie.i = G.Nacht.REGIE.length - 2;
   const s = await starten({ stand: G.Stand.schreiben(st) }), { p, finger, tippen, lesen } = s;
   try {
     await tippen('[data-tat=fortsetzen]'); await lesen(() => { Glutnacht.App.A.tempo = 6; setInterval(() => { const N = Glutnacht.App.A.stand.nacht; if (N && N.phase === 'lauf') N.leben = N.W.leben; }, 10); });   // hier geht es um den Ablauf, nicht ums Überleben
@@ -103,5 +103,34 @@ test('Der letzte Kampf: Sieg, Morgen, nächste Nacht wird frei', { timeout: 1200
     assert.ok(balken, 'Lebensbalken war zu sehen'); assert.match(await p.textContent('.ende h2'), /Morgen/); assert.match(await p.textContent('.ende'), /Neu geöffnet: Mitternacht/);
     await p.waitForTimeout(400); await tippen('[data-tat=abschluss]'); await tippen('[data-tat="grad:1"]'); assert.equal(await lesen(() => Glutnacht.App.A.stand.profil.grad), 1);
     assert.deepEqual(s.fehler, []);
+  } finally { await s.ende(); }
+});
+
+test('Truhe: berühren, Weg wählen, der Zauber wechselt sichtbar die Gestalt', { timeout: 60000 }, async () => {
+  const st = G.Stand.neu(3); st.profil.wege.mondsichel = true; G.Nacht.neu(st, 4, 'geisterklinge'); const N = st.nacht; Object.assign(N.regie, { naechste: 1e4, schrein: 1e4, i: 99, fenster: 1 }); N.orte = [{ art: 'truhe', x: 120, y: 0, segen: '' }];
+  const s = await starten({ stand: G.Stand.schreiben(st) }), { p, finger, tippen, lesen } = s;
+  try {
+    await tippen('[data-tat=fortsetzen]'); await p.waitForTimeout(200); await finger.runter(214, 640); await finger.zu(300, 640); await p.waitForSelector('.karte'); await finger.hoch(); assert.match(await p.textContent('#fenster h2'), /Truhe/); assert.equal(await p.locator('.karte').count(), 3);
+    await p.waitForTimeout(400); await tippen('.karte:has-text("Mondsichel")'); assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht.W.zauber.geisterklinge.form), 'mondsichel'); assert.match(await p.textContent('#ansage'), /Mondsichel/); assert.equal(await lesen(() => Glutnacht.App.A.fenster), null);
+    await tippen('[data-tat=pause]'); await tippen('[data-tat="unter:zauber"]'); assert.match(await p.textContent('.plaetze'), /Mondsichel.*Rang 1.*Zwillingslinse: Doppelmond/s); assert.deepEqual(s.fehler, []);
+  } finally { await s.ende(); }
+});
+
+test('Jede Gestalt lässt sich zeichnen, auch mit allen Wirkungen im Feld', { timeout: 120000 }, async () => {
+  const st = G.Stand.neu(3); G.Nacht.neu(st, 4); const s = await starten({ stand: G.Stand.schreiben(st) }), { tippen, lesen } = s;
+  try {
+    await tippen('[data-tat=fortsetzen]');
+    const aus = await lesen(() => {
+      const { Nacht: N, Zauber: Z, Leinwand: L, App } = Glutnacht, A = App.A, S = A.stand.nacht, aus = {}; A.fenster = 'pause';   // hier läuft die Zeit nur im Test
+      for (const form in Z.FORMEN) {
+        const F = Z.FORMEN[form], id = Z.grundzauber(form), arten = new Set();
+        Object.assign(S, { raenge: { [id]: 6 }, wege: F.weg ? { [id]: F.weg } : F.von ? { [id]: form } : {}, wandel: F.weg ? { [id]: form } : {}, linsen: F.weg ? { [id]: [F.linse] } : {}, takt: {}, folge: {}, wirkungen: [], gegner: [], schadenNach: {}, phase: 'lauf', panzer: 0, schon: 0 }); Object.assign(S.regie, { naechste: 1e4, i: 99, schrein: 1e4, fenster: 1 }); N.werteNeu(A.stand);
+        for (let i = 0; i < 16; i++) Object.assign(N.gegnerNeu(S, 'daemon', S.x + Math.cos(i) * (60 + i * 12), S.y + Math.sin(i) * (60 + i * 12)), { leben: 1e6, voll: 1e6, v: 30, s: 1 });
+        for (let i = 0; i < 260; i++) { S.leben = S.W.leben; S.erf = 0; /* kein Aufstieg, der hielte die Zeit an */ if (i === 150) S.gegner[0].leben = 0; for (const e of N.schritt(A.stand, { x: 1, y: 0 })) { L.ereignis(e, S, A.stand.optionen); arten.add('Ereignis ' + e.a); } for (const p of S.wirkungen) arten.add(p.art); if (i % 3 === 0) L.malen(A.stand, 0.5, 1 / 30); }
+        aus[form] = { arten: [...arten], schaden: S.schadenNach[id] || 0 };
+      }
+      return aus;
+    });
+    for (const f in G.Zauber.FORMEN) assert.ok(aus[f].arten.length && aus[f].schaden > 0, f + ' ' + JSON.stringify(aus[f])); assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });

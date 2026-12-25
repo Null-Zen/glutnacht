@@ -1,17 +1,25 @@
 # Glutnacht – Rahmenpunkte
 
-Loot-Roguelite fürs Handy: Eine Zauberin übersteht eine Nacht in einer Burgruine, sammelt Beute
-und entwickelt ihre Zauber. Es gibt sechs Grundzauber mit je zwei Wegen, alle stehen in jeder Nacht bereit.
-Zauber schlafen zu Beginn der Nacht, erwachen durch Karten mit Rang 1 und entwickeln sich mit Splittern (jeder zweite
-besiegte Anführer); der gewählte Weg gilt nur für diese Nacht. Wege werden nie gekauft, sondern
-in der Nacht für immer entdeckt: Zwei zerbrochene Fenster weit draußen bergen je einen, davor steht ein Wächter.
-Jeder Rang bringt einem Zauber etwas Passendes, nicht nur Schaden: Geschosse, kürzere Pausen, Umkreis, Wirkungsdauer, Ziele.
-Nach einem Treffer schützt eine kurze Schonfrist. Schwer wird die Nacht darum nicht nur durch mehr Gegner: Ihr Schaden
-steigt mit der Zeit. Die Kleinen im Schwarm bleiben mild, hart trifft, wen man kommen sieht.
-Dauerhaft stärker machen nur Ausrüstung und Talente (passiv, für Gold, jederzeit kostenlos zurückzusetzen), keine Stufen
-oder Zauberpunkte. In der Nacht geben Karten nur Zauber, keine Talente. Beute kommt
-von Gegnern, die beste aus den Truhen besiegter Anführer. Vertagte Ideen stehen in `IDEEN.md`.
-Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen, dazu Beute und Fertigkeitsbaum klassischer Action-Rollenspiele.
+Überlebens-Roguelite fürs Handy: Eine Zauberin übersteht eine Nacht in einer Burgruine und baut dabei ihre Zauber aus.
+
+- **Sechs Zauber**, jeder mit eigenem Element, eigener Wirkung und eigenem Spielgefühl: Feuerball, Frostwelle, Kettenblitz,
+  Weihwasser, Lichtstrahl, Geisterklinge. Höchstens vier sind in einer Nacht wach. Zauber stärken sich nie gegenseitig.
+- **Woher etwas kommt, ist klar getrennt:** Der Aufstieg weckt Zauber und gibt Ränge (bis 8). Truhen der Anführer geben
+  Wege, Linsen und Verwandlungen. Zerbrochene Fenster lassen neue Wege entdecken.
+- **Wege:** Jeder Zauber hat zwei, einer je Nacht. Entdeckt wird für immer, nie gekauft. Im Lager wird nichts festgelegt,
+  was die Wahl in der Nacht einschränkt.
+- **Linsen:** Zwei je Zauber, nur für diese Nacht. Sie ändern, wie ein Zauber wirkt. Keine passt ins eigene Element.
+- **Verwandlungen:** Jeder Weg hat genau eine. Sie braucht den Weg und die passende Linse, dann liegt sie sicher in der
+  nächsten Truhe.
+- Jeder Rang bringt einem Zauber etwas Passendes, nicht nur Schaden. Kein Rang, keine Linse und kein Talent darf wirkungslos sein.
+- **Talente** sind das einzige, was dauerhaft stärker macht: passiv, für Gold, jedes für sich, jederzeit kostenlos
+  zurückzusetzen. In der Nacht geben Karten nur Zauber.
+- **Schwierigkeit:** Leben und Schaden der Gegner steigen mit der Zeit. Die Kleinen im Schwarm schlagen mild zu, hart trifft,
+  wen man kommen sieht. Geschosse der Gegner bleiben die Ausnahme. Nach einem Treffer schützt eine kurze Schonfrist.
+- **Ausrüstung und Beute** gibt es gerade nicht. Sie werden später neu gebaut, siehe `IDEEN.md`.
+
+Bevor eine neue Mechanik dazukommt: Tut eine vorhandene schon dasselbe? Dann lieber die ausbauen oder ersetzen.
+Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen, später dazu Beute klassischer Action-Rollenspiele.
 
 ## Grundsätze
 
@@ -36,8 +44,7 @@ Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen
 - **Grafiken** als SVG im Code, keine Bilder aus fremden Quellen. Stil: Buntglas wie in
   alten Kirchenfenstern, also leuchtende Farbflächen mit kräftigen dunklen Konturen (Bleiruten)
   auf fast schwarzem Grund. Kleine Figuren bestehen aus wenigen großen Flächen, der Boden bleibt
-  dunkel und ruhig. Je seltener ein Beutestück, desto stärker strahlt es. Gegner tragen im Spiel
-  keine Namen, sie sprechen für sich.
+  dunkel und ruhig. Gegner tragen im Spiel keine Namen, sie sprechen für sich.
 - **Vorbilder:** Nur Mechanik übernehmen. Alle Namen, Texte und Grafiken sind eigene, auch die
   Regeltexte; der Grafikstil imitiert kein Original.
 - **Sprache** in Spiel und Doku: Deutsch. Auch Bezeichner im Code sind deutsch.
@@ -50,3 +57,4 @@ Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen
 - `npm run bauen` – baut nach `dist/`
 - `npm run symbole` – malt die App-Symbole aus dem SVG neu (braucht Playwright)
 - `npm run balance` – spielt viele Nächte mit der Test-KI und zeigt die Kennzahlen
+- `node werkzeuge/probe.js [Rang] [Ab Minute]` – misst jede Gestalt der Zauber einzeln

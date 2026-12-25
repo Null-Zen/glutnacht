@@ -34,16 +34,21 @@
     wurf: [0.09, () => zischen(0.12, 0.05, 1800, 500)],
     tod: [0.05, () => { zischen(0.09, 0.07, 5200, 2600); klang(1800 + Math.random() * 1400, 0.07, 0.035, 'sine'); }],
     blitz: [0.08, () => { zischen(0.1, 0.12, 6500, 1200); klang(220, 0.08, 0.05, 'sawtooth', 60); }],
-    ring: [0.2, () => { zischen(0.4, 0.12, 3500, 900); glas(1320, 0.05); }],
+    welle: [0.2, () => { zischen(0.4, 0.12, 3500, 900); glas(1320, 0.05); }],
     einschlag: [0.08, () => { klang(150, 0.3, 0.2, 'sine', 40); zischen(0.25, 0.15, 900, 200); }],
     donner: [0.2, () => { klang(90, 0.6, 0.28, 'sine', 32); zischen(0.4, 0.2, 2500, 180); }],
     verletzt: [0.12, () => { klang(190, 0.16, 0.16, 'square', 90); zischen(0.08, 0.1, 1200, 400); }],
-    splitter: [0.2, () => { for (let i = 0; i < 5; i++) glas(1400 + Math.random() * 1500, 0.05, i * 0.03); }],
+    zerspringt: [0.2, () => { for (let i = 0; i < 5; i++) glas(1400 + Math.random() * 1500, 0.05, i * 0.03); }],
+    scherben: [0.12, () => { for (let i = 0; i < 2; i++) glas(1700 + Math.random() * 1500, 0.03, i * 0.03); }],
+    zerbricht: [0.1, () => { glas(2100 + Math.random() * 700, 0.035); zischen(0.22, 0.06, 1400, 500); }],
+    quelle: [0.4, () => { [523, 659, 784].forEach((f, i) => klang(f, 0.5, 0.05, 'sine', f * 1.01, i * 0.07)); zischen(0.5, 0.05, 900, 500); }],
+    flut: [0.3, () => { zischen(0.7, 0.13, 420, 1300); klang(110, 0.5, 0.08, 'sine', 70); }],
+    strahl: [0.4, () => { klang(880, 0.55, 0.045, 'sine', 1320); klang(1320, 0.5, 0.03, 'triangle', 1760, 0.03); }],
+    hieb: [0.1, () => { zischen(0.13, 0.09, 2600, 5200); klang(2400, 0.12, 0.018, 'triangle', 1900, 0.02); }],
+    panzer: [0.3, () => { glas(988, 0.05); glas(1480, 0.04, 0.06); }],
+    vergeltung: [0.15, () => { klang(1200, 0.12, 0.04, 'triangle', 700); }],
     gold: [0.06, () => { klang(1568, 0.07, 0.05, 'square'); klang(2093, 0.12, 0.04, 'square', 0, 0.05); }],
     trank: [0.2, () => { klang(392, 0.15, 0.1, 'sine', 784); klang(523, 0.2, 0.08, 'sine', 1047, 0.08); }],
-    ding0: [0.1, () => glas(660, 0.12)], ding1: [0.1, () => { glas(784, 0.13); glas(1175, 0.1, 0.09); }],
-    ding2: [0.1, () => [784, 988, 1319].forEach((f, i) => glas(f, 0.13, i * 0.09))],
-    ding3: [0.1, () => [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => glas(f, 0.16, i * 0.1))],
     aufstieg: [0.3, () => [523, 659, 784, 1047].forEach((f, i) => klang(f, 0.3, 0.1, 'triangle', 0, i * 0.07))],
     karte: [0.1, () => { glas(880, 0.12); zischen(0.2, 0.06, 1500, 4000); }],
     truhe: [0.2, () => { klang(160, 0.12, 0.15, 'square', 110); [659, 880, 1175].forEach((f, i) => glas(f, 0.1, 0.1 + i * 0.07)); }],
@@ -60,11 +65,10 @@
     const t = ac.currentTime; if (t - (zuletzt[n] || -9) < TOENE[n][0]) return;
     zuletzt[n] = t; try { TOENE[n][1](); } catch (e) { /* Ton ist entbehrlich */ }
   }
-  const NACH = { kette: 'blitz', zack: null, puff: null, schaden: null, zweites: 'splitter', sog: 'schrein', splitterfund: 'schrein', anfuehrer: 'ansage', waechter: 'ansage', spiegel: null };
+  const NACH = { kette: 'blitz', sog: 'schrein', anfuehrer: 'ansage', waechter: 'ansage', wiederkehr: 'schrein' };
   function ereignis(e) {
-    if (e.a === 'ding') return spielen('ding' + e.ding.guete);
     if (e.a === 'ende') return spielen(e.sieg ? 'sieg' : 'tot');
-    spielen(e.a in NACH ? NACH[e.a] : e.a);
+    spielen(NACH[e.a] || e.a);
   }
   G.Ton = { wecken, spielen, ereignis, schalten(x) { an = x; if (!x && ac) ac.suspend().catch(() => {}); else if (x) wecken(); } };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

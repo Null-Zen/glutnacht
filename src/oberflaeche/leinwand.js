@@ -9,9 +9,13 @@
     daemon: ['#ef4640', '#c22a30', '#ff7a4a'], fledermaus: ['#a44cf0', '#6a2fb8', '#ff5f8a'], gargoyle: ['#8ba0b8', '#50617a', '#5ff0ff'],
     succubus: ['#e04aa6', '#7a45c4', '#ffc24a'], vampir: ['#c81e3c', '#3a3f6b', '#f4e4e6'], engel: ['#474d78', '#8089bd', '#ff7a1e', '#e0a83a']
   };
-  const ASTLICHT = { glut: '#ffb35c', frost: '#a9e8ff', sturm: '#d8c9ff', dorn: '#ff86ba' };
-  const FENSTERLICHT = { glut: '#ff8a2b', frost: '#5fd0ff', sturm: '#a98bff', gabe: '#ffcf45' };
-  const fensterart = o => o.birgt ? G.Zauber.WEGE[o.birgt].ast : 'gabe';
+  // Je Element: Farbe der Schadenszahlen, Schein der Fenster, Farben der Splitter
+  const ZAHLFARBE = { feuer: '#ffb35c', eis: '#a9e8ff', blitz: '#d8c9ff', wasser: '#7df0d6', licht: '#ffe97a', klinge: '#e8eefb', vergeltung: '#ff86ba' };
+  const FENSTERLICHT = { feuer: '#ff8a2b', eis: '#5fd0ff', blitz: '#a98bff', wasser: '#2fd6b0', licht: '#ffe14d', klinge: '#b9c9ee', gabe: '#ffcf45' };
+  const EIS = ['#d9f7ff', '#8fe4ff', '#4fb8f0'], FEUER = ['#ffe08a', '#ff9a2b', '#e8480f', '#ffc53d'], GOLD = ['#ffcf45', '#ffe08a', '#c9762f'];
+  const SPLITTER = { feuer: FEUER, eis: EIS, blitz: ['#fff6c9', '#b9a0ff', '#8f7bff'], wasser: ['#d9fff6', '#7df0d6', '#1fae94'], licht: ['#fffbe0', '#ffe97a', '#f0a92c'], klinge: ['#f4f8ff', '#a9bbdc', '#ffcf45'], gabe: GOLD };
+  const PRISMA = ['#ff5a72', '#6fa8ff', '#b48cf5', '#2fd6a0', '#ffb52e'];   // die ersten vier in der Reihenfolge der Wirkungen des Regenbogens
+  const fensterart = o => o.birgt ? G.Zauber.WEGE[o.birgt].element : 'gabe';
   let cv, cx, px = 2, breit = 428, hoch = 926, zoom = 1, B = {}, fx = [], scherben = [], uhr = 0, beben = 0, schmerz = 0, bereit = false, abgang = null;
   const stick = { an: false, x: 0, y: 0, kx: 0, ky: 0 };
 
@@ -75,12 +79,6 @@
     }
     return { c, w: KACHEL, h: KACHEL };
   }
-  function strahl(farbe, h) {
-    const k = px * zoom * 0.5, w = 30, c = leer(w * k, h * k), x = c.getContext('2d'), g = x.createLinearGradient(0, h * k, 0, 0);
-    g.addColorStop(0, farbe + 'dd'); g.addColorStop(1, farbe + '00');
-    x.scale(k, k); x.fillStyle = g; x.beginPath(); x.moveTo(9, h); x.lineTo(21, h); x.lineTo(w, 0); x.lineTo(0, 0); x.fill();
-    return { c, w, h };
-  }
   function dunkel() {
     const q = 0.25, c = leer(breit * q, hoch * q), x = c.getContext('2d');
     x.scale(q, q); x.translate(breit / 2, hoch * MITTE); x.scale(breit * 0.78, hoch * 0.56);
@@ -101,21 +99,20 @@
       if (a !== 'zauberin' && a !== 'engel') nimm(a + '!', backen(Gr.figur(a), w * K * 1.65, h * K * 1.65));
     }
     nimm('glut1', backen(Gr.klein('glut'), 19, 19, '#ff7a1c')); nimm('glut2', backen(Gr.klein('glut'), 25, 25, '#ff7a1c')); nimm('glut3', backen(Gr.klein('glut'), 33, 33, '#ffb52e', 10));
-    nimm('gold', backen(Gr.klein('gold'), 24, 24)); nimm('trank', backen(Gr.klein('trank'), 31, 31, '#ff3b57', 6)); nimm('sog', backen(Gr.klein('sog'), 31, 31, '#2fd6a0')); nimm('splitter', backen(Gr.klein('splitter'), 44, 44, '#fff0bd', 8));
-    nimm('funke', backen(Gr.klein('funke'), 36, 36, '#ff8a2b', 10)); nimm('dorn', backen(Gr.klein('dorn'), 38, 38, '#5fd0ff', 10));
-    nimm('dornfeind', backen(Gr.klein('dornfeind'), 30, 30, '#ff3b7a', 8)); nimm('kugel', backen(Gr.klein('kugel'), 40, 40)); nimm('stern', backen(Gr.klein('stern'), 40, 40, '#ff8a2b', 14));
+    nimm('gold', backen(Gr.klein('gold'), 24, 24)); nimm('trank', backen(Gr.klein('trank'), 31, 31, '#ff3b57', 6)); nimm('sog', backen(Gr.klein('sog'), 31, 31, '#2fd6a0'));
+    nimm('dornfeind', backen(Gr.klein('dornfeind'), 30, 30, '#ff3b7a', 8)); nimm('stern', backen(Gr.klein('stern'), 40, 40, '#ff8a2b', 14));
+    // Zauber: Name des Bildes, Größe im Feld, Schein
+    for (const [n, k, licht, rand] of [['ball', 1, '#ff8a2b', 10], ['flamme', 0.8, '#ff7a1c', 5], ['walze', 1, '#ff7a1c', 12], ['scherbe', 1, '#5fd0ff', 6], ['wolke', 1, '#6d4fd0', 10], ['flasche', 0.9, '#2fd6b0', 6], ['becken', 1], ['flut', 1, '#2fd6b0', 8], ['schwert', 1, '#8fb0ff', 7], ['sichel', 1, '#b9c9ee', 9]]) nimm(n, backen(Gr.wirkung(n), Gr.WIRKUNG[n][0] * k, Gr.WIRKUNG[n][1] * k, licht, rand));
     for (const o in Gr.ORTE) { const g = o === 'truhe' || o === 'schrein' ? 1.35 : 0.9; nimm(o, backen(Gr.ort(o), (Gr.ORTE[o][0] + 8) * g, (Gr.ORTE[o][1] + 8) * g, o === 'truhe' ? '#ffcf45' : o === 'schrein' ? '#7de0ff' : null)); }
     for (const f in FENSTERLICHT) for (const g of [0, 1]) nimm('fenster_' + f + g, backen(Gr.ruinenfenster(f, g), Gr.RUINE[0] * 1.7, Gr.RUINE[1] * 1.7, FENSTERLICHT[f], g ? 16 : 9));
-    for (let q = 0; q < 4; q++) for (const d in Gr.DINGE) nimm('ding' + q + d, backen(Gr.fenster(q, d), 60, 75, Gr.FENSTER[q].leuchten));
     await Promise.all(auf);
     for (const a in Gr.FIGUREN) {
-      T[a + '_w'] = toenen(T[a], '#ffffff', 0.7); T[a + '_e'] = toenen(T[a], '#8fe4ff', 0.5);
-      if (T[a + '!']) { const u = umranden(T[a + '!'], '#ffcf45', 2.2); T[a + '!'] = u; T[a + '!_w'] = toenen(u, '#ffffff', 0.6); T[a + '!_e'] = toenen(u, '#8fe4ff', 0.45); }
+      T[a + '_w'] = toenen(T[a], '#ffffff', 0.7); T[a + '_e'] = toenen(T[a], '#8fe4ff', 0.55); T[a + '_k'] = toenen(T[a], '#5fb8ff', 0.22);
+      if (T[a + '!']) { const u = umranden(T[a + '!'], '#ffcf45', 2.2); T[a + '!'] = u; T[a + '!_w'] = toenen(u, '#ffffff', 0.6); T[a + '!_e'] = toenen(u, '#8fe4ff', 0.45); T[a + '!_k'] = toenen(u, '#5fb8ff', 0.2); }
     }
     T.boden = boden(); T.licht = schein('#ff9a3a', 230); T.glutschein = schein('#ff7a1c', 60); T.goldschein = schein('#ffb52e', 90);
-    T.eisschein = schein('#5fd0ff', 60); T.lila = schein('#8a6bff', 70); T.rosa = schein('#ff5fb4', 40); T.schatten = schein('#000000', 26);
-    T.strahls = strahl('#fff0bd', 210);
-    for (let q = 0; q < 4; q++) T['strahl' + q] = strahl(Gr.FENSTER[q].leuchten || '#9aa3b8', [105, 170, 230, 310][q]);
+    T.eisschein = schein('#5fd0ff', 60); T.lila = schein('#8a6bff', 70); T.rosa = schein('#ff5fb4', 40); T.gruen = schein('#2fd6b0', 60); T.gelb = schein('#ffe14d', 90); T.silber = schein('#b9c9ee', 60); T.schatten = schein('#000000', 26);
+    T.becken_e = toenen(T.becken, '#7fd0ff', 0.6); T.flut_e = toenen(T.flut, '#a9e8ff', 0.6);
     T.dunkel = dunkel();
     B = T; bereit = true;
   }
@@ -152,19 +149,20 @@
     cx.strokeStyle = '#7d55d6'; cx.globalAlpha *= 0.45; cx.lineWidth = d * 4; zug(); cx.globalAlpha /= 0.45;
     cx.strokeStyle = BLEI; cx.lineWidth = d * 2.3; zug(); cx.strokeStyle = '#b9a0ff'; cx.lineWidth = d * 1.45; zug(); cx.strokeStyle = '#fff6c9'; cx.lineWidth = d * 0.6; zug();
   }
-  const EIS = ['#d9f7ff', '#8fe4ff', '#4fb8f0'], FEUER = ['#ffe08a', '#ff9a2b', '#e8480f', '#ffc53d'];
+  // Kreis aus n Splittern
+  function kreis(x, y, R, farben, n, gross, dreh) {
+    cx.lineWidth = 1.6; cx.strokeStyle = BLEI; cx.lineJoin = 'round';
+    for (let i = 0; i < n; i++) {
+      const a = i / n * 6.283 + (dreh || 0), s = (7 + (i % 3) * 3) * gross, c = Math.cos(a), q = Math.sin(a), X = x + c * R, Y = y + q * R;
+      cx.beginPath(); cx.moveTo(X + c * s, Y + q * s); cx.lineTo(X - q * s * 0.6, Y + c * s * 0.6); cx.lineTo(X - c * s, Y - q * s); cx.lineTo(X + q * s * 0.6, Y - c * s * 0.6); cx.closePath();
+      cx.fillStyle = farben[i % farben.length]; cx.fill(); cx.stroke();
+    }
+  }
   // Ring aus Splittern, der sich bis r ausdehnt
   function splitterring(x, y, r, farben, dauer, n) {
-    dazu(dauer, p => {
-      const R = r * (0.35 + 0.65 * (1 - (1 - p) ** 3)); cx.globalAlpha = 1 - p * p;
-      cx.lineWidth = 1.6; cx.strokeStyle = BLEI; cx.lineJoin = 'round';
-      for (let i = 0; i < n; i++) {
-        const a = i / n * 6.283, s = 7 + (i % 3) * 3, c = Math.cos(a), q = Math.sin(a), X = x + c * R, Y = y + q * R;
-        cx.beginPath(); cx.moveTo(X + c * s, Y + q * s); cx.lineTo(X - q * s * 0.6, Y + c * s * 0.6); cx.lineTo(X - c * s, Y - q * s); cx.lineTo(X + q * s * 0.6, Y - c * s * 0.6); cx.closePath();
-        cx.fillStyle = farben[i % farben.length]; cx.fill(); cx.stroke();
-      }
-    });
+    dazu(dauer, p => { cx.globalAlpha = 1 - p * p; kreis(x, y, r * (0.35 + 0.65 * (1 - (1 - p) ** 3)), farben, n, 1); });
   }
+  const leuchten = (s, x, y, r, a) => { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = a; cx.drawImage(s.c, x - r, y - r, 2 * r, 2 * r); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; };
   // Ende der Nacht: Die Zauberin zerspringt und das Licht zieht sich zu, oder der Morgen fegt die Gegner fort
   const ABGANG = { tot: 2.5, sieg: 2 }, BRUCH = 0.45, GLAS = ['#ff9a2b', '#e8480f', '#ffe08a', '#b4283c', '#fff6d0'];
   const grenze = v => Math.max(0, Math.min(1, v));
@@ -207,7 +205,7 @@
       case 'schaden': {
         if (!opt.zahlen || zahlen > 45) return;
         zahlen++;
-        const x = e.x + zufall(-8, 8), y = e.y, n = String(e.n), g = e.k ? 29 : 20, f = e.k ? '#fff3b8' : ASTLICHT[e.ast];
+        const x = e.x + zufall(-8, 8), y = e.y, n = String(e.n), g = e.k ? 29 : 20, f = e.k ? '#fff3b8' : ZAHLFARBE[e.farbe];
         fx.push({ t: 0, dauer: e.k ? 0.75 : 0.5, zahl: true, malen(p) {
           cx.globalAlpha = p < 0.6 ? 1 : 1 - (p - 0.6) / 0.4; cx.font = '700 ' + g + 'px Overlock'; cx.textAlign = 'center';
           cx.lineWidth = 5; cx.lineJoin = 'round'; cx.strokeStyle = BLEI; cx.fillStyle = f;
@@ -219,28 +217,26 @@
       case 'ende': abgang = { t: 0, sieg: e.sieg, r: 0, weg: new Set() }; schmerz = e.sieg ? 0 : 1; return;
       case 'verletzt': schmerz = 1; beben = Math.max(beben, 3 + Math.min(5, e.n / 6)); return;
       case 'vergeltung': splitterring(e.x, e.y, 46, ['#e6edf9', '#a9b9d8', '#ffcf45'], 0.28, 14); return;
-      case 'ausgewichen': dazu(0.6, p => schrift('Ausgewichen', e.x, e.y - 46 - p * 18, 21, '#d8c9ff', 1 - p)); return;
-      case 'ring': splitterring(e.x, e.y, e.r, EIS, 0.5, 30); return;
-      case 'splitter': splitterring(e.x, e.y, e.r, EIS, 0.45, 22); splittern(e.x, e.y, EIS, 16, 200, 7); return;
-      case 'zweites': splitterring(e.x, e.y, 390, FEUER, 0.9, 56); beben = 10; return;
       case 'kette': { const p = [e.weg[0]]; for (let i = 1; i < e.weg.length; i++) p.push(...zacken(e.weg[i - 1], e.weg[i], 10)); dazu(0.24, q => { cx.globalAlpha = 1 - q; linienzug(p, 2.2); }); return; }
-      case 'blitz': { const a = [e.x + zufall(-50, 50), e.y - 240], p = [a, ...zacken(a, [e.x, e.y], 13)]; dazu(0.22, q => { cx.globalAlpha = 1 - q; linienzug(p, 2.3); }); return; }
       case 'donner': {
         const a = [e.x + zufall(-60, 60), e.y - 420], p = [a, ...zacken(a, [e.x, e.y], 20)];
         dazu(0.4, q => { cx.globalAlpha = 1 - q; linienzug(p, 4.6); }); splitterring(e.x, e.y, e.r, ['#fff6c9', '#b9a0ff', '#ffd84a'], 0.4, 18); beben = Math.max(beben, 6); return;
       }
       case 'zack': { const p = [[e.x, e.y], ...zacken([e.x, e.y], [e.zx, e.zy], 7)]; dazu(0.14, q => { cx.globalAlpha = 1 - q; linienzug(p, 1.4); }); return; }
-      case 'puff': dazu(0.26, p => { cx.globalAlpha = 1 - p; const r = e.r * (0.5 + 0.5 * p); cx.globalCompositeOperation = 'lighter'; cx.drawImage(B.glutschein.c, e.x - r * 1.3, e.y - r * 1.3, r * 2.6, r * 2.6); cx.globalCompositeOperation = 'source-over'; cx.lineWidth = 3; cx.strokeStyle = '#ffb52e'; cx.beginPath(); cx.arc(e.x, e.y, r, 0, 6.283); cx.stroke(); }); return;
-      case 'einschlag': splitterring(e.x, e.y, e.r, FEUER, 0.42, 20); splittern(e.x, e.y, FEUER, 10, 190, 7); beben = Math.max(beben, 4);
-        dazu(0.35, p => { cx.globalAlpha = 1 - p; cx.globalCompositeOperation = 'lighter'; const r = e.r * 1.7; cx.drawImage(B.glutschein.c, e.x - r, e.y - r, 2 * r, 2 * r); cx.globalCompositeOperation = 'source-over'; }); return;
-      case 'truhe': splittern(e.x, e.y, ['#ffcf45', '#ffe08a', '#c9762f'], 18, 200, 7); return;
+      case 'einschlag': splitterring(e.x, e.y, e.r, FEUER, e.gross ? 0.7 : 0.38, e.gross ? 34 : 16); splittern(e.x, e.y, FEUER, e.gross ? 26 : 6, e.gross ? 260 : 170, e.gross ? 9 : 6); beben = Math.max(beben, e.gross ? 7 : 1.5);
+        dazu(e.gross ? 0.5 : 0.3, p => leuchten(B.glutschein, e.x, e.y, e.r * 1.7, 1 - p)); return;
+      case 'zerbricht': splittern(e.x, e.y, SPLITTER.wasser, 8, 150, 5); dazu(0.3, p => { cx.globalAlpha = 1 - p; cx.strokeStyle = '#a6f7e6'; cx.lineWidth = 3; cx.beginPath(); cx.arc(e.x, e.y, e.r * (0.4 + 0.6 * p), 0, 6.283); cx.stroke(); }); return;
+      case 'zerspringt': splittern(e.x, e.y, EIS, 22, 260, 8); beben = Math.max(beben, 3); return;
+      case 'scherben': splittern(e.x, e.y, EIS, 5, 150, 6); return;
+      case 'funkenflug': for (const [x, y] of e.zu) dazu(0.24, p => { cx.globalAlpha = 1 - p * 0.6; stDreh(B.flamme, e.x + (x - e.x) * p, e.y + (y - e.y) * p - Math.sin(p * 3.14) * 16, 0, 0.7, 0.7); }); return;
+      case 'wiederkehr': splitterring(e.x, e.y, 210, GOLD, 0.9, 40); splittern(e.x, e.y, FEUER, 26, 260, 9); beben = 8; return;
+      case 'truhe': splittern(e.x, e.y, GOLD, 18, 200, 7); dazu(1, p => schrift('+' + e.n, e.x, e.y - 40 - p * 22, 24, '#ffcf45', 1 - p)); return;
       case 'schrein': splitterring(e.x, e.y, 90, ['#7de0ff', '#ffcf45', '#fff'], 0.6, 20); return;
       case 'trank': dazu(0.8, p => schrift('+' + e.n, S.x, S.y - 46 - p * 22, 24, '#7dffcf', 1 - p)); return;
-      case 'splitterfund': splitterring(S.x, S.y, 120, ['#ffb52e', '#8fe4ff', '#8a63e0', '#fff6d0'], 0.6, 28); return;
       case 'sog': splitterring(S.x, S.y, 200, ['#7dffcf', '#2fd6a0'], 0.6, 26); return;
-      case 'entwickelt': splitterring(S.x, S.y, 170, { glut: FEUER, frost: EIS, sturm: ['#fff6c9', '#b9a0ff', '#8f7bff'] }[e.ast], 0.8, 34); return;
+      case 'entwickelt': splitterring(S.x, S.y, 170, SPLITTER[e.element], 0.8, 34); return;
       case 'waechter': splitterring(e.x, e.y - 20, 110, ['#8ba0b8', '#50617a', '#ffcf45'], 0.6, 24); splittern(e.x, e.y - 40, ['#8ba0b8', '#50617a', '#5ff0ff'], 14, 170, 8); beben = Math.max(beben, 5); return;
-      case 'fenster': splitterring(e.x, e.y - 80, 260, !e.weg ? ['#ffcf45', '#ffe08a'] : { glut: FEUER, frost: EIS, sturm: ['#fff6c9', '#b9a0ff', '#8f7bff'] }[G.Zauber.WEGE[e.weg].ast], 1, 40); splittern(e.x, e.y - 80, ['#fff6c9', '#ffcf45', '#8fe4ff'], 26, 230, 9); return;
+      case 'fenster': splitterring(e.x, e.y - 80, 260, SPLITTER[e.weg ? G.Zauber.WEGE[e.weg].element : 'gabe'], 1, 40); splittern(e.x, e.y - 80, ['#fff6c9', '#ffcf45', '#8fe4ff'], 26, 230, 9); return;
       case 'aufstieg': splitterring(S.x, S.y, 110, FEUER, 0.7, 24); return;
     }
   }
@@ -248,6 +244,148 @@
     cx.globalAlpha = Math.max(0, a); cx.font = '700 ' + g + 'px Overlock'; cx.textAlign = 'center'; cx.lineJoin = 'round';
     cx.lineWidth = 5.5; cx.strokeStyle = BLEI; cx.strokeText(t, x, y); cx.fillStyle = f; cx.fillText(t, x, y);
   }
+
+  // ---------- Zauber im Feld ----------
+  // Zeichnet, was in S.wirkungen steht. UNTEN liegt am Boden, OBEN vor den Figuren.
+  // M: wo die Zauberin gerade ist, und a: wie weit das Bild zwischen zwei Rechenschritten steht
+  const zw = (p, n, a) => p['a' + n] == null ? p[n] : p['a' + n] + (p[n] - p['a' + n]) * a;
+  const richtung = p => Math.atan2(p.vy, p.vx);
+  const auftauchen = (p, schnell) => Math.min(1, p.rest * (schnell || 4));
+  // Ein Lichtband aus Glasscheiben, die nach außen wandern
+  function band(x, y, w, von, bis, breit, farben, a) {
+    if (bis - von < 6) return;
+    cx.save(); cx.translate(x, y); cx.rotate(w); cx.globalAlpha = a;
+    const spitze = Math.min(breit * 1.6, (bis - von) * 0.4), ende = bis - spitze, L = 44;
+    cx.fillStyle = BLEI; cx.beginPath(); cx.moveTo(von, -breit - 2.2); cx.lineTo(ende, -breit - 2.2); cx.lineTo(bis + 4, 0); cx.lineTo(ende, breit + 2.2); cx.lineTo(von, breit + 2.2); cx.fill();
+    for (let s = (uhr * 170) % (2 * L) - 2 * L + von, i = 0; s < ende; s += L, i++) { const l = Math.max(von, s + 1.2), r = Math.min(ende, s + L - 1.2); if (r > l) { cx.fillStyle = farben[i % 2]; cx.fillRect(l, -breit, r - l, breit * 2); } }
+    cx.fillStyle = farben[0]; cx.beginPath(); cx.moveTo(ende + 1, -breit); cx.lineTo(bis, 0); cx.lineTo(ende + 1, breit); cx.fill();
+    cx.globalAlpha = a * 0.75; cx.fillStyle = '#fffbe6'; cx.fillRect(von, -breit * 0.26, ende - von, breit * 0.52);
+    cx.restore();
+  }
+  function schimmer(x, y, w, von, bis, breit, farbe, a) { cx.save(); cx.translate(x, y); cx.rotate(w); cx.globalCompositeOperation = 'lighter'; cx.fillStyle = farbe; for (const [k, h] of [[2.2, 0.1], [1.5, 0.12]]) { cx.globalAlpha = a * h; cx.beginPath(); cx.moveTo(von, -breit * 0.6); cx.lineTo((von + bis) / 2, -breit * k); cx.lineTo(bis, 0); cx.lineTo((von + bis) / 2, breit * k); cx.lineTo(von, breit * 0.6); cx.fill(); } cx.restore(); }
+  const SONNE = ['#ffd978', '#f5b02e'], MITTAG = ['#ffb52e', '#f07a1f'];
+  const strahlform = (p, a) => zw(p, 'w', a);
+  // Gebrochene Strahlen des Prismas: [Abweichung vom Strahl, Farbe]
+  const farbstrahlen = (p, w) => Array.from({ length: p.n }, (_, i) => [G.Wirken.faecher(p, i) - p.w, PRISMA[w.bunt ? i % 4 : i % 5]]);
+
+  const UNTEN = {
+    feld(S, p, w, M, da) {
+      if (!da(p.x, p.y, p.r)) return;
+      const q = Math.min(1, p.rest / p.dauer * 2.5);
+      if (p.kalt) { cx.globalAlpha = 0.6 * q; const s = p.r * 2 / 152; stDreh(B.becken_e, p.x, p.y, (p.x + p.y) % 6, s, s); return; }
+      leuchten(B.glutschein, p.x, p.y, p.r * 1.35, 0.75 * q);
+      const n = Math.max(1, Math.min(9, Math.round((p.r / 17) ** 1.6)));
+      for (let i = 0; i < n; i++) { const g = i * 2.4 + p.x, r = n > 1 ? p.r * 0.8 * Math.sqrt((i + 0.4) / n) : 0; cx.globalAlpha = q; const h = 0.9 + 0.2 * Math.sin(uhr * 11 + i * 2 + p.x); stDreh(B.flamme, p.x + Math.cos(g) * r, p.y + Math.sin(g) * r - 6 * h, 0.12 * Math.sin(uhr * 8 + i), 0.9, h); }
+    },
+    becken(S, p, w, M, da) {
+      const x = w.mit ? M.x : p.x, y = w.mit ? M.y : p.y; if (!da(x, y, w.radius)) return;
+      const q = (w.mit ? 1 : auftauchen(p, 3)) * Math.min(1, p.t * 6 + 0.2), s = w.radius * 2 / 152 * (0.9 + 0.1 * q);
+      cx.globalAlpha = 0.62 * q; stDreh(B.becken, x, y, uhr * (p.quelle ? 0.25 : 0.08), s, s);
+      for (const k of [0, 0.5]) { const r = (uhr * 0.7 + k) % 1; cx.globalAlpha = q * 0.6 * (1 - r); cx.strokeStyle = '#d9fff6'; cx.lineWidth = 2; cx.beginPath(); cx.arc(x, y, w.radius * r, 0, 6.283); cx.stroke(); }
+      if (!p.quelle) return;
+      cx.globalAlpha = 0.85 * q; cx.strokeStyle = BLEI; cx.lineWidth = 6; cx.beginPath(); cx.arc(x, y, w.radius, 0, 6.283); cx.stroke(); cx.strokeStyle = '#ffcf45'; cx.lineWidth = 2.6; cx.setLineDash([13, 5]); cx.lineDashOffset = -uhr * 14; cx.stroke(); cx.setLineDash([]);
+      for (let i = 0; i < 6; i++) { const r = (uhr * 0.8 + i * 0.17) % 1, g = i * 2.4; cx.globalAlpha = q * (1 - r); cx.fillStyle = i % 2 ? '#d9fff6' : '#ffe08a'; const a = x + Math.cos(g) * w.radius * 0.62, b = y + Math.sin(g) * w.radius * 0.62 - r * 34; cx.beginPath(); cx.moveTo(a, b - 6); cx.lineTo(a + 3.4, b); cx.lineTo(a, b + 4); cx.lineTo(a - 3.4, b); cx.fill(); }
+    },
+    welle(S, p, w, M, da) {
+      const r = Math.max(6, p.r - w.radius * N.DT / 0.36 * (1 - M.a)), q = r / w.radius; if (!da(p.x, p.y, w.radius)) return;
+      leuchten(B.eisschein, p.x, p.y, r * 1.25, 0.55 * (1 - q * 0.5)); cx.globalAlpha = 1 - q * q * 0.45;
+      kreis(p.x, p.y, r, EIS, 26, 0.8 + 0.5 * q, p.x); if (r > 40) { cx.globalAlpha *= 0.6; kreis(p.x, p.y, r * 0.74, EIS, 16, 0.6, 1); }
+    },
+    polar(S, p, w, M) {
+      const q = auftauchen(p, 2) * Math.min(1, (p.dauer - p.rest) * 3), F = ['#7dffcf', '#7de0ff', '#a98bff', '#ff9ad5'];
+      leuchten(B.gruen, M.x, M.y, w.radius * 1.15, 0.3 * q);
+      for (let i = 0; i < 4; i++) {
+        const R = w.radius * (0.98 - i * 0.2); cx.beginPath();
+        for (let k = 0; k <= 44; k++) { const g = k / 44 * 6.283, r = R * (1 + 0.075 * Math.sin(g * (4 + i) + uhr * (1.6 + i * 0.4) * (i % 2 ? -1 : 1))); cx.lineTo(M.x + Math.cos(g) * r, M.y + Math.sin(g) * r); }
+        cx.lineJoin = 'round'; cx.globalAlpha = 0.5 * q; cx.strokeStyle = BLEI; cx.lineWidth = 13; cx.stroke(); cx.globalAlpha = 0.62 * q; cx.strokeStyle = F[i]; cx.lineWidth = 8.5; cx.stroke();
+      }
+    },
+    stern(S, p, w, M, da) {   // zeigt, wo der Stern einschlägt
+      if (!da(p.x, p.y, w.radius)) return;
+      const q = 1 - p.rest / p.dauer; cx.globalAlpha = 0.2 + 0.45 * q; cx.strokeStyle = '#ff9a2b'; cx.lineWidth = w.krater ? 4 : 2; cx.beginPath(); cx.arc(p.x, p.y, w.radius * (1.25 - 0.25 * q), 0, 6.283); cx.stroke();
+    },
+    wolke(S, p, w, M, da) { const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a); if (da(x, y, w.radius)) leuchten(B.lila, x, y, w.radius * 1.08, 0.5 * auftauchen(p)); },
+    strahl(S, p, w, M) { const q = auftauchen(p, 6); band(M.x, M.y, strahlform(p, M.a), 26, G.Wirken.STRAHL, w.radius * (0.4 + 0.6 * q), SONNE, 0.92 * q); },
+    rad(S, p, w, M) {
+      const q = auftauchen(p, 4), g = p.w - 1.7 * p.sinn * N.DT * (1 - M.a);
+      leuchten(B.gelb, M.x, M.y, w.radius * 1.1, (w.scheibe ? 0.75 : 0.35) * q);
+      for (let i = 0; i < w.anzahl; i++) band(M.x, M.y, g + i / w.anzahl * 6.283, 30, w.radius, 8, w.scheibe ? MITTAG : SONNE, 0.88 * q);
+      cx.globalAlpha = 0.85 * q; cx.strokeStyle = BLEI; cx.lineWidth = 7; cx.beginPath(); cx.arc(M.x, M.y, w.radius + 4, 0, 6.283); cx.stroke(); cx.strokeStyle = w.scheibe ? '#ff9a2b' : '#ffcf45'; cx.lineWidth = 3.4; cx.setLineDash([w.radius * 0.3, 4]); cx.lineDashOffset = -g * w.radius; cx.stroke(); cx.setLineDash([]);
+    },
+    prisma(S, p, w, M) {
+      const q = auftauchen(p, 6), g = strahlform(p, M.a), l = p.l || G.Wirken.STRAHL; band(M.x, M.y, g, 26, l, w.radius * (0.4 + 0.6 * q), ['#fff6c9', '#ffe97a'], 0.92 * q);
+      if (!p.l) return;
+      const x = M.x + Math.cos(g) * l, y = M.y + Math.sin(g) * l;
+      farbstrahlen(p, w).forEach(([d, f]) => band(x, y, g + d, 8, G.Wirken.BRUCH, w.radius * 0.8, [f, f], 0.85 * q));
+    }
+  };
+
+  const OBEN = {
+    ball(S, p, w, M, da) {
+      const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a); if (!da(x, y, 60)) return;
+      const g = Math.atan2(p.zy - p.y, p.zx - p.x), h = Math.sin(Math.PI * (1 - p.rest / p.dauer)) * 26;
+      for (let i = 3; i; i--) { cx.globalAlpha = 0.5 - i * 0.12; stDreh(B.flamme, x - Math.cos(g) * i * 11, y - h - Math.sin(g) * i * 11, g - 1.571, 1.1 - i * 0.2, 1.1 - i * 0.2); }
+      cx.globalAlpha = 1; leuchten(B.glutschein, x, y - h, 48, 0.7); stDreh(B.ball, x, y - h, uhr * 9, 1, 1);
+    },
+    stern(S, p, w) {
+      const q = Math.max(0, p.rest / p.dauer), x = p.x + 90 * q, y = p.y - 380 * q;
+      if (w.krater) { leuchten(B.glutschein, x, y, w.radius * 1.5, 0.9); const s = w.radius / 74; stDreh(B.walze, x, y, uhr * 2, s, s); } else { cx.globalAlpha = 0.5; stDreh(B.flamme, x + 6, y - 24, 0.23, 1, 1.8); cx.globalAlpha = 1; stDreh(B.stern, x, y, uhr * 7); }
+    },
+    walze(S, p, w, M, da) {
+      const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), q = auftauchen(p); if (!da(x, y, w.radius * 2)) return;
+      leuchten(B.glutschein, x, y, w.radius * 1.9, 0.8 * q); cx.globalAlpha = q;
+      if (!w.sog) { const s = w.radius * 2 / 114; stDreh(B.walze, x, y, uhr * 7 * (p.vx < 0 ? -1 : 1), s, s); return; }
+      for (let i = 0; i < 6; i++) {   // Ringe, die nach oben weiter werden und schwanken
+        const r = w.radius * (0.3 + i * 0.13), X = x + Math.sin(uhr * 6 + i * 0.9) * (3 + i * 2), Y = y + w.radius * 0.45 - i * w.radius * 0.33, g = uhr * (11 - i) + i;
+        cx.lineCap = 'round'; cx.strokeStyle = BLEI; cx.lineWidth = 13; cx.beginPath(); cx.ellipse(X, Y, r, r * 0.36, 0, 0, 6.283); cx.stroke();
+        for (let k = 0; k < 3; k++) { cx.strokeStyle = FEUER[(i + k) % 4]; cx.lineWidth = 8; cx.beginPath(); cx.ellipse(X, Y, r, r * 0.36, 0, g + k * 2.094, g + k * 2.094 + 1.75); cx.stroke(); }
+      }
+    },
+    scherbe(S, p, w, M, da) { const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a); if (da(x, y, 20)) stDreh(B.scherbe, x, y, richtung(p), 0.95, 0.95); },
+    wolke(S, p, w, M, da) {
+      const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a) - 46 + Math.sin(uhr * 2 + p.t) * 3; if (!da(x, y, 90)) return;
+      cx.globalAlpha = 0.9 * auftauchen(p) * Math.min(1, (p.dauer - p.rest) * 4); const s = 0.75 + w.radius / 420; stDreh(B.wolke, x, y, 0, s, s);
+    },
+    flasche(S, p, w, M) { const q = 1 - p.rest / p.dauer; stDreh(B.flasche, zw(p, 'x', M.a), zw(p, 'y', M.a) - Math.sin(Math.PI * Math.min(1, q)) * 58, q * 9, 1, 1); },
+    flut(S, p, w, M, da) {
+      const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a); if (!da(x, y, w.radius)) return;
+      cx.globalAlpha = 0.92 * auftauchen(p, 5); const s = w.radius / 98, g = richtung(p); if (!w.eis) for (const i of [2, 1]) { cx.globalAlpha *= 0.55; stDreh(B.flut, x - Math.cos(g) * i * 20, y - Math.sin(g) * i * 20, g, 0.8, s * (1 - i * 0.08)); cx.globalAlpha = 0.92 * auftauchen(p, 5); }
+      stDreh(w.eis ? B.flut_e : B.flut, x, y, g, 1 + 0.08 * Math.sin(uhr * 14), s);
+    },
+    strahl(S, p, w, M) { schimmer(M.x, M.y, strahlform(p, M.a), 26, G.Wirken.STRAHL, w.radius, '#ffd84a', auftauchen(p, 6)); leuchten(B.gelb, M.x + Math.cos(p.w) * 26, M.y + Math.sin(p.w) * 26, 34, 0.9 * auftauchen(p, 6)); },
+    rad(S, p, w, M) { const g = p.w - 1.7 * p.sinn * N.DT * (1 - M.a); for (let i = 0; i < w.anzahl; i++) schimmer(M.x, M.y, g + i / w.anzahl * 6.283, 30, w.radius, 9, '#ffd84a', auftauchen(p)); },
+    prisma(S, p, w, M) {
+      const q = auftauchen(p, 6), g = strahlform(p, M.a), l = p.l || G.Wirken.STRAHL; schimmer(M.x, M.y, g, 26, l, w.radius, '#ffe97a', q); if (!p.l) return;
+      const x = M.x + Math.cos(g) * l, y = M.y + Math.sin(g) * l; leuchten(B.silber, x, y, 34, 0.9 * q);
+      cx.save(); cx.translate(x, y); cx.rotate(g); cx.globalAlpha = q; cx.lineJoin = 'round'; cx.lineWidth = 3; cx.strokeStyle = BLEI;
+      for (const [f, a] of [['#f4f8ff', [[-11, 0], [9, -14], [4, 0]]], ['#a9bbdc', [[-11, 0], [4, 0], [9, 14]]]]) { cx.beginPath(); a.forEach(([u, v]) => cx.lineTo(u, v)); cx.closePath(); cx.fillStyle = f; cx.fill(); cx.stroke(); }
+      cx.restore();
+    },
+    hieb(S, p, w, M) {
+      const q = Math.max(0, Math.min(1, 1 - (p.rest + N.DT * (1 - M.a)) / p.dauer)), v = 1 - (1 - q) ** 2, R = w.radius, von = -1.3 * p.seite, bis = von + 2.6 * v * p.seite, um = p.seite < 0;
+      cx.save(); cx.translate(M.x, M.y); cx.rotate(p.w);
+      cx.beginPath(); cx.arc(0, 0, R, von, bis, um); cx.arc(0, 0, R * 0.52, bis, von + (bis - von) * 0.25, !um); cx.closePath();
+      cx.globalAlpha = 0.6 * (1 - q * q); cx.fillStyle = '#c4d4f5'; cx.fill(); cx.strokeStyle = BLEI; cx.lineWidth = 3; cx.lineJoin = 'round'; cx.stroke();
+      cx.globalAlpha = 0.95 * (1 - q * q); cx.strokeStyle = '#ffffff'; cx.lineWidth = 3.5; cx.beginPath(); cx.arc(0, 0, R - 3, von + (bis - von) * 0.35, bis, um); cx.stroke();
+      cx.globalAlpha = 1 - q ** 4; cx.rotate(bis); const s = R / 88; stDreh(B.schwert, R - 32 * s, 0, 1.571, s, s); cx.restore();
+    },
+    kranz(S, p, w, M) {
+      const g = p.w - 3.1 * (w.schnell || 1) * p.sinn * N.DT * (1 - M.a), q = auftauchen(p, w.ausfall ? 99 : 4) * Math.min(1, (p.dauer - p.rest) * 5);
+      for (let i = 0; i < w.anzahl; i++) {
+        const b = g + i / w.anzahl * 6.283; cx.globalAlpha = 0.35 * q; cx.strokeStyle = w.schnell ? '#b48cf5' : '#c4d4f5'; cx.lineCap = 'round'; cx.lineWidth = w.schnell ? 11 : 8; cx.beginPath(); cx.arc(M.x, M.y, w.radius, b - p.sinn * 0.2, b - p.sinn * (w.schnell ? 0.8 : 0.55), p.sinn > 0); cx.stroke();
+        cx.globalAlpha = q; stDreh(B.schwert, M.x + Math.cos(b) * w.radius, M.y + Math.sin(b) * w.radius, b + (p.sinn > 0 ? 3.1416 : 0), 1.05, 0.95);
+      }
+    },
+    klinge(S, p, w, M, da) { const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a); if (da(x, y, 40)) stDreh(B.schwert, x, y, richtung(p) + 1.571, 1.05, 1.05); },
+    sichel(S, p, w, M, da) {
+      const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), s = w.radius * 2 / 64; if (!da(x, y, 60)) return;
+      cx.globalAlpha = 0.3; stDreh(B.sichel, x - p.vx * 0.03, y - p.vy * 0.03, uhr * 17 - 0.7, s, s); cx.globalAlpha = 1; stDreh(B.sichel, x, y, uhr * 17, s, s);
+    },
+    mond(S, p, w, M, da) {
+      const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), s = w.radius * 2 / 64, q = auftauchen(p); if (!da(x, y, 90)) return;
+      leuchten(B.silber, x, y, w.radius * 1.8, 0.8 * q); cx.globalAlpha = q; stDreh(B.sichel, x, y, p.w + uhr * 3, s, s);
+    }
+  };
 
   // ---------- Malen ----------
   const st = (s, x, y) => cx.drawImage(s.c, x - s.w / 2, y - s.h / 2, s.w, s.h);
@@ -282,33 +420,13 @@
     };
     verteilen(940, 130, r => r < 0.55 && 'rosette');
     verteilen(230, 70, r => r < 0.12 ? 'schutt' : r < 0.2 ? 'saeule' : r < 0.27 ? 'umgestuerzt' : r < 0.34 && 'mauer');
-    // Felder am Boden
-    for (const f of S.felder) {
-      if (!da(f.x, f.y, f.r + 300)) continue;
-      if (f.art === 'spur') {
-        const p = f.rest / f.dauer; cx.globalAlpha = Math.min(1, p * 2) * (0.75 + 0.2 * Math.sin(uhr * 11 + f.x));
-        cx.globalCompositeOperation = 'lighter'; cx.drawImage(B.glutschein.c, f.x - f.r * 1.25, f.y - f.r * 1.1, f.r * 2.5, f.r * 2.2); cx.globalCompositeOperation = 'source-over';
-        stDreh(B.glut2, f.x + Math.sin(f.y) * 6, f.y - 3 + Math.sin(uhr * 9 + f.y) * 2, 0, 0.9, 0.9 + 0.15 * Math.sin(uhr * 12 + f.x));
-      } else if (f.art === 'hagel') {
-        cx.globalAlpha = Math.min(1, f.rest * 2) * 0.55; cx.drawImage(B.eisschein.c, f.x - f.r * 1.2, f.y - f.r * 1.2, f.r * 2.4, f.r * 2.4);
-        cx.globalAlpha = Math.min(1, f.rest * 2) * 0.6; cx.strokeStyle = '#8fe4ff'; cx.lineWidth = 2; cx.setLineDash([9, 7]); cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.stroke(); cx.setLineDash([]);
-      } else if (f.dauer > 0) {
-        const p = 1 - f.rest / f.dauer; cx.globalAlpha = 0.25 + 0.45 * p; cx.strokeStyle = '#ff9a2b'; cx.lineWidth = 2.5; cx.beginPath(); cx.arc(f.x, f.y, f.r * (1.25 - 0.25 * p), 0, 6.283); cx.stroke();
-      }
-    }
-    cx.globalAlpha = 1;
+    const mitte = { x: X, y: Y, a };
+    for (const p of S.wirkungen) if (!(p.warte > 0) && UNTEN[p.art] && S.W.zauber[p.id]) { UNTEN[p.art](S, p, S.W.zauber[p.id], mitte, da); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
+    if (S.panzer) leuchten(B.eisschein, X, Y, G.Wirken.WEHR * (1 + S.W.weite) * 1.2, 0.4 + 0.08 * Math.sin(uhr * 3));
     // Kleine Funde, Truhen und Schreine
-    for (const f of S.funde) {
-      if (f.art === 'ding') continue;
-      const x = ip(f, 'x'), y = ip(f, 'y'); if (!da(x, y, f.art === 'splitter' ? 260 : 20)) continue;
-      if (f.art === 'splitter') {   // Splitter eines Anführers: Lichtsäule, Schein und Schweben
-        const l = B.strahls; cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.8 + 0.2 * Math.sin(uhr * 5); cx.drawImage(l.c, x - l.w / 2, y - l.h, l.w, l.h); cx.drawImage(B.eisschein.c, x - 70, y - 70, 140, 140); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
-        stDreh(B.splitter, x, y - 6 + Math.sin(uhr * 3) * 4, Math.sin(uhr * 1.7) * 0.25, 1, 1); continue;
-      }
-      st(f.art === 'glut' ? (f.n >= 8 ? B.glut3 : f.n > 1 ? B.glut2 : B.glut1) : B[f.art], x, y);
-    }
+    for (const f of S.funde) { const x = ip(f, 'x'), y = ip(f, 'y'); if (da(x, y, 20)) st(f.art === 'glut' ? (f.n >= 8 ? B.glut3 : f.n > 1 ? B.glut2 : B.glut1) : B[f.art], x, y); }
     for (const o of S.orte) if (o.art === 'fenster' && da(o.x, o.y, 330)) {   // glimmt zerbrochen und strahlt, wenn es wieder ganz ist
-      const f = fensterart(o), R = o.ganz ? 320 : 180 + 16 * Math.sin(uhr * (o.waechter ? 7 : 2)), l = { glut: B.goldschein, gabe: B.goldschein, frost: B.eisschein, sturm: B.lila }[f];
+      const f = fensterart(o), R = o.ganz ? 320 : 180 + 16 * Math.sin(uhr * (o.waechter ? 7 : 2)), l = { eis: B.eisschein, blitz: B.lila, wasser: B.gruen, licht: B.gelb, klinge: B.silber }[f] || B.goldschein;
       cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = o.ganz ? 0.9 : 0.55; cx.drawImage(l.c, o.x - R, o.y - 80 - R, 2 * R, 2 * R); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; st(B['fenster_' + f + (o.ganz ? 1 : 0)], o.x, o.y - 80);
     }
     for (const o of S.orte) if (o.art !== 'fenster' && da(o.x, o.y, 130)) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5; cx.drawImage((o.art === 'truhe' ? B.goldschein : B.eisschein).c, o.x - 115, o.y - 125, 230, 230); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; st(B[o.art], o.x, o.y - 10); }
@@ -321,7 +439,7 @@
     reihe.sort((p, q) => (p.art === 'engel') - (q.art === 'engel') || p.y - q.y);   // der Endgegner steht immer vor der Menge
     for (const e of reihe) {
       const [x, y] = druck(ip(e, 'x'), ip(e, 'y'), X, Y);
-      const s0 = B[e.art + (e.elite ? '!' : '')], s = e.starr > 0 ? B[e.art + (e.elite ? '!' : '') + '_e'] : e.wund ? B[e.art + (e.elite ? '!' : '') + '_w'] : s0;
+      const bild = e.art + (e.elite ? '!' : ''), s = B[bild + (e.starr > 0 ? '_e' : e.wund ? '_w' : e.lang > 0 ? '_k' : '')];
       const fuss = Math.max(e.r + 3, s.h * 0.44);   // so weit reicht die Figur unter ihre Mitte, der Trefferkreis sitzt im Körper
       cx.globalAlpha = 0.5; cx.drawImage(B.schatten.c, x - e.r * 1.4, y + fuss - e.r * 0.65, e.r * 2.8, e.r * 1.1); cx.globalAlpha = 1;
       if (e.elite) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5; const m = { eisig: B.eisschein, dornig: B.lila }[e.elite] || B.goldschein; const R = e.elite === 'eisig' ? 138 : 62; cx.drawImage(m.c, x - R, y - R, 2 * R, 2 * R); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
@@ -338,6 +456,8 @@
       if (e.elite === 'dornig' && e.tt > 3.8) { const q = 1 + 0.25 * Math.min(1, (e.tt - 3.8) / 0.5); sx *= q; sy *= q; }
       const my = y + fuss - s.h / 2 * sy + dy;
       stDreh(s, x, my, w, sx * wuchs, sy * wuchs);
+      if (e.brand > 1) { const q = uhr * 10 + e.nr; stDreh(B.flamme, x + Math.sin(q * 0.2) * e.r * 0.4, y - 1, 0.15 * Math.sin(q), 0.65, 0.7 + 0.15 * Math.sin(q * 1.3)); }
+      if (e.weihe > 0) { cx.strokeStyle = '#7df0d6'; cx.lineWidth = 2; cx.globalAlpha = 0.8; cx.beginPath(); cx.ellipse(x, y - e.r - 6, 9, 3.5, 0, 0, 6.283); cx.stroke(); cx.globalAlpha = 1; }
       if (e.art === 'succubus' && e.z === 1) {   // ihre Kugel leuchtet auf, bevor sie wirft
         const R = 12 + 26 * Math.min(1, e.t / 0.6); cx.globalCompositeOperation = 'lighter'; cx.drawImage(B.rosa.c, x + s.w * 0.29 - R, my - s.h * 0.25 - R, 2 * R, 2 * R); cx.globalCompositeOperation = 'source-over';
       }
@@ -345,39 +465,8 @@
     }
     if (abgang && !abgang.sieg) abgangVor(X, Y, hb, ho, hu);
     if (!abgang || !abgang.bruch) zauberin(S, X, Y);   // immer obenauf, damit sie im Gedränge sichtbar bleibt
-    // Geschosse
-    const wl = S.W.zauber.irrlicht;
-    if (wl) for (let i = 0; i < wl.anzahl; i++) { const q = S.dreh + (a - 1) * wl.dreh * N.DT + i / wl.anzahl * 6.283; stDreh(B.funke, X + Math.cos(q) * wl.radius, Y + Math.sin(q) * wl.radius, q + 1.571, wl.dick / 15, wl.dick / 15); }
-    for (const l of S.lichter) stDreh(B.funke, ip(l, 'x'), ip(l, 'y'), l.z ? Math.atan2(l.y - l.ay, l.x - l.ax) : uhr * 3, l.z ? 1.15 : 0.95, l.z ? 1.15 : 0.95);
-    if (S.W.zauber.gewitterkrone) {   // schwebt über ihrem Kopf
-      const y = Y - 62 + Math.sin(uhr * 2.4) * 3; cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.75; cx.drawImage(B.lila.c, X - 40, y - 40, 80, 80); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; stDreh(B.kugel, X, y, uhr * 2.6, 0.72, 0.72);
-    }
-    for (const p of S.schuss) {
-      const x = ip(p, 'x'), y = ip(p, 'y'); if (!da(x, y, 40)) continue;
-      if (p.art === 'lanze') { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.7; cx.drawImage(B.eisschein.c, x - 58, y - 58, 116, 116); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; stDreh(B.dorn, x, y, Math.atan2(p.vy, p.vx), 2.6, p.r / 10); continue; }
-      if (p.art === 'wirbel') {   // Bänder, die sich nach innen drehen
-        const auf = Math.min(1, p.rest * 3); cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5 * auf; const R = p.r * 1.1; cx.drawImage(B.lila.c, x - R, y - R, 2 * R, 2 * R); cx.globalCompositeOperation = 'source-over'; cx.lineCap = 'round';
-        for (let i = 0; i < 6; i++) { const q = (uhr * 0.9 + i / 6) % 1, r = p.r * (1 - q) + 16, w = i * 2.4 + uhr * 5; cx.globalAlpha = 0.85 * Math.min(1, q * 4) * auf; for (const [f, b] of [[BLEI, 7], ['#b9a0ff', 3.6]]) { cx.strokeStyle = f; cx.lineWidth = b; cx.beginPath(); cx.arc(x, y, r, w, w + 1.5); cx.stroke(); } }
-        cx.globalAlpha = 1; stDreh(B.kugel, x, y, uhr * 6, 1, 1); continue;
-      }
-      if (p.art === 'kugel') { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.6; const R = p.r * 1.15; cx.drawImage(B.lila.c, x - R, y - R, 2 * R, 2 * R); cx.globalAlpha = 0.9; cx.drawImage(B.lila.c, x - 42, y - 42, 84, 84); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; stDreh(B.kugel, x, y, uhr * 4); }
-      else stDreh(B[p.art], x, y, Math.atan2(p.vy, p.vx));
-    }
+    for (const p of S.wirkungen) if (!(p.warte > 0) && OBEN[p.art] && S.W.zauber[p.id]) { OBEN[p.art](S, p, S.W.zauber[p.id], mitte, da); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
     for (const p of S.feind) { const x = ip(p, 'x'), y = ip(p, 'y'); if (da(x, y, 20)) stDreh(B.dornfeind, x, y, Math.atan2(p.vy, p.vx)); }
-    for (const f of S.felder) {
-      if (f.art === 'stern' && f.dauer > 0) { const q = f.rest / f.dauer; stDreh(B.stern, f.x + 90 * q, f.y - 330 * q, uhr * 7); }
-      if (f.art === 'hagel' && da(f.x, f.y, f.r)) for (let i = 0; i < 9; i++) {
-        const q = (uhr * 2.2 + i * 0.37) % 1, n = Math.floor(uhr * 2.2 + i * 0.37), w = streu(n, i) * 6.283, r = Math.sqrt(streu(i, n + 5)) * f.r;
-        cx.globalAlpha = Math.min(1, f.rest * 3); stDreh(B.dorn, f.x + Math.cos(w) * r, f.y + Math.sin(w) * r - (1 - q) * 150, 1.571, 0.8, 0.8);
-      }
-    }
-    cx.globalAlpha = 1;
-    // Beute liegt über allem, damit man sie nicht übersieht
-    for (const f of S.funde) if (f.art === 'ding') {
-      const x = ip(f, 'x'), y = ip(f, 'y'), q = f.ding.guete; if (!da(x, y, 260)) continue;
-      const l = B['strahl' + q]; cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.75 + 0.2 * Math.sin(uhr * 4); cx.drawImage(l.c, x - l.w / 2, y - l.h, l.w, l.h); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
-      st(B['ding' + q + G.Beute.BASEN[f.ding.basis].bild], x, y - 4 + Math.sin(uhr * 3 + f.ding.nr) * 2);
-    }
     // Scherben und Effekte
     cx.lineWidth = 1.2; cx.strokeStyle = BLEI; cx.lineJoin = 'round';
     for (const s of scherben) {
@@ -412,15 +501,16 @@
     cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5; st(B.glutschein, x, y - 13); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
     if (S.schon > 0 && !abgang) cx.globalAlpha = 0.55;   // durchscheinend, solange nichts sie verletzt
     stDreh(schmerz > 0.6 || (abgang && !abgang.sieg) ? B.zauberin_w : s, x, y + dy, w, S.blick, 1); cx.globalAlpha = 1;
-    if (S.spiegel) { cx.globalAlpha = 0.6 + 0.2 * Math.sin(uhr * 4); cx.strokeStyle = '#a9e8ff'; cx.lineWidth = 2.5; cx.beginPath(); for (let i = 0; i <= 8; i++) { const q = i / 8 * 6.283 + uhr * 0.4; cx.lineTo(x + Math.cos(q) * 40, y + Math.sin(q) * 44); } cx.stroke(); cx.globalAlpha = 1; }
+    for (let i = 0; i < S.panzer; i++) {   // je Schicht eine Hülle aus Eisscheiben
+      const R = 37 + i * 8, d = uhr * (i % 2 ? -0.35 : 0.35), p = q => [x + Math.cos(q) * R, y + Math.sin(q) * R * 1.12];
+      cx.lineJoin = 'round'; cx.beginPath(); for (let k = 0; k <= 7; k++) cx.lineTo(...p(d + k / 7 * 6.283)); cx.closePath();
+      cx.globalAlpha = 0.13; cx.fillStyle = '#a9e8ff'; cx.fill(); cx.globalAlpha = 0.85; cx.strokeStyle = BLEI; cx.lineWidth = 5.5; cx.stroke(); cx.strokeStyle = i % 2 ? '#6cc9f5' : '#d9f7ff'; cx.lineWidth = 2.6; cx.stroke(); cx.globalAlpha = 1;
+    }
     const b = 46; cx.fillStyle = BLEI; cx.fillRect(x - b / 2 - 2, fuss + 5, b + 4, 10); cx.fillStyle = '#ff3b57'; cx.fillRect(x - b / 2, fuss + 7, b * Math.max(0, S.leben / S.W.leben), 6);
   }
-  // Pfeile am Rand zeigen auf Fenster, Truhen, Schreine, Splitter, Beute und den Endgegner
+  // Pfeile am Rand zeigen auf Fenster, Truhen, Schreine und den Endgegner
   function zeiger(S, X, Y, ho) {
     const ziele = S.orte.filter(o => !o.ganz).map(o => o.art === 'fenster' ? [o.x, o.y - 60, B['fenster_' + fensterart(o) + 1], FENSTERLICHT[fensterart(o)], 36] : [o.x, o.y, B[o.art], o.art === 'truhe' ? '#ffcf45' : '#7de0ff']);
-    for (const f of S.funde) if (f.art === 'splitter') ziele.push([f.x, f.y, B.splitter, '#fff0bd']);
-    const dinge = S.funde.filter(f => f.art === 'ding').sort((p, q) => q.ding.guete - p.ding.guete || Math.hypot(p.x - X, p.y - Y) - Math.hypot(q.x - X, q.y - Y)).slice(0, 3);
-    for (const f of dinge) ziele.push([f.x, f.y, B['ding' + f.ding.guete + G.Beute.BASEN[f.ding.basis].bild], Gr.FENSTER[f.ding.guete].leuchten || '#9aa3b8']);
     const e = S.endgegner && S.gegner.find(g => g.nr === S.endgegner); if (e) ziele.push([e.x, e.y, B.engel, '#ff3b30']);
     for (const [x, y, s, f, gross] of ziele) {
       const sx = (x - X) * zoom + breit / 2, sy = (y - Y + ho) * zoom, l = 30, r = breit - 30, o = 138, u = hoch - 64;

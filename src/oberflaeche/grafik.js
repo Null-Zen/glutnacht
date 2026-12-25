@@ -55,48 +55,19 @@
   };
   Object.assign(FIGUREN, G.Daemonen);
 
-  // ---------- Ausrüstung, 64 × 64 ----------
-  const DINGE = {
-    stab: () => glas([['#a8642a', '9,63 3,58 36,23 41,28'], ['#ffcf45', '15,57 9,52 13,47.5 19,52.5']], 5) + glas([['#2fb8a0', '34,31 20,24 33,19'], ['#1c8f80', '37,32 45,45 48,31']], 4, 1.5) +
-      glas([['#ffe08a', '52,-2 35,13 48,17'], ['#ffb52e', '52,-2 65,13 48,17'], ['#ff6a1f', '35,13 48,17 40,31'], ['#d93a10', '65,13 48,17 40,31']], 5),
-    dolch: () => glas([['#d8f3ff', '32,2 32,38 25,36 24,14'], ['#8fc6e8', '32,2 40,14 39,36 32,38']], 5) + glas([['#ffcf45', '16,36 48,36 45,43 19,43'], ['#a3234e', '28,43 36,43 35,55 29,55'], ['#ffcf45', '32,53 37,57.5 32,62 27,57.5']], 5),
-    kugel: () => glas(kranz(32, 27, 9, 22, 7, ['#6b5cf0', '#8f7bff', '#4b3fd0', '#a99bff'], 0.3).concat([['#e6dcff', 'M32 18a9 9 0 1 0 .01 0Z']]), 5) +
-      glas([['#ffcf45', '14,48 50,48 46,55 18,55'], ['#c98a1f', '18,55 46,55 52,62 12,62']], 5),
-    krone: () => glas([['#ffcf45', '10,46 5,18 20,31'], ['#ffe08a', '10,46 20,31 32,8 32,45'], ['#f0a92c', '54,46 44,31 32,8 32,45'], ['#d98a1b', '54,46 59,18 44,31'], ['#ffcf45', '9,46 32,44 55,46 53,56 32,54 11,56']], 5) +
-      glas([['#ff3b57', '32,24 37,32 32,40 27,32'], ['#3fc7ff', '16,49 20,50.5 16,53 13,50.5'], ['#3fc7ff', '48,49 51,50.5 48,53 44,50.5']], 2, 1.3),
-    robe: () => glas(spiegeln([['#b13fd6', '32,12 32,34 21,34 19,14 25,7'], ['#7a2ba8', '19,14 21,30 13,42 4,36 11,18'], ['#d766f2', '32,34 32,60 11,60 21,34']], 64)) + glas([['#ffcf45', '20,32 44,32 45,37 19,37'], ['#ffcf45', '32,12 25,7 39,7']], 2, 1.5),
-    stiefel: () => glas([['#d9692b', '18,6 36,6 35,24 19,24'], ['#a8431a', '19,24 35,24 36,40 18,44'], ['#e88a3f', '18,44 36,40 52,48 54,56 18,56'], ['#5b2a16', '16,56 55,56 55,61 16,61']], 5) + glas([['#ffcf45', '16,4 38,4 37,11 17,11']], 3, 1.5),
-    ring: () => glas(kranz(32, 41, 11, 19, 8, ['#ffcf45', '#f0a92c', '#ffe08a', '#d98a1b'], 0.2), 5) + glas([['#7dffcf', '32,3 22,12 32,16'], ['#2fd6a0', '32,3 42,12 32,16'], ['#17a67a', '22,12 32,16 32,27'], ['#0d7d5c', '42,12 32,16 32,27']], 5),
-    amulett: () => linie('M12 4Q14 28 32 30Q50 28 52 4', 6) + '<path d="M12 4Q14 28 32 30Q50 28 52 4" fill="none" stroke="#ffcf45" stroke-width="2.4" stroke-dasharray="3 2.2"/>' +
-      glas(kranz(32, 44, 7, 16, 8, ['#ff3b57', '#ff7a8c', '#c8163a', '#ff5a72'], 0.39).concat([['#ffe9b0', 'M32 37a7 7 0 1 0 .01 0Z']]), 5)
-  };
-
-  Object.assign(DINGE, {
-    rute: () => glas([['#e9dcc0', '10,60 6,55 34,24 39,29'], ['#a8987a', '16,54 11.5,49 17,43 22,47.5'], ['#a8987a', '27,41 22.5,37 27.5,31 32,36']], 5) +
-      glas([['#d8f3ff', '46,2 42,14 50,16'], ['#8fe4ff', '61,13 50,16 53,24'], ['#6fb8ff', '42,14 50,16 40,30'], ['#5b8cf0', '50,16 53,24 40,30'], ['#fff6c9', '46,2 61,13 50,16']], 5),
-    buch: () => glas([['#1c7a6a', '10,10 44,5 44,52 10,57'], ['#f3e6c8', '44,5 54,10 54,55 44,52'], ['#125a4e', '10,57 44,52 54,55 20,61']], 5) + glas([['#ffcf45', '27,18 36,29 27,42 18,31'], ['#ff5a72', '27,25 31,30 27,36 23,31']], 2.5, 1.4),
-    schild: () => glas(spiegeln([['#3f8fd6', '32,4 32,30 9,30 8,10'], ['#2563ad', '9,30 32,30 32,61 15,47']], 64)) + glas([['#ffcf45', '32,17 43,30 32,45 21,30'], ['#ffe9b0', '32,24 37,30 32,37 27,30']], 3, 1.5),
-    kapuze: () => glas(spiegeln([['#3fae6c', '32,3 32,16 20,24 15,42 7,30 14,12'], ['#2a8152', '7,30 15,42 20,52 10,60 3,50'], ['#58c684', '20,52 32,58 32,63 10,60']], 64)) + '<path d="M32 17L44 25L48 42L43 51L32 57L21 51L16 42L20 25Z" fill="' + BLEI + '"/>',
-    reif: () => glas([['#cfd8ea', '4,36 12,22 20,30 14,44'], ['#eef3ff', '20,30 32,24 32,40 14,44'], ['#aab6d0', '44,30 32,24 32,40 50,44'], ['#8c99b6', '60,36 52,22 44,30 50,44']], 5) + glas([['#7de0ff', '32,8 24,24 32,28'], ['#3fa9f0', '32,8 40,24 32,28'], ['#2b7fd0', '24,24 32,28 32,46'], ['#1d5fae', '40,24 32,28 32,46']], 4, 1.5),
-    harnisch: () => glas(spiegeln([['#7f93b8', '26,8 32,14 32,28 18,28 14,14'], ['#c0cbe0', '14,14 18,28 6,30 3,18'], ['#5f7299', '18,28 32,28 32,43 17,43'], ['#8fa2c6', '17,43 32,43 32,60 13,57']], 64)) + glas([['#ff5a72', '32,20 37,26 32,33 27,26']], 3, 1.4),
-    handschuhe: () => glas([['#c98a4a', '16,34 14,12 21,10 25,26'], ['#e0a663', '25,26 23,5 31,4 33,25'], ['#c98a4a', '33,25 34,7 41,9 41,28'], ['#e0a663', '41,30 48,18 55,22 45,42'], ['#b0733a', '16,34 25,26 41,28 45,42 40,48 18,48']], 5) + glas([['#7a2ba8', '15,47 43,47 46,60 12,60'], ['#ffcf45', '15,47 43,47 44,51.5 14,51.5']], 4, 1.5),
-    guertel: () => glas([['#8a4a22', '2,24 20,28 20,44 3,41'], ['#a8642a', '20,28 44,28 44,44 20,44'], ['#7a3f1c', '44,28 62,24 61,41 44,44']], 5) + glas([['#ffcf45', '22,20 42,20 42,26 22,26'], ['#f0a92c', '36,26 42,26 42,46 36,46'], ['#ffe08a', '22,26 28,26 28,46 22,46'], ['#d98a1b', '22,46 42,46 42,52 22,52'], ['#3fc7ff', '32,29 36,36 32,43 28,36']], 4, 1.4)
-  });
+  // Für die Leiste im Lager, 64 × 64
+  const BUCH = () => glas([['#1c7a6a', '10,10 44,5 44,52 10,57'], ['#f3e6c8', '44,5 54,10 54,55 44,52'], ['#125a4e', '10,57 44,52 54,55 20,61']], 5) + glas([['#ffcf45', '27,18 36,29 27,42 18,31'], ['#ff5a72', '27,25 31,30 27,36 23,31']], 2.5, 1.4);
 
   // ---------- Kleines am Boden, 32 × 32 ----------
   const KLEIN = {
     glut: () => glas([['#ffe08a', '16,5 9,16 16,18'], ['#ff9a2b', '16,5 23,16 16,18'], ['#ff6a1f', '9,16 16,18 16,28'], ['#d93a10', '23,16 16,18 16,28']], 3.4, 1.3),
     gold: () => glas(kranz(16, 16, 4, 9, 6, ['#ffcf45', '#f0a92c', '#ffe08a'], 0).concat([['#fff0bd', 'M16 12a4 4 0 1 0 .01 0Z']]), 3.4, 1.2),
-    trank: () => glas([['#cfe9ef', '13,4 19,4 19,11 13,11'], ['#ff3b57', '13,11 16,11 16,29 7,25 8,17'], ['#b3123f', '16,11 19,11 24,17 25,25 16,29']], 3.4, 1.3),
-    funke: () => glas([['#fff3b8', '27,16 17,10 15,16'], ['#ffc53d', '27,16 17,22 15,16'], ['#ff7a1c', '17,10 3,14 15,16'], ['#e8480f', '17,22 3,18 15,16']], 2.6, 1),
-    dorn: () => glas([['#f2fdff', '30,16 12,11 10,16'], ['#8fe4ff', '30,16 12,21 10,16'], ['#4fb8f0', '12,11 2,16 10,16'], ['#2c8bd0', '12,21 2,16 10,16']], 2.6, 1)
+    trank: () => glas([['#cfe9ef', '13,4 19,4 19,11 13,11'], ['#ff3b57', '13,11 16,11 16,29 7,25 8,17'], ['#b3123f', '16,11 19,11 24,17 25,25 16,29']], 3.4, 1.3)
   };
 
   Object.assign(KLEIN, {
     sog: () => glas(kranz(16, 16, 5, 13, 8, ['#7dffcf', '#2fd6a0', '#b9ffe6', '#17a67a'], 0.2).concat([['#fff', 'M16 11a5 5 0 1 0 .01 0Z']]), 3.4, 1.2),
-    splitter: () => glas([['#fff6d0', '17,1 24,9 17,14'], ['#ffb52e', '17,1 9,8 17,14'], ['#ff7a1c', '9,8 6,19 17,14'], ['#8fe4ff', '24,9 26,18 17,14'], ['#3b9fdd', '26,18 19,31 17,14'], ['#8a63e0', '6,19 19,31 17,14']], 3, 1.2),
     dornfeind: () => glas([['#ff86ba', '29,16 15,10 13,16'], ['#d93a84', '29,16 15,22 13,16'], ['#2fc4a2', '15,10 4,16 13,16'], ['#17806f', '15,22 4,16 13,16']], 3, 1.1),
-    kugel: () => glas(kranz(16, 16, 5, 12, 7, ['#8f7bff', '#c9b8ff', '#6b5cf0'], 0.4).concat([['#fffbe0', 'M16 11a5 5 0 1 0 .01 0Z']]), 3, 1.2),
     stern: () => glas([['#fff3b8', '16,2 20,12 16,16 12,12'], ['#ffc53d', '30,16 20,20 16,16 20,12'], ['#ff7a1c', '16,30 12,20 16,16 20,20'], ['#ffc53d', '2,16 12,12 16,16 12,20']], 3, 1.2)
   });
 
@@ -119,31 +90,92 @@
       kranz(115, 115, 14, 39, 8, ['#423117', '#411a24', '#352817'], 0)), 4, 2.6)]
   };
 
-  // ---------- Zauber, 48 × 48 ----------
+  // ---------- Bausteine für Zauber ----------
   const flamme = (x, y, k, a, b, c) => [[a, `${x},${y - 14 * k} ${x - 9 * k},${y} ${x},${y + 2 * k}`], [b, `${x},${y - 14 * k} ${x + 9 * k},${y} ${x},${y + 2 * k}`], [c, `${x - 9 * k},${y} ${x},${y + 2 * k} ${x + 9 * k},${y} ${x},${y + 11 * k}`]];
   const blitz = (x, y, k) => [['#fff6c9', `${x + 3 * k},${y - 17 * k} ${x - 9 * k},${y + 2 * k} ${x},${y + 2 * k}`], ['#ffd84a', `${x + 3 * k},${y - 17 * k} ${x + 1 * k},${y - 4 * k} ${x + 9 * k},${y - 4 * k} ${x},${y + 2 * k}`], ['#b48cf5', `${x},${y + 2 * k} ${x + 9 * k},${y - 4 * k} ${x - 5 * k},${y + 18 * k}`]];
   const herz = (a, b, c, d) => glas([[a, '24,14 17,7 7,11 6,21 24,24'], [b, '24,14 31,7 41,11 42,21 24,24'], [c, '6,21 24,24 24,42'], [d, '42,21 24,24 24,42']], 4.5, 1.6);
   const splitter = (x, y, k) => [['#f2fdff', `${x},${y - 12 * k} ${x - 5 * k},${y} ${x},${y + 2 * k}`], ['#8fe4ff', `${x},${y - 12 * k} ${x + 5 * k},${y} ${x},${y + 2 * k}`], ['#4fb8f0', `${x - 5 * k},${y} ${x},${y + 2 * k} ${x + 5 * k},${y} ${x},${y + 10 * k}`]];
+  const drehen = (w, x, y, inhalt) => `<g transform="rotate(${w} ${x} ${y})">${inhalt}</g>`;
+  // Schwert mit der Spitze nach oben, Mitte auf (x, y), b macht es breiter
+  const schwert = (x, y, k, b) => {
+    const p = l => l.map(([a, c]) => (x + a * k * (b || 1)).toFixed(1) + ',' + (y + c * k).toFixed(1)).join(' '), blei = 4 * k * Math.sqrt(b || 1);
+    return glas([['#f4f8ff', p([[0, -26], [-4, -19], [-3, 10], [0, 10]])], ['#a9bbdc', p([[0, -26], [4, -19], [3, 10], [0, 10]])]], blei, 1.2) +
+      glas([['#ffcf45', p([[-8, 10], [8, 10], [6.5, 14], [-6.5, 14]])], ['#7a2ba8', p([[-2, 14], [2, 14], [2, 21], [-2, 21]])], ['#ffcf45', p([[0, 20], [3, 23], [0, 26], [-3, 23]])]], blei * 0.85, 1.1);
+  };
+  // Mondsichel, die Schneide zeigt nach links, r: Größe
+  const sichel = (x, y, r, a, b) => {
+    const p = (u, v) => (x + u * r).toFixed(1) + ' ' + (y + v * r).toFixed(1), R = (r * 0.896).toFixed(1);
+    return glas([[a, `M${p(0.454, -0.891)}A${r} ${r} 0 0 0 ${p(-1, 0)}L${p(-0.35, 0)}A${R} ${R} 0 0 1 ${p(0.454, -0.891)}Z`], [b, `M${p(0.454, 0.891)}A${r} ${r} 0 0 1 ${p(-1, 0)}L${p(-0.35, 0)}A${R} ${R} 0 0 0 ${p(0.454, 0.891)}Z`]], 4.5, 1.5);
+  };
+  const KERN = (x, y, r, f) => [[f, `M${x} ${y - r}a${r} ${r} 0 1 0 .01 0Z`]];
+  const strahlen = (x, y, r0, r1, n, farben, dreh) => Array.from({ length: n }, (_, i) => { const a = (dreh || 0) + i / n * 6.2832, b = 3.1416 / n * 0.8, p = (r, w) => (x + Math.cos(w) * r).toFixed(1) + ',' + (y + Math.sin(w) * r).toFixed(1); return [farben[i % farben.length], p(r0, a - b) + ' ' + p(r1, a) + ' ' + p(r0, a + b)]; });
+
+  // ---------- Was Zauber ins Feld setzen: [Breite, Höhe, Inhalt] ----------
+  const WIRKUNG = {
+    ball: [36, 36, () => glas(kranz(18, 18, 6, 14, 8, ['#ff8a1f', '#e8480f', '#ffb52e', '#d93a10'], 0.3).concat(KERN(18, 18, 6, '#fff3b8')), 4, 1.4)],
+    flamme: [26, 35, () => glas([['#d93a10', 'M13 2Q24 13 24 23Q24 33 13 33Q2 33 2 23Q2 16 7 11Q8 17 11 17Q14 11 13 2Z'], ['#ffb52e', 'M13 14Q19 20 18.5 25Q18 31 13 31Q8 31 8 26Q8 22 12 20Q14 18 13 14Z']], 3, 1.3)],
+    walze: [120, 120, () => glas(strahlen(60, 60, 40, 57, 12, ['#ffc53d', '#ff7a1c'], 0.1).concat(kranz(60, 60, 26, 44, 12, ['#e8480f', '#ff8a1f', '#d93a10', '#ffb52e'], 0.2), kranz(60, 60, 10, 26, 7, ['#ffc53d', '#ff9a2b'], 0), KERN(60, 60, 10, '#fff3b8')), 5, 2)],
+    scherbe: [32, 32, () => glas([['#f2fdff', '30,16 12,11 10,16'], ['#8fe4ff', '30,16 12,21 10,16'], ['#4fb8f0', '12,11 2,16 10,16'], ['#2c8bd0', '12,21 2,16 10,16']], 2.6, 1)],
+    wolke: [130, 70, () => glas([['#6d5fa8', '8,40 14,22 34,16 40,38'], ['#a99bd6', '34,16 52,5 76,8 70,34 40,38'], ['#8677c2', '76,8 100,14 108,32 70,34'], ['#5a4b92', '108,32 122,42 116,54 84,56 70,34'], ['#4a3d7c', '8,40 40,38 46,58 18,56'], ['#3d3268', '40,38 70,34 84,56 46,58']], 5, 1.8)],
+    flasche: [28, 34, () => glas([['#f0a92c', '10,3 18,3 18,8 10,8'], ['#e6fbf6', '10,8 18,8 18,14 10,14'], ['#7df0d6', '10,14 14,14 14,31 4,27 5,19'], ['#1fae94', '14,14 18,14 23,19 24,27 14,31']], 3.4, 1.3)],
+    becken: [160, 160, () => '<g opacity=".82">' + glas(kranz(80, 80, 52, 76, 14, ['#0f7a68', '#14917b', '#0b6456'], 0.1).concat(kranz(80, 80, 24, 52, 9, ['#1fae94', '#17977f', '#2bc4a6'], 0.4), KERN(80, 80, 24, '#7df0d6')), 3, 2.4) + '</g>'],
+    flut: [76, 200, () => {
+      const p = (s, d) => (3 + d + 30 * Math.sin(Math.PI * s)).toFixed(1) + ',' + (4 + s * 192).toFixed(1), l = [];
+      for (let i = 0; i < 6; i++) { const a = i / 6, b = (i + 1) / 6, m = (a + b) / 2; l.push([i % 2 ? '#0f7a68' : '#14917b', p(a, 0) + ' ' + p(a, 14) + ' ' + p(b, 14) + ' ' + p(b, 0)], [i % 2 ? '#2bc4a6' : '#1fae94', p(a, 14) + ' ' + p(a, 26) + ' ' + p(m, 28) + ' ' + p(b, 26) + ' ' + p(b, 14)], [i % 2 ? '#d9fff6' : '#a6f7e6', 'M' + p(a, 26) + 'Q' + p(a, 41) + ' ' + p(m, 40) + 'Q' + p(b, 41) + ' ' + p(b, 26) + 'L' + p(m, 28) + 'Z']); }
+      return glas(l, 5, 1.8);
+    }],
+    schwert: [24, 60, () => schwert(12, 30, 1.05)],
+    sichel: [70, 70, () => drehen(180, 35, 35, sichel(43, 35, 31, '#f4f8ff', '#9fb4dc'))]
+  };
+
+  // ---------- Zauber, 48 × 48 ----------
+  const pfeil = (x, y, w, f) => drehen(w, x, y, glas([[f, `${x + 7},${y} ${x - 5},${y - 4.5} ${x - 2},${y} ${x - 5},${y + 4.5}`]], 2.6, 1));
+  const linse = (x, y, r, a, b, c) => glas(kranz(x, y, r * 0.7, r, 10, ['#ffcf45', '#d98a1b', '#ffe08a'], 0.2).concat([[a, `M${x - r * 0.7} ${y}A${r * 0.7} ${r * 0.7} 0 0 1 ${x + r * 0.7} ${y}Z`], [b, `M${x - r * 0.7} ${y}A${r * 0.7} ${r * 0.7} 0 0 0 ${x} ${y + r * 0.7}L${x} ${y}Z`], [c, `M${x} ${y + r * 0.7}A${r * 0.7} ${r * 0.7} 0 0 0 ${x + r * 0.7} ${y}L${x} ${y}Z`]]), 4, 1.4) + `<path d="M${x - r * 0.42} ${y - r * 0.2}q${r * 0.1} ${-r * 0.24} ${r * 0.36} ${-r * 0.26}" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>`;
   const ZEICHEN = {
-    funken: () => glas(flamme(30, 22, 1.05, '#ffe08a', '#ffb52e', '#ff6a1f'), 4.5, 1.5) + glas(flamme(13, 34, 0.6, '#ffe08a', '#ff9a2b', '#e8480f'), 3.5, 1.2),
-    irrlicht: () => '<circle cx="24" cy="25" r="15" fill="none" stroke="#ff9a2b" stroke-width="2" stroke-dasharray="4 4"/>' + glas(flamme(24, 11, 0.62, '#ffe08a', '#ff9a2b', '#e8480f'), 3.5, 1.2) + glas(flamme(10, 34, 0.62, '#ffe08a', '#ff9a2b', '#e8480f'), 3.5, 1.2) + glas(flamme(38, 34, 0.62, '#ffe08a', '#ff9a2b', '#e8480f'), 3.5, 1.2),
-    zunder: () => glas([0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i / 8 * 6.283, p = (r, w) => (24 + Math.cos(w) * r).toFixed(1) + ',' + (24 + Math.sin(w) * r).toFixed(1); return [i % 2 ? '#ffc53d' : '#ff6a1f', p(5, a - 0.39) + ' ' + p(i % 2 ? 15 : 20, a) + ' ' + p(5, a + 0.39) + ' 24,24']; }), 4.5, 1.4),
-    glutspur: () => glas(flamme(12, 28, 0.75, '#ffe08a', '#ffb52e', '#ff6a1f'), 4, 1.3) + glas(flamme(36, 28, 0.75, '#ffe08a', '#ffb52e', '#ff6a1f'), 4, 1.3) + glas(flamme(24, 25, 1.05, '#fff3b8', '#ffc53d', '#ff7a1c'), 4, 1.4) + glas([['#a83210', '4,37 44,37 40,43 8,43']], 3, 1.2),
+    // Feuer
+    feuerball: () => glas([['#ffb52e', '4,4 25,15 16,25'], ['#ff7a1c', '3,17 14,20 12,29'], ['#ff7a1c', '18,3 29,12 20,14']], 3.5, 1.3) + glas(kranz(30, 30, 6, 14, 8, ['#ff8a1f', '#e8480f', '#ffb52e', '#d93a10'], 0.3).concat(KERN(30, 30, 6, '#fff3b8')), 4.5, 1.4),
     sternenfall: () => glas([['#a83210', '8,5 14,4 27,22 22,27'], ['#d93a10', '4,14 9,10 22,27 17,29']], 3.5, 1.3) + '<g transform="translate(13 14) scale(1.05)">' + KLEIN.stern() + '</g>',
+    feuerwalze: () => glas(strahlen(24, 21, 13, 20, 10, ['#ffc53d', '#ff7a1c'], 0.1).concat(kranz(24, 21, 6, 14, 8, ['#e8480f', '#ff9a2b', '#d93a10'], 0.2), KERN(24, 21, 6, '#fff3b8')), 4.5, 1.4) + glas([['#a83210', '3,41 45,41 41,46 7,46']], 3, 1.2),
+    sonnensturz: () => glas([['#d93a10', '3,3 17,8 8,17'], ['#ffb52e', '20,2 24,10 15,9'], ['#ffb52e', '2,20 10,24 9,15']], 3.5, 1.3) + glas(strahlen(28, 28, 11, 19.5, 10, ['#ffcf45', '#ff7a1c'], 0).concat(kranz(28, 28, 5, 12, 8, ['#ffe08a', '#ffc53d'], 0.2), KERN(28, 28, 5, '#fffbe0')), 4.5, 1.4),
+    feuersturm: () => glas([['#ffe08a', 'M6 8Q24 1 42 8Q43 15 24 16Q5 15 6 8Z'], ['#ffb52e', 'M10 18Q25 23 39 17Q38 26 24 26Q12 25 10 18Z'], ['#ff7a1c', 'M15 28Q25 32 34 27Q33 35 25 35Q17 34 15 28Z'], ['#d93a10', 'M20 37Q26 39 30 36Q29 43 22 46Q24 41 20 37Z']], 4, 1.5),
+    // Eis
+    frostwelle: () => glas(kranz(24, 24, 14, 21, 12, ['#d9f7ff', '#8fe4ff', '#4fb8f0'], 0.1), 4.5, 1.6) + glas(kranz(24, 24, 4, 9, 8, ['#8fe4ff', '#4fb8f0'], 0.1), 3.4, 1.3),
+    scherbenfrost: () => [0, 72, 144, 216, 288].map(w => drehen(w, 24, 24, glas(splitter(24, 13, 0.85), 3.4, 1.2))).join('') + glas(KERN(24, 24, 4.5, '#fff'), 2.6, 1),
+    eispanzer: () => glas([['#f2fdff', '24,3 24,24 6,13'], ['#a9e8ff', '24,3 42,13 24,24'], ['#6cc9f5', '6,13 24,24 6,35'], ['#3b9fdd', '42,13 42,35 24,24'], ['#4fb8f0', '6,35 24,24 24,45'], ['#2c8bd0', '42,35 24,45 24,24']], 5, 1.7) + '<path d="M13 17l6-4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
+    frostbluete: () => [0, 60, 120, 180, 240, 300].map((w, i) => drehen(w, 24, 24, glas([[i % 2 ? '#8fe4ff' : '#d9f7ff', '24,3 17,12 24,21'], [i % 2 ? '#3b9fdd' : '#6cc9f5', '24,3 31,12 24,21']], 3.2, 1.2))).join('') + glas(kranz(24, 24, 2.5, 6.5, 6, ['#ffcf45', '#ffe08a'], 0), 2.6, 1),
+    spiegelsaal: () => { const s = (x, y, k) => glas([['#f2fdff', `${x},${y - 14 * k} ${x},${y} ${x - 9 * k},${y - 3 * k}`], ['#a9e8ff', `${x},${y - 14 * k} ${x + 9 * k},${y - 3 * k} ${x},${y}`], ['#6cc9f5', `${x - 9 * k},${y - 3 * k} ${x},${y} ${x},${y + 14 * k}`], ['#3b9fdd', `${x + 9 * k},${y - 3 * k} ${x},${y} ${x},${y + 14 * k}`]], 3.6, 1.3); return s(10, 24, 0.95) + s(38, 24, 0.95) + s(24, 24, 1.45); },
+    // Blitz
+    kettenblitz: () => '<path d="M9 34L19 14L29 32L40 13" fill="none" stroke="' + BLEI + '" stroke-width="8" stroke-linejoin="round"/><path d="M9 34L19 14L29 32L40 13" fill="none" stroke="#b48cf5" stroke-width="4" stroke-linejoin="round"/>' + [[9, 34], [19, 14], [29, 32], [40, 13]].map(([x, y]) => glas([['#ffe14d', `${x},${y - 5.5} ${x + 5.5},${y} ${x},${y + 5.5} ${x - 5.5},${y}`]], 3, 1)).join(''),
+    donnerkeil: () => glas(blitz(24, 23, 1.2), 5, 1.6) + glas([['#8f7bff', '4,42 16,38 13,46'], ['#8f7bff', '44,42 32,38 35,46']], 3, 1.2),
+    gewitterwolke: () => glas([['#a99bd6', '4,17 13,6 24,4 24,18'], ['#7d6cb8', '24,4 35,6 44,17 24,18']], 4.5) + glas(blitz(24, 29, 0.9), 4, 1.4),
+    himmelsfeuer: () => glas(flamme(11, 35, 0.8, '#ffb52e', '#ff7a1c', '#d93a10'), 3.4, 1.2) + glas(flamme(37, 35, 0.8, '#ffb52e', '#ff7a1c', '#d93a10'), 3.4, 1.2) + glas(blitz(24, 21, 1.1), 5, 1.6),
+    polarlicht: () => glas([['#7dffcf', 'M3 16Q14 3 24 12Q34 21 45 7L45 16Q34 30 24 21Q14 12 3 25Z'], ['#7de0ff', 'M3 26Q14 13 24 22Q34 31 45 17L45 26Q34 40 24 31Q14 22 3 35Z'], ['#a98bff', 'M3 36Q14 23 24 32Q34 41 45 27L45 36Q34 50 24 41Q14 32 3 45Z']], 4, 1.5),
+    // Weihwasser
+    weihwasser: () => glas([['#f0a92c', '18,2 30,2 30,8 18,8'], ['#e6fbf6', '19,8 29,8 29,17 19,17'], ['#7df0d6', '19,17 24,17 24,45 7,39 9,26'], ['#1fae94', '24,17 29,17 39,26 41,39 24,45']], 4.5, 1.6) + glas([['#fff6d8', '21.5,24 26.5,24 26.5,28 31,28 31,32.5 26.5,32.5 26.5,39 21.5,39 21.5,32.5 17,32.5 17,28 21.5,28']], 1.6, 0.8),
+    gnadenquell: () => glas([['#0f7a68', 'M3 34Q24 24 45 34Q43 45 24 46Q5 45 3 34Z'], ['#1fae94', 'M10 34Q24 28 38 34Q36 40 24 41Q12 40 10 34Z']], 4.5, 1.5) + glas([['#d9fff6', '24,3 15,18 24,22'], ['#7df0d6', '24,3 33,18 24,22'], ['#2bc4a6', '15,18 24,22 33,18 24,31']], 4, 1.4),
+    flutwelle: () => glas([['#0f7a68', 'M2 44Q4 22 22 14L22 44Z'], ['#1fae94', 'M22 14Q34 8 44 16Q34 17 33 26Q33 36 46 44L22 44Z']], 4.5, 1.6) + glas([['#d9fff6', 'M11 21Q22 4 38 6Q46 9 45 18Q38 10 28 14Q18 16 11 21Z']], 3.4, 1.3),
+    gral: () => glas([['#7df0d6', 'M9 11Q24 3 39 11Q24 18 9 11Z'], ['#ffcf45', 'M8 12Q24 20 24 20L24 33Q9 30 8 12Z'], ['#d98a1b', 'M40 12Q24 20 24 20L24 33Q39 30 40 12Z'], ['#f0a92c', '21,33 27,33 28,40 20,40'], ['#ffcf45', '13,40 35,40 38,46 10,46']], 4.5, 1.6),
+    gletscher: () => glas([['#d9f7ff', '16,6 4,42 18,42'], ['#6cc9f5', '16,6 18,42 29,42 24,20'], ['#a9e8ff', '34,14 26,42 36,42'], ['#3b9fdd', '34,14 36,42 46,42']], 4.5, 1.6) + glas([['#1fae94', '2,42 46,42 42,47 6,47']], 3, 1.2),
+    // Licht
+    lichtstrahl: () => glas([['#fff6c9', '14,30 41,2 46,7'], ['#ffd84a', '14,30 46,7 47,16 18,34'], ['#f0a92c', '14,30 33,1 41,2']], 4, 1.4) + glas(kranz(14, 34, 4, 11, 8, ['#c21f45', '#ffcf45', '#2457c9', '#ffe08a'], 0.2).concat(KERN(14, 34, 4, '#fff')), 4, 1.3),
+    sonnenrad: () => glas(kranz(24, 24, 17, 21.5, 12, ['#ffcf45', '#d98a1b', '#ffe08a'], 0), 4.2, 1.4) + glas(strahlen(24, 24, 5, 18, 6, ['#fff6c9', '#ffd84a'], 0.26), 3.4, 1.3) + glas(KERN(24, 24, 5, '#c21f45'), 2.6, 1),
+    prisma: () => glas([['#fff6c9', '1,28 18,23 18,27']], 3, 1.1) + glas([['#ff5a72', '30,20 47,8 47,15'], ['#ffcf45', '31,23 47,15 47,23'], ['#2fd6a0', '32,26 47,23 47,31'], ['#6fa8ff', '33,29 47,31 47,40']], 3, 1.1) + glas([['#f4f8ff', '24,6 12,38 24,38'], ['#a9bbdc', '24,6 24,38 36,38']], 4.5, 1.6),
+    mittagssonne: () => glas(strahlen(24, 24, 13, 22.5, 14, ['#ffcf45', '#ff8a1f'], 0).concat(kranz(24, 24, 7, 14, 10, ['#ffe08a', '#ffc53d', '#ffb52e'], 0.1), KERN(24, 24, 7, '#fffbe0')), 4.5, 1.4),
+    regenbogen: () => { const b = (r, f) => [f, `M${24 - r} 38A${r} ${r} 0 0 1 ${24 + r} 38L${24 + r - 5} 38A${r - 5} ${r - 5} 0 0 0 ${24 - r + 5} 38Z`]; return glas([b(22, '#ff5a72'), b(17, '#ffcf45'), b(12, '#2fd6a0'), b(7, '#6fa8ff')], 4, 1.5) + glas([['#f4f8ff', '2,38 24,36 46,38 42,45 6,45']], 3.4, 1.2); },
+    // Klinge
+    geisterklinge: () => drehen(45, 24, 24, schwert(24, 24, 0.95)),
+    klingenkranz: () => [0, 120, 240].map(w => drehen(w, 24, 24, drehen(90, 24, 9, schwert(24, 9, 0.62, 1.5)))).join('') + '<circle cx="24" cy="24" r="6" fill="none" stroke="#a9bbdc" stroke-width="2" stroke-dasharray="3 3"/>',
+    mondsichel: () => drehen(-35, 24, 24, sichel(29, 24, 21, '#f4f8ff', '#9fb4dc')),
+    klingensturm: () => [0, 90, 180, 270].map(w => drehen(w, 24, 24, drehen(28, 24, 12, schwert(24, 12.5, 0.46, 1.9)))).join('') + glas(kranz(24, 24, 2.5, 6, 6, ['#b48cf5', '#8f7bff'], 0), 2.6, 1),
+    doppelmond: () => drehen(20, 24, 24, sichel(24, 24, 20, '#f4f8ff', '#9fb4dc')) + drehen(200, 24, 24, sichel(24, 24, 20, '#fff3b8', '#f0a92c')),
+    // Linsen
+    glutlinse: () => linse(24, 24, 20, '#ff9a2b', '#e8480f', '#c92f10') + glas(flamme(24, 26, 0.6, '#ffe08a', '#ffc53d', '#ff7a1c'), 3, 1.1),
+    frostlinse: () => linse(24, 24, 20, '#8fe4ff', '#3b9fdd', '#1f6fa8') + glas(splitter(24, 25, 0.8), 3, 1.1),
+    sturmlinse: () => linse(24, 24, 20, '#b48cf5', '#7d55d6', '#5d3bb0') + glas(blitz(24, 24, 0.62), 3, 1.1),
+    sammellinse: () => linse(24, 24, 13, '#fff6c9', '#ffd84a', '#f0a92c') + pfeil(8, 8, 45, '#ffcf45') + pfeil(40, 8, 135, '#ffcf45') + pfeil(8, 40, -45, '#ffcf45') + pfeil(40, 40, -135, '#ffcf45'),
+    streulinse: () => linse(24, 24, 13, '#c9fff0', '#5fe3b0', '#2fae83') + pfeil(8, 8, -135, '#7dffcf') + pfeil(40, 8, -45, '#7dffcf') + pfeil(8, 40, 135, '#7dffcf') + pfeil(40, 40, 45, '#7dffcf'),
+    zwillingslinse: () => linse(17, 18, 14, '#ffc2cf', '#ff7a8c', '#d81e52') + linse(31, 31, 14, '#ffc2cf', '#ff7a8c', '#d81e52'),
     '*zauber': () => herz('#ffb52e', '#ff8a2b', '#ff5a1a', '#c92f10'),
-    eisdorn: () => '<g transform="rotate(-45 24 24)">' + glas([['#f2fdff', '46,24 18,16 14,24'], ['#8fe4ff', '46,24 18,32 14,24'], ['#4fb8f0', '18,16 3,24 14,24'], ['#2c8bd0', '18,32 3,24 14,24']], 4.5, 1.6) + '</g>',
-    frostring: () => glas(kranz(24, 24, 11, 19, 10, ['#d9f7ff', '#8fe4ff', '#4fb8f0'], 0.1), 4.5, 1.6),
-    reifmantel: () => glas([['#8fe4ff', '24,5 24,43 8,40 12,14'], ['#4fb8f0', '24,5 36,14 40,40 24,43']], 4.5) + glas([['#f2fdff', '12,13 24,5 36,13 31,19 24,14 17,19']], 3, 1.4) + glas(splitter(24, 29, 0.6), 2, 1),
-    hagel: () => glas([['#dcecff', '5,20 13,9 24,7 24,22 7,24'], ['#a9c6ea', '24,7 35,9 43,20 40,24 24,22']], 4.5) + glas(splitter(13, 34, 0.55), 3, 1.1) + glas(splitter(24, 38, 0.6), 3, 1.1) + glas(splitter(35, 34, 0.55), 3, 1.1),
-    eisspiegel: () => glas([['#f2fdff', '24,3 24,24 8,18'], ['#a9e8ff', '24,3 40,18 24,24'], ['#6cc9f5', '8,18 24,24 24,45'], ['#3b9fdd', '40,18 24,24 24,45']], 5) + '<path d="M17 16l5-7" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
-    zuckblitz: () => glas(blitz(24, 24, 1.15), 5, 1.6),
-    springfunke: () => '<path d="M9 34L19 14L29 32L40 13" fill="none" stroke="' + BLEI + '" stroke-width="8" stroke-linejoin="round"/><path d="M9 34L19 14L29 32L40 13" fill="none" stroke="#b48cf5" stroke-width="4" stroke-linejoin="round"/>' + [[9, 34], [19, 14], [29, 32], [40, 13]].map(([x, y]) => glas([['#ffe14d', `${x},${y - 5.5} ${x + 5.5},${y} ${x},${y + 5.5} ${x - 5.5},${y}`]], 3, 1)).join(''),
-    sturmkugel: () => glas(kranz(24, 24, 7, 17, 9, ['#8f7bff', '#c9b8ff', '#6b5cf0'], 0.4).concat([['#fff6c9', 'M24 17a7 7 0 1 0 .01 0Z']]), 4.5, 1.5),
-    donner: () => glas([['#a99bd6', '4,17 13,6 24,4 24,18'], ['#7d6cb8', '24,4 35,6 44,17 24,18']], 4.5) + glas(blitz(24, 29, 0.9), 4, 1.4),
-    jagdlichter: () => '<path d="M5 40Q8 17 30 12" fill="none" stroke="#ff9a2b" stroke-width="2.4" stroke-dasharray="4 4"/><path d="M14 44Q22 30 38 32" fill="none" stroke="#ff9a2b" stroke-width="2.4" stroke-dasharray="4 4"/><g transform="translate(20 -3) rotate(18 16 16) scale(.86)">' + KLEIN.funke() + '</g><g transform="translate(24 18) rotate(8 16 16) scale(.72)">' + KLEIN.funke() + '</g>',
-    eislanze: () => '<g transform="rotate(-45 24 24)">' + glas([['#f2fdff', '52,24 26,17 22,24'], ['#8fe4ff', '52,24 26,31 22,24'], ['#6cc9f5', '26,17 -5,22 -5,24 22,24'], ['#2c8bd0', '26,31 -5,26 -5,24 22,24']], 4.5, 1.5) + glas([['#d9f7ff', '17,24 9,11 12,24'], ['#4fb8f0', '17,24 9,37 12,24']], 3, 1.2) + '</g>',
-    gewitterkrone: () => glas([['#c9b8ff', '8,42 5,22 17,31'], ['#8f7bff', '8,42 17,31 24,18 24,42'], ['#6b5cf0', '40,42 31,31 24,18 24,42'], ['#5a45d0', '40,42 43,22 31,31']], 4.5, 1.5) + glas(kranz(24, 10, 3, 7, 6, ['#fff6c9', '#ffd84a', '#c9b8ff'], 0.3), 3, 1),
-    wirbelsturm: () => glas([['#e2d8ff', 'M6 8Q24 1 42 8Q43 15 24 16Q5 15 6 8Z'], ['#a99bff', 'M10 18Q25 23 39 17Q38 26 24 26Q12 25 10 18Z'], ['#7d6cf0', 'M15 28Q25 32 34 27Q33 35 25 35Q17 34 15 28Z'], ['#5a45d0', 'M20 37Q26 39 30 36Q29 43 22 46Q24 41 20 37Z']], 4, 1.5),
     // Ein Weg, den die Zauberin noch nicht entdeckt hat
     '*unbekannt': () => glas([['#2b3246', '14,42 14,20 24,7 24,42'], ['#232a3c', '34,42 34,20 24,7 24,42']], 5, 1.8) + '<path d="M19.5 21a4.6 4.6 0 1 1 6.6 4.2q-2 1-2 3.6" fill="none" stroke="#8d99b8" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="34.5" r="2" fill="#8d99b8"/>',
     // Talente
@@ -155,12 +187,11 @@
     zaubertempo: () => glas(kranz(24, 24, 14, 21, 12, ['#ffcf45', '#f0a92c', '#ffe08a'], 0), 4.5, 1.5) + glas([['#fff6c9', '27,6 14,26 23,26'], ['#b48cf5', '23,26 34,21 20,42'], ['#ffd84a', '27,6 25,20 34,21 23,26']], 4, 1.4),
     weite: () => glas(kranz(24, 24, 16, 21.5, 12, ['#5fd0ff', '#2c8bd0', '#8fe4ff'], 0.26), 4, 1.5) + glas(kranz(24, 24, 6, 11, 8, ['#c9b8ff', '#8f7bff'], 0), 3.4, 1.3) + '<circle cx="24" cy="24" r="3" fill="#fff6d8" stroke="' + BLEI + '" stroke-width="1.5"/>',
     dauer: () => glas([['#c9762f', '9,4 39,4 39,10 9,10'], ['#ffe08a', '13,10 35,10 24,24'], ['#cfe9ef', '13,38 24,24 24,38'], ['#ffb52e', '24,24 35,38 24,38'], ['#c9762f', '9,38 39,38 39,44 9,44']], 4.5, 1.6),
-    fund: () => glas([['#7dffcf', 'M24 24Q9 22 8 13Q10 6 17 8Q24 11 24 24Z'], ['#2fd6a0', 'M24 24Q26 9 35 8Q42 10 40 17Q37 24 24 24Z'], ['#17a67a', 'M24 24Q39 26 40 35Q38 42 31 40Q24 37 24 24Z'], ['#2fae83', 'M24 24Q22 39 13 40Q6 38 8 31Q11 24 24 24Z']], 4.5, 1.6) + '<circle cx="24" cy="24" r="4" fill="#ffcf45" stroke="' + BLEI + '" stroke-width="1.8"/>',
+    glueck: () => glas([['#7dffcf', 'M24 24Q9 22 8 13Q10 6 17 8Q24 11 24 24Z'], ['#2fd6a0', 'M24 24Q26 9 35 8Q42 10 40 17Q37 24 24 24Z'], ['#17a67a', 'M24 24Q39 26 40 35Q38 42 31 40Q24 37 24 24Z'], ['#2fae83', 'M24 24Q22 39 13 40Q6 38 8 31Q11 24 24 24Z']], 4.5, 1.6) + '<circle cx="24" cy="24" r="4" fill="#ffcf45" stroke="' + BLEI + '" stroke-width="1.8"/>',
     sammeln: () => glas(kranz(24, 24, 14, 21, 10, ['#2fd6a0', '#7dffcf', '#17a67a'], 0.2), 4, 1.5) + glas(flamme(24, 26, 0.68, '#ffe08a', '#ff9a2b', '#e8480f'), 3, 1.2),
     erfahrung: () => glas([['#3fb6a8', '5,27 24,32 24,44 5,38'], ['#24807a', '43,27 24,32 24,44 43,38']], 4.5, 1.6) + glas(flamme(24, 18, 0.95, '#ffe08a', '#ffb52e', '#ff6a1f'), 3.5, 1.3),
     schonfrist: () => glas([['#e8efff', 'M24 3Q9 9 6 43L17 38Q15 20 24 12Z'], ['#a9b9ff', 'M24 3Q39 9 42 43L31 38Q33 20 24 12Z']], 4.5, 1.6) + glas([['#ff8a9c', '24,17 31,26 24,26'], ['#ff3b57', '24,17 17,26 24,26'], ['#c21f45', '17,26 31,26 24,38']], 3, 1.2),
     wiederkehr: () => glas([['#ffcf45', '22,34 3,9 5,26 13,37'], ['#f0a92c', '22,34 13,37 19,44'], ['#ffcf45', '26,34 45,9 43,26 35,37'], ['#f0a92c', '26,34 35,37 29,44']], 4.5, 1.6) + glas(flamme(24, 23, 0.9, '#fff3b8', '#ff9a2b', '#e8480f'), 3.5, 1.3),
-    flug: () => glas([['#fff3b8', '45,5 17,18 26,23'], ['#ffb52e', '45,5 26,23 31,32']], 4.5, 1.6) + glas([['#7de0ff', '20,25 24,28 6,43 4,40'], ['#d9f7ff', '12,21 16,23 4,31 3,28'], ['#2c8bd0', '27,33 29,37 18,45 16,43']], 3.2, 1.2),
     geschosse: () => glas([['#ffcf45', '9,10 15,20 11,34 4,22'], ['#ff7a1c', '39,10 44,22 37,34 33,20'], ['#fff3b8', '24,3 31,17 24,30'], ['#ffc53d', '24,3 24,30 17,17']], 4.5, 1.6) + glas([['#c9762f', 'M11 37Q24 31 37 37Q35 45 24 45Q13 45 11 37Z']], 4, 1.5),
     gold: () => glas([['#c9762f', 'M6 32Q24 25 42 32L41 39Q24 47 7 39Z'], ['#f0a92c', 'M8 23Q24 16 40 23L39 30Q24 37 9 30Z'], ['#ffcf45', 'M10 14Q24 3 38 14Q38 21 24 24Q10 21 10 14Z']], 4.2, 1.6) + glas([['#fff3b8', '24,9 29,14 24,19 19,14']], 2, 1),
     fluch: () => glas([['#e9dff2', 'M24 5Q42 6 41 22Q41 30 34 32L33 41H24Z'], ['#b9a5d0', 'M24 5Q6 6 7 22Q7 30 14 32L15 41H24Z']], 4.5, 1.6) + glas([['#ff3b57', '12,20 21,23 18,29 13,27'], ['#ff3b57', '36,20 27,23 30,29 35,27']], 2.6, 1.1) + glas([['#141826', '24,28 27,34 21,34']], 1.5, 0.6) + '<path d="M20 36v5M24 36v5M28 36v5" stroke="' + BLEI + '" stroke-width="1.6"/>',
@@ -169,10 +200,14 @@
     '*gold': () => '<g transform="translate(3 3) scale(1.32)">' + KLEIN.gold() + '</g>',
     '*sog': () => '<g transform="translate(3 3) scale(1.32)">' + KLEIN.sog() + '</g>'
   };
-  const ASTFARBEN = { glut: ['#a8300f', '#d9581f', '#8a240b'], frost: ['#1f6fa8', '#3b9fdd', '#17557f'], sturm: ['#5d3bb0', '#8a63e0', '#472a8c'] };
-  // Medaillon: Zauberzeichen in einem Kranz aus Scheiben in der Farbe des Astes
-  const medaillon = (id, ast, matt) => {
-    const f = ASTFARBEN[ast] || ['#8a6a1f', '#c9992e', '#6b5015'];
+  // Je Element drei Scheibenfarben. Linsen ohne Element und Talente sind golden
+  const FARBEN = {
+    feuer: ['#a8300f', '#d9581f', '#8a240b'], eis: ['#1f6fa8', '#3b9fdd', '#17557f'], blitz: ['#5d3bb0', '#8a63e0', '#472a8c'],
+    wasser: ['#0f7a68', '#1fae94', '#0b5a4e'], licht: ['#b08a12', '#f0c630', '#86680c'], klinge: ['#5a6a8c', '#9aabcc', '#434f6d']
+  };
+  // Medaillon: Zauberzeichen in einem Kranz aus Scheiben in der Farbe des Elements
+  const medaillon = (id, element, matt) => {
+    const f = FARBEN[element] || ['#8a6a1f', '#c9992e', '#6b5015'];
     return '<g' + (matt ? ' opacity=".5"' : '') + '><circle cx="36" cy="36" r="27" fill="#141826"/>' + glas(kranz(36, 36, 26, 33, 12, matt ? ['#2c3140', '#3a4152', '#262a37'] : f, 0.26), 4, 1.5) + '<g transform="translate(9.6 9.6) scale(1.1)">' + ZEICHEN[id]() + '</g></g>';
   };
 
@@ -199,27 +234,10 @@
     glas(kranz(32, 32, 21, 42, 16, ['#4a2287', '#7336b8', '#3b1c7c', '#5d2a9c'], 0.1), 2, 1.3) + glas(kranz(32, 32, 13, 21.5, 12, ['#ffc53d', '#ff7a1c', '#ffe08a', '#ff9a2b'], 0.13), 3, 1.3) + '<circle cx="32" cy="32" r="13.5" fill="#1a0f1e"/>' +
     glas([['#ffe9b0', '32,14 22,32 32,35'], ['#ffb52e', '32,14 42,32 32,35'], ['#ff6a1f', '22,32 32,35 32,51'], ['#d93a10', '42,32 32,35 32,51']], 4, 1.5) + '</g>';
 
-  // ---------- Fenster hinter den Beutestücken ----------
-  // Je seltener, desto mehr Strahlen. farben: Scheiben, leuchten: Farbe des Scheins
-  const FENSTER = [
-    { n: 3, farben: ['#2c3140', '#343a4b', '#262a37'], rahmen: '#5b6377', leuchten: null },
-    { n: 6, farben: ['#0f4f63', '#12617a', '#0c4152'], rahmen: '#35c3e0', leuchten: '#1fa6c9' },
-    { n: 10, farben: ['#4a2596', '#6233bd', '#3b1c7c', '#7440d6'], rahmen: '#b78cff', leuchten: '#8a4dff' },
-    { n: 16, farben: ['#c21f45', '#f08a24', '#a01238', '#ffc23a'], rahmen: '#ffe08a', leuchten: '#ff8a2b' }
-  ];
-  const BOGEN = 'M5 75V32Q5 11 32 3Q59 11 59 32V75Z';
-  function fenster(guete, ding) {
-    const F = FENSTER[guete], strahlen = [], p = a => (32 + Math.cos(a) * 80).toFixed(1) + ',' + (43 + Math.sin(a) * 80).toFixed(1);
-    for (let i = 0; i < F.n; i++) strahlen.push([F.farben[i % F.farben.length], '32,43 ' + p(i / F.n * 6.2832 - 1.2) + ' ' + p((i + 1) / F.n * 6.2832 - 1.2)]);
-    let punkte = '';
-    for (let i = 0; i < guete; i++) { const x = 32 + (i - (guete - 1) / 2) * 9; punkte += '<path d="M' + x + ' 68.5l3.6 3.6-3.6 3.6-3.6-3.6z" fill="' + F.rahmen + '" stroke="' + BLEI + '" stroke-width="1.4"/>'; }
-    return '<clipPath id="b"><path d="' + BOGEN + '"/></clipPath><g clip-path="url(#b)">' + glas(strahlen, 1, 1.5) +
-      '<circle cx="32" cy="40" r="30" fill="url(#d)"/></g><path d="' + BOGEN + '" fill="none" stroke="' + BLEI + '" stroke-width="5.5"/><path d="' + BOGEN + '" fill="none" stroke="' + F.rahmen + '" stroke-width="2"/>' +
-      (ding ? '<g transform="translate(9 17) scale(.72)">' + DINGE[ding]() + '</g>' : '') + punkte;
-  }
+  // ---------- Fenster ----------
   // Hohes Fenster der Ruine, 100 × 156: zerbrochen mit ein paar Scheiben am Rand oder ganz und leuchtend.
-  // art: glut | frost | sturm | gabe (birgt Beute)
-  const RUINE = [100, 156], RUINENBOGEN = 'M18 142V60Q20 28 50 12Q80 28 82 60V142Z', RUINENFARBEN = Object.assign({ gabe: ['#c9762f', '#ffcf45', '#8a4818'] }, ASTFARBEN);
+  // art: ein Element oder „gabe“ (birgt eine Truhe)
+  const RUINE = [100, 156], RUINENBOGEN = 'M18 142V60Q20 28 50 12Q80 28 82 60V142Z', RUINENFARBEN = Object.assign({ gabe: ['#c9762f', '#ffcf45', '#8a4818'] }, FARBEN);
   function ruinenfenster(art, ganz) {
     const [f0, f1, f2] = RUINENFARBEN[art], hell = ton(f1, 1.45), leer = ['#0d101b', '#10131f', '#0b0e17'];
     const aussen = kranz(50, 62, 42, 130, 14, [f0, f1, f2, f1, f0], 0.22), mitte = kranz(50, 62, 17, 42, 10, [f1, hell, f0], 0.1), kern = kranz(50, 62, 0.5, 17, 6, [hell, '#fff6d8', f1], 0);
@@ -232,14 +250,14 @@
       (ganz ? '' : glas([[f1, '24,150 31,139 37,151'], [f0, '66,152 70,141 79,149'], [hell, '45,153 49,145 55,152']], 2.4, 1.2));
   }
   // Der Zauberbaum als rundes Kirchenfenster: innen die sechs Grundzauber, außen je zwei Wege.
-  // felder: je Grundzauber { ast, an, wege: [an, an] }. Was offen oder wach ist, leuchtet. Maße siehe ROSETTE
+  // felder: je Grundzauber { element, an, wege: [an, an] }. Was offen oder wach ist, leuchtet. Maße siehe ROSETTE
   const ROSETTE = { breite: 396, mitte: 198, innen: 84, aussen: 162, r: [40, 122, 194] };
   function rosette(felder) {
     const { mitte: M, r } = ROSETTE, l = [], T = Math.PI / 180;
     const p = (q, a) => (M + Math.cos(a * T) * q).toFixed(2) + ' ' + (M + Math.sin(a * T) * q).toFixed(2);
     const scheibe = (farbe, a0, a1, r0, r1) => l.push([farbe, 'M' + p(r0, a0) + 'L' + p(r1, a0) + 'A' + r1 + ' ' + r1 + ' 0 0 1 ' + p(r1, a1) + 'L' + p(r0, a1) + 'A' + r0 + ' ' + r0 + ' 0 0 0 ' + p(r0, a0) + 'Z']);
     felder.forEach((f, i) => {
-      const a = i * 60 - 150, [f0, f1, f2] = ASTFARBEN[f.ast], aus = ['#1b2132', '#161b2a', '#1e2437'];
+      const a = i * 60 - 150, [f0, f1, f2] = FARBEN[f.element], aus = ['#1b2132', '#161b2a', '#1e2437'];
       for (let k = 0; k < 2; k++) scheibe(f.an ? [f1, f0][k] : aus[k], a + k * 30, a + k * 30 + 30, r[0], r[1]);
       for (let k = 0; k < 4; k++) scheibe(f.wege[k >> 1] ? [f0, f2, f0, f2][k] : aus[(k + i) % 3], a + k * 15, a + k * 15 + 15, r[1], r[2]);
     });
@@ -248,24 +266,21 @@
       '<circle cx="' + M + '" cy="' + M + '" r="' + (r[2] + 1) + '" fill="none" stroke="#c9992e" stroke-width="2"/>' +
       glas(kranz(M, M, 24, 40, 12, ['#ffc53d', '#ff7a1c', '#ffe08a', '#ff9a2b'], 0), 6, 1.6) + '<circle cx="' + M + '" cy="' + M + '" r="24" fill="#141826"/><g transform="translate(' + (M - 19) + ' ' + (M - 19) + ') scale(.8)">' + ZEICHEN['*zauber']() + '</g>';
   }
-  // Dunkelt die Mitte des Fensters ab, damit sich das Stück abhebt
-  const DUNKEL = '<radialGradient id="d"><stop offset="0" stop-color="#08070d" stop-opacity=".72"/><stop offset=".6" stop-color="#08070d" stop-opacity=".42"/><stop offset="1" stop-color="#08070d" stop-opacity="0"/></radialGradient>';
-
-  const huelle = (b, h, inhalt, zug) => '<svg xmlns="http://www.w3.org/2000/svg" width="' + b + '" height="' + h + '" viewBox="' + (zug || '0 0 ' + b + ' ' + h) + '"><defs>' + LICHT + DUNKEL + '</defs>' + inhalt + '</svg>';
+  const huelle = (b, h, inhalt, zug) => '<svg xmlns="http://www.w3.org/2000/svg" width="' + b + '" height="' + h + '" viewBox="' + (zug || '0 0 ' + b + ' ' + h) + '"><defs>' + LICHT + '</defs>' + inhalt + '</svg>';
 
   G.Grafik = {
-    BLEI, FIGUREN, DINGE, KLEIN, ORTE, ZEICHEN, ASTFARBEN, FENSTER, ROSETTE, ton, glas, kranz, huelle,
+    BLEI, FIGUREN, KLEIN, ORTE, WIRKUNG, ZEICHEN, FARBEN, ROSETTE, ton, glas, kranz, huelle,
     // Figuren mit etwas Rand, damit keine Kontur abgeschnitten wird
     masse: n => [FIGUREN[n][0] + 8, FIGUREN[n][1] + 8],
     figur: n => huelle(FIGUREN[n][0] + 8, FIGUREN[n][1] + 8, FIGUREN[n][2](), '-4 -4 ' + (FIGUREN[n][0] + 8) + ' ' + (FIGUREN[n][1] + 8)),
-    ding: n => huelle(64, 64, DINGE[n]()),
+    buch: () => huelle(64, 64, BUCH()),
+    wirkung: n => huelle(WIRKUNG[n][0], WIRKUNG[n][1], WIRKUNG[n][2]()),
     klein: n => huelle(32, 32, KLEIN[n]()),
     ort: n => huelle(ORTE[n][0] + 8, ORTE[n][1] + 8, ORTE[n][2](), '-4 -4 ' + (ORTE[n][0] + 8) + ' ' + (ORTE[n][1] + 8)),
-    medaillon: (id, ast, matt) => huelle(72, 72, medaillon(id, ast, matt)),
+    medaillon: (id, element, matt) => huelle(72, 72, medaillon(id, element, matt)),
     rosette: felder => huelle(ROSETTE.breite, ROSETTE.breite, rosette(felder)),
     titel: (b, h) => huelle(b, h, titel(b, h)),
     symbol: () => huelle(512, 512, symbol()),
-    fenster: (guete, ding) => huelle(64, 80, fenster(guete, ding)),
     ruinenfenster: (art, ganz) => huelle(RUINE[0], RUINE[1], ruinenfenster(art, ganz)), RUINE
   };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

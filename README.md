@@ -1,7 +1,7 @@
 # Glutnacht
 
-Ein Loot-Roguelite fürs Handy. Eine Zauberin übersteht eine Nacht in einer Burgruine, sammelt Beute und
-entwickelt ihre Zauber. Hochformat, ein Finger, läuft ohne Internet.
+Ein Überlebens-Roguelite fürs Handy. Eine Zauberin übersteht eine Nacht in einer Burgruine und entwickelt
+dabei ihre Zauber. Hochformat, ein Finger, läuft ohne Internet.
 
 ![Symbol](symbole/symbol-192.png)
 
@@ -25,8 +25,8 @@ aktuellen Browser, aktualisiert sich aber nicht selbst.
 ## Bedienung
 
 - **Laufen:** Finger irgendwo aufs Feld legen und ziehen. Nur die Richtung zählt, das Tempo ist immer voll. Am PC gehen auch WASD und die Pfeiltasten.
-- **Zaubern:** geht von allein. Sechs Grundzauber, jeder kann sich in der Nacht auf einem von zwei Wegen entwickeln.
-- **Pause:** Knopf oben rechts. Dort lässt sich auch Beute anlegen.
+- **Zaubern:** geht von allein. Es gibt sechs Zauber mit je zwei Wegen, dazu Linsen und Verwandlungen. Vier Zauber passen in eine Nacht.
+- **Pause:** Knopf oben rechts. Dort stehen auch die Zauber dieser Nacht mit allen Werten.
 
 Alle Regeln stehen im Spiel unter „Mehr“ und in der Pause.
 
@@ -41,17 +41,18 @@ Es braucht Node 22 oder neuer. Für die Oberflächentests zusätzlich `npm ci` u
 | `npm test` | alle Tests |
 | `npm run test:regeln` | nur die Tests ohne Browser |
 | `npm run balance` | spielt viele Nächte mit der Test-KI und zeigt Kennzahlen |
+| `node werkzeuge/probe.js` | misst jede Gestalt der Zauber einzeln |
 | `npm run symbole` | malt die App-Symbole neu |
 
 Zum Ausprobieren ohne Build genügt es, `src/index.html` im Browser zu öffnen.
 
 | Ordner | Inhalt |
 | --- | --- |
-| `src/regeln/` | Zufall, Zauber, Talente, Beute, Heldin, Ablauf der Nacht, Spielstand |
+| `src/regeln/` | Zufall, Zauber, Talente, Heldin, Spielfeld, Wirkung der Zauber, Ablauf der Nacht, Spielstand |
 | `src/ki/` | Verhalten der Gegner, dazu ein Computerspieler für Tests und Balance |
 | `src/oberflaeche/` | Grafik, Spielfeld, Töne, Masken, Ablauf |
 | `src/stil/` | Schriften und Aussehen |
-| `werkzeuge/` | Build, Symbole, Balance |
+| `werkzeuge/` | Build, Symbole, Balance, Probe der Zauber |
 | `tests/` | automatische Tests |
 
 Jede Änderung auf `main` wird in GitHub Actions geprüft. Nur wenn alle Tests bestehen, entstehen ein
