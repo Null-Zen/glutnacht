@@ -10,6 +10,6 @@ test('Einzeldatei ist vollständig und lädt nichts nach', () => {
 });
 test('Die Kennung ändert sich nur mit dem Inhalt', () => { const a = bauen(ziel, 'v1').kennung; assert.equal(bauen(ziel, 'v1').kennung, a); assert.notEqual(bauen(ziel, 'v2').kennung, a); assert.ok(fs.readFileSync(path.join(ziel, 'seite/sw.js'), 'utf8').includes(JSON.parse(fs.readFileSync(path.join(ziel, 'seite/fassung.json'), 'utf8')).kennung)); });
 test('Zu allem gibt es ein Bild', () => {
-  for (const b of Object.values(G.Beute.BASEN)) assert.ok(G.Grafik.DINGE[b.bild], b.bild); for (const a in G.Nacht.ARTEN) assert.ok(G.Grafik.FIGUREN[a], a); for (const z of G.Zauber.LISTE) assert.ok(G.Grafik.ZEICHEN[z], z);
+  for (const b of Object.values(G.Beute.BASEN)) assert.ok(G.Grafik.DINGE[b.bild], b.bild); for (const a in G.Nacht.ARTEN) assert.ok(G.Grafik.FIGUREN[a], a); for (const z of G.Zauber.LISTE.concat(G.Talente.LISTE)) assert.ok(G.Grafik.ZEICHEN[z], z);
   for (const s of [...Object.keys(G.Grafik.FIGUREN).map(G.Grafik.figur), ...Object.keys(G.Grafik.DINGE).map(d => G.Grafik.fenster(3, d)), G.Grafik.titel(400, 520), G.Grafik.symbol()]) assert.ok(!/NaN|undefined/.test(s));
 });

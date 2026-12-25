@@ -18,12 +18,21 @@ test('Für jede ältere Version gibt es eine Umwandlung', () => { for (let v = 1
 test('Ein Stand aus Version 1 behält Profil und laufende Nacht', () => {
   const alt = { daemon: 'moorling', fledermaus: 'falter', gargoyle: 'wicht', succubus: 'spucker', vampir: 'hund', engel: 'koenig' }, s = voll(), S = s.nacht;
   S.gegner.forEach((e, i) => { e.art = Object.keys(alt)[i % 6]; }); const soll = JSON.parse(Stand.schreiben(s)), o = JSON.parse(Stand.schreiben(s));
-  o.version = 1; for (const e of o.nacht.gegner) e.art = alt[e.art]; o.nacht.koenig = o.nacht.endgegner; delete o.nacht.endgegner;
+  o.version = 1; for (const k of ['talente', 'beginn', 'ware', 'freiUmlernen']) delete o.profil[k]; delete o.nacht.talente; delete o.nacht.wach; for (const e of o.nacht.gegner) e.art = alt[e.art];
+  soll.profil.beginn = ''; soll.profil.freiUmlernen = true; soll.nacht.wach = Object.fromEntries(G.Zauber.LISTE.map(id => [id, true])); o.nacht.koenig = o.nacht.endgegner; delete o.nacht.endgegner;
   const r = Stand.lesen(JSON.stringify(o), 1); assert.equal(r.meldung, ''); assert.deepEqual(JSON.parse(Stand.schreiben(r.stand)), soll);
   for (const nacht of [null, 7, 'x', [], { gegner: [null, 3, { art: 'toString' }] }]) { const q = Stand.lesen(JSON.stringify({ version: 1, profil: o.profil, nacht }), 1); assert.equal(q.stand.nacht, null); assert.equal(q.stand.profil.stufe, 12); }
 });
+test('Version 2: Punkte alter Passiver werden frei, Beute und Nacht bleiben', () => {
+  const s = voll(), o = JSON.parse(Stand.schreiben(s)); o.version = 2; o.profil.raenge = { funken: 2, zuckblitz: 1, windschritt: 4, glutherz: 1 }; delete o.profil.talente; delete o.profil.ware; delete o.nacht.talente; delete o.nacht.wach;
+  o.profil.rucksack[0].werte = [['r:windschritt', 2], ['leben', 5]]; o.profil.angelegt = { ring1: { nr: 900, basis: 'ring', guete: 1, stufe: 9, name: 'x', werte: [['r:glutherz', 1]] } };
+  o.nacht.karten = { eisdorn: 2, hochspannung: 1 }; o.nacht.phase = 'karten'; o.nacht.offen = 1; o.nacht.wahl = ['winterherz', 'funken', 'windschritt'];
+  const { stand, meldung, von } = Stand.lesen(JSON.stringify(o), 1), P = stand.profil; assert.equal(meldung, ''); assert.equal(von, 2);
+  assert.deepEqual(P.raenge, { funken: 2, zuckblitz: 1 }); assert.equal(P.punkte, 9); assert.ok(P.freiUmlernen); assert.equal(P.ware, H.WARE); assert.equal(P.rucksack.length, o.profil.rucksack.length); assert.deepEqual(P.rucksack[0].werte[0], ['r:springfunke', 2]); assert.deepEqual(P.angelegt.ring1.werte, [['r:funken', 1]]);
+  const S = stand.nacht; assert.deepEqual(S.karten, { eisdorn: 2 }); assert.deepEqual(S.wahl, ['*sog', 'funken', '*gold']); assert.equal(S.W.raenge.eisdorn, 2); assert.ok(N.waehlen(stand, 1)); N.schritt(stand, { x: 1, y: 0 });
+});
 test('Eine unpassende Nacht wird verworfen, der Rest bleibt', () => {
-  for (const kaputt of [n => { n.v = 0; }, n => { n.gegner[0].art = 'gibtsnicht'; }, n => { n.x = null; }, n => { delete n.regie; }, n => { n.phase = 'karten'; n.wahl = null; }, n => { n.karten.fremd = 1; }]) {
+  for (const kaputt of [n => { n.v = 0; }, n => { n.gegner[0].art = 'gibtsnicht'; }, n => { n.x = null; }, n => { n.erf = 1e99; }, n => { n.zeit = 1e99; }, n => { n.regie.naechste = -1e99; }, n => { n.offen = 1e9; }, n => { delete n.regie; }, n => { n.phase = 'karten'; n.wahl = null; }, n => { n.karten.fremd = 1; }, n => { n.wach.fremd = true; }, n => { n.talente.leben = 'x'; }, n => { delete n.wach; }]) {
     const o = JSON.parse(Stand.schreiben(voll())); kaputt(o.nacht); const r = Stand.lesen(JSON.stringify(o), 1); assert.equal(r.meldung, 'nacht'); assert.equal(r.stand.nacht, null); assert.equal(r.stand.profil.stufe, 12); assert.ok(r.stand.profil.rucksack.length > 3);
   }
 });

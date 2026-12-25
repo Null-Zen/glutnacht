@@ -4,7 +4,7 @@
   const { Heldin: H, Nacht: N, Beute: Be, Leinwand: L, Ton: T, Masken: M, Stand } = G;
   const SCHLUESSEL = 'glutnacht.stand', ALT = 'glutnacht.alt';
   const $ = id => document.getElementById(id);
-  // ansicht: lager | nacht. fenster: null | anfang | pause | karten | ende
+  // ansicht: lager | nacht. fenster: null | anfang | beginn | pause | karten | ende
   const A = { stand: null, ansicht: 'lager', reiter: 'nacht', fenster: null, unter: '', blatt: null, zauber: 'funken', fassungNeu: false, tempo: 1 };
   const same = () => (crypto.getRandomValues(new Int32Array(1))[0]);
 
@@ -17,8 +17,9 @@
   function laden() {
     let text = null;
     try { text = localStorage.getItem(SCHLUESSEL); } catch (e) { /* kein Speicher verfügbar */ }
-    const { stand, meldung } = Stand.lesen(text, same());
+    const { stand, meldung, von } = Stand.lesen(text, same());
     A.stand = stand;
+    if (von < 3 && stand.profil.stufe > 1) A.blatt = { art: 'frage', was: 'neues' };
     if (meldung === 'defekt' || meldung === 'zukunft') {
       // Den unlesbaren Stand aufheben, statt ihn zu überschreiben
       try { localStorage.setItem(ALT, text); } catch (e) { /* egal */ }
@@ -63,13 +64,15 @@
   }
 
   // ---------- Nacht ----------
-  function nachtBeginnen() {
+  function nachtBeginnen(beginn) {
     const P = A.stand.profil;
-    if (!H.hatAngriff(P.raenge) && !Object.keys(H.werte(P).raenge).some(id => G.Zauber.ZAUBER[id].aktiv && id !== 'eisspiegel')) {
+    const frei = N.anfaenge(P);
+    if (!frei.some(id => id !== 'eisspiegel')) {
       if (P.stufe === 1) { A.fenster = 'anfang'; zeigen(); } else { A.reiter = 'zauber'; zeigen(); melden('Lerne zuerst einen Zauber.'); }
       return;
     }
-    N.neu(A.stand, same()); betreten();
+    if (frei.length > 1 && !frei.includes(beginn)) { A.fenster = 'beginn'; zeigen(); return; }
+    N.neu(A.stand, same(), beginn); betreten();
     if (!P.bilanz.naechte) ansagen('Ziehe den Finger, um zu laufen', 'lang');
   }
   function betreten() {
@@ -179,7 +182,8 @@
     reiter(r) { T.spielen('tippen'); A.reiter = r; A.unter = ''; A.blatt = null; if (r === 'zauber' && A.stand.profil.punkte && H.lernbar(A.zauber, A.stand.profil.raenge, A.stand.profil.stufe)) A.zauber = G.Zauber.LISTE.find(id => !H.lernbar(id, A.stand.profil.raenge, A.stand.profil.stufe)) || A.zauber; zeigen(); },
     unter(u) { T.spielen('tippen'); A.unter = u || ''; A.blatt = null; zeigen(); },
     grad(g) { T.spielen('tippen'); A.stand.profil.grad = Math.min(+g, A.stand.profil.freierGrad); speichern(); zeigen(); },
-    los: nachtBeginnen,
+    los() { T.spielen('tippen'); nachtBeginnen(); },
+    beginn(id) { T.spielen('karte'); A.fenster = null; nachtBeginnen(id); },
     anfang(id) { if (!H.lernen(A.stand.profil, id)) return; T.spielen('karte'); A.fenster = null; A.zauber = id; nachtBeginnen(); },
     fortsetzen() { T.spielen('tippen'); betreten(); },
     weiter() { T.spielen('tippen'); A.fenster = null; A.unter = ''; A.blatt = null; letzte = performance.now(); zeigen(); },
@@ -203,6 +207,7 @@
     lernen(id) { if (H.lernen(A.stand.profil, id)) T.spielen('karte'); speichern(); zeigen(); },
     umlernen() { if (H.umlernen(A.stand.profil)) T.spielen('splitter'); A.blatt = null; A.zauber = 'funken'; speichern(); zeigen(); },
     wagen(art) { const d = H.wagen(A.stand.profil, art); if (!d) return T.spielen('nein'); T.spielen('ding' + d.guete); A.blatt = { art: 'wagnis', nr: d.nr }; speichern(); zeigen(); },
+    talent(id) { T.spielen(H.talentKaufen(A.stand.profil, id) ? 'karte' : 'nein'); speichern(); zeigen(); },
     option(k) { const o = A.stand.optionen; o[k] = !o[k]; if (k === 'ton') T.schalten(o.ton); T.spielen('tippen'); speichern(); zeigen(); },
     verwerten(n) { A.stand.optionen.verwerten = +n; T.spielen('tippen'); speichern(); zeigen(); },
     loeschen() { try { localStorage.removeItem(SCHLUESSEL); } catch (e) { /* egal */ } A.stand = Stand.neu(same()); A.blatt = null; A.reiter = 'nacht'; speichern(); zeigen(); },

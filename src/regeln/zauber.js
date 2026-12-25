@@ -1,4 +1,4 @@
-// Der Zauberbaum: drei Äste mit je sechs Zaubern, ihre Voraussetzungen und Werte je Rang.
+// Der Zauberbaum: drei Äste mit ihren Zaubern, deren Voraussetzungen und Werte je Rang.
 (function (G) {
   'use strict';
   const AESTE = {
@@ -7,7 +7,7 @@
     sturm: { name: 'Sturm', kurz: 'Sturmzauber' }
   };
   // Mindeststufe je Reihe des Baums
-  const REIHENSTUFE = [0, 1, 4, 8, 12];
+  const REIHENSTUFE = [0, 1, 4, 8];
   const HOECHSTRANG = 10;
 
   const f1 = x => String(Math.round(x * 10) / 10).replace('.', ',');
@@ -39,7 +39,7 @@
     },
     glutspur: {
       name: 'Glutspur', ast: 'glut', reihe: 3, spalte: 0, aktiv: true, braucht: ['irrlicht'],
-      synergie: { irrlicht: 0.05, glutherz: 0.03 },
+      synergie: { irrlicht: 0.05, funken: 0.03 },
       text: 'Wo du läufst, brennt der Boden.',
       werte: r => ({ schaden: 9 + 4.5 * (r - 1), radius: 28 + 1.4 * r, dauer: 2.4 + 0.15 * r, takt: 0.3 }),
       zeilen: w => [['Schaden je ½ s', f0(w.schaden)], ['Brennt', f1(w.dauer) + ' s'], ['Breite', f0(w.radius * 2)]]
@@ -50,12 +50,6 @@
       text: 'Glühende Sterne stürzen auf Gegner und reißen Krater.',
       werte: r => ({ schaden: 42 + 24 * (r - 1), anzahl: 1 + Math.floor((r + 1) / 3), radius: 68 + 3.6 * r, takt: 3.6 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Sterne', w.anzahl], ['Umkreis', f0(w.radius)], ['Alle', f1(w.takt) + ' s']]
-    },
-    glutherz: {
-      name: 'Glutherz', ast: 'glut', reihe: 4, spalte: 1, aktiv: false, braucht: ['sternenfall'], synergie: {},
-      text: 'Alle Glutzauber werden stärker.',
-      werte: r => ({ bonus: 0.14 * r }),
-      zeilen: w => [['Glutschaden', '+' + pz(w.bonus)]]
     },
 
     eisdorn: {
@@ -92,12 +86,6 @@
       werte: r => ({ schaden: 45 + 30 * (r - 1), takt: Math.max(5, 15 - 0.9 * r), radius: 108 + 5 * r }),
       zeilen: w => [['Splitterschaden', f0(w.schaden)], ['Neuer Spiegel nach', f1(w.takt) + ' s']]
     },
-    winterherz: {
-      name: 'Winterherz', ast: 'frost', reihe: 4, spalte: 1, aktiv: false, braucht: ['hagel'], synergie: {},
-      text: 'Alle Frostzauber werden stärker.',
-      werte: r => ({ bonus: 0.14 * r }),
-      zeilen: w => [['Frostschaden', '+' + pz(w.bonus)]]
-    },
 
     zuckblitz: {
       name: 'Zuckblitz', ast: 'sturm', reihe: 1, spalte: 1, aktiv: true, braucht: [],
@@ -113,12 +101,6 @@
       werte: r => ({ schaden: 19 + 9.5 * (r - 1), takt: 1.8, spruenge: 3 + Math.floor(r / 2), weite: 155 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Ziele', w.spruenge + 1], ['Alle', f1(w.takt) + ' s']]
     },
-    windschritt: {
-      name: 'Windschritt', ast: 'sturm', reihe: 2, spalte: 2, aktiv: false, braucht: ['zuckblitz'], synergie: {},
-      text: 'Der Wind trägt dich und weht dir die Glut zu.',
-      werte: r => ({ tempo: 0.04 * r, sammeln: 0.12 * r }),
-      zeilen: w => [['Lauftempo', '+' + pz(w.tempo)], ['Sammelweite', '+' + pz(w.sammeln)]]
-    },
     sturmkugel: {
       name: 'Sturmkugel', ast: 'sturm', reihe: 3, spalte: 0, aktiv: true, braucht: ['springfunke'],
       synergie: { springfunke: 0.05, zuckblitz: 0.03 },
@@ -127,17 +109,11 @@
       zeilen: w => [['Schaden je 0,3 s', f0(w.schaden)], ['Ziele', w.ziele], ['Umkreis', f0(w.radius)], ['Alle', f1(w.takt) + ' s']]
     },
     donner: {
-      name: 'Donnerschlag', ast: 'sturm', reihe: 3, spalte: 2, aktiv: true, braucht: ['windschritt'],
-      synergie: { zuckblitz: 0.06, windschritt: 0.05 },
+      name: 'Donnerschlag', ast: 'sturm', reihe: 3, spalte: 2, aktiv: true, braucht: ['zuckblitz'],
+      synergie: { zuckblitz: 0.06, springfunke: 0.05 },
       text: 'Trifft den stärksten Gegner in Sicht und betäubt alle neben ihm.',
       werte: r => ({ schaden: 95 + 55 * (r - 1), takt: 5.5, radius: 75 + 3.6 * r, starr: 0.8 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Umkreis', f0(w.radius)], ['Betäubt', f1(w.starr) + ' s'], ['Alle', f1(w.takt) + ' s']]
-    },
-    hochspannung: {
-      name: 'Hochspannung', ast: 'sturm', reihe: 4, spalte: 1, aktiv: false, braucht: ['sturmkugel'], synergie: {},
-      text: 'Alle Sturmzauber werden stärker und treffen häufiger besonders hart.',
-      werte: r => ({ bonus: 0.12 * r, krit: 0.02 * r }),
-      zeilen: w => [['Sturmschaden', '+' + pz(w.bonus)], ['Volltreffer', '+' + pz(w.krit)]]
     }
   };
   for (const id in ZAUBER) ZAUBER[id].id = id;

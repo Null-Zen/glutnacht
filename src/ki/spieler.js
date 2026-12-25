@@ -1,7 +1,7 @@
 // Eine einfache Spielerin für Tests und Balance: weicht aus, sammelt, legt bessere Beute an.
 (function (G) {
   'use strict';
-  const { Heldin, Beute, Nacht, Zauber } = G;
+  const { Heldin, Beute, Nacht, Zauber, Talente } = G;
 
   // Bewegung aus Abstoßung (Gegner, Geschosse) und Anziehung (Glut, Beute, Truhen)
   function bewegung(S) {
@@ -34,14 +34,14 @@
     return l < 0.05 ? { x: 0, y: 0 } : { x: x / l, y: y / l };
   }
 
-  // Bevorzugt den Ast mit den meisten Rängen
+  // Bevorzugt den Ast mit den meisten Rängen, weckt früh und nimmt jedes vierte Mal ein Talent
   function karte(stand) {
     const S = stand.nacht, r = Nacht.gesamtraenge(stand), ast = { glut: 0, frost: 0, sturm: 0 };
     for (const id in r) ast[Zauber.ZAUBER[id].ast] += r[id];
     let best = 0, bw = -1;
     S.wahl.forEach((id, i) => {
       const z = Zauber.ZAUBER[id];
-      const w = z ? ast[z.ast] + (z.aktiv ? 4 : 1) + (r[id] ? 2 : 0) + z.reihe : 0;
+      const w = z ? ast[z.ast] + (z.aktiv ? 4 : 1) + (r[id] ? 2 : 0) + z.reihe + (Nacht.schlaeft(stand, id) ? 12 : 0) : Talente.TALENTE[id] ? (S.stufe % 4 === 0 ? 99 : 1) : 0;
       if (w > bw) { bw = w; best = i; }
     });
     return best;
@@ -59,7 +59,12 @@
       if (!id || !Heldin.lernen(P, id)) break;
     }
     for (const d of P.rucksack.slice()) Heldin.verkaufen(P, d.nr);
-    for (let i = 0; i < 20; i++) {
+    // Talente, die billigsten zuerst. Was übrig bleibt, bekommt die Händlerin für ihre Ware
+    for (;;) {
+      const id = Talente.LISTE.filter(t => Heldin.talentPreis(P, t)).sort((a, b) => Heldin.talentPreis(P, a) - Heldin.talentPreis(P, b))[0];
+      if (!id || !Heldin.talentKaufen(P, id)) break;
+    }
+    for (let i = 0; P.ware > 0 && i < 20; i++) {
       const arten = Object.keys(Beute.ARTEN), art = arten[(P.naechste + i) % arten.length];
       if (P.gold < Heldin.wagnisPreis(P, art)) break;
       if (Heldin.wagen(P, art)) ruesten(stand);

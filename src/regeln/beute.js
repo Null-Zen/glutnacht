@@ -174,10 +174,11 @@
   }
 
   // Erzeugt ein Stück. o trägt den Zufall und den Zähler `naechste` für die Kennung.
-  // wunsch: { art, mind, guete, einzel }
+  // wunsch: { art, mind, hoechst, guete, einzel }
   function erzeugen(o, stufe, glueck, wunsch) {
     wunsch = wunsch || {};
     let guete = wunsch.guete != null ? wunsch.guete : gueteWuerfeln(o, glueck || 0, wunsch.mind);
+    if (wunsch.hoechst != null) guete = Math.min(guete, wunsch.hoechst);
     const nr = o.naechste++;
     if (guete === 3 || wunsch.einzel) {
       const moeglich = Object.values(EINZEL).filter(e => e.ab <= stufe && (!wunsch.art || BASEN[e.basis].art === wunsch.art));

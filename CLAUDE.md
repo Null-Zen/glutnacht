@@ -1,7 +1,8 @@
 # Glutnacht – Rahmenpunkte
 
-Loot-Roguelite fürs Handy: Eine Zauberin übersteht eine Nacht im Rußmoor, sammelt Beute
-und verteilt Punkte in einem Zauberbaum. Vorbilder für die Mechanik: Überlebens-Roguelites
+Loot-Roguelite fürs Handy: Eine Zauberin übersteht eine Nacht in einer Burgruine, sammelt Beute
+und verteilt Punkte in einem Zauberbaum. Zauber schlafen zu Beginn der Nacht und werden durch Karten
+geweckt; Talente (passiv, für Gold) wirken immer. Vertagte Ideen stehen in `IDEEN.md`. Vorbilder für die Mechanik: Überlebens-Roguelites
 mit selbsttätigen Angriffen, dazu Beute und Fertigkeitsbaum klassischer Action-Rollenspiele.
 
 ## Grundsätze

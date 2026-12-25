@@ -47,7 +47,7 @@ Zum Ausprobieren ohne Build genügt es, `src/index.html` im Browser zu öffnen.
 
 | Ordner | Inhalt |
 | --- | --- |
-| `src/regeln/` | Zufall, Zauber, Beute, Heldin, Ablauf der Nacht, Spielstand |
+| `src/regeln/` | Zufall, Zauber, Talente, Beute, Heldin, Ablauf der Nacht, Spielstand |
 | `src/ki/` | Verhalten der Gegner, dazu ein Computerspieler für Tests und Balance |
 | `src/oberflaeche/` | Grafik, Spielfeld, Töne, Masken, Ablauf |
 | `src/stil/` | Schriften und Aussehen |

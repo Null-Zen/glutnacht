@@ -2,7 +2,7 @@
 // Nacht.schritt(stand, eingabe) rechnet einen Schritt weiter und liefert Ereignisse für die Oberfläche.
 (function (G) {
   'use strict';
-  const Z = G.Zufall, { ZAUBER, LISTE } = G.Zauber, Heldin = G.Heldin, Beute = G.Beute;
+  const Z = G.Zufall, { Zauber, Talente } = G, { ZAUBER, LISTE } = Zauber, Heldin = G.Heldin, Beute = G.Beute;
   const DT = 1 / 30, SCHRITTE = 30, DAUER = 600;     // Der Endgegner kommt nach 10 Minuten
   // Trefferzone der Zauberin für Geschosse: ein Kreis genau in der Mitte der Figur, bewusst viel kleiner als sie
   // (gut 40 % ihrer Höhe). Die Oberfläche zeichnet sie um denselben Punkt
@@ -32,12 +32,21 @@
 
   const bedarf = stufe => Math.round(5 + 6.6 * (stufe - 1) + 0.9 * (stufe - 1) * (stufe - 1));
 
-  function neu(stand, seed) {
-    const P = stand.profil;
+  // Angriffszauber, mit denen eine Nacht beginnen kann. Der Eisspiegel allein besiegt niemanden.
+  function anfaenge(P) {
+    const r = Heldin.werte(P).raenge, l = LISTE.filter(id => ZAUBER[id].aktiv && r[id]);
+    const ohne = l.filter(id => id !== 'eisspiegel');
+    return ohne.length ? ohne : l;
+  }
+  // beginn: der Zauber, der von Anfang an wach ist. Alle anderen schlafen, bis eine Karte sie weckt.
+  function neu(stand, seed, beginn) {
+    const P = stand.profil, frei = anfaenge(P);
+    if (!frei.includes(beginn)) beginn = frei.includes(P.beginn) ? P.beginn : frei.sort((a, b) => (P.raenge[b] || 0) - (P.raenge[a] || 0))[0];
+    P.beginn = beginn || '';
     const S = stand.nacht = {
       zufall: seed | 0, nr: 1, zeit: 0, grad: P.grad, phase: 'lauf',
       x: 0, y: 0, ax: 0, ay: 0, lx: 1, ly: 0, blick: 1, geht: false,
-      leben: 1, stufe: 1, erf: 0, erfGesamt: 0, karten: {}, offen: 0, wahl: null, mischen: 2,
+      leben: 1, stufe: 1, erf: 0, erfGesamt: 0, karten: {}, talente: {}, wach: beginn ? { [beginn]: true } : {}, offen: 0, wahl: null, mischen: 2,
       takt: {}, spiegel: false, dreh: 0, lang: 0, zweites: false, segen: {},
       gegner: [], schuss: [], feind: [], felder: [], funde: [], orte: [],
       regie: { naechste: 1, i: 0, truhe: 12, schrein: 35 }, endgegner: 0,
@@ -51,7 +60,8 @@
 
   // Nach Änderungen an Ausrüstung oder Rängen aufrufen
   function werteNeu(stand) {
-    const S = stand.nacht, alt = S.W && S.W.leben, W = S.W = Heldin.werte(stand.profil, S.karten);
+    const S = stand.nacht, alt = S.W && S.W.leben, W = S.W = Heldin.werte(stand.profil, S);
+    W.voll = Heldin.werte(stand.profil, { karten: S.karten, talente: S.talente }).raenge;   // auch die schlafenden Zauber
     W.zauber = {};
     for (const id in W.raenge) W.zauber[id] = G.Zauber.werte(id, W);
     if (alt && W.leben > alt) S.leben += W.leben - alt;
@@ -535,15 +545,38 @@
     return r;
   };
   const gesamtstufe = stand => stand.profil.stufe + stand.nacht.stufe - 1;
+  // Gelernt oder von der Ausrüstung geschenkt, aber noch nicht erweckt
+  const schlaeft = (stand, id) => !stand.nacht.wach[id] && stand.nacht.W.voll[id] > 0;
+  // Drei Karten: Solange etwas schläft, weckt mindestens eine. Höchstens eine gibt ein Talent.
+  // Nicht gelernte Zauber kommen einzeln, solange es genug eigene gibt.
   function kartenLegen(stand) {
-    const S = stand.nacht, r = gesamtraenge(stand), st = gesamtstufe(stand), n = S.W.besonders.vierkarten ? 4 : 3;
-    const frei = LISTE.filter(id => !Heldin.lernbar(id, r, st)), wahl = [];
-    while (wahl.length < n && frei.length) {
-      const id = Z.gewichtet(S, frei, x => r[x] ? 3 : 2.2);
-      wahl.push(id); frei.splice(frei.indexOf(id), 1);
+    const S = stand.nacht, r = gesamtraenge(stand), st = gesamtstufe(stand), n = S.W.besonders.vierkarten ? 4 : 3, wahl = [];
+    const schlafend = LISTE.filter(id => schlaeft(stand, id)), wach = LISTE.filter(id => S.wach[id] && (r[id] || 0) < Zauber.HOECHSTRANG);
+    const fremd = LISTE.filter(id => !S.wach[id] && !schlafend.includes(id) && !Heldin.lernbar(id, r, st));
+    const talente = Talente.LISTE.filter(id => Talente.rang(id, stand.profil.talente, S.talente) < Talente.HOECHST);
+    const nehmen = l => { const id = Z.waehle(S, l); l.splice(l.indexOf(id), 1); wahl.push(id); };
+    if (schlafend.length) nehmen(schlafend);
+    if (talente.length && Z.chance(S, 0.5)) { nehmen(talente); talente.length = 0; }
+    let neue = 0;
+    while (wahl.length < n) {
+      const eigen = schlafend.length + wach.length, f = !fremd.length || (neue && eigen) ? 0 : 1.6;
+      if (!eigen && !f) break;
+      const l = Z.gewichtet(S, [[schlafend, schlafend.length], [wach, wach.length], [fremd, f]], x => x[1])[0];
+      if (l === fremd) neue++;
+      nehmen(l);
     }
+    if (wahl.length < n && talente.length) nehmen(talente);
     for (const e of ['*heilung', '*gold', '*sog']) if (wahl.length < n) wahl.push(e);
+    for (let i = wahl.length - 1; i > 0; i--) { const j = Z.ganz(S, 0, i); [wahl[i], wahl[j]] = [wahl[j], wahl[i]]; }
     S.wahl = wahl; S.phase = 'karten';
+  }
+  // Karten, Talente und wache Zauber, wie sie nach Wahl der Karte wären
+  function mitKarte(stand, id) {
+    const S = stand.nacht, n = { karten: Object.assign({}, S.karten), talente: Object.assign({}, S.talente), wach: Object.assign({}, S.wach) };
+    if (Talente.TALENTE[id]) n.talente[id] = (n.talente[id] || 0) + Talente.JE_KARTE;
+    else if (schlaeft(stand, id)) n.wach[id] = true;   // erwacht mit vollem Rang
+    else { n.karten[id] = (n.karten[id] || 0) + 1; n.wach[id] = true; }
+    return n;
   }
   function waehlen(stand, i) {
     const S = stand.nacht;
@@ -552,7 +585,7 @@
     if (id === '*heilung') S.leben = S.W.leben;
     else if (id === '*gold') S.gold += 60;
     else if (id === '*sog') { for (const f of S.funde) if (f.art === 'glut' && !f.zu) f.zu = 200; }
-    else S.karten[id] = (S.karten[id] || 0) + 1;
+    else Object.assign(S, mitKarte(stand, id));
     S.wahl = null; S.offen--;
     werteNeu(stand);
     if (S.offen > 0) kartenLegen(stand); else S.phase = 'lauf';
@@ -584,6 +617,7 @@
     const vorher = P.stufe;
     P.gold += gold;
     const auf = Heldin.erfahren(P, erf);
+    if (S.zeit >= 60 * SCHRITTE) P.ware = Heldin.WARE;   // neue Ware, außer die Nacht war gleich vorbei
     P.bilanz.naechte++; P.bilanz.besiegt += S.besiegt;
     P.bilanz.laengste = Math.max(P.bilanz.laengste, Math.floor(S.zeit / SCHRITTE));
     let neuerGrad = false;
@@ -643,6 +677,6 @@
 
   G.Nacht = {
     DT, SCHRITTE, DAUER, TREFFER, BREITE, LAUF, MENGE, ARTEN, EIGENART, SEGEN, SEGENSDAUER, SICHT_X, SICHT_Y, REGIE,
-    neu, schritt, waehlen, mischen, aufgeben, werteNeu, bedarf, gesamtraenge, gesamtstufe, kartenLegen, minute
+    neu, schritt, waehlen, mischen, aufgeben, werteNeu, bedarf, gesamtraenge, gesamtstufe, kartenLegen, anfaenge, schlaeft, mitKarte, minute
   };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

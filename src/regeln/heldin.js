@@ -1,18 +1,18 @@
 // Die Zauberin zwischen den Nächten: Stufe, Zauberpunkte, Ausrüstung, Rucksack, Gold.
 (function (G) {
   'use strict';
-  const { ZAUBER, LISTE, REIHENSTUFE, HOECHSTRANG } = G.Zauber, Beute = G.Beute, Z = G.Zufall;
-  const RUCKSACK = 48, HOECHSTSTUFE = 50;
+  const { ZAUBER, LISTE, REIHENSTUFE, HOECHSTRANG } = G.Zauber, Beute = G.Beute, Talente = G.Talente;
+  const RUCKSACK = 48, HOECHSTSTUFE = 50, WARE = 3;   // WARE: so viele Stücke hat die Händlerin nach jeder Nacht
   const GRADE = [
     { id: 0, name: 'Zwielicht', leben: 1, schaden: 1, beute: 0, lohn: 1 },
-    { id: 1, name: 'Mitternacht', leben: 6, schaden: 2.4, beute: 13, lohn: 1.8 },
-    { id: 2, name: 'Schwarznacht', leben: 34, schaden: 5, beute: 26, lohn: 3 }
+    { id: 1, name: 'Mitternacht', leben: 5, schaden: 2.2, beute: 13, lohn: 1.8 },
+    { id: 2, name: 'Schwarznacht', leben: 24, schaden: 4.5, beute: 26, lohn: 3 }
   ];
 
   function neu(seed) {
     return {
       zufall: seed | 0, naechste: 1, stufe: 1, erfahrung: 0, punkte: 1, gold: 0,
-      raenge: {}, angelegt: {}, rucksack: [], grad: 0, freierGrad: 0,
+      raenge: {}, talente: {}, beginn: '', ware: WARE, freiUmlernen: false, angelegt: {}, rucksack: [], grad: 0, freierGrad: 0,
       bilanz: { naechte: 0, siege: 0, besiegt: 0, laengste: 0, sagenhaft: 0 }, gesehen: {}
     };
   }
@@ -41,10 +41,19 @@
     return true;
   }
   const verteilt = P => LISTE.reduce((s, id) => s + (P.raenge[id] || 0), 0);
-  const umlernPreis = P => P.stufe <= 5 ? 0 : 25 * P.stufe;
+  const umlernPreis = P => P.stufe <= 5 || P.freiUmlernen ? 0 : 25 * P.stufe;
   function umlernen(P) {
     if (!verteilt(P) || P.gold < umlernPreis(P)) return false;
-    P.gold -= umlernPreis(P); P.punkte += verteilt(P); P.raenge = {};
+    P.gold -= umlernPreis(P); P.punkte += verteilt(P); P.raenge = {}; P.freiUmlernen = false;
+    return true;
+  }
+  // Talente: Preis des nächsten Rangs, 0 = mehr gibt es nicht zu kaufen
+  const talentPreis = (P, id) => Talente.PREISE[P.talente[id] || 0] || 0;
+  function talentKaufen(P, id) {
+    if (!Talente.TALENTE[id]) return false;
+    const preis = talentPreis(P, id);
+    if (!preis || P.gold < preis) return false;
+    P.gold -= preis; P.talente[id] = (P.talente[id] || 0) + 1;
     return true;
   }
   const hatAngriff = raenge => LISTE.some(id => ZAUBER[id].aktiv && raenge[id] > 0);
@@ -104,20 +113,23 @@
   const wagnisPreis = (P, art) => Math.round((art === 'ring' || art === 'amulett' ? 90 : 65) * (1 + wagnisStufe(P) * 0.2));
   function wagen(P, art) {
     const kosten = wagnisPreis(P, art);
-    if (!Beute.ARTEN[art] || P.gold < kosten || P.rucksack.length >= RUCKSACK) return null;
-    P.gold -= kosten;
-    const ding = Beute.erzeugen(P, wagnisStufe(P), 0.6, { art, mind: 1 });
+    if (!Beute.ARTEN[art] || P.ware < 1 || P.gold < kosten || P.rucksack.length >= RUCKSACK) return null;
+    P.gold -= kosten; P.ware--;
+    const ding = Beute.erzeugen(P, wagnisStufe(P), 0.6, { art, mind: 1, hoechst: 2 });   // Sagenhaftes gibt es nur in der Nacht
     aufnehmen(P, ding, 0);
     return ding;
   }
 
-  // Alle Werte der Zauberin aus Stufe, Baum, Karten der Nacht und Ausrüstung
-  function werte(P, karten) {
+  // Alle Werte der Zauberin aus Stufe, Baum, Talenten und Ausrüstung.
+  // nacht: { karten, talente, wach } der laufenden Nacht. Mit `wach` zählen nur die erweckten Zauber.
+  function werte(P, nacht) {
+    const { karten, talente, wach } = nacht || {};
     const W = {
       leben: 100 + 5 * (P.stufe - 1), regen: 0.3, ruestung: 0, tempo: 0, zaubertempo: 0, schaden: 0.02 * (P.stufe - 1),
       glut: 0, frost: 0, sturm: 0, krit: 0.05, kritschaden: 0.5, weite: 0, sammeln: 0, fund: 0, gold: 0, erfahrung: 0,
       lebenjetod: 0, alle: 0, glutrang: 0, frostrang: 0, sturmrang: 0, raenge: {}, besonders: {}
     };
+    for (const id of Talente.LISTE) W[Talente.TALENTE[id].stat] += Talente.TALENTE[id].je * Talente.rang(id, P.talente, talente);
     const extra = {};
     for (const p in P.angelegt) {
       const d = P.angelegt[p];
@@ -125,25 +137,20 @@
       if (d.einzel) W.besonders[Beute.EINZEL[d.einzel].wirkung] = true;
     }
     for (const id of LISTE) {
+      if (wach && !wach[id]) continue;
       let r = (P.raenge[id] || 0) + ((karten && karten[id]) || 0);
       if (r > 0) r += W.alle + W[ZAUBER[id].ast + 'rang'];
       r += extra[id] || 0;
       if (r > 0) W.raenge[id] = r;
     }
-    const passiv = id => W.raenge[id] ? ZAUBER[id].werte(W.raenge[id]) : null;
-    let p;
-    if ((p = passiv('glutherz'))) W.glut += p.bonus;
-    if ((p = passiv('winterherz'))) W.frost += p.bonus;
-    if ((p = passiv('hochspannung'))) { W.sturm += p.bonus; W.krit += p.krit; }
-    if ((p = passiv('windschritt'))) { W.tempo += p.tempo; W.sammeln += p.sammeln; }
-    if ((p = passiv('reifmantel'))) W.ruestung += p.ruestung;
+    if (W.raenge.reifmantel) W.ruestung += ZAUBER.reifmantel.werte(W.raenge.reifmantel).ruestung;
     return W;
   }
   // Anteil des Schadens, den Rüstung abhält
   const schutz = ruestung => ruestung / (ruestung + 90);
 
   G.Heldin = {
-    RUCKSACK, HOECHSTSTUFE, GRADE, neu, bedarf, erfahren, lernbar, lernen, verteilt, umlernPreis, umlernen, hatAngriff,
+    RUCKSACK, HOECHSTSTUFE, WARE, GRADE, neu, talentPreis, talentKaufen, bedarf, erfahren, lernbar, lernen, verteilt, umlernPreis, umlernen, hatAngriff,
     platzFuer, anlegen, ablegen, verkaufen, entbehrlich, aufnehmen, wagnisPreis, wagen, werte, schutz
   };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

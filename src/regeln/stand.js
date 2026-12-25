@@ -1,9 +1,9 @@
 // Spielstand: ein JSON-Objekt { version, profil, nacht, optionen }. Lesen, prüfen, umwandeln.
 (function (G) {
   'use strict';
-  const VERSION = 2;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 3;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 1;   // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
-  const { Heldin, Beute, Zauber } = G;
+  const { Heldin, Beute, Zauber, Talente } = G;
 
   // UMWANDELN[n] macht aus Version n die Version n + 1
   const UMWANDELN = {
@@ -13,6 +13,24 @@
       if (S && Array.isArray(S.gegner)) for (const e of S.gegner) if (e && Object.hasOwn(neu, e.art)) e.art = neu[e.art];
       if (S && typeof S === 'object' && 'koenig' in S) { S.endgegner = S.koenig; delete S.koenig; }
       roh.version = 2;
+      return roh;
+    },
+    // Version 3: Vier passive Zauber sind weg, dafür gibt es Talente. Zauber schlafen zu Beginn der Nacht.
+    // Punkte der alten Passiven werden beim Prüfen frei, dazu ist einmal Umlernen geschenkt.
+    2(roh) {
+      const ersatz = { 'r:glutherz': 'r:funken', 'r:winterherz': 'r:eisdorn', 'r:hochspannung': 'r:zuckblitz', 'r:windschritt': 'r:springfunke' };
+      const objekt = x => !!x && typeof x === 'object', liste = x => Array.isArray(x) ? x : [];
+      const ding = d => { if (objekt(d)) for (const w of liste(d.werte)) if (Array.isArray(w) && Object.hasOwn(ersatz, w[0])) w[0] = ersatz[w[0]]; };
+      const P = roh.profil, S = roh.nacht, weg = id => 'r:' + id in ersatz;
+      if (objekt(P)) { P.freiUmlernen = true; liste(P.rucksack).forEach(ding); if (objekt(P.angelegt)) Object.values(P.angelegt).forEach(ding); }
+      if (objekt(S)) {
+        liste(S.funde).forEach(f => objekt(f) && ding(f.ding));
+        // In der angefangenen Nacht bleibt wach, was schon gezaubert hat
+        S.talente = {}; S.wach = {}; for (const id of Zauber.LISTE) S.wach[id] = true;
+        if (objekt(S.karten)) for (const id in S.karten) if (weg(id)) delete S.karten[id];
+        if (Array.isArray(S.wahl)) { const gaben = ['*heilung', '*gold', '*sog']; S.wahl = S.wahl.map(id => weg(id) ? gaben.pop() || '*gold' : id); }
+      }
+      roh.version = 3;
       return roh;
     }
   };
@@ -38,6 +56,11 @@
       if (r > 0 && vergeben + r <= soll && Zauber.ZAUBER[id].braucht.every(b => P.raenge[b])) { P.raenge[id] = r; vergeben += r; }
     }
     P.punkte = soll - vergeben;
+    const talente = roh.talente && typeof roh.talente === 'object' ? roh.talente : {};
+    for (const id of Talente.LISTE) { const r = Math.floor(zahl(talente[id], 0, 0, Talente.KAUFBAR)); if (r) P.talente[id] = r; }
+    P.beginn = Zauber.ZAUBER[roh.beginn] ? roh.beginn : '';
+    P.ware = Math.floor(zahl(roh.ware, Heldin.WARE, 0, Heldin.WARE));
+    P.freiUmlernen = roh.freiUmlernen === true;
     P.rucksack = (Array.isArray(roh.rucksack) ? roh.rucksack : []).filter(Beute.gueltig).slice(0, Heldin.RUCKSACK);
     const an = roh.angelegt && typeof roh.angelegt === 'object' ? roh.angelegt : {};
     for (const p in Beute.PLAETZE) if (Beute.gueltig(an[p]) && Beute.BASEN[an[p].basis].art === Beute.PLAETZE[p].art) P.angelegt[p] = an[p];
@@ -54,14 +77,18 @@
     if (!S || typeof S !== 'object' || S.v !== NACHTVERSION) return null;
     const muster = { zufall: 0, nr: 0, zeit: 0, grad: 0, x: 0, y: 0, leben: 0, stufe: 0, erf: 0, offen: 0 };
     for (const k in muster) if (!Number.isFinite(S[k])) return null;
+    // Unsinnig große Zähler ließen das Spiel endlos nachrechnen
+    if (Math.abs(S.erf) > 1e6 || S.stufe < 1 || S.stufe > 1000 || Math.abs(S.offen) > 100 || S.zeit < 0 || S.zeit > G.Nacht.SCHRITTE * 86400) return null;
     if (!Heldin.GRADE[S.grad] || !['lauf', 'karten', 'ende'].includes(S.phase)) return null;
     for (const k of ['gegner', 'schuss', 'feind', 'felder', 'funde', 'orte', 'dinge']) if (!Array.isArray(S[k])) return null;
     for (const k of ['gegner', 'schuss', 'feind', 'felder', 'funde', 'orte']) if (!S[k].every(e => e && Number.isFinite(e.x) && Number.isFinite(e.y))) return null;
     if (!S.gegner.every(e => G.Nacht.ARTEN[e.art] && Number.isFinite(e.leben) && Number.isFinite(e.r))) return null;
     if (!S.funde.every(f => f.art !== 'ding' || Beute.gueltig(f.ding))) return null;
-    for (const k of ['karten', 'takt', 'segen', 'regie', 'schadenNach']) if (!S[k] || typeof S[k] !== 'object') return null;
-    if (!Object.keys(S.karten).every(id => Zauber.ZAUBER[id])) return null;
-    if (S.phase === 'karten' && !(Array.isArray(S.wahl) && S.wahl.length && S.wahl.every(id => Zauber.ZAUBER[id] || id[0] === '*'))) return null;
+    for (const k of ['karten', 'talente', 'wach', 'takt', 'segen', 'regie', 'schadenNach']) if (!S[k] || typeof S[k] !== 'object') return null;
+    if (!['naechste', 'i', 'truhe', 'schrein'].every(k => Number.isFinite(S.regie[k]) && Math.abs(S.regie[k]) < 1e5)) return null;
+    if (!Object.keys(S.karten).concat(Object.keys(S.wach)).every(id => Zauber.ZAUBER[id])) return null;
+    if (!Object.entries(S.talente).every(([id, r]) => Talente.TALENTE[id] && Number.isFinite(r) && r >= 0)) return null;
+    if (S.phase === 'karten' && !(Array.isArray(S.wahl) && S.wahl.length && S.wahl.every(id => Zauber.ZAUBER[id] || Talente.TALENTE[id] || ['*heilung', '*gold', '*sog'].includes(id)))) return null;
     if (S.phase === 'ende' && !S.ergebnis) return null;
     return S;
   }
@@ -71,7 +98,7 @@
     // Die berechneten Werte W entstehen beim Laden neu
     return JSON.stringify(stand, function (k, v) { return k === 'W' ? undefined : v; });
   }
-  // Liefert immer einen spielbaren Stand. meldung: '' | 'neu' | 'defekt' | 'zukunft' | 'nacht'
+  // Liefert immer einen spielbaren Stand und die Version, aus der er stammt. meldung: '' | 'neu' | 'defekt' | 'zukunft' | 'nacht'
   function lesen(text, seed) {
     if (text == null || text === '') return { stand: neu(seed), meldung: 'neu' };
     let roh;
@@ -79,6 +106,7 @@
     try {
       if (!roh || typeof roh !== 'object' || !Number.isInteger(roh.version) || roh.version < 1) return { stand: neu(seed), meldung: 'defekt' };
       if (roh.version > VERSION) return { stand: neu(seed), meldung: 'zukunft' };
+      const von = roh.version;
       while (roh.version < VERSION) { roh = UMWANDELN[roh.version](roh); }
       const stand = neu(seed), o = roh.optionen || {};
       stand.profil = profilPruefen(roh.profil, seed);
@@ -91,7 +119,7 @@
       if (stand.nacht) {
         try { stand.nacht.W = null; G.Nacht.werteNeu(stand); } catch (e) { stand.nacht = null; meldung = 'nacht'; }
       }
-      return { stand, meldung };
+      return { stand, meldung, von };
     } catch (e) { return { stand: neu(seed), meldung: 'defekt' }; }
   }
 

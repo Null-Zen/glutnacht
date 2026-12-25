@@ -1,7 +1,7 @@
 // Regeln der Nacht
 const test = require('node:test'), assert = require('node:assert/strict');
 const { G, zufallslauf } = require('./hilfe');
-const { Nacht: N, Stand, Heldin: H, Zauber: Zb } = G;
+const { Nacht: N, Stand, Heldin: H, Zauber: Zb, Talente: Ta } = G;
 const mitZauber = (seed, r) => { const s = Stand.neu(seed); s.profil.stufe = 20; s.profil.raenge = r; s.profil.punkte = Math.max(0, 20 - Object.values(r).reduce((a, b) => a + b, 0)); return s; };
 
 test('Dieselbe Nacht läuft zweimal gleich, auch mit Speichern und Laden mittendrin', () => {
@@ -29,10 +29,28 @@ test('Jeder Angriffszauber trifft und besiegt Gegner', () => {
 
 test('Karten: nur Erlaubtes, Neu mischen zählt herunter, ausgereizter Baum gibt Gaben', () => {
   const s = mitZauber(6, { funken: 1 }); N.neu(s, 1); s.nacht.offen = 1; N.kartenLegen(s);
-  for (let i = 0; i < 200; i++) { const r = N.gesamtraenge(s); for (const id of s.nacht.wahl) assert.equal(H.lernbar(id, r, N.gesamtstufe(s)), ''); assert.equal(new Set(s.nacht.wahl).size, 3); N.kartenLegen(s); }
+  for (let i = 0; i < 200; i++) { const r = N.gesamtraenge(s); assert.ok(s.nacht.wahl.filter(id => Ta.TALENTE[id]).length <= 1); for (const id of s.nacht.wahl) assert.ok(Ta.TALENTE[id] || H.lernbar(id, r, N.gesamtstufe(s)) === '', id); assert.equal(new Set(s.nacht.wahl).size, 3); N.kartenLegen(s); }
   assert.ok(N.mischen(s) && N.mischen(s)); assert.equal(N.mischen(s), false); assert.equal(N.waehlen(s, 9), false); assert.ok(N.waehlen(s, 1)); assert.equal(s.nacht.phase, 'lauf');
-  const v = mitZauber(7, Object.fromEntries(Zb.LISTE.map(id => [id, 10]))); N.neu(v, 1); v.nacht.offen = 1; v.nacht.leben = 1; N.kartenLegen(v);
-  assert.deepEqual(v.nacht.wahl, ['*heilung', '*gold', '*sog']); N.waehlen(v, 0); assert.equal(v.nacht.leben, v.nacht.W.leben);
+  const v = mitZauber(7, Object.fromEntries(Zb.LISTE.map(id => [id, 10]))); N.neu(v, 1); for (const id of Zb.LISTE) v.nacht.wach[id] = true; for (const id of Ta.LISTE) v.nacht.talente[id] = Ta.HOECHST; N.werteNeu(v); v.nacht.offen = 1; v.nacht.leben = 1; N.kartenLegen(v);
+  assert.deepEqual(v.nacht.wahl.slice().sort(), ['*gold', '*heilung', '*sog']); N.waehlen(v, v.nacht.wahl.indexOf('*heilung')); assert.equal(v.nacht.leben, v.nacht.W.leben);
+});
+
+test('Zauber schlafen, bis eine Karte sie weckt, und erwachen mit vollem Rang', () => {
+  const r = { funken: 3, irrlicht: 2, zunder: 4, sternenfall: 5, eisdorn: 1, reifmantel: 2 }, s = mitZauber(6, r); s.profil.angelegt.ring1 = { nr: 1, basis: 'ring', guete: 1, stufe: 1, name: 'x', werte: [['r:sternenfall', 2], ['r:zuckblitz', 1], ['glutrang', 1]] };
+  assert.deepEqual(N.anfaenge(s.profil).sort(), ['eisdorn', 'funken', 'irrlicht', 'sternenfall', 'zuckblitz']);
+  N.neu(s, 1, 'irrlicht'); const S = s.nacht; assert.deepEqual(Object.keys(S.W.raenge), ['irrlicht']); assert.equal(s.profil.beginn, 'irrlicht'); assert.ok(N.schlaeft(s, 'sternenfall') && N.schlaeft(s, 'zuckblitz') && !N.schlaeft(s, 'hagel'));
+  // Solange etwas schläft, weckt mindestens eine Karte; fremde Zauber drängen sich nicht vor
+  for (let i = 0; i < 300; i++) { S.offen = 1; N.kartenLegen(s); assert.ok(S.wahl.some(id => N.schlaeft(s, id))); assert.ok(S.wahl.filter(id => !Ta.TALENTE[id] && !S.wach[id] && !N.schlaeft(s, id)).length <= 1); }
+  S.wahl = ['sternenfall']; N.waehlen(s, 0); assert.equal(S.W.raenge.sternenfall, 8); assert.deepEqual(S.karten, {}); S.offen = 1; S.phase = 'karten'; S.wahl = ['sternenfall']; N.waehlen(s, 0); assert.equal(S.W.raenge.sternenfall, 9);
+  // Ein nie gelernter Zauber beginnt auf Rang 1 (hier +1 vom Ring)
+  S.offen = 1; S.phase = 'karten'; S.wahl = ['glutspur']; N.waehlen(s, 0); assert.equal(S.W.raenge.glutspur, 2);
+  const vor = S.W.leben; S.offen = 1; S.phase = 'karten'; S.wahl = ['leben']; N.waehlen(s, 0); assert.equal(S.W.leben, vor + 20); assert.deepEqual(s.profil.talente, {}, 'nur für diese Nacht');
+  // Ohne gültige Wahl beginnt der Zauber vom letzten Mal
+  s.nacht = null; N.neu(s, 2, 'quatsch'); assert.deepEqual(Object.keys(s.nacht.wach), ['irrlicht']);
+});
+
+test('Nach einer richtigen Nacht hat die Händlerin neue Ware, nach einer abgebrochenen nicht', () => {
+  const s = mitZauber(8, { funken: 5 }); s.profil.ware = 0; N.neu(s, 1); N.aufgeben(s); assert.equal(s.profil.ware, 0); s.nacht = null; N.neu(s, 1); s.nacht.zeit = 30 * 61; N.aufgeben(s); assert.equal(s.profil.ware, H.WARE);
 });
 
 test('Sieg gibt den nächsten Grad frei, Niederlage halbiert das Gold', () => {

@@ -1,7 +1,7 @@
 // Zauberbaum, Beute und Lager
 const test = require('node:test'), assert = require('node:assert/strict');
 const { G, endlich } = require('./hilfe');
-const { Zauber: Zb, Beute: B, Heldin: H, Zufall: Z } = G;
+const { Talente: Ta, Zauber: Zb, Beute: B, Heldin: H, Zufall: Z } = G;
 
 test('Zufall ist wiederholbar und gleichmäßig', () => {
   const a = { zufall: 42 }, b = { zufall: 42 }; let s = 0;
@@ -10,15 +10,15 @@ test('Zufall ist wiederholbar und gleichmäßig', () => {
 });
 
 test('Zauberbaum: Voraussetzungen stimmen und jeder Zauber ist erreichbar', () => {
-  assert.equal(Zb.LISTE.length, 18);
+  assert.equal(Zb.LISTE.length, 14);
   for (const id of Zb.LISTE) {
     const z = Zb.ZAUBER[id];
     for (const b of z.braucht) { assert.equal(Zb.ZAUBER[b].ast, z.ast); assert.ok(Zb.ZAUBER[b].reihe < z.reihe, id); }
     for (const s in z.synergie) assert.ok(Zb.ZAUBER[s], id + ' verweist auf ' + s);
     for (let r = 1; r <= 20; r++) { endlich(z.werte(r)); for (const [k, v] of z.zeilen(z.werte(r))) assert.ok(k && !/NaN|undefined/.test(String(v)), id); }
   }
-  const P = H.neu(1); P.stufe = 50; P.punkte = 180;
-  for (let i = 0; i < 180; i++) { const id = Zb.LISTE.find(x => !H.lernbar(x, P.raenge, P.stufe)); assert.ok(id); assert.ok(H.lernen(P, id)); }
+  const P = H.neu(1); P.stufe = 50; P.punkte = 140;
+  for (let i = 0; i < 140; i++) { const id = Zb.LISTE.find(x => !H.lernbar(x, P.raenge, P.stufe)); assert.ok(id); assert.ok(H.lernen(P, id)); }
   assert.ok(Zb.LISTE.every(id => P.raenge[id] === Zb.HOECHSTRANG));
 });
 
@@ -31,6 +31,7 @@ test('Lernen verlangt Punkt, Stufe und Vorgänger; Umlernen gibt alles zurück',
   assert.equal(H.lernen(P, 'irrlicht'), false); assert.equal(H.lernen(P, 'funken'), true); assert.equal(H.lernen(P, 'funken'), false);
   P.stufe = 4; P.punkte = 3; assert.equal(H.lernen(P, 'irrlicht'), true); assert.equal(H.lernen(P, 'glutspur'), false);
   assert.equal(H.umlernen(P), true); assert.equal(P.punkte, 4); assert.deepEqual(P.raenge, {});
+  const Q = H.neu(1); Q.stufe = 20; Q.punkte = 20; Q.freiUmlernen = true; H.lernen(Q, 'funken'); assert.equal(H.umlernPreis(Q), 0); assert.ok(H.umlernen(Q)); assert.ok(H.umlernPreis(Q) > 0, 'nur einmal geschenkt');
   P.stufe = 20; P.punkte = 20; H.lernen(P, 'funken'); P.gold = 0; assert.equal(H.umlernen(P), false);
 });
 
@@ -81,7 +82,21 @@ test('Aufräumen trifft nur Schwächeres bis zur Güte verzaubert', () => {
 
 test('Händlerin: Preis wird bezahlt, Art stimmt, ohne Gold gibt es nichts', () => {
   const P = H.neu(9); assert.equal(H.wagen(P, 'ring'), null); P.gold = 100000;
-  for (let i = 0; i < 40; i++) { const art = Object.keys(B.ARTEN)[i % 9], k = H.wagnisPreis(P, art), g = P.gold, d = H.wagen(P, art); assert.equal(g - P.gold, k); assert.equal(B.BASEN[d.basis].art, art); assert.ok(d.guete >= 1); assert.ok(B.preis(d) < k * 3); }
+  for (let i = 0; i < H.WARE; i++) assert.ok(H.wagen(P, 'ring')); const rest = P.gold; assert.equal(H.wagen(P, 'ring'), null, 'ausverkauft'); assert.equal(P.gold, rest);
+  P.stufe = 40; for (let i = 0; i < 400; i++) { P.ware = 1; P.gold = 1e6; P.rucksack = []; assert.ok(H.wagen(P, Object.keys(B.ARTEN)[i % 9]).guete < 3, 'Sagenhaftes nur in der Nacht'); }
+  P.stufe = 1; P.gold = 100000; P.rucksack = [];
+  for (let i = 0; i < 40; i++) { P.ware = 3; const art = Object.keys(B.ARTEN)[i % 9], k = H.wagnisPreis(P, art), g = P.gold, d = H.wagen(P, art); assert.equal(g - P.gold, k); assert.equal(B.BASEN[d.basis].art, art); assert.ok(d.guete >= 1); assert.ok(B.preis(d) < k * 3); }
+});
+
+test('Talente: Kaufen kostet Gold, wirkt auf den richtigen Wert und endet beim letzten Rang', () => {
+  assert.equal(Ta.LISTE.length, 8);
+  for (const id of Ta.LISTE) {
+    const P = H.neu(3), t = Ta.TALENTE[id], vor = H.werte(P); assert.equal(H.talentKaufen(P, id), false, 'ohne Gold nichts'); P.gold = 10000;
+    for (let r = 1; r <= Ta.KAUFBAR; r++) { const k = H.talentPreis(P, id), g = P.gold; assert.equal(k, Ta.PREISE[r - 1]); assert.ok(H.talentKaufen(P, id)); assert.equal(g - P.gold, k); assert.ok(Math.abs(H.werte(P)[t.stat] - vor[t.stat] - t.je * r) < 1e-9, id); assert.ok(!/NaN|undefined/.test(Ta.text(id, r))); }
+    const g = P.gold; assert.equal(H.talentKaufen(P, id), false); assert.equal(P.gold, g);
+    assert.ok(Math.abs(H.werte(P, { talente: { [id]: 40 } })[t.stat] - vor[t.stat] - t.je * Ta.HOECHST) < 1e-9, 'Höchstrang gilt für alles zusammen');
+  }
+  assert.equal(H.talentKaufen(Object.assign(H.neu(1), { gold: 999 }), 'toString'), false);
 });
 
 test('Ausrüstung wirkt auf die Werte; geschenkte Ränge gelten auch ohne Lernen', () => {

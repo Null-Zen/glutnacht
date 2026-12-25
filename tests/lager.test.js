@@ -24,7 +24,8 @@ test('Lager: anlegen, verkaufen, aufräumen, lernen, vergessen, wagen, einstelle
     await tippen('[data-tat="frage:umlernen"]'); await tippen('[data-tat=umlernen]'); P = await lesen(profil); assert.deepEqual(P.raenge, {}); assert.equal(P.punkte, 18);
     // Ohne Zauber keine Nacht, sondern der Zauberbaum
     if (!(await lesen(() => Object.keys(Glutnacht.Heldin.werte(Glutnacht.App.A.stand.profil).raenge))).length) { await tippen('[data-tat="reiter:nacht"]'); await tippen('[data-tat=los]'); assert.equal(await lesen(() => Glutnacht.App.A.reiter), 'zauber'); }
-    await tippen('[data-tat="reiter:haendlerin"]'); const g = (await lesen(profil)).gold; await tippen('[data-tat="wagen:ring"]'); assert.ok((await lesen(profil)).gold < g); await tippen('.blatt [data-tat=zu]');
+    await tippen('[data-tat="reiter:haendlerin"]'); const g = (await lesen(profil)).gold; await tippen('[data-tat="wagen:ring"]'); assert.equal((await lesen(profil)).ware, 2); assert.ok((await lesen(profil)).gold < g); await tippen('.blatt [data-tat=zu]');
+    await tippen('[data-tat="talent:regen"]'); await tippen('[data-tat="talent:regen"]'); assert.equal((await lesen(profil)).talente.regen, 2); assert.equal(await p.locator('[data-tat="talent:regen"] .an').count(), 2);
     await tippen('[data-tat="reiter:mehr"]'); await tippen('[data-tat="option:zahlen"]'); assert.equal(await lesen(() => Glutnacht.App.A.stand.optionen.zahlen), false); await tippen('[data-tat="verwerten:1"]'); await tippen('[data-tat="unter:regeln"]'); assert.match(await p.textContent('.regeln'), /Zauberbaum/); await tippen('[data-tat="unter:"]');
     await tippen('[data-tat="frage:loeschen"]'); await tippen('[data-tat=loeschen]'); P = await lesen(profil); assert.equal(P.stufe, 1); assert.equal(P.rucksack.length, 0);
     assert.deepEqual(s.fehler, []);
@@ -74,9 +75,10 @@ for (const groesse of [IPHONE, { width: 375, height: 667 }]) test(`Darstellung b
     await tippen('[data-tat="unter:regeln"]'); await pruefen('regeln');
     await tippen('[data-tat="reiter:ausruestung"]'); await tippen('.raster .zelle'); await pruefen('stück'); await tippen('.blatt [data-tat=zu]');
     for (const id of G.Zauber.LISTE) { await lesen(`Glutnacht.App.A.reiter='zauber',Glutnacht.App.A.zauber='${id}',Glutnacht.App.zeigen()`); await pruefen(id); }
-    await tippen('[data-tat="reiter:nacht"]'); await tippen('[data-tat=los]'); await tippen('[data-tat=pause]'); await pruefen('pause');
+    await lesen(() => { const A = Glutnacht.App.A; A.blatt = { art: 'frage', was: 'neues' }; Glutnacht.App.zeigen(); }); await pruefen('neues'); await tippen('.blatt [data-tat=zu]');
+    await tippen('[data-tat="reiter:nacht"]'); await tippen('[data-tat=los]'); await pruefen('beginn'); await tippen('[data-tat="beginn:irrlicht"]'); assert.deepEqual(await lesen(() => Object.keys(Glutnacht.App.A.stand.nacht.wach)), ['irrlicht']); await tippen('[data-tat=pause]'); await pruefen('pause');
     for (const u of ['ausruestung', 'baum', 'regeln']) { await tippen(`[data-tat="unter:${u}"]`); await pruefen('pause ' + u); await tippen('.voll [data-tat="unter:"]'); }
-    await lesen(() => { const A = Glutnacht.App.A, S = A.stand.nacht; S.W.besonders.vierkarten = true; S.offen = 1; Glutnacht.Nacht.kartenLegen(A.stand); A.fenster = 'karten'; Glutnacht.App.zeigen(); }); await pruefen('karten');
+    await lesen(() => { const A = Glutnacht.App.A, S = A.stand.nacht; S.W.besonders.vierkarten = true; S.offen = 1; do Glutnacht.Nacht.kartenLegen(A.stand); while (!S.wahl.some(id => Glutnacht.Talente.TALENTE[id])); A.fenster = 'karten'; Glutnacht.App.zeigen(); }); await pruefen('karten');
     await lesen(() => { const A = Glutnacht.App.A; for (let i = 0; i < 25; i++) A.stand.nacht.dinge.push(Object.assign({}, A.stand.profil.rucksack[i % 9])); A.stand.nacht.schadenNach = { funken: 123456, eisdorn: 40000, dornen: 200 }; Glutnacht.App.TATEN.aufgeben(); }); await pruefen('ende');
     assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
