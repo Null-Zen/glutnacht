@@ -163,16 +163,11 @@
       const p = (R, a) => (cx + Math.cos(a) * R).toFixed(1) + ',' + (cy + Math.sin(a) * R).toFixed(1);
       for (let i = 0; i < n; i++) l.push([f[Math.floor(r() * f.length)], 'M' + p(r0, w[i]) + 'L' + p(r1, w[i]) + 'A' + r1 + ' ' + r1 + ' 0 0 1 ' + p(r1, w[i + 1]) + 'L' + p(r0, w[i + 1]) + 'A' + r0 + ' ' + r0 + ' 0 0 0 ' + p(r0, w[i]) + 'Z']);
     });
-    // Burgruine am unteren Rand: zwei Türme, dazwischen eine eingebrochene Mauer
-    const u = h - 44, q = (x, y) => (b * x).toFixed(1) + ',' + (u - y).toFixed(1), s = (f, ...p) => [f, p.map(k => q(...k)).join(' ')];
-    const zinnen = (x, y, w) => [0, 2, 4].map(i => s('#46557f', [x + w * i / 5, y], [x + w * i / 5, y + 20], [x + w * (i + 1) / 5, y + 20], [x + w * (i + 1) / 5, y]));
-    const m = [
-      s('#2c3659', [0, 210], [0.11, 210], [0.1, 100], [0, 110]), s('#222b49', [0.11, 210], [0.2, 210], [0.21, 90], [0.1, 100]), s('#34406a', [0, 110], [0.1, 100], [0.21, 90], [0.23, -44], [0, -44]), ...zinnen(-0.02, 210, 0.23),
-      s('#34406a', [0.8, 150], [0.86, 182], [0.89, 90], [0.79, 84]), s('#222b49', [0.86, 182], [0.92, 164], [1, 236], [1, 96], [0.89, 90]), s('#2c3659', [0.79, 84], [0.89, 90], [1, 96], [1, -44], [0.77, -44]),
-      s('#3b4874', [0.21, 78], [0.3, 86], [0.34, 62], [0.42, 50], [0.4, -44], [0.23, -44]), s('#2c3659', [0.42, 50], [0.52, 38], [0.6, 48], [0.58, -44], [0.4, -44]), s('#3b4874', [0.6, 48], [0.68, 66], [0.72, 60], [0.79, 78], [0.77, -44], [0.58, -44])];
-    const licht = [[0.075, 165], [0.93, 128]].map(([x, y]) => s('#ffb52e', [x - 0.018, y - 16], [x - 0.018, y + 8], [x, y + 20], [x + 0.018, y + 8], [x + 0.018, y - 16]));
+    // Moor am unteren Rand
+    const u = h - 44, m = [['#123c3a', `0,${u - 96} ${b * 0.2},${u - 118} ${b * 0.34},${u - 84} ${b * 0.22},${h} 0,${h}`], ['#1a5049', `${b * 0.34},${u - 84} ${b * 0.5},${u - 66} ${b * 0.66},${u - 84} ${b * 0.6},${h} ${b * 0.22},${h}`], ['#0f3331', `${b * 0.66},${u - 84} ${b * 0.8},${u - 118} ${b},${u - 96} ${b},${h} ${b * 0.6},${h}`]];
+    const halme = []; for (const x of [0.06, 0.13, 0.2, 0.8, 0.87, 0.94]) { const X = b * x, H = 70 + r() * 60; halme.push(['#2f8f6b', `${X - 4},${u - 70} ${X - 2 + (r() - 0.5) * 14},${u - 90 - H} ${X + 4},${u - 70}`]); }
     const bogen = `M5 ${h - 4}V${h * 0.36}Q5 ${h * 0.1} ${b / 2} 6Q${b - 5} ${h * 0.1} ${b - 5} ${h * 0.36}V${h - 4}Z`, k = h / 270;
-    return '<clipPath id="t"><path d="' + bogen + '"/></clipPath><g clip-path="url(#t)"><rect width="' + b + '" height="' + h + '" fill="' + BLEI + '"/><circle cx="' + cx + '" cy="' + cy + '" r="48" fill="#fff3c9"/>' + glas(l, 1, 2.8) + glas(m, 4, 2.4) + glas(licht, 3, 1.6) +
+    return '<clipPath id="t"><path d="' + bogen + '"/></clipPath><g clip-path="url(#t)"><rect width="' + b + '" height="' + h + '" fill="' + BLEI + '"/><circle cx="' + cx + '" cy="' + cy + '" r="48" fill="#fff3c9"/>' + glas(l, 1, 2.8) + glas(halme, 4, 1.6) + glas(m, 3, 2.8) +
       '<g transform="translate(' + (cx - 38 * k * 1.62) + ' ' + (cy - 27 * k * 1.62) + ') scale(' + k * 1.62 + ')">' + FIGUREN.zauberin[2]() + '</g></g>' +
       '<path d="' + bogen + '" fill="none" stroke="' + BLEI + '" stroke-width="10"/><path d="' + bogen + '" fill="none" stroke="#c9992e" stroke-width="3"/>';
   }
