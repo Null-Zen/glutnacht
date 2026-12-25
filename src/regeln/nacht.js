@@ -1,4 +1,4 @@
-// Eine Nacht im Rußmoor: feste Zeitschritte, Zustand als reines JSON.
+// Eine Nacht in der Burgruine: feste Zeitschritte, Zustand als reines JSON.
 // Nacht.schritt(stand, eingabe) rechnet einen Schritt weiter und liefert Ereignisse für die Oberfläche.
 (function (G) {
   'use strict';
@@ -14,9 +14,9 @@
   const ARTEN = {
     daemon: { leben: 11, v: 54, s: 8, r: 13, glut: 1 },
     fledermaus: { leben: 6, v: 88, s: 5, r: 10, glut: 1 },
-    gargoyle: { leben: 52, v: 39, s: 14, r: 20, glut: 4 },
+    gargoyle: { leben: 52, v: 39, s: 14, r: 18, glut: 4 },
     succubus: { leben: 24, v: 53, s: 8, r: 13, glut: 3 },
-    vampir: { leben: 28, v: 69, s: 11, r: 15, glut: 3 },
+    vampir: { leben: 28, v: 69, s: 11, r: 14, glut: 3 },
     engel: { leben: 5200, v: 50, s: 22, r: 36, glut: 0 }
   };
   // Anführer tragen eine Eigenart. Namen haben Gegner im Spiel nicht, ihr Aussehen genügt.

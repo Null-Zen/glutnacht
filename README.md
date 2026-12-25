@@ -1,6 +1,6 @@
 # Glutnacht
 
-Ein Loot-Roguelite fürs Handy. Eine Zauberin übersteht eine Nacht im Rußmoor, sammelt Beute und
+Ein Loot-Roguelite fürs Handy. Eine Zauberin übersteht eine Nacht in einer Burgruine, sammelt Beute und
 verteilt Punkte in einem Zauberbaum. Hochformat, ein Finger, läuft ohne Internet.
 
 ![Symbol](symbole/symbol-192.png)

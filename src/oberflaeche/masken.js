@@ -158,7 +158,7 @@
   }
   function regeln() {
     const g = (n, t) => `<li>${figur(n, 50)}<span>${t}</span></li>`;
-    return `<h3>Worum es geht</h3><p>Überstehe eine Nacht im Rußmoor. Nach ${N.DAUER / 60} Minuten reißt der Himmel auf, und der stärkste Gegner kommt herab. Besiegst du ihn, graut der Morgen und die Nacht ist gewonnen.</p>
+    return `<h3>Worum es geht</h3><p>Überstehe eine Nacht in der Burgruine. Nach ${N.DAUER / 60} Minuten reißt der Himmel auf, und der stärkste Gegner kommt herab. Besiegst du ihn, graut der Morgen und die Nacht ist gewonnen.</p>
       <h3>Laufen und zaubern</h3><p>Lege den Finger irgendwo aufs Feld und ziehe in die Richtung, in die du laufen willst. Schon eine kleine Bewegung genügt, die Zauberin läuft immer mit vollem Tempo. Lässt du los, bleibt sie stehen. Zaubern geht von allein. Berühren dich Gegner oder Dornen, verlierst du Leben. Der rote Balken unter der Zauberin zeigt, wie viel noch da ist.</p>
       <h3>Glut und Karten</h3><p>Besiegte Gegner lassen Glut fallen. Ist der Balken oben voll, steigst du auf und wählst eine von drei Karten. Jede Karte gibt einem Zauber einen Rang, aber nur für diese Nacht. Zweimal je Nacht darfst du neu mischen.</p>
       <h3>Zauberbaum</h3><p>Nach jeder Nacht bekommt die Zauberin Erfahrung. Jede Stufe bringt einen Zauberpunkt, und Punkte im Baum bleiben dauerhaft. Mit ihnen startest du stärker, und die Karten der Nacht bauen darauf auf.</p>
@@ -203,7 +203,7 @@
     const S = stand.nacht, E = S.ergebnis, P = stand.profil;
     const top = Object.entries(S.schadenNach).sort((a, b) => b[1] - a[1]).slice(0, 5), max = top.length ? top[0][1] : 1;
     const stuecke = S.dinge.slice().sort((a, b) => b.guete - a.guete);
-    return `<div class="voll ende ${E.sieg ? 'sieg' : ''}"><div class="rollen"><h2>${E.sieg ? 'Der Morgen graut' : 'Das Moor behält dich'}</h2>
+    return `<div class="voll ende ${E.sieg ? 'sieg' : ''}"><div class="rollen"><h2>${E.sieg ? 'Der Morgen graut' : 'Die Ruine behält dich'}</h2>
       <p class="einleitung">${E.sieg ? 'Du hast die Nacht überstanden.' : `Du hast ${zeit(S.zeit / N.SCHRITTE)} durchgehalten. Beute und Erfahrung bleiben dir.`}</p>
       ${E.neuerGrad ? `<p class="freigabe">Neu geöffnet: ${H.GRADE[P.freierGrad].name}</p>` : ''}
       <dl class="bilanz"><dt>Besiegt</dt><dd>${zahl(S.besiegt)}</dd><dt>Anführer</dt><dd>${S.anfuehrer}</dd><dt>Gold</dt><dd>+${zahl(E.gold)}</dd><dt>Erfahrung</dt><dd>+${zahl(E.erf)}</dd></dl>

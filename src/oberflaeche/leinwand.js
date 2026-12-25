@@ -1,4 +1,4 @@
-// Zeichnet das Moor und alles darin auf die Leinwand. Liest den Spielstand nur, ändert ihn nie.
+// Zeichnet die Burgruine und alles darin auf die Leinwand. Liest den Spielstand nur, ändert ihn nie.
 (function (G) {
   'use strict';
   const Gr = G.Grafik, N = G.Nacht, BLEI = Gr.BLEI;
@@ -46,20 +46,30 @@
     x.fillStyle = g; x.beginPath(); x.arc(r * k, r * k, r * k * 0.95, 0, 6.2832); x.fill();
     return { c, w: 2 * r, h: 2 * r };
   }
-  // Boden: unregelmäßige dunkle Scheiben, an den Rändern nahtlos
+  // Boden: alte Steinplatten in Reihen, manche bemoost, gesprungen oder herausgebrochen; an den Rändern nahtlos
   function boden() {
-    const k = px * zoom, c = leer(KACHEL * k, KACHEL * k), x = c.getContext('2d'), n = 7, z = KACHEL / n;
+    const k = px * zoom, c = leer(KACHEL * k, KACHEL * k), x = c.getContext('2d'), HOEHEN = [84, 70, 92, 66, 88, 74, 80, 72, 90, 64];   // zusammen KACHEL
     let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    const p = []; for (let i = 0; i < n * n; i++) p.push([(r() - 0.5) * 0.72, (r() - 0.5) * 0.72]);
-    const P = (i, j) => { const q = p[((i % n + n) % n) + ((j % n + n) % n) * n]; return [(i + 0.5 + q[0]) * z, (j + 0.5 + q[1]) * z]; };
-    const f = ['#121824', '#141c29', '#10161f', '#16202a', '#121d22', '#18212f', '#131a2b'], wahl = []; for (let i = 0; i < n * n; i++) wahl.push([r(), r(), r()]);
-    x.setTransform(k, 0, 0, k, 0, 0); x.lineJoin = 'round'; x.lineWidth = 2.4; x.strokeStyle = '#07080d';
-    for (let i = -1; i <= n; i++) for (let j = -1; j <= n; j++) {
-      const a = P(i, j), b = P(i + 1, j), d = P(i + 1, j + 1), e = P(i, j + 1), w = wahl[((i % n + n) % n) + ((j % n + n) % n) * n];
-      (w[0] < 0.45 ? [[a, b, d], [a, d, e]] : [[a, b, d, e]]).forEach((q, m) => {
-        x.beginPath(); q.forEach((v, t) => t ? x.lineTo(v[0], v[1]) : x.moveTo(v[0], v[1])); x.closePath();
-        x.fillStyle = f[Math.floor(w[1 + m] * f.length)]; x.fill(); x.stroke();
-      });
+    const STEIN = ['#192030', '#1d2536', '#161c2a', '#20283a', '#1b2331', '#1f2532'], MOOS = ['#17272a', '#1a2b2b'];
+    x.setTransform(k, 0, 0, k, 0, 0); x.lineJoin = 'round'; x.lineCap = 'round'; x.fillStyle = '#080a10'; x.fillRect(0, 0, KACHEL, KACHEL);
+    let y = 0;
+    for (const h of HOEHEN) {
+      const n = 6 + Math.floor(r() * 3), teile = []; let summe = 0;
+      for (let i = 0; i < n; i++) { teile.push(0.7 + r()); summe += teile[i]; }
+      let X = r() * KACHEL;
+      for (const t of teile) {
+        const w = t / summe * KACHEL, e = () => 2 + r() * 5, l = r(), farbe = l < 0.07 ? '#0d1119' : l < 0.2 ? MOOS[Math.floor(r() * 2)] : STEIN[Math.floor(r() * STEIN.length)];
+        const p = [[X + e(), y + e()], [X + w - e(), y + e()], [X + w - e(), y + h - e()], [X + e(), y + h - e()]], riss = l > 0.72, q = 0.3 + r() * 0.4, o = 0.3 + r() * 0.4;
+        for (const d of [0, -KACHEL]) {
+          const weg = v => { x.beginPath(); v.forEach((a, i) => i ? x.lineTo(a[0] + d, a[1]) : x.moveTo(a[0] + d, a[1])); };
+          weg(p); x.closePath(); x.fillStyle = farbe; x.fill();
+          if (l < 0.07) continue;
+          x.strokeStyle = 'rgba(150,170,215,0.07)'; x.lineWidth = 1.6; weg([p[3], p[0], p[1]]); x.stroke();
+          if (riss) { x.strokeStyle = '#0a0d15'; x.lineWidth = 1.8; weg([[X + w * q, p[0][1]], [X + w * (q + 0.08), y + h * o], [X + w * o, y + h * (o + 0.2)], [X + w * (o + 0.05), p[2][1]]]); x.stroke(); }
+        }
+        X += w; if (X >= KACHEL) X -= KACHEL;
+      }
+      y += h;
     }
     return { c, w: KACHEL, h: KACHEL };
   }
@@ -216,12 +226,15 @@
     if (morgen) { cx.fillStyle = 'rgba(190,70,60,' + 0.16 * morgen + ')'; cx.fillRect(X - hb - 20, Y - ho - 20, 2 * hb + 40, ho + hu + 40); }
     cx.globalAlpha = 0.34 + 0.03 * Math.sin(uhr * 3); st(B.licht, X, Y); cx.globalAlpha = 1;
     cx.globalCompositeOperation = 'source-over';
-    // Bewuchs
-    const Z = 210;
-    for (let i = Math.floor((X - hb - 40) / Z); i * Z < X + hb + 40; i++) for (let j = Math.floor((Y - ho - 40) / Z); j * Z < Y + hu + 40; j++) {
-      const r = streu(i, j); if (r > 0.42) continue;
-      st(B[r < 0.24 ? 'schilf' : r < 0.33 ? 'pilz' : 'grabstein'], (i + 0.2 + 0.6 * streu(j, i + 99)) * Z, (j + 0.2 + 0.6 * streu(i + 7, j)) * Z);
-    }
+    // Rosetten im Boden und Trümmer. Alles liegt hinter den Figuren und versperrt keinen Weg
+    const verteilen = (Z, rand, was) => {
+      for (let i = Math.floor((X - hb - rand) / Z) - 1; i * Z < X + hb + rand; i++) for (let j = Math.floor((Y - ho - rand) / Z) - 1; j * Z < Y + hu + rand; j++) {
+        const n = was(streu(i, j)), x = (i + 0.2 + 0.6 * streu(j, i + 99)) * Z, y = (j + 0.2 + 0.6 * streu(i + 7, j)) * Z;
+        if (n && da(x, y, rand)) st(B[n], x, y);
+      }
+    };
+    verteilen(940, 130, r => r < 0.55 && 'rosette');
+    verteilen(230, 70, r => r < 0.12 ? 'schutt' : r < 0.2 ? 'saeule' : r < 0.27 ? 'umgestuerzt' : r < 0.34 && 'mauer');
     // Felder am Boden
     for (const f of S.felder) {
       if (!da(f.x, f.y, f.r + 300)) continue;

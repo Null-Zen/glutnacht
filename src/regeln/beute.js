@@ -93,7 +93,7 @@
     gurt2: B('guertel', 'Ledergürtel', 'm', 'guertel', 12, 'leben', 14, 22),
     gurt3: B('guertel', 'Schuppengürtel', 'm', 'guertel', 26, 'leben', 28, 40),
     fuss1: B('fuesse', 'Filzstiefel', 'p', 'stiefel', 1, 'tempo', 0.03, 0.04),
-    fuss2: B('fuesse', 'Moorstiefel', 'p', 'stiefel', 12, 'tempo', 0.05, 0.07),
+    fuss2: B('fuesse', 'Burgstiefel', 'p', 'stiefel', 12, 'tempo', 0.05, 0.07),
     fuss3: B('fuesse', 'Sturmstiefel', 'p', 'stiefel', 26, 'tempo', 0.08, 0.1),
     amulett: B('amulett', 'Amulett', 'n', 'amulett', 1, null, 0, 0),
     ring: B('ring', 'Ring', 'm', 'ring', 1, null, 0, 0)
@@ -150,7 +150,7 @@
   };
   for (const id in EINZEL) EINZEL[id].id = id;
 
-  const VORNE = ['Raben', 'Dornen', 'Nebel', 'Schatten', 'Aschen', 'Moor', 'Sturm', 'Mond', 'Wolfs', 'Blut', 'Frost', 'Geister', 'Eulen', 'Rost', 'Sternen', 'Nacht'];
+  const VORNE = ['Raben', 'Dornen', 'Nebel', 'Schatten', 'Aschen', 'Burg', 'Sturm', 'Mond', 'Wolfs', 'Blut', 'Frost', 'Geister', 'Eulen', 'Rost', 'Sternen', 'Nacht'];
   const HINTEN = {
     waffe: ['zahn', 'ruf', 'zunge', 'zorn', 'finger', 'stachel'], nebenhand: ['auge', 'wacht', 'herz', 'spiegel', 'lied'],
     kopf: ['stirn', 'blick', 'traum', 'schein'], leib: ['haut', 'hülle', 'kleid', 'schwinge'], haende: ['griff', 'klauen', 'segen', 'faust'],
