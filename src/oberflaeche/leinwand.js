@@ -102,8 +102,8 @@
     nimm('gold', backen(Gr.klein('gold'), 24, 24)); nimm('trank', backen(Gr.klein('trank'), 31, 31, '#ff3b57', 6)); nimm('sog', backen(Gr.klein('sog'), 31, 31, '#2fd6a0'));
     nimm('funke', backen(Gr.klein('funke'), 36, 36, '#ff8a2b', 10)); nimm('dorn', backen(Gr.klein('dorn'), 38, 38, '#5fd0ff', 10));
     nimm('dornfeind', backen(Gr.klein('dornfeind'), 30, 30, '#ff3b7a', 8)); nimm('kugel', backen(Gr.klein('kugel'), 40, 40)); nimm('stern', backen(Gr.klein('stern'), 40, 40, '#ff8a2b', 14));
-    for (const o in Gr.ORTE) nimm(o, backen(Gr.ort(o), (Gr.ORTE[o][0] + 8) * 0.9, (Gr.ORTE[o][1] + 8) * 0.9, o === 'truhe' ? '#ffcf45' : o === 'schrein' ? '#7de0ff' : null));
-    for (let q = 0; q < 4; q++) for (const d in Gr.DINGE) nimm('ding' + q + d, backen(Gr.fenster(q, d), 40, 50, Gr.FENSTER[q].leuchten));
+    for (const o in Gr.ORTE) { const g = o === 'truhe' || o === 'schrein' ? 1.35 : 0.9; nimm(o, backen(Gr.ort(o), (Gr.ORTE[o][0] + 8) * g, (Gr.ORTE[o][1] + 8) * g, o === 'truhe' ? '#ffcf45' : o === 'schrein' ? '#7de0ff' : null)); }
+    for (let q = 0; q < 4; q++) for (const d in Gr.DINGE) nimm('ding' + q + d, backen(Gr.fenster(q, d), 60, 75, Gr.FENSTER[q].leuchten));
     await Promise.all(auf);
     for (const a in Gr.FIGUREN) {
       T[a + '_w'] = toenen(T[a], '#ffffff', 0.7); T[a + '_e'] = toenen(T[a], '#8fe4ff', 0.5);
@@ -111,7 +111,7 @@
     }
     T.boden = boden(); T.licht = schein('#ff9a3a', 230); T.glutschein = schein('#ff7a1c', 60); T.goldschein = schein('#ffb52e', 90);
     T.eisschein = schein('#5fd0ff', 60); T.lila = schein('#8a6bff', 70); T.rosa = schein('#ff5fb4', 40); T.schatten = schein('#000000', 26);
-    for (let q = 0; q < 4; q++) T['strahl' + q] = strahl(Gr.FENSTER[q].leuchten || '#9aa3b8', [70, 130, 180, 260][q]);
+    for (let q = 0; q < 4; q++) T['strahl' + q] = strahl(Gr.FENSTER[q].leuchten || '#9aa3b8', [105, 170, 230, 310][q]);
     T.dunkel = dunkel();
     B = T; bereit = true;
   }
@@ -256,7 +256,7 @@
       const x = ip(f, 'x'), y = ip(f, 'y'); if (!da(x, y, 20)) continue;
       st(f.art === 'glut' ? (f.n >= 8 ? B.glut3 : f.n > 1 ? B.glut2 : B.glut1) : B[f.art], x, y);
     }
-    for (const o of S.orte) if (da(o.x, o.y, 60)) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5; st(o.art === 'truhe' ? B.goldschein : B.eisschein, o.x, o.y); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; st(B[o.art], o.x, o.y - 10); }
+    for (const o of S.orte) if (da(o.x, o.y, 130)) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5; cx.drawImage((o.art === 'truhe' ? B.goldschein : B.eisschein).c, o.x - 115, o.y - 125, 230, 230); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; st(B[o.art], o.x, o.y - 10); }
 
     // Figuren von hinten nach vorn
     reihe.length = 0;

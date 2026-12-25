@@ -513,7 +513,7 @@
     for (const o of S.orte) {
       const d = Math.hypot(o.x - S.x, o.y - S.y);
       if (d > 1900) o.weg = true;
-      if (d > 34) continue;
+      if (d > 46) continue;
       o.weg = true;
       if (o.art === 'truhe') {
         dingLegen(stand, o.x, o.y - 34, { mind: Z.chance(S, 0.45) ? 1 : 0 }, 2);
