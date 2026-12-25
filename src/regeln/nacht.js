@@ -17,7 +17,7 @@
     gargoyle: { leben: 52, v: 39, s: 14, r: 18, glut: 4 },
     succubus: { leben: 24, v: 53, s: 8, r: 13, glut: 3 },
     vampir: { leben: 28, v: 69, s: 11, r: 14, glut: 3 },
-    engel: { leben: 6000, v: 50, s: 22, r: 36, glut: 0 }
+    engel: { leben: 5000, v: 50, s: 22, r: 36, glut: 0 }
   };
   // Anführer tragen eine Eigenart. Namen haben Gegner im Spiel nicht, ihr Aussehen genügt.
   const EIGENART = ['flink', 'zaeh', 'dornig', 'eisig'];
@@ -31,23 +31,21 @@
     [6, 'kreis2'], [6.7, 'anfuehrer'], [7.4, 'schwarm'], [8, 'anfuehrer'], [8.4, 'anfuehrer'], [9, 'kreis2'], [9.4, 'anfuehrer'], [10, 'endgegner']];
 
   const JE_SPLITTER = 2;     // so viele besiegte Anführer braucht es für einen Splitter
+  const ERSTES = 40;         // spätestens beim wievielten Gegner das erste Stück einer Nacht fällt
   const SPLITTERGOLD = 60;   // gibt ein Splitter, wenn sich nichts mehr entwickeln kann
   const bedarf = stufe => Math.round(5 + 6.6 * (stufe - 1) + 0.9 * (stufe - 1) * (stufe - 1));
 
-  // Zauber, mit denen eine Nacht beginnen kann: gelernte und von der Ausrüstung geschenkte
-  function anfaenge(P) { const r = Heldin.werte(P).raenge; return LISTE.filter(id => r[id]); }
   // beginn: der Zauber, der von Anfang an wach ist. Alle anderen schlafen, bis eine Karte sie weckt.
   function neu(stand, seed, beginn) {
-    const P = stand.profil, frei = anfaenge(P);
-    if (!frei.includes(beginn)) beginn = frei.includes(P.beginn) ? P.beginn : frei.sort((a, b) => (P.raenge[b] || 0) - (P.raenge[a] || 0))[0];
-    P.beginn = beginn || '';
+    const P = stand.profil;
+    P.beginn = beginn = [beginn, P.beginn].find(id => LISTE.includes(id)) || LISTE[0];
     const S = stand.nacht = {
       zufall: seed | 0, nr: 1, zeit: 0, grad: P.grad, phase: 'lauf',
       x: 0, y: 0, ax: 0, ay: 0, lx: 1, ly: 0, blick: 1, geht: false,
-      leben: 1, stufe: 1, erf: 0, erfGesamt: 0, karten: {}, talente: {}, wach: beginn ? { [beginn]: true } : {}, wege: {}, offen: 0, splitter: 0, wahl: null, zurueck: null, mischen: 2,
+      leben: 1, stufe: 1, erf: 0, karten: { [beginn]: 1 }, talente: {}, wach: { [beginn]: true }, wege: {}, offen: 0, splitter: 0, wahl: null, zurueck: null, mischen: 2,
       takt: {}, spiegel: false, lichter: [], dreh: 0, lang: 0, zweites: false, segen: {},
       gegner: [], schuss: [], feind: [], felder: [], funde: [], orte: [],
-      regie: { naechste: 1, i: 0, truhe: 12, schrein: 35 }, endgegner: 0,
+      regie: { naechste: 1, i: 0, schrein: 35 }, endgegner: 0,
       besiegt: 0, anfuehrer: 0, gold: 0, dinge: [], schadenNach: {}, W: null, ergebnis: null
     };
     werteNeu(stand);
@@ -116,10 +114,10 @@
   function gegnerNeu(S, art, x, y, eigenart) {
     if (S.gegner.length >= MENGE) return null;
     const A = ARTEN[art], m = Math.min(minute(S), 12), g = Heldin.GRADE[S.grad];
-    const zaehigkeit = art === 'engel' ? g.leben : (1 + 0.45 * m + 0.11 * m * m) * g.leben;
+    const zaehigkeit = art === 'engel' ? g.leben : (1 + 0.45 * m + 0.06 * m * m) * g.leben;
     const e = {
       nr: S.nr++, art, x, y, ax: x, ay: y, leben: A.leben * zaehigkeit, voll: 0, v: A.v * Z.zwischen(S, 0.9, 1.1) * (0.7 + 0.3 * auftakt(m)),
-      s: A.s * (0.8 + 0.125 * m) * (0.45 + 0.55 * auftakt(m)) * g.schaden, r: A.r, t: Z.zwischen(S, 0, 2), z: 0, hieb: 0, starr: 0, lang: 0, wund: 0, seit: S.zeit
+      s: A.s * (0.76 + 0.1 * m) * (0.45 + 0.55 * auftakt(m)) * g.schaden, r: A.r, t: Z.zwischen(S, 0, 2), z: 0, hieb: 0, starr: 0, lang: 0, wund: 0, seit: S.zeit
     };
     if (eigenart) {
       e.elite = eigenart;
@@ -180,14 +178,13 @@
         ev.push({ a: 'endgegner' });
       }
     }
-    // Truhen und Schreine
-    for (const art of ['truhe', 'schrein']) {
-      if (S.orte.some(o => o.art === art)) continue;
-      R[art] -= DT;
-      if (R[art] <= 0) {
+    // Schreine: immer höchstens einer, außerhalb des Bildes. Truhen gibt es nur von Anführern
+    if (!S.orte.some(o => o.art === 'schrein')) {
+      R.schrein -= DT;
+      if (R.schrein <= 0) {
         const w = Z.zwischen(S, 0, Math.PI * 2), d = Z.zwischen(S, 540, 880);
-        S.orte.push({ art, x: S.x + Math.cos(w) * d, y: S.y + Math.sin(w) * d, segen: art === 'schrein' ? Z.waehle(S, Object.keys(SEGEN)) : '' });
-        R[art] = art === 'truhe' ? 65 : 55;
+        S.orte.push({ art: 'schrein', x: S.x + Math.cos(w) * d, y: S.y + Math.sin(w) * d, segen: Z.waehle(S, Object.keys(SEGEN)) });
+        R.schrein = 55;
       }
     }
   }
@@ -503,6 +500,15 @@
     const S = stand.nacht, ding = Beute.erzeugen(stand.profil, beutestufe(S) + (plus || 0), S.W.fund, wunsch);
     fund(S, 'ding', x, y, { ding });
   }
+  // Die Truhe eines Anführers: zwei Stücke, manchmal ein drittes, und Gold
+  function truheOeffnen(stand, o) {
+    const S = stand.nacht;
+    dingLegen(stand, o.x - 8, o.y - 38, { mind: 1 }, 3);
+    dingLegen(stand, o.x + 34, o.y - 22, { mind: Z.chance(S, 0.45) ? 1 : 0 }, 2);
+    if (Z.chance(S, 0.2 * (1 + S.W.fund))) dingLegen(stand, o.x + 28, o.y + 28, null, 3);
+    if (S.W.besonders.truhenplus) dingLegen(stand, o.x - 34, o.y + 26, null, 2);
+    fund(S, 'gold', o.x - 42, o.y - 8, { n: Z.ganz(S, 28, 46) });
+  }
   function gestorben(stand, e, ev) {
     const S = stand.nacht, A = ARTEN[e.art];
     S.besiegt++;
@@ -518,17 +524,17 @@
       return;
     }
     if (e.elite) {
-      S.anfuehrer++; if (S.anfuehrer % JE_SPLITTER === 0) fund(S, 'splitter', e.x, e.y);
+      S.anfuehrer++; if (S.anfuehrer % JE_SPLITTER === 0) fund(S, 'splitter', e.x + 56, e.y + 6);
       for (let i = 0; i < 6; i++) glutLegen(S, e.x + streu(), e.y + streu(), 5 + Math.floor(minute(S)));
-      dingLegen(stand, e.x + streu(), e.y + streu(), { mind: 1 }, 3);
-      if (Z.chance(S, 0.25 * (1 + S.W.fund))) dingLegen(stand, e.x + streu(), e.y + streu(), null, 3);
-      fund(S, 'gold', e.x + streu(), e.y + streu(), { n: Z.ganz(S, 12, 24) });
+      S.orte.push({ art: 'truhe', x: e.x, y: e.y, segen: '' });
       if (Z.chance(S, 0.5)) fund(S, 'trank', e.x + streu(), e.y + streu());
       return;
     }
     glutLegen(S, e.x, e.y, A.glut);
     const r = Z.zahl(S), f = 1 + S.W.fund;
-    if (r < 0.0009 * f) dingLegen(stand, e.x, e.y, null);
+    // Das erste Stück einer Nacht lässt nicht lange auf sich warten
+    const erstes = S.besiegt >= ERSTES && !S.dinge.length && !S.funde.some(x => x.art === 'ding');
+    if (erstes || r < 0.0026 / (1 + 0.25 * minute(S)) * f) dingLegen(stand, e.x, e.y, null);
     else if (r < 0.018) fund(S, 'gold', e.x + 6, e.y, { n: Z.ganz(S, 2, 5) + Math.floor(minute(S) / 2) });
     else if (r < 0.0235) fund(S, 'trank', e.x - 6, e.y);
     else if (r < 0.0243) fund(S, 'sog', e.x, e.y);
@@ -547,7 +553,7 @@
       f.weg = true;
       if (f.art === 'glut') {
         const n = f.n * (1 + W.erfahrung) * (S.segen.fuelle ? 2 : 1);
-        S.erf += n; S.erfGesamt += n;
+        S.erf += n;
         ev.push({ a: 'glut' });
       } else if (f.art === 'gold') {
         const n = Math.round(f.n * (1 + W.gold) * Heldin.GRADE[S.grad].lohn);
@@ -576,9 +582,7 @@
       if (d > 46) continue;
       o.weg = true;
       if (o.art === 'truhe') {
-        dingLegen(stand, o.x, o.y - 34, { mind: Z.chance(S, 0.45) ? 1 : 0 }, 2);
-        if (W.besonders.truhenplus) dingLegen(stand, o.x + 30, o.y - 24, null, 2);
-        fund(S, 'gold', o.x - 26, o.y - 20, { n: Z.ganz(S, 10, 20) });
+        truheOeffnen(stand, o);
         ev.push({ a: 'truhe', x: o.x, y: o.y });
       } else {
         S.segen[o.segen] = SEGENSDAUER;
@@ -589,13 +593,8 @@
   }
 
   // ---------- Aufstieg ----------
-  const gesamtraenge = stand => {
-    const r = Object.assign({}, stand.profil.raenge), k = stand.nacht.karten;
-    for (const id in k) r[id] = (r[id] || 0) + k[id];
-    return r;
-  };
-  // Gelernt oder von der Ausrüstung geschenkt, aber noch nicht erweckt
-  const schlaeft = (stand, id) => !stand.nacht.wach[id] && stand.nacht.W.voll[id] > 0;
+  // Alle sechs Zauber stehen in jeder Nacht bereit, aber nur einer ist von Anfang an wach
+  const schlaeft = (stand, id) => !stand.nacht.wach[id];
   // Wach, noch ohne Weg, und mindestens einer ist freigeschaltet: Der Zauber kann sich entwickeln
   const reif = (stand, id) => { const S = stand.nacht; return !!S.wach[id] && !S.wege[id] && offeneWege(stand, id).length > 0; };
   const offeneWege = (stand, id) => ZAUBER[id].wege.filter(w => Heldin.wegOffen(stand.profil, w));
@@ -609,25 +608,17 @@
   }
   // Geht es in der offenen Auswahl ums Entwickeln und nicht um einen Aufstieg?
   const entwickelt = S => !!S.wahl && S.wahl.every(id => WEGE[id] || id[0] === '+');
-  // Drei Karten: Solange etwas schläft, weckt mindestens eine.
-  // Höchstens eine gibt ein Talent. Nicht gelernte Zauber kommen einzeln, solange es genug eigene gibt.
+  // Drei Karten: Solange etwas schläft, weckt mindestens eine. Mehr wecken nur, wenn es zu wenig zu verbessern gibt.
+  // Höchstens eine gibt ein Talent.
   // Eine Karte ist ein Grundzauber, ein Talent oder eine Gabe („*gold“).
   function kartenLegen(stand) {
-    const S = stand.nacht, r = gesamtraenge(stand), n = S.W.besonders.vierkarten ? 4 : 3, wahl = [];
-    const schlafend = LISTE.filter(id => schlaeft(stand, id)), wach = LISTE.filter(id => S.wach[id] && Heldin.lernbar(id, r));
-    const fremd = LISTE.filter(id => !S.wach[id] && !schlafend.includes(id));
+    const S = stand.nacht, n = S.W.besonders.vierkarten ? 4 : 3, wahl = [];
+    const schlafend = LISTE.filter(id => schlaeft(stand, id)), wach = LISTE.filter(id => S.wach[id] && Heldin.lernbar(id, S.karten));
     const talente = Talente.LISTE.filter(id => Talente.rang(id, stand.profil.talente, S.talente) < Talente.HOECHST);
     const nehmen = l => { const id = Z.waehle(S, l); l.splice(l.indexOf(id), 1); wahl.push(id); };
     if (schlafend.length) nehmen(schlafend);
     if (talente.length && Z.chance(S, 0.5)) { nehmen(talente); talente.length = 0; }
-    let neue = 0;
-    while (wahl.length < n) {
-      const eigen = schlafend.length + wach.length, f = !fremd.length || (neue && eigen) ? 0 : 1.6;
-      if (!eigen && !f) break;
-      const l = Z.gewichtet(S, [[schlafend, schlafend.length], [wach, wach.length], [fremd, f]], x => x[1])[0];
-      if (l === fremd) neue++;
-      nehmen(l);
-    }
+    while (wahl.length < n && (wach.length || schlafend.length)) nehmen(wach.length ? wach : schlafend);
     if (wahl.length < n && talente.length) nehmen(talente);
     for (const e of ['*heilung', '*gold', '*sog']) if (wahl.length < n) wahl.push(e);
     for (let i = wahl.length - 1; i > 0; i--) { const j = Z.ganz(S, 0, i); [wahl[i], wahl[j]] = [wahl[j], wahl[i]]; }
@@ -638,8 +629,7 @@
     const S = stand.nacht, n = {}; for (const k of ['karten', 'talente', 'wach', 'wege']) n[k] = Object.assign({}, S[k]);
     if (Talente.TALENTE[id]) n.talente[id] = (n.talente[id] || 0) + Talente.JE_KARTE;
     else if (WEGE[id]) n.wege[WEGE[id].von] = id;
-    else if (schlaeft(stand, id)) n.wach[id] = true;   // erwacht mit vollem Rang
-    else { n.karten[id] = (n.karten[id] || 0) + 1; n.wach[id] = true; }
+    else { n.karten[id] = (n.karten[id] || 0) + 1; n.wach[id] = true; }   // die erste Karte weckt ihn
     return n;
   }
   function waehlen(stand, i) {
@@ -677,6 +667,7 @@
     S.phase = 'ende';
     const g = Heldin.GRADE[S.grad];
     // Was beim Sieg noch am Boden liegt, gehört der Zauberin
+    if (sieg) for (const o of S.orte) if (o.art === 'truhe') truheOeffnen(stand, o);
     if (sieg) for (const f of S.funde) {
       if (f.art === 'ding') {
         const r = Heldin.aufnehmen(P, f.ding, stand.optionen.verwerten);
@@ -685,16 +676,13 @@
     }
     S.funde = [];
     const gold = Math.round(sieg ? S.gold + 150 * g.lohn : S.gold / 2);
-    const erf = Math.round((S.erfGesamt * 0.3 + S.zeit / SCHRITTE * 0.25) * g.lohn * (sieg ? 1.35 : 1));
-    const vorher = P.stufe;
     P.gold += gold;
-    const auf = Heldin.erfahren(P, erf);
     if (S.zeit >= 60 * SCHRITTE) P.ware = Heldin.WARE;   // neue Ware, außer die Nacht war gleich vorbei
     P.bilanz.naechte++; P.bilanz.besiegt += S.besiegt;
     P.bilanz.laengste = Math.max(P.bilanz.laengste, Math.floor(S.zeit / SCHRITTE));
     let neuerGrad = false;
     if (sieg) { P.bilanz.siege++; if (S.grad === P.freierGrad && P.freierGrad < Heldin.GRADE.length - 1) { P.freierGrad++; neuerGrad = true; } }
-    S.ergebnis = { sieg, gold, erf, vorher, auf, neuerGrad };
+    S.ergebnis = { sieg, gold, neuerGrad };
     if (ev) ev.push({ a: 'ende', sieg });
   }
   const aufgeben = stand => { if (stand.nacht && !stand.nacht.ergebnis) ende(stand, false, null); };
@@ -721,8 +709,8 @@
     }
     S.leben = Math.min(W.leben, S.leben + W.regen * DT);
 
-    rastern(S);
     regie(S, ev);
+    rastern(S);   // erst jetzt, damit auch die Neuen darin stehen
     gegnerZiehen(S, ev);
     rastern(S);
     zaubern(S, ev);
@@ -749,6 +737,6 @@
 
   G.Nacht = {
     DT, SCHRITTE, DAUER, TREFFER, BREITE, LAUF, MENGE, ARTEN, EIGENART, SEGEN, SEGENSDAUER, SICHT_X, SICHT_Y, REGIE,
-    neu, schritt, waehlen, zurueck, mischen, aufgeben, werteNeu, bedarf, gesamtraenge, kartenLegen, entwickelnLegen, entwickelt, SPLITTERGOLD, JE_SPLITTER, anfaenge, schlaeft, reif, offeneWege, mitKarte, minute
+    neu, schritt, waehlen, zurueck, mischen, aufgeben, werteNeu, bedarf, kartenLegen, entwickelnLegen, entwickelt, SPLITTERGOLD, JE_SPLITTER, ERSTES, schlaeft, reif, offeneWege, mitKarte, minute
   };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

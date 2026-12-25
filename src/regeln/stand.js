@@ -1,7 +1,7 @@
 // Spielstand: ein JSON-Objekt { version, profil, nacht, optionen }. Lesen, prüfen, umwandeln.
 (function (G) {
   'use strict';
-  const VERSION = 5;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 6;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 1;   // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const { Heldin, Beute, Zauber, Talente } = G;
 
@@ -76,6 +76,18 @@
       }
       roh.version = 5;
       return roh;
+    },
+    // Version 6: Keine dauerhaften Stufen und Zauberpunkte mehr. In einer laufenden Nacht stecken die alten Ränge in den Karten.
+    5(roh) {
+      const objekt = x => !!x && typeof x === 'object', n = x => Number.isFinite(x) && x > 0 ? Math.floor(x) : 0, P = roh.profil, S = roh.nacht;
+      const alt = objekt(P) && objekt(P.raenge) ? P.raenge : {};
+      if (objekt(P)) for (const k of ['stufe', 'erfahrung', 'punkte', 'raenge', 'freiUmlernen']) delete P[k];
+      if (objekt(S)) {
+        if (objekt(S.karten) && objekt(S.wach)) for (const id of Zauber.LISTE) { if (S.wach[id]) S.karten[id] = Math.max(1, Math.min(Zauber.HOECHSTRANG, n(S.karten[id]) + n(alt[id]))); else delete S.karten[id]; }
+        delete S.erfGesamt; if (objekt(S.regie)) delete S.regie.truhe;
+      }
+      roh.version = 6;
+      return roh;
     }
   };
 
@@ -87,25 +99,14 @@
     const P = Heldin.neu(seed);
     if (!roh || typeof roh !== 'object') return P;
     P.zufall = Number.isInteger(roh.zufall) ? roh.zufall | 0 : P.zufall;
-    P.stufe = Math.floor(zahl(roh.stufe, 1, 1, Heldin.HOECHSTSTUFE));
-    P.erfahrung = Math.floor(zahl(roh.erfahrung, 0)); P.gold = Math.floor(zahl(roh.gold, 0));
+    P.gold = Math.floor(zahl(roh.gold, 0));
     P.freierGrad = Math.floor(zahl(roh.freierGrad, 0, 0, Heldin.GRADE.length - 1));
     P.grad = Math.floor(zahl(roh.grad, 0, 0, P.freierGrad));
-    // Ränge nur übernehmen, wenn sie zum Baum passen; der Rest wird wieder zu Punkten
-    const soll = P.stufe;
-    let vergeben = 0;
-    const raenge = roh.raenge && typeof roh.raenge === 'object' ? roh.raenge : {};
-    for (const id of Zauber.LISTE) {
-      const r = Math.floor(zahl(raenge[id], 0, 0, Zauber.HOECHSTRANG));
-      if (r > 0 && vergeben + r <= soll) { P.raenge[id] = r; vergeben += r; }
-    }
-    P.punkte = soll - vergeben;
     const talente = roh.talente && typeof roh.talente === 'object' ? roh.talente : {};
     for (const id of Talente.LISTE) { const r = Math.floor(zahl(talente[id], 0, 0, Talente.KAUFBAR)); if (r) P.talente[id] = r; }
     for (const w of Zauber.WEGLISTE) if (roh.wege && roh.wege[w] === true) P.wege[w] = true;
     P.beginn = Zauber.ZAUBER[roh.beginn] ? roh.beginn : '';
     P.ware = Math.floor(zahl(roh.ware, Heldin.WARE, 0, Heldin.WARE));
-    P.freiUmlernen = roh.freiUmlernen === true;
     P.rucksack = (Array.isArray(roh.rucksack) ? roh.rucksack : []).filter(Beute.gueltig).slice(0, Heldin.RUCKSACK);
     const an = roh.angelegt && typeof roh.angelegt === 'object' ? roh.angelegt : {};
     for (const p in Beute.PLAETZE) if (Beute.gueltig(an[p]) && Beute.BASEN[an[p].basis].art === Beute.PLAETZE[p].art) P.angelegt[p] = an[p];
@@ -131,8 +132,9 @@
     if (!S.gegner.every(e => G.Nacht.ARTEN[e.art] && Number.isFinite(e.leben) && Number.isFinite(e.r))) return null;
     if (!S.funde.every(f => f.art !== 'ding' || Beute.gueltig(f.ding))) return null;
     for (const k of ['karten', 'talente', 'wach', 'wege', 'takt', 'segen', 'regie', 'schadenNach']) if (!S[k] || typeof S[k] !== 'object') return null;
-    if (!['naechste', 'i', 'truhe', 'schrein'].every(k => Number.isFinite(S.regie[k]) && Math.abs(S.regie[k]) < 1e5)) return null;
+    if (!['naechste', 'i', 'schrein'].every(k => Number.isFinite(S.regie[k]) && Math.abs(S.regie[k]) < 1e5)) return null;
     if (!Object.keys(S.karten).concat(Object.keys(S.wach)).every(id => Zauber.ZAUBER[id])) return null;
+    if (!Object.values(S.karten).every(r => Number.isInteger(r) && r >= 0 && r <= Zauber.HOECHSTRANG)) return null;
     if (!Object.entries(S.talente).every(([id, r]) => Talente.TALENTE[id] && Number.isFinite(r) && r >= 0)) return null;
     if (!Object.entries(S.wege).every(([id, w]) => typeof w === 'string' && Object.hasOwn(Zauber.WEGE, w) && Zauber.WEGE[w].von === id)) return null;
     if (S.phase === 'karten' && !(Array.isArray(S.wahl) && S.wahl.length && S.wahl.every(karteGueltig))) return null;

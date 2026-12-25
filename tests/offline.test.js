@@ -12,7 +12,7 @@ test('Offline spielen, danach aktualisieren, Spielstand bleibt', { skip: ART !==
     await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForFunction(() => navigator.serviceWorker.controller);
     await lesen(() => { Glutnacht.App.A.stand.profil.gold = 777; Glutnacht.App.speichern(); });
     await aus(); await p.reload(); await bereit(); assert.equal(await lesen(() => Glutnacht.FASSUNG), 'v1'); assert.equal(await lesen(() => Glutnacht.App.A.stand.profil.gold), 777);
-    await tippen('[data-tat=los]'); await tippen('[data-tat="anfang:funken"]'); await p.waitForTimeout(300); assert.ok(await lesen(() => Glutnacht.App.A.stand.nacht.zeit) > 0);
+    await tippen('[data-tat=los]'); await tippen('[data-tat="beginn:funken"]'); await p.waitForTimeout(300); assert.ok(await lesen(() => Glutnacht.App.A.stand.nacht.zeit) > 0);
     // Neue Fassung liegt bereit: Der Hinweis erscheint im Lager, nicht mitten in der Nacht
     bauen(ordner, 'v2'); await an(); await lesen(() => { document.dispatchEvent(new Event('visibilitychange')); }); await p.waitForFunction(() => Glutnacht.App.A.fassungNeu);
     assert.equal(await p.locator('[data-tat=erneuern]').count(), 0); await tippen('[data-tat=pause]'); await tippen('[data-tat=insLager]'); await tippen('[data-tat=erneuern]');

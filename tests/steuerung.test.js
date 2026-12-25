@@ -3,7 +3,7 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const { starten } = require('./browser'), { G } = require('./hilfe');
 
 test('Kleine Fingerbewegung: sofort volles Tempo; Umkehren und Loslassen wirken sofort', async () => {
-  const st = G.Stand.neu(2); st.profil.raenge = { funken: 1 }; st.profil.punkte = 0; G.Nacht.neu(st, 3);
+  const st = G.Stand.neu(2); G.Nacht.neu(st, 3);
   const s = await starten({ stand: G.Stand.schreiben(st) }), { p, finger, tippen, lesen } = s;
   // Schreibt je Rechenschritt mit, wie weit die Zauberin gekommen ist. Gegner und Glut bleiben fern, damit nichts dazwischenkommt
   await lesen(() => { const N = Glutnacht.Nacht, alt = N.schritt; window.WEGE = []; N.schritt = (stand, e) => { const S = stand.nacht, x = S.x, y = S.y; S.gegner.length = 0; S.leben = S.W.leben; const r = alt(stand, e); WEGE.push([S.x - x, S.y - y]); return r; }; });
@@ -25,7 +25,7 @@ test('Kleine Fingerbewegung: sofort volles Tempo; Umkehren und Loslassen wirken 
 
 // Misst auf dem Bild, wo die Zauberin steht, damit Bild und Trefferzone nie wieder auseinanderlaufen
 test('Die Zauberin ist um ihre Trefferzone gezeichnet', async () => {
-  const st = G.Stand.neu(2); st.profil.raenge = { funken: 1 }; st.profil.punkte = 0; G.Nacht.neu(st, 3);
+  const st = G.Stand.neu(2); G.Nacht.neu(st, 3);
   const s = await starten({ stand: G.Stand.schreiben(st) }), { p, tippen, lesen } = s;
   try {
     await tippen('[data-tat=fortsetzen]');

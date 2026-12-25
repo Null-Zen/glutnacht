@@ -9,7 +9,7 @@ if (!isMainThread) {
     stand.profil.grad = stand.profil.freierGrad;
     let meiste = 0;
     const S = G.KI.spieler.nacht(stand, b * 777 + n * 13 + 1, s => { meiste = Math.max(meiste, s.nacht.gegner.length); });
-    reihe.push({ grad: S.grad, sieg: S.ergebnis.sieg, min: S.zeit / 1800, st: S.stufe, k: S.besiegt, d: S.dinge.length, p: stand.profil.stufe, g: S.ergebnis.gold, m: meiste });
+    reihe.push({ grad: S.grad, sieg: S.ergebnis.sieg, min: S.zeit / 1800, st: S.stufe, k: S.besiegt, d: S.dinge.length, p: Object.keys(stand.profil.wege).length, g: S.ergebnis.gold, m: meiste });
     stand.nacht = null;
   }
   parentPort.postMessage(reihe);
@@ -30,7 +30,7 @@ if (!isMainThread) {
       for (let i = 0; i < naechte; i++) {
         const r = aus[ast].map(x => x[i]), m = f => (r.reduce((s, x) => s + f(x), 0) / r.length).toFixed(0);
         console.log(String(i + 1).padStart(2) + '  ' + r.map(x => 'ZMS'[x.grad] + (x.sieg ? '*' : ' ') + x.min.toFixed(1).padStart(4)).join(' ') +
-          '  Karten ' + m(x => x.st) + '  besiegt ' + m(x => x.k) + '  Beute ' + m(x => x.d) + '  Gold ' + m(x => x.g) + '  Stufe ' + m(x => x.p) + '  Gedränge ' + m(x => x.m));
+          '  Karten ' + m(x => x.st) + '  besiegt ' + m(x => x.k) + '  Beute ' + m(x => x.d) + '  Gold ' + m(x => x.g) + '  Wege ' + m(x => x.p) + '  Gedränge ' + m(x => x.m));
       }
     }
     console.log('\n' + ((Date.now() - t0) / 1000).toFixed(0) + ' s');

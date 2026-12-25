@@ -38,7 +38,7 @@
   // Bevorzugt den Ast mit den meisten Rängen, weckt sofort und nimmt jedes vierte Mal ein Talent.
   // Splitter entwickeln den stärksten Zauber, die Wege wechseln je Nacht
   function karte(stand) {
-    const S = stand.nacht, r = Nacht.gesamtraenge(stand), ast = { glut: 0, frost: 0, sturm: 0 };
+    const S = stand.nacht, r = S.karten, ast = { glut: 0, frost: 0, sturm: 0 };
     for (const id in r) ast[Zauber.ZAUBER[id].ast] += r[id];
     let best = 0, bw = -1;
     S.wahl.forEach((id, i) => {
@@ -50,17 +50,11 @@
     return best;
   }
 
-  // Zwischen den Nächten: Punkte verteilen, Besseres anlegen, Überflüssiges verkaufen, wagen
+  // Zwischen den Nächten: Besseres anlegen, Überflüssiges verkaufen, wagen
   function lager(stand, ast) {
     const P = stand.profil;
     ruesten(stand);
-    const reihen = Zauber.LISTE.filter(id => Zauber.ZAUBER[id].ast === ast);
-    while (P.punkte > 0) {
-      // Erst fünf Ränge im ersten Zauber, dann beide gleich hoch, dann die übrigen
-      const frei = l => l.filter(id => Heldin.lernbar(id, P.raenge)).sort((a, b) => (P.raenge[a] || 0) - (P.raenge[b] || 0))[0];
-      const id = (P.raenge[reihen[0]] || 0) < 5 ? reihen[0] : frei(reihen) || frei(Zauber.LISTE);
-      if (!id || !Heldin.lernen(P, id)) break;
-    }
+    P.beginn = Zauber.LISTE.find(id => Zauber.ZAUBER[id].ast === ast) || '';
     for (const d of P.rucksack.slice()) Heldin.verkaufen(P, d.nr);
     // Erst Zauber ohne offenen Weg, dann der eigene Ast
     const wegwert = w => (Zauber.WEGE[w].ast === ast ? 1 : 0) + (Zauber.ZAUBER[Zauber.WEGE[w].von].wege.some(x => Heldin.wegOffen(P, x)) ? 0 : 2);

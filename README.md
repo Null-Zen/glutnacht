@@ -1,7 +1,7 @@
 # Glutnacht
 
 Ein Loot-Roguelite fürs Handy. Eine Zauberin übersteht eine Nacht in einer Burgruine, sammelt Beute und
-verteilt Punkte in einem Zauberbaum. Hochformat, ein Finger, läuft ohne Internet.
+entwickelt ihre Zauber. Hochformat, ein Finger, läuft ohne Internet.
 
 ![Symbol](symbole/symbol-192.png)
 

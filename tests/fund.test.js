@@ -23,7 +23,7 @@ test('Ring: Vergleich umschalten, angelegt wird die gewählte Seite', async () =
 });
 
 test('Tipp auf die Fundmeldung öffnet die Ausrüstung, Ziehen darüber steuert weiter', async () => {
-  const st = G.Stand.neu(2); st.profil.raenge = { funken: 1 }; st.profil.punkte = 0; G.Nacht.neu(st, 3);
+  const st = G.Stand.neu(2); G.Nacht.neu(st, 3);
   const s = await starten({ stand: G.Stand.schreiben(st) }), { p, finger, tippen, lesen } = s;
   const fund = async () => { await lesen(() => { const S = Glutnacht.App.A.stand.nacht; S.leben = S.W.leben; S.gegner.length = 0; S.funde.push({ art: 'ding', x: S.x, y: S.y, ding: Glutnacht.Beute.erzeugen(Glutnacht.App.A.stand.profil, 5, 0) }); }); await p.waitForSelector('.meldung.fund'); await p.waitForTimeout(400); const r = await p.locator('.meldung.fund').last().boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; };
   try {
@@ -41,7 +41,7 @@ test('Tipp auf die Fundmeldung öffnet die Ausrüstung, Ziehen darüber steuert 
 });
 
 test('Aufstieg: Die Auswahl überdeckt Fundmeldungen, danach sind sie wieder da', async () => {
-  const st = G.Stand.neu(2); st.profil.raenge = { funken: 1 }; st.profil.punkte = 0; G.Nacht.neu(st, 3);
+  const st = G.Stand.neu(2); G.Nacht.neu(st, 3);
   const s = await starten({ stand: G.Stand.schreiben(st) }), { p, tippen, lesen } = s;
   // Was liegt in der Mitte der Meldung obenauf? Meldungen sind für den Finger durchlässig, deshalb hier kurz greifbar
   const oben = () => lesen(() => { const m = document.querySelector('.meldung.fund'), r = m.getBoundingClientRect(); m.style.pointerEvents = 'auto'; const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); m.style.pointerEvents = ''; return m.contains(e) ? 'fund' : e.closest('.tafel') ? 'auswahl' : e.id; });

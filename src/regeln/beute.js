@@ -41,14 +41,14 @@
     sammeln: { name: 'Sammelweite', p: true, m: 25 },
     fund: { name: 'Finderglück', p: true, m: 35 },
     gold: { name: 'Gold', p: true, m: 15 },
-    erfahrung: { name: 'Erfahrung', p: true, m: 70 },
+    erfahrung: { name: 'mehr Glut', p: true, m: 70 },
     lebenjetod: { name: 'Leben je besiegtem Gegner', m: 25, s: 1 },
-    alle: { name: 'zu allen erlernten Zaubern', m: 45, rang: true },
-    glutrang: { name: 'zu erlernten Glutzaubern', m: 22, rang: true },
-    frostrang: { name: 'zu erlernten Frostzaubern', m: 22, rang: true },
-    sturmrang: { name: 'zu erlernten Sturmzaubern', m: 22, rang: true }
+    alle: { name: 'zu allen Zaubern', m: 45, rang: true },
+    glutrang: { name: 'zu Glutzaubern', m: 22, rang: true },
+    frostrang: { name: 'zu Frostzaubern', m: 22, rang: true },
+    sturmrang: { name: 'zu Sturmzaubern', m: 22, rang: true }
   };
-  // „r:funken“ schenkt Ränge in einem Grundzauber, auch wenn er nicht erlernt ist. „w:hagel“ stärkt einen Weg
+  // „r:funken“ gibt Ränge in einem Grundzauber. „w:hagel“ stärkt einen Weg
   function wertInfo(k) {
     if (WERTE[k]) return WERTE[k];
     if (k.slice(0, 2) === 'r:' && G.Zauber.ZAUBER[k.slice(2)]) return { name: 'zu ' + G.Zauber.ZAUBER[k.slice(2)].name, m: 14, rang: true };

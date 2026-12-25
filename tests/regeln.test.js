@@ -13,22 +13,12 @@ test('Zauberbaum: sechs Grundzauber, zwei je Element, jeder mit zwei Wegen', () 
   assert.equal(Zb.LISTE.length, 6); assert.equal(Zb.WEGLISTE.length, 12);
   for (const id of Zb.LISTE) { const z = Zb.ZAUBER[id]; assert.equal(z.wege.length, 2); assert.equal(Zb.ZAUBER[z.partner].partner, id); assert.equal(Zb.ZAUBER[z.partner].ast, z.ast); }
   for (const id in Zb.ALLES) for (let r = 1; r <= 20; r++) { const z = Zb.ALLES[id]; endlich(z.werte(r)); for (const [k, v] of z.zeilen(z.werte(r))) assert.ok(k && !/NaN|undefined/.test(String(v)), id); }
-  const P = H.neu(1); P.punkte = 60; for (let i = 0; i < 60; i++) assert.ok(H.lernen(P, Zb.LISTE[i % 6])); P.punkte = 5;
-  assert.ok(Zb.LISTE.every(id => P.raenge[id] === Zb.HOECHSTRANG && !H.lernen(P, id))); assert.ok(H.HOECHSTSTUFE < 60, 'Punkte reichen nie für alles');
 });
 
 test('Höherer Rang macht mehr Schaden, der Partner im Element und passende Beute auch', () => {
   const W = (raenge, wegstark) => Object.assign(H.werte(H.neu(1)), { raenge, wegstark: wegstark || {} });
   for (const id in Zb.ALLES) { const von = Zb.ALLES[id].von || id, w = r => Zb.werte(id, W({ [von]: r })).schaden; if (!w(1)) continue; for (let r = 1; r < 15; r++) assert.ok(w(r + 1) > w(r), id);
     assert.ok(Math.abs(Zb.werte(id, W({ [von]: 5, [Zb.ZAUBER[von].partner]: 5 })).schaden / w(5) - 1 - 5 * Zb.SYNERGIE) < 1e-9, id); assert.ok(Math.abs(Zb.werte(id, W({ [von]: 5 }, { [id]: 0.3 })).schaden / w(5) - 1.3) < 1e-9, id); }
-});
-
-test('Lernen kostet einen Punkt, Umlernen gibt alles zurück', () => {
-  const P = H.neu(1);
-  assert.equal(H.lernen(P, 'sturmkugel'), true); assert.equal(H.lernen(P, 'funken'), false); P.punkte = 3; assert.equal(H.lernen(P, 'zunder'), false, 'Wege lernt man nicht'); assert.ok(H.lernen(P, 'irrlicht'));
-  P.stufe = 4; assert.equal(H.umlernen(P), true); assert.equal(P.punkte, 4); assert.deepEqual(P.raenge, {});
-  const Q = H.neu(1); Q.stufe = 20; Q.punkte = 20; Q.freiUmlernen = true; H.lernen(Q, 'funken'); assert.equal(H.umlernPreis(Q), 0); assert.ok(H.umlernen(Q)); assert.ok(H.umlernPreis(Q) > 0, 'nur einmal geschenkt');
-  P.stufe = 20; P.punkte = 20; H.lernen(P, 'funken'); P.gold = 0; assert.equal(H.umlernen(P), false);
 });
 
 test('Wege freischalten: kostet Gold, wird teurer, gilt dauerhaft', () => {
@@ -86,8 +76,8 @@ test('Aufräumen trifft nur Schwächeres bis zur Güte verzaubert', () => {
 test('Händlerin: Preis wird bezahlt, Art stimmt, ohne Gold gibt es nichts', () => {
   const P = H.neu(9); assert.equal(H.wagen(P, 'ring'), null); P.gold = 100000;
   for (let i = 0; i < H.WARE; i++) assert.ok(H.wagen(P, 'ring')); const rest = P.gold; assert.equal(H.wagen(P, 'ring'), null, 'ausverkauft'); assert.equal(P.gold, rest);
-  P.stufe = 40; for (let i = 0; i < 400; i++) { P.ware = 1; P.gold = 1e6; P.rucksack = []; assert.ok(H.wagen(P, Object.keys(B.ARTEN)[i % 9]).guete < 3, 'Sagenhaftes nur in der Nacht'); }
-  P.stufe = 1; P.gold = 100000; P.rucksack = [];
+  const billig = H.wagnisPreis(P, 'ring'); P.bilanz.laengste = 600; assert.ok(H.wagnisPreis(P, 'ring') > billig, 'wer länger durchhält, bekommt bessere Ware'); P.freierGrad = 2; for (let i = 0; i < 400; i++) { P.ware = 1; P.gold = 1e6; P.rucksack = []; assert.ok(H.wagen(P, Object.keys(B.ARTEN)[i % 9]).guete < 3, 'Sagenhaftes nur in der Nacht'); }
+  P.freierGrad = P.bilanz.laengste = 0; P.gold = 100000; P.rucksack = [];
   for (let i = 0; i < 40; i++) { P.ware = 3; const art = Object.keys(B.ARTEN)[i % 9], k = H.wagnisPreis(P, art), g = P.gold, d = H.wagen(P, art); assert.equal(g - P.gold, k); assert.equal(B.BASEN[d.basis].art, art); assert.ok(d.guete >= 1); assert.ok(B.preis(d) < k * 3); }
 });
 
@@ -102,8 +92,8 @@ test('Talente: Kaufen kostet Gold, wirkt auf den richtigen Wert und endet beim l
   assert.equal(H.talentKaufen(Object.assign(H.neu(1), { gold: 999 }), 'toString'), false);
 });
 
-test('Ausrüstung wirkt auf die Werte; geschenkte Ränge gelten auch ohne Lernen', () => {
+test('Ausrüstung wirkt auf die Werte; ihre Ränge kommen zu denen der Karten dazu', () => {
   const P = H.neu(10), vor = H.werte(P); P.angelegt.ring1 = { nr: 1, basis: 'ring', guete: 1, stufe: 1, name: 'x', werte: [['leben', 30], ['r:funken', 2], ['alle', 1]] };
-  const W = H.werte(P); assert.equal(W.leben, vor.leben + 30); assert.equal(W.raenge.funken, 2); assert.equal(W.raenge.eisdorn, undefined);
-  P.raenge.funken = 1; assert.equal(H.werte(P).raenge.funken, 4);
+  const W = H.werte(P); assert.equal(W.leben, vor.leben + 30); assert.equal(vor.raenge.funken, 1); assert.equal(W.raenge.funken, 4); assert.equal(W.raenge.eisdorn, 2);
+  const nacht = H.werte(P, { karten: { funken: 5 }, wach: { funken: true } }); assert.deepEqual(nacht.raenge, { funken: 8 });
 });

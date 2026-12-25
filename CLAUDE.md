@@ -1,10 +1,11 @@
 # Glutnacht – Rahmenpunkte
 
 Loot-Roguelite fürs Handy: Eine Zauberin übersteht eine Nacht in einer Burgruine, sammelt Beute
-und verteilt Punkte in einem Zauberbaum. Es gibt sechs Grundzauber mit je zwei Wegen. Zauber
-schlafen zu Beginn der Nacht, werden durch Karten geweckt und mit Splittern (jeder zweite besiegte Anführer) entwickelt; der
-gewählte Weg gilt nur für diese Nacht, jeder Weg wird einmalig mit Gold freigeschaltet.
-Talente (passiv, für Gold) wirken immer. Vertagte Ideen stehen in `IDEEN.md`.
+und entwickelt ihre Zauber. Es gibt sechs Grundzauber mit je zwei Wegen, alle stehen in jeder Nacht bereit.
+Zauber schlafen zu Beginn der Nacht, erwachen durch Karten mit Rang 1 und entwickeln sich mit Splittern (jeder zweite
+besiegte Anführer); der gewählte Weg gilt nur für diese Nacht, jeder Weg wird einmalig mit Gold freigeschaltet.
+Dauerhaft stärker machen nur Ausrüstung und Talente (passiv, für Gold), keine Stufen oder Zauberpunkte. Beute kommt
+von Gegnern, die beste aus den Truhen besiegter Anführer. Vertagte Ideen stehen in `IDEEN.md`.
 Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen, dazu Beute und Fertigkeitsbaum klassischer Action-Rollenspiele.
 
 ## Grundsätze

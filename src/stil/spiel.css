@@ -38,11 +38,11 @@ h2 { font-size: 34px; } h3 { font-size: 23px; } h3 small { font: 400 16px Overlo
 .leiste button[aria-current] { color: var(--gold); opacity: 1; } .leiste button[aria-current] img { filter: drop-shadow(0 0 7px #ff8a2b); }
 .leiste em { position: absolute; top: 0; left: calc(50% + 11px); min-width: 21px; padding: 2px 5px 0; border-radius: 11px; background: var(--gold); color: #1c0903; font-style: normal; text-align: center; line-height: 18px; box-shadow: 0 0 0 2px var(--blei); }
 .kopf { display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin-bottom: 8px; }
-.kopf p { display: flex; align-items: center; gap: 6px; font-size: 19px; } .kopf .punkte b { font: 400 28px/1 Rakkas; color: var(--gold); }
+.kopf p { display: flex; align-items: center; gap: 6px; font-size: 19px; }
 .titel { position: relative; flex: 1; min-height: 0; display: flex; justify-content: center; }
 .titel img { height: 100%; width: auto; max-width: 100%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 0 26px #ff7a1c44); }
 .titel h1 { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; font-size: clamp(44px, 15vw, 66px); line-height: 1; color: #ffe9b8; text-shadow: 0 3px 0 var(--blei), 0 0 5px var(--blei), 0 0 26px #ff7a1c; }
-.stufe { display: flex; align-items: center; gap: 12px; margin: 14px 0 12px; } .stufe b { font: 400 21px/1 Rakkas; color: var(--licht); white-space: nowrap; } .stufe .gold { display: flex; align-items: center; gap: 4px; font-weight: 700; }
+.stufe { display: flex; align-items: center; gap: 12px; margin: 14px 0 12px; } .stufe b { font: 400 21px/1 Rakkas; color: var(--licht); white-space: nowrap; } .stufe .gold { margin-left: auto; display: flex; align-items: center; gap: 4px; font-weight: 700; }
 .balken { flex: 1; height: 12px; background: #1f2638; border: 2px solid var(--blei); overflow: hidden; } .balken i { display: block; height: 100%; background: repeating-linear-gradient(104deg, #ffc53d 0 18px, var(--blei) 18px 20px, #ff9a2b 20px 38px, var(--blei) 38px 40px); }
 .grade { display: flex; gap: 10px; margin-bottom: 14px; }
 .grad { flex: 1; min-height: 58px; border-radius: 10px; background: var(--scheibe); box-shadow: inset 0 0 0 2px var(--blei), 0 0 0 2px #39435f; font: 700 17px/1.15 Overlock; } .grad small { display: block; font: 400 14px Overlock; color: var(--matt); margin-top: 2px; }
