@@ -17,9 +17,13 @@ Besprochen, aber noch nicht gebaut.
 - **Freiwillige Erschwernisse:** Vor der Nacht wählbar, dafür bessere Beute. Zum Beispiel „Anführer kommen zu
   zweit“ oder „keine Heilung“.
 - **Ausrüstung und Rucksack ausbauen:** Hier soll das Gefühl klassischer Action-Rollenspiele stärker werden.
-  Was genau am Rucksack besser werden soll, ist noch offen.
-  - Zusammengehörige Stücke: Wer mehrere davon trägt, bekommt einen gemeinsamen Bonus. Passt auch zur eigenen
-    Beute eines neuen Levels.
+  - Mehr Jagdfieber: Zusammengehörige Stücke geben einen gemeinsamen Bonus, wenn man mehrere davon trägt. Mehr
+    Einzelstücke verändern einen Zauber spürbar. Eine Sammlung zeigt, was schon gefunden ist und was fehlt.
+    Passt auch zur eigenen Beute eines neuen Levels.
+  - Weiterverwenden statt nur verkaufen: Ein Schmied zerlegt schwache Stücke und würfelt dafür einen Wert auf
+    einem guten Stück neu aus. Das kostet auch Gold.
+  - Schneller aufräumen: Stücke gegen versehentliches Verkaufen sperren und mehrere Ausrüstungen speichern, etwa
+    eine für Frost und eine für Sturm.
 - **Grundsatz für Gold:** Es kauft die Grundlage, nie das Beste, und Goldsammeln wird nie zur
   Hauptbeschäftigung. Keine Fertigkeit für mehr Gold.
 - **Talente freischalten:** Einige Talente erst durch Taten öffnen.
