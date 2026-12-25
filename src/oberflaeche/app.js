@@ -56,7 +56,7 @@
     setzen('h-erf', Math.min(1, S.erf / N.bedarf(S.stufe)).toFixed(3), 'breite');
     setzen('h-stufe', 'Stufe ' + S.stufe); setzen('h-besiegt', M.zahl(S.besiegt) + ' besiegt'); setzen('h-zeit', M.zeit(S.zeit / N.SCHRITTE)); setzen('h-gold', M.zahl(S.gold));
     const b = M.anzahlBesser(A.stand.profil); setzen('h-besser', b ? String(b) : '');
-    const k = S.koenig && S.gegner.find(e => e.nr === S.koenig);
+    const k = S.endgegner && S.gegner.find(e => e.nr === S.endgegner);
     setzen('h-gegner', !k, 'weg'); if (k) setzen('h-gegnerleben', Math.max(0, k.leben / k.voll).toFixed(3), 'breite');
     setzen('h-segen', Object.keys(S.segen).map(s => `<span>${N.SEGEN[s].text} <b>${Math.ceil(S.segen[s])}</b></span>`).join(''), 'html');
   }
@@ -111,7 +111,7 @@
     L.ereignis(e, S, A.stand.optionen); T.ereignis(e);
     if (e.a === 'ansage') ansagen(e.text);
     else if (e.a === 'anfuehrer') ansagen('Ein Anführer naht');
-    else if (e.a === 'koenig') ansagen('Das Moor erhebt sich', 'gross');
+    else if (e.a === 'endgegner') ansagen('Der Himmel reißt auf', 'gross');
     else if (e.a === 'schrein') ansagen(N.SEGEN[e.segen].name + ': ' + N.SEGEN[e.segen].text);
     else if (e.a === 'zweites') ansagen('Das Stundenglas dreht sich');
     else if (e.a === 'ding') melden(e.gold ? `${e.ding.name}: ${e.gold} Gold${e.voll ? ', Rucksack voll' : ''}` : e.ding.name, 'g' + e.ding.guete, M.fenster(e.ding, 34), e.ding.nr);

@@ -6,8 +6,8 @@
   const MITTE = 0.52;           // Höhe der Zauberin auf dem Bildschirm
   const KACHEL = 780;
   const FARBEN = {
-    moorling: ['#5cc46e', '#2f9a5c', '#74d27a'], falter: ['#b48cf5', '#7d55d6', '#f3e6ff'], wicht: ['#c98435', '#9c5f26', '#f0c27a'],
-    spucker: ['#ff5fa2', '#d93a84', '#2fc4a2'], hund: ['#8fa9d6', '#4a6aa8', '#ff6a1f'], koenig: ['#25b3a5', '#137d84', '#ffcf45', '#7ccf6b']
+    daemon: ['#ef4640', '#c22a30', '#ff7a4a'], fledermaus: ['#a44cf0', '#6a2fb8', '#ff5f8a'], gargoyle: ['#8ba0b8', '#50617a', '#5ff0ff'],
+    succubus: ['#e04aa6', '#7a45c4', '#ffc24a'], vampir: ['#c81e3c', '#3a3f6b', '#f4e4e6'], engel: ['#474d78', '#8089bd', '#ff7a1e', '#e0a83a']
   };
   const ASTLICHT = { glut: '#ffb35c', frost: '#a9e8ff', sturm: '#d8c9ff', dorn: '#ff86ba' };
   let cv, cx, px = 2, breit = 428, hoch = 926, zoom = 1, B = {}, fx = [], scherben = [], uhr = 0, beben = 0, schmerz = 0, bereit = false;
@@ -86,7 +86,7 @@
     for (const a in Gr.FIGUREN) {
       const [w, h] = Gr.masse(a);
       nimm(a, backen(Gr.figur(a), w * K, h * K));
-      if (a !== 'zauberin' && a !== 'koenig') nimm(a + '!', backen(Gr.figur(a), w * K * 1.65, h * K * 1.65));
+      if (a !== 'zauberin' && a !== 'engel') nimm(a + '!', backen(Gr.figur(a), w * K * 1.65, h * K * 1.65));
     }
     nimm('glut1', backen(Gr.klein('glut'), 19, 19, '#ff7a1c')); nimm('glut2', backen(Gr.klein('glut'), 25, 25, '#ff7a1c')); nimm('glut3', backen(Gr.klein('glut'), 33, 33, '#ffb52e', 10));
     nimm('gold', backen(Gr.klein('gold'), 24, 24)); nimm('trank', backen(Gr.klein('trank'), 31, 31, '#ff3b57', 6)); nimm('sog', backen(Gr.klein('sog'), 31, 31, '#2fd6a0'));
@@ -100,7 +100,7 @@
       if (T[a + '!']) { const u = umranden(T[a + '!'], '#ffcf45', 2.2); T[a + '!'] = u; T[a + '!_w'] = toenen(u, '#ffffff', 0.6); T[a + '!_e'] = toenen(u, '#8fe4ff', 0.45); }
     }
     T.boden = boden(); T.licht = schein('#ff9a3a', 230); T.glutschein = schein('#ff7a1c', 60); T.goldschein = schein('#ffb52e', 90);
-    T.eisschein = schein('#5fd0ff', 60); T.lila = schein('#8a6bff', 70); T.schatten = schein('#000000', 26);
+    T.eisschein = schein('#5fd0ff', 60); T.lila = schein('#8a6bff', 70); T.rosa = schein('#ff5fb4', 40); T.schatten = schein('#000000', 26);
     for (let q = 0; q < 4; q++) T['strahl' + q] = strahl(Gr.FENSTER[q].leuchten || '#9aa3b8', [70, 130, 180, 260][q]);
     T.dunkel = dunkel();
     B = T; bereit = true;
@@ -165,7 +165,7 @@
         } });
         return;
       }
-      case 'tod': splittern(e.x, e.y, FARBEN[e.art], e.art === 'koenig' ? 60 : e.elite ? 26 : 6, e.art === 'koenig' ? 340 : e.elite ? 220 : 130, e.elite || e.art === 'koenig' ? 9 : 6); if (e.elite) beben = Math.max(beben, 5); if (e.art === 'koenig') beben = 14; return;
+      case 'tod': splittern(e.x, e.y, FARBEN[e.art], e.art === 'engel' ? 60 : e.elite ? 26 : 6, e.art === 'engel' ? 340 : e.elite ? 220 : 130, e.elite || e.art === 'engel' ? 9 : 6); if (e.elite) beben = Math.max(beben, 5); if (e.art === 'engel') beben = 14; return;
       case 'verletzt': schmerz = 1; beben = Math.max(beben, 3 + Math.min(5, e.n / 6)); return;
       case 'ausgewichen': dazu(0.6, p => schrift('Ausgewichen', e.x, e.y - 46 - p * 18, 21, '#d8c9ff', 1 - p)); return;
       case 'ring': splitterring(e.x, e.y, e.r, EIS, 0.5, 30); return;
@@ -247,26 +247,31 @@
 
     // Figuren von hinten nach vorn
     reihe.length = 0;
-    for (const e of S.gegner) { e.art === 'koenig' || da(ip(e, 'x'), ip(e, 'y'), 70) ? reihe.push(e) : 0; }
-    reihe.sort((p, q) => p.y - q.y);
+    for (const e of S.gegner) { e.art === 'engel' || da(ip(e, 'x'), ip(e, 'y'), 70) ? reihe.push(e) : 0; }
+    reihe.sort((p, q) => (p.art === 'engel') - (q.art === 'engel') || p.y - q.y);   // der Endgegner steht immer vor der Menge
     for (const e of reihe) {
       const x = ip(e, 'x'), y = ip(e, 'y');
       const s0 = B[e.art + (e.elite ? '!' : '')], s = e.starr > 0 ? B[e.art + (e.elite ? '!' : '') + '_e'] : e.wund ? B[e.art + (e.elite ? '!' : '') + '_w'] : s0;
-      cx.globalAlpha = 0.5; cx.drawImage(B.schatten.c, x - e.r * 1.4, y + e.r * 0.45, e.r * 2.8, e.r * 1.1); cx.globalAlpha = 1;
+      const fuss = Math.max(e.r + 3, s.h * 0.44);   // so weit reicht die Figur unter ihre Mitte, der Trefferkreis sitzt im Körper
+      cx.globalAlpha = 0.5; cx.drawImage(B.schatten.c, x - e.r * 1.4, y + fuss - e.r * 0.65, e.r * 2.8, e.r * 1.1); cx.globalAlpha = 1;
       if (e.elite) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5; const m = { eisig: B.eisschein, dornig: B.lila }[e.elite] || B.goldschein; const R = e.elite === 'eisig' ? 138 : 62; cx.drawImage(m.c, x - R, y - R, 2 * R, 2 * R); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
-      if (e.art === 'koenig' && e.z === 1) {
+      if (e.art === 'engel' && e.z === 1) {
         cx.save(); cx.translate(x, y); cx.rotate(e.w); cx.globalAlpha = 0.18 + 0.3 * Math.min(1, e.t); cx.fillStyle = '#ff3b30'; cx.fillRect(0, -30, 350, 60); cx.restore(); cx.globalAlpha = 1;
       }
       const u = e.starr > 0 ? 0 : uhr, wuchs = Math.min(1, (S.zeit - e.seit + a) / 9);
       let w = 0, sx = 1, sy = 1, dy = 0;
-      if (e.art === 'falter') { sx = 0.72 + 0.28 * Math.abs(Math.sin(u * 11 + e.nr)); dy = -6 + Math.sin(u * 4 + e.nr) * 3; }
-      else if (e.art === 'hund') { sx = (e.z === 2 ? Math.cos(e.w) : S.x - e.x) < 0 ? -1 : 1; if (e.z === 1) { sy = 0.8; dy = 4; } else w = Math.sin(u * 9 + e.nr) * 0.07; }
-      else if (e.art === 'koenig') { w = e.z === 1 ? zufall(-0.03, 0.03) : Math.sin(u * 2.4) * 0.035; sy = 1 + Math.sin(u * 3) * 0.02; if (e.z === 3) sx = sy = 1 + 0.18 * Math.min(1, e.t / 0.7); }
-      else if (e.art === 'spucker' && e.z === 1) sx = sy = 1 + 0.35 * Math.min(1, e.t / 0.5);   // bläht sich vor dem Spucken auf
+      if (e.art === 'fledermaus') { sx = 0.72 + 0.28 * Math.abs(Math.sin(u * 11 + e.nr)); dy = -6 + Math.sin(u * 4 + e.nr) * 3; }
+      else if (e.art === 'vampir') { if (e.z === 1) { sy = 0.8; sx = 1.1; } else w = e.z === 2 ? Math.cos(e.w) * 0.4 : Math.sin(u * 7 + e.nr) * 0.06; }   // duckt sich, dann springt er
+      else if (e.art === 'engel') { w = e.z === 1 ? zufall(-0.03, 0.03) : Math.sin(u * 2.4) * 0.035; sy = 1 + Math.sin(u * 3) * 0.02; if (e.z === 3) sx = sy = 1 + 0.18 * Math.min(1, e.t / 0.7); }
+      else if (e.art === 'succubus') { dy = -4 + Math.sin(u * 3.4 + e.nr) * 3; if (e.z === 1) sx = sy = 1 + 0.12 * Math.min(1, e.t / 0.5); }
       else { w = Math.sin(u * 5.5 + e.nr) * 0.09; sy = 1 + Math.sin(u * 11 + e.nr) * 0.04; }
       if (e.elite === 'dornig' && e.tt > 3.8) { const q = 1 + 0.25 * Math.min(1, (e.tt - 3.8) / 0.5); sx *= q; sy *= q; }
-      stDreh(s, x, y + e.r + 3 - s.h / 2 * sy + dy, w, sx * wuchs, sy * wuchs);
-      if (e.elite && e.leben < e.voll) { const b = 58, Y0 = y + e.r + 3 - s.h - 6; cx.fillStyle = BLEI; cx.fillRect(x - b / 2 - 1.5, Y0 - 1.5, b + 3, 7); cx.fillStyle = '#ff3b57'; cx.fillRect(x - b / 2, Y0, b * Math.max(0, e.leben / e.voll), 4); }
+      const my = y + fuss - s.h / 2 * sy + dy;
+      stDreh(s, x, my, w, sx * wuchs, sy * wuchs);
+      if (e.art === 'succubus' && e.z === 1) {   // ihre Kugel leuchtet auf, bevor sie wirft
+        const R = 12 + 26 * Math.min(1, e.t / 0.6); cx.globalCompositeOperation = 'lighter'; cx.drawImage(B.rosa.c, x + s.w * 0.29 - R, my - s.h * 0.25 - R, 2 * R, 2 * R); cx.globalCompositeOperation = 'source-over';
+      }
+      if (e.elite && e.leben < e.voll) { const b = 58, Y0 = y + fuss - s.h - 6; cx.fillStyle = BLEI; cx.fillRect(x - b / 2 - 1.5, Y0 - 1.5, b + 3, 7); cx.fillStyle = '#ff3b57'; cx.fillRect(x - b / 2, Y0, b * Math.max(0, e.leben / e.voll), 4); }
     }
     zauberin(S, X, Y);   // immer obenauf, damit sie im Gedränge sichtbar bleibt
     // Geschosse
@@ -332,7 +337,7 @@
     const ziele = S.orte.map(o => [o.x, o.y, B[o.art], o.art === 'truhe' ? '#ffcf45' : '#7de0ff']);
     const dinge = S.funde.filter(f => f.art === 'ding').sort((p, q) => q.ding.guete - p.ding.guete || Math.hypot(p.x - X, p.y - Y) - Math.hypot(q.x - X, q.y - Y)).slice(0, 3);
     for (const f of dinge) ziele.push([f.x, f.y, B['ding' + f.ding.guete + G.Beute.BASEN[f.ding.basis].bild], Gr.FENSTER[f.ding.guete].leuchten || '#9aa3b8']);
-    const e = S.koenig && S.gegner.find(g => g.nr === S.koenig); if (e) ziele.push([e.x, e.y, B.koenig, '#ff3b30']);
+    const e = S.endgegner && S.gegner.find(g => g.nr === S.endgegner); if (e) ziele.push([e.x, e.y, B.engel, '#ff3b30']);
     for (const [x, y, s, f] of ziele) {
       const sx = (x - X) * zoom + breit / 2, sy = (y - Y + ho) * zoom, l = 30, r = breit - 30, o = 138, u = hoch - 64;
       if (sx > l - 14 && sx < r + 14 && sy > o - 20 && sy < u + 20) continue;

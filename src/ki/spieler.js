@@ -8,9 +8,9 @@
     let x = 0, y = 0, druck = 0;
     for (const e of S.gegner) {
       const dx = S.x - e.x, dy = S.y - e.y, d = Math.hypot(dx, dy) - e.r;
-      const weit = e.art === 'koenig' ? 230 : 115;
+      const weit = e.art === 'engel' ? 230 : 115;
       if (d > weit) continue;
-      const k = (weit - d) / weit, s = k * k * (e.elite || e.art === 'koenig' ? 4 : 1);
+      const k = (weit - d) / weit, s = k * k * (e.elite || e.art === 'engel' ? 4 : 1);
       x += dx / (d + e.r) * s; y += dy / (d + e.r) * s; druck += s;
     }
     for (const p of S.feind) {

@@ -1,0 +1,100 @@
+// Die Gegner als Buntglas. Jede Figur: [Breite, Höhe, Strichmaß, Zeichnung] in eigenen Einheiten.
+// paar() zeichnet die linke Hälfte und spiegelt sie etwas dunkler nach rechts.
+(function (G) {
+  'use strict';
+  const B='#07060c';
+  const dunk=(h,f)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*f).toString(16).padStart(2,'0')).join('');
+  const sp=(d,b)=>{let x=true;return d.replace(/[A-Z]|-?\d+(\.\d+)?/g,m=>{if(/[A-Z]/.test(m)){x=true;return m;}const r=x?+(b-+m).toFixed(1)+'':m;x=!x;return r+' ';});};
+  function werk(u,w){
+   const f=n=>(n*u).toFixed(2);
+   const lot=(d,b,c)=>'<path d="'+d+'" fill="none" stroke="'+(c||B)+'" stroke-width="'+f(b||.9)+'" stroke-linecap="round" stroke-linejoin="round"/>';
+   const teil=(t,o={})=>'<g stroke-linejoin="round" stroke-linecap="round"><path d="'+t.map(x=>x[1]).join('')+'" fill="'+B+'" stroke="'+B+'" stroke-width="'+f(o.a||4)+'"/>'+t.map(([c,d])=>'<path d="'+d+'" fill="'+c+'"'+(o.n?' stroke="'+c+'" stroke-width="1"':'')+'/><path d="'+d+'" fill="url(#g)"'+(o.n?'/>':' stroke="'+B+'" stroke-width="'+f(o.i||1.3)+'"/>')).join('')+(o.lot?lot(o.lot,o.l):'')+'</g>';
+   // beide Seiten: links wie gezeichnet, rechts gespiegelt und dunkler
+   const paar=(t,o={})=>teil(t.concat(t.map(([c,d])=>[dunk(c,o.d||.74),sp(d,w)])),{...o,lot:''})+(o.lot?lot(o.lot,o.l)+'<g transform="matrix(-1 0 0 1 '+w+' 0)">'+lot(o.lot,o.l)+'</g>':'');
+   // Leuchtende Augen: Schein und Kern
+   const glut=(d,c,k)=>'<path d="'+d+'" fill="'+c+'" stroke="'+c+'" stroke-width="'+f(k||2.6)+'" stroke-linejoin="round" opacity=".4"/><path d="'+d+'" fill="'+c+'"/>';
+   const glutpaar=(d,c,k)=>glut(d+sp(d,w),c,k);
+   const feder=(x,y,a,l,b)=>{const c=Math.cos(a),s=Math.sin(a),p=(t,q)=>(x+c*l*t-s*b*q).toFixed(1)+' '+(y+s*l*t+c*b*q).toFixed(1);return 'M'+p(0,-.35)+'C'+p(.35,-.75)+' '+p(.8,-.6)+' '+p(1,.1)+'C'+p(.75,.75)+' '+p(.3,.7)+' '+p(0,.35)+'Z';};
+   return {teil,paar,lot,glut,glutpaar,feder};
+  }
+  const W={
+  daemon:[170,176,1.6,({teil,paar,lot,glut,glutpaar})=>
+   teil([['#a01c26','M96 140C124 150 150 138 150 112C150 100 144 92 138 86L144 84C158 96 164 112 158 128C150 152 120 162 94 152Z'],['#ff6a2a','M130 92L134 66L156 82L144 86Z']])+
+   paar([['#c22a30','M74 134C56 124 38 134 38 150L46 162L38 170L66 170L68 160L62 152L78 148Z']],{lot:'M46 170l2-6M55 170l1-6'})+
+   paar([['#e0383a','M85 80C68 78 54 86 46 98C52 118 60 130 68 142L85 146Z'],['#ff7a4a','M85 96L85 142L72 136C66 124 66 108 72 98Z']],{lot:'M72 112L85 116M73 124L85 128'})+
+   paar([['#e0383a','M50 92C34 94 24 110 24 126L16 142L36 148C36 134 44 124 58 112Z'],['#c22a30','M16 140L6 162L16 157L18 168L26 158L34 166L37 146Z']])+
+   paar([['#f0e2b8','M66 40C48 42 32 30 32 4C42 20 56 24 74 28Z'],['#c22a30','M56 50L20 38L50 70Z']],{lot:'M42 26L52 20M52 34L60 26'})+
+   paar([['#ef4640','M85 24C66 24 52 36 52 54C52 70 66 84 85 92Z'],['#c22a30','M52 54C52 70 66 84 85 92L85 80L62 70Z']],{n:1,d:.84,lot:'M85 24L78 42L85 50M56 48L78 58'})+
+   glutpaar('M58 52L78 61C76 69 64 68 58 52Z','#ffe24a',3)+
+   '<path d="M62 72C76 78 94 78 108 72C104 84 96 88 85 88C74 88 66 84 62 72Z" fill="#1c0408" stroke="'+B+'" stroke-width="2"/><path d="M66 74l4 7 4-5 4 6 4-5 3 6 3-6 4 5 4-6 4 5 4-7z" fill="#fff6dc"/>'],
+  fledermaus:[230,130,1.7,({teil,paar,lot,glutpaar})=>
+   paar([['#7a3bd0','M100 50C84 24 48 8 4 14L34 40L62 36Z'],['#a44cf0','M4 14C18 30 22 46 16 70C26 62 34 62 42 70L34 40Z'],['#8a3fe0','M34 40L42 70C46 82 48 86 50 92C58 80 66 78 76 86L62 36Z'],['#6a2fb8','M62 36L76 86C80 92 82 96 84 104C90 90 98 84 106 82L100 50Z']],{lot:'M100 50L62 36L34 40L4 14'})+
+   paar([['#4a2a78','M115 60C102 60 94 72 96 90L106 112L102 122L112 116L115 118Z']])+
+   paar([['#5f3a94','M112 34L94 6L90 40L98 52Z'],['#ff5f8a','M108 36L97 16L96 40Z']],{i:1})+
+   paar([['#6b43a6','M115 30C98 30 88 42 90 56C94 70 104 78 115 80Z']],{n:1,d:.84,lot:'M115 58L109 64L115 68'})+
+   glutpaar('M95 48L110 54C108 62 98 60 95 48Z','#ff3b3b',3)+'<path d="M103 68L127 68L122 74L108 74Z" fill="#1a0410"/><path d="M106 68l3 11 4-11zM117 68l4 11 3-11z" fill="#fff"/>'],
+  vampir:[210,250,2,({teil,paar,lot,glutpaar})=>
+   paar([['#2b2f52','M105 58L64 30C62 56 50 72 14 84C16 130 8 180 2 232L22 218L36 238L56 220L74 240L105 222Z']],{d:.8})+
+   paar([['#c81e3c','M105 74L74 56C66 76 48 90 26 98C28 140 24 180 18 212L36 222L56 206L76 224L105 208Z']],{d:.72,lot:'M66 82C56 120 48 170 36 220M84 82C76 130 66 180 56 206M40 96C38 140 32 180 24 210'})+
+   paar([['#23263f','M104 160L80 160L76 226L62 240L98 240L102 214Z']])+
+   paar([['#3a3f6b','M105 88L82 90L72 104L78 170L70 196L105 188Z'],['#7d1430','M105 96L92 98L88 164L105 170Z']],{lot:'M105 118h-10M105 134h-11M105 150h-12'})+
+   paar([['#3a3f6b','M80 92C62 92 46 90 34 80L26 92C40 108 60 114 78 112Z'],['#f1dfe2','M34 80L20 64L22 76L10 66L16 80L4 78L16 90L10 98L26 94Z']])+
+   teil([['#fff4ea','M105 84L90 90L98 112L105 122L112 112L120 90Z']],{lot:'M98 96l7 8 7-8'})+'<circle cx="105" cy="93" r="6" fill="#ff2f4a" stroke="'+B+'" stroke-width="2.4"/>'+
+   paar([['#4a1226','M105 92L84 84L66 30L78 44L92 62Z']],{d:.8})+
+   paar([['#f4e4e6','M105 26C90 26 82 38 83 54C85 70 95 84 105 88Z']],{n:1,d:.86})+
+   paar([['#1c1b33','M105 16C86 14 74 28 78 56L84 62L88 42L105 50Z']],{d:.8,lot:'M100 20C88 26 84 36 84 50'})+
+   glutpaar('M87 55L102 60C100 67 90 65 87 55Z','#ff2336',2.4)+lot('M84 51L101 57M126 51L109 57',1.3)+'<path d="M94 73L116 73L111 78L99 78Z" fill="#4a0814"/><path d="M97 73l2.6 9 3-9zM107.400 73l3 9 2.600-9z" fill="#fff" stroke="'+B+'" stroke-width=".8"/>'],
+  succubus:[250,250,2,({teil,paar,lot,glut,glutpaar})=>
+   paar([['#c0308a','M108 92C92 52 60 20 14 6L28 48L66 62Z'],['#e04aa6','M14 6C14 34 10 56 0 78C14 74 22 78 30 90L28 48Z'],['#cf3c98','M28 48L30 90C36 104 38 114 38 128C50 112 60 108 74 112L66 62Z'],['#a02878','M66 62L74 112C80 122 84 130 86 142C92 128 100 122 110 120L108 92Z']],{lot:'M108 92L66 62L28 48L14 6'})+
+   teil([['#7a1f66','M134 200C168 214 196 204 194 176C194 166 188 160 180 156L184 152C200 158 208 174 202 192C194 218 160 228 130 214Z'],['#ff5fae','M172 160L170 136L194 146L184 154Z']])+
+   paar([['#2f2358','M125 60C100 58 92 84 94 116L86 140L106 128L125 132Z']],{lot:'M108 72C102 92 104 110 98 128'})+
+   paar([['#54308f','M125 148L104 152C96 180 92 206 80 232L104 224L114 246L125 236Z'],['#7a45c4','M125 152L116 160L108 224L125 240Z']],{lot:'M104 172L96 214'})+
+   paar([['#6a3cb0','M125 96L108 100L100 112L108 132L104 154L125 160Z'],['#ffc24a','M125 146L106 146L103 156L125 164Z']],{lot:'M108 116L125 128M110 134L125 140'})+
+   teil([['#6a3cb0','M104 102C90 108 80 124 78 142L92 146C94 132 102 122 110 116Z'],['#f3cfc8','M78 142L70 158L78 154L80 166L86 156L92 160L92 146Z'],['#4b2a82','M146 102C164 104 178 98 190 86L200 96C186 114 164 122 144 118Z'],['#e0b4b0','M190 86L196 70L202 78L212 70L210 84L200 98Z']])+
+   '<circle cx="206" cy="56" r="21" fill="#ff4fa8" opacity=".3"/><circle cx="206" cy="56" r="13" fill="#ff5fb4" stroke="'+B+'" stroke-width="4"/><path d="M206 45L213 56L206 67L199 56Z" fill="#ffe0f2"/>'+
+   paar([['#e8d6ae','M116 48C98 44 90 28 98 8C102 24 110 30 122 36Z']],{lot:'M99 24L107 22M104 36L113 31'})+
+   paar([['#f7d8d0','M125 48C112 48 106 58 108 70C110 84 118 92 125 96Z']],{n:1,d:.88})+
+   paar([['#3b2c6e','M125 38C106 36 98 54 102 84L108 78L112 58L125 54Z']],{lot:'M120 42C110 46 106 58 106 72'})+
+   glutpaar('M111 68L122 72C120 78 113 77 111 68Z','#ff4fa8',2)+lot('M119 87Q125 90 131 87',1.2,'#a01840')],
+  gargoyle:[260,220,2.1,({teil,paar,lot,glut,glutpaar})=>
+   paar([['#4a596d','M104 84C92 44 62 18 16 8L38 60L74 70Z'],['#5d6d82','M16 8C18 48 14 82 2 118L26 104L42 128L38 60Z'],['#505f72','M38 60L42 128L62 112L82 138L74 70Z']],{lot:'M104 84L74 70L38 60L16 8M24 60L16 78M56 84L60 100'})+
+   paar([['#5a697d','M112 160C84 146 60 156 58 180L70 198L56 214L104 214L106 198L98 188L118 184Z']],{lot:'M66 214l4-8M80 214l2-8M94 214v-8'})+
+   paar([['#768697','M130 84C106 78 84 86 76 106C82 132 96 160 110 178L130 184Z'],['#5d6d82','M130 124L130 180L112 172C104 156 100 142 98 126Z']],{lot:'M96 104C106 116 118 120 130 118M106 146L130 152'})+
+   paar([['#8795a4','M84 88C62 86 46 104 44 126L40 156L70 162L74 136L94 114Z'],['#5d6d82','M40 154L28 182L40 178L44 194L54 180L64 190L70 160Z']],{lot:'M52 124L64 130M50 140L60 142'})+
+   paar([['#404e62','M112 46C90 46 74 30 78 4C88 22 102 26 120 32Z'],['#6f7e91','M98 56L72 50L96 76Z']],{lot:'M84 22L94 18M94 38L102 30'})+
+   paar([['#909daa','M130 32C108 32 96 46 98 64L108 88L130 100Z'],['#6f7e91','M130 72L118 74L108 88L130 100Z']],{n:1,d:.84,lot:'M100 56L122 66M130 32L122 50L130 60'})+
+   glutpaar('M104 60L124 69C121 77 109 75 104 60Z','#5ff0ff',3)+'<path d="M114 84L146 84L140 92L120 92Z" fill="#141a26"/><path d="M116 88L121 74L126 88ZM134 88L139 74L144 88Z" fill="#f2f6fa" stroke="'+B+'" stroke-width="1.600"/>'+
+   lot('M120 104L128 120L118 134L126 150M88 100L80 116M160 128L152 142L160 156M190 118L182 132',1.3,'#5ff0ff')],
+  engel:[620,440,3,({teil,paar,lot,glut,glutpaar,feder})=>{
+   const F=(n,x0,y0,x1,y1,a0,a1,l0,l1,b,c)=>{let o=[];for(let i=0;i<n;i++){const t=i/(n-1),l=l0+(l1-l0)*Math.sin(Math.PI*(.15+.75*t));o.push([c[i%c.length],feder(x0+(x1-x0)*t,y0+(y1-y0)*t,a0+(a1-a0)*t,l,b)]);}return o;};
+   return '<g transform="translate(100 6)">'+'<circle cx="210" cy="62" r="52" fill="none" stroke="'+B+'" stroke-width="17"/><path d="M174 99A52 52 0 1 1 228 111" fill="none" stroke="#ff4a2a" stroke-width="8"/><path d="M174 99A52 52 0 0 1 164 38" fill="none" stroke="#ffb13a" stroke-width="8"/>'+
+   paar([['#7a1a30','M196 22L186 -6L204 12Z'],['#7a1a30','M170 34L146 14L160 46Z']],{a:3})+
+   paar(F(9,60,70,176,150,3.5,1.75,70,190,30,['#3a3f63','#2d3152']),{i:1})+
+   paar(F(8,72,66,178,130,3.55,1.9,50,124,27,['#565d8c','#474d78']),{i:1})+
+   paar(F(7,84,60,182,116,3.6,2.05,34,74,24,['#8089bd','#6b74a6']),{i:1})+
+   paar([['#a3acd8','M190 128C160 84 120 52 76 44C66 52 66 66 76 74C116 82 152 106 180 146Z']],{lot:'M90 58C126 70 158 96 182 130'})+
+   paar([['#4d1024','M210 236L176 240C164 296 150 350 128 410L156 398L170 424L188 400L210 420Z'],['#8a1c36','M210 244L194 246L184 396L210 414Z']],{lot:'M176 270C168 320 160 360 148 400M200 260L196 400'})+
+   paar([['#6d7590','M208 262L190 258L186 330L178 396L166 418L204 418L206 340Z']],{lot:'M188 322L207 330M188 340L207 346M182 390L205 394'})+
+   paar([['#8a93b0','M210 134L176 134L164 160L172 196L180 232L210 244Z'],['#b9c1d8','M210 146L186 150L182 180L210 196Z'],['#e0a83a','M210 226L180 224L176 246L210 262Z']],{lot:'M174 204L210 214M176 214L210 224M210 134V146'})+
+   '<path d="M210 156L222 172L210 192L198 172Z" fill="#ff4a2a" stroke="'+B+'" stroke-width="5"/><path d="M210 162L216 172L210 182L204 172Z" fill="#ffd36a"/>'+
+   teil([['#6d7590','M166 156C148 168 138 196 138 222L158 228C162 204 168 192 178 182Z'],['#454b66','M138 220L132 254L150 262L160 228Z'],['#565d78','M254 156C272 168 282 190 288 212L270 222C262 204 252 192 242 182Z'],['#393e57','M288 210L296 238L278 250L268 220Z']],{lot:'M142 202L162 206M280 196L262 204'})+
+   paar([['#c9a13a','M180 134L150 120L134 138L142 168L172 160Z']],{lot:'M146 136L174 146M142 152L172 154'})+
+   // Flammenschwert
+   teil([['#ff7a1e','M137 268L118 300L128 322L110 356L124 372L132 424L146 372L160 350L148 322L158 296Z'],['#ffd54a','M138 276L128 310L134 340L130 376L133 410L141 372L148 344L142 318L148 298Z']],{i:1})+
+   teil([['#e0a83a','M112 258L168 270L166 280L110 268Z'],['#8a93b0','M132 244L152 250L148 262L130 258Z']])+
+   paar([['#2b2440','M210 52C184 52 172 72 174 104L166 136L190 144L210 146Z']],{lot:'M184 76C180 100 182 116 176 134'})+
+   paar([['#e8dfe6','M210 68C196 68 188 80 189 96C191 114 200 126 210 130Z']],{n:1,d:.86})+
+   paar([['#1b1630','M210 58C188 58 180 76 184 108L190 112L194 86L210 80Z']])+
+   glutpaar('M192 95L207 101C204 109 195 107 192 95Z','#ff5a2a',2.2)+lot('M194 104L190 124M226 104L230 124',1,'#ff5a2a')+lot('M203 118Q210 115 217 118',.9)+
+   paar([['#e0a83a','M210 76L196 80L186 58L200 66L210 44Z']],{a:3,d:.8})+'</g>';}]
+  };
+  const defs=()=>'<defs><radialGradient id="g" cx=".34" cy=".2" r="1"><stop offset="0" stop-color="#fff" stop-opacity=".36"/><stop offset=".42" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#05030c" stop-opacity=".42"/></radialGradient></defs>';
+  const inhalt=n=>defs()+W[n][3](werk(W[n][2],n==='engel'?420:W[n][0]));
+  // Höhe im Spiel, die Breite ergibt sich
+  const HOEHE={daemon:52,fledermaus:36,gargoyle:70,succubus:72,vampir:72,engel:190};
+  G.Daemonen = {};
+  for (const n in HOEHE) {
+    const m = HOEHE[n] / W[n][1];
+    G.Daemonen[n] = [Math.round(W[n][0] * m * 10) / 10, HOEHE[n], () => '<g transform="scale(' + m.toFixed(5) + ')">' + inhalt(n) + '</g>'];
+  }
+})(globalThis.Glutnacht = globalThis.Glutnacht || {});

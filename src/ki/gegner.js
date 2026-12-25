@@ -9,19 +9,19 @@
   };
 
   const VERHALTEN = {
-    moorling: (S, e) => zu(S, e, e.v),
-    wicht: (S, e) => zu(S, e, e.v),
+    daemon: (S, e) => zu(S, e, e.v),
+    gargoyle: (S, e) => zu(S, e, e.v),
 
     // Flattert in Wellenlinien heran
-    falter(S, e, dt) {
+    fledermaus(S, e, dt) {
       e.t += dt;
       const [vx, vy] = zu(S, e, e.v), s = Math.sin(e.t * 5 + e.nr) * 0.8;
       return [vx - vy * s, vy + vx * s];
     },
 
-    // Hält Abstand, bläht sich sichtbar auf und spuckt dann einen einzelnen Dorn. z: 0 = laufen, 1 = aufblähen
-    // Fliegt schon genug, wartet er: Geschosse sind die Ausnahme, die Gefahr ist das Gedränge
-    spucker(S, e, dt, mittel) {
+    // Hält Abstand, lässt ihre Kugel aufleuchten und wirft dann einen einzelnen Dorn. z: 0 = laufen, 1 = zielen
+    // Fliegt schon genug, wartet sie: Geschosse sind die Ausnahme, die Gefahr ist das Gedränge
+    succubus(S, e, dt, mittel) {
       const [vx, vy, d] = zu(S, e, e.v);
       e.t += dt;
       if (e.z === 1) {
@@ -35,7 +35,7 @@
     },
 
     // Läuft an, duckt sich, springt. z: 0 = laufen, 1 = ducken, 2 = springen
-    hund(S, e, dt) {
+    vampir(S, e, dt) {
       const [vx, vy, d] = zu(S, e, e.v);
       e.t += dt;
       if (e.z === 1) {
@@ -50,9 +50,9 @@
       return [vx, vy];
     },
 
-    // Der Moorkönig wechselt zwischen Schreiten, Ansturm, Ruf und einem einzelnen Sporenkranz mit breiten Lücken.
-    // z: 0 schreiten, 1 ausholen (Ansturm), 2 Ansturm, 3 Sporen, 4 Ruf
-    koenig(S, e, dt, mittel) {
+    // Der Endgegner wechselt zwischen Schreiten, Ansturm, Ruf und einem einzelnen Dornenkranz mit breiten Lücken.
+    // z: 0 schreiten, 1 ausholen (Ansturm), 2 Ansturm, 3 Dornen, 4 Ruf
+    engel(S, e, dt, mittel) {
       const [vx, vy] = zu(S, e, e.v), wild = e.leben < e.voll * 0.5;
       e.t += dt;
       if (e.z === 0) {
@@ -84,7 +84,7 @@
         const n = wild ? 7 : 5;
         for (let i = 0; i < n; i++) {
           const w = i / n * Math.PI * 2;
-          mittel.rufen(wild && i % 3 === 0 ? 'wicht' : 'moorling', e.x + Math.cos(w) * 80, e.y + Math.sin(w) * 80);
+          mittel.rufen(wild && i % 3 === 0 ? 'gargoyle' : 'daemon', e.x + Math.cos(w) * 80, e.y + Math.sin(w) * 80);
         }
         e.z = 0; e.t = 0;
       }

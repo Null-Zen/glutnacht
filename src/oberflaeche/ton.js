@@ -49,7 +49,7 @@
     truhe: [0.2, () => { klang(160, 0.12, 0.15, 'square', 110); [659, 880, 1175].forEach((f, i) => glas(f, 0.1, 0.1 + i * 0.07)); }],
     schrein: [0.2, () => [440, 554, 659, 880].forEach((f, i) => klang(f, 0.7, 0.07, 'sine', 0, i * 0.05))],
     ansage: [0.5, () => { klang(98, 0.9, 0.2, 'triangle', 82); klang(147, 0.9, 0.12, 'triangle', 123, 0.02); }],
-    koenig: [1, () => { [65, 69, 98].forEach((f, i) => klang(f, 1.8, 0.2, 'sawtooth', f * 0.8, i * 0.12)); }],
+    endgegner: [1, () => { [65, 69, 98].forEach((f, i) => klang(f, 1.8, 0.2, 'sawtooth', f * 0.8, i * 0.12)); }],
     sieg: [1, () => [523, 659, 784, 1047, 784, 1047, 1319, 1568].forEach((f, i) => glas(f, 0.16, i * 0.14))],
     tot: [1, () => [392, 330, 262, 196].forEach((f, i) => klang(f, 0.6, 0.14, 'triangle', f * 0.94, i * 0.22))],
     tippen: [0.04, () => klang(620, 0.05, 0.06, 'sine', 480)], nein: [0.1, () => klang(180, 0.12, 0.1, 'square', 140)]

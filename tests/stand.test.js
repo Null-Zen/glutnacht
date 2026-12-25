@@ -15,6 +15,13 @@ test('Leer, kaputt oder fremd ergibt einen neuen Stand', () => {
   assert.equal(Stand.lesen(JSON.stringify({ version: Stand.VERSION + 1 }), 1).meldung, 'zukunft');
 });
 test('Für jede ältere Version gibt es eine Umwandlung', () => { for (let v = 1; v < Stand.VERSION; v++) assert.equal(typeof Stand.UMWANDELN[v], 'function', 'Version ' + v); });
+test('Ein Stand aus Version 1 behält Profil und laufende Nacht', () => {
+  const alt = { daemon: 'moorling', fledermaus: 'falter', gargoyle: 'wicht', succubus: 'spucker', vampir: 'hund', engel: 'koenig' }, s = voll(), S = s.nacht;
+  S.gegner.forEach((e, i) => { e.art = Object.keys(alt)[i % 6]; }); const soll = JSON.parse(Stand.schreiben(s)), o = JSON.parse(Stand.schreiben(s));
+  o.version = 1; for (const e of o.nacht.gegner) e.art = alt[e.art]; o.nacht.koenig = o.nacht.endgegner; delete o.nacht.endgegner;
+  const r = Stand.lesen(JSON.stringify(o), 1); assert.equal(r.meldung, ''); assert.deepEqual(JSON.parse(Stand.schreiben(r.stand)), soll);
+  for (const nacht of [null, 7, 'x', [], { gegner: [null, 3, { art: 'toString' }] }]) { const q = Stand.lesen(JSON.stringify({ version: 1, profil: o.profil, nacht }), 1); assert.equal(q.stand.nacht, null); assert.equal(q.stand.profil.stufe, 12); }
+});
 test('Eine unpassende Nacht wird verworfen, der Rest bleibt', () => {
   for (const kaputt of [n => { n.v = 0; }, n => { n.gegner[0].art = 'gibtsnicht'; }, n => { n.x = null; }, n => { delete n.regie; }, n => { n.phase = 'karten'; n.wahl = null; }, n => { n.karten.fremd = 1; }]) {
     const o = JSON.parse(Stand.schreiben(voll())); kaputt(o.nacht); const r = Stand.lesen(JSON.stringify(o), 1); assert.equal(r.meldung, 'nacht'); assert.equal(r.stand.nacht, null); assert.equal(r.stand.profil.stufe, 12); assert.ok(r.stand.profil.rucksack.length > 3);

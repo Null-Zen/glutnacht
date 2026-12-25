@@ -3,7 +3,7 @@
 (function (G) {
   'use strict';
   const Z = G.Zufall, { ZAUBER, LISTE } = G.Zauber, Heldin = G.Heldin, Beute = G.Beute;
-  const DT = 1 / 30, SCHRITTE = 30, DAUER = 600;     // Der Moorkönig kommt nach 10 Minuten
+  const DT = 1 / 30, SCHRITTE = 30, DAUER = 600;     // Der Endgegner kommt nach 10 Minuten
   // Trefferzone der Zauberin für Geschosse: ein Kreis genau in der Mitte der Figur, bewusst viel kleiner als sie
   // (gut 40 % ihrer Höhe). Die Oberfläche zeichnet sie um denselben Punkt
   const TREFFER = 15;
@@ -12,12 +12,12 @@
   const ZELLE = 48, FACH = 4096;
 
   const ARTEN = {
-    moorling: { leben: 11, v: 54, s: 8, r: 13, glut: 1 },
-    falter: { leben: 6, v: 88, s: 5, r: 10, glut: 1 },
-    wicht: { leben: 52, v: 39, s: 14, r: 18, glut: 4 },
-    spucker: { leben: 24, v: 53, s: 8, r: 14, glut: 3 },
-    hund: { leben: 28, v: 69, s: 11, r: 14, glut: 3 },
-    koenig: { leben: 5200, v: 50, s: 22, r: 38, glut: 0 }
+    daemon: { leben: 11, v: 54, s: 8, r: 13, glut: 1 },
+    fledermaus: { leben: 6, v: 88, s: 5, r: 10, glut: 1 },
+    gargoyle: { leben: 52, v: 39, s: 14, r: 20, glut: 4 },
+    succubus: { leben: 24, v: 53, s: 8, r: 13, glut: 3 },
+    vampir: { leben: 28, v: 69, s: 11, r: 15, glut: 3 },
+    engel: { leben: 5200, v: 50, s: 22, r: 36, glut: 0 }
   };
   // Anführer tragen eine Eigenart. Namen haben Gegner im Spiel nicht, ihr Aussehen genügt.
   const EIGENART = ['flink', 'zaeh', 'dornig', 'eisig'];
@@ -28,7 +28,7 @@
   const SEGENSDAUER = 25;
   // Besondere Augenblicke der Nacht: [Minute, was]
   const REGIE = [[1.2, 'schwarm'], [2, 'anfuehrer'], [3, 'kreis'], [3.8, 'anfuehrer'], [4.6, 'schwarm'], [5.3, 'anfuehrer'],
-    [6, 'kreis2'], [6.7, 'anfuehrer'], [7.4, 'schwarm'], [8, 'anfuehrer'], [8.4, 'anfuehrer'], [9, 'kreis2'], [9.4, 'anfuehrer'], [10, 'koenig']];
+    [6, 'kreis2'], [6.7, 'anfuehrer'], [7.4, 'schwarm'], [8, 'anfuehrer'], [8.4, 'anfuehrer'], [9, 'kreis2'], [9.4, 'anfuehrer'], [10, 'endgegner']];
 
   const bedarf = stufe => Math.round(5 + 6.6 * (stufe - 1) + 0.9 * (stufe - 1) * (stufe - 1));
 
@@ -40,7 +40,7 @@
       leben: 1, stufe: 1, erf: 0, erfGesamt: 0, karten: {}, offen: 0, wahl: null, mischen: 2,
       takt: {}, spiegel: false, dreh: 0, lang: 0, zweites: false, segen: {},
       gegner: [], schuss: [], feind: [], felder: [], funde: [], orte: [],
-      regie: { naechste: 1, i: 0, truhe: 12, schrein: 35 }, koenig: 0,
+      regie: { naechste: 1, i: 0, truhe: 12, schrein: 35 }, endgegner: 0,
       besiegt: 0, anfuehrer: 0, gold: 0, dinge: [], schadenNach: {}, W: null, ergebnis: null
     };
     werteNeu(stand);
@@ -107,7 +107,7 @@
   function gegnerNeu(S, art, x, y, eigenart) {
     if (S.gegner.length >= MENGE) return null;
     const A = ARTEN[art], m = Math.min(minute(S), 12), g = Heldin.GRADE[S.grad];
-    const zaehigkeit = art === 'koenig' ? g.leben : (1 + 0.45 * m + 0.11 * m * m) * g.leben;
+    const zaehigkeit = art === 'engel' ? g.leben : (1 + 0.45 * m + 0.11 * m * m) * g.leben;
     const e = {
       nr: S.nr++, art, x, y, ax: x, ay: y, leben: A.leben * zaehigkeit, voll: 0, v: A.v * Z.zwischen(S, 0.9, 1.1) * (0.7 + 0.3 * auftakt(m)),
       s: A.s * (0.8 + 0.12 * m) * (0.45 + 0.55 * auftakt(m)) * g.schaden, r: A.r, t: Z.zwischen(S, 0, 2), z: 0, hieb: 0, starr: 0, lang: 0, wund: 0, seit: S.zeit
@@ -128,11 +128,11 @@
     return [S.x + (Z.chance(S, 0.5) ? -X : X), S.y + Z.zwischen(S, -Y, Y) * 0.8];
   }
   function mischung(m) {
-    const l = [['moorling', 10]];
-    if (m > 0.6) l.push(['falter', 5]);
-    if (m > 1.8) l.push(['spucker', 1 + m * 0.2]);
-    if (m > 2.3) l.push(['wicht', 1 + m * 0.6]);
-    if (m > 3.6) l.push(['hund', 1.5 + m * 0.35]);
+    const l = [['daemon', 10]];
+    if (m > 0.6) l.push(['fledermaus', 5]);
+    if (m > 1.8) l.push(['succubus', 1 + m * 0.2]);
+    if (m > 2.3) l.push(['gargoyle', 1 + m * 0.6]);
+    if (m > 3.6) l.push(['vampir', 1.5 + m * 0.35]);
     return l;
   }
   function regie(S, ev) {
@@ -140,13 +140,13 @@
     R.naechste -= DT;
     if (R.naechste <= 0) {
       R.naechste = 0.8;
-      const ziel = S.koenig ? 65 : Math.min(320, (26 + m * 33) * (0.5 + 0.5 * auftakt(m))), frei = ziel - S.gegner.length;
+      const ziel = S.endgegner ? 65 : Math.min(320, (26 + m * 33) * (0.5 + 0.5 * auftakt(m))), frei = ziel - S.gegner.length;
       const n = Math.min(frei, 3.2 + m * 1.75), liste = mischung(m);
-      let spucker = 0;
-      for (const e of S.gegner) if (e.art === 'spucker') spucker++;
+      let succubus = 0;
+      for (const e of S.gegner) if (e.art === 'succubus') succubus++;
       for (let i = 0; i < n; i++) {
         let art = Z.gewichtet(S, liste, a => a[1])[0];
-        if (art === 'spucker' && spucker++ >= (m < 6 ? 2 : 3)) art = 'moorling';
+        if (art === 'succubus' && succubus++ >= (m < 6 ? 2 : 3)) art = 'daemon';
         const [x, y] = rand(S);
         gegnerNeu(S, art, x, y);
       }
@@ -155,20 +155,20 @@
       const was = REGIE[R.i++][1];
       if (was === 'schwarm') {
         const w = Z.zwischen(S, 0, Math.PI * 2);
-        for (let i = 0; i < 22 + m * 4; i++) gegnerNeu(S, 'falter', S.x + Math.cos(w) * 560 + Z.zwischen(S, -150, 150), S.y + Math.sin(w) * 800 + Z.zwischen(S, -150, 150));
+        for (let i = 0; i < 22 + m * 4; i++) gegnerNeu(S, 'fledermaus', S.x + Math.cos(w) * 560 + Z.zwischen(S, -150, 150), S.y + Math.sin(w) * 800 + Z.zwischen(S, -150, 150));
         ev.push({ a: 'ansage', text: 'Ein Schwarm zieht auf' });
       } else if (was === 'kreis' || was === 'kreis2') {
-        const n = 38, art = was === 'kreis' ? 'moorling' : 'wicht';
-        for (let i = 0; i < n; i++) gegnerNeu(S, i % 3 && was === 'kreis2' ? 'moorling' : art, S.x + Math.cos(i / n * 6.283) * 365, S.y + Math.sin(i / n * 6.283) * 430);
+        const n = 38, art = was === 'kreis' ? 'daemon' : 'gargoyle';
+        for (let i = 0; i < n; i++) gegnerNeu(S, i % 3 && was === 'kreis2' ? 'daemon' : art, S.x + Math.cos(i / n * 6.283) * 365, S.y + Math.sin(i / n * 6.283) * 430);
         ev.push({ a: 'ansage', text: 'Sie kreisen dich ein' });
       } else if (was === 'anfuehrer') {
-        const [x, y] = rand(S), art = Z.waehle(S, m < 3 ? ['moorling'] : ['moorling', 'wicht', 'hund']);
+        const [x, y] = rand(S), art = Z.waehle(S, m < 3 ? ['daemon'] : ['daemon', 'gargoyle', 'vampir']);
         const e = gegnerNeu(S, art, x, y, Z.waehle(S, EIGENART));
         if (e) ev.push({ a: 'anfuehrer' });
       } else {
-        const e = gegnerNeu(S, 'koenig', S.x, S.y - SICHT_Y * 0.9);
-        S.koenig = e.nr;
-        ev.push({ a: 'koenig' });
+        const e = gegnerNeu(S, 'engel', S.x, S.y - SICHT_Y * 0.9);
+        S.endgegner = e.nr;
+        ev.push({ a: 'endgegner' });
       }
     }
     // Truhen und Schreine
@@ -192,8 +192,8 @@
     e.leben -= menge; e.wund = 3;
     ev.push({ a: 'schaden', x: e.x, y: e.y - e.r, n: Math.max(1, Math.round(menge)), k: krit, ast });
   }
-  const bremsen = (e, s) => { e.lang = Math.max(e.lang, e.art === 'koenig' ? s * 0.4 : s); };
-  const erstarren = (e, s) => { e.starr = Math.max(e.starr, e.art === 'koenig' ? 0 : e.elite ? s * 0.35 : s); if (e.art === 'koenig') bremsen(e, s); };
+  const bremsen = (e, s) => { e.lang = Math.max(e.lang, e.art === 'engel' ? s * 0.4 : s); };
+  const erstarren = (e, s) => { e.starr = Math.max(e.starr, e.art === 'engel' ? 0 : e.elite ? s * 0.35 : s); if (e.art === 'engel') bremsen(e, s); };
 
   function verletzen(S, menge, e, ev) {
     if (S.phase !== 'lauf') return;
@@ -234,27 +234,27 @@
         if (mantel && d < mantel.radius) f *= 1 - Math.min(0.6, mantel.bremse);
         const [vx, vy] = G.KI.gegner[e.art](S, e, DT, mittel);
         e.x += vx * f * DT; e.y += vy * f * DT;
-        // Dornige Anführer spucken nach sichtbarem Ausholen drei Dornen im Fächer auf die Zauberin
+        // Dornige Anführer werfen nach sichtbarem Ausholen drei Dornen im Fächer auf die Zauberin
         if (e.elite === 'dornig') { e.tt += DT; if (e.tt > 4.5) { e.tt = 0; if (d < 450) for (let k = -1; k < 2; k++) mittel.schiessen(e, Math.atan2(dy, dx) + k * 0.35, 125, e.s * 0.6); } }
         if (e.elite === 'eisig' && d < 138) kalt = true;
       }
       // Zu weit abgehängt: auf der anderen Seite wieder auftauchen
       if (Math.abs(dx) > SICHT_X + 190 || Math.abs(dy) > SICHT_Y + 190) {
-        if (e.elite || e.art === 'koenig') { e.x += dx * 0.45; e.y += dy * 0.45; } else { const p = rand(S); e.x = p[0]; e.y = p[1]; }
+        if (e.elite || e.art === 'engel') { e.x += dx * 0.45; e.y += dy * 0.45; } else { const p = rand(S); e.x = p[0]; e.y = p[1]; }
         e.ax = e.x; e.ay = e.y; continue;
       }
       // Berührung
       const nah = e.r + 11;
       if (d < nah) {
         if (e.hieb <= 0 && e.starr <= 0) { e.hieb = 0.8; verletzen(S, e.s, e, ev); }
-        if (e.art !== 'koenig') { e.x = S.x - dx / d * nah; e.y = S.y - dy / d * nah; }
+        if (e.art !== 'engel') { e.x = S.x - dx / d * nah; e.y = S.y - dy / d * nah; }
       }
     }
     S.lang = kalt ? 0.3 : Math.max(0, S.lang - DT);
     // Auseinanderschieben, je Schritt die Hälfte der Gegner
     for (let i = S.zeit & 1; i < n; i += 2) {
       const e = S.gegner[i];
-      if (e.leben <= 0 || e.art === 'koenig') continue;
+      if (e.leben <= 0 || e.art === 'engel') continue;
       const cx = zx[i], cy = zy[i];
       for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
         for (let j = kopf[fach(cx + a, cy + b)]; j >= 0; j = weiter[j]) {
@@ -458,7 +458,7 @@
       S.felder.push({ art: 'stern', x: e.x, y: e.y, r: 60, rest: 0.05, dauer: 0, s: e.voll * 0.6, t: 0 });
     }
     const streu = () => Z.zwischen(S, -26, 26);
-    if (e.art === 'koenig') {
+    if (e.art === 'engel') {
       dingLegen(stand, e.x, e.y, { mind: 2 }, 4); ende(stand, true, ev);
       return;
     }

@@ -1,12 +1,21 @@
 // Spielstand: ein JSON-Objekt { version, profil, nacht, optionen }. Lesen, prüfen, umwandeln.
 (function (G) {
   'use strict';
-  const VERSION = 1;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 2;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 1;   // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const { Heldin, Beute, Zauber } = G;
 
   // UMWANDELN[n] macht aus Version n die Version n + 1
-  const UMWANDELN = {};
+  const UMWANDELN = {
+    // Version 2: Die Gegner heißen im Code anders
+    1(roh) {
+      const neu = { moorling: 'daemon', falter: 'fledermaus', wicht: 'gargoyle', spucker: 'succubus', hund: 'vampir', koenig: 'engel' }, S = roh.nacht;
+      if (S && Array.isArray(S.gegner)) for (const e of S.gegner) if (e && Object.hasOwn(neu, e.art)) e.art = neu[e.art];
+      if (S && typeof S === 'object' && 'koenig' in S) { S.endgegner = S.koenig; delete S.koenig; }
+      roh.version = 2;
+      return roh;
+    }
+  };
 
   const optionen = () => ({ ton: true, zahlen: true, verwerten: 0 });
   const neu = seed => ({ version: VERSION, profil: Heldin.neu(seed), nacht: null, optionen: optionen() });

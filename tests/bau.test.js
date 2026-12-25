@@ -1,7 +1,7 @@
 // Der Build ergibt eine Datei ohne fremde Quellen
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), os = require('os'), path = require('path');
 const { bauen } = require('../werkzeuge/bauen.js');
-const { G } = require('./hilfe'); require('../src/oberflaeche/grafik.js');
+const { G } = require('./hilfe'); require('../src/oberflaeche/daemonen.js'); require('../src/oberflaeche/grafik.js');
 const ziel = fs.mkdtempSync(path.join(os.tmpdir(), 'glutnacht-')); test.after(() => fs.rmSync(ziel, { recursive: true, force: true }));
 test('Einzeldatei ist vollständig und lädt nichts nach', () => {
   bauen(ziel, 'v-Test'); const h = fs.readFileSync(path.join(ziel, 'Glutnacht.html'), 'utf8');

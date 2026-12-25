@@ -38,7 +38,7 @@ test('Karten: nur Erlaubtes, Neu mischen zählt herunter, ausgereizter Baum gibt
 test('Sieg gibt den nächsten Grad frei, Niederlage halbiert das Gold', () => {
   const s = mitZauber(8, { funken: 5 }); N.neu(s, 1); s.nacht.gold = 100; N.aufgeben(s); assert.equal(s.profil.gold, 50); assert.equal(s.profil.freierGrad, 0);
   s.nacht = null; N.neu(s, 2); s.nacht.zeit = 30 * 600 - 1; s.nacht.regie.i = N.REGIE.length - 1; N.schritt(s, { x: 0, y: 0 });
-  const k = s.nacht.gegner.find(e => e.nr === s.nacht.koenig); assert.equal(k.art, 'koenig'); k.leben = 0; N.schritt(s, { x: 0, y: 0 });
+  const k = s.nacht.gegner.find(e => e.nr === s.nacht.endgegner); assert.equal(k.art, 'engel'); k.leben = 0; N.schritt(s, { x: 0, y: 0 });
   assert.equal(s.nacht.phase, 'ende'); assert.ok(s.nacht.ergebnis.sieg && s.nacht.ergebnis.neuerGrad); assert.equal(s.profil.freierGrad, 1); assert.ok(s.nacht.dinge.some(d => d.guete >= 2));
 });
 
@@ -60,10 +60,10 @@ test('Geschosse bleiben sparsam: wenige zugleich, nie ohne Ankündigung', () => 
     const s = Stand.neu(b * 31 + 5); G.KI.spieler.lager(s, ['glut', 'frost', 'sturm'][b % 3]); N.neu(s, b * 77 + 1); const S = s.nacht, bereit = new Map();
     for (let i = 0; i < 30 * 60 * 11 && S.phase !== 'ende'; i++) {
       if (S.phase === 'karten') { N.waehlen(s, 0); continue; }
-      for (const e of S.gegner) if (e.art === 'spucker') bereit.set(e.nr, e.z === 1 ? (bereit.get(e.nr) || 0) + 1 : 0);
-      const spuckt = S.gegner.filter(e => e.art === 'spucker' && e.z === 1).map(e => e.nr); N.schritt(s, G.KI.spieler.bewegung(S)); S.leben = S.W.leben;
+      for (const e of S.gegner) if (e.art === 'succubus') bereit.set(e.nr, e.z === 1 ? (bereit.get(e.nr) || 0) + 1 : 0);
+      const spuckt = S.gegner.filter(e => e.art === 'succubus' && e.z === 1).map(e => e.nr); N.schritt(s, G.KI.spieler.bewegung(S)); S.leben = S.W.leben;
       for (const e of S.gegner) if (spuckt.includes(e.nr) && e.z === 0) { schuesse++; assert.ok(bereit.get(e.nr) >= 15, 'vor dem Spucken mindestens eine halbe Sekunde aufgebläht'); }
-      assert.ok(S.feind.length <= 24); if (!S.koenig) { bilder++; summe += S.feind.length; assert.ok(S.gegner.filter(e => e.art === 'spucker').length <= 3); }
+      assert.ok(S.feind.length <= 24); if (!S.endgegner) { bilder++; summe += S.feind.length; assert.ok(S.gegner.filter(e => e.art === 'succubus').length <= 3); }
     }
   }
   assert.ok(schuesse > 20, 'es wird noch geschossen: ' + schuesse); assert.ok(summe / bilder < 2.5, 'im Schnitt zugleich: ' + summe / bilder);
