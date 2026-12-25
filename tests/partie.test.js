@@ -89,7 +89,7 @@ test('Ableben: erst zerspringt die Zauberin, dann kommt das Ergebnis', { timeout
 
 test('Der letzte Kampf: Sieg, Morgen, nächste Nacht wird frei', { timeout: 120000 }, async () => {
   // Starke Zauberin kurz vor Mitternacht ihrer ersten Nacht
-  const st = G.Stand.neu(3), P = st.profil; for (const id of G.Talente.LISTE) P.talente[id] = G.Talente.KAUFBAR;
+  const st = G.Stand.neu(3), P = st.profil; for (const id of G.Talente.LISTE) P.talente[id] = G.Talente.TALENTE[id].preise.length;
   G.KI.spieler.lager(st, 'glut'); G.Nacht.neu(st, 4); for (const id of G.Zauber.LISTE) { st.nacht.wach[id] = true; st.nacht.karten[id] = 9; } G.Nacht.werteNeu(st); st.nacht.zeit = 30 * 597; st.nacht.regie.i = G.Nacht.REGIE.length - 2;
   const s = await starten({ stand: G.Stand.schreiben(st) }), { p, finger, tippen, lesen } = s;
   try {

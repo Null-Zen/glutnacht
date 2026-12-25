@@ -2,35 +2,44 @@
 // Dauerhafte Ränge kosten Gold bei der Händlerin, Karten geben weitere Ränge für eine Nacht.
 (function (G) {
   'use strict';
-  const KAUFBAR = 5, HOECHST = 10, JE_KARTE = 2;
-  const PREISE = [60, 150, 350, 800, 1800];   // Preis für den ersten bis fünften Rang
+  const PREISE = [60, 150, 350, 800, 1800];   // Preis für den ersten bis fünften Rang, wenn ein Talent keine eigenen hat
+  const KAUFBAR = PREISE.length, HOECHST = 10, JE_KARTE = 2;
 
-  const f1 = x => (Math.round(x * 10) / 10).toFixed(1).replace('.', ',').replace(',0', '');
-  const pz = x => Math.round(x * 100) + '\u00a0%';
-  const mal = x => '×' + f1(x);
+  const zahl = (x, n) => x.toFixed(n).replace('.', ',').replace(/,0$/, '');
+  const plus = x => '+' + zahl(Math.round(x * 10) / 10, 1), prozent = x => Math.round(x * 100) + '\u00a0%', pz = x => '+' + prozent(x);
+  const mal = x => '×' + zahl(x, 1), sekunden = x => '+' + zahl(x, 2) + '\u00a0s';
   // was: Beschriftung, stat: Wert der Zauberin in Heldin.werte, je: Zuwachs je Rang. Ein Talent kann mehrere Werte stärken
-  const T = (name, ...werte) => ({ name, werte: werte.map(([was, stat, je, form]) => ({ was, stat, je, form: form || pz })) });
+  const T = (gruppe, name, ...werte) => ({ gruppe, name, werte: werte.map(([was, stat, je, form]) => ({ was, stat, je, form: form || pz })), preise: PREISE, hoechst: HOECHST, nurKauf: false });
+  // Nur bei der Händlerin, nie als Karte: So geht es beim Aufstieg nie um Gold gegen Stärke, und die beiden stärksten bleiben selten
+  const nurKauf = (t, preise) => Object.assign(t, { preise, hoechst: preise.length, nurKauf: true });
+  const GRUPPEN = { leben: 'Überleben', zauber: 'Zaubern', beute: 'Ausbeute' };
   const TALENTE = {
-    leben: T('Lebenskraft', ['Leben', 'leben', 10, f1]),
-    regen: T('Genesung', ['Leben je Sekunde', 'regen', 0.2, f1]),
-    ruestung: T('Dornenhaut', ['Rüstung', 'ruestung', 5, f1], ['Vergeltung', 'vergeltung', 1, mal]),
-    tempo: T('Leichtfuß', ['Lauftempo', 'tempo', 0.03]),
-    schaden: T('Zauberkraft', ['Schaden', 'schaden', 0.05]),
-    krit: T('Scharfblick', ['Volltreffer', 'krit', 0.02]),
-    zaubertempo: T('Flinke Finger', ['Zaubertempo', 'zaubertempo', 0.04]),
-    weite: T('Weiter Kreis', ['Umkreis', 'weite', 0.05]),
-    dauer: T('Langer Atem', ['Wirkungsdauer', 'dauer', 0.06]),
-    sammeln: T('Langer Arm', ['Sammelweite', 'sammeln', 0.1]),
-    fund: T('Glückskind', ['Finderglück', 'fund', 0.08]),
-    erfahrung: T('Wissensdurst', ['mehr Glut', 'erfahrung', 0.04])
+    leben: T('leben', 'Lebenskraft', ['Leben', 'leben', 10, plus]),
+    regen: T('leben', 'Genesung', ['Leben je Sekunde', 'regen', 0.2, plus]),
+    ruestung: T('leben', 'Dornenhaut', ['Rüstung', 'ruestung', 5, plus], ['Vergeltung', 'vergeltung', 1, mal]),
+    tempo: T('leben', 'Leichtfuß', ['Lauftempo', 'tempo', 0.03]),
+    schonfrist: T('leben', 'Schutzschleier', ['Schonfrist', 'schonfrist', 0.05, sekunden]),
+    wiederkehr: nurKauf(T('leben', 'Wiederkehr', ['Aufstehen mit', 'wiederkehr', 0.5, x => prozent(x) + ' Leben']), [800, 2400]),
+    schaden: T('zauber', 'Zauberkraft', ['Schaden', 'schaden', 0.05]),
+    krit: T('zauber', 'Scharfblick', ['Volltreffer', 'krit', 0.02]),
+    zaubertempo: T('zauber', 'Flinke Finger', ['Zaubertempo', 'zaubertempo', 0.04]),
+    weite: T('zauber', 'Weiter Kreis', ['Umkreis', 'weite', 0.05]),
+    dauer: T('zauber', 'Langer Atem', ['Wirkungsdauer', 'dauer', 0.06]),
+    flug: T('zauber', 'Rückenwind', ['Geschosstempo', 'flug', 0.08]),
+    geschosse: nurKauf(T('zauber', 'Volle Hände', ['Geschosse', 'geschosse', 1, plus]), [1000, 3000]),
+    sammeln: T('beute', 'Langer Arm', ['Sammelweite', 'sammeln', 0.1]),
+    fund: T('beute', 'Glückskind', ['Finderglück', 'fund', 0.08]),
+    erfahrung: T('beute', 'Wissensdurst', ['mehr Glut', 'erfahrung', 0.04]),
+    gold: nurKauf(T('beute', 'Goldene Hand', ['Gold', 'gold', 0.1]), PREISE),
+    mischen: nurKauf(T('beute', 'Freie Wahl', ['Neu mischen', 'mischen', 1, plus]), PREISE)
   };
   for (const id in TALENTE) TALENTE[id].id = id;
   const LISTE = Object.keys(TALENTE);
 
   // gekauft und karten: { Talent: Ränge }
-  const rang = (id, gekauft, karten) => Math.min(HOECHST, ((gekauft && gekauft[id]) || 0) + ((karten && karten[id]) || 0));
+  const rang = (id, gekauft, karten) => Math.min(TALENTE[id].hoechst, ((gekauft && gekauft[id]) || 0) + ((karten && karten[id]) || 0));
   // Beschriftung und Wert je Zeile, so wie das Talent mit Rang r wirkt
-  const zeilen = (id, r) => TALENTE[id].werte.map(w => [w.was, (w.form === mal ? '' : '+') + w.form(w.je * r)]);
+  const zeilen = (id, r) => TALENTE[id].werte.map(w => [w.was, w.form(w.je * r)]);
 
-  G.Talente = { TALENTE, LISTE, KAUFBAR, HOECHST, JE_KARTE, PREISE, rang, zeilen };
+  G.Talente = { TALENTE, GRUPPEN, LISTE, KAUFBAR, HOECHST, JE_KARTE, PREISE, rang, zeilen };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

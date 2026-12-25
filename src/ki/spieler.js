@@ -64,7 +64,8 @@
     for (const d of P.rucksack.slice()) Heldin.verkaufen(P, d.nr);
     // Erst Talente. Was übrig bleibt, bekommt die Händlerin für ihre Ware
     for (;;) {
-      const id = Talente.LISTE.filter(t => Heldin.talentPreis(P, t)).sort((a, b) => Heldin.talentPreis(P, a) - Heldin.talentPreis(P, b))[0];
+      const id = Talente.LISTE.filter(t => t !== 'mischen' && Heldin.talentPreis(P, t))   // sie mischt nie neu
+        .sort((a, b) => Heldin.talentPreis(P, a) - Heldin.talentPreis(P, b))[0];
       if (!id || !Heldin.talentKaufen(P, id)) break;
     }
     for (let i = 0; P.ware > 0 && i < 20; i++) {

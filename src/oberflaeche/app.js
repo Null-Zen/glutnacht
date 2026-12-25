@@ -19,7 +19,7 @@
     try { text = localStorage.getItem(SCHLUESSEL); } catch (e) { /* kein Speicher verfügbar */ }
     const { stand, meldung, von } = Stand.lesen(text, same());
     A.stand = stand;
-    if (von < 8 && stand.profil.bilanz.naechte) A.blatt = { art: 'frage', was: 'neues' };
+    if (von < 9 && stand.profil.bilanz.naechte) A.blatt = { art: 'frage', was: 'neues' };
     if (meldung === 'defekt' || meldung === 'zukunft') {
       // Den unlesbaren Stand aufheben, statt ihn zu überschreiben
       try { localStorage.setItem(ALT, text); } catch (e) { /* egal */ }
@@ -123,7 +123,7 @@
     else if (e.a === 'fenster') { if (e.weg) { A.fund = e; speichern(); } else ansagen('Das Fenster gibt seinen Schatz frei'); }
     else if (e.a === 'schrein') ansagen(N.SEGEN[e.segen].name + ': ' + N.SEGEN[e.segen].text);
     else if (e.a === 'splitterfund' && e.gabe) ansagen((e.offen ? 'Splitter: Leben und ' : 'Noch kein Weg entdeckt: Leben und ') + N.SPLITTERGOLD + ' Gold');
-    else if (e.a === 'zweites') ansagen('Das Stundenglas dreht sich');
+    else if (e.a === 'zweites') ansagen(e.talent ? 'Du stehst wieder auf' : 'Das Stundenglas dreht sich');
     else if (e.a === 'ding') melden(e.gold ? `${e.ding.name}: ${e.gold} Gold${e.voll ? ', Rucksack voll' : ''}` : e.ding.name, 'g' + e.ding.guete, M.fenster(e.ding, 34), e.ding.nr);
   }
 

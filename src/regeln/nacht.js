@@ -8,7 +8,7 @@
   // (gut 40 % ihrer Höhe). Die Oberfläche zeichnet sie um denselben Punkt
   const TREFFER = 15;
   // Schonfrist: So viele Sekunden nach einem Treffer verletzt sie nichts. Ein Schwarm trifft damit nacheinander statt auf einmal
-  const SCHONFRIST = 0.24, AUFSTEHEN = 1.5;
+  const SCHONFRIST = 0.24, AUFSTEHEN = 1.5, MISCHEN = 2;
   // SICHT: halbe Breite und Höhe des sichtbaren Feldes. BREITE: so viele Welteinheiten zeigt der Bildschirm nebeneinander
   const BREITE = 690, LAUF = 120, SAMMELN = 62, SICHT_X = 352, SICHT_Y = 705, MENGE = 440;
   const ZELLE = 48, FACH = 4096;
@@ -50,14 +50,14 @@
     const S = stand.nacht = {
       zufall: seed | 0, nr: 1, zeit: 0, grad: P.grad, phase: 'lauf',
       x: 0, y: 0, ax: 0, ay: 0, lx: 1, ly: 0, blick: 1, geht: false,
-      leben: 1, schon: 0, stufe: 1, erf: 0, karten: { [beginn]: 1 }, talente: {}, wach: { [beginn]: true }, wege: {}, offen: 0, splitter: 0, wahl: null, zurueck: null, mischen: 2, entdeckt: [],
-      takt: {}, spiegel: false, lichter: [], dreh: 0, lang: 0, zweites: false, segen: {},
+      leben: 1, schon: 0, stufe: 1, erf: 0, karten: { [beginn]: 1 }, talente: {}, wach: { [beginn]: true }, wege: {}, offen: 0, splitter: 0, wahl: null, zurueck: null, mischen: 0, entdeckt: [],
+      takt: {}, spiegel: false, lichter: [], dreh: 0, lang: 0, zweites: false, wiederkehr: false, segen: {},
       gegner: [], schuss: [], feind: [], felder: [], funde: [], orte: [],
       regie: { naechste: 1, i: 0, schrein: 35, fenster: 0 }, endgegner: 0,
       besiegt: 0, anfuehrer: 0, gold: 0, dinge: [], schadenNach: {}, erlitten: {}, letzter: '', W: null, ergebnis: null
     };
     werteNeu(stand);
-    S.leben = S.W.leben;
+    S.leben = S.W.leben; S.mischen = MISCHEN + S.W.mischen;
     if (S.W.besonders.fruehstart) { S.offen = 1; kartenLegen(stand); }
     return S;
   }
@@ -270,7 +270,7 @@
       ev.push({ a: 'vergeltung', x: S.x, y: S.y });
     }
     if (W.besonders.ausweichen && Z.chance(S, 0.12)) { ev.push({ a: 'ausgewichen', x: S.x, y: S.y }); return; }
-    S.schon = SCHONFRIST;
+    S.schon = SCHONFRIST + W.schonfrist;
     if (S.spiegel) {
       const w = W.zauber.eisspiegel;
       S.spiegel = false; S.takt.eisspiegel = w.takt;
@@ -307,8 +307,8 @@
         if (mantel && d < mantel.radius) f *= 1 - Math.min(0.6, mantel.bremse);
         const [vx, vy] = G.KI.gegner[e.art](S, e, DT, mittel);
         e.x += vx * f * DT; e.y += vy * f * DT;
-        // Dornige Anführer werfen nach sichtbarem Ausholen drei Dornen im Fächer auf die Zauberin
-        if (e.elite === 'dornig') { e.tt += DT; if (e.tt > 5.2) { e.tt = 0; if (d < 450) for (let k = -1; k < 2; k++) mittel.schiessen(e, Math.atan2(dy, dx) + k * 0.35, 125, e.s * 0.6); } }
+        // Dornige Anführer werfen nach sichtbarem Ausholen drei Dornen im Fächer auf die Zauberin. Fliegt schon genug, warten sie
+        if (e.elite === 'dornig') { e.tt += DT; if (e.tt > 5.2 && S.feind.length >= 4) e.tt = 3.7; if (e.tt > 5.2) { e.tt = 0; if (d < 450) for (let k = -1; k < 2; k++) mittel.schiessen(e, Math.atan2(dy, dx) + k * 0.35, 125, e.s * 0.6); } }
         if (e.elite === 'eisig' && d < 138) kalt = true;
       }
       // Zu weit abgehängt: auf der anderen Seite wieder auftauchen. Ein Wächter bleibt zurück
@@ -569,6 +569,8 @@
     const S = stand.nacht, ding = Beute.erzeugen(stand.profil, beutestufe(S) + (plus || 0), S.W.fund, wunsch);
     fund(S, 'ding', x, y, { ding });
   }
+  // Gold, wie es bei der Zauberin ankommt: Schwerere Nächte lohnen mehr
+  const lohn = (S, n) => Math.round(n * (1 + S.W.gold) * Heldin.GRADE[S.grad].lohn);
   // Die Truhe eines Anführers: zwei Stücke, manchmal ein drittes, und Gold
   function truheOeffnen(stand, o) {
     const S = stand.nacht;
@@ -630,7 +632,7 @@
         S.erf += n;
         ev.push({ a: 'glut' });
       } else if (f.art === 'gold') {
-        const n = Math.round(f.n * (1 + W.gold) * Heldin.GRADE[S.grad].lohn);
+        const n = lohn(S, f.n);
         S.gold += n; ev.push({ a: 'gold', n, x: S.x, y: S.y });
       } else if (f.art === 'trank') {
         const n = W.leben * 0.25 * (W.besonders.trankplus ? 2 : 1);
@@ -688,7 +690,7 @@
   function kartenLegen(stand) {
     const S = stand.nacht, n = S.W.besonders.vierkarten ? 4 : 3, wahl = [];
     const schlafend = LISTE.filter(id => schlaeft(stand, id)), wach = LISTE.filter(id => S.wach[id] && Heldin.lernbar(id, S.karten));
-    const talente = Talente.LISTE.filter(id => Talente.rang(id, stand.profil.talente, S.talente) < Talente.HOECHST);
+    const talente = Talente.LISTE.filter(id => !Talente.TALENTE[id].nurKauf && Talente.rang(id, stand.profil.talente, S.talente) < Talente.HOECHST);
     const nehmen = l => { const id = Z.waehle(S, l); l.splice(l.indexOf(id), 1); wahl.push(id); };
     if (schlafend.length) nehmen(schlafend);
     if (talente.length && Z.chance(S, 0.5)) { nehmen(talente); talente.length = 0; }
@@ -739,17 +741,16 @@
     const S = stand.nacht, P = stand.profil;
     if (S.ergebnis) return;
     S.phase = 'ende';
-    const g = Heldin.GRADE[S.grad];
     // Was beim Sieg noch am Boden liegt, gehört der Zauberin
     if (sieg) for (const o of S.orte) if (o.art === 'truhe') truheOeffnen(stand, o);
     if (sieg) for (const f of S.funde) {
       if (f.art === 'ding') {
         const r = Heldin.aufnehmen(P, f.ding, stand.optionen.verwerten);
         S.dinge.push({ nr: f.ding.nr, name: f.ding.name, basis: f.ding.basis, guete: f.ding.guete, gold: r.gold });
-      } else if (f.art === 'gold') S.gold += Math.round(f.n * g.lohn);
+      } else if (f.art === 'gold') S.gold += lohn(S, f.n);
     }
     S.funde = [];
-    const gold = Math.round(sieg ? S.gold + 150 * g.lohn : S.gold / 2);
+    const gold = Math.round(sieg ? S.gold + lohn(S, 150) : S.gold / 2);
     P.gold += gold;
     if (S.zeit >= 60 * SCHRITTE) P.ware = Heldin.WARE;   // neue Ware, außer die Nacht war gleich vorbei
     P.bilanz.naechte++; P.bilanz.besiegt += S.besiegt;
@@ -799,10 +800,12 @@
     sammeln(stand, ev);
 
     if (S.leben <= 0) {
-      if (W.besonders.zweitesleben && !S.zweites) {
-        S.zweites = true; S.leben = W.leben * 0.5; S.schon = AUFSTEHEN;
+      // Aufstehen: erst durch das Talent, dann durch das Stundenglas, beides einmal je Nacht
+      const talent = W.wiederkehr && !S.wiederkehr;
+      if (talent || (W.besonders.zweitesleben && !S.zweites)) {
+        S[talent ? 'wiederkehr' : 'zweites'] = true; S.leben = W.leben * (talent ? W.wiederkehr : 0.5); S.schon = AUFSTEHEN;
         for (const e of S.gegner) if (Math.hypot(e.x - S.x, e.y - S.y) < 390) erstarren(e, 3);
-        ev.push({ a: 'zweites', x: S.x, y: S.y });
+        ev.push({ a: 'zweites', talent, x: S.x, y: S.y });
       } else { S.leben = 0; ende(stand, false, ev); return ev; }
     }
     while (S.erf >= bedarf(S.stufe)) { S.erf -= bedarf(S.stufe); S.stufe++; S.offen++; }
@@ -810,8 +813,8 @@
     return ev;
   }
 
-  G.Nacht = {quelleLesen, 
-    DT, SCHRITTE, DAUER, TREFFER, SCHONFRIST, BREITE, LAUF, MENGE, ARTEN, EIGENART, SEGEN, SEGENSDAUER, SICHT_X, SICHT_Y, REGIE,
+  G.Nacht = {
+    quelleLesen, DT, SCHRITTE, DAUER, TREFFER, SCHONFRIST, MISCHEN, BREITE, LAUF, MENGE, ARTEN, EIGENART, SEGEN, SEGENSDAUER, SICHT_X, SICHT_Y, REGIE,
     neu, schritt, waehlen, zurueck, mischen, aufgeben, werteNeu, bedarf, kartenLegen, entwickelnLegen, entwickelt, SPLITTERGOLD, JE_SPLITTER, ERSTES, FENSTER, schlaeft, reif, offeneWege, mitKarte, minute
   };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

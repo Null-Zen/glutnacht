@@ -1,7 +1,7 @@
 // Spielstand: ein JSON-Objekt { version, profil, nacht, optionen }. Lesen, prüfen, umwandeln.
 (function (G) {
   'use strict';
-  const VERSION = 8;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 9;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 1;   // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const { Heldin, Beute, Zauber, Talente } = G;
 
@@ -105,6 +105,12 @@
       }
       roh.version = 8;
       return roh;
+    },
+    // Version 9: Das Talent Wiederkehr lässt einmal je Nacht aufstehen
+    8(roh) {
+      if (roh.nacht && typeof roh.nacht === 'object') roh.nacht.wiederkehr = false;
+      roh.version = 9;
+      return roh;
     }
   };
 
@@ -120,7 +126,7 @@
     P.freierGrad = Math.floor(zahl(roh.freierGrad, 0, 0, Heldin.GRADE.length - 1));
     P.grad = Math.floor(zahl(roh.grad, 0, 0, P.freierGrad));
     const talente = roh.talente && typeof roh.talente === 'object' ? roh.talente : {};
-    for (const id of Talente.LISTE) { const r = Math.floor(zahl(talente[id], 0, 0, Talente.KAUFBAR)); if (r) P.talente[id] = r; }
+    for (const id of Talente.LISTE) { const r = Math.floor(zahl(talente[id], 0, 0, Talente.TALENTE[id].preise.length)); if (r) P.talente[id] = r; }
     for (const w of Zauber.WEGLISTE) if (roh.wege && roh.wege[w] === true) P.wege[w] = true;
     P.beginn = Zauber.ZAUBER[roh.beginn] ? roh.beginn : '';
     P.ware = Math.floor(zahl(roh.ware, Heldin.WARE, 0, Heldin.WARE));
@@ -135,11 +141,11 @@
     for (const id in Beute.EINZEL) if (roh.gesehen && roh.gesehen[id]) P.gesehen[id] = 1;
     return P;
   }
-  const karteGueltig = id => typeof id === 'string' && (!!Zauber.ALLES[id] || !!Talente.TALENTE[id] || ['*heilung', '*gold', '*sog'].includes(id) || (id[0] === '+' && !!Zauber.ZAUBER[id.slice(1)]));
+  const karteGueltig = id => typeof id === 'string' && (!!Zauber.ALLES[id] || (Object.hasOwn(Talente.TALENTE, id) && !Talente.TALENTE[id].nurKauf) || ['*heilung', '*gold', '*sog'].includes(id) || (id[0] === '+' && !!Zauber.ZAUBER[id.slice(1)]));
   // Prüft eine laufende Nacht auf Vollständigkeit. Im Zweifel wird nur sie verworfen.
   function nachtPruefen(S) {
     if (!S || typeof S !== 'object' || S.v !== NACHTVERSION) return null;
-    const muster = { zufall: 0, nr: 0, zeit: 0, grad: 0, x: 0, y: 0, leben: 0, schon: 0, stufe: 0, erf: 0, offen: 0, splitter: 0 };
+    const muster = { zufall: 0, nr: 0, zeit: 0, grad: 0, x: 0, y: 0, leben: 0, schon: 0, stufe: 0, erf: 0, offen: 0, splitter: 0, mischen: 0 };
     for (const k in muster) if (!Number.isFinite(S[k])) return null;
     // Unsinnig große Zähler ließen das Spiel endlos nachrechnen
     if (Math.abs(S.erf) > 1e6 || S.stufe < 1 || S.stufe > 1000 || Math.abs(S.offen) > 100 || S.splitter < 0 || S.splitter > 100 || S.zeit < 0 || S.zeit > G.Nacht.SCHRITTE * 86400) return null;

@@ -25,13 +25,10 @@ Besprochen, aber noch nicht gebaut.
   - Schneller aufräumen: Stücke gegen versehentliches Verkaufen sperren und mehrere Ausrüstungen speichern, etwa
     eine für Frost und eine für Sturm.
 - **Grundsatz für Gold:** Es kauft die Grundlage, nie das Beste, und Goldsammeln wird nie zur
-  Hauptbeschäftigung. Keine Fertigkeit für mehr Gold.
+  Hauptbeschäftigung. Das Talent Goldene Hand gibt es deshalb nur bei der Händlerin, nie als Karte: Beim Aufstieg
+  geht es nie um Gold gegen Stärke.
 - **Wohin mit dem Gold:** Seit Wege entdeckt statt gekauft werden, kauft Gold nur Talente und Ware. Wenn das nicht
   mehr reicht, passt am ehesten etwas rund um die Ausrüstung.
-- **Weitere Talente freischalten:** Zwölf Talente gibt es von Anfang an. Später kommen freischaltbare dazu. Wie man
-  sie freischaltet, ist noch offen, zum Beispiel durch Taten. Vorgemerkt sind:
-  - Wiederbelebung: nur zweimal steigerbar, mit 50 % und mit 100 % Leben, teurer als die anderen.
-  - Mehr Geschosse für alle Zauber, die welche werfen.
-  - Schnellere Geschosse.
-  - Längere Schonfrist nach einem Treffer.
+- **Besondere Talente freischalten:** Achtzehn Talente gibt es von Anfang an. Später kommen besondere dazu, die sich auf
+  die Gegner beziehen und erst freigeschaltet werden. Welche das sind und wie man sie freischaltet, ist noch offen.
 - **Zweiter Endgegner:** Der Erzdämon liegt gezeichnet in `entwuerfe/erzdaemon.svg`.

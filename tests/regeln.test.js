@@ -43,6 +43,11 @@ test('Zaubertempo, Umkreis und Wirkungsdauer wirken auf alle passenden Zauber', 
     if (a.radius || a.dick) assert.ok(['radius', 'dick'].some(k => a[k] && Math.abs(u[k] - a[k] * 1.2) < 1e-9), id);
     for (const k of ['dauer', 'starr', 'langsam']) if (a[k]) assert.ok(Math.abs(d[k] - a[k] * 1.1) < 1e-9, id + k);
   }
+  // Volle Hände: eines mehr für alles, was geworfen wird. Rückenwind: Geschosse fliegen schneller, Kugeln treiben weiter träge
+  for (const id in Zb.ALLES) {
+    const a = Zb.werte(id, W()), g = Zb.werte(id, W({ geschosse: 2 })), f = Zb.werte(id, W({ flug: 0.4 })), treibt = id === 'sturmkugel' || id === 'wirbelsturm';
+    assert.equal(g.anzahl, a.anzahl ? a.anzahl + 2 : undefined, id); if (a.tempo) assert.ok(Math.abs(f.tempo - a.tempo * (treibt ? 1 : 1.4)) < 1e-9, id); if (a.dreh) assert.ok(f.dreh > a.dreh);
+  }
   const viel = Zb.werte('frostring', W({ dauer: 3, besonders: { dauerfrost: true } })); assert.ok(viel.starr < viel.takt, 'Frostring lässt nie dauerhaft erstarren');
 });
 
@@ -100,15 +105,17 @@ test('Händlerin: Preis wird bezahlt, Art stimmt, ohne Gold gibt es nichts', () 
 });
 
 test('Talente: Kaufen kostet Gold, wirkt auf den richtigen Wert und endet beim letzten Rang', () => {
-  assert.equal(Ta.LISTE.length, 12);
+  assert.equal(Ta.LISTE.length, 18); assert.ok(Ta.LISTE.every(id => Ta.GRUPPEN[Ta.TALENTE[id].gruppe]));
   for (const id of Ta.LISTE) {
     const P = H.neu(3), t = Ta.TALENTE[id], vor = H.werte(P); assert.equal(H.talentKaufen(P, id), false, 'ohne Gold nichts'); P.gold = 10000;
-    for (let r = 1; r <= Ta.KAUFBAR; r++) { const k = H.talentPreis(P, id), g = P.gold; assert.equal(k, Ta.PREISE[r - 1]); assert.ok(H.talentKaufen(P, id)); assert.equal(g - P.gold, k); for (const w of t.werte) assert.ok(Math.abs(H.werte(P)[w.stat] - vor[w.stat] - w.je * r) < 1e-9, id); assert.equal(Ta.zeilen(id, r).length, t.werte.length); assert.ok(Ta.zeilen(id, r).every(z => /\d/.test(z[1]) && !/NaN|undefined/.test(z.join())), id); }
+    for (let r = 1; r <= t.preise.length; r++) { const k = H.talentPreis(P, id), g = P.gold; assert.equal(k, t.preise[r - 1]); assert.ok(r === 1 || k > t.preise[r - 2]); assert.ok(H.talentKaufen(P, id)); assert.equal(g - P.gold, k); for (const w of t.werte) assert.ok(Math.abs(H.werte(P)[w.stat] - vor[w.stat] - w.je * r) < 1e-9, id); assert.equal(Ta.zeilen(id, r).length, t.werte.length); assert.ok(Ta.zeilen(id, r).every(z => /\d/.test(z[1]) && !/NaN|undefined/.test(z.join())), id); }
     const g = P.gold; assert.equal(H.talentKaufen(P, id), false); assert.equal(P.gold, g);
-    for (const w of t.werte) assert.ok(Math.abs(H.werte(P, { talente: { [id]: 40 } })[w.stat] - vor[w.stat] - w.je * Ta.HOECHST) < 1e-9, 'Höchstrang gilt für alles zusammen');
-    assert.ok(t.werte.every(w => w.stat !== 'gold'), 'keine Fertigkeit für mehr Gold');
+    for (const w of t.werte) assert.ok(Math.abs(H.werte(P, { talente: { [id]: 40 } })[w.stat] - vor[w.stat] - w.je * t.hoechst) < 1e-9, 'Höchstrang gilt für alles zusammen');
   }
   assert.equal(H.talentKaufen(Object.assign(H.neu(1), { gold: 999 }), 'toString'), false);
+  // Wiederkehr und Volle Hände: nur zwei Ränge, jeder teurer als bei den anderen
+  for (const id of ['wiederkehr', 'geschosse']) { const p = Ta.TALENTE[id].preise; assert.equal(p.length, 2); assert.ok(p[0] > Ta.PREISE[1] && p[1] > Ta.PREISE[4], id); }
+  assert.deepEqual([1, 2].map(r => H.werte(Object.assign(H.neu(1), { talente: { wiederkehr: r } })).wiederkehr), [0.5, 1]);
 });
 
 test('Ausrüstung wirkt auf die Werte; ihre Ränge kommen zu denen der Karten dazu', () => {

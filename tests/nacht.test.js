@@ -185,6 +185,30 @@ test('Die Nacht zählt mit, welcher Gegner wie viel Schaden gemacht hat und wer 
   for (const q of ['toString::nah', 'daemon:x:nah', 'daemon::x', 'daemon', 'daemon::nah:x', '', null]) assert.equal(N.quelleLesen(q), null);
 });
 
+test('Schutzschleier verlängert die Schonfrist, Freie Wahl gibt mehr Neumischen, Goldene Hand mehr Gold', () => {
+  const s = umringt(12, { schonfrist: 0.25 }), S = s.nacht, wann = []; for (let t = 0; t < 60; t++) { const vor = S.leben; N.schritt(s, { x: 0, y: 0 }); if (S.leben < vor) wann.push(t); }
+  assert.ok(wann.length >= 3 && wann.length <= 5, wann.join()); for (let i = 1; i < wann.length; i++) assert.ok((wann[i] - wann[i - 1]) * N.DT >= N.SCHONFRIST + 0.25 - 1e-9);
+  const nacht = talente => { const x = Stand.neu(3); x.profil.talente = talente; N.neu(x, 1); return x; };
+  assert.equal(nacht({}).nacht.mischen, N.MISCHEN); const m = nacht({ mischen: 3 }); assert.equal(m.nacht.mischen, N.MISCHEN + 3); m.nacht.offen = 1; N.kartenLegen(m); for (let i = 0; i < N.MISCHEN + 3; i++) assert.ok(N.mischen(m)); assert.equal(N.mischen(m), false);
+  const sieg = talente => { const x = nacht(talente), X = x.nacht; X.funde = [{ art: 'gold', x: X.x, y: X.y, n: 100 }]; N.schritt(x, { x: 0, y: 0 }); return X.gold; };
+  assert.equal(sieg({}), 100); assert.equal(sieg({ gold: 5 }), 150);
+});
+
+test('Wiederkehr: einmal je Nacht aufstehen, mit halbem oder ganzem Leben, und danach noch durch das Stundenglas', () => {
+  for (const [r, teil] of [[1, 0.5], [2, 1]]) {
+    const s = Stand.neu(9); s.profil.talente = { wiederkehr: r }; s.profil.angelegt.amulett = G.Beute.erzeugen(s.profil, 20, 0, { einzel: 'ahninnenglas' }); N.neu(s, 1); const S = s.nacht, still = { x: 0, y: 0 };
+    S.leben = -5; const ev = N.schritt(s, still); assert.ok(ev.some(e => e.a === 'zweites' && e.talent)); assert.equal(S.leben, S.W.leben * teil); assert.ok(S.schon > 1); assert.ok(S.wiederkehr && !S.zweites);
+    const g = Stand.lesen(Stand.schreiben(s), 1).stand; assert.equal(g.nacht.wiederkehr, true, 'auch nach dem Laden nur einmal');
+    S.leben = -5; N.schritt(s, still); assert.equal(S.leben, S.W.leben * 0.5); assert.ok(S.zweites); S.leben = -5; N.schritt(s, still); assert.equal(S.phase, 'ende'); assert.equal(S.ergebnis.sieg, false);
+  }
+});
+
+test('Was nur die Händlerin verkauft, liegt nie auf einer Karte', () => {
+  const s = Stand.neu(5); N.neu(s, 2); const S = s.nacht, da = new Set(); S.offen = 1; for (let i = 0; i < 600; i++) { N.kartenLegen(s); S.wahl.forEach(id => da.add(id)); }
+  for (const id of Ta.LISTE) assert.equal(da.has(id), !Ta.TALENTE[id].nurKauf, id); assert.deepEqual(Ta.LISTE.filter(id => Ta.TALENTE[id].nurKauf), ['wiederkehr', 'geschosse', 'gold', 'mischen']);
+  S.wahl = ['geschosse', 'funken', 'eisdorn']; assert.equal(Stand.lesen(Stand.schreiben(s), 1).stand.nacht, null);
+});
+
 test('Vergeltung trifft alle, die sie beim Treffer berühren, sonst niemanden', () => {
   const ohne = umringt(3); N.schritt(ohne, { x: 0, y: 0 }); assert.ok(ohne.nacht.gegner.every(e => e.leben === 1e5));
   const s = umringt(3, { vergeltung: 2, krit: 0 }), S = s.nacht; S.gegner.push(Object.assign({}, S.gegner[0], { nr: 950, x: 200, y: 0, v: 0 })); N.schritt(s, { x: 0, y: 0 });

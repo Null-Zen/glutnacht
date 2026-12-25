@@ -227,6 +227,10 @@
     if (w.radius && id !== 'irrlicht') w.radius *= 1 + W.weite;
     if (w.dick) w.dick *= 1 + W.weite;
     for (const k of ['dauer', 'starr', 'langsam']) if (w[k]) w[k] *= 1 + W.dauer;
+    if (w.anzahl) w.anzahl += W.geschosse;
+    // Was treibt, bleibt träge: Schneller wäre es nur eher fort
+    if (w.tempo && !w.dauer) w.tempo *= 1 + W.flug;
+    if (w.dreh) w.dreh *= 1 + W.flug;
     if (W.besonders.funkenplus && (id === 'funken' || id === 'sternenfall')) w.anzahl += 1;
     if (W.besonders.sprungplus && id === 'springfunke') w.spruenge += 3;
     if (W.besonders.dauerfrost && id === 'frostring') w.starr *= 1.6;
