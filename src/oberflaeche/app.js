@@ -32,6 +32,7 @@
     const rollen = {}; document.querySelectorAll('.rollen').forEach((e, i) => { rollen[(e.dataset.rolle || '') + A.reiter + A.unter + i] = e.scrollTop; });
     const lager = A.ansicht === 'lager';
     $('lager').hidden = !lager; $('anzeige').hidden = lager; $('feld').style.visibility = lager ? 'hidden' : 'visible';
+    if (lager) $('funde').innerHTML = '';
     $('lager').innerHTML = lager ? M.lager(A.stand, A) : '';
     $('fenster').innerHTML = A.fenster ? M[A.fenster](A.stand, A) : '';
     $('fenster').hidden = !A.fenster;
@@ -43,8 +44,8 @@
   // fund: Nummer des Stücks. Ein Tipp auf so eine Meldung öffnet die Ausrüstung.
   function melden(text, kl, bild, fund) {
     const e = document.createElement('div'); e.className = 'meldung ' + (kl || '') + (fund ? ' fund' : ''); if (fund) e.dataset.fund = fund; e.innerHTML = (bild || '') + '<span>' + M.sicher(text) + '</span>';
-    const m = $('meldungen'); m.appendChild(e); while (m.children.length > 3) m.firstChild.remove();
-    meldNr++; setTimeout(() => e.remove(), fund ? 4500 : 2600);
+    const m = $(fund ? 'funde' : 'meldungen'); m.appendChild(e); while (m.children.length > 3) m.firstChild.remove();
+    meldNr++; if (fund) e.addEventListener('animationend', () => e.remove()); else setTimeout(() => e.remove(), 2600);
   }
   let ansageUhr = 0;
   function ansagen(text, kl) { const e = $('ansage'); e.textContent = text; e.className = 'an ' + (kl || ''); clearTimeout(ansageUhr); if (kl !== 'lang') ansageUhr = setTimeout(() => { e.className = ''; }, 2400); }
@@ -137,7 +138,7 @@
   }
   function zurAusruestung(nr) {
     if (A.fenster || !A.stand.nacht || A.stand.nacht.phase !== 'lauf') return;
-    pausieren(); T.spielen('tippen'); A.unter = 'ausruestung'; A.direkt = true; A.frisch = nr; sperre = performance.now() + 350; $('meldungen').innerHTML = ''; zeigen();
+    pausieren(); T.spielen('tippen'); A.unter = 'ausruestung'; A.direkt = true; A.frisch = nr; sperre = performance.now() + 350; $('funde').innerHTML = ''; zeigen();
     const z = document.querySelector('.zelle.frisch'); if (z) z.scrollIntoView({ block: 'center' });
   }
   function eingaben() {
