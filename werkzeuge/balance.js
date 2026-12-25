@@ -1,9 +1,10 @@
 // Spielt Laufbahnen mit der Test-KI und zeigt, wie weit sie kommt. Rechnet auf allen Kernen.
-// Aufruf: node werkzeuge/balance.js [Laufbahnen je Ast] [Nächte je Laufbahn]
+// Aufruf: node werkzeuge/balance.js [Laufbahnen je Ast] [Nächte je Laufbahn] [ohne]   (ohne: läuft nicht zu den Fenstern)
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads'), os = require('os');
 if (!isMainThread) {
   const G = require('./regeln-laden');
-  const { ast, b, naechte } = workerData, stand = G.Stand.neu(1000 * b + 7), reihe = [];
+  const { ast, b, naechte, ohne } = workerData, stand = G.Stand.neu(1000 * b + 7), reihe = [];
+  G.KI.spieler.sucht.fenster = !ohne;
   for (let n = 0; n < naechte; n++) {
     G.KI.spieler.lager(stand, ast);
     stand.profil.grad = stand.profil.freierGrad;
@@ -16,7 +17,7 @@ if (!isMainThread) {
 } else {
   const bahnen = +process.argv[2] || 4, naechte = +process.argv[3] || 10, t0 = Date.now();
   const auftraege = [], aus = { glut: [], frost: [], sturm: [] };
-  for (const ast in aus) for (let b = 0; b < bahnen; b++) auftraege.push({ ast, b, naechte });
+  for (const ast in aus) for (let b = 0; b < bahnen; b++) auftraege.push({ ast, b, naechte, ohne: process.argv[4] === 'ohne' });
   let offen = auftraege.length;
   const los = () => {
     const a = auftraege.shift();

@@ -33,6 +33,7 @@ test('Erste Nacht komplett: Zauber wählen, wischen, Karten, Pause, Ende, zurüc
       if (f === 'karten') {
         assert.ok(await p.locator('.karte').count() >= 3); await p.waitForTimeout(380); await tippen(`[data-tat="karte:${karten++ % 3}"]`); continue;
       }
+      if (f === 'entdeckung') { await p.waitForTimeout(380); await tippen('[data-tat=weiter]'); continue; }
       if (karten === 3 && !geladen) {
         // Mitten in der Nacht neu laden: sie geht genau dort weiter
         geladen = true; await lesen(() => Glutnacht.App.pausieren()); const vor = await lesen(() => [Glutnacht.App.A.stand.nacht.zeit, Glutnacht.App.A.stand.nacht.besiegt]);
@@ -49,6 +50,22 @@ test('Erste Nacht komplett: Zauber wählen, wischen, Karten, Pause, Ende, zurüc
     await p.waitForTimeout(400); await tippen('[data-tat=abschluss]'); assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht), null);
     const P = await lesen(() => Glutnacht.App.A.stand.profil); assert.equal(P.bilanz.naechte, 1); assert.ok(P.gold > 0 || P.rucksack.length); assert.match(await p.textContent('#lager .stufe'), /Nacht 2/);
     assert.deepEqual(s.fehler, []);
+  } finally { await s.ende(); }
+});
+
+test('Fenster entdecken: hinlaufen, Wächter besiegen, der Weg erscheint, dann geht der Aufstieg vor sich', { timeout: 60000 }, async () => {
+  const st = G.Stand.neu(3); G.Nacht.neu(st, 4, 'funken'); const N = st.nacht; Object.assign(N.regie, { naechste: 1e4, schrein: 1e4, i: 99, fenster: 1 });
+  N.orte = [{ art: 'fenster', x: 520, y: 0, segen: '', birgt: 'zunder', waechter: 0, rest: 1, ganz: false }];
+  const s = await starten({ stand: G.Stand.schreiben(st) }), { p, finger, tippen, lesen } = s;
+  try {
+    await tippen('[data-tat=fortsetzen]'); await p.waitForTimeout(200); await finger.runter(214, 640); await finger.zu(300, 640, 8);
+    await p.waitForFunction(() => Glutnacht.App.A.stand.nacht.gegner.some(e => e.waechter), null, { timeout: 15000 }); assert.match(await p.textContent('#ansage'), /Wächter/);
+    await lesen(() => { const S = Glutnacht.App.A.stand.nacht; S.erf = Glutnacht.Nacht.bedarf(1); S.gegner.find(e => e.waechter).leben = -1; });
+    await p.waitForSelector('.entdeckung'); assert.match(await p.textContent('.entdeckung'), /Neuer Weg entdeckt.*Zunder.*entwickelt sich sofort.*für immer/s);
+    assert.ok(await lesen(() => JSON.parse(localStorage.getItem('glutnacht.stand')).profil.wege.zunder), 'gleich gesichert');
+    await finger.hoch(); assert.equal(await lesen(() => Glutnacht.App.A.fenster), 'entdeckung', 'Loslassen schließt nichts');
+    await p.waitForTimeout(400); await tippen('[data-tat=weiter]'); await p.waitForSelector('.karte'); await p.waitForTimeout(400); await tippen('[data-tat="karte:0"]');
+    assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht.wege.funken), 'zunder'); await lesen(() => Glutnacht.App.TATEN.aufgeben()); assert.match(await p.textContent('.voll.ende'), /Entdeckt: Zunder/); assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });
 

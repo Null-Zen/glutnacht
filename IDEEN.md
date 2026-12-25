@@ -5,7 +5,7 @@ Besprochen, aber noch nicht gebaut.
 - **Baum versiegeln:** In der Nacht wenige Eingriffe, jeder für „Neu mischen“ oder „Baum versiegeln“.
   Aus einem versiegelten Baum kommen keine Karten mehr, wache Zauber bleiben wach. Erst prüfen, ob es
   nach dem Erwecken überhaupt noch nötig ist.
-- **Zweite Entwicklungsstufe:** Später weitere Wege hinter den ersten, ebenfalls gegen Gold.
+- **Zweite Entwicklungsstufe:** Später weitere Wege hinter den ersten, ebenfalls in der Nacht zu entdecken.
 - **Schlüssel und zweites Level (beschlossen):** Der besiegte Endgegner gibt den Schlüssel zum
   nächsten Level. Schlüssel gibt es nie für Gold.
 - **Was ein neues Level ausmacht:** Nicht nur mehr Leben und Schaden der Gegner, sondern je Level drei eigene
@@ -26,5 +26,7 @@ Besprochen, aber noch nicht gebaut.
     eine für Frost und eine für Sturm.
 - **Grundsatz für Gold:** Es kauft die Grundlage, nie das Beste, und Goldsammeln wird nie zur
   Hauptbeschäftigung. Keine Fertigkeit für mehr Gold.
+- **Wohin mit dem Gold:** Seit Wege entdeckt statt gekauft werden, kauft Gold nur Talente und Ware. Wenn das nicht
+  mehr reicht, passt am ehesten etwas rund um die Ausrüstung.
 - **Talente freischalten:** Einige Talente erst durch Taten öffnen.
 - **Zweiter Endgegner:** Der Erzdämon liegt gezeichnet in `entwuerfe/erzdaemon.svg`.

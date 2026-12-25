@@ -9,7 +9,6 @@
   const HOECHSTRANG = 10;
   const SYNERGIE = 0.04;      // Schaden je Rang des anderen Zaubers im selben Element, wenn beide wach sind
   // Preis des ersten, zweiten … freigeschalteten Wegs, gleich welcher es ist
-  const WEGPREISE = [150, 300, 450, 700, 1000, 1400, 1900, 2500, 3200, 4000, 5000, 6000];
 
   const f1 = x => String(Math.round(x * 10) / 10).replace('.', ',');
   const f0 = x => String(Math.round(x));
@@ -152,5 +151,5 @@
     return w;
   }
 
-  G.Zauber = { AESTE, ZAUBER, LISTE, WEGE, WEGLISTE, ALLES, WEGPREISE, HOECHSTRANG, SYNERGIE, formen, werte };
+  G.Zauber = { AESTE, ZAUBER, LISTE, WEGE, WEGLISTE, ALLES, HOECHSTRANG, SYNERGIE, formen, werte };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

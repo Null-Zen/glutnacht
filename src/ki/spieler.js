@@ -3,6 +3,8 @@
   'use strict';
   const { Heldin, Beute, Nacht, Zauber, Talente } = G;
 
+  const sucht = { fenster: true };   // zum Messen abschaltbar
+
   // Bewegung aus Abstoßung (Gegner, Geschosse) und Anziehung (Glut, Beute, Truhen)
   function bewegung(S) {
     let x = 0, y = 0, druck = 0;
@@ -26,7 +28,11 @@
       const d = Math.hypot(f.x - S.x, f.y - S.y) / (f.art === 'ding' ? 4 : f.art === 'trank' ? (S.leben < S.W.leben * 0.6 ? 6 : 0.5) : 1 + f.n * 0.05);
       if (d < best) { best = d; ziel = f; }
     }
-    for (const o of S.orte) { const d = Math.hypot(o.x - S.x, o.y - S.y) / 5; if (d < best) { best = d; ziel = o; } }
+    // Zerbrochene Fenster: hinlaufen, solange es ihr gut geht und nichts Besseres nahe liegt, und beim Wächter bleiben
+    if (sucht.fenster && !S.endgegner && S.leben > S.W.leben * 0.4) {
+      for (const o of S.orte) if (o.art === 'fenster' && !o.ganz) { const d = Math.hypot(o.x - S.x, o.y - S.y), w = o.waechter ? (d > 260 ? 20 : 1e9) : 60 + d / 1e4; if (w < best) { best = w; ziel = o; } }
+    }
+    for (const o of S.orte) if (o.art !== 'fenster') { const d = Math.hypot(o.x - S.x, o.y - S.y) / 5; if (d < best) { best = d; ziel = o; } }
     if (ziel) {
       const dx = ziel.x - S.x, dy = ziel.y - S.y, d = Math.hypot(dx, dy) || 1, k = druck > 1.6 ? 0.25 : 0.9;
       x += dx / d * k; y += dy / d * k;
@@ -56,13 +62,9 @@
     ruesten(stand);
     P.beginn = Zauber.LISTE.find(id => Zauber.ZAUBER[id].ast === ast) || '';
     for (const d of P.rucksack.slice()) Heldin.verkaufen(P, d.nr);
-    // Erst Zauber ohne offenen Weg, dann der eigene Ast
-    const wegwert = w => (Zauber.WEGE[w].ast === ast ? 1 : 0) + (Zauber.ZAUBER[Zauber.WEGE[w].von].wege.some(x => Heldin.wegOffen(P, x)) ? 0 : 2);
-    // Talente und Wege, Wege dürfen etwas teurer sein. Was übrig bleibt, bekommt die Händlerin für ihre Ware
+    // Erst Talente. Was übrig bleibt, bekommt die Händlerin für ihre Ware
     for (;;) {
       const id = Talente.LISTE.filter(t => Heldin.talentPreis(P, t)).sort((a, b) => Heldin.talentPreis(P, a) - Heldin.talentPreis(P, b))[0];
-      const weg = Zauber.WEGLISTE.filter(w => !Heldin.wegOffen(P, w)).sort((a, b) => wegwert(b) - wegwert(a))[0];
-      if (weg && (!id || Heldin.wegPreis(P) <= 3 * Heldin.talentPreis(P, id)) && Heldin.wegKaufen(P, weg)) continue;
       if (!id || !Heldin.talentKaufen(P, id)) break;
     }
     for (let i = 0; P.ware > 0 && i < 20; i++) {
@@ -94,5 +96,5 @@
   }
 
   G.KI = G.KI || {};
-  G.KI.spieler = { bewegung, karte, lager, ruesten, nacht };
+  G.KI.spieler = { sucht, bewegung, karte, lager, ruesten, nacht };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

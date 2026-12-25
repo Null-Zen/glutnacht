@@ -62,7 +62,7 @@ test('Alle sechs Zauber stehen bereit: einer ist wach, die anderen weckt eine Ka
 test('Truhen lassen nur Anführer zurück; sie öffnen sich bei Berührung, beim Sieg auch die übrigen', () => {
   const s = Stand.neu(6); N.neu(s, 1); const S = s.nacht, ruhe = { x: 0, y: 0 }, truhen = () => S.orte.filter(o => o.art === 'truhe');
   const e = (nr, elite) => ({ nr, art: 'gargoyle', x: 400, y: 0, ax: 400, ay: 0, leben: -1, voll: 1, v: 0, s: 0, r: 18, t: 0, z: 0, hieb: 9, starr: 0, lang: 0, wund: 0, seit: 0, elite });
-  let schreine = 0; for (let i = 0; i < 30 * 110; i++) { if (S.phase === 'karten') N.waehlen(s, 0); else N.schritt(s, ruhe); S.leben = S.W.leben; assert.equal(truhen().length, 0, 'keine von selbst'); schreine = Math.max(schreine, S.orte.length); } assert.equal(schreine, 1, 'Schreine schon');
+  let schreine = 0; for (let i = 0; i < 30 * 110; i++) { if (S.phase === 'karten') N.waehlen(s, 0); else N.schritt(s, ruhe); S.leben = S.W.leben; assert.equal(truhen().length, 0, 'keine von selbst'); schreine = Math.max(schreine, S.orte.filter(o => o.art === 'schrein').length); } assert.equal(schreine, 1, 'Schreine schon');
   S.regie.naechste = 1e4; S.funde = []; S.gegner = [e(900)]; N.schritt(s, ruhe); assert.equal(truhen().length, 0, 'gewöhnlicher Gegner'); S.gegner = [e(901, 'zaeh')]; N.schritt(s, ruhe); assert.equal(truhen().length, 1); S.gegner = [];
   const o = truhen()[0], gold = S.gold, n = S.dinge.length; o.x = S.x; o.y = S.y; assert.ok(N.schritt(s, ruhe).some(x => x.a === 'truhe')); assert.equal(truhen().length, 0); for (let i = 0; i < 90; i++) N.schritt(s, ruhe); assert.ok(S.dinge.length > n && S.dinge.slice(n).some(d => d.guete >= 1)); assert.ok(S.gold > gold);
   const m = S.dinge.length; S.gegner = [e(902, 'zaeh'), Object.assign(e(903), { art: 'engel' })]; N.schritt(s, ruhe); assert.ok(S.ergebnis.sieg); assert.ok(S.dinge.length >= m + 2, 'Truhe und Endgegner');
@@ -97,6 +97,43 @@ test('Splitter: Jeder zweite Anführer hinterlässt einen, er entwickelt einen w
   S.leben = 1; const g = S.gold; S.erf = 1e4; const ev = hol(2); assert.deepEqual(ev.map(x => x.gabe), [false, true]); assert.equal(S.gold, g + N.SPLITTERGOLD); assert.ok(S.leben > S.W.leben * 0.5); assert.ok(!N.entwickelt(S)); S.offen = 1; S.wahl = ['*gold']; N.waehlen(s, 0); assert.deepEqual(S.wahl, ['hagel'], 'danach der Splitter'); N.waehlen(s, 0); assert.equal(S.phase, 'lauf');
   assert.equal(hol()[0].gabe, true); assert.equal(S.phase, 'lauf');
   s.nacht = null; N.neu(s, 2); assert.deepEqual(s.nacht.wege, {}); assert.equal(s.nacht.splitter, 0);
+});
+
+// Eine ruhige Nacht kurz vor dem Augenblick, in dem die Fenster auftauchen
+const vorFenstern = (seed, beginn) => { const s = Stand.neu(seed); N.neu(s, seed, beginn); const S = s.nacht; S.regie.naechste = S.regie.schrein = 1e4; S.regie.i = N.REGIE.length; S.zeit = 30 * 60 * N.FENSTER.ab - 2; return s; };
+const steh = { x: 0, y: 0 }, fenster = S => S.orte.filter(o => o.art === 'fenster');
+
+test('Zerbrochene Fenster: zwei je Nacht, weit draußen, in verschiedenen Richtungen, mit unbekannten Wegen aus zwei Elementen', () => {
+  for (let i = 0; i < 60; i++) {
+    const s = vorFenstern(i), S = s.nacht; for (const w of Zb.WEGLISTE.slice(0, i % 13)) s.profil.wege[w] = true; const offen = 12 - i % 13;
+    N.schritt(s, steh); assert.equal(fenster(S).length, 0); N.schritt(s, steh); const [a, b] = fenster(S); assert.equal(fenster(S).length, 2);
+    for (const o of [a, b]) { const d = Math.hypot(o.x - S.x, o.y - S.y); assert.ok(d >= N.FENSTER.von - 1 && d <= N.FENSTER.bis + 1); }
+    assert.ok((a.x - S.x) * (b.x - S.x) + (a.y - S.y) * (b.y - S.y) < 0, 'nicht in dieselbe Richtung'); const da = [a, b].filter(o => o.birgt);
+    assert.equal(da.length, Math.min(2, offen)); assert.ok(da.every(o => !s.profil.wege[o.birgt])); if (offen > 4) assert.notEqual(Zb.WEGE[a.birgt].ast, Zb.WEGE[b.birgt].ast); if (offen > 1) assert.notEqual(a.birgt, b.birgt);
+    S.gegner = []; for (let k = 0; k < 300; k++) N.schritt(s, steh); assert.equal(fenster(S).length, 2, 'nur einmal je Nacht, und sie bleiben stehen'); S.x += 9000; N.schritt(s, steh); assert.equal(fenster(S).length, 2);
+  }
+});
+
+test('Der Wächter erwacht in der Nähe, gibt weit weg auf und behält seine Wunden. Der zweite ist stärker', () => {
+  const s = vorFenstern(3), S = s.nacht; N.schritt(s, steh); N.schritt(s, steh); const [a, b] = fenster(S), hin = (o, d) => { S.x = o.x + d; S.y = o.y; S.leben = S.W.leben; return N.schritt(s, steh); }, wache = () => S.gegner.filter(e => e.waechter);
+  hin(a, N.FENSTER.weck + 5); assert.equal(wache().length, 0); assert.ok(hin(a, N.FENSTER.weck - 5).some(e => e.a === 'waechter')); assert.equal(wache().length, 1); const erster = wache()[0].voll;
+  { const e = wache()[0], x = e.x; hin(a, N.FENSTER.los - 50); assert.ok(Math.abs(e.x - x) < 20, 'er springt nicht hinterher'); }
+  hin(a, N.FENSTER.weck - 5); assert.equal(wache().length, 1); wache()[0].leben = erster * 0.4; hin(a, N.FENSTER.los + 50); assert.equal(wache().length, 0); assert.deepEqual(s.profil.wege, {}); assert.equal(S.besiegt, 0);
+  { const r = Stand.lesen(Stand.schreiben(s), 1); assert.equal(r.meldung, ''); assert.deepEqual(r.stand.nacht.orte, S.orte); }
+  hin(a, 300); const e = wache()[0]; assert.ok(Math.abs(e.leben / e.voll - 0.4) < 0.05); e.leben = 0; hin(a, 300); assert.ok(a.ganz); assert.equal(S.anfuehrer, 0, 'zählt nicht als Anführer'); assert.equal(S.orte.filter(o => o.art === 'truhe').length, 0);
+  S.phase = 'lauf'; S.offen = 0; S.wahl = null; hin(a, 200); assert.equal(wache().length, 0, 'ein ganzes Fenster braucht keinen Wächter'); hin(b, 300); assert.ok(wache()[0].voll > erster * 2);
+});
+
+test('Fenster geschafft: Der Weg gehört ihr für immer, der Zauber erwacht und entwickelt sich sofort', () => {
+  const brich = (s, birgt) => { const S = s.nacht; S.phase = 'lauf'; S.offen = S.erf = 0; S.wahl = null; S.funde = []; S.orte = [{ art: 'fenster', x: S.x + 300, y: S.y, segen: '', birgt, waechter: 0, rest: 1, ganz: false }]; N.schritt(s, steh); S.gegner.find(e => e.waechter).leben = 0; return N.schritt(s, steh).find(e => e.a === 'fenster'); };
+  const s = vorFenstern(5, 'funken'), S = s.nacht;
+  assert.deepEqual((({ weg, geweckt, entwickelt }) => [weg, geweckt, entwickelt])(brich(s, 'hagel')), ['hagel', true, true]); assert.ok(S.wach.eisdorn && S.karten.eisdorn === 1 && S.W.zauber.hagel); assert.equal(S.wege.eisdorn, 'hagel');
+  assert.equal(brich(s, 'zunder').geweckt, false); assert.equal(S.wege.funken, 'zunder'); assert.equal(S.karten.funken, 1);
+  // Schon entwickelt: Der gewählte Weg bleibt, dafür liegt ein Splitter da
+  assert.equal(brich(s, 'sternenfall').entwickelt, false); assert.equal(S.wege.funken, 'zunder'); assert.ok(S.funde.some(f => f.art === 'splitter')); assert.deepEqual(S.entdeckt, ['hagel', 'zunder', 'sternenfall']);
+  // Alle bekannt: meisterliche Beute
+  assert.equal(brich(s, '').weg, ''); assert.ok(S.funde.some(f => f.art === 'ding' && f.ding.guete >= 2)); assert.equal(S.entdeckt.length, 3);
+  S.gold = 0; N.aufgeben(s); assert.deepEqual(Object.keys(s.profil.wege), ['hagel', 'zunder', 'sternenfall'], 'bleibt auch nach einer verlorenen Nacht'); s.nacht = null; N.neu(s, 2); assert.deepEqual(s.nacht.wege, {}); assert.deepEqual(s.nacht.entdeckt, []);
 });
 
 test('Nach einer richtigen Nacht hat die Händlerin neue Ware, nach einer abgebrochenen nicht', () => {

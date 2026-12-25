@@ -21,13 +21,6 @@ test('Höherer Rang macht mehr Schaden, der Partner im Element und passende Beut
     assert.ok(Math.abs(Zb.werte(id, W({ [von]: 5, [Zb.ZAUBER[von].partner]: 5 })).schaden / w(5) - 1 - 5 * Zb.SYNERGIE) < 1e-9, id); assert.ok(Math.abs(Zb.werte(id, W({ [von]: 5 }, { [id]: 0.3 })).schaden / w(5) - 1.3) < 1e-9, id); }
 });
 
-test('Wege freischalten: kostet Gold, wird teurer, gilt dauerhaft', () => {
-  const P = H.neu(1), zu = Zb.WEGLISTE; assert.ok(zu.every(w => !H.wegOffen(P, w)), 'am Anfang ist alles verschlossen'); assert.equal(zu.length, Zb.WEGPREISE.length); assert.equal(H.wegKaufen(P, zu[0]), false, 'ohne Gold nichts'); P.gold = 100000;
-  for (const w of ['funken', 'toString', '__proto__', undefined]) assert.equal(H.wegKaufen(P, w), false);
-  zu.forEach((w, i) => { const g = P.gold; assert.ok(!H.wegOffen(P, w)); assert.ok(H.wegKaufen(P, w)); assert.equal(g - P.gold, Zb.WEGPREISE[i]); assert.ok(H.wegOffen(P, w)); assert.equal(H.wegKaufen(P, w), false); });
-  assert.ok(Zb.WEGPREISE.every((p, i, l) => !i || p > l[i - 1]));
-});
-
 test('Beute: 20.000 Stücke sind gültig, benannt und passen in ihre Grenzen', () => {
   const o = { zufall: 7, naechste: 1 }, guete = [0, 0, 0, 0], nummern = new Set();
   for (let i = 0; i < 20000; i++) {

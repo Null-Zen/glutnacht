@@ -32,6 +32,10 @@
 
   const JE_SPLITTER = 2;     // so viele besiegte Anführer braucht es für einen Splitter
   const ERSTES = 40;         // spätestens beim wievielten Gegner das erste Stück einer Nacht fällt
+  // Zerbrochene Glasfenster: tauchen zu zweit auf, weit draußen und in verschiedenen Richtungen. Wer den Wächter davor
+  // besiegt, entdeckt einen Weg. ab: Minute, weck: so nah erwacht der Wächter, los: so weit weg gibt er auf.
+  // leben: Ist das erste Fenster ganz, wird der andere Wächter stärker
+  const FENSTER = { ab: 1, von: 2600, bis: 3200, weck: 320, los: 800, leben: [1, 2.4] };
   const SPLITTERGOLD = 60;   // gibt ein Splitter, wenn sich nichts mehr entwickeln kann
   const bedarf = stufe => Math.round(5 + 6.6 * (stufe - 1) + 0.9 * (stufe - 1) * (stufe - 1));
 
@@ -42,10 +46,10 @@
     const S = stand.nacht = {
       zufall: seed | 0, nr: 1, zeit: 0, grad: P.grad, phase: 'lauf',
       x: 0, y: 0, ax: 0, ay: 0, lx: 1, ly: 0, blick: 1, geht: false,
-      leben: 1, stufe: 1, erf: 0, karten: { [beginn]: 1 }, talente: {}, wach: { [beginn]: true }, wege: {}, offen: 0, splitter: 0, wahl: null, zurueck: null, mischen: 2,
+      leben: 1, stufe: 1, erf: 0, karten: { [beginn]: 1 }, talente: {}, wach: { [beginn]: true }, wege: {}, offen: 0, splitter: 0, wahl: null, zurueck: null, mischen: 2, entdeckt: [],
       takt: {}, spiegel: false, lichter: [], dreh: 0, lang: 0, zweites: false, segen: {},
       gegner: [], schuss: [], feind: [], felder: [], funde: [], orte: [],
-      regie: { naechste: 1, i: 0, schrein: 35 }, endgegner: 0,
+      regie: { naechste: 1, i: 0, schrein: 35, fenster: 0 }, endgegner: 0,
       besiegt: 0, anfuehrer: 0, gold: 0, dinge: [], schadenNach: {}, W: null, ergebnis: null
     };
     werteNeu(stand);
@@ -142,8 +146,48 @@
     if (m > 3.6) l.push(['vampir', 1.5 + m * 0.35]);
     return l;
   }
-  function regie(S, ev) {
-    const m = minute(S), R = S.regie;
+  // Jedes der beiden Fenster birgt einen unbekannten Weg, möglichst aus zwei Elementen. Sind alle bekannt, birgt es Beute („“)
+  function fensterLegen(stand) {
+    const S = stand.nacht, fremd = Zauber.WEGLISTE.filter(w => !Heldin.wegOffen(stand.profil, w));
+    let w = Z.zwischen(S, 0, Math.PI * 2), ast = '';
+    for (let i = 0; i < 2; i++) {
+      const l = fremd.filter(x => WEGE[x].ast !== ast), birgt = fremd.length ? Z.waehle(S, l.length ? l : fremd) : '', d = Z.zwischen(S, FENSTER.von, FENSTER.bis);
+      if (birgt) { fremd.splice(fremd.indexOf(birgt), 1); ast = WEGE[birgt].ast; }
+      S.orte.push({ art: 'fenster', x: S.x + Math.cos(w) * d, y: S.y + Math.sin(w) * d, segen: '', birgt, waechter: 0, rest: 1, ganz: false });
+      w += Math.PI + Z.zwischen(S, -1, 1);
+    }
+  }
+  // Der Wächter erwacht, wenn die Zauberin näher kommt. Läuft sie fort, kehrt er ins Fenster zurück und behält seine Wunden
+  function fensterWachen(S, ev) {
+    for (const o of S.orte) {
+      if (o.art !== 'fenster' || o.ganz) continue;
+      const d = Math.hypot(o.x - S.x, o.y - S.y);
+      if (!o.waechter && d < FENSTER.weck) {
+        const e = gegnerNeu(S, 'gargoyle', o.x, o.y + 20, Z.waehle(S, ['flink', 'dornig', 'eisig']));
+        if (!e) continue;
+        e.waechter = true; e.voll *= FENSTER.leben[S.regie.fenster > 1 ? 1 : 0]; e.leben = e.voll * o.rest; o.waechter = e.nr;
+        ev.push({ a: 'waechter', x: o.x, y: o.y });
+      } else if (o.waechter && d > FENSTER.los) {
+        const e = S.gegner.find(g => g.nr === o.waechter);
+        if (e) { o.rest = Math.max(0.05, e.leben / e.voll); S.gegner = S.gegner.filter(g => g !== e); }
+        o.waechter = 0;
+      }
+    }
+  }
+  // Der Wächter ist besiegt: Der Weg gehört der Zauberin für immer, und sein Zauber entwickelt sich sofort
+  function fensterGanz(stand, o, ev) {
+    const S = stand.nacht, weg = o.birgt, von = weg && WEGE[weg].von;
+    o.ganz = true; o.waechter = 0; S.regie.fenster++;
+    if (!weg) { dingLegen(stand, o.x, o.y + 70, { mind: 2 }, 4); ev.push({ a: 'fenster', weg: '', x: o.x, y: o.y }); return; }
+    const geweckt = !S.wach[von], entwickelt = !S.wege[von];
+    stand.profil.wege[weg] = true; S.entdeckt.push(weg);
+    if (geweckt) { S.wach[von] = true; S.karten[von] = Math.max(1, S.karten[von] || 0); }
+    if (entwickelt) S.wege[von] = weg; else fund(S, 'splitter', o.x, o.y + 70);   // schon entwickelt: dafür ein Splitter
+    werteNeu(stand);
+    ev.push({ a: 'fenster', weg, geweckt, entwickelt, x: o.x, y: o.y });
+  }
+  function regie(stand, ev) {
+    const S = stand.nacht, m = minute(S), R = S.regie;
     R.naechste -= DT;
     if (R.naechste <= 0) {
       R.naechste = 0.8;
@@ -178,6 +222,7 @@
         ev.push({ a: 'endgegner' });
       }
     }
+    if (!R.fenster && m >= FENSTER.ab) { R.fenster = 1; fensterLegen(stand); ev.push({ a: 'ansage', text: 'In der Ferne leuchten zwei Fenster' }); }
     // Schreine: immer höchstens einer, außerhalb des Bildes. Truhen gibt es nur von Anführern
     if (!S.orte.some(o => o.art === 'schrein')) {
       R.schrein -= DT;
@@ -244,8 +289,8 @@
         if (e.elite === 'dornig') { e.tt += DT; if (e.tt > 4.5) { e.tt = 0; if (d < 450) for (let k = -1; k < 2; k++) mittel.schiessen(e, Math.atan2(dy, dx) + k * 0.35, 125, e.s * 0.6); } }
         if (e.elite === 'eisig' && d < 138) kalt = true;
       }
-      // Zu weit abgehängt: auf der anderen Seite wieder auftauchen
-      if (Math.abs(dx) > SICHT_X + 190 || Math.abs(dy) > SICHT_Y + 190) {
+      // Zu weit abgehängt: auf der anderen Seite wieder auftauchen. Ein Wächter bleibt zurück
+      if (!e.waechter && (Math.abs(dx) > SICHT_X + 190 || Math.abs(dy) > SICHT_Y + 190)) {
         if (e.elite || e.art === 'engel') { e.x += dx * 0.45; e.y += dy * 0.45; } else { const p = rand(S); e.x = p[0]; e.y = p[1]; }
         e.ax = e.x; e.ay = e.y; continue;
       }
@@ -523,6 +568,11 @@
       dingLegen(stand, e.x, e.y, { mind: 2 }, 4); ende(stand, true, ev);
       return;
     }
+    if (e.waechter) {
+      const o = S.orte.find(x => x.art === 'fenster' && x.waechter === e.nr); if (o) fensterGanz(stand, o, ev);
+      for (let i = 0; i < 6; i++) glutLegen(S, e.x + streu(), e.y + streu(), 5 + Math.floor(minute(S)));
+      return;
+    }
     if (e.elite) {
       S.anfuehrer++; if (S.anfuehrer % JE_SPLITTER === 0) fund(S, 'splitter', e.x + 56, e.y + 6);
       for (let i = 0; i < 6; i++) glutLegen(S, e.x + streu(), e.y + streu(), 5 + Math.floor(minute(S)));
@@ -578,8 +628,8 @@
     S.funde = S.funde.filter(f => !f.weg);
     for (const o of S.orte) {
       const d = Math.hypot(o.x - S.x, o.y - S.y);
-      if (d > 1900) o.weg = true;
-      if (d > 46) continue;
+      if (d > 1900 && (o.art !== 'fenster' || o.ganz)) o.weg = true;
+      if (d > 46 || o.art === 'fenster') continue;
       o.weg = true;
       if (o.art === 'truhe') {
         truheOeffnen(stand, o);
@@ -709,7 +759,7 @@
     }
     S.leben = Math.min(W.leben, S.leben + W.regen * DT);
 
-    regie(S, ev);
+    regie(stand, ev); fensterWachen(S, ev);
     rastern(S);   // erst jetzt, damit auch die Neuen darin stehen
     gegnerZiehen(S, ev);
     rastern(S);
@@ -737,6 +787,6 @@
 
   G.Nacht = {
     DT, SCHRITTE, DAUER, TREFFER, BREITE, LAUF, MENGE, ARTEN, EIGENART, SEGEN, SEGENSDAUER, SICHT_X, SICHT_Y, REGIE,
-    neu, schritt, waehlen, zurueck, mischen, aufgeben, werteNeu, bedarf, kartenLegen, entwickelnLegen, entwickelt, SPLITTERGOLD, JE_SPLITTER, ERSTES, schlaeft, reif, offeneWege, mitKarte, minute
+    neu, schritt, waehlen, zurueck, mischen, aufgeben, werteNeu, bedarf, kartenLegen, entwickelnLegen, entwickelt, SPLITTERGOLD, JE_SPLITTER, ERSTES, FENSTER, schlaeft, reif, offeneWege, mitKarte, minute
   };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

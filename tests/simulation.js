@@ -16,6 +16,6 @@ module.exports = teil => test(`30 Nächte, Teil ${teil + 1}: alle Äste und Grad
     KI.spieler.lager(stand, ast); const gold = stand.profil.gold; let k = 0;
     const S = KI.spieler.nacht(stand, i * 31 + 5, s => { if (++k % 400 === 0) pruefen(s); });
     assert.equal(S.phase, 'ende', 'Nacht ' + i + ' endet'); assert.ok(S.ergebnis); assert.ok(stand.profil.gold >= gold); assert.equal(stand.profil.bilanz.naechte, 1);
-    assert.equal(Object.values(S.karten).reduce((a, b) => a + b, 0) <= S.stufe, true);
+    assert.equal(Object.values(S.karten).reduce((a, b) => a + b, 0) <= S.stufe + S.entdeckt.length, true); assert.deepEqual(Object.keys(stand.profil.wege).sort(), S.entdeckt.slice().sort());
   }
 });

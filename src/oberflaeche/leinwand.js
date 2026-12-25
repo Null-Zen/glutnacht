@@ -10,6 +10,8 @@
     succubus: ['#e04aa6', '#7a45c4', '#ffc24a'], vampir: ['#c81e3c', '#3a3f6b', '#f4e4e6'], engel: ['#474d78', '#8089bd', '#ff7a1e', '#e0a83a']
   };
   const ASTLICHT = { glut: '#ffb35c', frost: '#a9e8ff', sturm: '#d8c9ff', dorn: '#ff86ba' };
+  const FENSTERLICHT = { glut: '#ff8a2b', frost: '#5fd0ff', sturm: '#a98bff', gabe: '#ffcf45' };
+  const fensterart = o => o.birgt ? G.Zauber.WEGE[o.birgt].ast : 'gabe';
   let cv, cx, px = 2, breit = 428, hoch = 926, zoom = 1, B = {}, fx = [], scherben = [], uhr = 0, beben = 0, schmerz = 0, bereit = false, abgang = null;
   const stick = { an: false, x: 0, y: 0, kx: 0, ky: 0 };
 
@@ -103,6 +105,7 @@
     nimm('funke', backen(Gr.klein('funke'), 36, 36, '#ff8a2b', 10)); nimm('dorn', backen(Gr.klein('dorn'), 38, 38, '#5fd0ff', 10));
     nimm('dornfeind', backen(Gr.klein('dornfeind'), 30, 30, '#ff3b7a', 8)); nimm('kugel', backen(Gr.klein('kugel'), 40, 40)); nimm('stern', backen(Gr.klein('stern'), 40, 40, '#ff8a2b', 14));
     for (const o in Gr.ORTE) { const g = o === 'truhe' || o === 'schrein' ? 1.35 : 0.9; nimm(o, backen(Gr.ort(o), (Gr.ORTE[o][0] + 8) * g, (Gr.ORTE[o][1] + 8) * g, o === 'truhe' ? '#ffcf45' : o === 'schrein' ? '#7de0ff' : null)); }
+    for (const f in FENSTERLICHT) for (const g of [0, 1]) nimm('fenster_' + f + g, backen(Gr.ruinenfenster(f, g), Gr.RUINE[0] * 1.7, Gr.RUINE[1] * 1.7, FENSTERLICHT[f], g ? 16 : 9));
     for (let q = 0; q < 4; q++) for (const d in Gr.DINGE) nimm('ding' + q + d, backen(Gr.fenster(q, d), 60, 75, Gr.FENSTER[q].leuchten));
     await Promise.all(auf);
     for (const a in Gr.FIGUREN) {
@@ -235,6 +238,8 @@
       case 'splitterfund': splitterring(S.x, S.y, 120, ['#ffb52e', '#8fe4ff', '#8a63e0', '#fff6d0'], 0.6, 28); return;
       case 'sog': splitterring(S.x, S.y, 200, ['#7dffcf', '#2fd6a0'], 0.6, 26); return;
       case 'entwickelt': splitterring(S.x, S.y, 170, { glut: FEUER, frost: EIS, sturm: ['#fff6c9', '#b9a0ff', '#8f7bff'] }[e.ast], 0.8, 34); return;
+      case 'waechter': splitterring(e.x, e.y - 20, 110, ['#8ba0b8', '#50617a', '#ffcf45'], 0.6, 24); splittern(e.x, e.y - 40, ['#8ba0b8', '#50617a', '#5ff0ff'], 14, 170, 8); beben = Math.max(beben, 5); return;
+      case 'fenster': splitterring(e.x, e.y - 80, 260, !e.weg ? ['#ffcf45', '#ffe08a'] : { glut: FEUER, frost: EIS, sturm: ['#fff6c9', '#b9a0ff', '#8f7bff'] }[G.Zauber.WEGE[e.weg].ast], 1, 40); splittern(e.x, e.y - 80, ['#fff6c9', '#ffcf45', '#8fe4ff'], 26, 230, 9); return;
       case 'aufstieg': splitterring(S.x, S.y, 110, FEUER, 0.7, 24); return;
     }
   }
@@ -301,7 +306,11 @@
       }
       st(f.art === 'glut' ? (f.n >= 8 ? B.glut3 : f.n > 1 ? B.glut2 : B.glut1) : B[f.art], x, y);
     }
-    for (const o of S.orte) if (da(o.x, o.y, 130)) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5; cx.drawImage((o.art === 'truhe' ? B.goldschein : B.eisschein).c, o.x - 115, o.y - 125, 230, 230); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; st(B[o.art], o.x, o.y - 10); }
+    for (const o of S.orte) if (o.art === 'fenster' && da(o.x, o.y, 330)) {   // glimmt zerbrochen und strahlt, wenn es wieder ganz ist
+      const f = fensterart(o), R = o.ganz ? 320 : 180 + 16 * Math.sin(uhr * (o.waechter ? 7 : 2)), l = { glut: B.goldschein, gabe: B.goldschein, frost: B.eisschein, sturm: B.lila }[f];
+      cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = o.ganz ? 0.9 : 0.55; cx.drawImage(l.c, o.x - R, o.y - 80 - R, 2 * R, 2 * R); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; st(B['fenster_' + f + (o.ganz ? 1 : 0)], o.x, o.y - 80);
+    }
+    for (const o of S.orte) if (o.art !== 'fenster' && da(o.x, o.y, 130)) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5; cx.drawImage((o.art === 'truhe' ? B.goldschein : B.eisschein).c, o.x - 115, o.y - 125, 230, 230); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; st(B[o.art], o.x, o.y - 10); }
 
     // Figuren von hinten nach vorn
     reihe.length = 0;
@@ -404,18 +413,18 @@
     if (S.spiegel) { cx.globalAlpha = 0.6 + 0.2 * Math.sin(uhr * 4); cx.strokeStyle = '#a9e8ff'; cx.lineWidth = 2.5; cx.beginPath(); for (let i = 0; i <= 8; i++) { const q = i / 8 * 6.283 + uhr * 0.4; cx.lineTo(x + Math.cos(q) * 40, y + Math.sin(q) * 44); } cx.stroke(); cx.globalAlpha = 1; }
     const b = 46; cx.fillStyle = BLEI; cx.fillRect(x - b / 2 - 2, fuss + 5, b + 4, 10); cx.fillStyle = '#ff3b57'; cx.fillRect(x - b / 2, fuss + 7, b * Math.max(0, S.leben / S.W.leben), 6);
   }
-  // Pfeile am Rand zeigen auf Truhen, Schreine, Splitter, Beute und den Endgegner
+  // Pfeile am Rand zeigen auf Fenster, Truhen, Schreine, Splitter, Beute und den Endgegner
   function zeiger(S, X, Y, ho) {
-    const ziele = S.orte.map(o => [o.x, o.y, B[o.art], o.art === 'truhe' ? '#ffcf45' : '#7de0ff']);
+    const ziele = S.orte.filter(o => !o.ganz).map(o => o.art === 'fenster' ? [o.x, o.y - 60, B['fenster_' + fensterart(o) + 1], FENSTERLICHT[fensterart(o)], 36] : [o.x, o.y, B[o.art], o.art === 'truhe' ? '#ffcf45' : '#7de0ff']);
     for (const f of S.funde) if (f.art === 'splitter') ziele.push([f.x, f.y, B.splitter, '#fff0bd']);
     const dinge = S.funde.filter(f => f.art === 'ding').sort((p, q) => q.ding.guete - p.ding.guete || Math.hypot(p.x - X, p.y - Y) - Math.hypot(q.x - X, q.y - Y)).slice(0, 3);
     for (const f of dinge) ziele.push([f.x, f.y, B['ding' + f.ding.guete + G.Beute.BASEN[f.ding.basis].bild], Gr.FENSTER[f.ding.guete].leuchten || '#9aa3b8']);
     const e = S.endgegner && S.gegner.find(g => g.nr === S.endgegner); if (e) ziele.push([e.x, e.y, B.engel, '#ff3b30']);
-    for (const [x, y, s, f] of ziele) {
+    for (const [x, y, s, f, gross] of ziele) {
       const sx = (x - X) * zoom + breit / 2, sy = (y - Y + ho) * zoom, l = 30, r = breit - 30, o = 138, u = hoch - 64;
       if (sx > l - 14 && sx < r + 14 && sy > o - 20 && sy < u + 20) continue;
       const mx = breit / 2, my = hoch * MITTE, dx = sx - mx, dy = sy - my, k = Math.min(dx ? (dx > 0 ? r - mx : mx - l) / Math.abs(dx) : 9, dy ? (dy > 0 ? u - my : my - o) / Math.abs(dy) : 9);
-      const zx = mx + dx * k, zy = my + dy * k, w = Math.atan2(dy, dx), g = 26 / Math.max(s.w, s.h);
+      const zx = mx + dx * k, zy = my + dy * k, w = Math.atan2(dy, dx), g = (gross || 26) / Math.max(s.w, s.h);
       cx.fillStyle = BLEI; cx.globalAlpha = 0.8; cx.beginPath(); cx.arc(zx, zy, 18, 0, 6.283); cx.fill(); cx.globalAlpha = 1; cx.strokeStyle = f; cx.lineWidth = 2; cx.stroke();
       cx.drawImage(s.c, zx - s.w * g / 2, zy - s.h * g / 2, s.w * g, s.h * g);
       cx.fillStyle = f; cx.beginPath(); cx.moveTo(zx + Math.cos(w) * 28, zy + Math.sin(w) * 28); cx.lineTo(zx + Math.cos(w + 0.35) * 20, zy + Math.sin(w + 0.35) * 20); cx.lineTo(zx + Math.cos(w - 0.35) * 20, zy + Math.sin(w - 0.35) * 20); cx.fill();

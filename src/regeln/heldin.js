@@ -1,13 +1,13 @@
 // Die Zauberin zwischen den Nächten: Talente, Wege, Ausrüstung, Rucksack, Gold.
 (function (G) {
   'use strict';
-  const { ZAUBER, LISTE, WEGE, WEGLISTE, WEGPREISE, HOECHSTRANG } = G.Zauber, Beute = G.Beute, Talente = G.Talente;
+  const { ZAUBER, LISTE, WEGE, HOECHSTRANG } = G.Zauber, Beute = G.Beute, Talente = G.Talente;
   const RUCKSACK = 48, WARE = 3;   // WARE: so viele Stücke hat die Händlerin nach jeder Nacht
   // leben, schaden: Faktoren für alle Gegner. anf: weiterer Faktor für das Leben der Anführer, damit ihre Splitter erreichbar bleiben
   const GRADE = [
     { id: 0, name: 'Zwielicht', leben: 1, schaden: 1, beute: 0, lohn: 1 },
-    { id: 1, name: 'Mitternacht', leben: 3.8, schaden: 2.15, beute: 13, lohn: 1.8 },
-    { id: 2, name: 'Schwarznacht', leben: 14, schaden: 4.5, anf: 0.5, beute: 26, lohn: 3 }
+    { id: 1, name: 'Mitternacht', leben: 4.4, schaden: 2.3, beute: 13, lohn: 1.8 },
+    { id: 2, name: 'Schwarznacht', leben: 19, schaden: 5, anf: 0.5, beute: 26, lohn: 3 }
   ];
 
   function neu(seed) {
@@ -28,14 +28,8 @@
     P.gold -= preis; P.talente[id] = (P.talente[id] || 0) + 1;
     return true;
   }
-  // Wege: Am Anfang sind alle verschlossen, Gold schaltet sie einzeln und dauerhaft frei
+  // Wege: Am Anfang ist keiner bekannt. Entdeckt werden sie in der Nacht, in den zerbrochenen Fenstern
   const wegOffen = (P, weg) => !!P.wege[weg];
-  const wegPreis = P => WEGPREISE[Math.min(WEGPREISE.length - 1, WEGLISTE.filter(w => P.wege[w]).length)];
-  function wegKaufen(P, weg) {
-    if (!Object.hasOwn(WEGE, weg) || wegOffen(P, weg) || P.gold < wegPreis(P)) return false;
-    P.gold -= wegPreis(P); P.wege[weg] = true;
-    return true;
-  }
 
   const platzFuer = (P, ding) => {
     const art = Beute.BASEN[ding.basis].art;
@@ -128,7 +122,7 @@
   const schutz = ruestung => ruestung / (ruestung + 90);
 
   G.Heldin = {
-    RUCKSACK, WARE, GRADE, neu, talentPreis, talentKaufen, lernbar, wegOffen, wegPreis, wegKaufen,
+    RUCKSACK, WARE, GRADE, neu, talentPreis, talentKaufen, lernbar, wegOffen,
     platzFuer, anlegen, ablegen, verkaufen, entbehrlich, aufnehmen, wagnisPreis, wagen, werte, schutz
   };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

@@ -144,7 +144,8 @@
     eislanze: () => '<g transform="rotate(-45 24 24)">' + glas([['#f2fdff', '52,24 26,17 22,24'], ['#8fe4ff', '52,24 26,31 22,24'], ['#6cc9f5', '26,17 -5,22 -5,24 22,24'], ['#2c8bd0', '26,31 -5,26 -5,24 22,24']], 4.5, 1.5) + glas([['#d9f7ff', '17,24 9,11 12,24'], ['#4fb8f0', '17,24 9,37 12,24']], 3, 1.2) + '</g>',
     gewitterkrone: () => glas([['#c9b8ff', '8,42 5,22 17,31'], ['#8f7bff', '8,42 17,31 24,18 24,42'], ['#6b5cf0', '40,42 31,31 24,18 24,42'], ['#5a45d0', '40,42 43,22 31,31']], 4.5, 1.5) + glas(kranz(24, 10, 3, 7, 6, ['#fff6c9', '#ffd84a', '#c9b8ff'], 0.3), 3, 1),
     wirbelsturm: () => glas([['#e2d8ff', 'M6 8Q24 1 42 8Q43 15 24 16Q5 15 6 8Z'], ['#a99bff', 'M10 18Q25 23 39 17Q38 26 24 26Q12 25 10 18Z'], ['#7d6cf0', 'M15 28Q25 32 34 27Q33 35 25 35Q17 34 15 28Z'], ['#5a45d0', 'M20 37Q26 39 30 36Q29 43 22 46Q24 41 20 37Z']], 4, 1.5),
-    schloss: () => '<path d="M17 23v-6a7 7 0 0 1 14 0v6" fill="none" stroke="' + BLEI + '" stroke-width="8"/><path d="M17 23v-6a7 7 0 0 1 14 0v6" fill="none" stroke="#c0cbe0" stroke-width="3.6"/>' + glas([['#ffcf45', '12,22 24,22 24,41 12,41'], ['#d98a1b', '36,22 24,22 24,41 36,41']], 4.5, 1.5) + '<path d="M24 28v6" stroke="' + BLEI + '" stroke-width="4" stroke-linecap="round"/>',
+    // Ein Weg, den die Zauberin noch nicht entdeckt hat
+    '*unbekannt': () => glas([['#2b3246', '14,42 14,20 24,7 24,42'], ['#232a3c', '34,42 34,20 24,7 24,42']], 5, 1.8) + '<path d="M19.5 21a4.6 4.6 0 1 1 6.6 4.2q-2 1-2 3.6" fill="none" stroke="#8d99b8" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="34.5" r="2" fill="#8d99b8"/>',
     // Talente
     leben: () => herz('#ff8a9c', '#ff3b57', '#c21f45', '#8a1745'),
     regen: () => glas([['#d5ffe9', '24,4 13,25 24,29'], ['#5fe3b0', '24,4 35,25 24,29'], ['#2fae83', '13,25 24,29 24,44 12,36'], ['#17806f', '35,25 36,36 24,44 24,29']], 4.5, 1.6) + '<path d="M18 32a7 7 0 0 0 5 6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/>',
@@ -206,6 +207,20 @@
       '<circle cx="32" cy="40" r="30" fill="url(#d)"/></g><path d="' + BOGEN + '" fill="none" stroke="' + BLEI + '" stroke-width="5.5"/><path d="' + BOGEN + '" fill="none" stroke="' + F.rahmen + '" stroke-width="2"/>' +
       (ding ? '<g transform="translate(9 17) scale(.72)">' + DINGE[ding]() + '</g>' : '') + punkte;
   }
+  // Hohes Fenster der Ruine, 100 × 156: zerbrochen mit ein paar Scheiben am Rand oder ganz und leuchtend.
+  // art: glut | frost | sturm | gabe (birgt Beute)
+  const RUINE = [100, 156], RUINENBOGEN = 'M18 142V60Q20 28 50 12Q80 28 82 60V142Z', RUINENFARBEN = Object.assign({ gabe: ['#c9762f', '#ffcf45', '#8a4818'] }, ASTFARBEN);
+  function ruinenfenster(art, ganz) {
+    const [f0, f1, f2] = RUINENFARBEN[art], hell = ton(f1, 1.45), leer = ['#0d101b', '#10131f', '#0b0e17'];
+    const aussen = kranz(50, 62, 42, 130, 14, [f0, f1, f2, f1, f0], 0.22), mitte = kranz(50, 62, 17, 42, 10, [f1, hell, f0], 0.1), kern = kranz(50, 62, 0.5, 17, 6, [hell, '#fff6d8', f1], 0);
+    // Im zerbrochenen Fenster fehlt die Mitte, nur am Rand stecken noch Scheiben
+    const rest = (l, da) => l.map(([f, e], i) => [ganz || da.includes(i) ? f : leer[i % 3], e]);
+    const scheiben = rest(aussen, [1, 2, 4, 5, 8, 12]).concat(rest(mitte, [2, 6]), rest(kern, []));
+    return '<clipPath id="r"><path d="' + RUINENBOGEN + '"/></clipPath><g clip-path="url(#r)">' + glas(scheiben, 1, 2.4) + '</g>' +
+      '<path d="' + RUINENBOGEN + '" fill="none" stroke="' + BLEI + '" stroke-width="17" stroke-linejoin="round"/><path d="' + RUINENBOGEN + '" fill="none" stroke="' + (ganz ? '#8b9ac0' : '#56627f') + '" stroke-width="11.5" stroke-dasharray="19 2.2"/>' +
+      glas([[ganz ? '#7f8db2' : '#4a5673', '4,140 96,140 98,154 2,154']], 4, 1.4) +
+      (ganz ? '' : glas([[f1, '24,150 31,139 37,151'], [f0, '66,152 70,141 79,149'], [hell, '45,153 49,145 55,152']], 2.4, 1.2));
+  }
   // Der Zauberbaum als rundes Kirchenfenster: innen die sechs Grundzauber, außen je zwei Wege.
   // felder: je Grundzauber { ast, an, wege: [an, an] }. Was offen oder wach ist, leuchtet. Maße siehe ROSETTE
   const ROSETTE = { breite: 396, mitte: 198, innen: 84, aussen: 162, r: [40, 122, 194] };
@@ -240,6 +255,7 @@
     rosette: felder => huelle(ROSETTE.breite, ROSETTE.breite, rosette(felder)),
     titel: (b, h) => huelle(b, h, titel(b, h)),
     symbol: () => huelle(512, 512, symbol()),
-    fenster: (guete, ding) => huelle(64, 80, fenster(guete, ding))
+    fenster: (guete, ding) => huelle(64, 80, fenster(guete, ding)),
+    ruinenfenster: (art, ganz) => huelle(RUINE[0], RUINE[1], ruinenfenster(art, ganz)), RUINE
   };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});
