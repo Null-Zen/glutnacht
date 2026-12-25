@@ -76,13 +76,18 @@
     if (!P.bilanz.naechte) ansagen('Ziehe den Finger, um zu laufen', 'lang');
   }
   function betreten() {
-    A.ansicht = 'nacht'; A.unter = ''; A.blatt = null; L.leeren(); stickAus();
+    A.ansicht = 'nacht'; A.unter = ''; A.blatt = null; L.leeren(); stickAus(); abgang = 0; $('anzeige').classList.remove('fort');
     if (!A.stand.nacht.ergebnis) N.werteNeu(A.stand);   // im Lager kann sich etwas geändert haben
     const f = A.stand.nacht.phase; A.fenster = f === 'karten' ? 'karten' : f === 'ende' ? 'ende' : null; oeffnung = performance.now();
     rest = 0; zeigen(); messen(); speichern();
   }
-  function pausieren() { if (A.ansicht === 'nacht' && !A.fenster && A.stand.nacht) { A.fenster = 'pause'; A.unter = ''; A.direkt = false; A.frisch = 0; stickAus(); zeigen(); speichern(); } }
+  function pausieren() { if (A.ansicht === 'nacht' && !A.fenster && !abgang && A.stand.nacht) { A.fenster = 'pause'; A.unter = ''; A.direkt = false; A.frisch = 0; stickAus(); zeigen(); speichern(); } }
 
+  let abgang = 0;   // Sekunden, bis nach dem Ende der Nacht das Ergebnis erscheint
+  function abgehen(sieg) {
+    abgang = L.ABGANG[sieg ? 'sieg' : 'tot']; stickAus(); $('anzeige').classList.add('fort'); $('funde').innerHTML = ''; $('ansage').className = '';
+    speichern();   // Beute und Erfahrung sind schon sicher
+  }
   let zaehler = 0, dauer = 0, rest = 0, letzte = 0, seitSpeichern = 0, oeffnung = 0, hudUhr = 0;
   const eingabe = { x: 0, y: 0 }, tasten = {};
   const quer = window.matchMedia('(orientation: landscape) and (max-height: 500px) and (pointer: coarse)');
@@ -92,12 +97,13 @@
     if (A.ansicht !== 'nacht' || !A.stand.nacht || !L.bereit()) return;
     try {
       const S = A.stand.nacht;
+      if (abgang) { L.malen(A.stand, 1, dt); abgang -= dt; if (abgang <= 0) { abgang = 0; oeffnen('ende'); } return; }
       if (!A.fenster && quer.matches) pausieren();
       if (!A.fenster) {
         rest += dt * A.tempo; let n = Math.floor(rest / N.DT); rest -= n * N.DT;
         tastatur();
         while (n-- > 0 && S.phase === 'lauf') for (const e of N.schritt(A.stand, eingabe)) ereignis(e, S);
-        if (S.phase === 'karten') oeffnen('karten'); else if (S.phase === 'ende') { L.malen(A.stand, 1, dt); oeffnen('ende'); speichern(); }
+        if (S.phase === 'karten') oeffnen('karten'); else if (S.phase === 'ende') { abgehen(S.ergebnis.sieg); return; }
         seitSpeichern += dt; if (seitSpeichern > 4) { seitSpeichern = 0; speichern(); }
         // Im Schnitt unter 40 Bildern je Sekunde: gröber zeichnen
         dauer += dt; if (++zaehler >= 120) { if (dauer / zaehler > 1 / 40) L.sparen(); zaehler = 0; dauer = 0; }
@@ -107,7 +113,7 @@
     } catch (e) {
       // Ein Fehler in der Nacht darf nie das Spiel kosten: nur die Nacht wird beendet
       console.error(e); A.fehler = String(e && e.stack || e);
-      A.stand.nacht = null; A.ansicht = 'lager'; A.fenster = null; zeigen(); speichern(); melden('Die Nacht ist wegen eines Fehlers zu Ende. Deine Beute ist sicher.');
+      A.stand.nacht = null; A.ansicht = 'lager'; A.fenster = null; abgang = 0; zeigen(); speichern(); melden('Die Nacht ist wegen eines Fehlers zu Ende. Deine Beute ist sicher.');
     }
   }
   function oeffnen(f) { A.fenster = f; A.unter = ''; oeffnung = performance.now(); stickAus(); zeigen(); }
@@ -150,11 +156,11 @@
     f.addEventListener('pointerdown', e => { const nr = A.fenster ? 0 : fundBei(e.clientX, e.clientY); if (nr) tipps[e.pointerId] = { nr, x: e.clientX, y: e.clientY, t: performance.now() }; });
     f.addEventListener('pointerup', e => { const t = tipps[e.pointerId]; delete tipps[e.pointerId]; if (t && performance.now() - t.t < 300 && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 12) zurAusruestung(t.nr); });
     f.addEventListener('pointercancel', e => { delete tipps[e.pointerId]; });
-    f.addEventListener('pointerdown', e => { T.wecken(); if (A.fenster || finger != null) return; finger = e.pointerId; try { f.setPointerCapture(finger); } catch (x) { /* egal */ } const [x, y] = stelle(e); st.an = true; st.x = st.kx = x; st.y = st.ky = y; eingabe.x = eingabe.y = 0; if ($('ansage').className === 'an lang') setTimeout(() => { if ($('ansage').className === 'an lang') $('ansage').className = ''; }, 900); });
+    f.addEventListener('pointerdown', e => { T.wecken(); if (A.fenster || abgang || finger != null) return; finger = e.pointerId; try { f.setPointerCapture(finger); } catch (x) { /* egal */ } const [x, y] = stelle(e); st.an = true; st.x = st.kx = x; st.y = st.ky = y; eingabe.x = eingabe.y = 0; if ($('ansage').className === 'an lang') setTimeout(() => { if ($('ansage').className === 'an lang') $('ansage').className = ''; }, 900); });
     f.addEventListener('pointermove', e => { if (e.pointerId === finger) fuehren(e); });
     for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) f.addEventListener(n, e => { if (e.pointerId === finger) stickAus(); });
     document.addEventListener('click', e => {
-      T.wecken(); if (performance.now() < sperre) return; const b = e.target.closest('[data-tat]'); if (!b || b.disabled) return;
+      T.wecken(); if (performance.now() < sperre || (A.fenster === 'ende' && performance.now() - oeffnung < 350)) return; const b = e.target.closest('[data-tat]'); if (!b || b.disabled) return;
       const [tat, ...w] = b.dataset.tat.split(':');
       if (TATEN[tat]) { TATEN[tat](...w); }
     });

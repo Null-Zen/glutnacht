@@ -10,7 +10,7 @@
     succubus: ['#e04aa6', '#7a45c4', '#ffc24a'], vampir: ['#c81e3c', '#3a3f6b', '#f4e4e6'], engel: ['#474d78', '#8089bd', '#ff7a1e', '#e0a83a']
   };
   const ASTLICHT = { glut: '#ffb35c', frost: '#a9e8ff', sturm: '#d8c9ff', dorn: '#ff86ba' };
-  let cv, cx, px = 2, breit = 428, hoch = 926, zoom = 1, B = {}, fx = [], scherben = [], uhr = 0, beben = 0, schmerz = 0, bereit = false;
+  let cv, cx, px = 2, breit = 428, hoch = 926, zoom = 1, B = {}, fx = [], scherben = [], uhr = 0, beben = 0, schmerz = 0, bereit = false, abgang = null;
   const stick = { an: false, x: 0, y: 0, kx: 0, ky: 0 };
 
   // ---------- Bilder vorbereiten ----------
@@ -162,6 +162,42 @@
       }
     });
   }
+  // Ende der Nacht: Die Zauberin zerspringt und das Licht zieht sich zu, oder der Morgen fegt die Gegner fort
+  const ABGANG = { tot: 2.5, sieg: 2 }, BRUCH = 0.45, GLAS = ['#ff9a2b', '#e8480f', '#ffe08a', '#b4283c', '#fff6d0'];
+  const grenze = v => Math.max(0, Math.min(1, v));
+  function abgangWelt(S, X, Y, dt) {
+    abgang.t += dt;
+    if (abgang.sieg) { abgang.r = 40 + Math.max(0, abgang.t - 0.15) * 620; return; }
+    if (abgang.bruch || abgang.t < BRUCH) return;
+    abgang.bruch = true; beben = 7; scherben = []; fx = [];
+    splittern(X, Y, GLAS, 34, 330, 15); splittern(X, Y, GLAS, 30, 170, 9); for (const s of scherben) s.l *= 1.7; splitterring(X, Y, 150, FEUER, 0.55, 28);
+  }
+  // Beim Zerspringen weicht das Gedränge zurück: nur im Bild, der Spielstand bleibt, wie er ist
+  function druck(x, y, X, Y) {
+    if (!abgang || !abgang.bruch) return [x, y];
+    const dx = x - X, dy = y - Y, r = Math.hypot(dx, dy) || 1, k = 95 * Math.exp(-r / 130) * (1 - (1 - grenze((abgang.t - BRUCH) / 0.55)) ** 3);
+    return [x + dx / r * k, y + dy / r * k];
+  }
+  // Kurz bevor sie zerspringt, tritt alles andere zurück. Danach blitzt es auf.
+  function abgangVor(X, Y, hb, ho, hu) {
+    cx.fillStyle = `rgba(6,7,13,${0.62 * grenze(abgang.t / 0.3)})`; cx.fillRect(X - hb - 20, Y - ho - 20, 2 * hb + 40, ho + hu + 40);
+    const b = abgang.bruch ? 1 - grenze((abgang.t - BRUCH) / 0.7) : 0.35 * grenze(abgang.t / BRUCH); if (b <= 0) return;
+    const r = abgang.bruch ? 190 : 80, g = cx.createRadialGradient(X, Y, 0, X, Y, r); g.addColorStop(0, `rgba(255,236,180,${b})`); g.addColorStop(0.4, `rgba(255,140,50,${0.5 * b})`); g.addColorStop(1, 'rgba(255,110,30,0)');
+    cx.globalCompositeOperation = 'lighter'; cx.fillStyle = g; cx.fillRect(X - r, Y - r, 2 * r, 2 * r); cx.globalCompositeOperation = 'source-over';
+  }
+  function abgangBild() {
+    const t = abgang.t, x = breit / 2, y = hoch * MITTE;
+    if (abgang.sieg) {
+      const r = Math.max(1, abgang.r * zoom), g = cx.createRadialGradient(x, y, 0, x, y, r), a = grenze(t / 0.4);
+      g.addColorStop(0, `rgba(255,214,130,${0.5 * a})`); g.addColorStop(0.85, `rgba(255,150,70,${0.34 * a})`); g.addColorStop(1, 'rgba(255,150,70,0)');
+      cx.fillStyle = g; cx.fillRect(0, 0, breit, hoch);
+      const h = grenze((t - 1.2) / 0.9); if (h) { cx.fillStyle = `rgba(74,33,80,${0.92 * h})`; cx.fillRect(0, 0, breit, hoch); }
+      return;
+    }
+    const q = grenze((t - 0.9) / 1.4), r = Math.max(1, hoch * 0.75 * (1 - q) ** 1.3), g = cx.createRadialGradient(x, y, r * 0.35, x, y, r), a = grenze((t - 0.3) / 0.9);
+    g.addColorStop(0, `rgba(8,9,16,${0.97 * q * q})`); g.addColorStop(1, `rgba(8,9,16,${0.97 * a})`);
+    cx.fillStyle = g; cx.fillRect(0, 0, breit, hoch);
+  }
   let zahlen = 0;
   function ereignis(e, S, opt) {
     switch (e.a) {
@@ -177,6 +213,7 @@
         return;
       }
       case 'tod': splittern(e.x, e.y, FARBEN[e.art], e.art === 'engel' ? 60 : e.elite ? 26 : 6, e.art === 'engel' ? 340 : e.elite ? 220 : 130, e.elite || e.art === 'engel' ? 9 : 6); if (e.elite) beben = Math.max(beben, 5); if (e.art === 'engel') beben = 14; return;
+      case 'ende': abgang = { t: 0, sieg: e.sieg, r: 0, weg: new Set() }; schmerz = e.sieg ? 0 : 1; return;
       case 'verletzt': schmerz = 1; beben = Math.max(beben, 3 + Math.min(5, e.n / 6)); return;
       case 'ausgewichen': dazu(0.6, p => schrift('Ausgewichen', e.x, e.y - 46 - p * 18, 21, '#d8c9ff', 1 - p)); return;
       case 'ring': splitterring(e.x, e.y, e.r, EIS, 0.5, 30); return;
@@ -215,6 +252,7 @@
   function malen(stand, a, dt) {
     if (!bereit) return;
     const S = stand.nacht, k = px * zoom;
+    if (abgang) { abgangWelt(S, S.x, S.y, dt); dt *= abgang.sieg ? 0.7 : 0.5; }   // die Welt läuft langsamer aus
     uhr += dt; beben *= Math.pow(0.002, dt); schmerz = Math.max(0, schmerz - dt * 3);
     const ip = (o, n) => o['a' + n] + (o[n] - o['a' + n]) * a;
     const X = ip(S, 'x'), Y = ip(S, 'y'), hb = breit / zoom / 2, ho = hoch * MITTE / zoom, hu = hoch * (1 - MITTE) / zoom;
@@ -267,10 +305,12 @@
 
     // Figuren von hinten nach vorn
     reihe.length = 0;
-    for (const e of S.gegner) { e.art === 'engel' || da(ip(e, 'x'), ip(e, 'y'), 70) ? reihe.push(e) : 0; }
+    for (const e of S.gegner) {
+      if (abgang && abgang.sieg && (abgang.weg.has(e.nr) || Math.hypot(e.x - X, e.y - Y) < abgang.r)) { if (!abgang.weg.has(e.nr)) { abgang.weg.add(e.nr); splittern(e.x, e.y, FARBEN[e.art], 4, 120, 6); } continue; }
+      e.art === 'engel' || da(ip(e, 'x'), ip(e, 'y'), 70) ? reihe.push(e) : 0; }
     reihe.sort((p, q) => (p.art === 'engel') - (q.art === 'engel') || p.y - q.y);   // der Endgegner steht immer vor der Menge
     for (const e of reihe) {
-      const x = ip(e, 'x'), y = ip(e, 'y');
+      const [x, y] = druck(ip(e, 'x'), ip(e, 'y'), X, Y);
       const s0 = B[e.art + (e.elite ? '!' : '')], s = e.starr > 0 ? B[e.art + (e.elite ? '!' : '') + '_e'] : e.wund ? B[e.art + (e.elite ? '!' : '') + '_w'] : s0;
       const fuss = Math.max(e.r + 3, s.h * 0.44);   // so weit reicht die Figur unter ihre Mitte, der Trefferkreis sitzt im Körper
       cx.globalAlpha = 0.5; cx.drawImage(B.schatten.c, x - e.r * 1.4, y + fuss - e.r * 0.65, e.r * 2.8, e.r * 1.1); cx.globalAlpha = 1;
@@ -293,7 +333,8 @@
       }
       if (e.elite && e.leben < e.voll) { const b = 58, Y0 = y + fuss - s.h - 6; cx.fillStyle = BLEI; cx.fillRect(x - b / 2 - 1.5, Y0 - 1.5, b + 3, 7); cx.fillStyle = '#ff3b57'; cx.fillRect(x - b / 2, Y0, b * Math.max(0, e.leben / e.voll), 4); }
     }
-    zauberin(S, X, Y);   // immer obenauf, damit sie im Gedränge sichtbar bleibt
+    if (abgang && !abgang.sieg) abgangVor(X, Y, hb, ho, hu);
+    if (!abgang || !abgang.bruch) zauberin(S, X, Y);   // immer obenauf, damit sie im Gedränge sichtbar bleibt
     // Geschosse
     const wl = S.W.zauber.irrlicht;
     if (wl) for (let i = 0; i < wl.anzahl; i++) { const q = S.dreh + (a - 1) * wl.dreh * N.DT + i / wl.anzahl * 6.283; stDreh(B.funke, X + Math.cos(q) * wl.radius, Y + Math.sin(q) * wl.radius, q + 1.571); }
@@ -344,6 +385,7 @@
     // Bildschirmebene
     cx.setTransform(px, 0, 0, px, 0, 0);
     cx.drawImage(B.dunkel, 0, 0, breit, hoch);
+    if (abgang) { abgangBild(); return; }
     const not = S.leben / S.W.leben < 0.3 ? 0.16 + 0.08 * Math.sin(uhr * 6) : 0, rot = Math.max(not, schmerz * 0.28);
     if (rot > 0.01) { const g = cx.createRadialGradient(breit / 2, hoch * MITTE, breit * 0.4, breit / 2, hoch * MITTE, hoch * 0.6); g.addColorStop(0, 'rgba(220,20,50,0)'); g.addColorStop(1, 'rgba(220,20,50,' + rot + ')'); cx.fillStyle = g; cx.fillRect(0, 0, breit, hoch); }
     zeiger(S, X, Y, ho);
@@ -358,7 +400,7 @@
     const fuss = y + s.h / 2;
     cx.globalAlpha = 0.6; cx.drawImage(B.schatten.c, x - 24, fuss - 9, 48, 18); cx.globalAlpha = 1;
     cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5; st(B.glutschein, x, y - 13); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
-    stDreh(schmerz > 0.6 ? B.zauberin_w : s, x, y + dy, w, S.blick, 1);
+    stDreh(schmerz > 0.6 || (abgang && !abgang.sieg) ? B.zauberin_w : s, x, y + dy, w, S.blick, 1);
     if (S.spiegel) { cx.globalAlpha = 0.6 + 0.2 * Math.sin(uhr * 4); cx.strokeStyle = '#a9e8ff'; cx.lineWidth = 2.5; cx.beginPath(); for (let i = 0; i <= 8; i++) { const q = i / 8 * 6.283 + uhr * 0.4; cx.lineTo(x + Math.cos(q) * 40, y + Math.sin(q) * 44); } cx.stroke(); cx.globalAlpha = 1; }
     const b = 46; cx.fillStyle = BLEI; cx.fillRect(x - b / 2 - 2, fuss + 5, b + 4, 10); cx.fillStyle = '#ff3b57'; cx.fillRect(x - b / 2, fuss + 7, b * Math.max(0, S.leben / S.W.leben), 6);
   }
@@ -379,7 +421,7 @@
       cx.fillStyle = f; cx.beginPath(); cx.moveTo(zx + Math.cos(w) * 28, zy + Math.sin(w) * 28); cx.lineTo(zx + Math.cos(w + 0.35) * 20, zy + Math.sin(w + 0.35) * 20); cx.lineTo(zx + Math.cos(w - 0.35) * 20, zy + Math.sin(w - 0.35) * 20); cx.fill();
     }
   }
-  const leeren = () => { fx = []; scherben = []; beben = 0; schmerz = 0; };
+  const leeren = () => { fx = []; scherben = []; beben = 0; schmerz = 0; abgang = null; };
 
-  G.Leinwand = { anlegen, groesse, malen, ereignis, leeren, sparen, stick, bereit: () => bereit };
+  G.Leinwand = { anlegen, groesse, malen, ereignis, leeren, sparen, stick, ABGANG, bereit: () => bereit };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

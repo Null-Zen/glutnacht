@@ -104,7 +104,7 @@ h2 { font-size: 34px; } h3 { font-size: 23px; } h3 small { font: 400 16px Overlo
 .arten { list-style: none; padding: 0; } .arten li { display: grid; grid-template-columns: 62px 1fr; gap: 14px; align-items: center; min-height: 62px; } .arten img { justify-self: center; }
 
 /* Anzeige in der Nacht */
-#anzeige { position: absolute; left: 0; right: 0; top: var(--oben); height: 0; pointer-events: none; text-shadow: 0 1px 3px #000, 0 0 2px #000; }
+#anzeige { position: absolute; left: 0; right: 0; top: var(--oben); height: 0; pointer-events: none; text-shadow: 0 1px 3px #000, 0 0 2px #000; } #anzeige.fort { opacity: 0; transition: opacity .5s; } #anzeige.fort button { pointer-events: none; }
 .erf { position: absolute; left: 12px; right: 12px; top: 5px; height: 11px; background: #1f2638; border: 2px solid var(--blei); overflow: hidden; } .erf i { display: block; height: 100%; transform-origin: 0 0; background: #ffa12e; } .erf::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(104deg, transparent 0 20px, var(--blei) 20px 22px, #ffffff30 22px 42px, var(--blei) 42px 44px); }
 .links { position: absolute; left: 14px; top: 23px; display: flex; flex-direction: column; } .links b { font: 400 22px/1.1 Rakkas; color: var(--licht); } .links span { font-size: 16px; }
 #h-zeit { position: absolute; left: 0; right: 0; top: 22px; text-align: center; font: 400 33px/1 Rakkas; color: var(--licht); }
@@ -129,6 +129,7 @@ h2 { font-size: 34px; } h3 { font-size: 23px; } h3 small { font: 400 16px Overlo
 .karte img { flex: none; } .kt { flex: 1; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 1px 8px; } .kt > b { font: 400 23px/1.1 Rakkas; color: var(--licht); } .kt > em { white-space: nowrap; font-style: normal; font-weight: 700; color: var(--gold); } .kt > span { grid-column: 1 / -1; line-height: 1.25; } .kz { display: flex; flex-wrap: wrap; gap: 0 14px; color: #d5cbdc; } .kz strong { color: var(--plus); }
 .stapel { display: flex; flex-direction: column; gap: 12px; }
 .voll { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: calc(var(--oben) + 6px) 16px var(--unten); background: radial-gradient(circle at 50% 20%, #1c2036, var(--nacht) 70%); }
+.voll.ende { animation: aufgehen .45s ease-out; } @keyframes aufgehen { from { opacity: 0; } }
 .ende h2 { text-align: center; font-size: 40px; margin: 10px 0 10px; } .ende .einleitung { text-align: center; } .ende.sieg { background: radial-gradient(circle at 50% 0, #a8432a, #4a2150 38%, var(--nacht) 80%); } .ende h3 { margin: 20px 0 10px; } .ende .raster .zelle { display: block; }
 .freigabe { text-align: center; color: var(--gold); font-weight: 700; font-size: 19px; margin: 6px 0 10px; }
 .bilanz { font-size: 18px; } .staerkste { list-style: none; padding: 0; } .staerkste li { display: flex; align-items: center; gap: 10px; min-height: 40px; } .staerkste span { flex: 1; position: relative; height: 28px; background: #161b29; } .staerkste i { position: absolute; inset: 0 auto 0 0; background: #a8481c; } .staerkste b { position: absolute; left: 10px; top: 3px; } .staerkste em { font-style: normal; min-width: 72px; text-align: right; }
@@ -136,4 +137,4 @@ h2 { font-size: 34px; } h3 { font-size: 23px; } h3 small { font: 400 16px Overlo
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) { #spiel { max-width: none; } #drehen { display: flex; } }
 .viele { gap: 9px; } .viele .karte { --rand: 74px; min-height: 76px; padding: 7px 12px 6px 8px; gap: 18px; }
 @media (max-height: 760px) { .baum { zoom: .76; } .zauberinfo { padding: 10px 14px; } .puppe .mitte > img { height: 90px; width: auto; } .titel h1 { font-size: 48px; } .karte { min-height: 92px; } }
-@media (prefers-reduced-motion: reduce) { .blatt, .tafel.unten, .knoten.offen::after, .zelle.frisch { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .blatt, .voll.ende, .tafel.unten, .knoten.offen::after, .zelle.frisch { animation: none; } }

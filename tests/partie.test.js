@@ -46,11 +46,29 @@ test('Erste Nacht komplett: Zauber wählen, wischen, Karten, Pause, Ende, Punkt 
     }
     assert.ok(karten >= 3, 'Karten: ' + karten); assert.ok(geladen);
     assert.ok(await lesen(() => Glutnacht.App.A.stand.nacht.besiegt) > 20);
-    await tippen('[data-tat=abschluss]'); assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht), null);
+    await p.waitForTimeout(400); await tippen('[data-tat=abschluss]'); assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht), null);
     const P = await lesen(() => Glutnacht.App.A.stand.profil); assert.ok(P.stufe >= 2 && P.punkte >= 1, 'Stufe ' + P.stufe);
     await tippen('[data-tat="reiter:zauber"]'); await tippen('[data-tat^="lernen:"]');
     assert.equal(await lesen(() => Object.values(Glutnacht.App.A.stand.profil.raenge).reduce((x, y) => x + y, 0)), 2);
     assert.deepEqual(s.fehler, []);
+  } finally { await s.ende(); }
+});
+
+test('Ableben: erst zerspringt die Zauberin, dann kommt das Ergebnis', { timeout: 60000 }, async () => {
+  const st = G.Stand.neu(3); st.profil.raenge = { funken: 1 }; st.profil.punkte = 0; G.Nacht.neu(st, 4); st.nacht.zeit = 30 * 100;
+  const s = await starten({ stand: G.Stand.schreiben(st) }), { p, tippen, lesen } = s;
+  const fenster = () => lesen(() => Glutnacht.App.A.fenster);
+  try {
+    await tippen('[data-tat=fortsetzen]'); await p.waitForTimeout(200);
+    await lesen(() => { Glutnacht.App.A.stand.nacht.leben = -5; }); const t = Date.now();
+    await p.waitForFunction(() => Glutnacht.App.A.stand.nacht.phase === 'ende'); assert.equal(await fenster(), null, 'nicht sofort');
+    // Schon gesichert, und Pause geht nicht dazwischen
+    assert.equal(await lesen(() => JSON.parse(localStorage.getItem('glutnacht.stand')).nacht.phase), 'ende');
+    await lesen(() => Glutnacht.App.pausieren()); assert.equal(await fenster(), null);
+    await p.waitForSelector('.voll.ende', { timeout: 15000 }); assert.ok(Date.now() - t > 1500, 'Zeit für den Effekt'); assert.match(await p.textContent('.ende h2'), /Ruine/);
+    await p.waitForTimeout(400); await tippen('[data-tat=abschluss]'); assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht), null);
+    // Die nächste Nacht beginnt wieder normal
+    await tippen('[data-tat=los]'); await p.waitForFunction(() => Glutnacht.App.A.stand.nacht && Glutnacht.App.A.stand.nacht.zeit > 5); assert.equal(await p.locator('#anzeige.fort').count(), 0); assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });
 
@@ -68,7 +86,7 @@ test('Der letzte Kampf: Sieg, Morgen, nächste Nacht wird frei', { timeout: 1200
       balken = balken || await p.locator('#h-gegner').isVisible(); w += 0.7; await finger.wischen(214, 640, 214 + Math.cos(w) * 130, 640 + Math.sin(w) * 130, 120);
     }
     assert.ok(balken, 'Lebensbalken war zu sehen'); assert.match(await p.textContent('.ende h2'), /Morgen/); assert.match(await p.textContent('.ende'), /Neu geöffnet: Mitternacht/);
-    await tippen('[data-tat=abschluss]'); await tippen('[data-tat="grad:1"]'); assert.equal(await lesen(() => Glutnacht.App.A.stand.profil.grad), 1);
+    await p.waitForTimeout(400); await tippen('[data-tat=abschluss]'); await tippen('[data-tat="grad:1"]'); assert.equal(await lesen(() => Glutnacht.App.A.stand.profil.grad), 1);
     assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });
