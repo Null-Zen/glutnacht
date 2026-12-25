@@ -22,6 +22,7 @@
     }
     let ziel = null, best = 1e9;
     for (const f of S.funde) {
+      if (f.art === 'splitter') { const d = Math.hypot(f.x - S.x, f.y - S.y) / 6; if (d < best) { best = d; ziel = f; } continue; }
       const d = Math.hypot(f.x - S.x, f.y - S.y) / (f.art === 'ding' ? 4 : f.art === 'trank' ? (S.leben < S.W.leben * 0.6 ? 6 : 0.5) : 1 + f.n * 0.05);
       if (d < best) { best = d; ziel = f; }
     }
@@ -34,13 +35,14 @@
     return l < 0.05 ? { x: 0, y: 0 } : { x: x / l, y: y / l };
   }
 
-  // Bevorzugt den Ast mit den meisten Rängen, entwickelt und weckt sofort und nimmt jedes vierte Mal ein Talent. Wege wechseln je Nacht
+  // Bevorzugt den Ast mit den meisten Rängen, weckt sofort und nimmt jedes vierte Mal ein Talent.
+  // Splitter entwickeln den stärksten Zauber, die Wege wechseln je Nacht
   function karte(stand) {
     const S = stand.nacht, r = Nacht.gesamtraenge(stand), ast = { glut: 0, frost: 0, sturm: 0 };
     for (const id in r) ast[Zauber.ZAUBER[id].ast] += r[id];
     let best = 0, bw = -1;
     S.wahl.forEach((id, i) => {
-      if (id[0] === '+' || Zauber.WEGE[id]) { const w = 60 + (S.zurueck && i === stand.profil.bilanz.naechte % S.wahl.length ? 1 : 0); if (w > bw) { bw = w; best = i; } return; }
+      if (id[0] === '+' || Zauber.WEGE[id]) { const von = id[0] === '+' ? id.slice(1) : Zauber.WEGE[id].von, w = S.W.raenge[von] + (i === stand.profil.bilanz.naechte % S.wahl.length ? 0.5 : 0); if (w > bw) { bw = w; best = i; } return; }
       const z = Zauber.ZAUBER[id];
       const w = z ? ast[z.ast] + (r[id] ? 2 : 0) + (Nacht.schlaeft(stand, id) ? 12 : 0) : Talente.TALENTE[id] ? (S.stufe % 4 === 0 ? 99 : 1) : 0;
       if (w > bw) { bw = w; best = i; }
@@ -56,7 +58,7 @@
     while (P.punkte > 0) {
       // Erst fünf Ränge im ersten Zauber, dann beide gleich hoch, dann die übrigen
       const frei = l => l.filter(id => Heldin.lernbar(id, P.raenge)).sort((a, b) => (P.raenge[a] || 0) - (P.raenge[b] || 0))[0];
-      const id = (P.raenge[reihen[0]] || 0) < Zauber.ENTWICKELN_AB ? reihen[0] : frei(reihen) || frei(Zauber.LISTE);
+      const id = (P.raenge[reihen[0]] || 0) < 5 ? reihen[0] : frei(reihen) || frei(Zauber.LISTE);
       if (!id || !Heldin.lernen(P, id)) break;
     }
     for (const d of P.rucksack.slice()) Heldin.verkaufen(P, d.nr);

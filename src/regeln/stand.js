@@ -1,7 +1,7 @@
 // Spielstand: ein JSON-Objekt { version, profil, nacht, optionen }. Lesen, prüfen, umwandeln.
 (function (G) {
   'use strict';
-  const VERSION = 4;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 5;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 1;   // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const { Heldin, Beute, Zauber, Talente } = G;
 
@@ -62,6 +62,20 @@
       }
       roh.version = 4;
       return roh;
+    },
+    // Version 5: Zauber entwickeln sich mit Splittern der Anführer statt durch Karten ab Rang 5.
+    // Schon besiegte Anführer einer laufenden Nacht zählen, soweit noch kein Weg gewählt ist.
+    4(roh) {
+      const S = roh.nacht;
+      if (S && typeof S === 'object') {
+        const wege = S.wege && typeof S.wege === 'object' ? Object.keys(S.wege).length : 0, alt = id => typeof id === 'string' && (id[0] === '+' || Object.hasOwn(Zauber.WEGE, id));
+        S.splitter = Math.max(0, Math.min(Zauber.LISTE.length, Number.isFinite(S.anfuehrer) ? Math.floor(S.anfuehrer) : 0) - wege);
+        if (Array.isArray(S.zurueck)) S.wahl = S.zurueck;
+        S.zurueck = null;
+        if (Array.isArray(S.wahl)) S.wahl = S.wahl.map(id => alt(id) ? ['*heilung', '*gold', '*sog'].find(g => !S.wahl.includes(g)) || '*gold' : id);
+      }
+      roh.version = 5;
+      return roh;
     }
   };
 
@@ -107,10 +121,10 @@
   // Prüft eine laufende Nacht auf Vollständigkeit. Im Zweifel wird nur sie verworfen.
   function nachtPruefen(S) {
     if (!S || typeof S !== 'object' || S.v !== NACHTVERSION) return null;
-    const muster = { zufall: 0, nr: 0, zeit: 0, grad: 0, x: 0, y: 0, leben: 0, stufe: 0, erf: 0, offen: 0 };
+    const muster = { zufall: 0, nr: 0, zeit: 0, grad: 0, x: 0, y: 0, leben: 0, stufe: 0, erf: 0, offen: 0, splitter: 0 };
     for (const k in muster) if (!Number.isFinite(S[k])) return null;
     // Unsinnig große Zähler ließen das Spiel endlos nachrechnen
-    if (Math.abs(S.erf) > 1e6 || S.stufe < 1 || S.stufe > 1000 || Math.abs(S.offen) > 100 || S.zeit < 0 || S.zeit > G.Nacht.SCHRITTE * 86400) return null;
+    if (Math.abs(S.erf) > 1e6 || S.stufe < 1 || S.stufe > 1000 || Math.abs(S.offen) > 100 || S.splitter < 0 || S.splitter > 100 || S.zeit < 0 || S.zeit > G.Nacht.SCHRITTE * 86400) return null;
     if (!Heldin.GRADE[S.grad] || !['lauf', 'karten', 'ende'].includes(S.phase)) return null;
     for (const k of ['gegner', 'schuss', 'feind', 'felder', 'funde', 'orte', 'dinge', 'lichter']) if (!Array.isArray(S[k])) return null;
     for (const k of ['gegner', 'schuss', 'feind', 'felder', 'funde', 'orte', 'lichter']) if (!S[k].every(e => e && Number.isFinite(e.x) && Number.isFinite(e.y))) return null;

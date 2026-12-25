@@ -99,7 +99,7 @@
       if (a !== 'zauberin' && a !== 'engel') nimm(a + '!', backen(Gr.figur(a), w * K * 1.65, h * K * 1.65));
     }
     nimm('glut1', backen(Gr.klein('glut'), 19, 19, '#ff7a1c')); nimm('glut2', backen(Gr.klein('glut'), 25, 25, '#ff7a1c')); nimm('glut3', backen(Gr.klein('glut'), 33, 33, '#ffb52e', 10));
-    nimm('gold', backen(Gr.klein('gold'), 24, 24)); nimm('trank', backen(Gr.klein('trank'), 31, 31, '#ff3b57', 6)); nimm('sog', backen(Gr.klein('sog'), 31, 31, '#2fd6a0'));
+    nimm('gold', backen(Gr.klein('gold'), 24, 24)); nimm('trank', backen(Gr.klein('trank'), 31, 31, '#ff3b57', 6)); nimm('sog', backen(Gr.klein('sog'), 31, 31, '#2fd6a0')); nimm('splitter', backen(Gr.klein('splitter'), 44, 44, '#fff0bd', 8));
     nimm('funke', backen(Gr.klein('funke'), 36, 36, '#ff8a2b', 10)); nimm('dorn', backen(Gr.klein('dorn'), 38, 38, '#5fd0ff', 10));
     nimm('dornfeind', backen(Gr.klein('dornfeind'), 30, 30, '#ff3b7a', 8)); nimm('kugel', backen(Gr.klein('kugel'), 40, 40)); nimm('stern', backen(Gr.klein('stern'), 40, 40, '#ff8a2b', 14));
     for (const o in Gr.ORTE) { const g = o === 'truhe' || o === 'schrein' ? 1.35 : 0.9; nimm(o, backen(Gr.ort(o), (Gr.ORTE[o][0] + 8) * g, (Gr.ORTE[o][1] + 8) * g, o === 'truhe' ? '#ffcf45' : o === 'schrein' ? '#7de0ff' : null)); }
@@ -111,6 +111,7 @@
     }
     T.boden = boden(); T.licht = schein('#ff9a3a', 230); T.glutschein = schein('#ff7a1c', 60); T.goldschein = schein('#ffb52e', 90);
     T.eisschein = schein('#5fd0ff', 60); T.lila = schein('#8a6bff', 70); T.rosa = schein('#ff5fb4', 40); T.schatten = schein('#000000', 26);
+    T.strahls = strahl('#fff0bd', 210);
     for (let q = 0; q < 4; q++) T['strahl' + q] = strahl(Gr.FENSTER[q].leuchten || '#9aa3b8', [105, 170, 230, 310][q]);
     T.dunkel = dunkel();
     B = T; bereit = true;
@@ -194,6 +195,7 @@
       case 'truhe': splittern(e.x, e.y, ['#ffcf45', '#ffe08a', '#c9762f'], 18, 200, 7); return;
       case 'schrein': splitterring(e.x, e.y, 90, ['#7de0ff', '#ffcf45', '#fff'], 0.6, 20); return;
       case 'trank': dazu(0.8, p => schrift('+' + e.n, S.x, S.y - 46 - p * 22, 24, '#7dffcf', 1 - p)); return;
+      case 'splitterfund': splitterring(S.x, S.y, 120, ['#ffb52e', '#8fe4ff', '#8a63e0', '#fff6d0'], 0.6, 28); return;
       case 'sog': splitterring(S.x, S.y, 200, ['#7dffcf', '#2fd6a0'], 0.6, 26); return;
       case 'entwickelt': splitterring(S.x, S.y, 170, { glut: FEUER, frost: EIS, sturm: ['#fff6c9', '#b9a0ff', '#8f7bff'] }[e.ast], 0.8, 34); return;
       case 'aufstieg': splitterring(S.x, S.y, 110, FEUER, 0.7, 24); return;
@@ -254,7 +256,11 @@
     // Kleine Funde, Truhen und Schreine
     for (const f of S.funde) {
       if (f.art === 'ding') continue;
-      const x = ip(f, 'x'), y = ip(f, 'y'); if (!da(x, y, 20)) continue;
+      const x = ip(f, 'x'), y = ip(f, 'y'); if (!da(x, y, f.art === 'splitter' ? 260 : 20)) continue;
+      if (f.art === 'splitter') {   // Splitter eines Anführers: Lichtsäule, Schein und Schweben
+        const l = B.strahls; cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.8 + 0.2 * Math.sin(uhr * 5); cx.drawImage(l.c, x - l.w / 2, y - l.h, l.w, l.h); cx.drawImage(B.eisschein.c, x - 70, y - 70, 140, 140); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
+        stDreh(B.splitter, x, y - 6 + Math.sin(uhr * 3) * 4, Math.sin(uhr * 1.7) * 0.25, 1, 1); continue;
+      }
       st(f.art === 'glut' ? (f.n >= 8 ? B.glut3 : f.n > 1 ? B.glut2 : B.glut1) : B[f.art], x, y);
     }
     for (const o of S.orte) if (da(o.x, o.y, 130)) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5; cx.drawImage((o.art === 'truhe' ? B.goldschein : B.eisschein).c, o.x - 115, o.y - 125, 230, 230); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; st(B[o.art], o.x, o.y - 10); }
@@ -356,9 +362,10 @@
     if (S.spiegel) { cx.globalAlpha = 0.6 + 0.2 * Math.sin(uhr * 4); cx.strokeStyle = '#a9e8ff'; cx.lineWidth = 2.5; cx.beginPath(); for (let i = 0; i <= 8; i++) { const q = i / 8 * 6.283 + uhr * 0.4; cx.lineTo(x + Math.cos(q) * 40, y + Math.sin(q) * 44); } cx.stroke(); cx.globalAlpha = 1; }
     const b = 46; cx.fillStyle = BLEI; cx.fillRect(x - b / 2 - 2, fuss + 5, b + 4, 10); cx.fillStyle = '#ff3b57'; cx.fillRect(x - b / 2, fuss + 7, b * Math.max(0, S.leben / S.W.leben), 6);
   }
-  // Pfeile am Rand zeigen auf Truhen, Schreine, Beute und den Endgegner
+  // Pfeile am Rand zeigen auf Truhen, Schreine, Splitter, Beute und den Endgegner
   function zeiger(S, X, Y, ho) {
     const ziele = S.orte.map(o => [o.x, o.y, B[o.art], o.art === 'truhe' ? '#ffcf45' : '#7de0ff']);
+    for (const f of S.funde) if (f.art === 'splitter') ziele.push([f.x, f.y, B.splitter, '#fff0bd']);
     const dinge = S.funde.filter(f => f.art === 'ding').sort((p, q) => q.ding.guete - p.ding.guete || Math.hypot(p.x - X, p.y - Y) - Math.hypot(q.x - X, q.y - Y)).slice(0, 3);
     for (const f of dinge) ziele.push([f.x, f.y, B['ding' + f.ding.guete + G.Beute.BASEN[f.ding.basis].bild], Gr.FENSTER[f.ding.guete].leuchten || '#9aa3b8']);
     const e = S.endgegner && S.gegner.find(g => g.nr === S.endgegner); if (e) ziele.push([e.x, e.y, B.engel, '#ff3b30']);

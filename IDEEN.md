@@ -12,3 +12,5 @@ Besprochen, aber noch nicht gebaut.
   Hauptbeschäftigung. Keine Fertigkeit für mehr Gold.
 - **Talente freischalten:** Einige Talente erst durch Taten öffnen.
 - **Zweiter Endgegner:** Der Erzdämon liegt gezeichnet in `entwuerfe/erzdaemon.svg`.
+- **Zauberpunkte prüfen:** Ränge gibt es auch durch Karten und Ausrüstung. Wenn sich die dauerhaften Stufen mit
+  Zauberpunkten nach einigen Nächten überflüssig anfühlen, können sie wegfallen.

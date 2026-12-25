@@ -1,4 +1,4 @@
-// Der Zauberbaum: sechs Grundzauber, zwei je Element. Jeder kann sich in der Nacht auf einem von zwei Wegen entwickeln.
+// Der Zauberbaum: sechs Grundzauber, zwei je Element. Mit dem Splitter eines Anführers entwickelt sich einer in der Nacht auf einem von zwei Wegen.
 (function (G) {
   'use strict';
   const AESTE = {
@@ -7,7 +7,6 @@
     sturm: { name: 'Sturm', kurz: 'Sturmzauber' }
   };
   const HOECHSTRANG = 10;
-  const ENTWICKELN_AB = 5;    // ab diesem Rang kann sich ein wacher Zauber entwickeln
   const SYNERGIE = 0.04;      // Schaden je Rang des anderen Zaubers im selben Element, wenn beide wach sind
   // Preis des ersten, zweiten … freigeschalteten Wegs, gleich welcher es ist
   const WEGPREISE = [300, 600, 1000, 1600, 2400, 3400];
@@ -153,5 +152,5 @@
     return w;
   }
 
-  G.Zauber = { AESTE, ZAUBER, LISTE, WEGE, WEGLISTE, ALLES, WEGPREISE, HOECHSTRANG, ENTWICKELN_AB, SYNERGIE, formen, werte };
+  G.Zauber = { AESTE, ZAUBER, LISTE, WEGE, WEGLISTE, ALLES, WEGPREISE, HOECHSTRANG, SYNERGIE, formen, werte };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

@@ -59,7 +59,7 @@
     const t = ac.currentTime; if (t - (zuletzt[n] || -9) < TOENE[n][0]) return;
     zuletzt[n] = t; try { TOENE[n][1](); } catch (e) { /* Ton ist entbehrlich */ }
   }
-  const NACH = { kette: 'blitz', zack: null, puff: null, schaden: null, zweites: 'splitter', sog: 'schrein', anfuehrer: 'ansage', spiegel: null };
+  const NACH = { kette: 'blitz', zack: null, puff: null, schaden: null, zweites: 'splitter', sog: 'schrein', splitterfund: 'schrein', anfuehrer: 'ansage', spiegel: null };
   function ereignis(e) {
     if (e.a === 'ding') return spielen('ding' + e.ding.guete);
     if (e.a === 'ende') return spielen(e.sieg ? 'sieg' : 'tot');

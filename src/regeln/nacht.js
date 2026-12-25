@@ -30,6 +30,7 @@
   const REGIE = [[1.2, 'schwarm'], [2, 'anfuehrer'], [3, 'kreis'], [3.8, 'anfuehrer'], [4.6, 'schwarm'], [5.3, 'anfuehrer'],
     [6, 'kreis2'], [6.7, 'anfuehrer'], [7.4, 'schwarm'], [8, 'anfuehrer'], [8.4, 'anfuehrer'], [9, 'kreis2'], [9.4, 'anfuehrer'], [10, 'endgegner']];
 
+  const SPLITTERGOLD = 60;   // gibt ein Splitter, wenn sich nichts mehr entwickeln kann
   const bedarf = stufe => Math.round(5 + 6.6 * (stufe - 1) + 0.9 * (stufe - 1) * (stufe - 1));
 
   // Zauber, mit denen eine Nacht beginnen kann: gelernte und von der Ausrüstung geschenkte
@@ -42,7 +43,7 @@
     const S = stand.nacht = {
       zufall: seed | 0, nr: 1, zeit: 0, grad: P.grad, phase: 'lauf',
       x: 0, y: 0, ax: 0, ay: 0, lx: 1, ly: 0, blick: 1, geht: false,
-      leben: 1, stufe: 1, erf: 0, erfGesamt: 0, karten: {}, talente: {}, wach: beginn ? { [beginn]: true } : {}, wege: {}, offen: 0, wahl: null, zurueck: null, mischen: 2,
+      leben: 1, stufe: 1, erf: 0, erfGesamt: 0, karten: {}, talente: {}, wach: beginn ? { [beginn]: true } : {}, wege: {}, offen: 0, splitter: 0, wahl: null, zurueck: null, mischen: 2,
       takt: {}, spiegel: false, lichter: [], dreh: 0, lang: 0, zweites: false, segen: {},
       gegner: [], schuss: [], feind: [], felder: [], funde: [], orte: [],
       regie: { naechste: 1, i: 0, truhe: 12, schrein: 35 }, endgegner: 0,
@@ -121,7 +122,7 @@
     };
     if (eigenart) {
       e.elite = eigenart;
-      e.leben *= eigenart === 'zaeh' ? 22 : 13; e.r *= 1.6; e.s *= 1.5; e.v *= eigenart === 'flink' ? 1.7 : 1.1; e.tt = 0;
+      e.leben *= (eigenart === 'zaeh' ? 22 : 13) * (g.anf || 1); e.r *= 1.6; e.s *= 1.5; e.v *= eigenart === 'flink' ? 1.7 : 1.1; e.tt = 0;
     }
     e.voll = e.leben;
     S.gegner.push(e);
@@ -516,7 +517,7 @@
       return;
     }
     if (e.elite) {
-      S.anfuehrer++;
+      S.anfuehrer++; fund(S, 'splitter', e.x, e.y);
       for (let i = 0; i < 6; i++) glutLegen(S, e.x + streu(), e.y + streu(), 5 + Math.floor(minute(S)));
       dingLegen(stand, e.x + streu(), e.y + streu(), { mind: 1 }, 3);
       if (Z.chance(S, 0.25 * (1 + S.W.fund))) dingLegen(stand, e.x + streu(), e.y + streu(), null, 3);
@@ -553,6 +554,11 @@
       } else if (f.art === 'trank') {
         const n = W.leben * 0.25 * (W.besonders.trankplus ? 2 : 1);
         S.leben = Math.min(W.leben, S.leben + n); ev.push({ a: 'trank', n: Math.round(n), x: S.x, y: S.y });
+      } else if (f.art === 'splitter') {
+        // Entwickelt einen wachen Zauber, siehe entwickelnLegen. Gibt es keinen mehr, heilt er und bringt Gold
+        const gabe = LISTE.filter(id => reif(S, id)).length <= S.splitter;
+        if (gabe) { S.leben = Math.min(W.leben, S.leben + W.leben * 0.5); S.gold += SPLITTERGOLD; } else S.splitter++;
+        ev.push({ a: 'splitterfund', gabe });
       } else if (f.art === 'sog') {
         for (const g of S.funde) if (g.art === 'glut' && !g.zu) g.zu = 200;
         ev.push({ a: 'sog' });
@@ -589,20 +595,29 @@
   };
   // Gelernt oder von der Ausrüstung geschenkt, aber noch nicht erweckt
   const schlaeft = (stand, id) => !stand.nacht.wach[id] && stand.nacht.W.voll[id] > 0;
-  // Wach, weit genug und noch ohne Weg: Der Zauber kann sich entwickeln
-  const reif = (stand, id) => { const S = stand.nacht; return !!S.wach[id] && !S.wege[id] && S.W.raenge[id] >= Zauber.ENTWICKELN_AB; };
+  // Wach und noch ohne Weg: Der Zauber kann sich entwickeln
+  const reif = (S, id) => !!S.wach[id] && !S.wege[id];
   const offeneWege = (stand, id) => ZAUBER[id].wege.filter(w => Heldin.wegOffen(stand.profil, w));
-  // Drei Karten: Solange etwas schläft, weckt mindestens eine. Kann sich etwas entwickeln, ist genau eine Karte dafür da.
+  // Ein Splitter wartet: Jeder Zauber, der sich entwickeln kann, steht zur Wahl. Mit einem offenen Weg gleich als
+  // dieser Weg, mit zweien als „+funken“, dann folgt die Wahl des Wegs. Ist nur ein Zauber übrig, kommt sie sofort.
+  function entwickelnLegen(stand) {
+    const S = stand.nacht, l = LISTE.filter(id => reif(S, id));
+    if (!l.length) { S.splitter = 0; S.phase = 'lauf'; return; }
+    S.wahl = l.length === 1 ? offeneWege(stand, l[0]) : l.map(id => { const w = offeneWege(stand, id); return w.length > 1 ? '+' + id : w[0]; });
+    S.zurueck = null; S.phase = 'karten';
+  }
+  // Geht es in der offenen Auswahl ums Entwickeln und nicht um einen Aufstieg?
+  const entwickelt = S => !!S.wahl && S.wahl.every(id => WEGE[id] || id[0] === '+');
+  // Drei Karten: Solange etwas schläft, weckt mindestens eine.
   // Höchstens eine gibt ein Talent. Nicht gelernte Zauber kommen einzeln, solange es genug eigene gibt.
-  // Eine Karte ist ein Grundzauber, ein Weg, ein Talent, eine Gabe („*gold“) oder „+funken“: zwischen Wegen wählen.
+  // Eine Karte ist ein Grundzauber, ein Talent oder eine Gabe („*gold“).
   function kartenLegen(stand) {
     const S = stand.nacht, r = gesamtraenge(stand), n = S.W.besonders.vierkarten ? 4 : 3, wahl = [];
-    const schlafend = LISTE.filter(id => schlaeft(stand, id)), wach = LISTE.filter(id => S.wach[id] && Heldin.lernbar(id, r)), fertig = LISTE.filter(id => reif(stand, id));
+    const schlafend = LISTE.filter(id => schlaeft(stand, id)), wach = LISTE.filter(id => S.wach[id] && Heldin.lernbar(id, r));
     const fremd = LISTE.filter(id => !S.wach[id] && !schlafend.includes(id));
     const talente = Talente.LISTE.filter(id => Talente.rang(id, stand.profil.talente, S.talente) < Talente.HOECHST);
     const nehmen = l => { const id = Z.waehle(S, l); l.splice(l.indexOf(id), 1); wahl.push(id); };
     if (schlafend.length) nehmen(schlafend);
-    if (fertig.length) { const id = Z.waehle(S, fertig), w = offeneWege(stand, id); wahl.push(w.length > 1 ? '+' + id : w[0]); }
     if (talente.length && Z.chance(S, 0.5)) { nehmen(talente); talente.length = 0; }
     let neue = 0;
     while (wahl.length < n) {
@@ -635,12 +650,12 @@
     else if (id === '*gold') S.gold += 60;
     else if (id === '*sog') { for (const f of S.funde) if (f.art === 'glut' && !f.zu) f.zu = 200; }
     else Object.assign(S, mitKarte(stand, id));
-    S.wahl = S.zurueck = null; S.offen--;
+    S.wahl = S.zurueck = null; if (WEGE[id]) S.splitter--; else S.offen--;
     werteNeu(stand);
-    if (S.offen > 0) kartenLegen(stand); else S.phase = 'lauf';
+    if (S.offen > 0) kartenLegen(stand); else if (S.splitter > 0) entwickelnLegen(stand); else S.phase = 'lauf';
     return true;
   }
-  // Doch noch kein Weg: zurück zu den Karten dieses Aufstiegs
+  // Doch ein anderer Zauber: zurück zur Auswahl
   function zurueck(stand) {
     const S = stand.nacht;
     if (!S || S.phase !== 'karten' || !S.zurueck) return false;
@@ -649,7 +664,7 @@
   }
   function mischen(stand) {
     const S = stand.nacht;
-    if (!S || S.phase !== 'karten' || S.zurueck || S.mischen < 1) return false;
+    if (!S || S.phase !== 'karten' || entwickelt(S) || S.mischen < 1) return false;
     S.mischen--; kartenLegen(stand);
     return true;
   }
@@ -727,12 +742,12 @@
       } else { S.leben = 0; ende(stand, false, ev); return ev; }
     }
     while (S.erf >= bedarf(S.stufe)) { S.erf -= bedarf(S.stufe); S.stufe++; S.offen++; }
-    if (S.offen > 0) { ev.push({ a: 'aufstieg' }); kartenLegen(stand); }
+    if (S.offen > 0) { ev.push({ a: 'aufstieg' }); kartenLegen(stand); } else if (S.splitter > 0) entwickelnLegen(stand);
     return ev;
   }
 
   G.Nacht = {
     DT, SCHRITTE, DAUER, TREFFER, BREITE, LAUF, MENGE, ARTEN, EIGENART, SEGEN, SEGENSDAUER, SICHT_X, SICHT_Y, REGIE,
-    neu, schritt, waehlen, zurueck, mischen, aufgeben, werteNeu, bedarf, gesamtraenge, kartenLegen, anfaenge, schlaeft, reif, offeneWege, mitKarte, minute
+    neu, schritt, waehlen, zurueck, mischen, aufgeben, werteNeu, bedarf, gesamtraenge, kartenLegen, entwickelnLegen, entwickelt, SPLITTERGOLD, anfaenge, schlaeft, reif, offeneWege, mitKarte, minute
   };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

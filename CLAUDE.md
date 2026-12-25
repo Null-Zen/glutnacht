@@ -2,7 +2,7 @@
 
 Loot-Roguelite fürs Handy: Eine Zauberin übersteht eine Nacht in einer Burgruine, sammelt Beute
 und verteilt Punkte in einem Zauberbaum. Es gibt sechs Grundzauber mit je zwei Wegen. Zauber
-schlafen zu Beginn der Nacht, werden durch Karten geweckt und ab Rang 5 auf einem Weg entwickelt; der
+schlafen zu Beginn der Nacht, werden durch Karten geweckt und mit Splittern besiegter Anführer entwickelt; der
 gewählte Weg gilt nur für diese Nacht, der zweite Weg je Zauber kostet einmalig Gold.
 Talente (passiv, für Gold) wirken immer. Vertagte Ideen stehen in `IDEEN.md`.
 Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen, dazu Beute und Fertigkeitsbaum klassischer Action-Rollenspiele.

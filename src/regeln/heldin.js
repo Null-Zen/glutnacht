@@ -3,10 +3,11 @@
   'use strict';
   const { ZAUBER, LISTE, WEGE, WEGLISTE, WEGPREISE, HOECHSTRANG } = G.Zauber, Beute = G.Beute, Talente = G.Talente;
   const RUCKSACK = 48, HOECHSTSTUFE = 50, WARE = 3;   // WARE: so viele Stücke hat die Händlerin nach jeder Nacht
+  // leben, schaden: Faktoren für alle Gegner. anf: weiterer Faktor für das Leben der Anführer, damit ihre Splitter erreichbar bleiben
   const GRADE = [
     { id: 0, name: 'Zwielicht', leben: 1, schaden: 1, beute: 0, lohn: 1 },
     { id: 1, name: 'Mitternacht', leben: 5, schaden: 2.7, beute: 13, lohn: 1.8 },
-    { id: 2, name: 'Schwarznacht', leben: 24, schaden: 6.5, beute: 26, lohn: 3 }
+    { id: 2, name: 'Schwarznacht', leben: 17, schaden: 4.8, anf: 0.5, beute: 26, lohn: 3 }
   ];
 
   function neu(seed) {
