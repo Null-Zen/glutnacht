@@ -35,7 +35,7 @@ test('Neue Wege: Wirbel zieht heran, Lanze friert ein, Jagdlichter kehren zurüc
   const lauf = (s, n) => { for (let i = 0; i < n; i++) N.schritt(s, { x: 0, y: 0 }); return s.nacht; };
   let s = bau('sturmkugel', 'wirbelsturm', [[150, 60], [150, -60]]); lauf(s, 100); assert.ok(Math.abs(s.nacht.gegner[0].y - s.nacht.gegner[1].y) < 80, 'zusammengezogen');
   s = bau('eisdorn', 'eislanze', [[80, 0], [200, 0], [300, 5]]); lauf(s, 45); assert.ok(s.nacht.gegner.every(e => e.leben < 1e6), 'durchbohrt alle'); assert.ok(s.nacht.gegner.some(e => e.starr > 0));
-  s = bau('irrlicht', 'jagdlichter', [[260, 0]]); lauf(s, 60); assert.equal(s.nacht.lichter.length, 4); assert.ok(s.nacht.gegner[0].leben < 1e6); s.nacht.gegner = []; lauf(s, 60); assert.ok(s.nacht.lichter.every(l => Math.hypot(l.x - s.nacht.x, l.y - s.nacht.y) < 70), 'zurück im Kreis');
+  s = bau('irrlicht', 'jagdlichter', [[260, 0]]); lauf(s, 60); assert.equal(s.nacht.lichter.length, Zb.WEGE.jagdlichter.werte(6).anzahl); assert.ok(s.nacht.gegner[0].leben < 1e6); s.nacht.gegner = []; lauf(s, 60); assert.ok(s.nacht.lichter.every(l => Math.hypot(l.x - s.nacht.x, l.y - s.nacht.y) < 70), 'zurück im Kreis');
   s = bau('sturmkugel', 'gewitterkrone', [[90, 0], [300, 0]]); lauf(s, 60); assert.ok(s.nacht.gegner[0].leben < 1e6); assert.equal(s.nacht.gegner[1].leben, 1e6);
 });
 
@@ -92,7 +92,7 @@ test('Splitter: Jeder zweite Anführer hinterlässt einen, er entwickelt einen w
   s.profil.wege.sternenfall = true; S.wach.funken = true; S.karten.funken = 6; N.werteNeu(s); hol(); assert.deepEqual(S.wahl, ['zunder', 'sternenfall'], 'ein Zauber übrig: gleich seine Wege'); assert.equal(N.zurueck(s), false); S.phase = 'lauf'; S.wahl = null; S.splitter = 0;
   S.wach.eisdorn = true; N.werteNeu(s); hol(); const karten = S.wahl.slice(); assert.deepEqual(karten, ['+funken', 'hagel']); assert.ok(N.waehlen(s, 0)); assert.deepEqual(S.wahl, ['zunder', 'sternenfall']); assert.equal(S.splitter, 1); const l = Stand.lesen(Stand.schreiben(s), 1).stand.nacht; assert.deepEqual(l.wahl, S.wahl); assert.deepEqual(l.zurueck, karten);
   assert.ok(N.zurueck(s)); assert.deepEqual(S.wahl, karten); assert.equal(N.zurueck(s), false); N.waehlen(s, 0); assert.ok(N.waehlen(s, 1)); assert.equal(S.wege.funken, 'sternenfall'); assert.equal(S.phase, 'lauf');
-  const vor = S.W.zauber.sternenfall.schaden; S.offen = 1; S.phase = 'karten'; S.wahl = ['funken']; N.waehlen(s, 0); assert.ok(S.W.zauber.sternenfall.schaden > vor, 'Ränge gelten weiter'); assert.deepEqual(Object.keys(s.profil.wege), ['zunder', 'hagel', 'reifmantel', 'sternenfall']);
+  const vor = S.W.zauber.sternenfall; S.offen = 1; S.phase = 'karten'; S.wahl = ['funken']; N.waehlen(s, 0); assert.notDeepEqual(S.W.zauber.sternenfall, vor, 'Ränge gelten weiter'); assert.deepEqual(Object.keys(s.profil.wege), ['zunder', 'hagel', 'reifmantel', 'sternenfall']);
   // Zwei auf einmal, aber nur noch ein Zauber: Der zweite heilt und bringt Gold. Aufstieg geht vor
   S.leben = 1; const g = S.gold; S.erf = 1e4; const ev = hol(2); assert.deepEqual(ev.map(x => x.gabe), [false, true]); assert.equal(S.gold, g + N.SPLITTERGOLD); assert.ok(S.leben > S.W.leben * 0.5); assert.ok(!N.entwickelt(S)); S.offen = 1; S.wahl = ['*gold']; N.waehlen(s, 0); assert.deepEqual(S.wahl, ['hagel'], 'danach der Splitter'); N.waehlen(s, 0); assert.equal(S.phase, 'lauf');
   assert.equal(hol()[0].gabe, true); assert.equal(S.phase, 'lauf');
@@ -154,8 +154,51 @@ test('Volles Tempo vom ersten Schritt an, gleich wie weit der Finger zieht', () 
   assert.equal(weit({ x: 0, y: 0 }), 0);
 });
 
+// Eine stille Nacht mit Gegnern, die die Zauberin schon berühren
+const umringt = (n, mehr) => { const s = mitZauber(3, { funken: 1 }); N.neu(s, 1); const S = s.nacht; Object.assign(S.regie, { naechste: 1e4, schrein: 1e4, i: 99, fenster: 1 }); S.takt.funken = 1e4; S.leben = S.W.leben = 1000; S.W.regen = 0; Object.assign(S.W, mehr);
+  S.gegner = Array.from({ length: n }, (_, i) => ({ nr: 900 + i, art: 'daemon', x: Math.cos(i) * 20, y: Math.sin(i) * 20, ax: 0, ay: 0, leben: 1e5, voll: 1e5, v: 50, s: 10, r: 13, t: 0, z: 0, hieb: 0, starr: 0, lang: 0, wund: 0, seit: 0 })); return s; };
+
+test('Schonfrist: Nach einem Treffer verletzt sie eine Viertelsekunde lang nichts, auch kein Schwarm', () => {
+  assert.equal(N.SCHONFRIST, 0.24); const ruhe = { x: 0, y: 0 }, s = umringt(12), S = s.nacht, wann = [];
+  for (let t = 0; t < 60; t++) { const vor = S.leben; N.schritt(s, ruhe); if (S.leben < vor) { assert.equal(Math.round(vor - S.leben), 10, 'nur ein Treffer auf einmal'); wann.push(t); } }
+  assert.equal(wann[0], 0); for (let i = 1; i < wann.length; i++) assert.ok((wann[i] - wann[i - 1]) * N.DT >= N.SCHONFRIST - 1e-9, wann.join()); assert.ok(wann.length >= 7, 'danach geht es weiter: ' + wann.length);
+  // Ein einzelner Gegner trifft so oft wie eh und je, und Dornen prallen in der Schonfrist ab
+  const e = umringt(1), L = e.nacht; let n = 0; for (let t = 0; t < 60; t++) { const vor = L.leben; N.schritt(e, ruhe); if (L.leben < vor) n++; } assert.equal(n, 3);
+  const d = umringt(1), D = d.nacht; N.schritt(d, ruhe); const vor = D.leben; D.feind.push({ x: D.x, y: D.y, ax: 0, ay: 0, vx: 0, vy: 0, s: 50, rest: 1, von: 'succubus::dorn' }); N.schritt(d, ruhe); assert.equal(D.leben, vor); assert.equal(D.feind.length, 0);
+});
+
+test('Von mehreren trifft der Stärkste, und Sprung und Ansturm haben mehr Wucht', () => {
+  const treffer = (mach) => { const s = umringt(6), S = s.nacht; mach(S.gegner); const vor = S.leben; N.schritt(s, { x: 0, y: 0 }); return Math.round(vor - S.leben); };
+  assert.equal(treffer(() => {}), 10); assert.equal(treffer(l => { l[4].s = 37; }), 37, 'ein Kleiner schützt nicht vor einem Großen');
+  const v = z => treffer(l => { Object.assign(l[2], { art: 'vampir', z, w: Math.atan2(-l[2].y, -l[2].x) }); }); assert.equal(v(0), 10); assert.equal(v(2), Math.round(10 * N.ARTEN.vampir.wucht));
+  for (const a of ['daemon', 'fledermaus']) assert.ok(N.ARTEN[a].s * 2 < N.ARTEN.gargoyle.s, 'Die Kleinen bleiben mild');
+});
+
+test('Die Nacht zählt mit, welcher Gegner wie viel Schaden gemacht hat und wer zuletzt traf', () => {
+  const s = umringt(1), S = s.nacht, still = { x: 0, y: 0 }, weiter = () => { S.schon = 0; S.gegner[0].hieb = 0; S.gegner[0].x = S.x + 5; S.gegner[0].y = S.y; const vor = S.leben; N.schritt(s, still); return vor - S.leben; };
+  let summe = weiter(); summe += weiter(); assert.deepEqual(Object.keys(S.erlitten), ['daemon::nah']); assert.equal(S.erlitten['daemon::nah'].n, 2);
+  Object.assign(S.gegner[0], { art: 'vampir', z: 2, w: 0 }); summe += weiter(); assert.equal(S.letzter, 'vampir::wucht');
+  Object.assign(S.gegner[0], { art: 'gargoyle', z: 0, elite: 'flink', tt: 0 }); summe += weiter(); S.gegner[0].waechter = true; summe += weiter();
+  S.gegner = []; S.schon = 0; S.feind.push({ x: S.x, y: S.y, ax: 0, ay: 0, vx: 0, vy: 0, s: 50, rest: 1, von: 'succubus::dorn' }); const vor = S.leben; N.schritt(s, still); summe += vor - S.leben;
+  assert.deepEqual(Object.keys(S.erlitten), ['daemon::nah', 'vampir::wucht', 'gargoyle:anfuehrer:nah', 'gargoyle:waechter:nah', 'succubus::dorn']); assert.equal(S.letzter, 'succubus::dorn');
+  assert.ok(Math.abs(Object.values(S.erlitten).reduce((a, l) => a + l.summe, 0) - summe) < 1e-6, 'zusammen genau das verlorene Leben'); for (const l of Object.values(S.erlitten)) assert.ok(l.max > 0 && l.max <= l.summe + 1e-9);
+  for (const q of ['toString::nah', 'daemon:x:nah', 'daemon::x', 'daemon', 'daemon::nah:x', '', null]) assert.equal(N.quelleLesen(q), null);
+});
+
+test('Vergeltung trifft alle, die sie beim Treffer berühren, sonst niemanden', () => {
+  const ohne = umringt(3); N.schritt(ohne, { x: 0, y: 0 }); assert.ok(ohne.nacht.gegner.every(e => e.leben === 1e5));
+  const s = umringt(3, { vergeltung: 2, krit: 0 }), S = s.nacht; S.gegner.push(Object.assign({}, S.gegner[0], { nr: 950, x: 200, y: 0, v: 0 })); N.schritt(s, { x: 0, y: 0 });
+  assert.deepEqual(S.gegner.map(e => Math.round(1e5 - e.leben)), [20, 20, 20, 0]); assert.equal(Math.round(S.schadenNach.dornen), 60);
+});
+
+test('Ränge zeigen sich im Kampf: Funken durchschlagen, eine zweite Sturmkugel fliegt in die Gegenrichtung', () => {
+  const wurf = (id, r, ziele) => { const s = Stand.neu(4); N.neu(s, 1, id); const S = s.nacht; S.karten[id] = r; N.werteNeu(s); Object.assign(S.regie, { naechste: 1e4, schrein: 1e4, i: 99, fenster: 1 }); S.gegner = ziele.map(([x, y], i) => ({ nr: 900 + i, art: 'gargoyle', x, y, ax: x, ay: y, leben: 1e6, voll: 1e6, v: 0, s: 0, r: 18, t: 0, z: 0, hieb: 9, starr: 0, lang: 0, wund: 0, seit: 0 })); while (!S.schuss.length) N.schritt(s, { x: 0, y: 0 }); return s; };
+  const f = wurf('funken', 7, [[120, 0]]); assert.equal(f.nacht.schuss.length, Zb.ZAUBER.funken.werte(7).anzahl); assert.ok(f.nacht.schuss.every(p => p.durch === 2));
+  const [a, b, c] = wurf('sturmkugel', 9, [[200, 0]]).nacht.schuss; assert.ok(a && b && !c); assert.ok(Math.abs(a.vx + b.vx) < 1e-6 && a.vx > 0);
+});
+
 test('Dornen treffen nur in der Mitte der Zauberin, in alle Richtungen gleich weit', () => {
-  const trifft = (x, y) => { const s = mitZauber(3, { funken: 1 }); N.neu(s, 1); const S = s.nacht, vor = S.leben; S.feind.push({ x: S.x + x, y: S.y + y, ax: 0, ay: 0, vx: 0, vy: 0, s: 5, rest: 1 }); N.schritt(s, { x: 0, y: 0 }); return S.leben < vor; };
+  const trifft = (x, y) => { const s = mitZauber(3, { funken: 1 }); N.neu(s, 1); const S = s.nacht, vor = S.leben; S.feind.push({ x: S.x + x, y: S.y + y, ax: 0, ay: 0, vx: 0, vy: 0, s: 5, rest: 1, von: 'succubus::dorn' }); N.schritt(s, { x: 0, y: 0 }); return S.leben < vor; };
   assert.ok(trifft(0, 0)); for (let i = 0; i < 16; i++) { const c = Math.cos(i / 16 * 6.283), d = Math.sin(i / 16 * 6.283); assert.ok(trifft(c * 14.5, d * 14.5)); assert.ok(!trifft(c * 15.5, d * 15.5)); }
 });
 

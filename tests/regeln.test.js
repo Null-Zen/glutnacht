@@ -15,10 +15,35 @@ test('Zauberbaum: sechs Grundzauber, zwei je Element, jeder mit zwei Wegen', () 
   for (const id in Zb.ALLES) for (let r = 1; r <= 20; r++) { const z = Zb.ALLES[id]; endlich(z.werte(r)); for (const [k, v] of z.zeilen(z.werte(r))) assert.ok(k && !/NaN|undefined/.test(String(v)), id); }
 });
 
-test('Höherer Rang macht mehr Schaden, der Partner im Element und passende Beute auch', () => {
+// Was sich verbessert, wenn der Wert sinkt
+const weniger = ['takt'];
+test('Jeder Rang bringt jedem Zauber etwas, verschlechtert nichts, und nicht immer nur Schaden', () => {
   const W = (raenge, wegstark) => Object.assign(H.werte(H.neu(1)), { raenge, wegstark: wegstark || {} });
-  for (const id in Zb.ALLES) { const von = Zb.ALLES[id].von || id, w = r => Zb.werte(id, W({ [von]: r })).schaden; if (!w(1)) continue; for (let r = 1; r < 15; r++) assert.ok(w(r + 1) > w(r), id);
-    assert.ok(Math.abs(Zb.werte(id, W({ [von]: 5, [Zb.ZAUBER[von].partner]: 5 })).schaden / w(5) - 1 - 5 * Zb.SYNERGIE) < 1e-9, id); assert.ok(Math.abs(Zb.werte(id, W({ [von]: 5 }, { [id]: 0.3 })).schaden / w(5) - 1.3) < 1e-9, id); }
+  for (const id in Zb.ALLES) {
+    const z = Zb.ALLES[id], von = z.von || id, w = r => Zb.werte(id, W({ [von]: r })), arten = new Set();
+    for (let r = 1; r < 20; r++) {
+      const a = w(r), b = w(r + 1), neu = Object.keys(b).filter(k => Math.abs(b[k] - a[k]) > 1e-9);
+      assert.ok(neu.length, `${id} Rang ${r + 1}`); for (const k of neu) { assert.ok(weniger.includes(k) ? b[k] < a[k] && b[k] > 0.2 : b[k] > a[k], `${id} Rang ${r + 1}: ${k}`); if (r < Zb.HOECHSTRANG) arten.add(k); }
+      const [za, zb] = [z.zeilen(a), z.zeilen(b)]; assert.ok(zb.some((x, i) => String(x[1]) !== String(za[i][1])), `${id} Rang ${r + 1}: Die Karte zeigt nichts Neues`);
+    }
+    assert.ok(arten.size >= 2 && [...arten].some(k => k !== 'schaden'), id);
+    if (!w(1).schaden) continue; const w5 = w(5).schaden;
+    assert.ok(Math.abs(Zb.werte(id, W({ [von]: 5, [Zb.ZAUBER[von].partner]: 5 })).schaden / w5 - 1 - 5 * Zb.SYNERGIE) < 1e-9, id); assert.ok(Math.abs(Zb.werte(id, W({ [von]: 5 }, { [id]: 0.3 })).schaden / w5 - 1.3) < 1e-9, id);
+  }
+  // Alle sechs Grundzauber bekommen mehr Geschosse oder Ziele, eine kürzere Pause oder mehr Umkreis
+  for (const id of Zb.LISTE) assert.ok(['anzahl', 'ziele', 'takt', 'radius'].some(k => w10(id)[k] !== Zb.ZAUBER[id].werte(1)[k]), id);
+});
+const w10 = id => Zb.ZAUBER[id].werte(10);
+
+test('Zaubertempo, Umkreis und Wirkungsdauer wirken auf alle passenden Zauber', () => {
+  const W = mehr => Object.assign(H.werte(H.neu(1)), { raenge: Object.fromEntries(Zb.LISTE.map(id => [id, 10])) }, mehr);
+  for (const id in Zb.ALLES) {
+    const a = Zb.werte(id, W()), t = Zb.werte(id, W({ zaubertempo: 0.25 })), u = Zb.werte(id, W({ weite: 0.2 })), d = Zb.werte(id, W({ dauer: 0.1 }));
+    if (a.takt && id !== 'glutspur') assert.ok(Math.abs(t.takt - a.takt / 1.25) < 1e-9, id);
+    if (a.radius || a.dick) assert.ok(['radius', 'dick'].some(k => a[k] && Math.abs(u[k] - a[k] * 1.2) < 1e-9), id);
+    for (const k of ['dauer', 'starr', 'langsam']) if (a[k]) assert.ok(Math.abs(d[k] - a[k] * 1.1) < 1e-9, id + k);
+  }
+  const viel = Zb.werte('frostring', W({ dauer: 3, besonders: { dauerfrost: true } })); assert.ok(viel.starr < viel.takt, 'Frostring lässt nie dauerhaft erstarren');
 });
 
 test('Beute: 20.000 Stücke sind gültig, benannt und passen in ihre Grenzen', () => {
@@ -75,12 +100,13 @@ test('Händlerin: Preis wird bezahlt, Art stimmt, ohne Gold gibt es nichts', () 
 });
 
 test('Talente: Kaufen kostet Gold, wirkt auf den richtigen Wert und endet beim letzten Rang', () => {
-  assert.equal(Ta.LISTE.length, 8);
+  assert.equal(Ta.LISTE.length, 12);
   for (const id of Ta.LISTE) {
     const P = H.neu(3), t = Ta.TALENTE[id], vor = H.werte(P); assert.equal(H.talentKaufen(P, id), false, 'ohne Gold nichts'); P.gold = 10000;
-    for (let r = 1; r <= Ta.KAUFBAR; r++) { const k = H.talentPreis(P, id), g = P.gold; assert.equal(k, Ta.PREISE[r - 1]); assert.ok(H.talentKaufen(P, id)); assert.equal(g - P.gold, k); assert.ok(Math.abs(H.werte(P)[t.stat] - vor[t.stat] - t.je * r) < 1e-9, id); assert.ok(!/NaN|undefined/.test(Ta.text(id, r))); }
+    for (let r = 1; r <= Ta.KAUFBAR; r++) { const k = H.talentPreis(P, id), g = P.gold; assert.equal(k, Ta.PREISE[r - 1]); assert.ok(H.talentKaufen(P, id)); assert.equal(g - P.gold, k); for (const w of t.werte) assert.ok(Math.abs(H.werte(P)[w.stat] - vor[w.stat] - w.je * r) < 1e-9, id); assert.equal(Ta.zeilen(id, r).length, t.werte.length); assert.ok(Ta.zeilen(id, r).every(z => /\d/.test(z[1]) && !/NaN|undefined/.test(z.join())), id); }
     const g = P.gold; assert.equal(H.talentKaufen(P, id), false); assert.equal(P.gold, g);
-    assert.ok(Math.abs(H.werte(P, { talente: { [id]: 40 } })[t.stat] - vor[t.stat] - t.je * Ta.HOECHST) < 1e-9, 'Höchstrang gilt für alles zusammen');
+    for (const w of t.werte) assert.ok(Math.abs(H.werte(P, { talente: { [id]: 40 } })[w.stat] - vor[w.stat] - w.je * Ta.HOECHST) < 1e-9, 'Höchstrang gilt für alles zusammen');
+    assert.ok(t.werte.every(w => w.stat !== 'gold'), 'keine Fertigkeit für mehr Gold');
   }
   assert.equal(H.talentKaufen(Object.assign(H.neu(1), { gold: 999 }), 'toString'), false);
 });

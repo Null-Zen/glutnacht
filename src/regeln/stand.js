@@ -1,7 +1,7 @@
 // Spielstand: ein JSON-Objekt { version, profil, nacht, optionen }. Lesen, prüfen, umwandeln.
 (function (G) {
   'use strict';
-  const VERSION = 7;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 8;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 1;   // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const { Heldin, Beute, Zauber, Talente } = G;
 
@@ -95,6 +95,16 @@
       if (S && typeof S === 'object') { S.entdeckt = []; if (S.regie && typeof S.regie === 'object') S.regie.fenster = 0; }
       roh.version = 7;
       return roh;
+    },
+    // Version 8: Schonfrist nach einem Treffer. Die Nacht zählt mit, wer die Zauberin verletzt
+    7(roh) {
+      const S = roh.nacht;
+      if (S && typeof S === 'object') {
+        S.schon = 0; S.erlitten = {}; S.letzter = '';
+        if (Array.isArray(S.feind)) for (const p of S.feind) if (p && typeof p === 'object') p.von = 'succubus::dorn';
+      }
+      roh.version = 8;
+      return roh;
     }
   };
 
@@ -129,7 +139,7 @@
   // Prüft eine laufende Nacht auf Vollständigkeit. Im Zweifel wird nur sie verworfen.
   function nachtPruefen(S) {
     if (!S || typeof S !== 'object' || S.v !== NACHTVERSION) return null;
-    const muster = { zufall: 0, nr: 0, zeit: 0, grad: 0, x: 0, y: 0, leben: 0, stufe: 0, erf: 0, offen: 0, splitter: 0 };
+    const muster = { zufall: 0, nr: 0, zeit: 0, grad: 0, x: 0, y: 0, leben: 0, schon: 0, stufe: 0, erf: 0, offen: 0, splitter: 0 };
     for (const k in muster) if (!Number.isFinite(S[k])) return null;
     // Unsinnig große Zähler ließen das Spiel endlos nachrechnen
     if (Math.abs(S.erf) > 1e6 || S.stufe < 1 || S.stufe > 1000 || Math.abs(S.offen) > 100 || S.splitter < 0 || S.splitter > 100 || S.zeit < 0 || S.zeit > G.Nacht.SCHRITTE * 86400) return null;
@@ -137,10 +147,12 @@
     for (const k of ['gegner', 'schuss', 'feind', 'felder', 'funde', 'orte', 'dinge', 'lichter', 'entdeckt']) if (!Array.isArray(S[k])) return null;
     for (const k of ['gegner', 'schuss', 'feind', 'felder', 'funde', 'orte', 'lichter']) if (!S[k].every(e => e && Number.isFinite(e.x) && Number.isFinite(e.y))) return null;
     if (!S.gegner.every(e => G.Nacht.ARTEN[e.art] && Number.isFinite(e.leben) && Number.isFinite(e.r))) return null;
+    if (!S.feind.every(p => G.Nacht.quelleLesen(p.von)) || (S.letzter !== '' && !G.Nacht.quelleLesen(S.letzter))) return null;
+    if (!Object.entries(S.erlitten).every(([q, l]) => G.Nacht.quelleLesen(q) && l && ['n', 'summe', 'max'].every(k => Number.isFinite(l[k])))) return null;
     if (!S.entdeckt.every(w => typeof w === 'string' && Object.hasOwn(Zauber.WEGE, w))) return null;
     if (!S.orte.every(o => o.art === 'truhe' || (o.art === 'schrein' && Object.hasOwn(G.Nacht.SEGEN, o.segen)) || (o.art === 'fenster' && (o.birgt === '' || (typeof o.birgt === 'string' && Object.hasOwn(Zauber.WEGE, o.birgt))) && Number.isFinite(o.waechter) && Number.isFinite(o.rest)))) return null;
     if (!S.funde.every(f => f.art !== 'ding' || Beute.gueltig(f.ding))) return null;
-    for (const k of ['karten', 'talente', 'wach', 'wege', 'takt', 'segen', 'regie', 'schadenNach']) if (!S[k] || typeof S[k] !== 'object') return null;
+    for (const k of ['karten', 'talente', 'wach', 'wege', 'takt', 'segen', 'regie', 'schadenNach', 'erlitten']) if (!S[k] || typeof S[k] !== 'object') return null;
     if (!['naechste', 'i', 'schrein', 'fenster'].every(k => Number.isFinite(S.regie[k]) && Math.abs(S.regie[k]) < 1e5)) return null;
     if (!Object.keys(S.karten).concat(Object.keys(S.wach)).every(id => Zauber.ZAUBER[id])) return null;
     if (!Object.values(S.karten).every(r => Number.isInteger(r) && r >= 0 && r <= Zauber.HOECHSTRANG)) return null;

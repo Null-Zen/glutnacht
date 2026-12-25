@@ -96,7 +96,7 @@
       const F = {
         aufgeben: ['Nacht aufgeben?', 'Deine Beute und die Hälfte des Goldes behältst du.', 'aufgeben', 'Aufgeben'],
         aufraeumen: ['Rucksack aufräumen?', (() => { const w = H.entbehrlich(P); return `${w.length === 1 ? 'Ein Stück ist schwächer' : w.length + ' Stücke sind schwächer'} als das, was du trägst. Verkauf bringt ${zahl(w.reduce((s, d) => s + Be.preis(d), 0))} Gold. Meisterliches und Sagenhaftes bleibt.`; })(), 'aufraeumen', 'Verkaufen'],
-        neues: ['Das ist neu', 'Wege kaufst du nicht mehr, du entdeckst sie. In jeder Nacht leuchten weit draußen zwei zerbrochene Fenster. Besiege den Wächter davor, dann gehört dir der Weg für immer, und der passende Zauber entwickelt sich sofort.</p><p>Wege, die du schon hattest, bleiben dir. Gold kauft Talente und die Ware der Händlerin.', '', ''],
+        neues: ['Das ist neu', 'Jeder Rang bringt einem Zauber jetzt etwas Eigenes, zum Beispiel ein weiteres Geschoss, eine kürzere Pause oder einen größeren Umkreis. Nach einem Treffer bist du einen Augenblick lang unverwundbar. Dafür schlagen Gegner härter zu, je länger die Nacht dauert.</p><p>Bei der Händlerin gibt es vier neue Talente, und die Dornenhaut schlägt zurück.</p><p>Wege kaufst du nicht mehr. Du entdeckst sie in den zerbrochenen Fenstern weit draußen in der Ruine.', '', ''],
         loeschen: ['Spielstand löschen?', 'Talente, Wege, Beute und Gold sind dann weg. Das lässt sich nicht rückgängig machen.', 'loeschen', 'Endgültig löschen']
       }[b.was];
       i = `<h3 class="frage">${F[0]}</h3><p>${F[1]}</p><div class="knoepfe">${F[2] ? knopf(F[2], F[3], b.was === 'loeschen' ? 'gefahr' : 'glut') + knopf('zu', 'Zurück', 'still') : knopf('zu', 'Verstanden', 'glut')}</div>`;
@@ -159,7 +159,7 @@
     const P = stand.profil, voll = P.rucksack.length >= H.RUCKSACK, leer = P.ware < 1;
     const talente = Ta.LISTE.map(id => {
       const t = TALENTE[id], n = P.talente[id] || 0, k = H.talentPreis(P, id);
-      return `<button class="talent" data-tat="talent:${id}"${!k || P.gold < k ? ' disabled' : ''}>${medaillon(id, 52)}<span><b>${t.name}</b><span>${t.was} ${n ? Ta.text(id, n) : ''}${n && k ? ' → ' : ''}${k ? `<strong>${Ta.text(id, n + 1)}</strong>` : ''}</span>
+      return `<button class="talent" data-tat="talent:${id}"${!k || P.gold < k ? ' disabled' : ''}>${medaillon(id, 44)}<span><b>${t.name}</b>${Ta.zeilen(id, n).map(([was, jetzt], i) => `<span>${was} ${n ? jetzt : ''}${n && k ? ' → ' : ''}${k ? `<strong>${Ta.zeilen(id, n + 1)[i][1]}</strong>` : ''}</span>`).join('')}
         <span class="unten"><i class="raenge" aria-label="Rang ${n} von ${Ta.KAUFBAR}">${'<u class="an"></u>'.repeat(n)}${'<u></u>'.repeat(Ta.KAUFBAR - n)}</i>${k ? `<em>${klein('gold', 18)}${zahl(k)}</em>` : '<em>voll</em>'}</span></span></button>`;
     }).join('');
     return `${kopfzeile(P, 'Händlerin')}<div class="rollen"><h3>Talente</h3><p class="einleitung">Wirken immer, vom ersten Schritt an.</p><div class="talente">${talente}</div>
@@ -188,9 +188,10 @@
   function regeln() {
     const g = (n, t) => `<li>${figur(n, 50)}<span>${t}</span></li>`;
     return `<h3>Worum es geht</h3><p>Überstehe eine Nacht in der Burgruine. Nach ${N.DAUER / 60} Minuten reißt der Himmel auf, und der stärkste Gegner kommt herab. Besiegst du ihn, graut der Morgen und die Nacht ist gewonnen.</p>
-      <h3>Laufen und zaubern</h3><p>Lege den Finger irgendwo aufs Feld und ziehe in die Richtung, in die du laufen willst. Schon eine kleine Bewegung genügt, die Zauberin läuft immer mit vollem Tempo. Lässt du los, bleibt sie stehen. Zaubern geht von allein. Berühren dich Gegner oder Dornen, verlierst du Leben. Der rote Balken unter der Zauberin zeigt, wie viel noch da ist.</p>
+      <h3>Laufen und zaubern</h3><p>Lege den Finger irgendwo aufs Feld und ziehe in die Richtung, in die du laufen willst. Schon eine kleine Bewegung genügt, die Zauberin läuft immer mit vollem Tempo. Lässt du los, bleibt sie stehen. Zaubern geht von allein. Berühren dich Gegner oder Dornen, verlierst du Leben. Der rote Balken unter der Zauberin zeigt, wie viel noch da ist. Nach jedem Treffer wird sie kurz durchscheinend. In dieser Schonfrist von einer Viertelsekunde kann ihr nichts etwas anhaben. Berühren sie mehrere Gegner, trifft der stärkste.</p>
       <h3>Glut und Karten</h3><p>Besiegte Gegner lassen Glut fallen. Ist der Balken oben voll, steigst du auf und wählst eine von drei Karten. Karten gelten nur für diese Nacht. Zweimal je Nacht darfst du neu mischen.</p>
       <h3>Schlafende Zauber</h3><p>Vor der Nacht wählst du einen Zauber. Nur er ist von Anfang an wach. Die anderen fünf schlafen, bis du sie mit einer Karte weckst. Jeder erwacht mit Rang 1, Ausrüstung legt Ränge dazu.</p>
+      <h3>Ränge</h3><p>Jeder Rang bringt einem Zauber etwas anderes: mehr Schaden, ein weiteres Geschoss, eine kürzere Pause, einen größeren Umkreis, längere Wirkung oder mehr Ziele. Die Karte zeigt, was sich ändert. Über Karten sind ${HOECHSTRANG} Ränge möglich, mit Ausrüstung noch mehr.</p>
       <p>Solange etwas schläft, weckt mindestens eine der Karten einen Zauber. Die übrigen geben einem wachen Zauber einen Rang oder stärken ein Talent. Karten bringen einen Zauber bis Rang ${HOECHSTRANG}, mehr geht nur mit Ausrüstung. Nach der Nacht sind die Karten verbraucht.</p>
       <h3>Entwickeln</h3><p>Bei jedem zweiten besiegten Anführer liegt ein leuchtender Splitter. Hebst du ihn auf, entwickelst du sofort einen wachen Zauber deiner Wahl, für den du einen Weg kennst. Jeder Grundzauber hat zwei Wege. Kennst du beide, wählst du einen aus. Er gilt bis zum Ende der Nacht und bekommt weiter die Ränge des Grundzaubers.</p>
       <p>Kann sich nichts entwickeln, füllt der Splitter die Hälfte deines Lebens auf und bringt ${N.SPLITTERGOLD} Gold.</p>
@@ -198,11 +199,11 @@
       <h3>Zerbrochene Fenster</h3><p>Nach ${N.FENSTER.ab === 1 ? 'einer Minute' : N.FENSTER.ab + ' Minuten'} leuchten weit draußen zwei zerbrochene Fenster auf, in verschiedenen Richtungen. Die Farbe der Pfeile verrät das Element. Kommst du näher, erwacht ein steinerner Wächter. Läufst du fort, kehrt er zurück und behält seine Wunden. Ist eines der Fenster geschafft, wird der Wächter des anderen viel stärker.</p>
       <p>Besiegst du ihn, setzt sich das Fenster zusammen, und du entdeckst einen neuen Weg. Er gehört dir für immer, auch wenn du die Nacht verlierst. Der passende Zauber entwickelt sich sofort, ein schlafender erwacht dabei. Hat er sich in dieser Nacht schon entwickelt, bekommst du einen Splitter. Kennst du alle Wege, bergen die Fenster meisterliche Beute.</p>
       <h3>Zauberbaum</h3><p>Er zeigt innen die sechs Grundzauber und außen ihre Wege. Was du noch nicht entdeckt hast, bleibt dunkel. Die beiden Zauber eines Elements stärken sich gegenseitig, wenn beide wach sind: je Rang ${pz(Zb.SYNERGIE)} mehr Schaden.</p>
-      <h3>Talente</h3><p>Talente wirken immer, ohne dass du sie wecken musst. Bei der Händlerin kaufst du mit Gold bis zu ${Ta.KAUFBAR} Ränge je Talent. In der Nacht geben Karten je ${Ta.JE_KARTE} Ränge dazu, auch für Talente, die du noch nicht hast. Höher als Rang ${Ta.HOECHST} geht es nicht.</p>
+      <h3>Talente</h3><p>Talente wirken immer, ohne dass du sie wecken musst. Bei der Händlerin kaufst du mit Gold bis zu ${Ta.KAUFBAR} Ränge je Talent. In der Nacht geben Karten je ${Ta.JE_KARTE} Ränge dazu, auch für Talente, die du noch nicht hast. Höher als Rang ${Ta.HOECHST} geht es nicht. Vergeltung wirft den Schaden vervielfacht auf alle zurück, die dich beim Treffer berühren. Finderglück lässt mehr und bessere Beute fallen. Wirkungsdauer verlängert alles, was brennt, hagelt, treibt, bremst oder erstarren lässt.</p>
       <h3>Beute</h3><p>Das erste Stück jeder Nacht fällt spätestens beim ${N.ERSTES}. Gegner. Ein Lichtstrahl zeigt, wo etwas liegt. Je mehr Strahlen das Fenster hat, desto besser ist das Stück: schlicht, verzaubert, meisterlich, sagenhaft. Sagenhafte Stücke haben eine eigene Wirkung. Der grüne Pfeil bedeutet: vermutlich stärker als das, was du trägst.</p>
       <p>Anlegen kannst du jederzeit, auch mitten in der Nacht: über die Pause oder mit einem Tipp auf die Meldung, die nach dem Aufsammeln unten erscheint. Bei Ringen wählst du, mit welcher Hand du vergleichst und wo du anlegst. Der Rucksack fasst ${H.RUCKSACK} Stücke. Was nicht mehr hineinpasst, wird zu Gold.</p>
       <h3>Truhen und Schreine</h3><p>Jeder besiegte Anführer lässt eine Truhe mit Beute und Gold zurück. Lauf zu ihr hin, dann öffnet sie sich. Gewinnst du die Nacht, gehört dir auch der Inhalt der Truhen, die noch zu sind. Schreine tauchen von selbst auf und segnen dich ${N.SEGENSDAUER} Sekunden lang: ${Object.values(N.SEGEN).map(s => s.text.replace(/^(Doppelte|Halber)/, w => w.toLowerCase())).join(', ')}. Pfeile am Rand zeigen den Weg.</p>
-      <h3>Wer dich jagt</h3><ul class="arten">${g('daemon', 'Kommt langsam, aber nie allein.')}${g('fledermaus', 'Schnell und zerbrechlich, taucht in Schwärmen auf.')}${g('succubus', 'Hält Abstand. Leuchtet ihre Kugel hell auf, wirft sie gleich einen Dorn.')}${g('gargoyle', 'Aus Stein: zäh, langsam, schlägt hart zu.')}${g('vampir', 'Duckt sich unter seinen Umhang, dann springt er. Weich zur Seite aus.')}${g('engel', 'Wartet am Ende der Nacht. Zeigt er eine rote Bahn, stürmt er gleich los. Bläht er sich auf, fliegt ein Kranz aus Dornen: Lauf durch eine Lücke.')}</ul>
+      <h3>Wer dich jagt</h3><p>Je länger die Nacht dauert, desto zäher werden die Gegner und desto härter schlagen sie zu.</p><ul class="arten">${g('daemon', 'Kommt langsam, aber nie allein.')}${g('fledermaus', 'Schnell und zerbrechlich, taucht in Schwärmen auf.')}${g('succubus', 'Hält Abstand. Leuchtet ihre Kugel hell auf, wirft sie gleich einen Dorn.')}${g('gargoyle', 'Aus Stein: zäh, langsam, schlägt hart zu.')}${g('vampir', 'Duckt sich unter seinen Umhang, dann springt er und trifft besonders hart. Weich zur Seite aus.')}${g('engel', 'Wartet am Ende der Nacht. Zeigt er eine rote Bahn, stürmt er gleich los und trifft mit voller Wucht. Bläht er sich auf, fliegt ein Kranz aus Dornen: Lauf durch eine Lücke.')}</ul>
       <h3>Anführer</h3><p>Sie sind größer, golden umrandet und lassen immer eine Truhe zurück, jeder zweite auch einen Splitter. Manche sind besonders schnell oder zäh. Umgibt sie blaues Licht, macht ihre Nähe dich langsam. Umgibt sie violettes Licht, werfen sie ab und zu drei Dornen auf dich. Kurz vorher blähen sie sich auf.</p>
       <h3>Wenn die Nacht endet</h3><p>Beute behältst du immer. Fällst du oder gibst du auf, bleibt nur die Hälfte des Goldes. Eine gewonnene Nacht öffnet die nächste: ${H.GRADE.map(x => x.name).join(', ')}. Dort sind die Gegner viel stärker und die Beute besser.</p>
       <h3>Händlerin</h3><p>Neben Talenten verkauft sie unbekannte Stücke der Art, die du dir aussuchst, mindestens verzaubert. Nach jeder Nacht, die länger als eine Minute dauert, hat sie wieder ${H.WARE} Stücke. Sagenhaftes findest du nur in der Nacht. Verkaufen kannst du im Rucksack, wenn du ein Stück antippst.</p>`;
@@ -226,12 +227,12 @@
       if (id[0] === '+') { const g = id.slice(1); return karte(g, 'karte:' + i, `Zu ${N.offeneWege(stand, g).map(w => WEGE[w].name).join(' oder ')}`, [], 'Rang ' + S.W.raenge[g], gr); }
       if (id[0] === '*') return karte(id, 'karte:' + i, { '*heilung': 'Füllt dein Leben ganz auf.', '*gold': '60 Gold auf die Hand.', '*sog': 'Zieht alle Glut heran, die herumliegt.' }[id], [], 'Gabe');
       const nach = N.mitKarte(stand, id);
-      if (TALENTE[id]) { const a = Ta.rang(id, P.talente, S.talente), b = Ta.rang(id, P.talente, nach.talente); return karte(id, 'karte:' + i, '', [[TALENTE[id].was, a ? Ta.text(id, a) : null, Ta.text(id, b)]], 'Talent'); }
+      if (TALENTE[id]) { const a = Ta.rang(id, P.talente, S.talente), b = Ta.rang(id, P.talente, nach.talente); return karte(id, 'karte:' + i, '', Ta.zeilen(id, b).map(([was, v], j) => [was, a ? Ta.zeilen(id, a)[j][1] : null, v]), 'Talent'); }
       const neu = H.werte(P, nach);
       if (WEGE[id]) return karte(id, 'karte:' + i, WEGE[id].text, einer ? WEGE[id].zeilen(Zb.werte(id, neu)).map(([k, v]) => [k, null, v]).slice(0, 3) : [], einer ? '' : 'für ' + ZAUBER[WEGE[id].von].name, gr);
       // Hat sich der Zauber entwickelt, zeigt die Karte, was der Rang seinem Weg bringt
-      const n = r[id] || 0, g = S.wege[id] || id, z = ALLES[g];
-      const b = z.zeilen(Zb.werte(g, neu)), a = S.W.raenge[id] ? z.zeilen(Zb.werte(g, S.W)) : null;
+      const n = r[id] || 0, g = S.wege[id] || id, z = ALLES[g], alles = W => Zb.formen(id, S.wege[id]).flatMap(f => ALLES[f].zeilen(Zb.werte(f, W)));
+      const b = alles(neu), a = S.W.raenge[id] ? alles(S.W) : null;
       const zeilen = b.map(([k, v], j) => [k, a ? a[j][1] : null, v]).filter(x => x[1] !== x[2]).slice(0, a ? 4 : 3);
       if (N.schlaeft(stand, id)) return karte(id, 'karte:' + i, z.text, [['Rang', null, neu.raenge[id]]].concat(zeilen.slice(0, 2)), 'Erwecken');
       return karte(g, 'karte:' + i, a ? '' : z.text, zeilen, `Rang ${n} → ${n + 1}`);
@@ -247,17 +248,29 @@
     const b = anzahlBesser(stand.profil);
     return `<div class="tafel rollen"><h2>Pause</h2><p class="einleitung">${zeit(S.zeit / N.SCHRITTE)} von ${zeit(N.DAUER)}, ${H.GRADE[S.grad].name}</p><div class="stapel">${knopf('weiter', 'Weiterspielen', 'glut')}${knopf('unter:ausruestung', 'Ausrüstung' + (b ? ` <em>${b}</em>` : ''), '')}${knopf('unter:baum', 'Zauber dieser Nacht', '')}${knopf('unter:regeln', 'Regeln', '')}${knopf('option:ton', stand.optionen.ton ? 'Töne ausschalten' : 'Töne einschalten', 'still')}${knopf('insLager', 'Ins Lager (Nacht bleibt gespeichert)', 'still')}</div></div>`;
   }
+  // Woher der Schaden kam: Bild des Gegners statt eines Namens, dazu Rang und Art des Treffers
+  function verursacher(S) {
+    const l = Object.entries(S.erlitten).sort((a, b) => b[1].summe - a[1].summe); if (!l.length) return '';
+    const max = l[0][1].summe, summe = l.reduce((a, x) => a + x[1].summe, 0), rund = x => zahl(Math.max(1, Math.round(x)));
+    return `<h3>Erlittener Schaden <small>${rund(summe)}</small></h3><ul class="staerkste erlitten">${l.map(([q, x]) => {
+      const { art, rang, weise } = N.quelleLesen(q), was = { nah: 'Berührung', dorn: 'Dorn', wucht: art === 'engel' ? 'Ansturm' : 'Sprung' }[weise];
+      const wer = art === 'engel' ? 'Endgegner' : { anfuehrer: 'Anführer', waechter: 'Wächter' }[rang];
+      return `<li>${figur(art, 34)}<span><i style="width:${x.summe / max * 100}%"></i><b>${wer ? wer + ', ' + was : was}</b><small>${x.n} Treffer${x.n > 1 ? ', stärkster ' + rund(x.max) : ''}${!S.ergebnis.sieg && q === S.letzter && S.leben <= 0 ? ' · tödlich' : ''}</small></span><em>${rund(x.summe)}</em></li>`;
+    }).join('')}</ul>`;
+  }
+
   function ende(stand) {
     const S = stand.nacht, E = S.ergebnis, P = stand.profil;
     const top = Object.entries(S.schadenNach).sort((a, b) => b[1] - a[1]).slice(0, 5), max = top.length ? top[0][1] : 1;
     const stuecke = S.dinge.slice().sort((a, b) => b.guete - a.guete);
-    return `<div class="voll ende ${E.sieg ? 'sieg' : ''}"><div class="rollen"><h2>${E.sieg ? 'Der Morgen graut' : 'Die Ruine behält dich'}</h2>
+    // Die Kopfzeile bleibt beim Blättern stehen: So ist auf jedem Bildschirmfoto zu sehen, um welche Nacht es geht
+    return `<div class="voll ende ${E.sieg ? 'sieg' : ''}"><p class="welche"><b>Nacht ${zahl(P.bilanz.naechte)}</b> · ${H.GRADE[S.grad].name} · ${zeit(S.zeit / N.SCHRITTE)} · Stufe ${S.stufe} · ${sicher(G.FASSUNG || 'Entwicklung')}</p><div class="rollen"><h2>${E.sieg ? 'Der Morgen graut' : 'Die Ruine behält dich'}</h2>
       <p class="einleitung">${E.sieg ? 'Du hast die Nacht überstanden.' : `Du hast ${zeit(S.zeit / N.SCHRITTE)} durchgehalten. Die Beute gehört dir.`}</p>
       ${S.entdeckt.length ? `<p class="freigabe">Entdeckt: ${liste(S.entdeckt.map(w => WEGE[w].name))}</p>` : ''}
       ${E.neuerGrad ? `<p class="freigabe">Neu geöffnet: ${H.GRADE[P.freierGrad].name}</p>` : ''}
       <dl class="bilanz"><dt>Besiegt</dt><dd>${zahl(S.besiegt)}</dd><dt>Anführer</dt><dd>${S.anfuehrer}</dd><dt>Gold</dt><dd>+${zahl(E.gold)}</dd></dl>
       <h3>Beute <small>${stuecke.length}</small></h3>${stuecke.length ? `<div class="raster">${stuecke.map(d => `<div class="zelle g${d.guete}${d.gold ? ' weg' : ''}" title="${sicher(d.name)}">${fenster(d, 56)}</div>`).join('')}</div>` : '<p class="einleitung">Diesmal nichts.</p>'}
-      ${top.length ? `<h3>Stärkste Zauber</h3><ul class="staerkste">${top.map(([id, v]) => `<li>${ALLES[id] ? medaillon(id, 34) : klein('dornfeind', 30)}<span><i style="width:${v / max * 100}%"></i><b>${ALLES[id] ? ALLES[id].name : 'Dornen'}</b></span><em>${zahl(v)}</em></li>`).join('')}</ul>` : ''}</div>
+      ${top.length ? `<h3>Stärkste Zauber</h3><ul class="staerkste">${top.map(([id, v]) => `<li>${ALLES[id] ? medaillon(id, 34) : klein('dornfeind', 30)}<span><i style="width:${v / max * 100}%"></i><b>${ALLES[id] ? ALLES[id].name : 'Vergeltung'}</b></span><em>${zahl(v)}</em></li>`).join('')}</ul>` : ''}${verursacher(S)}</div>
       <div class="unterfuss">${knopf('abschluss', 'Ins Lager', 'glut')}</div></div>`;
   }
 

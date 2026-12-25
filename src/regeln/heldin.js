@@ -6,8 +6,8 @@
   // leben, schaden: Faktoren für alle Gegner. anf: weiterer Faktor für das Leben der Anführer, damit ihre Splitter erreichbar bleiben
   const GRADE = [
     { id: 0, name: 'Zwielicht', leben: 1, schaden: 1, beute: 0, lohn: 1 },
-    { id: 1, name: 'Mitternacht', leben: 4.4, schaden: 2.3, beute: 13, lohn: 1.8 },
-    { id: 2, name: 'Schwarznacht', leben: 19, schaden: 5, anf: 0.5, beute: 26, lohn: 3 }
+    { id: 1, name: 'Mitternacht', leben: 5.2, schaden: 2.2, beute: 13, lohn: 1.8 },
+    { id: 2, name: 'Schwarznacht', leben: 25, schaden: 5.1, anf: 0.5, beute: 26, lohn: 3 }
   ];
 
   function neu(seed) {
@@ -101,10 +101,10 @@
     const { karten, talente, wach, wege } = nacht || {};
     const W = {
       leben: 100, regen: 0.3, ruestung: 0, tempo: 0, zaubertempo: 0, schaden: 0,
-      glut: 0, frost: 0, sturm: 0, krit: 0.05, kritschaden: 0.5, weite: 0, sammeln: 0, fund: 0, gold: 0, erfahrung: 0,
+      glut: 0, frost: 0, sturm: 0, krit: 0.05, kritschaden: 0.5, weite: 0, dauer: 0, vergeltung: 0, sammeln: 0, fund: 0, gold: 0, erfahrung: 0,
       lebenjetod: 0, alle: 0, glutrang: 0, frostrang: 0, sturmrang: 0, raenge: {}, besonders: {}, wegstark: {}
     };
-    for (const id of Talente.LISTE) W[Talente.TALENTE[id].stat] += Talente.TALENTE[id].je * Talente.rang(id, P.talente, talente);
+    for (const id of Talente.LISTE) for (const w of Talente.TALENTE[id].werte) W[w.stat] += w.je * Talente.rang(id, P.talente, talente);
     const extra = {};
     for (const p in P.angelegt) {
       const d = P.angelegt[p];

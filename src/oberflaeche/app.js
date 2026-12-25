@@ -19,7 +19,7 @@
     try { text = localStorage.getItem(SCHLUESSEL); } catch (e) { /* kein Speicher verfügbar */ }
     const { stand, meldung, von } = Stand.lesen(text, same());
     A.stand = stand;
-    if (von < 7 && stand.profil.bilanz.naechte) A.blatt = { art: 'frage', was: 'neues' };
+    if (von < 8 && stand.profil.bilanz.naechte) A.blatt = { art: 'frage', was: 'neues' };
     if (meldung === 'defekt' || meldung === 'zukunft') {
       // Den unlesbaren Stand aufheben, statt ihn zu überschreiben
       try { localStorage.setItem(ALT, text); } catch (e) { /* egal */ }

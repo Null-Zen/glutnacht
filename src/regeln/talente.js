@@ -7,23 +7,30 @@
 
   const f1 = x => (Math.round(x * 10) / 10).toFixed(1).replace('.', ',').replace(',0', '');
   const pz = x => Math.round(x * 100) + '\u00a0%';
-  // stat: Wert der Zauberin in Heldin.werte, je: Zuwachs je Rang
+  const mal = x => '×' + f1(x);
+  // was: Beschriftung, stat: Wert der Zauberin in Heldin.werte, je: Zuwachs je Rang. Ein Talent kann mehrere Werte stärken
+  const T = (name, ...werte) => ({ name, werte: werte.map(([was, stat, je, form]) => ({ was, stat, je, form: form || pz })) });
   const TALENTE = {
-    leben: { name: 'Lebenskraft', was: 'Leben', stat: 'leben', je: 10, form: f1 },
-    regen: { name: 'Genesung', was: 'Leben je Sekunde', stat: 'regen', je: 0.2, form: f1 },
-    ruestung: { name: 'Dicke Haut', was: 'Rüstung', stat: 'ruestung', je: 5, form: f1 },
-    schaden: { name: 'Zauberkraft', was: 'Schaden', stat: 'schaden', je: 0.05, form: pz },
-    krit: { name: 'Scharfblick', was: 'Volltreffer', stat: 'krit', je: 0.02, form: pz },
-    tempo: { name: 'Leichtfuß', was: 'Lauftempo', stat: 'tempo', je: 0.03, form: pz },
-    sammeln: { name: 'Langer Arm', was: 'Sammelweite', stat: 'sammeln', je: 0.1, form: pz },
-    erfahrung: { name: 'Wissensdurst', was: 'mehr Glut', stat: 'erfahrung', je: 0.04, form: pz }
+    leben: T('Lebenskraft', ['Leben', 'leben', 10, f1]),
+    regen: T('Genesung', ['Leben je Sekunde', 'regen', 0.2, f1]),
+    ruestung: T('Dornenhaut', ['Rüstung', 'ruestung', 5, f1], ['Vergeltung', 'vergeltung', 1, mal]),
+    tempo: T('Leichtfuß', ['Lauftempo', 'tempo', 0.03]),
+    schaden: T('Zauberkraft', ['Schaden', 'schaden', 0.05]),
+    krit: T('Scharfblick', ['Volltreffer', 'krit', 0.02]),
+    zaubertempo: T('Flinke Finger', ['Zaubertempo', 'zaubertempo', 0.04]),
+    weite: T('Weiter Kreis', ['Umkreis', 'weite', 0.05]),
+    dauer: T('Langer Atem', ['Wirkungsdauer', 'dauer', 0.06]),
+    sammeln: T('Langer Arm', ['Sammelweite', 'sammeln', 0.1]),
+    fund: T('Glückskind', ['Finderglück', 'fund', 0.08]),
+    erfahrung: T('Wissensdurst', ['mehr Glut', 'erfahrung', 0.04])
   };
   for (const id in TALENTE) TALENTE[id].id = id;
   const LISTE = Object.keys(TALENTE);
 
   // gekauft und karten: { Talent: Ränge }
   const rang = (id, gekauft, karten) => Math.min(HOECHST, ((gekauft && gekauft[id]) || 0) + ((karten && karten[id]) || 0));
-  const text = (id, r) => '+' + TALENTE[id].form(TALENTE[id].je * r);
+  // Beschriftung und Wert je Zeile, so wie das Talent mit Rang r wirkt
+  const zeilen = (id, r) => TALENTE[id].werte.map(w => [w.was, (w.form === mal ? '' : '+') + w.form(w.je * r)]);
 
-  G.Talente = { TALENTE, LISTE, KAUFBAR, HOECHST, JE_KARTE, PREISE, rang, text };
+  G.Talente = { TALENTE, LISTE, KAUFBAR, HOECHST, JE_KARTE, PREISE, rang, zeilen };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

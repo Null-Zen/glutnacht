@@ -10,7 +10,7 @@ if (!isMainThread) {
     stand.profil.grad = stand.profil.freierGrad;
     let meiste = 0;
     const S = G.KI.spieler.nacht(stand, b * 777 + n * 13 + 1, s => { meiste = Math.max(meiste, s.nacht.gegner.length); });
-    reihe.push({ grad: S.grad, sieg: S.ergebnis.sieg, min: S.zeit / 1800, st: S.stufe, k: S.besiegt, d: S.dinge.length, p: Object.keys(stand.profil.wege).length, g: S.ergebnis.gold, m: meiste });
+    reihe.push({ grad: S.grad, sieg: S.ergebnis.sieg, min: S.zeit / 1800, st: S.stufe, k: S.besiegt, d: S.dinge.length, p: Object.keys(stand.profil.wege).length, g: S.ergebnis.gold, m: meiste, e: S.erlitten, l: S.ergebnis.sieg ? '' : S.letzter });
     stand.nacht = null;
   }
   parentPort.postMessage(reihe);
@@ -33,6 +33,12 @@ if (!isMainThread) {
         console.log(String(i + 1).padStart(2) + '  ' + r.map(x => 'ZMS'[x.grad] + (x.sieg ? '*' : ' ') + x.min.toFixed(1).padStart(4)).join(' ') +
           '  Karten ' + m(x => x.st) + '  besiegt ' + m(x => x.k) + '  Beute ' + m(x => x.d) + '  Gold ' + m(x => x.g) + '  Wege ' + m(x => x.p) + '  Gedränge ' + m(x => x.m));
       }
+    }
+    // Wer hat wie viel Schaden gemacht, und wer den letzten Treffer gesetzt?
+    for (const grad of [0, 1, 2]) {
+      const l = {}; let summe = 0;
+      for (const x of Object.values(aus).flat(2)) if (x.grad === grad) { for (const q in x.e) { const o = l[q] = l[q] || { s: 0, n: 0, tot: 0 }; o.s += x.e[q].summe; o.n += x.e[q].n; summe += x.e[q].summe; } if (x.l && l[x.l]) l[x.l].tot++; }
+      console.log('\nSchaden ' + 'ZMS'[grad] + '  ' + Object.entries(l).sort((a, b) => b[1].s - a[1].s).map(([q, o]) => `${q} ${Math.round(100 * o.s / summe)} % (${Math.round(o.s / o.n)} je Treffer, ${o.tot} Tode)`).join('  '));
     }
     console.log('\n' + ((Date.now() - t0) / 1000).toFixed(0) + ' s');
   };

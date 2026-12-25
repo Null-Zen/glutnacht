@@ -218,6 +218,7 @@
       case 'tod': splittern(e.x, e.y, FARBEN[e.art], e.art === 'engel' ? 60 : e.elite ? 26 : 6, e.art === 'engel' ? 340 : e.elite ? 220 : 130, e.elite || e.art === 'engel' ? 9 : 6); if (e.elite) beben = Math.max(beben, 5); if (e.art === 'engel') beben = 14; return;
       case 'ende': abgang = { t: 0, sieg: e.sieg, r: 0, weg: new Set() }; schmerz = e.sieg ? 0 : 1; return;
       case 'verletzt': schmerz = 1; beben = Math.max(beben, 3 + Math.min(5, e.n / 6)); return;
+      case 'vergeltung': splitterring(e.x, e.y, 46, ['#e6edf9', '#a9b9d8', '#ffcf45'], 0.28, 14); return;
       case 'ausgewichen': dazu(0.6, p => schrift('Ausgewichen', e.x, e.y - 46 - p * 18, 21, '#d8c9ff', 1 - p)); return;
       case 'ring': splitterring(e.x, e.y, e.r, EIS, 0.5, 30); return;
       case 'splitter': splitterring(e.x, e.y, e.r, EIS, 0.45, 22); splittern(e.x, e.y, EIS, 16, 200, 7); return;
@@ -346,7 +347,7 @@
     if (!abgang || !abgang.bruch) zauberin(S, X, Y);   // immer obenauf, damit sie im Gedränge sichtbar bleibt
     // Geschosse
     const wl = S.W.zauber.irrlicht;
-    if (wl) for (let i = 0; i < wl.anzahl; i++) { const q = S.dreh + (a - 1) * wl.dreh * N.DT + i / wl.anzahl * 6.283; stDreh(B.funke, X + Math.cos(q) * wl.radius, Y + Math.sin(q) * wl.radius, q + 1.571); }
+    if (wl) for (let i = 0; i < wl.anzahl; i++) { const q = S.dreh + (a - 1) * wl.dreh * N.DT + i / wl.anzahl * 6.283; stDreh(B.funke, X + Math.cos(q) * wl.radius, Y + Math.sin(q) * wl.radius, q + 1.571, wl.dick / 15, wl.dick / 15); }
     for (const l of S.lichter) stDreh(B.funke, ip(l, 'x'), ip(l, 'y'), l.z ? Math.atan2(l.y - l.ay, l.x - l.ax) : uhr * 3, l.z ? 1.15 : 0.95, l.z ? 1.15 : 0.95);
     if (S.W.zauber.gewitterkrone) {   // schwebt über ihrem Kopf
       const y = Y - 62 + Math.sin(uhr * 2.4) * 3; cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.75; cx.drawImage(B.lila.c, X - 40, y - 40, 80, 80); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; stDreh(B.kugel, X, y, uhr * 2.6, 0.72, 0.72);
@@ -409,7 +410,8 @@
     const fuss = y + s.h / 2;
     cx.globalAlpha = 0.6; cx.drawImage(B.schatten.c, x - 24, fuss - 9, 48, 18); cx.globalAlpha = 1;
     cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5; st(B.glutschein, x, y - 13); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
-    stDreh(schmerz > 0.6 || (abgang && !abgang.sieg) ? B.zauberin_w : s, x, y + dy, w, S.blick, 1);
+    if (S.schon > 0 && !abgang) cx.globalAlpha = 0.55;   // durchscheinend, solange nichts sie verletzt
+    stDreh(schmerz > 0.6 || (abgang && !abgang.sieg) ? B.zauberin_w : s, x, y + dy, w, S.blick, 1); cx.globalAlpha = 1;
     if (S.spiegel) { cx.globalAlpha = 0.6 + 0.2 * Math.sin(uhr * 4); cx.strokeStyle = '#a9e8ff'; cx.lineWidth = 2.5; cx.beginPath(); for (let i = 0; i <= 8; i++) { const q = i / 8 * 6.283 + uhr * 0.4; cx.lineTo(x + Math.cos(q) * 40, y + Math.sin(q) * 44); } cx.stroke(); cx.globalAlpha = 1; }
     const b = 46; cx.fillStyle = BLEI; cx.fillRect(x - b / 2 - 2, fuss + 5, b + 4, 10); cx.fillStyle = '#ff3b57'; cx.fillRect(x - b / 2, fuss + 7, b * Math.max(0, S.leben / S.W.leben), 6);
   }

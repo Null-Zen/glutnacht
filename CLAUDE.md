@@ -5,6 +5,9 @@ und entwickelt ihre Zauber. Es gibt sechs Grundzauber mit je zwei Wegen, alle st
 Zauber schlafen zu Beginn der Nacht, erwachen durch Karten mit Rang 1 und entwickeln sich mit Splittern (jeder zweite
 besiegte Anführer); der gewählte Weg gilt nur für diese Nacht. Wege werden nie gekauft, sondern
 in der Nacht für immer entdeckt: Zwei zerbrochene Fenster weit draußen bergen je einen, davor steht ein Wächter.
+Jeder Rang bringt einem Zauber etwas Passendes, nicht nur Schaden: Geschosse, kürzere Pausen, Umkreis, Wirkungsdauer, Ziele.
+Nach einem Treffer schützt eine kurze Schonfrist. Schwer wird die Nacht darum nicht nur durch mehr Gegner: Ihr Schaden
+steigt mit der Zeit. Die Kleinen im Schwarm bleiben mild, hart trifft, wen man kommen sieht.
 Dauerhaft stärker machen nur Ausrüstung und Talente (passiv, für Gold), keine Stufen oder Zauberpunkte. Beute kommt
 von Gegnern, die beste aus den Truhen besiegter Anführer. Vertagte Ideen stehen in `IDEEN.md`.
 Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen, dazu Beute und Fertigkeitsbaum klassischer Action-Rollenspiele.

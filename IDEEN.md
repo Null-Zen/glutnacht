@@ -28,5 +28,10 @@ Besprochen, aber noch nicht gebaut.
   Hauptbeschäftigung. Keine Fertigkeit für mehr Gold.
 - **Wohin mit dem Gold:** Seit Wege entdeckt statt gekauft werden, kauft Gold nur Talente und Ware. Wenn das nicht
   mehr reicht, passt am ehesten etwas rund um die Ausrüstung.
-- **Talente freischalten:** Einige Talente erst durch Taten öffnen.
+- **Weitere Talente freischalten:** Zwölf Talente gibt es von Anfang an. Später kommen freischaltbare dazu. Wie man
+  sie freischaltet, ist noch offen, zum Beispiel durch Taten. Vorgemerkt sind:
+  - Wiederbelebung: nur zweimal steigerbar, mit 50 % und mit 100 % Leben, teurer als die anderen.
+  - Mehr Geschosse für alle Zauber, die welche werfen.
+  - Schnellere Geschosse.
+  - Längere Schonfrist nach einem Treffer.
 - **Zweiter Endgegner:** Der Erzdämon liegt gezeichnet in `entwuerfe/erzdaemon.svg`.
