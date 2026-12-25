@@ -23,8 +23,9 @@
     if (meldung === 'defekt' || meldung === 'zukunft') {
       // Den unlesbaren Stand aufheben, statt ihn zu überschreiben
       try { localStorage.setItem(ALT, text); } catch (e) { /* egal */ }
-      melden('Der alte Spielstand war nicht lesbar. Du beginnst neu.');
-    } else if (meldung === 'nacht') melden('Die angefangene Nacht passt nicht zur neuen Fassung. Deine Beute ist noch da.');
+      // Als Blatt, nicht als Meldung: Die wäre auf langsamen Geräten schon weg, bevor das Spiel zu sehen ist
+      A.blatt = { art: 'frage', was: 'unlesbar' };
+    } else if (meldung === 'nacht') A.blatt = { art: 'frage', was: 'nachtweg' };
     T.schalten(stand.optionen.ton);
   }
 

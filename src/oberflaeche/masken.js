@@ -97,6 +97,8 @@
         aufgeben: ['Nacht aufgeben?', 'Deine Beute und die Hälfte des Goldes behältst du.', 'aufgeben', 'Aufgeben'],
         aufraeumen: ['Rucksack aufräumen?', (() => { const w = H.entbehrlich(P); return `${w.length === 1 ? 'Ein Stück ist schwächer' : w.length + ' Stücke sind schwächer'} als das, was du trägst. Verkauf bringt ${zahl(w.reduce((s, d) => s + Be.preis(d), 0))} Gold. Meisterliches und Sagenhaftes bleibt.`; })(), 'aufraeumen', 'Verkaufen'],
         neues: ['Das ist neu', 'Jeder Rang bringt einem Zauber jetzt etwas Eigenes, zum Beispiel ein weiteres Geschoss, eine kürzere Pause oder einen größeren Umkreis. Nach einem Treffer bist du einen Augenblick lang unverwundbar. Dafür schlagen Gegner härter zu, je länger die Nacht dauert.</p><p>Bei der Händlerin gibt es vier neue Talente, und die Dornenhaut schlägt zurück.</p><p>Wege kaufst du nicht mehr. Du entdeckst sie in den zerbrochenen Fenstern weit draußen in der Ruine.', '', ''],
+        unlesbar: ['Ein neuer Anfang', 'Der alte Spielstand war nicht lesbar. Du beginnst neu.', '', ''],
+        nachtweg: ['Die Nacht ist vorbei', 'Die angefangene Nacht passt nicht zur neuen Fassung. Deine Beute ist noch da.', '', ''],
         loeschen: ['Spielstand löschen?', 'Talente, Wege, Beute und Gold sind dann weg. Das lässt sich nicht rückgängig machen.', 'loeschen', 'Endgültig löschen']
       }[b.was];
       i = `<h3 class="frage">${F[0]}</h3><p>${F[1]}</p><div class="knoepfe">${F[2] ? knopf(F[2], F[3], b.was === 'loeschen' ? 'gefahr' : 'glut') + knopf('zu', 'Zurück', 'still') : knopf('zu', 'Verstanden', 'glut')}</div>`;

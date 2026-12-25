@@ -33,7 +33,12 @@ test('Lager: anlegen, verkaufen, aufräumen, Wege, Talente, wagen, einstellen, l
 
 test('Unlesbarer Spielstand: Hinweis, neuer Stand, der alte bleibt aufgehoben', async () => {
   const s = await starten({ stand: '{kaputt' });
-  try { assert.match(await s.p.textContent('#meldungen'), /nicht lesbar/); assert.equal((await s.lesen(profil)).gold, 0); assert.equal(await s.lesen(() => localStorage.getItem('glutnacht.alt')), '{kaputt'); } finally { await s.ende(); }
+  try { await s.p.waitForTimeout(3000); assert.match(await s.p.textContent('#blatt'), /nicht lesbar/, 'bleibt stehen, bis man ihn antippt'); await s.tippen('#blatt [data-tat=zu] >> text=Verstanden'); assert.equal(await s.p.locator('#blatt').isHidden(), true); assert.equal((await s.lesen(profil)).gold, 0); assert.equal(await s.lesen(() => localStorage.getItem('glutnacht.alt')), '{kaputt'); } finally { await s.ende(); }
+});
+
+test('Unpassende Nacht: Hinweis, der Rest des Spielstands bleibt', async () => {
+  const st = erfahren(); G.Nacht.neu(st, 2); const o = JSON.parse(G.Stand.schreiben(st)); o.nacht.x = null; const s = await starten({ stand: JSON.stringify(o) });
+  try { assert.match(await s.p.textContent('#blatt'), /passt nicht zur neuen Fassung/); await s.tippen('#blatt [data-tat=zu] >> text=Verstanden'); assert.equal((await s.lesen(profil)).gold, 5000); assert.equal(await s.lesen(() => Glutnacht.App.A.stand.nacht), null); } finally { await s.ende(); }
 });
 
 test('Fehler in der Nacht beendet nur die Nacht', async () => {
