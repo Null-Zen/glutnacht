@@ -8,9 +8,17 @@ Besprochen, aber noch nicht gebaut.
 - **Zweite Entwicklungsstufe:** Später weitere Wege hinter den ersten, ebenfalls gegen Gold.
 - **Schlüssel und zweites Level (beschlossen):** Der besiegte Endgegner gibt den Schlüssel zum
   nächsten Level. Schlüssel gibt es nie für Gold.
+- **Was ein neues Level ausmacht:** Nicht nur mehr Leben und Schaden der Gegner, sondern je Level drei eigene
+  Dinge:
+  - Eigene Gegner und ein eigener Endgegner.
+  - Eine eigene Regel, zum Beispiel enge Gänge oder ein Boden, der stellenweise brennt.
+  - Eigene Beute, die es nur dort gibt. Sie muss besser sein können als bisher, denn die besten Werte gibt es
+    schon in den späten Minuten der Schwarznacht.
+- **Freiwillige Erschwernisse:** Vor der Nacht wählbar, dafür bessere Beute. Zum Beispiel „Anführer kommen zu
+  zweit“ oder „keine Heilung“.
 - **Grundsatz für Gold:** Es kauft die Grundlage, nie das Beste, und Goldsammeln wird nie zur
   Hauptbeschäftigung. Keine Fertigkeit für mehr Gold.
 - **Talente freischalten:** Einige Talente erst durch Taten öffnen.
 - **Zweiter Endgegner:** Der Erzdämon liegt gezeichnet in `entwuerfe/erzdaemon.svg`.
-- **Zauberpunkte prüfen:** Ränge gibt es auch durch Karten und Ausrüstung. Wenn sich die dauerhaften Stufen mit
-  Zauberpunkten nach einigen Nächten überflüssig anfühlen, können sie wegfallen.
+- **Dauerhafte Stufen mit Zauberpunkten:** Bleiben vorerst. Ränge gibt es auch durch Karten und Ausrüstung.
+  Fühlen sich die Punkte später überflüssig an, können sie wegfallen.
