@@ -2,6 +2,14 @@
 
 Überlebens-Roguelite fürs Handy: Eine Zauberin übersteht eine Nacht in einer Burgruine und baut dabei ihre Zauber aus.
 
+**Leitbild:** Daran misst sich jede neue Mechanik.
+
+- Viele Variationen: Keine Nacht spielt sich wie die letzte.
+- Stetig stärker werden, in der Nacht und über die Nächte hinweg.
+- Auf Weiterentwicklungen arbeitet man hin. Woran, entscheidet der Spieler, was genau er bekommt, auch das Glück.
+- Was sich entwickelt, kommt aus dem Zauber selbst. Nie braucht es dafür einen Gegenstand oder eine zweite Fähigkeit, die man
+  zufällig dabeihaben muss und die nichts damit zu tun hat. Vollendungen hängen bis zum Umbau mit Mitternacht noch an Linsen.
+
 - **Sechs Zauber**, jeder mit eigenem Element, eigener Wirkung und eigenem Spielgefühl: Feuerball, Frostwelle, Kettenblitz,
   Weihwasser, Lichtstrahl, Geisterklinge. Höchstens vier sind in einer Nacht wach. Zauber stärken sich nie gegenseitig.
 - **Ränge:** Ein Zauber geht nur bis Rang 4, erst sein Weg führt weiter bis Rang 8 (`SCHWELLE`, `grenze` in
