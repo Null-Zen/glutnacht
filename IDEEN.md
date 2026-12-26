@@ -2,6 +2,10 @@
 
 Besprochen, aber noch nicht gebaut.
 
+- **Für den nächsten Build (gewünscht):**
+  - „Weg“ heißt im Spiel künftig „Evolution“, das ist verständlicher. Offen ist, ob „Verwandlung“ daneben noch klar genug ist.
+  - Die Pfeile am Rand für Schreine, Truhen und zerbrochene Fenster sollen sich deutlicher unterscheiden, am besten schon
+    durch ihre Form, damit man schnell lernt, was was ist.
 - **Linsen und Neu mischen (bewährt):** Beim Spielen bringen die Linsen echte Entscheidungen und machen das Neumischen
   wichtig. Bei Änderungen darauf achten, dass das so bleibt: Plätze knapp halten und neue Linsen nur einführen, wenn sie
   anders wirken als die vorhandenen. Jede weitere macht es schwerer, die passende zu finden.
