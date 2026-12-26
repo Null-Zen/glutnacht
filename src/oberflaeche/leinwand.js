@@ -112,7 +112,7 @@
       if (T[a + '!']) { const u = umranden(T[a + '!'], '#ffcf45', 2.2); T[a + '!'] = u; T[a + '!_w'] = toenen(u, '#ffffff', 0.6); T[a + '!_e'] = toenen(u, '#8fe4ff', 0.45); T[a + '!_k'] = toenen(u, '#5fb8ff', 0.2); }
     }
     T.boden = boden(); T.licht = schein('#ff9a3a', 230); T.glutschein = schein('#ff7a1c', 60); T.goldschein = schein('#ffb52e', 90);
-    T.eisschein = schein('#5fd0ff', 60); T.lila = schein('#8a6bff', 70); T.rosa = schein('#ff5fb4', 40); T.gruen = schein('#2fd6b0', 60); T.gelb = schein('#ffe14d', 90); T.silber = schein('#b9c9ee', 60); T.schatten = schein('#000000', 26);
+    T.eisschein = schein('#5fd0ff', 60); T.lila = schein('#8a6bff', 70); T.rosa = schein('#ff5fb4', 40); T.gruen = schein('#2fd6b0', 60); T.gelb = schein('#ffe14d', 90); T.rot = schein('#ff2440', 60); T.silber = schein('#b9c9ee', 60); T.schatten = schein('#000000', 26);
     T.becken_e = toenen(T.becken, '#7fd0ff', 0.6); T.flut_e = toenen(T.flut, '#a9e8ff', 0.6);
     T.dunkel = dunkel();
     T.vorrat = new Map(); T.texte = new Map();   // füllen sich beim Spielen
@@ -419,6 +419,21 @@
   const st = (s, x, y) => cx.drawImage(s.c, x - s.w / 2, y - s.h / 2, s.w, s.h);
   function stDreh(s, x, y, w, sx, sy) { cx.save(); cx.translate(x, y); if (w) cx.rotate(w); cx.scale(sx || 1, sy || 1); cx.drawImage(s.c, -s.w / 2, -s.h / 2, s.w, s.h); cx.restore(); }
   const streu = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  // Bahn eines Vampirs, der sich zum Sprung duckt oder gerade springt: [Richtung, Länge, wie weit er ausgeholt hat], sonst null
+  function sprungbahn(S, e) {
+    if (e.art !== 'vampir' || !e.z || e.leben <= 0) return null;
+    const P = G.KI.SPRUNG, v = P.tempo * (e.lang > 0 ? G.Feld.LANGSAM : 1);
+    return e.z === 1 ? [Math.atan2(S.y - e.y, S.x - e.x), v * P.dauer, Math.min(1, e.t / P.ducken)] : [e.w, v * Math.max(0, P.dauer - e.t), 1];
+  }
+  const spurbild = () => vorrat('sprungspur', 200, 56, x => {   // nach rechts, vorne spitz. So breit wie der Treffer
+    x.beginPath(); x.moveTo(-98, -25); x.lineTo(70, -25); x.lineTo(98, 0); x.lineTo(70, 25); x.lineTo(-98, 25); x.closePath();
+    x.fillStyle = '#ff244070'; x.fill(); x.strokeStyle = '#ff5468'; x.lineWidth = 3; x.stroke();
+    x.strokeStyle = '#ffd0d0'; x.lineWidth = 5; for (const m of [-50, 0, 50]) { x.beginPath(); x.moveTo(m - 8, -13); x.lineTo(m + 6, 0); x.lineTo(m - 8, 13); x.stroke(); }
+  });
+  function spur(x, y, [w, lang, q], deckt) {
+    if (lang < 8) return;
+    const s = spurbild(); cx.save(); cx.translate(x, y); cx.rotate(w); cx.globalAlpha = deckt * (0.35 + 0.65 * q); cx.drawImage(s.c, 0, -s.h / 2, lang, s.h); cx.restore();
+  }
   const reihe = [];
 
   function malen(stand, a, dt) {
@@ -460,7 +475,8 @@
     for (const o of S.orte) if (o.art !== 'fenster' && da(o.x, o.y, 130)) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5; cx.drawImage((o.art === 'truhe' ? B.goldschein : B.eisschein).c, o.x - 115, o.y - 125, 230, 230); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; st(B[o.art], o.x, o.y - 10); }
 
     // Figuren von hinten nach vorn
-    reihe.length = 0;
+    reihe.length = 0; const springer = S.gegner.filter(e => e.z && !abgang && da(e.x, e.y, 70)).map(e => [e, sprungbahn(S, e)]).filter(p => p[1]).sort((p, q) => Math.hypot(p[0].x - S.x, p[0].y - S.y) - Math.hypot(q[0].x - S.x, q[0].y - S.y));
+    for (const [e, b] of springer) spur(ip(e, 'x'), ip(e, 'y'), b, 1);
     for (const e of S.gegner) {
       if (abgang && abgang.sieg && (abgang.weg.has(e.nr) || Math.hypot(e.x - X, e.y - Y) < abgang.r)) { if (!abgang.weg.has(e.nr)) { abgang.weg.add(e.nr); splittern(e.x, e.y, FARBEN[e.art], 4, 120, 6); } continue; }
       e.art === 'engel' || da(ip(e, 'x'), ip(e, 'y'), 70) ? reihe.push(e) : 0; }
@@ -491,6 +507,12 @@
       }
       if (e.elite && e.leben < e.voll) { const b = 58, Y0 = y + fuss - s.h - 6; cx.fillStyle = BLEI; cx.fillRect(x - b / 2 - 1.5, Y0 - 1.5, b + 3, 7); cx.fillStyle = '#ff3b57'; cx.fillRect(x - b / 2, Y0, b * Math.max(0, e.leben / e.voll), 4); }
     }
+    // Auch im Gedränge soll man den Sprung kommen sehen: Bahn und Glut liegen zart über den Figuren, die Bahn aber nur bei
+    // den sechs nächsten, sonst wird spät in der Nacht alles rot
+    springer.forEach(([e, b], i) => {
+      const x = ip(e, 'x'), y = ip(e, 'y'), R = 34 + 26 * b[2]; if (i < 6) spur(x, y, b, 0.4);
+      cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.95; cx.drawImage(B.rot.c, x - R, y - R, 2 * R, 2 * R); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
+    });
     if (abgang && !abgang.sieg) abgangVor(X, Y, hb, ho, hu);
     if (!abgang || !abgang.bruch) zauberin(S, X, Y);   // immer obenauf, damit sie im Gedränge sichtbar bleibt
     for (const p of S.wirkungen) if (!(p.warte > 0) && OBEN[p.art] && S.W.zauber[p.id]) { OBEN[p.art](S, p, S.W.zauber[p.id], mitte, da); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
@@ -553,5 +575,5 @@
   }
   const leeren = () => { fx = []; scherben = []; beben = 0; schmerz = 0; abgang = null; };
 
-  G.Leinwand = { anlegen, groesse, malen, ereignis, leeren, sparen, stick, gezeigt, ABGANG, bereit: () => bereit, voll: () => feinheit >= 2 };
+  G.Leinwand = { anlegen, groesse, malen, ereignis, leeren, sparen, stick, gezeigt, sprungbahn, ABGANG, bereit: () => bereit, voll: () => feinheit >= 2 };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

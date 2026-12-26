@@ -5,6 +5,9 @@
 }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; overflow: hidden; background: #050609; overscroll-behavior: none; }
+/* Vom Home-Bildschirm aus gestartet macht iOS die Seite um die Statusleiste zu kurz: Erst mit 100vh füllt sie den Schirm. Außerdem
+   zeichnet iOS oben bis unter die Statusleiste alles unscharf. Dort beginnt der Inhalt darum tiefer */
+@media (display-mode: standalone), (display-mode: fullscreen) { html, body { height: 100vh; } :root { --oben: max(calc(env(safe-area-inset-top) * 1.45), 14px); } }
 body { font: 400 17px/1.35 Overlock, sans-serif; color: var(--creme); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-text-size-adjust: 100%; }
 [hidden] { display: none !important; }
 #spiel { position: fixed; inset: 0; margin: 0 auto; max-width: 500px; overflow: hidden; background: var(--nacht); touch-action: none; }

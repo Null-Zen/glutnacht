@@ -8,6 +8,9 @@
     return [dx / d * v, dy / d * v, d];
   };
 
+  // Sprung des Vampirs: so lange duckt er sich, so lange und so schnell springt er. Die Darstellung zeigt danach seine Bahn an
+  const SPRUNG = { ducken: 0.55, dauer: 0.6, tempo: 310 };
+
   const VERHALTEN = {
     daemon: (S, e) => zu(S, e, e.v),
     gargoyle: (S, e) => zu(S, e, e.v),
@@ -39,12 +42,12 @@
       const [vx, vy, d] = zu(S, e, e.v);
       e.t += dt;
       if (e.z === 1) {
-        if (e.t > 0.55) { e.z = 2; e.t = 0; e.w = Math.atan2(S.y - e.y, S.x - e.x); }
+        if (e.t > SPRUNG.ducken) { e.z = 2; e.t = 0; e.w = Math.atan2(S.y - e.y, S.x - e.x); }
         return [0, 0];
       }
       if (e.z === 2) {
-        if (e.t > 0.6) { e.z = 0; e.t = 0; }
-        return [Math.cos(e.w) * 310, Math.sin(e.w) * 310];
+        if (e.t > SPRUNG.dauer) { e.z = 0; e.t = 0; }
+        return [Math.cos(e.w) * SPRUNG.tempo, Math.sin(e.w) * SPRUNG.tempo];
       }
       if (d < 200 && e.t > 2.4) { e.z = 1; e.t = 0; }
       return [vx, vy];
@@ -92,5 +95,5 @@
     }
   };
   G.KI = G.KI || {};
-  G.KI.gegner = VERHALTEN;
+  G.KI.gegner = VERHALTEN; G.KI.SPRUNG = SPRUNG;
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});
