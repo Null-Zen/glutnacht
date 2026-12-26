@@ -78,7 +78,7 @@
     },
     mondsichel: {
       name: 'Mondsichel', element: 'klinge', art: 'bahn', text: 'Sicheln wirbeln hinaus und kehren zurück. Sie treffen auf beiden Wegen.',
-      werte: zauber({ schaden: 28, takt: 1.5, anzahl: 1, radius: 33, stoss: 8 }, { schaden: 16 }, { anzahl: 1 }, { takt: -0.25, radius: 5 }),
+      werte: zauber({ schaden: 32, takt: 1.5, anzahl: 1, radius: 34, stoss: 8 }, { schaden: 20 }, { anzahl: 1 }, { takt: -0.25, radius: 5 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Sicheln', w.anzahl], ['Größe', f0(w.radius)], ['Alle', s(w.takt)]]
     },
     // ---------- Bleiben rund um sie ----------
@@ -198,7 +198,7 @@
     },
     kaleidoskop: {
       name: 'Kaleidoskop', von: 'prisma', art: 'bahn', text: 'Jede Farbe bricht sich unterwegs noch einmal. Ein Netz aus Licht wandert um dich.',
-      werte: evolution({ schaden: 30, takt: 4.8, anzahl: 4, radius: 12, dauer: 4.4, zweig: 0.8 }, { schaden: 11 }, { anzahl: 1 }, { takt: -0.6 }, { schaden: 22, radius: 2 }),
+      werte: evolution({ schaden: 40, takt: 4.8, anzahl: 4, radius: 13, dauer: 4.4, zweig: 0.85 }, { schaden: 15 }, { anzahl: 1 }, { takt: -0.6 }, { schaden: 30, radius: 2 }),
       zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Farben', w.anzahl], ['Zweige', w.anzahl * 2], ['Breite', f0(w.radius * 2)], ['Leuchtet', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     mittagssonne: {
@@ -209,7 +209,7 @@
     leuchtfeuer: {
       name: 'Leuchtfeuer', von: 'sonnenrad', art: 'rund', text: 'Ein einziger gewaltiger Strahl fegt um dich herum. Wen er blendet, der bleibt stehen.',
       werte: evolution({ schaden: 72, takt: 4.6, anzahl: 1, radius: 380, dauer: 3.8, breit: 34, starr: 0.6 }, { schaden: 25 }, { breit: 7 }, { dauer: 0.6 }, { schaden: 50 }),
-      zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Strahlen', w.anzahl], ['Reichweite', f0(w.radius)], ['Blendet', s(w.starr)], ['Dreht sich', s(w.dauer)], ['Alle', s(w.takt)]]
+      zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Strahlen', w.anzahl], ['Breite', f0(w.breit * 2)], ['Reichweite', f0(w.radius)], ['Blendet', s(w.starr)], ['Dreht sich', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     // ---------- Klinge ----------
     klingensturm: {

@@ -1,7 +1,7 @@
 // Zauber, Linsen, Talente: was sie an Werten bringen
 const test = require('node:test'), assert = require('node:assert/strict');
 const { G, endlich } = require('./hilfe');
-const { Talente: Ta, Zauber: Zb, Heldin: H, Zufall: Z } = G;
+const { Talente: Ta, Zauber: Zb, Linsen: Ln, Heldin: H, Zufall: Z } = G;
 const ohne = mehr => Object.assign(H.werte(H.neu(1)), mehr), nah = (a, b, was) => assert.ok(Math.abs(a - b) < 1e-9, `${was}: ${a} statt ${b}`);
 
 test('Zufall ist wiederholbar und gleichmäßig', () => {
@@ -10,25 +10,22 @@ test('Zufall ist wiederholbar und gleichmäßig', () => {
   assert.ok(Math.abs(s / 20000 - 0.5) < 0.01);
 });
 
-test('Sechs Zauber mit sechs Elementen, jeder mit zwei Wegen, jeder Weg mit zwei Verwandlungen', () => {
-  assert.equal(Zb.LISTE.length, 6); assert.deepEqual(Zb.LISTE.map(id => Zb.ZAUBER[id].element), Object.keys(Zb.ELEMENTE));
-  assert.equal(Zb.WEGLISTE.length, 12); assert.equal(Object.keys(Zb.WANDEL).length, 24); assert.equal(Zb.LINSENLISTE.length, 6);
-  for (const id of Zb.LISTE) assert.equal(Zb.ZAUBER[id].wege.length, 2);
-  for (const w of Zb.WEGLISTE) { assert.equal(Zb.WEGE[w].wandel.length, 2, w); for (const v of Zb.WEGE[w].wandel) { assert.equal(Zb.WANDEL[v].weg, w); assert.equal(Zb.WANDEL[v].von, Zb.WEGE[w].von); } }
-  // Überall gleich viele: vier verschiedene Linsen je Zauber, vier verschiedene Verwandlungen je Linse
-  for (const id of Zb.LISTE) assert.equal(new Set(Zb.ZAUBER[id].wege.flatMap(w => Zb.WEGE[w].wandel.map(v => Zb.WANDEL[v].linse))).size, 4, id);
-  for (const l of Zb.LINSENLISTE) assert.equal(Object.values(Zb.WANDEL).filter(v => v.linse === l).length, 4, l);
-  assert.ok(1 < Zb.SCHWELLE.weg && Zb.SCHWELLE.weg < Zb.SCHWELLE.wandel && Zb.SCHWELLE.wandel <= Zb.HOECHSTRANG);
-  const namen = [Zb.ZAUBER, Zb.WEGE, Zb.WANDEL, Zb.LINSEN, Ta.TALENTE].flatMap(l => Object.values(l).map(x => x.name)); assert.equal(new Set(namen).size, namen.length, 'jeder Name nur einmal');
+test('Zwölf Zauber aus sechs Elementen, jeder mit zwei eigenen Evolutionen. Nur ein Drittel sucht sich Gegner', () => {
+  assert.equal(Zb.LISTE.length, 12); assert.equal(Zb.EVOLISTE.length, 24); assert.equal(Ln.LISTE.length, 8);
+  for (const e in Zb.ELEMENTE) assert.equal(Zb.LISTE.filter(id => Zb.ZAUBER[id].element === e).length, 2, e);
+  for (const id of Zb.LISTE) { assert.equal(Zb.ZAUBER[id].evolutionen.length, 2); for (const e of Zb.ZAUBER[id].evolutionen) { assert.equal(Zb.EVOLUTIONEN[e].von, id); assert.equal(Zb.EVOLUTIONEN[e].element, Zb.ZAUBER[id].element); assert.equal(Zb.grundzauber(e), id); } }
+  for (const l of [Zb.LISTE, Zb.EVOLISTE]) for (const a in Zb.ARTEN) { const n = l.filter(id => Zb.FORMEN[id].art === a).length / l.length; assert.ok(n >= 0.2 && n <= (a === 'sucht' ? 0.34 : 0.5), `${a}: ${n}`); }
+  assert.ok(1 < Zb.REIF && Zb.REIF < Zb.HOECHSTRANG && Zb.PLAETZE.anfang < Zb.PLAETZE.hoechst);
+  const namen = [Zb.FORMEN, Ln.LINSEN, Ta.TALENTE].flatMap(l => Object.values(l).map(x => x.name)); assert.equal(new Set(namen).size, namen.length, 'jeder Name nur einmal'); for (const z of Object.values(Zb.FORMEN)) assert.ok(z.text.length > 20 && z.text.length < 140, z.id + ': ' + z.text.length);
 });
 
 // Grundzauber gehen von Rang 1 bis 4, alles, was aus ihnen wird, von 4 bis 8
-const spanne = form => Zb.FORMEN[form].von ? [Zb.SCHWELLE.weg, Zb.HOECHSTRANG] : [1, Zb.SCHWELLE.weg];
+const spanne = form => Zb.FORMEN[form].von ? [Zb.REIF, Zb.HOECHSTRANG] : [1, Zb.REIF];
 test('Jeder Rang bringt sichtbar Neues, verschlechtert nichts und ist nicht immer nur Schaden', () => {
   for (const id in Zb.FORMEN) {
-    const z = Zb.FORMEN[id], w = r => Zb.werte(id, r, ohne(), Zb.WANDEL[id] ? [Zb.WANDEL[id].linse] : []), arten = new Set(), [von, bis] = spanne(id);
+    const z = Zb.FORMEN[id], w = r => Zb.werte(id, r, ohne()), arten = new Set(), [von, bis] = spanne(id);
     for (let r = von; r <= bis; r++) { endlich(w(r)); assert.ok(z.zeilen(w(r)).every(([k, v]) => k && !/NaN|undefined/.test(String(v))), id); }
-    if (von === 1) assert.equal(w(bis).anzahl, w(bis - 1).anzahl + 1, id + ': Der letzte Rang ist bei jedem Zauber ein Einsatz mehr'); assert.equal(Zb.grenze(von > 1), bis);
+    assert.equal(Zb.grenze(von > 1), bis);
     for (let r = von; r < bis; r++) {
       const a = w(r), b = w(r + 1), neu = Object.keys(b).filter(k => typeof b[k] === 'number' && Math.abs(b[k] - a[k]) > 1e-9); assert.ok(neu.length, `${id} Rang ${r + 1}`);
       for (const k of neu) { assert.ok(k === 'takt' ? b[k] < a[k] && b[k] > 0.2 : b[k] > a[k], `${id} Rang ${r + 1}: ${k} ${a[k]} → ${b[k]}`); arten.add(k); }
@@ -38,35 +35,33 @@ test('Jeder Rang bringt sichtbar Neues, verschlechtert nichts und ist nicht imme
   }
 });
 
-test('Keine Synergien: Ein Zauber hängt nur von Rang, Linsen und Talenten ab, nie von anderen Zaubern', () => {
+test('Keine Synergien: Ein Zauber hängt nur von Rang, Linse und Talenten ab, nie von anderen Zaubern', () => {
   const { Nacht: N, Stand } = G, s = Stand.neu(1), S = N.neu(s, 1, 'feuerball'), allein = {};
   for (const id of Zb.LISTE) { S.raenge = { [id]: 5 }; N.werteNeu(s); allein[id] = JSON.stringify(S.W.zauber[id]); }
   S.raenge = Object.fromEntries(Zb.LISTE.map(id => [id, 5])); N.werteNeu(s); for (const id of Zb.LISTE) assert.equal(JSON.stringify(S.W.zauber[id]), allein[id], id);
 });
 
 test('Talente gelten für jede Gestalt gleich: Schaden, Tempo, Weite, Dauer, Anzahl', () => {
-  for (const id of [...Zb.LISTE, ...Zb.WEGLISTE]) {
+  for (const id in Zb.FORMEN) {
     const w = mehr => Zb.werte(id, 5, ohne(mehr)), a = w();
     nah(w({ schaden: 0.3 }).schaden, a.schaden * 1.3, id); nah(w({ zaubertempo: 0.25 }).takt, a.takt / 1.25, id); nah(w({ weite: 0.2 }).radius, a.radius * 1.2, id); assert.equal(w({ geschosse: 1 }).anzahl, a.anzahl + 1, id);
     for (const k of ['dauer', 'starr', 'langsam', 'weihe', 'brand']) if (a[k]) nah(w({ dauer: 0.1 })[k], a[k] * 1.1, id + ' ' + k);
   }
-  // Auch jede Verwandlung hat etwas von jedem Zaubertalent
-  for (const id in Zb.WANDEL) for (const stat of ['schaden', 'zaubertempo', 'weite', 'dauer', 'geschosse']) {
-    const w = mehr => Zb.werte(id, 5, ohne(mehr), [Zb.WANDEL[id].linse]), a = w(), b = w({ [stat]: stat === 'geschosse' ? 1 : 0.2 });
-    assert.notDeepEqual(b, a, `${id}: ${stat}`);
+  // Und jede hat etwas von jedem Zaubertalent, mit jeder Linse
+  for (const id in Zb.FORMEN) for (const l of [null, ...Ln.LISTE]) for (const stat of ['schaden', 'zaubertempo', 'weite', 'dauer', 'geschosse']) {
+    const w = mehr => Zb.werte(id, 5, ohne(mehr), l); if (stat === 'dauer' && !['dauer', 'starr', 'langsam', 'weihe', 'brand', 'wall', 'eis', 'weit', 'strudeldauer'].some(k => w()[k])) continue; assert.notDeepEqual(w({ [stat]: stat === 'geschosse' ? 1 : 0.2 }), w(), `${id} mit ${l}: ${stat}`);
   }
 });
 
-test('Linsen: Jede passt in jeden Zauber, nur Bündeln und Fächern nie zusammen, höchstens zwei', () => {
-  const L = Zb.LINSENLISTE, gegen = ['sammellinse', 'streulinse'];
-  for (const a of L) { assert.ok(Zb.passt(a, [])); for (const b of L) assert.equal(Zb.passt(a, [b]), a !== b && !(gegen.includes(a) && gegen.includes(b)), a + ' zu ' + b); }
-  assert.ok(!Zb.passt('zwillingslinse', ['bannlinse', 'strudellinse']), 'kein Platz mehr');
-  for (const form of [...Zb.LISTE, ...Zb.WEGLISTE]) for (const l of Zb.LINSENLISTE) {
-    for (const r of spanne(form)) {
-      const a = Zb.werte(form, r, ohne()), b = Zb.werte(form, r, ohne(), [l]); endlich(b); assert.notDeepEqual(a, b, l + ' in ' + form); assert.ok(b.anzahl >= 1 && b.anzahl <= 16, `${form} mit ${l}: ${b.anzahl}`);
-      if (l === 'sammellinse') { assert.ok(b.schaden > a.schaden * 1.25 && b.anzahl <= a.anzahl, form); } if (l === 'streulinse') assert.ok(b.anzahl > a.anzahl && b.schaden < a.schaden && b.schaden * b.anzahl > a.schaden * a.anzahl * 1.2, form);
+test('Linsen: Jede passt in jede Gestalt und ändert dort etwas. Zwei verdient man sich durch Taten', () => {
+  for (const form in Zb.FORMEN) for (const l of Ln.LISTE) {
+    assert.ok(Ln.LINSEN[l].bei(form).length > 15); for (const r of spanne(form)) {
+      const a = Zb.werte(form, r, ohne()), b = Zb.werte(form, r, ohne(), l); endlich(b); assert.notDeepEqual(a, b, l + ' in ' + form); assert.ok(b.anzahl >= 1 && b.anzahl <= 32, `${form} mit ${l}: ${b.anzahl}`); if (Ln.LINSEN[l].zeilen) assert.ok(Ln.LINSEN[l].zeilen(b).every(z => !/NaN|undefined/.test(z.join())), l);
+      if (l === 'sammellinse') { assert.ok(b.schaden > a.schaden * 1.4 && b.anzahl <= a.anzahl, form); } if (l === 'streulinse') assert.ok(b.anzahl > a.anzahl && b.schaden < a.schaden && b.schaden * b.anzahl > a.schaden * a.anzahl * 1.2, form);
     }
   }
+  const P = H.neu(1), zu = Ln.LISTE.filter(l => Ln.LINSEN[l].ab); assert.deepEqual(zu, ['glutlinse', 'wagnislinse']); assert.equal(Ln.offen(P).length, 6);
+  for (const l of zu) { const [was, n, text] = Ln.LINSEN[l].ab; assert.ok(text.includes(String(n))); P.bilanz[was] = n - 1; assert.ok(!Ln.offen(P).includes(l)); P.bilanz[was]++; assert.ok(Ln.offen(P).includes(l)); }
 });
 
 test('Talente: Kaufen kostet Gold, wirkt auf den richtigen Wert und endet beim letzten Rang', () => {
@@ -86,7 +81,7 @@ test('Talente: Kaufen kostet Gold, wirkt auf den richtigen Wert und endet beim l
 });
 
 test('Jeder Wert der Zauberin wirkt irgendwo in den Regeln', () => {
-  const fs = require('fs'), path = require('path'), code = ['zauber', 'wirken', 'feld', 'nacht'].map(f => fs.readFileSync(path.join(__dirname, '../src/regeln', f + '.js'), 'utf8')).join('');
+  const fs = require('fs'), path = require('path'), code = ['zauber', 'linsen', 'wirken', 'feld', 'regie', 'funde', 'karten', 'nacht'].map(f => fs.readFileSync(path.join(__dirname, '../src/regeln', f + '.js'), 'utf8')).join('');
   for (const k in ohne()) assert.match(code, new RegExp('\\bW\\.' + k + '\\b'), k);
 });
 

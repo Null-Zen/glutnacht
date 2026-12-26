@@ -13,6 +13,8 @@
   //   ziel: vor dem Einsatz am Ziel, voraus: auf seiner Bahn, ringsum: um die Zauberin, traegt: was sich bewegt, nimmt ihn mit
   const SOG = { sucht: 'ziel', bahn: 'traegt', rund: 'ringsum' }, ABWEICHEND = { gewitterwolke: 'traegt', donnerschritt: 'voraus', klingensturm: 'ringsum' };
   const sogart = form => ABWEICHEND[form] || SOG[Zb.FORMEN[form].art];
+  // Wer Gegner auf Abstand hält, braucht ein größeres Pentagramm, sonst stünde keiner darin
+  const HAELT_FERN = { eisfestung: 'wallkreis', klingensturm: 'radius', klingenmuehle: 'radius' };
   // Wie weit eine Gestalt rund um die Zauberin reicht
   const reichweite = w => w.schichten ? 170 : w.kreis || w.radius;
 
@@ -31,13 +33,13 @@
     bannlinse: {
       name: 'Bannlinse', text: 'Ein Pentagramm flammt auf, wo der Zauber trifft. Es verletzt alle darin und wirft sie zurück.',
       bei: form => ({ sucht: 'Wo er trifft,', bahn: 'Mitten auf seiner Bahn', rund: 'Unter dir' })[Zb.FORMEN[form].art] + ' flammt immer wieder ein Pentagramm auf. Es verletzt alle darin und wirft sie zurück.',
-      aendern(w, r, W) { w.bann = eigen(r, W, 36); w.bannkreis = 118 * (1 + W.weite); w.banntakt = 4.4 / (1 + W.zaubertempo); },
+      aendern(w, r, W, form) { w.bann = eigen(r, W, 36); w.bannkreis = Math.max(118 * (1 + W.weite), w[HAELT_FERN[form]] + 40 || 0); w.banntakt = 4.4 / (1 + W.zaubertempo); },
       zeilen: w => [['Schaden', f0(w.bann)], ['Umkreis', f0(w.bannkreis)], ['Alle', s(w.banntakt)]]
     },
     strudellinse: {
       name: 'Strudellinse', text: 'Ein Sog zieht Gegner dort zusammen, wo der Zauber wirkt.',
       bei: form => ({ ziel: 'Vor dem Einsatz reißt ein Strudel auf und zieht Gegner zusammen. Dann schlägt er mitten hinein.', voraus: 'Auf seiner Bahn reißt ein Strudel auf und zieht Gegner hinein.', traegt: 'Was über das Feld zieht, reißt Gegner an sich und nimmt sie mit.', ringsum: 'Ein großer Strudel zieht Gegner von weit her in seine Reichweite, aber nie bis zu dir.' })[sogart(form)],
-      aendern(w, r, W, form) { w.sog = sogart(form); w.strudel = eigen(r, W, 4); w.strudelkreis = 120 * (1 + W.weite); w.strudeldauer = 1.6 * (1 + W.dauer); w.strudeltakt = 4.4 / (1 + W.zaubertempo); if (w.sog === 'traegt') w.schaden *= 1.12; },
+      aendern(w, r, W, form) { w.sog = sogart(form); w.strudel = eigen(r, W, 3); w.strudelkreis = 120 * (1 + W.weite); w.strudeldauer = 1.6 * (1 + W.dauer); w.strudeltakt = 5 / (1 + W.zaubertempo); if (w.sog === 'traegt') w.schaden *= 1.12; },
       zeilen: w => w.sog === 'traegt' ? [['Sog', f0(w.radius + 75)]] : [['Schaden je 0,4 s', f0(w.strudel)], ['Umkreis', f0(w.sog === 'ringsum' ? reichweite(w) + 100 : w.strudelkreis)], ['Alle', s(w.strudeltakt)]]
     },
     seelenlinse: {
@@ -97,13 +99,13 @@
     const dx = x - e.x, dy = y - e.y, d = laenge(dx, dy); if (e.art === 'engel' || d <= nah) return;
     const k = Math.min(d - nah, v * DT * (e.elite ? 0.3 : 1)) / d; e.x += dx * k; e.y += dy * k;
   }
-  // Was sich über das Feld bewegt, nimmt den Sog mit
-  function tragen(S, p, w, x = p.x, y = p.y) { if (w.sog === 'traegt' && !p.klein) imKreis(x, y, w.radius + 75 * (1 + S.W.weite), e => { ziehen(e, x, y, 125, Math.max(16, w.radius * 0.25)); }); }
+  // Was sich über das Feld bewegt, nimmt den Sog mit, zieht aber niemanden bis zur Zauberin
+  function tragen(S, p, w, x = p.x, y = p.y) { if (w.sog === 'traegt' && !p.klein) imKreis(x, y, w.radius + 75 * (1 + S.W.weite), e => { const d = laenge(e.x - S.x, e.y - S.y); if (d > 75 || laenge(x - S.x, y - S.y) > d) ziehen(e, x, y, 125, Math.max(16, w.radius * 0.25)); }); }
   // Alle anderen öffnen kurz vor dem Einsatz einen Strudel, damit der Zauber hineinschlägt
   function strudeln(S, w, id, ev) {
     const k = 'linse:' + id; if (!w.strudel || w.sog === 'traegt' || S.takt[k] > 0) return;
     const auf = mehr => { S.takt[k] = w.strudeltakt; G.Wirken.dazu(S, 'strudel', id, Object.assign({ rest: w.strudeldauer, dauer: w.strudeldauer }, mehr)); ev.push({ a: 'strudel' }); };
-    if (w.sog === 'ringsum') { const r = reichweite(w); if (naechste(S, 1, r + 100).length) auf({ r: r + 100, nah: r * 0.6, folgt: true }); return; }
+    if (w.sog === 'ringsum') { const r = reichweite(w); if (naechste(S, 1, r + 100).length) auf({ r: r + 100, nah: Math.min(130, r * 0.6), folgt: true }); return; }
     if (w.sog === 'voraus') { const x = S.x + S.lx * 170, y = S.y + S.ly * 170; let da = false; imKreis(x, y, w.strudelkreis, () => da = true); if (da) auf({ x, y, r: w.strudelkreis }); return; }
     const hieb = w.form === 'geisterklinge', o = w.form === 'donnerkeil' ? zuSehen(S, 620).reduce((a, e) => !a || e.leben > a.leben ? e : a, null) : gedraenge(S, 1, w.strudelkreis, hieb ? w.radius + 80 : 340)[0]; if (!o) return;
     const q = hieb ? Math.min(1, w.radius * 0.7 / (laenge(o.x - S.x, o.y - S.y) || 1)) : 1;   // die Klinge muss ihn erreichen

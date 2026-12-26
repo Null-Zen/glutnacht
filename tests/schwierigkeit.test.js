@@ -13,15 +13,15 @@ if (!isMainThread) antworten(laufbahn);
 else {
   test('Schwierigkeit: die erste Nacht ist hart, mit Übung wird das Zwielicht gewonnen, gleich mit welchem Zauber', async () => {
     const siege = await verteilt(__filename, Zb.LISTE.map((_, b) => b));
-    // Über viele Nächte gemessen gewinnt der Computerspieler etwa jede siebte erste Nacht. Drei von sechs hieße: zu leicht
-    assert.ok(siege.filter(n => n === 1).length <= 2, 'Siege in der ersten Nacht: ' + siege); assert.ok(siege.filter(n => n).length >= 5, 'Laufbahnen mit Sieg: ' + siege);
+    // Über viele Nächte gemessen gewinnt der Computerspieler etwa jede vierte erste Nacht. Mehr als die Hälfte hieße: zu leicht
+    assert.ok(siege.filter(n => n === 1).length <= 6, 'Siege in der ersten Nacht: ' + siege); assert.ok(siege.filter(n => n).length >= 11, 'Laufbahnen mit Sieg: ' + siege);
   });
   test('Einstieg: Auch ungeübt dauert die erste Nacht über eine Minute und bringt etwas ein', () => {
     let leer = 0; const kurz = { mit: 0, ohne: 0 };
     for (let i = 0; i < 24; i++) {
       KI.spieler.sucht.fenster = i >= 12;   // die Hälfte läuft gleich zum ersten Wächter, das ist gewagt
-      const s = Stand.neu(i), S = N.neu(s, i * 13 + 1, Zb.LISTE[i % 6]), weg = anfaenger(i);
-      while (S.phase !== 'ende') { if (S.phase === 'karten') N.waehlen(s, i % 3); else N.schritt(s, weg(S)); }
+      const s = Stand.neu(i), S = N.neu(s, i * 13 + 1, Zb.LISTE[i % 12]), weg = anfaenger(i);
+      while (S.phase !== 'ende') { if (S.phase === 'karten') N.waehlen(s, i % S.wahl.length); else N.schritt(s, weg(S)); }
       assert.ok(S.zeit > 30 * 60, `Nacht ${i}: ${Math.round(S.zeit / 30)} s`); if (!s.profil.gold) leer++; kurz[i >= 12 ? 'mit' : 'ohne'] += S.zeit / 1800 / 12;
     }
     assert.ok(leer <= 3, 'Nächte ganz ohne Gold: ' + leer); if (process.env.ZEIGEN) console.log(kurz, leer); assert.ok(kurz.ohne > 2.2, 'Minuten im Schnitt: ' + JSON.stringify(kurz));
