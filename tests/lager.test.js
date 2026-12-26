@@ -131,3 +131,24 @@ test('Jeder Ton ist zu hören und keiner übersteuert', { timeout: 40000 }, asyn
     assert.ok(Object.keys(laut).length > 25); for (const n in laut) assert.ok(laut[n] > 0.001 && laut[n] < 0.9, `${n}: ${laut[n]}`); assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });
+
+test('Auswertung: Nächte werden gemerkt, überstehen ein Neuladen und gehen als fertiger Eintrag oder kopiert hinaus', { timeout: 60000 }, async () => {
+  const { auspacken } = require('../werkzeuge/auswertung'), s = await starten(), { p, lesen, tippen } = s, gemerkt = () => lesen(() => Glutnacht.Auswertung.alle().map(x => [x.n.nr, x.weg]));
+  try {
+    await lesen(() => { Glutnacht.App.A.reiter = 'mehr'; Glutnacht.App.zeigen(); }); await tippen('[data-tat=senden]'); await p.waitForSelector('text=noch keine abgeschlossene Nacht'); await tippen('#blatt [data-tat=zu] >> nth=1');
+    await lesen(() => { Glutnacht.App.A.reiter = 'nacht'; Glutnacht.App.zeigen(); }); await tippen('[data-tat=los]'); await tippen('[data-tat="beginn:kettenblitz"]'); await p.waitForFunction(() => Glutnacht.App.A.stand.nacht.zeit > 40);
+    await lesen(() => { const N = Glutnacht.App.A.stand.nacht; N.offen = 1; Glutnacht.Nacht.kartenLegen(Glutnacht.App.A.stand); }); await p.waitForSelector('.karte'); await p.waitForTimeout(400); await tippen('[data-tat=mischen]'); await p.waitForTimeout(400); await tippen('[data-tat="karte:1"]');
+    // Neu laden mitten in der Nacht: Das Protokoll läuft weiter
+    await lesen(() => Glutnacht.App.pausieren()); const id = await lesen(() => Glutnacht.App.A.protokoll.id); await p.reload(); await p.waitForFunction(() => Glutnacht.Leinwand.bereit()); await tippen('[data-tat=fortsetzen]'); assert.equal(await lesen(() => Glutnacht.App.A.protokoll.id), id);
+    await lesen(() => Glutnacht.App.TATEN.aufgeben()); assert.deepEqual(await gemerkt(), [[1, false]]); await p.waitForTimeout(400); await tippen('.ende [data-tat=senden]'); await p.waitForSelector('#blatt a.knopf');
+    const link = await p.getAttribute('#blatt a.knopf', 'href'), u = new URL(link), [n] = auspacken(u.searchParams.get('body')); assert.equal(u.origin + u.pathname, 'https://github.com/Null-Zen/glutnacht/issues/new'); assert.equal(u.searchParams.get('title'), 'Auswertung Nacht 1');
+    assert.equal(n.id, id); assert.equal(n.beginn, 'kettenblitz'); assert.equal(n.aus, 'auf'); assert.deepEqual(n.k.map(k => k[3]), [-1, 1]); assert.equal(n.ab, 0); assert.match(u.searchParams.get('body'), /^Nacht 1, v-Test, Zwielicht/);
+    // Kopieren hakt ab, danach lässt sich alles noch einmal senden
+    await lesen(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async t => { window.kopiert = t; } } }); }); await tippen('[data-tat=kopieren]'); await p.waitForFunction(() => window.kopiert && document.querySelector('#blatt').hidden); assert.equal(auspacken(await lesen(() => window.kopiert))[0].id, id); assert.deepEqual(await gemerkt(), [[1, true]]);
+    // Viele lange Nächte: höchstens 20 bleiben, die Adresse bleibt kurz genug, nur die enthaltenen werden abgehakt
+    const viele = await p.evaluate(async n => { for (let i = 2; i < 26; i++) Glutnacht.Auswertung.merken(Object.assign({}, n, { id: 'n' + i, nr: i, h: Array.from({ length: 60 }, (_, k) => [k * 7 + i / 10, ['daemon::nah', 'vampir::wucht', 'gargoyle::nah'][(k * i) % 3], (k * 7 + i) % 40, (k * 13 + i) % 100]) })); const P = await Glutnacht.Auswertung.paket(); return { l: Glutnacht.Auswertung.alle().length, P }; }, n);
+    assert.equal(viele.l, 20); assert.ok(viele.P.link.length <= 7600 && viele.P.linkIds.length > 1 && viele.P.linkIds.length < 20, viele.P.link.length + ' ' + viele.P.linkIds.length); assert.equal(viele.P.ids.length, 20); assert.equal(auspacken(viele.P.text).length, 20); assert.equal(auspacken(new URL(viele.P.link).searchParams.get('body')).length, viele.P.linkIds.length);
+    await s.c.route('https://github.com/**', r => r.fulfill({ body: 'da' })); await tippen('.ende [data-tat=senden]'); await p.waitForSelector('#blatt a.knopf'); const [seite] = await Promise.all([s.c.waitForEvent('page'), tippen('#blatt a.knopf')]); assert.match(seite.url(), /^https:\/\/github\.com\/Null-Zen/); await seite.close();
+    await p.waitForFunction(n => Glutnacht.Auswertung.alle().filter(x => x.weg).length === n, viele.P.linkIds.length); await tippen('[data-tat=abschluss]'); await lesen(() => Glutnacht.App.TATEN.loeschen()); assert.deepEqual(await gemerkt(), []); assert.deepEqual(s.fehler, []);
+  } finally { await s.ende(); }
+});

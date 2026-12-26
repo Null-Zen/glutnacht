@@ -1,11 +1,11 @@
 // Ablauf: laden, speichern, Eingaben, Spielschleife, Fenster, Aktualisierung.
 (function (G) {
   'use strict';
-  const { Heldin: H, Nacht: N, Leinwand: L, Ton: T, Masken: M, Stand } = G;
+  const { Heldin: H, Nacht: N, Leinwand: L, Ton: T, Masken: M, Stand, Protokoll: Pr, Auswertung: Aw } = G;
   const SCHLUESSEL = 'glutnacht.stand', ALT = 'glutnacht.alt';
   const $ = id => document.getElementById(id);
   // ansicht: lager | nacht. fenster: null | beginn | pause | karten | entdeckung | ende
-  const A = { stand: null, ansicht: 'lager', reiter: 'nacht', fenster: null, unter: '', blatt: null, zauber: 'feuerball', messung: null, fassungNeu: false, tempo: 1, fund: null };
+  const A = { stand: null, ansicht: 'lager', reiter: 'nacht', fenster: null, unter: '', blatt: null, zauber: 'feuerball', messung: null, fassungNeu: false, tempo: 1, fund: null, protokoll: null, paket: undefined };
   const same = () => (crypto.getRandomValues(new Int32Array(1))[0]);
 
   // ---------- Speichern ----------
@@ -13,6 +13,12 @@
   function speichern() {
     if (!A.stand || geloescht) return;
     try { localStorage.setItem(SCHLUESSEL, Stand.schreiben(A.stand)); } catch (e) { /* kein Speicher verfügbar */ }
+    Aw.sichern(A.protokoll);
+  }
+  // Schließt das Protokoll der Nacht ab und merkt es sich für die Auswertung
+  function protokollieren(fehler) {
+    const p = A.protokoll, m = A.messung; A.protokoll = null; if (!p || !A.stand.nacht) return;
+    try { Aw.merken(Pr.ende(p, A.stand, m && m.zeit ? [m.bilder / m.zeit, m.langsam, m.gegner] : null, fehler)); } catch (e) { console.error(e); }   // darf das Ergebnis nie aufhalten
   }
   function laden() {
     let text = null;
@@ -26,7 +32,7 @@
       // Als Blatt, nicht als Meldung: Die wäre auf langsamen Geräten schon weg, bevor das Spiel zu sehen ist
       A.blatt = { was: 'unlesbar' };
     } else if (meldung === 'nacht') A.blatt = { was: 'nachtweg' };
-    T.schalten(stand.optionen.ton);
+    T.schalten(stand.optionen.ton); A.protokoll = Pr.lesen(Aw.laufend(), stand);
   }
 
   // ---------- Anzeige ----------
@@ -64,12 +70,13 @@
   function nachtBeginnen(beginn) {
     const P = A.stand.profil;
     if (!G.Zauber.LISTE.includes(beginn)) { A.fenster = 'beginn'; zeigen(); return; }
-    N.neu(A.stand, same(), beginn); A.messung = null; betreten();
+    N.neu(A.stand, same(), beginn); A.messung = null; A.protokoll = null; betreten();
     if (!P.bilanz.naechte) ansagen('Ziehe den Finger, um zu laufen', 'lang');
   }
   function betreten() {
     A.ansicht = 'nacht'; A.unter = ''; A.blatt = null; A.fund = null; L.leeren(); stickAus(); abgang = 0; $('anzeige').classList.remove('fort');
     if (!A.stand.nacht.ergebnis) N.werteNeu(A.stand);   // im Lager kann sich etwas geändert haben
+    if (!A.protokoll && !A.stand.nacht.ergebnis) A.protokoll = Pr.neu(A.stand, (same() >>> 0).toString(36), G.FASSUNG || 'Entwicklung');
     const f = A.stand.nacht.phase; A.fenster = f === 'karten' ? 'karten' : f === 'ende' ? 'ende' : null; oeffnung = performance.now();
     rest = 0; zeigen(); messen(); speichern();
   }
@@ -78,7 +85,7 @@
   let abgang = 0;   // Sekunden, bis nach dem Ende der Nacht das Ergebnis erscheint
   function abgehen(sieg) {
     abgang = L.ABGANG[sieg ? 'sieg' : 'tot']; stickAus(); $('anzeige').classList.add('fort'); $('ansage').className = '';
-    speichern();   // Gold und Wege sind schon sicher
+    protokollieren(); speichern();   // Gold und Wege sind schon sicher
   }
   // Zählt die gemalten Bilder je Sekunde. Das steht am Ende der Nacht und entscheidet, ob gröber gezeichnet wird.
   let zaehler = 0, dauer = 0, zaeh = 0, beste = 0;   // beste: so viele schafft das Gerät. Im Stromsparmodus des iPhones sind es nie mehr als 30
@@ -109,7 +116,7 @@
       if (!A.fenster) {
         rest += dt * A.tempo; let n = Math.floor(rest / N.DT); rest -= n * N.DT;
         tastatur();
-        while (n-- > 0 && S.phase === 'lauf') for (const e of N.schritt(A.stand, eingabe)) ereignis(e, S);
+        while (n-- > 0 && S.phase === 'lauf') { const ev = N.schritt(A.stand, eingabe); if (A.protokoll) Pr.schritt(A.protokoll, A.stand, ev); for (const e of ev) ereignis(e, S); }
         if (S.phase === 'ende') { A.fund = null; abgehen(S.ergebnis.sieg); return; }
         if (A.fund) oeffnen('entdeckung'); else if (S.phase === 'karten') oeffnen('karten');
         seitSpeichern += dt; if (seitSpeichern > 4) { seitSpeichern = 0; speichern(); }
@@ -119,7 +126,7 @@
       if (!A.fenster || A.fenster === 'karten' || A.fenster === 'entdeckung') L.malen(A.stand, A.fenster ? 1 : rest / N.DT, dt);
     } catch (e) {
       // Ein Fehler in der Nacht darf nie das Spiel kosten: nur die Nacht wird beendet
-      console.error(e); A.fehler = String(e && e.stack || e);
+      console.error(e); A.fehler = String(e && e.stack || e); protokollieren(A.fehler);
       A.stand.nacht = null; A.ansicht = 'lager'; A.fenster = null; abgang = 0; zeigen(); speichern(); melden('Die Nacht ist wegen eines Fehlers zu Ende. Gold und Talente sind noch da.');
     }
   }
@@ -188,23 +195,28 @@
     pause() { T.spielen('tippen'); pausieren(); },
     insLager() { A.ansicht = 'lager'; A.reiter = 'nacht'; A.fenster = null; A.unter = ''; speichern(); zeigen(); pruefen(); },
     abschluss() { T.spielen('tippen'); A.stand.nacht = null; TATEN.insLager(); },
-    aufgeben() { N.aufgeben(A.stand); A.blatt = null; A.ansicht = 'nacht'; oeffnen('ende'); speichern(); },
+    aufgeben() { N.aufgeben(A.stand); protokollieren(); A.blatt = null; A.ansicht = 'nacht'; oeffnen('ende'); speichern(); },
     karte(i) {
       const S = A.stand.nacht; if (performance.now() - oeffnung < 350 || !S.wahl) return;
-      const id = S.wahl[+i], neu = G.Zauber.WEGE[id] || G.Zauber.WANDEL[id]; if (!N.waehlen(A.stand, +i)) return;
+      const id = S.wahl[+i], neu = G.Zauber.WEGE[id] || G.Zauber.WANDEL[id], { wahl, aus } = S; if (!N.waehlen(A.stand, +i)) return;
+      if (A.protokoll) Pr.karte(A.protokoll, A.stand, aus, wahl, +i);
       T.spielen(neu ? 'schrein' : 'karte');
       if (neu) { ansagen(neu.name, 'gross'); L.ereignis({ a: 'entwickelt', element: neu.element }, S, A.stand.optionen); }
       if (S.phase === 'karten') oeffnen('karten'); else { A.fenster = null; letzte = performance.now(); zeigen(); }
       speichern();
     },
-    mischen() { if (N.mischen(A.stand)) { T.spielen('schrein'); oeffnen('karten'); speichern(); } },
+    mischen() { const { wahl, aus } = A.stand.nacht || {}; if (N.mischen(A.stand)) { if (A.protokoll) Pr.karte(A.protokoll, A.stand, aus, wahl, -1); T.spielen('schrein'); oeffnen('karten'); speichern(); } },
     zu() { A.blatt = null; speichern(); zeigen(); },   // speichern, damit ein gelesener Hinweis nicht wiederkommt
     frage(was) { T.spielen('tippen'); A.blatt = { was }; zeigen(); },
     zauber(id) { T.spielen('tippen'); A.zauber = id; zeigen(); },
     talent(id) { T.spielen(H.talentKaufen(A.stand.profil, id) ? 'karte' : 'nein'); speichern(); zeigen(); },
     talenteZurueck() { const g = H.talenteZurueck(A.stand.profil); T.spielen('gold'); A.blatt = null; speichern(); zeigen(); melden(M.zahl(g) + ' Gold zurückbekommen'); },
     option(k) { const o = A.stand.optionen; o[k] = !o[k]; if (k === 'ton') T.schalten(o.ton); T.spielen('tippen'); speichern(); zeigen(); },
-    loeschen() { try { localStorage.removeItem(SCHLUESSEL); } catch (e) { /* egal */ } A.stand = Stand.neu(same()); A.blatt = null; A.reiter = 'nacht'; speichern(); zeigen(); },
+    // Das Paket ist fertig, bevor getippt wird: Nur eine Adresse, die sofort da ist, darf der Browser öffnen
+    senden() { T.spielen('tippen'); A.blatt = { was: 'senden' }; A.paket = undefined; zeigen(); Aw.paket().then(p => { A.paket = p; if (A.blatt && A.blatt.was === 'senden') zeigen(); }); },
+    gesendet() { const p = A.paket; if (p) setTimeout(() => { Aw.abhaken(p.linkIds); A.blatt = null; zeigen(); }, 400); },
+    kopieren() { const p = A.paket; if (p) Aw.kopieren(p.text).then(ging => { if (ging) { Aw.abhaken(p.ids); A.blatt = null; zeigen(); } melden(ging ? 'Auswertung kopiert' : 'Kopieren geht hier nicht'); }); },
+    loeschen() { Aw.leeren(); A.protokoll = null; try { localStorage.removeItem(SCHLUESSEL); } catch (e) { /* egal */ } A.stand = Stand.neu(same()); A.blatt = null; A.reiter = 'nacht'; speichern(); zeigen(); },
     erneuern() { speichern(); $('lager').classList.add('laedt'); const weiter = () => location.reload(); const w = navigator.serviceWorker; if (w) w.getRegistration().then(r => r && r.update()).then(weiter, weiter); else weiter(); }
   };
 

@@ -42,6 +42,7 @@
   function blatt(stand, A) {
     const P = stand.profil, b = A.blatt;
     if (!b) return '';
+    if (b.was === 'senden') return rahmen(senden(A.paket));
     const F = {
       aufgeben: ['Nacht aufgeben?', 'Dein Gold und entdeckte Evolutionen behältst du.', 'aufgeben', 'Aufgeben'],
       talente: ['Alle Talente zurücksetzen?', `Du bekommst das ganze Gold wieder, ${zahl(H.talentWert(P))} Stück, und kannst neu wählen. Das kostet nichts.`, 'talenteZurueck', 'Neu wählen'],
@@ -51,7 +52,16 @@
       loeschen: ['Spielstand löschen?', 'Talente, Evolutionen und Gold sind dann weg. Das lässt sich nicht rückgängig machen.', 'loeschen', 'Endgültig löschen']
     }[b.was];
     const i = `<h3 class="frage">${F[0]}</h3><p>${F[1]}</p><div class="knoepfe">${F[2] ? knopf(F[2], F[3], b.was === 'loeschen' ? 'gefahr' : 'glut') + knopf('zu', 'Zurück', 'still') : knopf('zu', 'Verstanden', 'glut')}</div>`;
-    return `<div class="schleier" data-tat="zu"></div><div class="blatt rollen" role="dialog" aria-modal="true">${i}</div>`;
+    return rahmen(i);
+  }
+  const rahmen = i => `<div class="schleier" data-tat="zu"></div><div class="blatt rollen" role="dialog" aria-modal="true">${i}</div>`;
+  const naechte = n => n === 1 ? 'eine Nacht' : n + ' Nächte';
+  // p: das vorbereitete Paket aus auswertung.js, undefined solange es gepackt wird, null ohne Nächte
+  function senden(p) {
+    if (!p) return `<h3 class="frage">Auswertung senden</h3><p>${p === null ? 'Es gibt noch keine abgeschlossene Nacht.' : 'Einen Moment, die Nächte werden gepackt.'}</p><div class="knoepfe">${knopf('zu', 'Zurück', 'still')}</div>`;
+    const teil = p.linkIds.length, rest = p.ids.length - teil;
+    return `<h3 class="frage">Auswertung senden</h3><p>${p.neu ? `Noch nicht gesendet: ${naechte(p.neu)}.` : `Alles ist schon gesendet. Du kannst ${naechte(p.ids.length)} noch einmal senden.`} GitHub öffnet einen fertigen Eintrag, den du nur noch abschickst. Er ist öffentlich und enthält nur Werte aus dem Spiel.${teil && rest ? ` Auf einmal passen ${naechte(teil)} hinein, der Rest danach.` : ''}</p>
+      <div class="stapel senden">${teil ? `<a class="knopf glut" href="${sicher(p.link)}" target="_blank" rel="noopener" data-tat="gesendet">Auf GitHub öffnen</a>` : ''}${knopf('kopieren', `Kopieren (${naechte(p.ids.length)})`, '')}${knopf('zu', 'Zurück', 'still')}</div>`;
   }
 
   // ---------- Zauberfenster ----------
@@ -114,6 +124,7 @@
     return `<header class="kopf"><h2>Mehr</h2></header><div class="rollen">${knopf('unter:regeln', 'Regeln nachlesen', 'glut')}
       <h3>Einstellungen</h3>${schalter('ton', 'Töne')}${schalter('zahlen', 'Schadenszahlen')}${schalter('akku', 'Akku sparen', '30 Bilder je Sekunde, etwas weniger weich')}
       <h3>Bisher</h3><dl class="bilanz"><dt>Nächte</dt><dd>${zahl(B.naechte)}</dd><dt>Überstanden</dt><dd>${zahl(B.siege)}</dd><dt>Längste Nacht</dt><dd>${zeit(B.laengste)}</dd><dt>Gegner besiegt</dt><dd>${zahl(B.besiegt)}</dd></dl>
+      <h3>Auswertung</h3><p class="einleitung">Das Spiel merkt sich deine letzten 20 Nächte. Du kannst sie senden, damit das Spiel besser wird. Von selbst sendet es nie etwas.</p>${knopf('senden', 'Auswertung senden', '')}
       <h3>Spielstand</h3><p class="einleitung">Alles wird von selbst auf diesem Gerät gespeichert. Löschst du das Symbol vom Home-Bildschirm, ist auch der Spielstand weg.</p>${knopf('frage:loeschen', 'Spielstand löschen', 'gefahr')}
       <p class="fassung">Glutnacht ${sicher(G.FASSUNG || 'Entwicklung')}</p></div>`;
   }
@@ -215,7 +226,7 @@
       ${E.neuerGrad ? `<p class="freigabe">Neu geöffnet: ${H.GRADE[P.freierGrad].name}</p>` : ''}${S.entdeckt.length ? `<p class="freigabe">Entdeckt: ${liste(S.entdeckt.map(w => WEGE[w].name))}</p>` : ''}
       ${top.length ? `<h3>Deine Zauber <small>${zahl(summe)}</small></h3><ul class="posten genau">${top.map(([id, v]) => posten(medaillon(ZAUBER[id] ? N.form(S, id) : 'ruestung', 28), ZAUBER[id] ? FORMEN[N.form(S, id)].name : 'Vergeltung', ZAUBER[id] ? wie(id) : 'Talent', `${zahl(v)}<small>${Math.round(v / summe * 100)} %</small>`)).join('')}</ul>` : ''}${verursacher(S)}
       ${talente.length ? `<h3>Talente</h3><p>${talente.join(', ')}</p>` : ''}</div></div>
-      <div class="unterfuss">${knopf('abschluss', 'Ins Lager', 'glut')}</div></div>`;
+      <div class="unterfuss neben">${knopf('senden', 'Auswertung', 'still')}${knopf('abschluss', 'Ins Lager', 'glut')}</div></div>`;
   }
 
   // Eine Evolution ist gefunden: Das Fenster setzt sich aus Scherben zusammen, in der Mitte erscheint ihr Zeichen

@@ -48,7 +48,7 @@ h2 { font-size: 34px; } h3 { font-size: 23px; } h3 small { font: 400 16px Overlo
 .grade { display: flex; gap: 10px; margin-bottom: 14px; }
 .grad { flex: 1; min-height: 58px; border-radius: 10px; background: var(--scheibe); box-shadow: inset 0 0 0 2px var(--blei), 0 0 0 2px #39435f; font: 700 17px/1.15 Overlock; } .grad small { display: block; font: 400 14px Overlock; color: var(--matt); margin-top: 2px; }
 .grad[aria-pressed] { background: #5d2a9c; box-shadow: inset 0 0 0 2px var(--blei), 0 0 0 2px #b78cff; } .grad[aria-pressed] small { color: #dccbff; } .grad:disabled { color: #8d879a; }
-.unterfuss { display: flex; flex-direction: column; gap: 10px; padding-bottom: 4px; } .voll .unterfuss { padding-top: 10px; }
+.unterfuss { display: flex; flex-direction: column; gap: 10px; padding-bottom: 4px; } .voll .unterfuss { padding-top: 10px; } .unterfuss.neben { flex-direction: row; gap: 14px; } .neben .knopf { flex: 1; } .neben .glut { flex: 1.5; } .senden { margin-top: 16px; } a.knopf { display: flex; align-items: center; justify-content: center; text-decoration: none; }
 .neufassung { align-self: center; margin-bottom: 8px; padding: 9px 18px 7px; border-radius: 20px; background: #125a4e; color: #d6fff2; font-weight: 700; box-shadow: 0 0 0 2px #2fd6a0; }
 
 .bilanz { display: grid; grid-template-columns: 1fr auto; width: 100%; gap: 0 10px; padding: 0 6px; } dt { color: var(--matt); } dd { font-weight: 700; text-align: right; }

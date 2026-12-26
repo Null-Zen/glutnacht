@@ -198,3 +198,24 @@ test('Geschosse bleiben sparsam, und ihre Trefferzone ist kleiner als die Zauber
   for (const seed of [1, 2, 3]) { const s = nacht(seed), S = s.nacht, weg = zufallslauf(seed); S.zeit = 30 * 60 * 6; S.regie.i = 7; let meiste = 0; for (let i = 0; i < 30 * 60; i++) { if (S.phase === 'karten') N.waehlen(s, 0); else N.schritt(s, weg()); S.leben = S.W.leben; meiste = Math.max(meiste, S.feind.length); } assert.ok(meiste <= 24, 'zugleich: ' + meiste); }
   const knapp = y => { const s = stille(3), S = s.nacht; S.feind.push({ x: -60, y, ax: -60, ay: y, vx: 150, vy: 0, s: 10, rest: 2, von: 'succubus::dorn' }); for (let i = 0; i < 30; i++) N.schritt(s, still); return S.erlitten['succubus::dorn'] != null; }; assert.equal(knapp(N.TREFFER - 2), true); assert.equal(knapp(N.TREFFER + 2), false);
 });
+
+test('Protokoll: liest nur mit, stimmt mit der Nacht überein und kommt beim Auswerten unverändert an', () => {
+  const spielen = mit => {
+    const s = Stand.neu(11); s.profil.talente = { schaden: 2, regen: 1 }; N.neu(s, 77, 'feuerball'); const P = mit && G.Protokoll.neu(s, 'abc', 'v1'), S = s.nacht;
+    for (let i = 0; i < 30 * 60 * 12 && S.phase !== 'ende'; i++) {
+      if (S.phase === 'karten') { if (S.mischen && i % 3 === 0) { const { wahl, aus } = S; N.mischen(s); if (P) G.Protokoll.karte(P, s, aus, wahl, -1); } const { wahl, aus } = S; assert.ok(N.waehlen(s, i % 3)); if (P) G.Protokoll.karte(P, s, aus, wahl, i % 3); continue; }
+      const ev = N.schritt(s, G.KI.spieler.bewegung(S)); if (P) G.Protokoll.schritt(P, s, ev);
+    }
+    return { s, P };
+  };
+  const ohne = spielen(false), { s, P } = spielen(true), S = s.nacht; assert.deepEqual(JSON.parse(JSON.stringify(S)), JSON.parse(JSON.stringify(ohne.s.nacht)), 'verändert die Nacht nicht');
+  const roh = JSON.parse(JSON.stringify(P)), n = G.Protokoll.ende(roh, s, [59.6, 41.2, 150]), summe = Object.values(S.erlitten).reduce((a, x) => a + x.n, 0);
+  assert.equal(n.t, Math.round(S.zeit / 30)); assert.equal(n.besiegt, S.besiegt); assert.equal(n.h.length, summe, 'jeder Treffer'); assert.equal(n.z.length, Math.floor(S.zeit / 1800) + 1); assert.deepEqual(n.fps, [60, 41, 150]);
+  assert.ok(n.k.filter(k => k[3] >= 0).length >= S.stufe - 1); assert.ok(n.k.every(k => k[3] === -1 || k[2][k[3]])); assert.ok(n.k.some(k => k[3] === -1)); assert.equal(n.aus, S.ergebnis.sieg ? 'sieg' : 'tot'); assert.ok(n.geht > 50 && n.geht <= 100);
+  const { auspacken, bericht } = require('../werkzeuge/auswertung'), zlib = require('zlib'), text = 'x\nglutnacht-1:' + zlib.deflateRawSync(JSON.stringify([n])).toString('base64url') + '\n';
+  assert.deepEqual(auspacken(text + text), [JSON.parse(JSON.stringify(n))], 'doppelt gesendet zählt einmal'); assert.deepEqual(auspacken('glutnacht-0:' + Buffer.from(JSON.stringify([n])).toString('base64url')).length, 1); assert.deepEqual(auspacken('nichts da'), []); assert.match(bericht([n], true), /Nacht 1 .*Zauber:.*Karten:.*1 Nächte/s);
+  // Ein laufendes Protokoll gilt nur für seine Nacht
+  const t = Stand.neu(1); assert.equal(G.Protokoll.lesen(P, t), null); N.neu(t, 5, 'feuerball'); assert.equal(G.Protokoll.lesen(P, t), null, 'ist schon weiter als die Nacht'); const f = G.Protokoll.neu(t, 'x', 'v1'); assert.equal(G.Protokoll.lesen(f, t), f);
+  for (const k of [null, 5, {}, { art: 1 }, Object.assign({}, f, { z: 3 })]) assert.equal(G.Protokoll.lesen(k, t), null);
+  assert.match(G.Protokoll.kurz(n), /^Nacht 1, v1, Zwielicht, \d+\.\d\d min, /); assert.equal(G.Protokoll.ende(G.Protokoll.neu(t, 'y', 'v1'), t, null, 'Fehler: ' + 'x'.repeat(900)).fehler.length, 400);
+});

@@ -42,6 +42,7 @@ Es braucht Node 22 oder neuer. Für die Oberflächentests zusätzlich `npm ci` u
 | `npm run test:regeln` | nur die Tests ohne Browser |
 | `npm run balance` | spielt viele Nächte mit der Test-KI und zeigt Kennzahlen |
 | `node werkzeuge/probe.js` | misst jede Gestalt der Zauber einzeln |
+| `node werkzeuge/auswertung.js` | fasst gesendete Auswertungen echter Nächte zusammen |
 | `npm run symbole` | malt die App-Symbole neu |
 
 Zum Ausprobieren ohne Build genügt es, `src/index.html` im Browser zu öffnen.

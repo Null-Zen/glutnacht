@@ -6,7 +6,8 @@ const ziel = fs.mkdtempSync(path.join(os.tmpdir(), 'glutnacht-')); test.after(()
 test('Einzeldatei ist vollständig und lädt nichts nach', () => {
   bauen(ziel, 'v-Test'); const h = fs.readFileSync(path.join(ziel, 'Glutnacht.html'), 'utf8');
   assert.equal((h.match(/font\/woff2;base64/g) || []).length, 3); assert.ok(h.includes('"v-Test"')); assert.ok(!/\ssrc="(?!data:|\$)/.test(h)); assert.ok(!/<link[^>]+href="(?!data:)/.test(h)); assert.ok(!/@import|url\((?!data:|#)/.test(h));
-  assert.deepEqual((h.match(/https?:\/\/[^\s"'<>)]+/g) || []).filter(u => !u.startsWith('http://www.w3.org/')), []); assert.ok(h.length < 1.5e6);
+  // Die einzige fremde Adresse öffnet der Spieler selbst, wenn er eine Auswertung senden will
+  assert.deepEqual((h.match(/https?:\/\/[^\s"'<>)]+/g) || []).filter(u => !u.startsWith('http://www.w3.org/')), ['https://github.com/Null-Zen/glutnacht/issues/new']); assert.ok(h.length < 1.5e6);
 });
 test('Die Kennung ändert sich nur mit dem Inhalt', () => { const a = bauen(ziel, 'v1').kennung; assert.equal(bauen(ziel, 'v1').kennung, a); assert.notEqual(bauen(ziel, 'v2').kennung, a); assert.ok(fs.readFileSync(path.join(ziel, 'seite/sw.js'), 'utf8').includes(JSON.parse(fs.readFileSync(path.join(ziel, 'seite/fassung.json'), 'utf8')).kennung)); });
 test('Zu allem gibt es ein Bild', () => {

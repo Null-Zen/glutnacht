@@ -1,0 +1,56 @@
+// Liest gesendete Auswertungen und fasst sie zusammen. Was die Felder bedeuten, steht in src/regeln/protokoll.js.
+// Aufruf: node werkzeuge/auswertung.js                 alle offenen Einträge des Besitzers auf GitHub (braucht gh)
+//         node werkzeuge/auswertung.js datei.txt       ein kopierter Text, - liest von der Standardeingabe
+//         ... --voll                                   dazu Verlauf, Karten, Treffer und Ereignisse jeder Nacht
+const fs = require('fs'), zlib = require('zlib'), { execFileSync } = require('child_process');
+const PROJEKT = 'Null-Zen/glutnacht';
+
+// Alle Nächte aus einem Text. Doppelt gesendete zählen einmal, Unlesbares wird übergangen
+function auspacken(text) {
+  const da = new Map();
+  for (const [, art, daten] of String(text).matchAll(/glutnacht-([01]):([\w-]+)/g)) try {
+    const roh = Buffer.from(daten, 'base64url'), l = JSON.parse(art === '1' ? zlib.inflateRawSync(roh, { maxOutputLength: 5e6 }) : roh);
+    for (const n of l) if (n && n.art === 1 && n.id && Array.isArray(n.z) && Array.isArray(n.k) && Array.isArray(n.h) && Array.isArray(n.e) && Array.isArray(n.trank)) da.set(n.id, n);
+  } catch (e) { console.error('Übergangen, nicht lesbar:', e.message); }
+  return [...da.values()].sort((a, b) => a.nr - b.nr);
+}
+const min = s => Math.floor(s / 60) + ':' + String(Math.round(s) % 60).padStart(2, '0');
+const anteile = o => { const g = Object.values(o).reduce((a, b) => a + b, 0) || 1; return Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${Math.round(v / g * 100)}%`).join(', '); };
+// Schaden je Sekunde, seit der Zauber wach ist
+function jeSekunde(n) {
+  return Object.fromEntries(Object.keys(n.rang).map(id => {
+    const k = id === n.beginn ? null : n.k.find(k => k[3] >= 0 && k[2][k[3]].split(':').pop() === id), f = n.e.find(e => e[1] === 'fenster' && n.form[id] === e[2]);
+    const ab = id === n.beginn ? 0 : k ? k[0] : f ? f[0] : n.t; return [id, Math.round((n.scha[id] || 0) / Math.max(1, n.t - ab))];
+  }));
+}
+function bericht(l, voll) {
+  const aus = [], wovon = {}, gewaehlt = {}, angeboten = {};
+  for (const n of l) {
+    const s = n.erl, letzte = n.h.slice(-4).map(h => `${min(h[0])} ${h[1]} -${h[2]}`).join(' | '), sch = n.e.filter(e => e[1] === 'schrein da').length, geholt = n.e.filter(e => e[1] === 'schrein').length;
+    aus.push(`Nacht ${n.nr} (${n.f}), Grad ${n.grad}, ${n.aus} nach ${min(n.t)}${n.ab ? ', Protokoll erst ab ' + min(n.ab) : ''}: Stufe ${n.stufe}, besiegt ${n.besiegt}, Anführer ${n.anf}, Gold ${n.gold}, läuft ${n.geht}%`);
+    aus.push('  Zauber:   ' + Object.keys(n.rang).map(id => `${n.form[id]} R${n.rang[id]}${n.linsen[id] ? ' [' + n.linsen[id] + ']' : ''} ${n.scha[id] || 0} (${jeSekunde(n)[id]}/s)`).join(', '));
+    aus.push('  Erlitten: ' + anteile(Object.fromEntries(Object.entries(s).map(([q, x]) => [q, x[1]]))), '  Zuletzt:  ' + letzte);
+    aus.push(`  Schreine ${geholt} von ${sch}, liegen geblieben: Truhen ${n.liegt.truhe}, Fenster ${n.liegt.fenster}, Glut ${n.liegt.glut}, Tränke ${n.trank[0]} (${n.trank[1]} Leben), gemischt ${n.k.filter(k => k[3] < 0).length}`);
+    aus.push('  Talente:  ' + (Object.entries(n.tal).map(([t, r]) => t + ' ' + r).join(', ') || 'keine') + (n.fps ? `  |  Bilder ${n.fps[0]}/s, tiefst ${n.fps[1]} bei ${n.fps[2]} Gegnern` : ''));
+    if (n.fehler) aus.push('  FEHLER:   ' + n.fehler);
+    if (voll) {
+      aus.push('  Minute: Stufe, Leben% (tiefst), Gegner, besiegt, erlitten, Glut am Boden');
+      for (const z of n.z) aus.push(`    ${min(z[0])}: ${z[1]}, ${z[2]} (${z[3]}), ${z[4]}, ${z[5]}, ${z[6]}, ${z[7]}  ${JSON.stringify(z[8])}`);
+      aus.push('  Karten:   ' + n.k.map(k => `${min(k[0])}${k[1]} ${k[2].map((c, i) => i === k[3] ? '[' + c + ']' : c).join('/')}${k[3] < 0 ? ' gemischt' : ''}`).join('; '), '  Treffer:  ' + n.h.map(h => `${min(h[0])} ${h[1]} -${h[2]} (${h[3]}%)`).join('; '), '  Ereignisse: ' + n.e.map(e => min(e[0]) + ' ' + e.slice(1).join(' ')).join('; '));
+    }
+    for (const q in s) wovon[q] = (wovon[q] || 0) + s[q][1];
+    for (const k of n.k) if (k[3] >= 0) k[2].forEach((c, i) => { const id = c.split(':')[0]; angeboten[id] = (angeboten[id] || 0) + 1; if (i === k[3]) gewaehlt[id] = (gewaehlt[id] || 0) + 1; });
+  }
+  const t = l.map(n => n.t).sort((a, b) => a - b);
+  aus.push('', `Zusammen: ${l.length} Nächte, ${l.filter(n => n.aus === 'sieg').length} gewonnen, mittlere Dauer ${min(t[t.length >> 1] || 0)}`, 'Erlitten: ' + anteile(wovon));
+  aus.push('Gewählt von angeboten: ' + Object.keys(angeboten).sort((a, b) => (gewaehlt[b] || 0) / angeboten[b] - (gewaehlt[a] || 0) / angeboten[a]).map(id => `${id} ${gewaehlt[id] || 0}/${angeboten[id]}`).join(', '));
+  return aus.join('\n');
+}
+// Nur Einträge des Besitzers: In einem öffentlichen Projekt kann jeder etwas schreiben
+const vonGithub = () => JSON.parse(execFileSync('gh', ['api', `repos/${PROJEKT}/issues?state=open&per_page=100&creator=${PROJEKT.split('/')[0]}`], { encoding: 'utf8', maxBuffer: 5e7 })).map(i => i.body || '').join('\n');
+
+module.exports = { auspacken, bericht };
+if (require.main === module) {
+  const w = process.argv.slice(2), datei = w.find(x => x !== '--voll'), l = auspacken(datei ? fs.readFileSync(datei === '-' ? 0 : datei, 'utf8') : vonGithub());
+  console.log(l.length ? bericht(l, w.includes('--voll')) : 'Keine Auswertungen gefunden.');
+}

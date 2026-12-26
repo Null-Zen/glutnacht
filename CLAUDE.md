@@ -42,6 +42,9 @@ Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen
 - Der Spielstand enthält eine **Versionsnummer**. Alte Stände werden umgewandelt oder sauber
   verworfen (`src/regeln/stand.js`), nie stürzt das Spiel ab. Wer das Format ändert, erhöht die
   Version, ergänzt die Umwandlung und einen Test dazu.
+- **Auswertung:** Ein Protokoll je Nacht (`src/regeln/protokoll.js`) liest nur mit. Die letzten 20 Nächte liegen neben dem
+  Spielstand auf dem Gerät und gehen nur hinaus, wenn der Spieler es antippt: als vorausgefüllter GitHub-Eintrag oder kopiert.
+  Sie sind öffentlich und enthalten darum nur Spielwerte, nie Angaben zur Person oder ein Datum. Im Spiel steckt kein Schlüssel.
 - Zum Spiel gehört eine **Regelübersicht**. Ändern sich Regeln, ändert sie sich mit.
 - **Automatische Tests:** Regeln per Simulation vieler Nächte, Oberfläche per Finger-Wischen
   einer ganzen Nacht. Nach jeder Änderung laufen sie (`npm test`). Sie laufen auch in GitHub
@@ -63,4 +66,5 @@ Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen
 - `npm run bauen` – baut nach `dist/`
 - `npm run symbole` – malt die App-Symbole aus dem SVG neu (braucht Playwright)
 - `npm run balance` – spielt viele Nächte mit der Test-KI und zeigt die Kennzahlen
+- `node werkzeuge/auswertung.js [Datei] [--voll]` – liest die gesendeten Auswertungen von GitHub oder aus einer Datei
 - `node werkzeuge/probe.js [Rang] [Ab Minute]` – misst jede Gestalt der Zauber einzeln
