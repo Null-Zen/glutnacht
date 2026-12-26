@@ -55,7 +55,8 @@
     const i = `<h3 class="frage">${F[0]}</h3><p>${F[1]}</p><div class="knoepfe">${offen ? knopf('senden', 'Erst senden', 'glut') : ''}${F[2] ? knopf(F[2], F[3], b.was === 'loeschen' ? 'gefahr' : 'glut') + knopf('zu', 'Zurück', 'still') : knopf('zu', 'Verstanden', 'glut')}</div>`;
     return rahmen(i);
   }
-  const rahmen = i => `<div class="schleier" data-tat="zu"></div><div class="blatt rollen" role="dialog" aria-modal="true">${i}</div>`;
+  // Der Schleier ist ein Knopf, weil Safari das Antippen einer bloßen Fläche nicht meldet
+  const rahmen = i => `<button class="schleier" data-tat="zu" aria-label="Schließen"></button><div class="blatt rollen" role="dialog" aria-modal="true">${i}</div>`;
   const naechte = n => n === 1 ? 'eine Nacht' : n + ' Nächte';
   // p: das vorbereitete Paket aus auswertung.js, undefined solange es gepackt wird, null ohne Nächte
   function senden(p) {
