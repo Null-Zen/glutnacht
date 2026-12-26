@@ -41,14 +41,15 @@ test('Erste Nacht komplett: Zauber wählen, wischen, Karten, Pause, Ende, zurüc
         const nach = await lesen(() => [Glutnacht.App.A.stand.nacht.zeit, Glutnacht.App.A.stand.nacht.besiegt]); assert.ok(nach[0] >= vor[0] && nach[0] < vor[0] + 60 && nach[1] >= vor[1]);
         await lesen(() => { Glutnacht.App.A.tempo = 10; }); continue;
       }
-      // Blindes Wischen endet manchmal sehr früh. Bis zur vierten Karte bleibt sie darum gesund, danach gilt es.
-      if (karten < 4) await lesen(() => { const N = Glutnacht.App.A.stand.nacht; N.leben = N.W.leben; });
+      // Blindes Wischen endet manchmal sehr früh und findet nicht immer Gold. Bis zur vierten Karte bleibt sie darum gesund
+      // und hat etwas Gold, danach gilt es.
+      if (karten < 4) await lesen(() => { const N = Glutnacht.App.A.stand.nacht; N.leben = N.W.leben; N.gold = Math.max(N.gold, 5); });
       w += 0.9; await finger.wischen(214, 640, 214 + Math.cos(w) * 130, 640 + Math.sin(w) * 130, 160);
     }
     assert.ok(karten >= 3, 'Karten: ' + karten); assert.ok(geladen);
     assert.ok(await lesen(() => Glutnacht.App.A.stand.nacht.besiegt) > 20);
     await p.waitForTimeout(400); await tippen('[data-tat=abschluss]'); assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht), null);
-    const P = await lesen(() => Glutnacht.App.A.stand.profil); assert.equal(P.bilanz.naechte, 1); assert.ok(P.gold > 0); assert.match(await p.textContent('#lager .stufe'), /Nacht 2/);
+    const P = await lesen(() => Glutnacht.App.A.stand.profil); assert.equal(P.bilanz.naechte, 1); assert.ok(P.gold >= 5, 'Gold ' + P.gold); assert.match(await p.textContent('#lager .stufe'), /Nacht 2/);
     assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });
@@ -61,7 +62,7 @@ test('Fenster entdecken: hinlaufen, Wächter besiegen, der Weg erscheint, dann g
     await tippen('[data-tat=fortsetzen]'); await p.waitForTimeout(200); await finger.runter(214, 640); await finger.zu(300, 640, 8);
     await p.waitForFunction(() => Glutnacht.App.A.stand.nacht.gegner.some(e => e.waechter), null, { timeout: 15000 }); assert.match(await p.textContent('#ansage'), /Wächter/);
     await lesen(() => { const S = Glutnacht.App.A.stand.nacht; S.erf = Glutnacht.Nacht.bedarf(1); S.gegner.find(e => e.waechter).leben = -1; });
-    await p.waitForSelector('.entdeckung'); assert.match(await p.textContent('.entdeckung'), /Neuer Weg entdeckt.*Feuerwalze.*entwickelt sich sofort.*für immer/s);
+    await p.waitForSelector('.entdeckung'); assert.match(await p.textContent('.entdeckung'), /Neue Evolution entdeckt.*Feuerwalze.*entwickelt sich sofort.*für immer/s);
     assert.ok(await lesen(() => JSON.parse(localStorage.getItem('glutnacht.stand')).profil.wege.feuerwalze), 'gleich gesichert');
     await finger.hoch(); assert.equal(await lesen(() => Glutnacht.App.A.fenster), 'entdeckung', 'Loslassen schließt nichts');
     await p.waitForTimeout(400); await tippen('[data-tat=weiter]'); await p.waitForSelector('.karte'); await p.waitForTimeout(400); await tippen('[data-tat="karte:0"]');

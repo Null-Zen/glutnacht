@@ -78,6 +78,7 @@
     }
   };
 
+  // Im Spiel heißen Wege „Evolution“ und Verwandlungen „Vollendung“.
   // Wege: Jeder Grundzauber kann sich in der Nacht auf einem von zweien entwickeln
   const WEGE = {
     sternenfall: {

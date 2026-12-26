@@ -25,7 +25,7 @@ aktuellen Browser, aktualisiert sich aber nicht selbst.
 ## Bedienung
 
 - **Laufen:** Finger irgendwo aufs Feld legen und ziehen. Nur die Richtung zählt, das Tempo ist immer voll. Am PC gehen auch WASD und die Pfeiltasten.
-- **Zaubern:** geht von allein. Es gibt sechs Zauber mit je zwei Wegen, dazu Linsen und Verwandlungen. Vier Zauber passen in eine Nacht.
+- **Zaubern:** geht von allein. Es gibt sechs Zauber mit je zwei Evolutionen, dazu Linsen und Vollendungen. Vier Zauber passen in eine Nacht.
 - **Pause:** Knopf oben rechts. Dort stehen auch die Zauber dieser Nacht mit allen Werten.
 
 Alle Regeln stehen im Spiel unter „Mehr“ und in der Pause.

@@ -11,7 +11,7 @@
   };
   // Je Element: Farbe der Schadenszahlen, Schein der Fenster, Farben der Splitter
   const ZAHLFARBE = { feuer: '#ffb35c', eis: '#a9e8ff', blitz: '#d8c9ff', wasser: '#7df0d6', licht: '#ffe97a', klinge: '#e8eefb', vergeltung: '#ff86ba' };
-  const FENSTERLICHT = { feuer: '#ff8a2b', eis: '#5fd0ff', blitz: '#a98bff', wasser: '#2fd6b0', licht: '#ffe14d', klinge: '#b9c9ee', gabe: '#ffcf45' };
+  const { truhe, schrein, engel, ...FENSTERLICHT } = G.Grafik.RANDFARBE;   // Farben der Fenster je Element
   const EIS = ['#d9f7ff', '#8fe4ff', '#4fb8f0'], FEUER = ['#ffe08a', '#ff9a2b', '#e8480f', '#ffc53d'], GOLD = ['#ffcf45', '#ffe08a', '#c9762f'];
   const SPLITTER = { feuer: FEUER, eis: EIS, blitz: ['#fff6c9', '#b9a0ff', '#8f7bff'], wasser: ['#d9fff6', '#7df0d6', '#1fae94'], licht: ['#fffbe0', '#ffe97a', '#f0a92c'], klinge: ['#f4f8ff', '#a9bbdc', '#ffcf45'], gabe: GOLD };
   const PRISMA = ['#ff5a72', '#6fa8ff', '#b48cf5', '#2fd6a0', '#ffb52e'];   // die ersten vier in der Reihenfolge der Wirkungen des Regenbogens
@@ -105,6 +105,7 @@
     for (const [n, k, licht, rand] of [['ball', 1, '#ff8a2b', 10], ['flamme', 0.8, '#ff7a1c', 5], ['walze', 1, '#ff7a1c', 12], ['scherbe', 1, '#5fd0ff', 6], ['wolke', 1, '#6d4fd0', 10], ['flasche', 0.9, '#2fd6b0', 6], ['becken', 1], ['flut', 1, '#2fd6b0', 8], ['schwert', 1, '#8fb0ff', 7], ['sichel', 1, '#b9c9ee', 9]]) nimm(n, backen(Gr.wirkung(n), Gr.WIRKUNG[n][0] * k, Gr.WIRKUNG[n][1] * k, licht, rand));
     for (const o in Gr.ORTE) { const g = o === 'truhe' || o === 'schrein' ? 1.35 : 0.9; nimm(o, backen(Gr.ort(o), (Gr.ORTE[o][0] + 8) * g, (Gr.ORTE[o][1] + 8) * g, o === 'truhe' ? '#ffcf45' : o === 'schrein' ? '#7de0ff' : null)); }
     for (const f in FENSTERLICHT) for (const g of [0, 1]) nimm('fenster_' + f + g, backen(Gr.ruinenfenster(f, g), Gr.RUINE[0] * 1.7, Gr.RUINE[1] * 1.7, FENSTERLICHT[f], g ? 16 : 9));
+    for (const f of ['truhe', 'schrein', 'engel']) nimm('rand_' + f, backen(Gr.randzeichen(f), 44, 44)); for (const f in FENSTERLICHT) nimm('rand_' + f, backen(Gr.randzeichen('fenster', FENSTERLICHT[f]), 48, 48));
     await Promise.all(auf);
     for (const a in Gr.FIGUREN) {
       T[a + '_w'] = toenen(T[a], '#ffffff', 0.7); T[a + '_e'] = toenen(T[a], '#8fe4ff', 0.55); T[a + '_k'] = toenen(T[a], '#5fb8ff', 0.22);
@@ -539,16 +540,15 @@
     return S.orte.filter(o => !o.ganz && (o.art !== 'truhe' || o === truhe));
   }
   function zeiger(S, X, Y, ho) {
-    const ziele = gezeigt(S).map(o => o.art === 'fenster' ? [o.x, o.y - 60, B['fenster_' + fensterart(o) + 1], FENSTERLICHT[fensterart(o)], 36] : [o.x, o.y, B[o.art], o.art === 'truhe' ? '#ffcf45' : '#7de0ff']);
-    const e = S.endgegner && S.gegner.find(g => g.nr === S.endgegner); if (e) ziele.push([e.x, e.y, B.engel, '#ff3b30']);
-    for (const [x, y, s, f, gross] of ziele) {
-      const sx = (x - X) * zoom + breit / 2, sy = (y - Y + ho) * zoom, l = 30, r = breit - 30, o = 138, u = hoch - 64;
+    const ziele = gezeigt(S).map(o => o.art === 'fenster' ? [o.x, o.y - 60, fensterart(o)] : [o.x, o.y, o.art]);
+    const e = S.endgegner && S.gegner.find(g => g.nr === S.endgegner); if (e) ziele.push([e.x, e.y, 'engel']);
+    for (const [x, y, art] of ziele) {
+      const sx = (x - X) * zoom + breit / 2, sy = (y - Y + ho) * zoom, l = 36, r = breit - 36, o = 138, u = hoch - 64;
       if (sx > l - 14 && sx < r + 14 && sy > o - 20 && sy < u + 20) continue;
       const mx = breit / 2, my = hoch * MITTE, dx = sx - mx, dy = sy - my, k = Math.min(dx ? (dx > 0 ? r - mx : mx - l) / Math.abs(dx) : 9, dy ? (dy > 0 ? u - my : my - o) / Math.abs(dy) : 9);
-      const zx = mx + dx * k, zy = my + dy * k, w = Math.atan2(dy, dx), g = (gross || 26) / Math.max(s.w, s.h);
-      cx.fillStyle = BLEI; cx.globalAlpha = 0.8; cx.beginPath(); cx.arc(zx, zy, 18, 0, 6.283); cx.fill(); cx.globalAlpha = 1; cx.strokeStyle = f; cx.lineWidth = 2; cx.stroke();
-      cx.drawImage(s.c, zx - s.w * g / 2, zy - s.h * g / 2, s.w * g, s.h * g);
-      cx.fillStyle = f; cx.beginPath(); cx.moveTo(zx + Math.cos(w) * 28, zy + Math.sin(w) * 28); cx.lineTo(zx + Math.cos(w + 0.35) * 20, zy + Math.sin(w + 0.35) * 20); cx.lineTo(zx + Math.cos(w - 0.35) * 20, zy + Math.sin(w - 0.35) * 20); cx.fill();
+      const zx = mx + dx * k, zy = my + dy * k, w = Math.atan2(dy, dx), s = B['rand_' + art], spitze = (d, a) => [zx + Math.cos(w + a) * d, zy + Math.sin(w + a) * d];
+      vieleck(cx, [spitze(36, 0), spitze(27, 0.36), spitze(27, -0.36)]); cx.fillStyle = G.Grafik.RANDFARBE[art]; cx.fill(); cx.strokeStyle = BLEI; cx.lineWidth = 2; cx.stroke();
+      cx.drawImage(s.c, zx - s.w / 2, zy - s.h / 2, s.w, s.h);
     }
   }
   const leeren = () => { fx = []; scherben = []; beben = 0; schmerz = 0; abgang = null; };

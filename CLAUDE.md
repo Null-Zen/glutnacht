@@ -6,6 +6,8 @@
   Weihwasser, Lichtstrahl, Geisterklinge. Höchstens vier sind in einer Nacht wach. Zauber stärken sich nie gegenseitig.
 - **Woher etwas kommt, ist klar getrennt:** Der Aufstieg weckt Zauber und gibt Ränge (bis 8). Truhen der Anführer geben
   Wege, Linsen und Verwandlungen. Zerbrochene Fenster lassen neue Wege entdecken.
+- **Namen im Spiel:** Ein Weg heißt für den Spieler „Evolution“, eine Verwandlung „Vollendung“. Im Code bleibt es bei `weg` und
+  `wandel`, weil Spielstände diese Namen enthalten.
 - **Wege:** Jeder Zauber hat zwei, einer je Nacht. Entdeckt wird für immer, nie gekauft. Im Lager wird nichts festgelegt,
   was die Wahl in der Nacht einschränkt.
 - **Linsen:** Zwei je Zauber, nur für diese Nacht. Sie ändern, wie ein Zauber wirkt. Keine passt ins eigene Element.

@@ -268,7 +268,20 @@
   }
   const huelle = (b, h, inhalt, zug) => '<svg xmlns="http://www.w3.org/2000/svg" width="' + b + '" height="' + h + '" viewBox="' + (zug || '0 0 ' + b + ' ' + h) + '"><defs>' + LICHT + '</defs>' + inhalt + '</svg>';
 
+  // Zeichen am Rand des Bildes: Jede Art hat ihre eigene Form, damit man sie aus dem Augenwinkel erkennt.
+  // Truhe: Quadrat, Schrein: Raute, Fenster: Spitzbogen in der Farbe des Elements, Endgegner: Stern
+  const RANDFARBE = { truhe: '#ffc53d', schrein: '#6fd3ff', engel: '#ff3b30', feuer: '#ff8a2b', eis: '#5fd0ff', blitz: '#a98bff', wasser: '#2fd6b0', licht: '#ffe14d', klinge: '#b9c9ee', gabe: '#ffcf45' };
+  const zacken = Array.from({ length: 20 }, (_, i) => { const r = i % 2 ? 18 : 27, a = i * Math.PI / 10 - Math.PI / 2; return (28 + Math.cos(a) * r).toFixed(1) + ' ' + (28 + Math.sin(a) * r).toFixed(1); }).join('L');
+  const RANDFORM = {
+    truhe: ['M8 8H48V48H8Z', '<path d="M14 25Q14 15 24 15H32Q42 15 42 25Z M14 29H42V42H14Z"/><path d="M25 25H31V34H25Z" fill="#fff3b8"/>'],
+    schrein: ['M28 2L54 28L28 54L2 28Z', '<path d="M28 12C35 21 39 26 39 32A11 11 0 0 1 17 32C17 26 21 21 28 12Z"/><path d="M28 24C31 28 33 31 33 34A5 5 0 0 1 23 34C23 31 25 28 28 24Z" fill="#fff"/>'],
+    fenster: ['M10 54V26Q12 10 28 1Q44 10 46 26V54Z', '<path d="M28 3V53M12 27H44M12 41H44M28 14L14 27M28 14L42 27" fill="none" stroke-width="4"/>'],
+    engel: ['M' + zacken + 'Z', '<path d="M16 22L26 27Q24 34 18 31Z M40 22L30 27Q32 34 38 31Z M20 38H36L32 42H24Z"/>']
+  };
+  const randzeichen = (art, farbe) => { const [form, bild] = RANDFORM[art]; return huelle(56, 56, `<g stroke-linejoin="round" stroke="${BLEI}" stroke-width="0" fill="${BLEI}"><path d="${form}" stroke-width="5" fill="${farbe || RANDFARBE[art]}"/>${bild}</g>`); };
+
   G.Grafik = {
+    randzeichen, RANDFARBE,
     BLEI, FIGUREN, KLEIN, ORTE, WIRKUNG, ZEICHEN, FARBEN, ROSETTE, ton, glas, kranz, huelle,
     // Figuren mit etwas Rand, damit keine Kontur abgeschnitten wird
     masse: n => [FIGUREN[n][0] + 8, FIGUREN[n][1] + 8],

@@ -43,12 +43,12 @@
     const P = stand.profil, b = A.blatt;
     if (!b) return '';
     const F = {
-      aufgeben: ['Nacht aufgeben?', 'Dein Gold und entdeckte Wege behältst du.', 'aufgeben', 'Aufgeben'],
+      aufgeben: ['Nacht aufgeben?', 'Dein Gold und entdeckte Evolutionen behältst du.', 'aufgeben', 'Aufgeben'],
       talente: ['Alle Talente zurücksetzen?', `Du bekommst das ganze Gold wieder, ${zahl(H.talentWert(P))} Stück, und kannst neu wählen. Das kostet nichts.`, 'talenteZurueck', 'Neu wählen'],
-      neuanfang: ['Alles neu', 'Die Zauber sind von Grund auf neu: sechs Elemente, jedes spielt sich anders. Dazu kommen Linsen und Verwandlungen aus den Truhen der Anführer.</p><p>Darum beginnst du von vorne. Ausrüstung gibt es gerade nicht, sie wird später neu gebaut.', '', ''],
+      neuanfang: ['Alles neu', 'Die Zauber sind von Grund auf neu: sechs Elemente, jedes spielt sich anders. Dazu kommen Linsen und Vollendungen aus den Truhen der Anführer.</p><p>Darum beginnst du von vorne. Ausrüstung gibt es nicht mehr.', '', ''],
       unlesbar: ['Ein neuer Anfang', 'Der alte Spielstand war nicht lesbar. Du beginnst neu.', '', ''],
-      nachtweg: ['Die Nacht ist vorbei', 'Die angefangene Nacht passt nicht zur neuen Fassung. Gold, Talente und Wege sind noch da.', '', ''],
-      loeschen: ['Spielstand löschen?', 'Talente, Wege und Gold sind dann weg. Das lässt sich nicht rückgängig machen.', 'loeschen', 'Endgültig löschen']
+      nachtweg: ['Die Nacht ist vorbei', 'Die angefangene Nacht passt nicht zur neuen Fassung. Gold, Talente und Evolutionen sind noch da.', '', ''],
+      loeschen: ['Spielstand löschen?', 'Talente, Evolutionen und Gold sind dann weg. Das lässt sich nicht rückgängig machen.', 'loeschen', 'Endgültig löschen']
     }[b.was];
     const i = `<h3 class="frage">${F[0]}</h3><p>${F[1]}</p><div class="knoepfe">${F[2] ? knopf(F[2], F[3], b.was === 'loeschen' ? 'gefahr' : 'glut') + knopf('zu', 'Zurück', 'still') : knopf('zu', 'Verstanden', 'glut')}</div>`;
     return `<div class="schleier" data-tat="zu"></div><div class="blatt rollen" role="dialog" aria-modal="true">${i}</div>`;
@@ -63,10 +63,10 @@
     const knoten = LISTE.map((id, i) => {
       const z = ZAUBER[id], w = i * 60 - 120;
       return `<button class="knoten" style="${ort(w, R.innen, 62)}" data-tat="zauber:${id}"${an(id)} aria-label="${z.name}">${medaillon(id, 62)}</button>`
-        + z.wege.map((g, k) => `<button class="knoten weg" style="${ort(w - 15 + k * 30, R.aussen, 52)}" data-tat="zauber:${g}"${an(g)} aria-label="${offen(g) ? WEGE[g].name : 'Unbekannter Weg'} von ${z.name}">${medaillon(offen(g) ? g : '*unbekannt', 52, !offen(g))}</button>`).join('');
+        + z.wege.map((g, k) => `<button class="knoten weg" style="${ort(w - 15 + k * 30, R.aussen, 52)}" data-tat="zauber:${g}"${an(g)} aria-label="${offen(g) ? WEGE[g].name : 'Unbekannte Evolution'} von ${z.name}">${medaillon(offen(g) ? g : '*unbekannt', 52, !offen(g))}</button>`).join('');
     }).join('');
     const felder = LISTE.map(id => ({ element: ZAUBER[id].element, an: true, wege: ZAUBER[id].wege.map(offen) }));
-    return `<header class="kopf"><h2>Zauber</h2><p><b>${Zb.WEGLISTE.filter(offen).length}</b> von ${Zb.WEGLISTE.length} Wegen</p></header>
+    return `<header class="kopf"><h2>Zauber</h2><p><b>${Zb.WEGLISTE.filter(offen).length}</b> von ${Zb.WEGLISTE.length} Evolutionen</p></header>
       <div class="baum"><img src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(Gr.rosette(felder))}" width="${R.breite}" height="${R.breite}" alt="" draggable="false">${knoten}</div>
       <div class="linsen">${Zb.LINSENLISTE.map(l => `<button class="knoten linse" data-tat="zauber:${l}"${an(l)} aria-label="${LINSEN[l].name}">${medaillon(l, 48)}</button>`).join('')}</div>
       ${LINSEN[wahl] ? linseninfo(P, wahl) : WEGE[wahl] ? weginfo(P, wahl) : zauberinfo(P, wahl)}`;
@@ -78,19 +78,19 @@
   function zauberinfo(P, id) {
     const z = ZAUBER[id], da = z.wege.filter(w => P.wege[w]).map(w => WEGE[w].name);
     return tafelinfo(z.element, z.name, ELEMENTE[z.element].name, `<p>${z.text}</p><p class="syn">${ELEMENTE[z.element].merkmal}</p>${spanne(P, id)}
-      <p class="syn">Werte von Rang 1 bis ${HOECHSTRANG}. ${!da.length ? 'Seine beiden Wege sind noch unentdeckt.' : `Aus Truhen: ${da.join(' oder ')}.${da.length < 2 ? ' Ein Weg ist noch unentdeckt.' : ''}`}</p>`);
+      <p class="syn">Werte von Rang 1 bis ${HOECHSTRANG}. ${!da.length ? 'Seine beiden Evolutionen sind noch unentdeckt.' : `Aus Truhen: ${da.join(' oder ')}.${da.length < 2 ? ' Eine Evolution ist noch unentdeckt.' : ''}`}</p>`);
   }
-  const PFEILFARBE = { feuer: 'in Orange', eis: 'in Blau', blitz: 'in Violett', wasser: 'in Grün', licht: 'in Gelb', klinge: 'in Silber' };
+  const RANDFARBE = Gr.RANDFARBE, PFEILFARBE = { feuer: 'in Orange', eis: 'in Blau', blitz: 'in Violett', wasser: 'in Grün', licht: 'in Gelb', klinge: 'in Silber' };
   function weginfo(P, w) {
     const g = WEGE[w], v = WANDEL[g.wandel];
-    if (!P.wege[w]) return tafelinfo(g.element, 'Unbekannter Weg', 'für ' + ZAUBER[g.von].name, `<p>Er steckt in einem der zerbrochenen Fenster draußen in der Ruine. Folge in der Nacht den Pfeilen ${PFEILFARBE[g.element]}.</p>`);
+    if (!P.wege[w]) return tafelinfo(g.element, 'Unbekannte Evolution', 'für ' + ZAUBER[g.von].name, `<p>Sie steckt in einem der zerbrochenen Fenster draußen in der Ruine. Folge in der Nacht dem Spitzbogen am Rand ${PFEILFARBE[g.element]}.</p>`);
     return tafelinfo(g.element, g.name, 'für ' + ZAUBER[g.von].name, `<p>${g.text}</p>${spanne(P, w)}<p class="syn">Werte von Rang 1 bis ${HOECHSTRANG}.</p>
       <div class="fuehrt">${medaillon(v.id, 48)}<p><b>${v.name}</b> wird daraus mit der ${LINSEN[v.linse].name}. ${v.text}</p></div>`);
   }
   function linseninfo(P, l) {
     const g = LINSEN[l], v = Object.values(WANDEL).filter(x => x.linse === l && P.wege[x.weg]);
     return tafelinfo(g.element || 'gabe', g.name, 'aus Truhen', `<p>${g.text}</p><p class="syn">${g.element ? `Passt in jeden Zauber außer ${ELEMENTE[g.element].name}.` : `Passt in jeden Zauber.${g.gegen ? ` Schließt sich mit der ${LINSEN[g.gegen].name} aus.` : ''}`} Jeder Zauber fasst ${Zb.LINSENPLAETZE} Linsen.</p>
-      ${v.length ? `<p class="syn">Verwandelt ${liste(v.map(x => `${WEGE[x.weg].name} in ${x.name}`))}.</p>` : ''}`);
+      ${v.length ? `<p class="syn">Vollendet ${liste(v.map(x => `${WEGE[x.weg].name} zu ${x.name}`))}.</p>` : ''}`);
   }
 
   // ---------- Händlerin ----------
@@ -125,14 +125,15 @@
       <h3>Sechs Elemente</h3><ul class="arten">${LISTE.map(id => m(id, `<b>${ZAUBER[id].name}.</b> ${ELEMENTE[ZAUBER[id].element].merkmal}`)).join('')}</ul>
       <p>Mit einem Zauber beginnst du die Nacht. Bis zu ${Zb.PLAETZE} können wach sein, wähle also gut. Zauber stärken sich nie gegenseitig. Jeder wirkt für sich.</p>
       <h3>Aufstieg</h3><p>Besiegte Gegner lassen Glut fallen. Ist der Balken oben voll, steigst du auf und wählst eine von drei Karten: Sie weckt einen neuen Zauber oder gibt einem wachen einen Rang. Jeder Rang bringt etwas anderes, die Karte zeigt, was sich ändert. Bei Rang ${HOECHSTRANG} ist Schluss.</p>
-      <h3>Truhen</h3><p>Jeder Anführer lässt eine Truhe zurück. Sie bleibt liegen, bis du sie holst. Ein Pfeil zeigt auf die nächste. Auch sie bietet drei Karten zur Wahl, aber andere:</p>
-      <p><b>Wege</b> geben einem Zauber eine neue Gestalt. Jeder Zauber hat zwei, er geht aber nur einen je Nacht. Seine Ränge behält er.</p>
+      <h3>Truhen</h3><p>Jeder Anführer lässt eine Truhe zurück. Sie bleibt liegen, bis du sie holst. Auch sie bietet drei Karten zur Wahl, aber andere:</p>
+      <p><b>Evolutionen</b> geben einem Zauber eine neue Gestalt. Jeder Zauber hat zwei, es geht aber nur eine je Nacht. Seine Ränge behält er.</p>
       <p><b>Linsen</b> setzt du in einen wachen Zauber. Sie ändern, wie er wirkt. Jeder Zauber fasst ${Zb.LINSENPLAETZE}, und sie bleiben die ganze Nacht darin.</p>
-      <p><b>Verwandlungen</b> sind die letzte Gestalt. Steckt in einem entwickelten Zauber die passende Linse, liegt seine Verwandlung in der nächsten Truhe immer dabei.</p>
+      <p><b>Vollendungen</b> sind die letzte Gestalt. Steckt in einem entwickelten Zauber die passende Linse, liegt seine Vollendung in der nächsten Truhe immer dabei.</p>
       <h3>Linsen</h3><ul class="arten">${Zb.LINSENLISTE.map(l => m(l, `<b>${LINSEN[l].name}.</b> ${LINSEN[l].text}`)).join('')}</ul><p>Eine Linse passt nie in einen Zauber ihres eigenen Elements. Sammellinse und Streulinse schließen sich aus.</p>
-      <h3>Zerbrochene Fenster</h3><p>Am Anfang kennst du keinen Weg. Nach ${N.FENSTER.ab === 1 ? 'einer Minute' : N.FENSTER.ab + ' Minuten'} leuchten weit draußen zwei zerbrochene Fenster auf. Die Farbe der Pfeile verrät das Element. Kommst du näher, erwacht ein steinerner Wächter. Läufst du fort, kehrt er zurück und behält seine Wunden. Ist eines der Fenster geschafft, wird der Wächter des anderen viel stärker.</p>
-      <p>Besiegst du ihn, setzt sich das Fenster zusammen und du entdeckst einen Weg. Er gehört dir für immer, auch wenn du die Nacht verlierst. Der passende Zauber entwickelt sich sofort. Schläft er noch und ist ein Platz frei, erwacht er dabei. Geht beides nicht, bekommst du eine Truhe. Kennst du alle Wege, bergen die Fenster Truhen.</p>
-      <h3>Schreine</h3><p>Sie tauchen von selbst auf und segnen dich ${N.SEGENSDAUER} Sekunden lang: ${Object.values(N.SEGEN).map(s => s.text.replace(/^(Doppelte|Halber)/, w => w.toLowerCase())).join(', ')}. Ein Pfeil am Rand zeigt den Weg. Läufst du zu weit fort, verschwindet der Schrein, und nach einer Weile kommt anderswo ein neuer.</p>
+      <h3>Zerbrochene Fenster</h3><p>Am Anfang kennst du keine Evolution. Nach ${N.FENSTER.ab === 1 ? 'einer Minute' : N.FENSTER.ab + ' Minuten'} leuchten weit draußen zwei zerbrochene Fenster auf. Die Farbe des Zeichens am Rand verrät das Element. Kommst du näher, erwacht ein steinerner Wächter. Läufst du fort, kehrt er zurück und behält seine Wunden. Ist eines der Fenster geschafft, wird der Wächter des anderen viel stärker.</p>
+      <p>Besiegst du ihn, setzt sich das Fenster zusammen und du entdeckst eine Evolution. Sie gehört dir für immer, auch wenn du die Nacht verlierst. Der passende Zauber entwickelt sich sofort. Schläft er noch und ist ein Platz frei, erwacht er dabei. Geht beides nicht, bekommst du eine Truhe. Kennst du alle Evolutionen, bergen die Fenster Truhen.</p>
+      <h3>Schreine</h3><p>Sie tauchen von selbst auf und segnen dich ${N.SEGENSDAUER} Sekunden lang: ${Object.values(N.SEGEN).map(s => s.text.replace(/^(Doppelte|Halber)/, w => w.toLowerCase())).join(', ')}. Läufst du zu weit fort, verschwindet der Schrein, und nach einer Weile kommt anderswo ein neuer.</p>
+      <h3>Zeichen am Rand</h3><p>Sie zeigen, in welcher Richtung etwas liegt:</p><ul class="arten">${[['fenster', RANDFARBE.feuer, 'Zerbrochenes Fenster, in der Farbe seines Elements'], ['truhe', '', 'Truhe, immer die nächste'], ['schrein', '', 'Schrein'], ['engel', '', 'Der Endgegner']].map(([a, f, t]) => `<li>${img('rand' + a, () => Gr.randzeichen(a, f), 50, 50)}<span>${t}</span></li>`).join('')}</ul>
       <h3>Neu mischen</h3><p>${N.MISCHEN === 2 ? 'Zweimal' : N.MISCHEN + '-mal'} je Nacht darfst du die Karten gegen neue tauschen, beim Aufstieg oder an einer Truhe. Mit dem Talent ${TALENTE.mischen.name} geht es öfter.</p>
       <h3>Wer dich jagt</h3><p>Je länger die Nacht dauert, desto zäher werden die Gegner und desto härter schlagen sie zu.</p><ul class="arten">${g('daemon', 'Kommt langsam, aber nie allein.')}${g('fledermaus', 'Schnell und zerbrechlich, taucht in Schwärmen auf.')}${g('succubus', 'Hält Abstand. Leuchtet ihre Kugel hell auf, wirft sie gleich einen Dorn.')}${g('gargoyle', 'Aus Stein: zäh, langsam, schlägt hart zu.')}${g('vampir', 'Duckt sich unter seinen Umhang, dann springt er und trifft besonders hart. Weich zur Seite aus.')}${g('engel', 'Wartet am Ende der Nacht. Zeigt er eine rote Bahn, stürmt er gleich los und trifft mit voller Wucht. Bläht er sich auf, fliegt ein Kranz aus Dornen: Lauf durch eine Lücke.')}</ul>
       <h3>Anführer</h3><p>Sie sind größer und golden umrandet. Manche sind besonders schnell. Umgibt sie blaues Licht, macht ihre Nähe dich langsam. Umgibt sie violettes Licht, werfen sie ab und zu drei Dornen auf dich. Kurz vorher blähen sie sich auf.</p>
@@ -159,8 +160,8 @@
     const anders = () => { const alt = z.zeilen(vorher); return neu.map(([n, v], j) => [n, alt[j][1], v]).filter(x => String(x[1]) !== String(x[2])).slice(0, 4); };
     const kurz = n => neu.slice(0, n).map(([n, v]) => [n, null, v]);
     if (k.art === 'rang') return vorher ? karte({ tat, bild, element, name: z.name, marke: `Rang ${S.raenge[id]} → ${S.raenge[id] + 1}`, zeilen: anders() }) : karte({ tat, bild, element, name: z.name, marke: 'Neu', text: z.text });
-    if (k.art === 'weg') return karte({ tat, bild, element, name: z.name, marke: 'Weg', text: z.text, zeilen: kurz(2), hinweis: `${was} entwickelt sich.` });
-    if (k.art === 'wandel') return karte({ tat, bild, element, kl: 'wandel', name: z.name, marke: 'Verwandlung', text: z.text, hinweis: `Aus ${WEGE[z.weg].name}.` });
+    if (k.art === 'weg') return karte({ tat, bild, element, name: z.name, marke: 'Evolution', text: z.text, zeilen: kurz(2), hinweis: `${was} entwickelt sich.` });
+    if (k.art === 'wandel') return karte({ tat, bild, element, kl: 'wandel', name: z.name, marke: 'Vollendung', text: z.text, hinweis: `Aus ${WEGE[z.weg].name}.` });
     const L = LINSEN[k.id], ziel = N.fuehrtZu(S, k.id, k.von), drin = N.drin(S, k.von);
     return karte({ tat, element, bild: medaillon(k.id, 76) + `<i>${medaillon(form, 38)}</i>`, name: L.name, marke: 'für ' + z.name, text: L.text, zeilen: anders(), hinweis: ziel ? `Führt zu ${WANDEL[ziel].name}.` : drin.length ? `Darin steckt schon: ${LINSEN[drin[0]].name}.` : '' });
   }
@@ -174,7 +175,7 @@
     const S = stand.nacht, l = N.wach(S);
     return l.map(id => {
       const f = N.form(S, id), z = FORMEN[f], drin = N.drin(S, id), v = S.wege[id] && !S.wandel[id] && WANDEL[WEGE[S.wege[id]].wandel], offen = !S.wege[id] && ZAUBER[id].wege.filter(w => stand.profil.wege[w]).map(w => WEGE[w].name);
-      const naechstes = v ? (drin.includes(v.linse) ? `Die nächste Truhe enthält ${v.name}.` : drin.length < Zb.LINSENPLAETZE && Zb.passt(v.linse, id, drin) ? `Mit der ${LINSEN[v.linse].name}: ${v.name}.` : '') : offen && offen.length ? `Weg aus einer Truhe: ${offen.join(' oder ')}.` : '';
+      const naechstes = v ? (drin.includes(v.linse) ? `Die nächste Truhe enthält ${v.name}.` : drin.length < Zb.LINSENPLAETZE && Zb.passt(v.linse, id, drin) ? `Mit der ${LINSEN[v.linse].name}: ${v.name}.` : '') : offen && offen.length ? `Evolution aus einer Truhe: ${offen.join(' oder ')}.` : '';
       return `<div class="platz a-${z.element}"><div class="zk">${medaillon(f, 56)}<h3>${z.name}</h3><span>Rang ${S.raenge[id]}</span><span class="drin">${Array.from({ length: Zb.LINSENPLAETZE }, (_, i) => drin[i] ? medaillon(drin[i], 34) : '<i></i>').join('')}</span></div>${werteliste(z.zeilen(S.W.zauber[id]))}${naechstes ? `<p class="syn">${naechstes}</p>` : ''}</div>`;
     }).join('') + (l.length < Zb.PLAETZE ? `<p class="syn">Noch ${Zb.PLAETZE - l.length === 1 ? 'ein Platz' : Zb.PLAETZE - l.length + ' Plätze'} frei.</p>` : '');
   }
@@ -184,15 +185,19 @@
     if (A.unter === 'regeln') return `<div class="voll"><header class="kopf"><h2>Regeln</h2></header><div class="rollen regeln">${regeln()}</div>${zurueck}</div>`;
     return `<div class="tafel rollen"><h2>Pause</h2><p class="einleitung">${zeit(S.zeit / N.SCHRITTE)} von ${zeit(N.DAUER)}, ${H.GRADE[S.grad].name}</p><div class="stapel">${knopf('weiter', 'Weiterspielen', 'glut')}${knopf('unter:zauber', 'Zauber dieser Nacht', '')}${knopf('unter:regeln', 'Regeln', '')}${knopf('option:ton', stand.optionen.ton ? 'Töne ausschalten' : 'Töne einschalten', 'still')}${knopf('insLager', 'Ins Lager (Nacht bleibt gespeichert)', 'still')}</div></div>`;
   }
-  // Woher der Schaden kam: Bild des Gegners statt eines Namens, dazu Rang und Art des Treffers
+  // Eine Zeile der Auswertung: Bild, was, Einzelheiten, Zahl
+  const posten = (bild, was, mehr, n) => `<li>${bild}<b>${was}</b><small>${mehr}</small><em>${n}</em></li>`;
+  // Woher der Schaden kam: Bild des Gegners statt eines Namens, dazu Rang und Art des Treffers. Die kleinsten Posten stehen zusammen in
+  // einer Zeile, der tödliche Treffer aber immer für sich
+  const POSTEN = 12;
   function verursacher(S) {
-    const l = Object.entries(S.erlitten).sort((a, b) => b[1].summe - a[1].summe); if (!l.length) return '';
-    const max = l[0][1].summe, summe = l.reduce((a, x) => a + x[1].summe, 0), rund = x => zahl(Math.max(1, Math.round(x)));
-    return `<h3>Erlittener Schaden <small>${rund(summe)}</small></h3><ul class="staerkste erlitten">${l.map(([q, x]) => {
+    const l = Object.entries(S.erlitten).sort((a, b) => b[1].summe - a[1].summe), rund = x => zahl(Math.max(1, Math.round(x))); if (!l.length) return '';
+    const tot = q => !S.ergebnis.sieg && q === S.letzter && S.leben <= 0, viele = l.length > POSTEN + 1, zeigen = l.filter((x, i) => !viele || i < POSTEN || tot(x[0])), rest = l.filter(x => !zeigen.includes(x));
+    return `<h3>Erlittener Schaden <small>${rund(l.reduce((a, x) => a + x[1].summe, 0))}</small></h3><ul class="posten erlitten">${zeigen.map(([q, x]) => {
       const { art, rang, weise } = N.quelleLesen(q), was = { nah: 'Berührung', dorn: 'Dorn', wucht: art === 'engel' ? 'Ansturm' : 'Sprung' }[weise];
       const wer = art === 'engel' ? 'Endgegner' : { anfuehrer: 'Anführer', waechter: 'Wächter' }[rang];
-      return `<li>${figur(art, 34)}<span><i style="width:${x.summe / max * 100}%"></i><b>${wer ? wer + ', ' + was : was}</b><small>${x.n} Treffer${x.n > 1 ? ', stärkster ' + rund(x.max) : ''}${!S.ergebnis.sieg && q === S.letzter && S.leben <= 0 ? ' · tödlich' : ''}</small></span><em>${rund(x.summe)}</em></li>`;
-    }).join('')}</ul>`;
+      return posten(figur(art, 21), wer ? wer + ', ' + was : was, `${x.n}-mal, max. ${rund(x.max)}${tot(q) ? ', tödlich' : ''}`, rund(x.summe));
+    }).join('')}${rest.length ? posten('', `${rest.length} weitere`, `${rest.reduce((a, x) => a + x[1].n, 0)}-mal, max. ${rund(Math.max(...rest.map(x => x[1].max)))}`, rund(rest.reduce((a, x) => a + x[1].summe, 0))) : ''}</ul>`;
   }
 
   // Für die Entwicklungsphase: wie flüssig diese Nacht auf diesem Gerät lief
@@ -200,29 +205,28 @@
     const m = A.messung; if (!m || !m.zeit) return '';
     return `<small>${Math.round(m.bilder / m.zeit)} Bilder/s, langsamste Sekunde ${Math.round(m.langsam)} bei ${zahl(m.gegner)} Gegnern${o.akku ? ' · Akku sparen' : ''}${G.Leinwand.voll() ? '' : ' · gröber'}</small>`;
   }
+  // Alles für ein einziges Bildschirmfoto: Ist die Überschrift weggescrollt, passt der Rest auf die Seite. Zweckmäßig statt schön
   function ende(stand, A) {
-    const S = stand.nacht, E = S.ergebnis, P = stand.profil;
-    const top = Object.entries(S.schadenNach).sort((a, b) => b[1] - a[1]), max = top.length ? top[0][1] : 1;
-    const wie = id => [`Rang ${S.raenge[id]}`].concat(N.drin(S, id).map(l => LINSEN[l].name)).join(', ');
+    const S = stand.nacht, E = S.ergebnis, P = stand.profil, top = Object.entries(S.schadenNach).sort((a, b) => b[1] - a[1]), summe = top.reduce((a, x) => a + x[1], 0) || 1;
+    const wie = id => [`Rang ${S.raenge[id]}`].concat(N.drin(S, id).map(l => LINSEN[l].name)).join(', '), talente = Ta.LISTE.filter(t => P.talente[t]).map(t => `${TALENTE[t].name} ${P.talente[t]}`);
     // Die Kopfzeile bleibt beim Blättern stehen: So ist auf jedem Bildschirmfoto zu sehen, um welche Nacht es geht
     return `<div class="voll ende ${E.sieg ? 'sieg' : ''}"><p class="welche"><b>Nacht ${zahl(P.bilanz.naechte)}</b> · ${H.GRADE[S.grad].name}${S.W.fluch ? ' · Fluch ' + Math.round(S.W.fluch / TALENTE.fluch.werte[0].je) : ''} · ${zeit(S.zeit / N.SCHRITTE)} · Stufe ${S.stufe} · ${sicher(G.FASSUNG || 'Entwicklung')}${messung(A, stand.optionen)}</p><div class="rollen"><h2>${E.sieg ? 'Der Morgen graut' : 'Die Ruine behält dich'}</h2>
-      <p class="einleitung">${E.sieg ? 'Du hast die Nacht überstanden.' : `Du hast ${zeit(S.zeit / N.SCHRITTE)} durchgehalten. Das Gold gehört dir.`}</p>
-      ${S.entdeckt.length ? `<p class="freigabe">Entdeckt: ${liste(S.entdeckt.map(w => WEGE[w].name))}</p>` : ''}
-      ${E.neuerGrad ? `<p class="freigabe">Neu geöffnet: ${H.GRADE[P.freierGrad].name}</p>` : ''}
-      <dl class="bilanz"><dt>Besiegt</dt><dd>${zahl(S.besiegt)}</dd><dt>Anführer</dt><dd>${S.anfuehrer}</dd><dt>Gold</dt><dd>+${zahl(S.gold)}</dd></dl>
-      ${top.length ? `<h3>Deine Zauber</h3><ul class="staerkste genau">${top.map(([id, v]) => `<li>${ZAUBER[id] ? medaillon(N.form(S, id), 40) : medaillon('ruestung', 40)}<span><i style="width:${v / max * 100}%"></i><b>${ZAUBER[id] ? FORMEN[N.form(S, id)].name : 'Vergeltung'}</b><small>${ZAUBER[id] ? wie(id) : 'Talent'}</small></span><em>${zahl(v)}</em></li>`).join('')}</ul>` : ''}${verursacher(S)}</div>
+      <div class="auswertung"><p>${E.sieg ? '<b>Gewonnen</b>' : 'Gefallen'} · Besiegt ${zahl(S.besiegt)} · Anführer ${S.anfuehrer} · Gold +${zahl(S.gold)}</p>
+      ${E.neuerGrad ? `<p class="freigabe">Neu geöffnet: ${H.GRADE[P.freierGrad].name}</p>` : ''}${S.entdeckt.length ? `<p class="freigabe">Entdeckt: ${liste(S.entdeckt.map(w => WEGE[w].name))}</p>` : ''}
+      ${top.length ? `<h3>Deine Zauber <small>${zahl(summe)}</small></h3><ul class="posten genau">${top.map(([id, v]) => posten(medaillon(ZAUBER[id] ? N.form(S, id) : 'ruestung', 28), ZAUBER[id] ? FORMEN[N.form(S, id)].name : 'Vergeltung', ZAUBER[id] ? wie(id) : 'Talent', `${zahl(v)}<small>${Math.round(v / summe * 100)} %</small>`)).join('')}</ul>` : ''}${verursacher(S)}
+      ${talente.length ? `<h3>Talente</h3><p>${talente.join(', ')}</p>` : ''}</div></div>
       <div class="unterfuss">${knopf('abschluss', 'Ins Lager', 'glut')}</div></div>`;
   }
 
-  // Ein Weg ist gefunden: Das Fenster setzt sich aus Scherben zusammen, in der Mitte erscheint das Zeichen des Wegs
+  // Eine Evolution ist gefunden: Das Fenster setzt sich aus Scherben zusammen, in der Mitte erscheint ihr Zeichen
   function entdeckung(stand, A) {
     const e = A.fund, w = WEGE[e.weg], z = ZAUBER[w.von], S = stand.nacht, zeilen = w.zeilen(Zb.werte(e.weg, S.raenge[w.von] || 1, S.W, N.drin(S, w.von))), n = 12, s = [];
     for (let i = 0; i < n; i++) {
       const p = k => { const a = (i + k) / n * 6.2832 + 0.2; return `${(50 + Math.cos(a) * 120).toFixed(1)}% ${(42 + Math.sin(a) * 120).toFixed(1)}%`; }, a = (i + 0.5) / n * 6.2832 + 0.2;
       s.push(`<i style="clip-path:polygon(50% 42%, ${p(0)}, ${p(1.02)});--x:${Math.round(Math.cos(a) * 210)}px;--y:${Math.round(Math.sin(a) * 210)}px;--d:${(i % 2 ? 1 : -1) * (70 + i * 13)}deg;--w:${((i * 5) % n) * 0.045}s">${img('rf' + w.element, () => Gr.ruinenfenster(w.element, true), 200, 312)}</i>`);
     }
-    return `<div class="tafel rollen entdeckung a-${w.element}"><p class="oberzeile">Neuer Weg entdeckt</p><div class="scherben">${s.join('')}<span>${medaillon(e.weg, 92)}</span></div><h2>${w.name}</h2><p>${w.text}</p>${werteliste(zeilen)}
-      <p class="syn">${e.entwickelt ? `${z.name} ${e.geweckt ? 'erwacht und ' : ''}entwickelt sich sofort.` : `${z.name} hat sich heute schon entwickelt. Dafür steht eine Truhe vor dem Fenster.`} Der Weg gehört dir für immer.</p><div class="knoepfe">${knopf('weiter', 'Weiter', 'glut')}</div></div>`;
+    return `<div class="tafel rollen entdeckung a-${w.element}"><p class="oberzeile">Neue Evolution entdeckt</p><div class="scherben">${s.join('')}<span>${medaillon(e.weg, 92)}</span></div><h2>${w.name}</h2><p>${w.text}</p>${werteliste(zeilen)}
+      <p class="syn">${e.entwickelt ? `${z.name} ${e.geweckt ? 'erwacht und ' : ''}entwickelt sich sofort.` : `${z.name} hat sich heute schon entwickelt. Dafür steht eine Truhe vor dem Fenster.`} Die Evolution gehört dir für immer.</p><div class="knoepfe">${knopf('weiter', 'Weiter', 'glut')}</div></div>`;
   }
 
   G.Masken = { lager, blatt, beginn, entdeckung, karten, pause, ende, zeit, zahl, klein, sicher };
