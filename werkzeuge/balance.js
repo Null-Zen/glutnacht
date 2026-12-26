@@ -1,11 +1,11 @@
 // Spielt Laufbahnen mit der Test-KI und zeigt, wie weit sie kommt und was die Zauber leisten. Rechnet auf allen Kernen.
-// Aufruf: node werkzeuge/balance.js [Laufbahnen je Startzauber] [Nächte je Laufbahn] [ohne|alle]   (ohne: läuft nicht zu den Fenstern, alle: kennt alle Wege von Anfang an)
+// Aufruf: node werkzeuge/balance.js [Laufbahnen je Startzauber] [Nächte je Laufbahn] [ohne|alle]   (ohne: läuft nicht zu den Fenstern, alle: kennt alle Evolutionen von Anfang an)
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads'), os = require('os');
 const G = require('./regeln-laden');
 if (!isMainThread) {
   const { beginn, b, naechte, art } = workerData, stand = G.Stand.neu(1000 * b + 7), reihe = [];
   G.KI.spieler.sucht.fenster = art !== 'ohne';
-  if (art === 'alle') for (const w of G.Zauber.WEGLISTE) stand.profil.wege[w] = true;
+  if (art === 'alle') for (const e of G.Zauber.EVOLISTE) stand.profil.entdeckt[e] = true;
   for (let n = 0; n < naechte; n++) {
     G.KI.spieler.lager(stand, beginn);
     stand.profil.grad = stand.profil.freierGrad;
@@ -21,8 +21,7 @@ if (!isMainThread) {
         if (summe > 0 && wach.length > 1) { o.t += 5; o.a += 5 * neu[i] / summe * wach.length; }
       });
     });
-    const W = Object.keys(S.wandel).length, L = Object.values(S.linsen).flat().length;
-    reihe.push({ grad: S.grad, sieg: S.ergebnis.sieg, min: S.zeit / 1800, st: S.stufe, k: S.besiegt, w: Object.keys(S.wege).length, v: W, li: L, a: S.anfuehrer, p: Object.keys(stand.profil.wege).length, g: S.gold, m: meiste, e: S.erlitten, l: S.ergebnis.sieg ? '' : S.letzter, nach });
+    reihe.push({ grad: S.grad, sieg: S.ergebnis.sieg, min: S.zeit / 1800, st: S.stufe, k: S.besiegt, w: Object.keys(S.evo).length, z: Object.keys(S.raenge).length, li: Object.keys(S.linse).length, a: S.anfuehrer, p: Object.keys(stand.profil.entdeckt).length, g: S.gold, m: meiste, e: S.erlitten, l: S.ergebnis.sieg ? '' : S.letzter, nach });
     stand.nacht = null;
   }
   parentPort.postMessage(reihe);
@@ -44,7 +43,7 @@ if (!isMainThread) {
       for (let i = 0; i < naechte; i++) {
         const r = aus[beginn].map(x => x[i]);
         console.log(String(i + 1).padStart(2) + '  ' + r.map(x => 'ZMS'[x.grad] + (x.sieg ? '*' : ' ') + x.min.toFixed(1).padStart(4)).join(' ') +
-          '  Karten ' + mittel(r, x => x.st) + '  besiegt ' + mittel(r, x => x.k) + '  Gold ' + mittel(r, x => x.g) + '  Wege ' + mittel(r, x => x.w, 1) + '  Linsen ' + mittel(r, x => x.li, 1) + '  Verwandlungen ' + mittel(r, x => x.v, 1) + '  bekannt ' + mittel(r, x => x.p) + '  Gedränge ' + mittel(r, x => x.m));
+          '  Karten ' + mittel(r, x => x.st) + '  besiegt ' + mittel(r, x => x.k) + '  Gold ' + mittel(r, x => x.g) + '  Zauber ' + mittel(r, x => x.z, 1) + '  Evolutionen ' + mittel(r, x => x.w, 1) + '  Linsen ' + mittel(r, x => x.li, 1) + '  bekannt ' + mittel(r, x => x.p) + '  Gedränge ' + mittel(r, x => x.m));
       }
     }
     const alle = Object.values(aus).flat(2);
@@ -63,7 +62,7 @@ if (!isMainThread) {
     // Was die Gestalten leisten: Anteil am Schaden, 1 = genau so viel wie die anderen wachen Zauber zur selben Zeit
     const g = {}; for (const x of alle) for (const f in x.nach) { const o = g[f] = g[f] || { t: 0, a: 0 }; o.t += x.nach[f].t; o.a += x.nach[f].a; }
     console.log('\nAnteil am Schaden (1 = wie die anderen)');
-    for (const l of [G.Zauber.ZAUBER, G.Zauber.WEGE, G.Zauber.WANDEL]) console.log('  ' + Object.keys(l).map(f => `${l[f].name} ${g[f] && g[f].t ? (g[f].a / g[f].t).toFixed(2) : '–'} (${g[f] ? Math.round(g[f].t / 60) : 0} min)`).join('  '));
+    for (const l of [G.Zauber.ZAUBER, G.Zauber.EVOLUTIONEN]) console.log('  ' + Object.keys(l).map(f => `${l[f].name} ${g[f] && g[f].t ? (g[f].a / g[f].t).toFixed(2) : '–'} (${g[f] ? Math.round(g[f].t / 60) : 0} min)`).join('  '));
     console.log('\nStartzauber: ' + Object.keys(aus).map(z => { const r = aus[z].flat(); return `${G.Zauber.ZAUBER[z].name} ${mittel(r, x => x.sieg ? 100 : 0)} % Ø ${mittel(r, x => x.min, 1)} min`; }).join('  '));
     console.log('\n' + ((Date.now() - t0) / 1000).toFixed(0) + ' s');
   };

@@ -1,0 +1,160 @@
+// Linsen: Der Zauber bestimmt Element, Form und Bahn, die Linse, wie er sich spielt. Jeder Zauber fasst genau eine, sie gilt nur diese Nacht.
+// Die Mechaniken sind getrennt: Bündeln, Fächern, Verdoppeln, Pentagramm, Sog, Geister, Aufladen und Wagnis gibt es nur hier, nie bei einem Zauber.
+// Manche ändern nur Werte (aendern). Andere greifen beim Wirken ein, wirken.js und nacht.js rufen dafür die Funktionen unten auf.
+(function (G) {
+  'use strict';
+  const Z = G.Zufall, F = G.Feld, Zb = G.Zauber, { DT, laenge, imKreis, naechste, nachbarn, gedraenge, zuSehen, stossen } = F, { f0, s } = Zb;
+  const KREIS = Math.PI * 2, prozent = x => Math.round(x * 100) + '\u00a0%';
+  // Pentagramm und Strudel haben eigenen Schaden. Er wächst mit dem Rang so schnell wie die Zauber selbst
+  const eigen = (r, W, grund) => grund * Math.pow(1.38, r - 1) * (1 + W.schaden);
+  const HOECHSTENS = { geister: 8, jaeger: 28 };   // so viele Geister der Seelenlinse und so viele Jäger insgesamt fliegen zugleich
+
+  // Wo der Sog der Strudellinse wirkt, richtet sich danach, wie der Zauber seinen Ort findet. Wenige Gestalten weichen ab
+  //   ziel: vor dem Einsatz am Ziel, voraus: auf seiner Bahn, ringsum: um die Zauberin, traegt: was sich bewegt, nimmt ihn mit
+  const SOG = { sucht: 'ziel', bahn: 'traegt', rund: 'ringsum' }, ABWEICHEND = { gewitterwolke: 'traegt', donnerschritt: 'voraus', klingensturm: 'ringsum' };
+  const sogart = form => ABWEICHEND[form] || SOG[Zb.FORMEN[form].art];
+  // Wie weit eine Gestalt rund um die Zauberin reicht
+  const reichweite = w => w.schichten ? 170 : w.kreis || w.radius;
+
+  const LINSEN = {
+    sammellinse: {
+      name: 'Sammellinse', text: 'Bündelt: halb so viele, dafür größer und viel stärker.', bei: () => 'Halb so viele auf einmal, dafür größer und viel stärker.',
+      aendern(w) { const n = w.anzahl; w.anzahl = Math.ceil(n / 2); w.schaden *= 1.4 * n / w.anzahl; w.radius *= 1.15; }
+    },
+    streulinse: {
+      name: 'Streulinse', text: 'Fächert auf: mehr auf einmal, jedes etwas schwächer.', bei: () => 'Mehr auf einmal, jedes etwas schwächer.',
+      aendern(w) { const n = w.anzahl; w.anzahl = n + Math.max(1, Math.round(n / 2)); w.schaden *= n === 1 ? 0.75 : 0.95; }
+    },
+    zwillingslinse: {
+      name: 'Zwillingslinse', text: 'Jeder zweite Einsatz wirkt gleich noch einmal.', bei: () => 'Jeder zweite Einsatz wirkt gleich noch einmal.', aendern(w) { w.zwilling = 1; }
+    },
+    bannlinse: {
+      name: 'Bannlinse', text: 'Ein Pentagramm flammt auf, wo der Zauber trifft. Es verletzt alle darin und wirft sie zurück.',
+      bei: form => ({ sucht: 'Wo er trifft,', bahn: 'Mitten auf seiner Bahn', rund: 'Unter dir' })[Zb.FORMEN[form].art] + ' flammt immer wieder ein Pentagramm auf. Es verletzt alle darin und wirft sie zurück.',
+      aendern(w, r, W) { w.bann = eigen(r, W, 36); w.bannkreis = 118 * (1 + W.weite); w.banntakt = 4.4 / (1 + W.zaubertempo); },
+      zeilen: w => [['Schaden', f0(w.bann)], ['Umkreis', f0(w.bannkreis)], ['Alle', s(w.banntakt)]]
+    },
+    strudellinse: {
+      name: 'Strudellinse', text: 'Ein Sog zieht Gegner dort zusammen, wo der Zauber wirkt.',
+      bei: form => ({ ziel: 'Vor dem Einsatz reißt ein Strudel auf und zieht Gegner zusammen. Dann schlägt er mitten hinein.', voraus: 'Auf seiner Bahn reißt ein Strudel auf und zieht Gegner hinein.', traegt: 'Was über das Feld zieht, reißt Gegner an sich und nimmt sie mit.', ringsum: 'Ein großer Strudel zieht Gegner von weit her in seine Reichweite, aber nie bis zu dir.' })[sogart(form)],
+      aendern(w, r, W, form) { w.sog = sogart(form); w.strudel = eigen(r, W, 4); w.strudelkreis = 120 * (1 + W.weite); w.strudeldauer = 1.6 * (1 + W.dauer); w.strudeltakt = 4.4 / (1 + W.zaubertempo); if (w.sog === 'traegt') w.schaden *= 1.12; },
+      zeilen: w => w.sog === 'traegt' ? [['Sog', f0(w.radius + 75)]] : [['Schaden je 0,4 s', f0(w.strudel)], ['Umkreis', f0(w.sog === 'ringsum' ? reichweite(w) + 100 : w.strudelkreis)], ['Alle', s(w.strudeltakt)]]
+    },
+    seelenlinse: {
+      name: 'Seelenlinse', text: 'Wen der Zauber besiegt, der wird zum Geist und wirkt ihn beim nächsten Gegner noch einmal, nur kleiner.',
+      bei: form => 'Immer wieder wird ein Besiegter zum Geist. Beim nächsten Gegner ' + GEIST[Zb.grundzauber(form)].text,
+      aendern(w, r, W) { w.seelentakt = 0.9 / (1 + W.zaubertempo); },
+      zeilen: w => [['Höchstens alle', s(w.seelentakt)]]
+    },
+    glutlinse: {
+      name: 'Glutlinse', text: 'Glut lädt den Zauber auf. Ein roter Stein entfesselt ihn gleich dreimal.', bei: () => 'Jede Glut, die du aufhebst, lädt ihn auf. Ein roter Stein entfesselt ihn gleich dreimal.',
+      ab: ['steine', 10, 'Hebe 10 rote Steine auf'],
+      aendern(w) { w.lade = 0.07; w.schaden *= 1.08; },
+      zeilen: w => [['Je Glut', prozent(w.lade)]]
+    },
+    wagnislinse: {
+      name: 'Wagnislinse', text: 'Je weniger Leben du hast, desto öfter wirkt der Zauber.', bei: () => 'Je weniger Leben du hast, desto öfter wirkt er: bei der Hälfte 60 % öfter, kurz vor dem Ende doppelt so oft.',
+      ab: ['waechter', 10, 'Besiege 10 Wächter'],
+      aendern(w) { w.wagnis = 1.2; w.schaden *= 1.08; },
+      zeilen: () => [['Bei halbem Leben', '+60\u00a0%']]
+    }
+  };
+  const LISTE = Object.keys(LINSEN); for (const id of LISTE) LINSEN[id].id = id;
+  // Zwei Linsen verdient man sich durch Taten, nie durch Gold. ab: [Zähler in der Bilanz, wie viel, was zu tun ist]
+  const offen = P => LISTE.filter(l => !LINSEN[l].ab || P.bilanz[LINSEN[l].ab[0]] >= LINSEN[l].ab[1]);
+
+  // ---------- Takt ----------
+  const tempo = (S, w) => w.wagnis ? 1 + w.wagnis * (1 - S.leben / S.W.leben) : 1;
+  // Die Zeit bis zum nächsten Einsatz. S.nach zählt Einsätze, die sofort folgen, S.folge die Einsätze für die Zwillingslinse
+  function pause(S, w, id) {
+    if (w.zwilling) { S.folge[id] = ((S.folge[id] || 0) + 1) % 3; if (S.folge[id] === 2) return 0.25; }
+    if (S.nach[id] > 0) { S.nach[id]--; return 0.3; }
+    return w.takt;
+  }
+  // Glutlinse: rot: ob es ein Sammelstein war
+  function aufgesammelt(S, rot) {
+    for (const id in S.W.zauber) { const w = S.W.zauber[id]; if (!w.lade || S.takt[id] == null) continue; if (rot) { S.nach[id] = (S.nach[id] || 0) + 2; S.takt[id] = 0; } else S.takt[id] -= w.takt * w.lade; }
+  }
+  // Pentagramm und Strudel haben ihren eigenen Takt, S.seelen zählt die Schritte bis zum nächsten Geist
+  function nebenher(S, w, id) {
+    if (S.seelen[id] > 0) S.seelen[id]--;
+    if (w.bann || w.strudel) { const k = 'linse:' + id; S.takt[k] = Math.max(-2, (S.takt[k] == null ? 1.5 : S.takt[k]) - DT); }
+  }
+
+  // ---------- Bannlinse ----------
+  // Trifft der Zauber, flammt dort ein Pentagramm auf, wenn sein Takt um ist. Es wartet kurz auf ein Gedränge und zählt nur, wer nach
+  // dem Treffer noch steht, damit es nicht ins Leere geht. n: wie viele er gerade trifft. Rund um die Zauberin geht es mit ihr
+  function einschlag(S, w, id, x, y, n, mit) {
+    const k = 'linse:' + id; if (!w.bann || !n || S.takt[k] == null || S.takt[k] > 0) return;
+    let da = 0; imKreis(x, y, w.bannkreis * 0.95, () => { da++; }); if (!da || (da < 4 && S.takt[k] > -1)) return;
+    S.takt[k] = w.banntakt; G.Wirken.dazu(S, 'bann', id, { x, y, r: w.bannkreis, rest: 0.5, dauer: 0.5, folgt: !!mit });
+  }
+
+  // ---------- Strudellinse ----------
+  const offenerStrudel = (S, id) => S.wirkungen.find(p => p.art === 'strudel' && p.id === id && !p.folgt && p.rest > 0.1);
+  // Zieht einen Gegner ein Stück zu (x, y) hin, höchstens bis auf den Abstand nah
+  function ziehen(e, x, y, v, nah) {
+    const dx = x - e.x, dy = y - e.y, d = laenge(dx, dy); if (e.art === 'engel' || d <= nah) return;
+    const k = Math.min(d - nah, v * DT * (e.elite ? 0.3 : 1)) / d; e.x += dx * k; e.y += dy * k;
+  }
+  // Was sich über das Feld bewegt, nimmt den Sog mit
+  function tragen(S, p, w, x = p.x, y = p.y) { if (w.sog === 'traegt' && !p.klein) imKreis(x, y, w.radius + 75 * (1 + S.W.weite), e => { ziehen(e, x, y, 125, Math.max(16, w.radius * 0.25)); }); }
+  // Alle anderen öffnen kurz vor dem Einsatz einen Strudel, damit der Zauber hineinschlägt
+  function strudeln(S, w, id, ev) {
+    const k = 'linse:' + id; if (!w.strudel || w.sog === 'traegt' || S.takt[k] > 0) return;
+    const auf = mehr => { S.takt[k] = w.strudeltakt; G.Wirken.dazu(S, 'strudel', id, Object.assign({ rest: w.strudeldauer, dauer: w.strudeldauer }, mehr)); ev.push({ a: 'strudel' }); };
+    if (w.sog === 'ringsum') { const r = reichweite(w); if (naechste(S, 1, r + 100).length) auf({ r: r + 100, nah: r * 0.6, folgt: true }); return; }
+    if (w.sog === 'voraus') { const x = S.x + S.lx * 170, y = S.y + S.ly * 170; let da = false; imKreis(x, y, w.strudelkreis, () => da = true); if (da) auf({ x, y, r: w.strudelkreis }); return; }
+    const hieb = w.form === 'geisterklinge', o = w.form === 'donnerkeil' ? zuSehen(S, 620).reduce((a, e) => !a || e.leben > a.leben ? e : a, null) : gedraenge(S, 1, w.strudelkreis, hieb ? w.radius + 80 : 340)[0]; if (!o) return;
+    const q = hieb ? Math.min(1, w.radius * 0.7 / (laenge(o.x - S.x, o.y - S.y) || 1)) : 1;   // die Klinge muss ihn erreichen
+    auf({ x: S.x + (o.x - S.x) * q, y: S.y + (o.y - S.y) * q, r: w.strudelkreis });
+  }
+
+  // ---------- Seelenlinse ----------
+  // Der Geist wirkt den Grundzauber noch einmal im Kleinen, auch wenn der sich schon entwickelt hat. x, y: dort steht der Gegner e,
+  // a: Richtung von der Zauberin weg, d: Faktor der Wirkungsdauer, w: siehe geistwerte
+  const mini = (S, art, id, x, y, rest, mehr) => G.Wirken.dazu(S, art, id, Object.assign({ x, y, rest, dauer: rest, klein: true, fest: true }, mehr));
+  const GEIST = {
+    feuerball: { text: 'explodiert er.', los(S, w, id, x, y) { mini(S, 'ball', id, x, y, 0.05, { zx: x, zy: y }); } },
+    kettenblitz: { text: 'springen von ihm Blitze weiter.', los(S, w, id, x, y, a, d, e, ev) { G.Wirken.kette(S, w, id, e, [[x, y]], ev); } },
+    weihwasser: { text: 'zerfließt er zu Weihwasser.', los(S, w, id, x, y, a, d) { mini(S, 'becken', id, x, y, 1.6 * d, { t: 0.4 }); } },
+    geisterklinge: { text: 'schlägt er rundum zu.', los(S, w, id, x, y, a) { for (const k of [0, 1]) mini(S, 'hieb', id, x, y, 0.22, { w: a + k * Math.PI, seite: k ? -1 : 1, warte: k * 0.1, los: false }); } },
+    feuerwalze: { text: 'rollt er als zwei kleine Walzen weiter.', los(S, w, id, x, y, a, d) { for (const k of [-0.5, 0.5]) mini(S, 'walze', id, x, y, 1.6 * d, { vx: Math.cos(a + k) * 145, vy: Math.sin(a + k) * 145, t: 0.2 }); } },
+    flutwelle: { text: 'rollt er als kleine Woge los.', los(S, w, id, x, y, a, d) { mini(S, 'flut', id, x, y, d, { vx: Math.cos(a) * 235, vy: Math.sin(a) * 235, traf: [] }); } },
+    prisma: { text: 'zerspringt er in farbige Strahlen.', los(S, w, id, x, y, a, d) { for (const k of [-1, 0, 1]) mini(S, 'strahl', id, x, y, 0.7 * d, { w: a + k * 0.5, ton: (k + 1) * 2 }); } },
+    mondsichel: { text: 'wirft er eine kleine Sichel, die zu dir zurückkehrt.', los(S, w, id, x, y, a) { mini(S, 'sichel', id, x, y, 3, { vx: Math.cos(a) * 340, vy: Math.sin(a) * 340, t: 0.4, zurueck: false, traf: [] }); } },
+    frostwelle: { text: 'löst er eine kleine Frostwelle aus.', los(S, w, id, x, y, a, d, e, ev) { mini(S, 'welle', id, x, y, 1, { r: 0 }); ev.push({ a: 'welle' }); } },
+    eispanzer: { text: 'zerspringt er in Splitter.', los(S, w, id, x, y) { G.Wirken.splittern(S, id, x, y, 6, { rest: 0.4, durch: 2, klein: true }); } },
+    gewitterwolke: { text: 'wird er zu einer kleinen Wolke.', los(S, w, id, x, y, a, d) { mini(S, 'wolke', id, x, y, 1.6 * d); } },
+    sonnenrad: { text: 'wird er zu einem kleinen Sonnenrad.', los(S, w, id, x, y, a, d) { mini(S, 'rad', id, x, y, d, { w: a, sinn: 1 }); } }
+  };
+  // Die Werte, mit denen ein Geist wirkt: der Grundzauber, kleiner, aber so stark, wie es zum Rang passt
+  function geistwerte(id, rang, W) {
+    const w = Zb.werte(id, Math.min(rang, Zb.REIF), W, null); w.schaden *= 0.8 * Math.pow(1.3, Math.max(0, rang - Zb.REIF)); w.radius *= 0.6;
+    for (const [k, t] of [['anzahl', 2], ['ziele', 3], ['spruenge', 2]]) if (w[k]) w[k] = Math.ceil(w[k] / t);
+    return w;
+  }
+  // Ist der Takt um, steigt der Nächste, den der Zauber besiegt, als Geist auf
+  function beseelen(S, e, ev) {
+    const id = e.von, w = S.W.zauber[id]; if (!w || !w.seelentakt || S.seelen[id] > 0 || S.wirkungen.filter(p => p.wirkt).length >= HOECHSTENS.geister) return;
+    if (G.Wirken.jaeger(S, id, e.x, e.y, { wirkt: true, bild: 'geist' })) { S.seelen[id] = Math.round(w.seelentakt / DT); ev.push({ a: 'seele', x: e.x, y: e.y }); }
+  }
+  function geistWirkt(S, id, z, ev) { const w = S.W.geist[id]; if (w) GEIST[id].los(S, w, id, z.x, z.y, Math.atan2(z.y - S.y, z.x - S.x), 1 + S.W.dauer, z, ev); }
+
+  // ---------- Was sie ins Feld setzen ----------
+  const LAUF = {
+    bann(S, p, w, ev) {   // zeichnet sich erst in den Boden und bricht dann aus
+      if (p.folgt) { p.x = S.x; p.y = S.y; }
+      if (p.rest > 0) return;
+      imKreis(p.x, p.y, p.r, e => { F.schaden(S, e, w.bann || 0, p.id, ev, { wirkt: w }); stossen(e, S.x, S.y, Math.max(50, p.r + 30 - laenge(e.x - p.x, e.y - p.y))); });
+      ev.push({ a: 'bann', x: p.x, y: p.y, r: p.r, id: p.id });
+    },
+    strudel(S, p, w, ev) {
+      if (p.folgt) { p.x = S.x; p.y = S.y; }
+      imKreis(p.x, p.y, p.r * 1.15, e => { ziehen(e, p.x, p.y, 135, p.nah || 16); });
+      if (p.t >= 0.4) { p.t = 0; const wirkt = Object.assign({}, w, { stoss: 0 }); imKreis(p.x, p.y, p.r, e => { F.schaden(S, e, w.strudel || 0, p.id, ev, { wirkt }); }); }
+    }
+  };
+
+  G.Linsen = { LINSEN, LISTE, LAUF, GEIST, HOECHSTENS, offen, sogart, reichweite, tempo, pause, aufgesammelt, nebenher, einschlag, offenerStrudel, tragen, strudeln, geistwerte, beseelen, geistWirkt };
+})(globalThis.Glutnacht = globalThis.Glutnacht || {});

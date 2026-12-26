@@ -2,15 +2,15 @@
 //   id, nr, f, grad, beginn, tal   Kennung, wievielte Nacht, Fassung, Schwierigkeit, erster Zauber, Talente
 //   ab    ab welcher Sekunde mitgeschrieben wurde. Mehr als 0, wenn die Nacht schon lief
 //   z     jede Minute: [Sekunde, Stufe, Leben %, tiefstes Leben % seit der letzten Zeile, Gegner, besiegt, erlitten, Glut am Boden, { Zauber: Schaden }]
-//   k     Karten: [Sekunde, a = Aufstieg | t = Truhe, [angeboten], gewählt], gewählt -1 = neu gemischt
+//   k     Karten: [Sekunde, a = Aufstieg | t = Truhe | f = Fenster, [angeboten], gewählt], gewählt -1 = neu gemischt
 //   h     Treffer: [Sekunde, wovon (siehe quelle in nacht.js), wie viel, Leben % danach]
 //   e     Ereignisse: [Sekunde, was, Zusatz]
 //   geht  wie viel Prozent der Zeit sie lief. trank: [wie viele, geheilt zusammen]
-//   rot   Sammelsteine: [wie viele eingesammelt, ihre Glut, alle eingesammelte Glut, Glut in roten Steinen, die zuletzt noch lagen]
-//   Am Ende: aus (sieg, tot, auf = aufgegeben, fehler), t, stufe, besiegt, anf, gold, form, rang, linsen, scha, erl, liegt, fps
+//   rot   Sammelsteine: [wie viele eingesammelt, ihre Glut, alle eingesammelte Glut, Glut in roten Steinen, die zuletzt noch lagen, volle Steine unter den eingesammelten]
+//   Am Ende: aus (sieg, tot, auf = aufgegeben, fehler), t, stufe, besiegt, anf, gold, form, rang, linse, scha, erl, liegt, fps
 (function (G) {
   'use strict';
-  const N = G.Nacht, ART = 1, HOECHST = { k: 150, h: 200, e: 150 };
+  const N = G.Nacht, ART = 2, HOECHST = { k: 150, h: 200, e: 150 };
   const sek = S => Math.round(S.zeit / N.SCHRITTE * 10) / 10, teil = S => Math.max(0, Math.round(S.leben / S.W.leben * 100));
   const runden = o => Object.fromEntries(Object.entries(o).map(([k, x]) => [k, Math.round(x)]));
   const grob = o => Object.fromEntries(Object.entries(o).map(([k, x]) => [k, x < 1000 ? Math.round(x) : Number(x.toPrecision(3))]));   // drei Stellen genügen für den Verlauf und sparen Platz
@@ -23,7 +23,7 @@
     const S = stand.nacht;
     return {
       art: ART, id, nr: stand.profil.bilanz.naechte + 1, f: fassung, grad: S.grad, beginn: Object.keys(S.raenge)[0], tal: Object.assign({}, stand.profil.talente),
-      ab: Math.round(S.zeit / N.SCHRITTE), z: [], k: [], h: [], e: [], trank: [0, 0], rot: [0, 0, 0, 0], tief: 100, lief: 0, schritte: 0, schrein: false
+      ab: Math.round(S.zeit / N.SCHRITTE), z: [], k: [], h: [], e: [], trank: [0, 0], rot: [0, 0, 0, 0, 0], tief: 100, lief: 0, schritte: 0, schrein: false
     };
   }
   // Nach jedem Schritt der Nacht mit dem, was dabei geschah
@@ -38,17 +38,16 @@
     for (const e of ev) {
       if (e.a === 'verletzt') dazu(P, 'h', [sek(S), S.letzter, e.n, teil(S)]);
       else if (e.a === 'schrein') dazu(P, 'e', [sek(S), 'schrein', e.segen]);
-      else if (e.a === 'fenster') dazu(P, 'e', [sek(S), 'fenster', e.weg]);
-      else if (e.a === 'fensterzu') dazu(P, 'e', [sek(S), 'fenster', 'zu']);
+      else if (e.a === 'fensterfrei') dazu(P, 'e', [sek(S), 'fenster', e.truhe ? 'truhe' : 'wahl']);
       else if (e.a === 'trank') { P.trank[0]++; P.trank[1] += e.n; }
-      else if (e.a === 'glut') { P.rot[2] += e.n; if (e.rot) { P.rot[0]++; P.rot[1] += e.n; } }
+      else if (e.a === 'glut') { P.rot[2] += e.n; if (e.rot) { P.rot[0]++; P.rot[1] += e.n; if (e.rot === 3) P.rot[4]++; } }
       else if (e.a === 'tod' && e.elite) dazu(P, 'e', [sek(S), 'besiegt', e.art]);
-      else if (['anfuehrer', 'waechter', 'endgegner', 'truhe', 'sog', 'wiederkehr'].includes(e.a)) dazu(P, 'e', [sek(S), e.a]);
+      else if (['anfuehrer', 'waechter', 'endgegner', 'truhe', 'sog', 'wiederkehr', 'fensterwartet'].includes(e.a)) dazu(P, 'e', [sek(S), e.a]);
     }
     if (S.zeit % (60 * N.SCHRITTE) === 0) zeile(P, S);
   }
   // aus und wahl: woher die Karten kamen und welche es waren. i: gewählte Karte, -1 = gemischt
-  const karte = (P, stand, aus, wahl, i) => dazu(P, 'k', [Math.round(stand.nacht.zeit / N.SCHRITTE), aus === 'truhe' ? 't' : 'a', wahl.slice(), i]);
+  const karte = (P, stand, aus, wahl, i) => dazu(P, 'k', [Math.round(stand.nacht.zeit / N.SCHRITTE), aus[0], wahl.slice(), i]);
   // Was sie außerhalb der Karten entschieden hat
   const vermerk = (P, stand, was, zusatz) => dazu(P, 'e', [sek(stand.nacht), was, zusatz]);
   // Schließt ab. bilder: [je Sekunde, langsamste Sekunde, bei wie vielen Gegnern] oder null. fehler: Text, wenn die Nacht daran zerbrach
@@ -58,7 +57,7 @@
     const l = {
       art: P.art, id: P.id, nr: P.nr, f: P.f, grad: P.grad, beginn: P.beginn, tal: P.tal, ab: P.ab,
       aus: fehler ? 'fehler' : S.ergebnis && S.ergebnis.sieg ? 'sieg' : S.leben <= 0 ? 'tot' : 'auf', t: Math.round(S.zeit / N.SCHRITTE), stufe: S.stufe, besiegt: S.besiegt, anf: S.anfuehrer, gold: S.gold,
-      rang: Object.assign({}, S.raenge), form: Object.fromEntries(Object.keys(S.raenge).map(id => [id, N.form(S, id)])), linsen: Object.fromEntries(Object.keys(S.raenge).filter(id => N.drin(S, id).length).map(id => [id, N.drin(S, id).slice()])),
+      rang: Object.assign({}, S.raenge), form: Object.fromEntries(Object.keys(S.raenge).map(id => [id, N.form(S, id)])), linse: Object.assign({}, S.linse),
       scha: runden(S.schadenNach), erl: Object.fromEntries(Object.entries(S.erlitten).map(([q, x]) => [q, [x.n, Math.round(x.summe), Math.round(x.max)]])), letzter: S.letzter,
       liegt: { truhe: orte('truhe'), fenster: orte('fenster'), glut: glut(S) }, trank: P.trank, rot: P.rot.map(Math.round), geht: Math.round(P.lief / Math.max(1, P.schritte) * 100), z: P.z, k: P.k, h: P.h, e: P.e
     };
@@ -69,8 +68,7 @@
   // Liest ein gespeichertes laufendes Protokoll. Passt es nicht zur Nacht, beginnt ein neues
   function lesen(roh, stand) {
     const S = stand.nacht;
-    if (!roh || roh.art !== ART || !S || !['z', 'k', 'h', 'e', 'trank'].every(f => Array.isArray(roh[f])) || roh.nr !== stand.profil.bilanz.naechte + 1 || roh.z.some(z => z[0] * N.SCHRITTE > S.zeit)) return null;
-    if (!Array.isArray(roh.rot)) roh.rot = [0, 0, 0, 0];   // aus einer älteren Fassung
+    if (!roh || roh.art !== ART || !S || !['z', 'k', 'h', 'e', 'trank', 'rot'].every(f => Array.isArray(roh[f])) || roh.nr !== stand.profil.bilanz.naechte + 1 || roh.z.some(z => z[0] * N.SCHRITTE > S.zeit)) return null;
     return roh;
   }
   // Eine Zeile zum Lesen, ohne Zeichen, die in einer Adresse viel Platz brauchen

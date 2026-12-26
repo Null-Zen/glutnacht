@@ -32,7 +32,7 @@
       const d = laenge(o.x - S.x, o.y - S.y);
       if (o.art !== 'fenster') naeher(o, d / (o.art === 'truhe' ? 6 : 5));
       // Zerbrochene Fenster: hinlaufen, solange es ihr gut geht und nichts Besseres nahe liegt, und beim Wächter bleiben
-      else if (sucht.fenster && !o.ganz && (!o.birgt || Nacht.fensterOffen(S, o)) && !S.endgegner && S.leben > S.W.leben * 0.4) naeher(o, o.waechter ? (d > 260 ? 20 : 1e9) : 60 + d / 1e4);
+      else if (sucht.fenster && !o.ganz && Nacht.fensterOffen(S) && !S.endgegner && S.leben > S.W.leben * 0.4) naeher(o, o.waechter ? (d > 260 ? 20 : 1e9) : 60 + d / 1e4);
     }
     if (ziel) {
       const dx = ziel.x - S.x, dy = ziel.y - S.y, d = laenge(dx, dy) || 1, k = druck > 1.6 ? 0.25 : 0.9;
@@ -42,14 +42,13 @@
     return l < 0.05 ? { x: 0, y: 0 } : { x: x / l, y: y / l };
   }
 
-  // Nimmt immer zuerst, was einen Zauber entwickelt, dann Linsen, die eine Verwandlung vorbereiten, zuletzt solche, die sie versperren.
-  // Beim Aufstieg weckt sie früh und stärkt sonst am liebsten den Zauber, der schon weit ist. Bei Gleichstand wechselt sie je Nacht
+  // Am Fenster entwickelt sie den Zauber mit dem höchsten Rang, in Truhen füllt sie zuerst leere Plätze. Beim Aufstieg weckt sie früh und stärkt sonst am liebsten den Zauber, der schon weit ist. Bei Gleichstand wechselt sie je Nacht
   function karte(stand) {
     const S = stand.nacht, glatt = stand.profil.bilanz.naechte % S.wahl.length;
     let best = 0, bw = -1;
     S.wahl.forEach((id, i) => {
       const k = Nacht.karteLesen(id), r = S.raenge[k.von] || 0;
-      const w = { wandel: 100, weg: 90 + r, linse: (k.art !== 'linse' ? 0 : Nacht.versperrt(stand, id) ? 20 : !Nacht.fuehrtZu(stand, k.id, k.von).length ? 30 : S.wege[k.von] ? 60 : 45) + r, rang: r ? 10 + r : 14, gabe: 0 }[k.art] + (i === glatt ? 0.5 : 0);
+      const w = { evo: 90 + r, linse: (S.linse[k.von] ? 5 : 40) + r, rang: r ? 10 + r : 14, gabe: 0 }[k.art] + (i === glatt ? 0.5 : 0);
       if (w > bw) { bw = w; best = i; }
     });
     return best;

@@ -1,18 +1,18 @@
-// Die Zauberin zwischen den Nächten: Gold, Talente, entdeckte Wege, offene Grade. Und was sie dadurch kann.
+// Die Zauberin zwischen den Nächten: Gold, Talente, entdeckte Evolutionen, offene Grade. Und was sie dadurch kann.
 (function (G) {
   'use strict';
   const { TALENTE, LISTE } = G.Talente;
   // leben, schaden: Faktoren für alle Gegner. lohn: Faktor für das Gold
-  // vollendung: Gibt es dort Verwandlungen?
   const GRADE = [
-    { id: 0, name: 'Zwielicht', leben: 1, schaden: 1, lohn: 1, vollendung: false },
-    { id: 1, name: 'Mitternacht', leben: 1.45, schaden: 1.3, lohn: 1.6, vollendung: true },
-    { id: 2, name: 'Schwarznacht', leben: 2.35, schaden: 1.85, lohn: 2.4, vollendung: true }
+    { id: 0, name: 'Zwielicht', leben: 1, schaden: 1, lohn: 1 },
+    { id: 1, name: 'Mitternacht', leben: 1.45, schaden: 1.3, lohn: 1.6 },
+    { id: 2, name: 'Schwarznacht', leben: 2.35, schaden: 1.85, lohn: 2.4 }
   ];
 
+  // entdeckt: Evolutionen, die sie schon einmal gewählt hat. bilanz: über alle Nächte. waechter und steine schalten Linsen frei, siehe linsen.js
   const neu = seed => ({
-    zufall: seed | 0, gold: 0, talente: {}, wege: {}, beginn: '', grad: 0, freierGrad: 0,
-    bilanz: { naechte: 0, siege: 0, besiegt: 0, laengste: 0 }
+    zufall: seed | 0, gold: 0, talente: {}, entdeckt: {}, beginn: '', grad: 0, freierGrad: 0,
+    bilanz: { naechte: 0, siege: 0, besiegt: 0, laengste: 0, waechter: 0, steine: 0 }
   });
   // Preis des nächsten Rangs, 0 = mehr gibt es nicht zu kaufen
   const talentPreis = (P, id) => TALENTE[id].preise[P.talente[id] || 0] || 0;

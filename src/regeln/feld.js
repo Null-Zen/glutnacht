@@ -98,12 +98,9 @@
     e.sx = dx / d * k; e.sy = dy / d * k;
   }
 
-  // von: Grundzauber oder „vergeltung“. mehr: { mal: Teil des Schadens, farbe: Element für die Anzeige, wirkt: andere Wirkungen, nach: löst nichts weiter aus, x, y: Mitte für den Rückstoß }
-  function treffen(S, e, von, ev, mehr) {
-    const w = S.W.zauber[von], m = mehr || {};
-    if (w) schaden(S, e, w.schaden * (m.mal || 1), von, ev, m);
-  }
-  function schaden(S, e, menge, von, ev, m) {
+  // von: Grundzauber oder „vergeltung“, w: Werte des Zaubers. mehr: { mal: Teil des Schadens, farbe: Element für die Anzeige, wirkt: andere Wirkungen, nach: löst nichts weiter aus, x, y: Mitte für den Rückstoß }
+  function treffen(S, e, von, w, ev, mehr) { const m = mehr || {}; schaden(S, e, w.schaden * (m.mal || 1), von, ev, m, w); }
+  function schaden(S, e, menge, von, ev, m, werte) {
     if (e.leben <= 0) return;
     if (S.segen.wut) menge *= 1.5;
     const krit = Z.chance(S, S.W.krit); if (krit) menge *= VOLLTREFFER;
@@ -111,7 +108,7 @@
     e.leben -= menge; e.wund = 3; if (e.leben <= 0) e.von = von;
     const Zb = G.Zauber, farbe = m.farbe || (Zb.ZAUBER[von] ? Zb.ZAUBER[von].element : 'vergeltung');
     ev.push({ a: 'schaden', x: e.x, y: e.y - e.r, n: Math.max(1, Math.round(menge)), k: krit, farbe });
-    const w = m.wirkt || S.W.zauber[von];
+    const w = m.wirkt || werte;
     if (w && !m.nach) wirken(S, e, menge, w, von, ev, m);
   }
   // Was ein Treffer außer Schaden anrichtet
@@ -120,7 +117,7 @@
     if (w.weihe) e.weihe = Math.max(e.weihe, w.weihe);
     if (w.starr) erstarren(e, w.starr);
     if (w.langsam) bremsen(e, w.langsam);
-    if (w.scherben && von === 'frostwelle') e.eis = Math.max(e.eis, (w.bluete ? w.langsam : w.starr) * (e.elite ? 0.35 : 1));   // so lange zerspringt, wer stirbt
+    if (w.frost) e.eis = Math.max(e.eis, w.starr * (e.elite ? 0.35 : 1));   // so lange zerspringt, wer stirbt
     if (w.stoss) stossen(e, m.x == null ? S.x : m.x, m.y == null ? S.y : m.y, w.stoss);
     if (w.sprung && spruenge < SPRUNG.hoechst && Z.chance(S, w.sprung)) {
       const z = nachbarn(e.x, e.y, SPRUNG.weite, 1, [e.nr])[0];
