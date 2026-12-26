@@ -24,7 +24,7 @@
     dauer: T('zauber', 'Langer Atem', ['Wirkungsdauer', 'dauer', 0.06]),
     geschosse: kostet(T('zauber', 'Volle Hände', ['Anzahl bei jedem Zauber', 'geschosse', 1, plus]), [3000]),
     sammeln: T('beute', 'Langer Arm', ['Sammelweite', 'sammeln', 0.1]),
-    glueck: T('beute', 'Glückskind', ['Volltreffer', 'krit', 0.02], ['Tränke und Gold von Gegnern', 'fund', 0.1]),
+    glueck: T('beute', 'Glückskind', ['Volltreffer', 'krit', 0.02], ['Tränke und Gold von Gegnern', 'fund', 0.05]),
     erfahrung: T('beute', 'Wissensdurst', ['Mehr Glut', 'erfahrung', 0.04]),
     gold: T('beute', 'Goldene Hand', ['Gold', 'gold', 0.1]),
     mischen: T('beute', 'Freie Wahl', ['Neu mischen', 'mischen', 1, plus]),
