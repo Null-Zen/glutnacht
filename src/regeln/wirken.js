@@ -74,11 +74,15 @@
     },
     // ---------- Weihwasser ----------
     weihwasser(S, w, id, ev) {
-      const nah = naechste(S, 6 + w.anzahl * 2, 330); if (!nah.length) return false;
-      for (let i = 0; i < w.anzahl; i++) {   // knapp vor die Füße, damit sie hineinlaufen
-        const e = Z.waehle(S, nah), d = laenge(e.x - S.x, e.y - S.y) || 1, k = Math.max(0, d - 26) / d;
-        dazu(S, 'flasche', id, { zx: S.x + (e.x - S.x) * k, zy: S.y + (e.y - S.y) * k, rest: 0.42, dauer: 0.42, warte: i * 0.09 });
-      }
+      const orte = gedraenge(S, w.anzahl, w.radius, 330), ziele = []; if (!orte.length) return false;
+      const heim = o => Math.atan2(S.y - o[1], S.x - o[0]);
+      orte.forEach((e, i) => {   // ins Gedränge, knapp vor die Füße, damit sie hineinlaufen
+        const d = laenge(e.x - S.x, e.y - S.y) || 1, k = Math.max(0, d - 26) / d; let x = S.x + (e.x - S.x) * k, y = S.y + (e.y - S.y) * k;
+        // Liegt dort schon eines, zerbricht es im Kreis um das erste, am liebsten auf der Seite der Zauberin: Dorthin laufen sie.
+        // So deckt jedes Fläschchen eigenen Boden ab
+        for (let n = 0; n < 6 && ziele.some(z => laenge(z[0] - x, z[1] - y) < w.radius * 1.2); n++) { const a = heim(ziele[0]) + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * KREIS / 6; x = ziele[0][0] + Math.cos(a) * w.radius * 1.4; y = ziele[0][1] + Math.sin(a) * w.radius * 1.4; }
+        ziele.push([x, y]); dazu(S, 'flasche', id, { zx: x, zy: y, rest: 0.42, dauer: 0.42, warte: i * 0.09 });
+      });
       ev.push({ a: 'wurf', element: 'wasser' });
       return true;
     },

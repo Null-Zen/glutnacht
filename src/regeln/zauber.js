@@ -57,7 +57,7 @@
     },
     weihwasser: {
       name: 'Weihwasser', element: 'wasser',
-      text: 'Fläschchen zerbrechen vor den Gegnern. Wer hineinläuft, verätzt sich und ist geweiht: Er schlägt schwächer zu.',
+      text: 'Fläschchen zerbrechen dort, wo Gegner dicht stehen. Wer hineinläuft, verätzt sich und ist geweiht: Er schlägt schwächer zu.',
       werte: wachsen({ schaden: 7, takt: 2.1, anzahl: 1, radius: 54, dauer: 3, weihe: 1.5 },
         { anzahl: 1 }, { schaden: 4 }, { radius: 9 }, { dauer: 0.8, schaden: 2 }, { anzahl: 1 }, { schaden: 7 }, { radius: 9, schaden: 4 }),
       zeilen: w => [['Schaden je 0,4 s', f0(w.schaden)], ['Fläschchen', w.anzahl], ['Umkreis', f0(w.radius)], ['Bleibt', s(w.dauer)], ['Alle', s(w.takt)]]

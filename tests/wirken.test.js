@@ -70,6 +70,16 @@ test('Blitz: Die Kette springt von einem zum nächsten, der Donnerkeil sucht den
   s = feld('polarlicht', { gegner: ringsum }); lauf(s, 1.5); assert.ok(s.nacht.gegner.every(e => weh(e) > 0 && e.lang > 0), 'trifft alle und bremst sie');
 });
 
+test('Weihwasser: Das erste Fläschchen fällt ins Gedränge, jedes weitere mit Abstand daneben, auch bei einem einzigen Gegner', () => {
+  const flaschen = (gegner, rang) => { const s = feld('weihwasser', { gegner, rang }), S = s.nacht; S.takt.weihwasser = 0; for (let i = 0; i < 9 && !S.wirkungen.some(p => p.art === 'flasche'); i++) N.schritt(s, ruhe); return { S, l: S.wirkungen.filter(p => p.art === 'flasche') }; };
+  const dicht = Array.from({ length: 12 }, (_, i) => [200 + i % 4 * 12, 100 + (i >> 2) * 12]), { l: [erste] } = flaschen(dicht.concat([[-90, 0], [0, -120]]), 1);
+  assert.ok(Math.hypot(erste.zx - 218, erste.zy - 112) < 60, `${erste.zx}, ${erste.zy}`);
+  for (const gegner of [[[90, 0]], dicht, dicht.concat([[-90, 0], [0, -120], [-200, 200]])]) {
+    const { S, l } = flaschen(gegner, 8), r = S.W.zauber.weihwasser.radius; assert.equal(l.length, S.W.zauber.weihwasser.anzahl); assert.ok(l.length >= 3);
+    l.forEach((a, i) => l.slice(0, i).forEach(b => assert.ok(Math.hypot(a.zx - b.zx, a.zy - b.zy) >= r * 1.19, 'zu nah beieinander')));
+  }
+});
+
 test('Weihwasser: Getroffene schlagen schwächer zu. Der Gnadenquell heilt nur, wer darin steht, der Gral geht mit', () => {
   const s = feld('weihwasser', { gegner: [[70, 0]] }), S = s.nacht; lauf(s, 2); assert.ok(S.gegner[0].weihe > 0);
   const treffer = weihe => { const q = feld('feuerball', { gegner: [[15, 0, { s: 40, weihe }]] }), Q = q.nacht; Q.schon = 0; Q.takt.feuerball = 1e4; Q.W.regen = 0; N.schritt(q, ruhe); return 100 - Q.leben; }; assert.ok(Math.abs(treffer(5) / treffer(0) - F.WEIHE) < 1e-9);
