@@ -68,6 +68,9 @@
     karte: [0.1, () => { glas(880, 0.12); zischen(0.2, 0.06, 1500, 4000); }],
     truhe: [0.2, () => { klang(160, 0.12, 0.15, 'square', 110); [659, 880, 1175].forEach((f, i) => glas(f, 0.1, 0.1 + i * 0.07)); }],
     schrein: [0.2, () => [440, 554, 659, 880].forEach((f, i) => klang(f, 0.7, 0.07, 'sine', 0, i * 0.05))],
+    verwandlung: [0.5, () => { klang(131, 1.3, 0.16, 'triangle', 262); [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => glas(f, 0.13, i * 0.06)); hauch(2600, 1.2, 0.03); }],
+    glutstein: [0.5, () => { klang(330, 0.4, 0.05, 'sine', 495); glas(988, 0.03, 0.12); }],
+    geysir: [0.12, () => { zischen(0.45, 0.1, 500, 2600); klang(140, 0.3, 0.07, 'sine', 70); }],
     fenster: [0.5, () => { for (let i = 0; i < 7; i++) glas(1200 + Math.random() * 1400, 0.05, i * 0.07); [392, 523, 659, 784, 1047].forEach((f, i) => glas(f, 0.15, 0.5 + i * 0.11)); }],
     ansage: [0.5, () => { klang(98, 0.9, 0.2, 'triangle', 82); klang(147, 0.9, 0.12, 'triangle', 123, 0.02); }],
     endgegner: [1, () => { [65, 69, 98].forEach((f, i) => klang(f, 1.8, 0.2, 'sawtooth', f * 0.8, i * 0.12)); }],
@@ -80,7 +83,7 @@
     const t = ac.currentTime; if (t - (zuletzt[n] || -9) < TOENE[n][0]) return;
     zuletzt[n] = t; try { TOENE[n][1](); } catch (e) { /* Ton ist entbehrlich */ }
   }
-  const NACH = { fensterzu: 'fund', bruch: 'zerspringt', zusammen: 'flut', splittert: 'scherben', erloest: 'trank', kette: 'blitz', sog: 'schrein', anfuehrer: 'ansage', waechter: 'ansage', wiederkehr: 'schrein' };
+  const NACH = { platz: 'schrein', bruch: 'zerspringt', zusammen: 'flut', splittert: 'scherben', kette: 'blitz', sog: 'schrein', anfuehrer: 'ansage', waechter: 'ansage', wiederkehr: 'schrein' };
   function ereignis(e) {
     if (e.a === 'ende') return spielen(e.sieg ? 'sieg' : 'tot');
     spielen(NACH[e.a] || e.a);

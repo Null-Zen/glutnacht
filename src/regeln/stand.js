@@ -4,6 +4,7 @@
   const VERSION = 17;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 4;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const NEUANFANG = 12;      // Stände aus älteren Versionen beginnen von vorn, nur ihre Einstellungen bleiben
+  const UMBAU = 17;          // seitdem gibt es zwölf Zauber. Wer von davor kommt, erfährt es einmal
   const { Heldin, Zauber, Linsen, Talente } = G;
 
   // UMWANDELN[n] macht aus Version n die Version n + 1, für alle n ab NEUANFANG
@@ -98,6 +99,7 @@
       let meldung = '';
       try { stand.nacht = nachtPruefen(roh.nacht); if (stand.nacht) { stand.nacht.W = null; G.Nacht.werteNeu(stand); } } catch (e) { stand.nacht = null; }
       if (roh.nacht && !stand.nacht) meldung = 'nacht';
+      if (von < UMBAU) meldung = 'umbau';
       return { stand, meldung, von };
     } catch (e) { return { stand: neu(seed), meldung: 'defekt' }; }
   }

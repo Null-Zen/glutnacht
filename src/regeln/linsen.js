@@ -48,7 +48,7 @@
     },
     glutlinse: {
       name: 'Glutlinse', text: 'Glut lädt den Zauber auf. Ein roter Stein entfesselt ihn gleich dreimal.', bei: () => 'Jede Glut, die du aufhebst, lädt ihn auf. Ein roter Stein entfesselt ihn gleich dreimal.',
-      ab: ['steine', 10, 'Hebe 10 rote Steine auf'],
+      ab: ['steine', 40, 'Hebe 40 rote Steine auf'],
       aendern(w) { w.lade = 0.07; w.schaden *= 1.08; },
       zeilen: w => [['Je Glut', prozent(w.lade)]]
     },

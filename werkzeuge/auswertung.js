@@ -10,7 +10,10 @@ function auspacken(text) {
   const da = new Map();
   for (const [, art, daten] of String(text).matchAll(/glutnacht-([01]):([\w-]+)/g)) try {
     const roh = Buffer.from(daten, 'base64url'), l = JSON.parse(art === '1' ? zlib.inflateRawSync(roh, { maxOutputLength: 5e6 }) : roh);
-    for (const n of l) if (n && n.art === 1 && n.id && Array.isArray(n.z) && Array.isArray(n.k) && Array.isArray(n.h) && Array.isArray(n.e) && Array.isArray(n.trank)) da.set(n.id, n);
+    for (const n of l) if (n && [1, 2].includes(n.art) && n.id && Array.isArray(n.z) && Array.isArray(n.k) && Array.isArray(n.h) && Array.isArray(n.e) && Array.isArray(n.trank)) {
+      if (n.art === 1) n.linse = Object.fromEntries(Object.entries(n.linsen || {}).map(([id, x]) => [id, [].concat(x).join('+')]));   // bis zum Neubau trug ein Zauber zwei Linsen
+      da.set(n.id, n);
+    }
   } catch (e) { console.error('Übergangen, nicht lesbar:', e.message); }
   return [...da.values()].sort((a, b) => a.nr - b.nr);
 }
@@ -19,8 +22,8 @@ const anteile = o => { const g = Object.values(o).reduce((a, b) => a + b, 0) || 
 // Schaden je Sekunde, seit der Zauber wach ist
 function jeSekunde(n) {
   return Object.fromEntries(Object.keys(n.rang).map(id => {
-    const k = id === n.beginn ? null : n.k.find(k => k[3] >= 0 && k[2][k[3]].split(':').pop() === id), f = n.e.find(e => e[1] === 'fenster' && n.form[id] === e[2]);
-    const ab = id === n.beginn ? 0 : k ? k[0] : f ? f[0] : n.t; return [id, Math.round((n.scha[id] || 0) / Math.max(1, n.t - ab))];
+    const k = id === n.beginn ? null : n.k.find(k => k[3] >= 0 && k[2][k[3]].split(':').pop() === id);
+    const ab = id === n.beginn ? 0 : k ? k[0] : n.t; return [id, Math.round((n.scha[id] || 0) / Math.max(1, n.t - ab))];
   }));
 }
 // Wann Fensterwächter und Anführer zugleich da waren: [[von, bis, Schaden durch beide]]. Zieht sich ein Wächter zurück, steht das nicht im Protokoll
@@ -39,11 +42,12 @@ function bericht(l, voll) {
   for (const n of l) {
     const s = n.erl, letzte = n.h.slice(-4).map(h => `${min(h[0])} ${h[1]} -${h[2]}`).join(' | '), sch = n.e.filter(e => e[1] === 'schrein da').length, geholt = n.e.filter(e => e[1] === 'schrein').length;
     aus.push(`Nacht ${n.nr} (${n.f}), Grad ${n.grad}, ${n.aus} nach ${min(n.t)}${n.ab ? ', Protokoll erst ab ' + min(n.ab) : ''}: Stufe ${n.stufe}, besiegt ${n.besiegt}, Anführer ${n.anf}, Gold ${n.gold}, läuft ${n.geht}%`);
-    aus.push('  Zauber:   ' + Object.keys(n.rang).map(id => `${n.form[id]} R${n.rang[id]}${n.linsen[id] ? ' [' + n.linsen[id] + ']' : ''} ${n.scha[id] || 0} (${jeSekunde(n)[id]}/s)`).join(', '));
+    aus.push('  Zauber:   ' + Object.keys(n.rang).map(id => `${n.form[id]} R${n.rang[id]}${n.linse[id] ? ' [' + n.linse[id] + ']' : ''} ${n.scha[id] || 0} (${jeSekunde(n)[id]}/s)`).join(', '));
+    const evo = n.k.filter(k => k[1] === 'f' && k[3] >= 0); if (evo.length) aus.push('  Evolutionen: ' + evo.map(k => min(k[0]) + ' ' + k[2][k[3]]).join(', '));
     aus.push('  Erlitten: ' + anteile(Object.fromEntries(Object.entries(s).map(([q, x]) => [q, x[1]]))), '  Zuletzt:  ' + letzte);
     aus.push(`  Schreine ${geholt} von ${sch}, liegen geblieben: Truhen ${n.liegt.truhe}, Fenster ${n.liegt.fenster} | getrunken: ${n.trank[0]} Tränke (${n.trank[1]} Leben) | gemischt ${n.k.filter(k => k[3] < 0).length}`);
     aus.push('  Talente:  ' + (Object.entries(n.tal).map(([t, r]) => t + ' ' + r).join(', ') || 'keine') + (n.fps ? `  |  Bilder ${n.fps[0]}/s, tiefst ${n.fps[1]} bei ${n.fps[2]} Gegnern` : ''));
-    if (Array.isArray(n.rot)) aus.push(`  Rote Glut: ${n.rot[0]} Steine mit ${n.rot[1]} Glut, das sind ${Math.round(n.rot[1] / Math.max(1, n.rot[2]) * 100)} % aller eingesammelten. Zuletzt lagen noch ${n.rot[3]}`);
+    if (Array.isArray(n.rot)) aus.push(`  Rote Glut: ${n.rot[0]} Steine mit ${n.rot[1]} Glut, das sind ${Math.round(n.rot[1] / Math.max(1, n.rot[2]) * 100)} % aller eingesammelten${n.rot.length > 4 ? `, ${n.rot[4]} Steine waren voll` : ''}. Zuletzt lagen noch ${n.rot[3]}`);
     for (const [von, bis, s] of zugleich(n)) aus.push(`  HINWEIS:  Wächter und Anführer zugleich von ${min(von)} bis ${min(bis)}, beide zusammen -${s} Leben${n.aus === 'tot' && n.t - bis < 20 ? ', kurz darauf gefallen' : ''}`);
     if (n.fehler) aus.push('  FEHLER:   ' + n.fehler);
     if (voll) {

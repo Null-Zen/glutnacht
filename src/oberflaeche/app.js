@@ -4,7 +4,7 @@
   const { Heldin: H, Nacht: N, Leinwand: L, Ton: T, Masken: M, Stand, Protokoll: Pr, Auswertung: Aw } = G;
   const SCHLUESSEL = 'glutnacht.stand', ALT = 'glutnacht.alt';
   const $ = id => document.getElementById(id);
-  // ansicht: lager | nacht. fenster: null | beginn | pause | karten | entdeckung | ende
+  // ansicht: lager | nacht. fenster: null | beginn | pause | karten | ende. fund: der Wächter ist gefallen, solange steht das Spiel still
   const A = { stand: null, ansicht: 'lager', reiter: 'nacht', fenster: null, unter: '', blatt: null, zauber: 'feuerball', messung: null, fassungNeu: false, tempo: 1, fund: null, protokoll: null, paket: undefined };
   const same = () => (crypto.getRandomValues(new Int32Array(1))[0]);
 
@@ -25,7 +25,7 @@
     try { text = localStorage.getItem(SCHLUESSEL); } catch (e) { /* kein Speicher verfügbar */ }
     const { stand, meldung } = Stand.lesen(text, same());
     A.stand = stand;
-    if (meldung === 'neuanfang') A.blatt = { was: 'neuanfang' };
+    if (meldung === 'neuanfang' || meldung === 'umbau') A.blatt = { was: meldung };
     if (meldung === 'defekt' || meldung === 'zukunft') {
       // Den unlesbaren Stand aufheben, statt ihn zu überschreiben
       try { localStorage.setItem(ALT, text); } catch (e) { /* egal */ }
@@ -86,16 +86,16 @@
   }
   function pausieren() { if (A.ansicht === 'nacht' && !A.fenster && !abgang && !A.fund && A.stand.nacht) { A.fenster = 'pause'; A.unter = ''; stickAus(); zeigen(); speichern(); } }
 
-  let gefallen = 0;   // Sekunden, seit der Wächter am Fenster besiegt ist. So lange steht alles still, dann erscheint die Evolution
+  let gefallen = 0;   // Sekunden, seit der Wächter am Fenster besiegt ist. So lange steht alles still, dann erscheinen die Karten
   function fallen(dt) {
     const vor = gefallen, nach = gefallen += dt, bei = (t, ton) => { if (vor < t && nach >= t) T.spielen(ton); };
     bei(L.FALL.bruch, 'zerspringt'); bei(L.FALL.ganz, 'fenster'); L.malen(A.stand, 1, dt);
-    if (nach >= L.FALL.dauer) oeffnen('entdeckung');
+    if (nach >= L.FALL.dauer) { A.fund = null; letzte = performance.now(); if (A.stand.nacht.phase === 'karten') oeffnen('karten'); }
   }
   let abgang = 0;   // Sekunden, bis nach dem Ende der Nacht das Ergebnis erscheint
   function abgehen(sieg) {
     abgang = L.ABGANG[sieg ? 'sieg' : 'tot']; stickAus(); $('anzeige').classList.add('fort'); $('ansage').className = '';
-    protokollieren(); speichern();   // Gold und Wege sind schon sicher
+    protokollieren(); speichern();   // Gold und Evolutionen sind schon sicher
   }
   // Zählt die gemalten Bilder je Sekunde. Das steht am Ende der Nacht und entscheidet, ob gröber gezeichnet wird.
   let zaehler = 0, dauer = 0, zaeh = 0, beste = 0;   // beste: so viele schafft das Gerät. Im Stromsparmodus des iPhones sind es nie mehr als 30
@@ -135,7 +135,7 @@
         bilderZaehlen(echt, S.gegner.length);
         hudUhr += dt; if (hudUhr > 0.1) { hudUhr = 0; anzeige(); }
       }
-      if (!A.fenster || A.fenster === 'karten' || A.fenster === 'entdeckung') L.malen(A.stand, A.fenster ? 1 : rest / N.DT, dt);
+      if (!A.fenster || A.fenster === 'karten') L.malen(A.stand, A.fenster ? 1 : rest / N.DT, dt);
     } catch (e) {
       // Ein Fehler in der Nacht darf nie das Spiel kosten: nur die Nacht wird beendet
       console.error(e); A.fehler = String(e && e.stack || e); protokollieren(A.fehler);
@@ -144,12 +144,14 @@
   }
   function oeffnen(f) { A.fenster = f; A.unter = ''; oeffnung = performance.now(); stickAus(); zeigen(); }
   function ereignis(e, S) {
-    L.ereignis(e, S, A.stand.optionen); if (e.a !== 'fenster') T.ereignis(e);
+    L.ereignis(e, S, A.stand.optionen); T.ereignis(e);
     if (e.a === 'ansage') ansagen(e.text);
     else if (e.a === 'anfuehrer') ansagen(`Ein ${{ flink: 'flinker', dornig: 'dorniger', eisig: 'eisiger' }[e.eigenart]} Anführer naht`, 'gefahr');
     else if (e.a === 'endgegner') ansagen('Der Himmel reißt auf', 'gross');
     else if (e.a === 'waechter') ansagen('Der Wächter erwacht', 'gefahr');
-    else if (e.a === 'fenster') { A.fund = e; gefallen = 0; stickAus(); anzeige(); speichern(); } else if (e.a === 'fensterwartet') ansagen(`Öffnet sich, sobald ${G.Zauber.ZAUBER[e.von].name} Rang ${G.Zauber.SCHWELLE.weg} hat`); else if (e.a === 'fensterzu') ansagen(`Von ${G.Zauber.ZAUBER[e.von].name} kennst du schon beide Evolutionen`);
+    else if (e.a === 'fensterfrei') { A.fund = e; gefallen = 0; stickAus(); anzeige(); speichern(); }
+    else if (e.a === 'fensterwartet') ansagen(`Es wartet auf einen Zauber mit Rang ${G.Zauber.REIF}`);
+    else if (e.a === 'platz') ansagen(e.n >= G.Zauber.PLAETZE.hoechst ? 'Noch ein Platz für einen Zauber' : 'Ein neuer Platz für einen Zauber');
     else if (e.a === 'schrein') ansagen(N.SEGEN[e.segen].name + ': ' + N.SEGEN[e.segen].text);
     else if (e.a === 'wiederkehr') ansagen('Du stehst wieder auf');
   }
@@ -172,7 +174,7 @@
     f.addEventListener('pointermove', e => { if (e.pointerId === finger) fuehren(e); });
     for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) f.addEventListener(n, e => { if (e.pointerId === finger) stickAus(); });
     document.addEventListener('click', e => {
-      T.wecken(); if ((A.fenster === 'ende' || A.fenster === 'entdeckung') && performance.now() - oeffnung < 350) return; const b = e.target.closest('[data-tat]'); if (!b || b.disabled) return;
+      T.wecken(); if (A.fenster === 'ende' && performance.now() - oeffnung < 350) return; const b = e.target.closest('[data-tat]'); if (!b || b.disabled) return;
       const [tat, ...w] = b.dataset.tat.split(':');
       if (TATEN[tat]) { TATEN[tat](...w); }
     });
@@ -203,23 +205,16 @@
     los() { T.spielen('tippen'); nachtBeginnen(); },
     beginn(id) { T.spielen('karte'); A.fenster = null; nachtBeginnen(id); },
     fortsetzen() { T.spielen('tippen'); betreten(); },
-    weiter() { T.spielen('tippen'); A.fenster = null; A.fund = null; A.unter = ''; A.blatt = null; letzte = performance.now(); zeigen(); },
-    wechseln() {
-      const weg = A.fund && A.fund.weg, w = G.Zauber.WEGE[weg]; if (!w || !N.wechseln(A.stand, weg)) { TATEN.weiter(); return; }
-      if (A.protokoll) Pr.vermerk(A.protokoll, A.stand, 'gewechselt', weg);
-      T.spielen('schrein'); ansagen(w.name, 'gross'); L.ereignis({ a: 'entwickelt', element: w.element }, A.stand.nacht, A.stand.optionen);
-      A.fenster = null; A.fund = null; letzte = performance.now(); zeigen(); speichern();
-    },
-    behalten() { if (A.protokoll && A.fund) Pr.vermerk(A.protokoll, A.stand, 'behalten', A.fund.weg); TATEN.weiter(); },
+    weiter() { T.spielen('tippen'); A.fenster = null; A.unter = ''; A.blatt = null; letzte = performance.now(); zeigen(); },
     pause() { T.spielen('tippen'); pausieren(); },
     insLager() { A.ansicht = 'lager'; A.reiter = 'nacht'; A.fenster = null; A.unter = ''; speichern(); zeigen(); pruefen(); },
     abschluss() { T.spielen('tippen'); A.stand.nacht = null; TATEN.insLager(); },
     aufgeben() { N.aufgeben(A.stand); protokollieren(); A.blatt = null; A.ansicht = 'nacht'; oeffnen('ende'); speichern(); },
     karte(i) {
       const S = A.stand.nacht; if (performance.now() - oeffnung < 350 || !S.wahl) return;
-      const id = S.wahl[+i], neu = G.Zauber.WEGE[id] || G.Zauber.WANDEL[id], { wahl, aus } = S; if (!N.waehlen(A.stand, +i)) return;
+      const id = S.wahl[+i], neu = G.Zauber.EVOLUTIONEN[id], { wahl, aus } = S; if (!N.waehlen(A.stand, +i)) return;
       if (A.protokoll) Pr.karte(A.protokoll, A.stand, aus, wahl, +i);
-      T.spielen(neu ? 'schrein' : 'karte');
+      T.spielen(neu ? 'verwandlung' : 'karte');
       if (neu) { ansagen(neu.name, 'gross'); L.ereignis({ a: 'entwickelt', element: neu.element }, S, A.stand.optionen); }
       if (S.phase === 'karten') oeffnen('karten'); else { A.fenster = null; letzte = performance.now(); zeigen(); }
       speichern();
