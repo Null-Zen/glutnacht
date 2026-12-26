@@ -7,47 +7,51 @@
 - Viele Variationen: Keine Nacht spielt sich wie die letzte.
 - Stetig stärker werden, in der Nacht und über die Nächte hinweg.
 - Auf Weiterentwicklungen arbeitet man hin. Woran, entscheidet der Spieler, was genau er bekommt, auch das Glück.
-- Was sich entwickelt, kommt aus dem Zauber selbst. Nie braucht es dafür einen Gegenstand oder eine zweite Fähigkeit, die man
-  zufällig dabeihaben muss und die nichts damit zu tun hat. Vollendungen hängen bis zum Umbau mit Mitternacht noch an Linsen.
+- Was sich entwickelt, kommt aus dem Zauber selbst. Nie braucht es dafür einen Gegenstand, eine Linse oder eine zweite Fähigkeit,
+  die man zufällig dabeihaben muss.
 
-- **Sechs Zauber**, jeder mit eigenem Element, eigener Wirkung und eigenem Spielgefühl: Feuerball, Frostwelle, Kettenblitz,
-  Weihwasser, Lichtstrahl, Geisterklinge. Höchstens vier sind in einer Nacht wach. Zauber stärken sich nie gegenseitig.
-- **Drei Arten zu wirken:** Höchstens gut ein Drittel der Gestalten sucht sich Gegner, und nur mit kleinen Wirkungen. Große springen nie
-  hin und her, das verwirrt. Sie folgen festen Bahnen, egal wo Gegner stehen. Jeder Zauber außer dem Eis bietet mit seinen Wegen
-  verschiedene Arten an. Eine neue Gestalt oder Verwandlung behält die Art ihres Wegs.
-  - Sucht Gegner (6): Feuerball, Sternenfall, Kettenblitz, Donnerkeil, Weihwasser, Geisterklinge
-  - Feste Bahn oder Richtung (5): Lichtstrahl und Flutwelle (Laufrichtung und nach hinten), Feuerwalze und Mondsichel (ringsum, jedes Mal
-    ein Stück weiter), Prisma (wandert wie ein Leuchtturm). `vorn` und `zeiger` in `src/regeln/wirken.js`
-  - Rund um sie (7): Frostwelle, Scherbenfrost, Eispanzer, Gewitterwolke (kreist), Gnadenquell, Sonnenrad, Klingenkranz
-- **Ränge:** Ein Zauber geht nur bis Rang 4, erst sein Weg führt weiter bis Rang 8 (`SCHWELLE`, `grenze` in
-  `src/regeln/zauber.js`). Wer stärker werden will, muss Wege entdecken. Rang 4 ist bei jedem Zauber ein Einsatz mehr, und kein
-  Weg darf auf Rang 4 schwächer sein als sein Zauber.
-- **Woher etwas kommt, ist klar getrennt:** Der Aufstieg weckt Zauber, gibt Ränge und ab Rang 4 bekannte Wege. Truhen der
-  Anführer geben Linsen und ab Rang 8 Verwandlungen. Unbekannte Wege stecken in Fenstern.
-- **Eine Nacht** dauert 11 Minuten, dann kommt der Endgegner. In Minute 1, 3, 5, 7 und 9 kommt ein Anführer mit Truhe.
-- **Einkreisung** in Minute 2,5, 6 und 9,8: ein dichter Kreis aus Gargoyles, der sich langsam zuzieht. Sie lassen sich als einzige
-  Gegner nicht beiseiteschieben, man schlägt sich eine Lücke. Ist die Zauberin draußen oder der Kreis eng, löst er sich auf.
-- **Zerbrochenes Fenster:** eines je Nacht, ab Minute 2. Es gehört zum Zauber mit dem höchsten Rang, dem noch ein Weg fehlt,
-  und öffnet sich, sobald er Rang 4 hat. Es lässt einen seiner fehlenden Wege entdecken und entwickelt ihn sofort. Hat er heute schon einen Weg, wählt der Spieler:
-  wechseln (Rang und Linsen bleiben) oder behalten und eine Truhe nehmen. Solange der Wächter zerspringt, steht das Spiel still. Ist heute
-  nichts mehr zu entdecken, ist es zu und gibt nur eine Truhe: Andere Zauber auszuprobieren lohnt sich.
-- **Namen im Spiel:** Ein Weg heißt für den Spieler „Evolution“, eine Verwandlung „Vollendung“. Im Code bleibt es bei `weg` und
-  `wandel`, weil Spielstände diese Namen enthalten.
-- **Wege:** Jeder Zauber hat zwei, einer je Nacht. Entdeckt wird für immer, nie gekauft. Im Lager wird nichts festgelegt,
-  was die Wahl in der Nacht einschränkt.
-- **Linsen:** Sechs, zwei Plätze je Zauber, nur für diese Nacht. Der Zauber bestimmt das Element, die Linse, wie er sich
-  spielt. Jede passt in jeden Zauber, nur Sammel- und Streulinse schließen sich aus. Eine Linse wirkt nie neben dem Zauber
-  her, sie greift in seinen Ablauf ein und tut darum in jedem Weg etwas anderes: Das Pentagramm flammt auf, wo er einschlägt,
-  der Strudel zieht dorthin, wo er wirkt, der Geist wirkt ihn im Kleinen noch einmal. `bei` in `src/regeln/zauber.js` sagt es
-  auf der Karte. Welcher Weg kommt, entscheidet eine Linse nie.
-- **Verwandlungen:** Jeder Weg hat zwei, jede mit einer anderen Linse. Überall gleich viele: vier verschiedene Linsen je Zauber,
-  vier Verwandlungen je Linse. Steckt die Linse und ist Rang 8 erreicht, liegt die Verwandlung sicher in der nächsten Truhe.
-  Im Zwielicht gibt es noch keine (`vollendung` in `src/regeln/heldin.js`), und dort verspricht auch keine Karte eine.
-- **Hinweise:** Karten und Pause zeigen, welche Linse wohin führt, und warnen, bevor die letzte Verwandlung verbaut ist.
-  Was noch nicht entdeckt ist, verraten sie nicht.
+- **Zwölf Zauber, 24 Evolutionen** (`src/regeln/zauber.js`): zwei Zauber je Element, zwei Evolutionen je Zauber, eine davon je Nacht.
+  Die Gestalt einer Evolution ist prächtiger als die ihres Zaubers, im Feld, auf der Karte und im Zauberbuch (goldene Zacken).
+  Zauber stärken sich nie gegenseitig.
+  - Feuer: Feuerball (Phönixschwarm, Sternenfall), Feuerwalze (Feuersturm, Flammenkreis)
+  - Eis: Frostwelle (Scherbenfrost, Eisbruch), Eispanzer (Spiegelsaal, Eisfestung)
+  - Blitz: Kettenblitz (Donnerkeil, Donnerschritt), Gewitterwolke (Polarlicht, Auge des Sturms)
+  - Wasser: Weihwasser (Heiliger Gral, Geysire), Flutwelle (Gletscher, Sturmflut)
+  - Licht: Prisma (Regenbogen, Kaleidoskop), Sonnenrad (Mittagssonne, Leuchtfeuer)
+  - Klinge: Geisterklinge (Klingensturm, Klingenmühle), Mondsichel (Doppelmond, Mondsplitter)
+- **Drei Arten zu wirken**, je vier Zauber (`art`): „Sucht Gegner“ nur mit kleinen Wirkungen, „Feste Bahn“ und „Rund um dich“. Große
+  Wirkungen springen nie hin und her, das verwirrt. Sie folgen festen Bahnen, egal wo Gegner stehen (`vorn` und `zeiger` in
+  `src/regeln/wirken.js`). Höchstens gut ein Drittel der Gestalten sucht. Ein Test prüft das für jede einzelne.
+- **Linsen und Zauber sind getrennt:** Der Zauber bestimmt Element, Ort und Schaden. Die Linse (`src/regeln/linsen.js`) bestimmt, was
+  dazu geschieht: Bann schleudert fort, Strudel zieht heran, Seelen wirken ihn am Gegner noch einmal, Zwilling verdoppelt, Glut antwortet
+  aufs Sammeln, Wagnis auf wenig Leben, Sammel und Streu verändern Kraft und Zahl. Kein Zauber und keine Evolution tut, was eine Linse tut.
+  Eine Linse wirkt nie neben dem Zauber her, sie greift in seinen Ablauf ein. `bei` sagt auf der Karte, was sie in dieser Gestalt tut.
+- **Ein Linsenplatz je Zauber**, nur für diese Nacht. Jede der acht passt in jeden Zauber, eine neue ersetzt die alte. Entwickelt er sich,
+  bleibt sie darin. Sechs gibt es von Anfang an. Glut- und Wagnislinse verdient man sich durch Taten (`ab`), nie für Gold.
+- **Ränge:** Ein Zauber geht bis Rang 4, dann ist er reif. Seine Evolution geht weiter bis Rang 8 (`REIF`, `HOECHSTRANG`). Keine Evolution
+  darf auf Rang 4 schwächer sein als ihr Zauber.
+- **Plätze:** Vier am Anfang. Der zweite und der dritte besiegte Anführer öffnen je einen weiteren. Was erst dann erwacht, beginnt auf
+  Rang 2 oder 3.
+- **Drei Quellen, klar getrennt** (`src/regeln/karten.js`): Der Aufstieg weckt Zauber und gibt Ränge. Truhen der Anführer geben Linsen.
+  Fenster geben Evolutionen. Beim Aufstieg weckt mindestens eine Karte etwas Neues, solange ein Platz frei ist, und eine stärkt einen der
+  beiden Zauber, die am weitesten sind. In einer Truhe liegen drei verschiedene Linsen.
+- **Eine Nacht** dauert 11 Minuten, dann kommt der Endgegner (`REGIE` in `src/regeln/regie.js`).
+  - Zerbrochene Fenster in Minute 2, 4, 6 und 8. Mit einem reifen Zauber erwacht dort ein Wächter, jeder stärker als der letzte. Ist
+    er besiegt, setzt sich das Fenster zusammen, und man wählt: beide Evolutionen eines reifen Zaubers, dazu eine eines zweiten. Ohne reifen
+    Zauber wartet es. Fenster verfallen nie, sie rücken nach. Kann sich nichts mehr entwickeln, bleibt eine Truhe.
+  - Anführer mit Truhe in Minute 1, 3, 5, 7 und 9.
+  - Einkreisung in Minute 2,6, 6,5 und 9,8: ein dichter Kreis aus Gargoyles, der sich langsam zuzieht. Sie lassen sich als einzige Gegner nicht
+    beiseiteschieben, man schlägt sich eine Lücke. Ist die Zauberin draußen oder der Kreis eng, löst er sich auf.
+  - Solange ein Wächter zerspringt, steht das Spiel still. Die Verwandlung wirft alle ringsum zurück und schützt die Zauberin kurz.
+- **Entdecken:** Eine Evolution gilt als entdeckt, sobald man sie einmal gewählt hat. Man braucht das nicht, um sie wieder zu bekommen, es
+  füllt das Zauberbuch und bringt einmal Gold. Unentdeckte liegen etwas öfter auf den Karten. Lager und Pause verraten sie nicht. Im Lager
+  wird nichts festgelegt, was die Wahl in der Nacht einschränkt.
+- **Rote Glut** (`GLUT` in `src/regeln/funde.js`): Glut, die 12 Sekunden liegen bleibt, fliegt als Funke zu einem roten Stein am Bildrand.
+  Der Funkenzug zeigt, wo er liegt, einen Pfeil gibt es dafür nicht. Er liegt nie direkt neben der Zauberin, es wächst immer nur einer, und
+  zwar in drei Größen. Voll ist er etwa einen Aufstieg wert. Lässt man ihn weit zurück, rückt er nach. Verloren geht nichts.
 - Jeder Rang bringt einem Zauber etwas Passendes, nicht nur Schaden. Kein Rang, keine Linse und kein Talent darf wirkungslos sein.
 - **Talente** sind das einzige, was dauerhaft stärker macht: passiv, für Gold, jedes für sich, jederzeit kostenlos
-  zurückzusetzen. In der Nacht geben Karten nur Zauber.
+  zurückzusetzen. In der Nacht geben Karten nur Zauber und Linsen.
 - **Schwierigkeit:** Leben und Schaden der Gegner steigen mit der Zeit. Die Kleinen im Schwarm schlagen mild zu, hart trifft,
   wen man kommen sieht. Springen und stürmen mit roter Warnung dürfen nur Anführer und der Endgegner, gewöhnliche Gegner
   drängen einfach heran. Geschosse der Gegner bleiben die Ausnahme. Nach einem Treffer schützt eine kurze Schonfrist.
@@ -55,8 +59,8 @@
 
 Bevor eine neue Mechanik dazukommt: Tut eine vorhandene schon dasselbe? Dann lieber die ausbauen oder ersetzen.
 Eine neue Wirkung kommt nur hinein, wenn sie eine Entscheidung verändert oder einen spürbaren Moment schafft. Macht sie nur
-Zahlen größer, gehört sie in einen Wert, den es schon gibt. Jeder Wert hat genau eine Quelle im Code, jede Verwandlung höchstens
-einen Faktor auf ihre Kraft, und was ein Talent tut, steht auch da.
+Zahlen größer, gehört sie in einen Wert, den es schon gibt. Jeder Wert hat genau eine Quelle im Code, und was ein Talent tut,
+steht auch da.
 Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen.
 
 ## Grundsätze

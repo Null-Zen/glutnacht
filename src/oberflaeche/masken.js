@@ -105,7 +105,7 @@
   }
   function linseninfo(P, l) {
     const g = LINSEN[l], zu = !Ln.offen(P).includes(l);
-    return tafelinfo('gabe', g.name, zu ? 'verschlossen' : 'aus Truhen', `<p>${g.text}</p>${zu ? `<p class="freigabe links">${g.ab[2]}: ${Math.min(P.bilanz[g.ab[0]], g.ab[1])} von ${g.ab[1]}</p><p class="syn">Das zählt über alle Nächte. Danach liegt sie in Truhen.</p>` : `<p class="syn">Passt in jeden Zauber und gilt für eine Nacht. Jeder Zauber fasst genau eine Linse.</p>`}`);
+    return tafelinfo('gabe', g.name, zu ? 'verschlossen' : 'aus Truhen', `<p>${g.text}</p>${zu ? `<p class="freigabe tat">${g.ab[2]}: ${Math.min(P.bilanz[g.ab[0]], g.ab[1])} von ${g.ab[1]}</p><p class="syn">Das zählt über alle Nächte. Danach liegt sie in Truhen.</p>` : `<p class="syn">Passt in jeden Zauber und gilt für eine Nacht. Jeder Zauber fasst genau eine Linse.</p>`}`);
   }
 
   // ---------- Händlerin ----------
@@ -219,11 +219,10 @@
   // Eine Zeile der Auswertung: Bild, was, Einzelheiten, Zahl
   const posten = (bild, was, mehr, n) => `<li>${bild}<b>${was}</b><small>${mehr}</small><em>${n}</em></li>`;
   // Woher der Schaden kam: Bild des Gegners statt eines Namens, dazu Rang und Art des Treffers. Die kleinsten Posten stehen zusammen in
-  // einer Zeile, der tödliche Treffer aber immer für sich
-  const POSTEN = 12;
-  function verursacher(S) {
+  // einer Zeile, der tödliche Treffer aber immer für sich. hoechstens: so viele, dass alles auf ein Bildschirmfoto passt
+  function verursacher(S, hoechstens) {
     const l = Object.entries(S.erlitten).sort((a, b) => b[1].summe - a[1].summe), rund = x => zahl(Math.max(1, Math.round(x))); if (!l.length) return '';
-    const tot = q => !S.ergebnis.sieg && q === S.letzter && S.leben <= 0, viele = l.length > POSTEN + 1, zeigen = l.filter((x, i) => !viele || i < POSTEN || tot(x[0])), rest = l.filter(x => !zeigen.includes(x));
+    const tot = q => !S.ergebnis.sieg && q === S.letzter && S.leben <= 0, viele = l.length > hoechstens + 1, zeigen = l.filter((x, i) => !viele || i < hoechstens || tot(x[0])), rest = l.filter(x => !zeigen.includes(x));
     return `<h3>Erlittener Schaden <small>${rund(l.reduce((a, x) => a + x[1].summe, 0))}</small></h3><ul class="posten erlitten">${zeigen.map(([q, x]) => {
       const { art, rang, weise } = N.quelleLesen(q), was = { nah: 'Berührung', dorn: 'Dorn', wucht: art === 'engel' ? 'Ansturm' : 'Sprung' }[weise];
       const wer = art === 'engel' ? 'Endgegner' : { anfuehrer: 'Anführer', waechter: 'Wächter' }[rang];
@@ -244,7 +243,7 @@
     return `<div class="voll ende ${E.sieg ? 'sieg' : ''}"><p class="welche"><b>Nacht ${zahl(P.bilanz.naechte)}</b> · ${H.GRADE[S.grad].name}${S.W.fluch ? ' · Fluch ' + Math.round(S.W.fluch / TALENTE.fluch.werte[0].je) : ''} · ${zeit(S.zeit / N.SCHRITTE)} · Stufe ${S.stufe} · ${sicher(G.FASSUNG || 'Entwicklung')}${messung(A, stand.optionen)}</p><div class="rollen"><h2>${E.sieg ? 'Der Morgen graut' : 'Die Ruine behält dich'}</h2>
       <div class="auswertung"><p>${E.sieg ? '<b>Gewonnen</b>' : 'Gefallen'} · Besiegt ${zahl(S.besiegt)} · Anführer ${S.anfuehrer} · Gold +${zahl(S.gold)}</p>
       ${E.neuerGrad ? `<p class="freigabe">Neu geöffnet: ${H.GRADE[P.freierGrad].name}</p>` : ''}${E.neueLinsen.length ? `<p class="freigabe">Neu in Truhen: ${liste(E.neueLinsen.map(l => LINSEN[l].name))}</p>` : ''}${S.entdeckt.length ? `<p class="freigabe">Entdeckt: ${liste(S.entdeckt.map(e => EVOLUTIONEN[e].name))}</p>` : ''}
-      ${top.length ? `<h3>Deine Zauber <small>${zahl(summe)}</small></h3><ul class="posten genau">${top.map(([id, v]) => posten(medaillon(ZAUBER[id] ? N.form(S, id) : 'ruestung', 28), ZAUBER[id] ? FORMEN[N.form(S, id)].name : 'Vergeltung', ZAUBER[id] ? wie(id) : 'Talent', `${zahl(v)}<small>${Math.round(v / summe * 100)} %</small>`)).join('')}</ul>` : ''}${verursacher(S)}
+      ${top.length ? `<h3>Deine Zauber <small>${zahl(summe)}</small></h3><ul class="posten genau">${top.map(([id, v]) => posten(medaillon(ZAUBER[id] ? N.form(S, id) : 'ruestung', 28), ZAUBER[id] ? FORMEN[N.form(S, id)].name : 'Vergeltung', ZAUBER[id] ? wie(id) : 'Talent', `${zahl(v)}<small>${Math.round(v / summe * 100)} %</small>`)).join('')}</ul>` : ''}${verursacher(S, Math.max(6, 16 - top.length - E.neueLinsen.length))}
       ${talente.length ? `<h3>Talente</h3><p>${talente.join(', ')}</p>` : ''}</div></div>
       <div class="unterfuss neben">${knopf('senden', 'Auswertung', 'still')}${knopf('abschluss', 'Ins Lager', 'glut')}</div></div>`;
   }

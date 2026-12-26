@@ -129,6 +129,6 @@ h2 { font-size: 34px; } h3 { font-size: 23px; } h3 small { font: 400 16px Overlo
 #drehen { display: none; position: absolute; inset: 0; z-index: 50; background: var(--nacht); align-items: center; justify-content: center; font: 400 26px Rakkas; color: var(--licht); }
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) { #spiel { max-width: none; } #drehen { display: flex; } }
 .beginn h3 { margin: 18px 0 4px; } .beginn .rollen h3:first-child { margin-top: 2px; } .beginn .einleitung { margin-bottom: 9px; } .beginn .karten { padding: 2px; } .beginn .kopf h2 { font-size: 29px; }
-.freigabe.links { text-align: left; margin-bottom: 0; } .viele { gap: 11px; } .viele .karte { --rand: 74px; min-height: 76px; padding: 7px 12px 6px 8px; gap: 18px; }
+.freigabe.tat { text-align: left; margin-bottom: 0; } .viele { gap: 11px; } .viele .karte { --rand: 74px; min-height: 76px; padding: 7px 12px 6px 8px; gap: 18px; }
 @media (max-height: 760px) { .baum { zoom: .76; } .zauberinfo { padding: 10px 14px; } .titel h1 { font-size: 48px; } .karte { min-height: 92px; } }
 @media (prefers-reduced-motion: reduce) { .blatt, .voll.ende, .tafel.unten { animation: none; } }

@@ -25,7 +25,8 @@ aktuellen Browser, aktualisiert sich aber nicht selbst.
 ## Bedienung
 
 - **Laufen:** Finger irgendwo aufs Feld legen und ziehen. Nur die Richtung zählt, das Tempo ist immer voll. Am PC gehen auch WASD und die Pfeiltasten.
-- **Zaubern:** geht von allein. Es gibt sechs Zauber mit je zwei Evolutionen, dazu sechs Linsen und 24 Vollendungen. Vier Zauber passen in eine Nacht. Ein Zauber geht bis Rang 4, seine Evolution bis Rang 8. Dieselbe Linse tut in jeder Evolution etwas anderes.
+- **Zaubern:** geht von allein. Es gibt zwölf Zauber mit je zwei Evolutionen und acht Linsen. Mit vier Plätzen beginnt die Nacht, zwei weitere öffnen sich.
+- **Stärker werden:** Der Aufstieg weckt Zauber und gibt Ränge, Truhen setzen Linsen ein. Auf Rang 4 ist ein Zauber reif. Dann entwickelt er sich, wenn man den Wächter an einem zerbrochenen Fenster besiegt.
 - **Pause:** Knopf oben rechts. Dort stehen auch die Zauber dieser Nacht mit allen Werten.
 
 Alle Regeln stehen im Spiel unter „Mehr“ und in der Pause.
@@ -49,7 +50,7 @@ Zum Ausprobieren ohne Build genügt es, `src/index.html` im Browser zu öffnen.
 
 | Ordner | Inhalt |
 | --- | --- |
-| `src/regeln/` | Zufall, Zauber, Talente, Heldin, Spielfeld, Wirkung der Zauber, Ablauf der Nacht, Spielstand |
+| `src/regeln/` | Zufall, Zauber, Linsen, Talente, Heldin, Spielfeld, Wirkung der Zauber, Regie, Funde, Karten, Ablauf der Nacht, Spielstand |
 | `src/ki/` | Verhalten der Gegner, dazu ein Computerspieler für Tests und Balance |
 | `src/oberflaeche/` | Grafik, Spielfeld, Töne, Masken, Ablauf |
 | `src/stil/` | Schriften und Aussehen |
