@@ -2,6 +2,9 @@
 
 Besprochen, aber noch nicht gebaut.
 
+- **Fürs nächste Update (gewünscht): neuer Ton für den Lichtstrahl.** Er klingt zu comichaft, soll aber auch nicht nach
+  Laserschwert oder Laserpistole klingen. Ursache: Die Tonhöhe gleitet nach oben (`strahl` in ton.js). Ein Gleiten nach
+  unten klänge nach Laser. Vorschlag: feste Tonhöhen, weich anschwellend wie ein gestrichenes Glas, dazu ein leiser Hauch.
 - **Linsen und Neu mischen (bewährt):** Beim Spielen bringen die Linsen echte Entscheidungen und machen das Neumischen
   wichtig. Bei Änderungen darauf achten, dass das so bleibt: Plätze knapp halten und neue Linsen nur einführen, wenn sie
   anders wirken als die vorhandenen. Jede weitere macht es schwerer, die passende zu finden.
