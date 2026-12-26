@@ -586,7 +586,7 @@
       if (e.art === 'engel' && e.z === 1) {
         cx.save(); cx.translate(x, y); cx.rotate(e.w); cx.globalAlpha = 0.18 + 0.3 * Math.min(1, e.t); cx.fillStyle = '#ff3b30'; cx.fillRect(0, -30, 350, 60); cx.restore(); cx.globalAlpha = 1;
       }
-      const u = e.starr > 0 ? 0 : uhr, wuchs = Math.min(1, (S.zeit - e.seit + a) / 9);
+      const u = e.starr > 0 || G.Nacht.haelt(e) ? 0 : uhr, wuchs = Math.min(1, (S.zeit - e.seit + a) / 9);
       let w = 0, sx = 1, sy = 1, dy = 0;
       if (e.art === 'fledermaus') { sx = 0.72 + 0.28 * Math.abs(Math.sin(u * 11 + e.nr)); dy = -6 + Math.sin(u * 4 + e.nr) * 3; }
       else if (e.art === 'vampir') { if (e.z === 1) { sy = 0.8; sx = 1.1; } else w = e.z === 2 ? Math.cos(e.w) * 0.4 : Math.sin(u * 7 + e.nr) * 0.06; }   // duckt sich, dann springt er

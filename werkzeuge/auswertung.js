@@ -23,6 +23,17 @@ function jeSekunde(n) {
     const ab = id === n.beginn ? 0 : k ? k[0] : f ? f[0] : n.t; return [id, Math.round((n.scha[id] || 0) / Math.max(1, n.t - ab))];
   }));
 }
+// Wann Fensterwächter und Anführer zugleich da waren: [[von, bis, Schaden durch beide]]. Zieht sich ein Wächter zurück, steht das nicht im Protokoll
+const vonBossen = q => /:(anfuehrer|waechter):/.test(q);
+function zugleich(n) {
+  const fenster = n.e.filter(e => e[1] === 'fenster' && e[2] !== 'zu').map(e => e[0]), spanne = (was, enden) => n.e.filter(e => e[1] === was).map(e => [e[0], enden.find(t => t >= e[0]) ?? n.t]);
+  const besiegt = n.e.filter(e => e[1] === 'besiegt' && !fenster.some(t => Math.abs(t - e[0]) < 0.2)).map(e => e[0]), aus = [];
+  const w = spanne('waechter', fenster).filter(([, bis], i, l) => i === 0 || bis !== l[i - 1][1]);   // mehrmals geweckt zählt einmal
+  for (const [a, b] of w) for (const [c, d] of spanne('anfuehrer', besiegt)) {
+    const von = Math.max(a, c), bis = Math.min(b, d); if (bis > von) aus.push([von, bis, n.h.filter(h => h[0] >= von && h[0] <= bis && vonBossen(h[1])).reduce((s, h) => s + h[2], 0)]);
+  }
+  return aus;
+}
 function bericht(l, voll) {
   const aus = [], wovon = {}, gewaehlt = {}, angeboten = {};
   for (const n of l) {
@@ -32,6 +43,8 @@ function bericht(l, voll) {
     aus.push('  Erlitten: ' + anteile(Object.fromEntries(Object.entries(s).map(([q, x]) => [q, x[1]]))), '  Zuletzt:  ' + letzte);
     aus.push(`  Schreine ${geholt} von ${sch}, liegen geblieben: Truhen ${n.liegt.truhe}, Fenster ${n.liegt.fenster} | getrunken: ${n.trank[0]} Tränke (${n.trank[1]} Leben) | gemischt ${n.k.filter(k => k[3] < 0).length}`);
     aus.push('  Talente:  ' + (Object.entries(n.tal).map(([t, r]) => t + ' ' + r).join(', ') || 'keine') + (n.fps ? `  |  Bilder ${n.fps[0]}/s, tiefst ${n.fps[1]} bei ${n.fps[2]} Gegnern` : ''));
+    if (Array.isArray(n.rot)) aus.push(`  Rote Glut: ${n.rot[0]} Steine mit ${n.rot[1]} Glut, das sind ${Math.round(n.rot[1] / Math.max(1, n.rot[2]) * 100)} % aller eingesammelten. Zuletzt lagen noch ${n.rot[3]}`);
+    for (const [von, bis, s] of zugleich(n)) aus.push(`  HINWEIS:  Wächter und Anführer zugleich von ${min(von)} bis ${min(bis)}, beide zusammen -${s} Leben${n.aus === 'tot' && n.t - bis < 20 ? ', kurz darauf gefallen' : ''}`);
     if (n.fehler) aus.push('  FEHLER:   ' + n.fehler);
     if (voll) {
       aus.push('  Minute: Stufe, Leben% (tiefst), Gegner, besiegt, erlitten, Glut am Boden');
@@ -42,14 +55,15 @@ function bericht(l, voll) {
     for (const k of n.k) if (k[3] >= 0) k[2].forEach((c, i) => { const id = c.split(':')[0]; angeboten[id] = (angeboten[id] || 0) + 1; if (i === k[3]) gewaehlt[id] = (gewaehlt[id] || 0) + 1; });
   }
   const t = l.map(n => n.t).sort((a, b) => a - b);
-  aus.push('', `Zusammen: ${l.length} Nächte, ${l.filter(n => n.aus === 'sieg').length} gewonnen, mittlere Dauer ${min(t[t.length >> 1] || 0)}`, 'Erlitten: ' + anteile(wovon));
+  aus.push('', `Zusammen: ${l.length} Nächte, ${l.filter(n => n.aus === 'sieg').length} gewonnen, mittlere Dauer ${min(t[t.length >> 1] || 0)}`,
+    `Wächter und Anführer zugleich: in ${l.filter(n => zugleich(n).length).length} Nächten. Ihr Anteil am erlittenen Schaden: ${Math.round(Object.entries(wovon).reduce((a, [q, x]) => a + (vonBossen(q) ? x : 0), 0) / Math.max(1, Object.values(wovon).reduce((a, x) => a + x, 0)) * 100)} %`, 'Erlitten: ' + anteile(wovon));
   aus.push('Gewählt von angeboten: ' + Object.keys(angeboten).sort((a, b) => (gewaehlt[b] || 0) / angeboten[b] - (gewaehlt[a] || 0) / angeboten[a]).map(id => `${id} ${gewaehlt[id] || 0}/${angeboten[id]}`).join(', '));
   return aus.join('\n');
 }
 // Nur Einträge des Besitzers: In einem öffentlichen Projekt kann jeder etwas schreiben
 const vonGithub = () => JSON.parse(execFileSync('gh', ['api', `repos/${PROJEKT}/issues?state=open&per_page=100&creator=${PROJEKT.split('/')[0]}`], { encoding: 'utf8', maxBuffer: 5e7 })).map(i => i.body || '').join('\n');
 
-module.exports = { auspacken, bericht };
+module.exports = { auspacken, bericht, zugleich };
 if (require.main === module) {
   const w = process.argv.slice(2), datei = w.find(x => x !== '--voll'), l = auspacken(datei ? fs.readFileSync(datei === '-' ? 0 : datei, 'utf8') : vonGithub());
   console.log(l.length ? bericht(l, w.includes('--voll')) : 'Keine Auswertungen gefunden.');

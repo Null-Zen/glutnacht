@@ -6,6 +6,7 @@
 //   h     Treffer: [Sekunde, wovon (siehe quelle in nacht.js), wie viel, Leben % danach]
 //   e     Ereignisse: [Sekunde, was, Zusatz]
 //   geht  wie viel Prozent der Zeit sie lief. trank: [wie viele, geheilt zusammen]
+//   rot   Sammelsteine: [wie viele eingesammelt, ihre Glut, alle eingesammelte Glut, Glut in roten Steinen, die zuletzt noch lagen]
 //   Am Ende: aus (sieg, tot, auf = aufgegeben, fehler), t, stufe, besiegt, anf, gold, form, rang, linsen, scha, erl, liegt, fps
 (function (G) {
   'use strict';
@@ -22,7 +23,7 @@
     const S = stand.nacht;
     return {
       art: ART, id, nr: stand.profil.bilanz.naechte + 1, f: fassung, grad: S.grad, beginn: Object.keys(S.raenge)[0], tal: Object.assign({}, stand.profil.talente),
-      ab: Math.round(S.zeit / N.SCHRITTE), z: [], k: [], h: [], e: [], trank: [0, 0], tief: 100, lief: 0, schritte: 0, schrein: false
+      ab: Math.round(S.zeit / N.SCHRITTE), z: [], k: [], h: [], e: [], trank: [0, 0], rot: [0, 0, 0, 0], tief: 100, lief: 0, schritte: 0, schrein: false
     };
   }
   // Nach jedem Schritt der Nacht mit dem, was dabei geschah
@@ -30,6 +31,7 @@
     const S = stand.nacht;
     P.schritte++; if (S.geht) P.lief++;
     P.tief = Math.min(P.tief, teil(S));
+    if (S.phase !== 'ende') P.rot[3] = S.funde.reduce((a, f) => a + (f.rot ? f.n : 0), 0);   // am Ende ist das Feld schon leer
     const da = S.orte.some(o => o.art === 'schrein');
     if (da && !P.schrein) dazu(P, 'e', [sek(S), 'schrein da']);
     P.schrein = da;
@@ -39,6 +41,7 @@
       else if (e.a === 'fenster') dazu(P, 'e', [sek(S), 'fenster', e.weg]);
       else if (e.a === 'fensterzu') dazu(P, 'e', [sek(S), 'fenster', 'zu']);
       else if (e.a === 'trank') { P.trank[0]++; P.trank[1] += e.n; }
+      else if (e.a === 'glut') { P.rot[2] += e.n; if (e.rot) { P.rot[0]++; P.rot[1] += e.n; } }
       else if (e.a === 'tod' && e.elite) dazu(P, 'e', [sek(S), 'besiegt', e.art]);
       else if (['anfuehrer', 'waechter', 'endgegner', 'truhe', 'sog', 'wiederkehr'].includes(e.a)) dazu(P, 'e', [sek(S), e.a]);
     }
@@ -55,7 +58,7 @@
       aus: fehler ? 'fehler' : S.ergebnis && S.ergebnis.sieg ? 'sieg' : S.leben <= 0 ? 'tot' : 'auf', t: Math.round(S.zeit / N.SCHRITTE), stufe: S.stufe, besiegt: S.besiegt, anf: S.anfuehrer, gold: S.gold,
       rang: Object.assign({}, S.raenge), form: Object.fromEntries(Object.keys(S.raenge).map(id => [id, N.form(S, id)])), linsen: Object.fromEntries(Object.keys(S.raenge).filter(id => N.drin(S, id).length).map(id => [id, N.drin(S, id).slice()])),
       scha: runden(S.schadenNach), erl: Object.fromEntries(Object.entries(S.erlitten).map(([q, x]) => [q, [x.n, Math.round(x.summe), Math.round(x.max)]])), letzter: S.letzter,
-      liegt: { truhe: orte('truhe'), fenster: orte('fenster'), glut: glut(S) }, trank: P.trank, geht: Math.round(P.lief / Math.max(1, P.schritte) * 100), z: P.z, k: P.k, h: P.h, e: P.e
+      liegt: { truhe: orte('truhe'), fenster: orte('fenster'), glut: glut(S) }, trank: P.trank, rot: P.rot.map(Math.round), geht: Math.round(P.lief / Math.max(1, P.schritte) * 100), z: P.z, k: P.k, h: P.h, e: P.e
     };
     if (bilder) l.fps = bilder.map(Math.round);
     if (fehler) l.fehler = String(fehler).slice(0, 400);
@@ -65,6 +68,7 @@
   function lesen(roh, stand) {
     const S = stand.nacht;
     if (!roh || roh.art !== ART || !S || !['z', 'k', 'h', 'e', 'trank'].every(f => Array.isArray(roh[f])) || roh.nr !== stand.profil.bilanz.naechte + 1 || roh.z.some(z => z[0] * N.SCHRITTE > S.zeit)) return null;
+    if (!Array.isArray(roh.rot)) roh.rot = [0, 0, 0, 0];   // aus einer älteren Fassung
     return roh;
   }
   // Eine Zeile zum Lesen, ohne Zeichen, die in einer Adresse viel Platz brauchen

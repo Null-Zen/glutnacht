@@ -90,5 +90,5 @@ Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen
 - `npm run bauen` – baut nach `dist/`
 - `npm run symbole` – malt die App-Symbole aus dem SVG neu (braucht Playwright)
 - `npm run balance` – spielt viele Nächte mit der Test-KI und zeigt die Kennzahlen
-- `node werkzeuge/auswertung.js [Datei] [--voll]` – liest die gesendeten Auswertungen von GitHub oder aus einer Datei
+- `node werkzeuge/auswertung.js [Datei] [--voll]` (steht dort ein HINWEIS, dass Wächter und Anführer zugleich da waren, dem Nutzer immer sagen) – liest die gesendeten Auswertungen von GitHub oder aus einer Datei
 - `node werkzeuge/probe.js [Rang] [Ab Minute]` – misst jede Gestalt der Zauber einzeln

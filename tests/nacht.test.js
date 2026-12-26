@@ -264,6 +264,25 @@ test('Geschosse bleiben sparsam, und ihre Trefferzone ist kleiner als die Zauber
   const knapp = y => { const s = stille(3), S = s.nacht; S.feind.push({ x: -60, y, ax: -60, ay: y, vx: 150, vy: 0, s: 10, rest: 2, von: 'succubus::dorn' }); for (let i = 0; i < 30; i++) N.schritt(s, still); return S.erlitten['succubus::dorn'] != null; }; assert.equal(knapp(N.TREFFER - 2), true); assert.equal(knapp(N.TREFFER + 2), false);
 });
 
+test('Innehalten: Nach ihrem Treffer bleiben Anführer und Wächter eine Sekunde stehen, gewöhnliche Gegner nicht', () => {
+  const lauf = (art, elite, mehr, zug) => { const s = stille(5, '', {}), S = s.nacht; S.gegner = []; S.leben = S.W.leben = 1e6; const e = N.gegnerNeu(S, art, S.x + 12, S.y, elite); Object.assign(e, mehr, { voll: 1e9, leben: 1e9 }); const treffer = [], ab = []; for (let i = 0; i < 45; i++) { const vor = S.leben, x = e.x; const ev = N.schritt(s, zug); if (ev.some(q => q.a === 'verletzt')) treffer.push(i); else if (treffer.length) ab.push(Math.abs(e.x - x)); if (S.leben < vor && e.elite) assert.equal(e.z, 0, 'ein Sprung ist zu Ende'); } return { S, e, treffer, ab }; };
+  const flucht = { x: -1, y: 0 };
+  for (const [art, mehr] of [['vampir', {}], ['vampir', { z: 2, t: 0, w: Math.PI }], ['gargoyle', { waechter: true }]]) {
+    const { S, e, treffer, ab } = lauf(art, 'flink', mehr, flucht); assert.equal(treffer.length, 1, art + ': ein einziger Treffer'); assert.ok(ab.slice(0, 28).every(d => d < 1e-9), art + ' steht'); assert.ok(ab.slice(-5).every(d => d > 0), art + ' läuft wieder'); assert.ok(Math.abs(e.x - S.x) > 100, 'sie ist entkommen');
+  }
+  assert.ok(lauf('daemon', undefined, {}, flucht).ab[0] > 0, 'ein gewöhnlicher Gegner läuft weiter');
+});
+test('Auswertung: weist darauf hin, wenn Wächter und Anführer zugleich da waren', () => {
+  const { zugleich } = require('../werkzeuge/auswertung'), nacht = (e, h = []) => ({ e, h, t: 300 });
+  assert.deepEqual(zugleich(nacht([[173, 'waechter'], [180, 'anfuehrer']], [[190, 'vampir:anfuehrer:nah', 25], [191, 'daemon::nah', 8]])), [[180, 300, 25]]);
+  assert.deepEqual(zugleich(nacht([[180, 'anfuehrer'], [207, 'besiegt', 'gargoyle'], [213, 'waechter'], [253, 'besiegt', 'gargoyle'], [253, 'fenster', 'prisma'], [299, 'anfuehrer']])), [], 'nacheinander ist kein Hinweis');
+  assert.deepEqual(zugleich(nacht([[180, 'anfuehrer'], [190, 'waechter'], [200, 'waechter'], [250, 'besiegt', 'gargoyle'], [250, 'fenster', 'prisma'], [260, 'besiegt', 'daemon']])), [[190, 250, 0]], 'der besiegte Wächter ist nicht der Anführer');
+});
+test('Protokoll: zählt rote Steine, ihre Glut und was liegen blieb', () => {
+  const s = stille(3), S = s.nacht; S.stufe = 200; S.funde = [[5, 40, true], [6, 10], [300, 25, true]].map(([x, n, rot]) => Object.assign({ art: 'glut', x: S.x + x, y: S.y, ax: x, ay: 0, zu: 0, n }, rot ? { rot } : {}));
+  const P = G.Protokoll.neu(s, 'r', 'v1'); for (let i = 0; i < 20; i++) G.Protokoll.schritt(P, s, N.schritt(s, still)); assert.deepEqual(G.Protokoll.ende(P, s, null).rot, [1, 40, 50, 25]);
+  const alt = G.Protokoll.neu(s, 'r', 'v1'); delete alt.rot; assert.deepEqual(G.Protokoll.lesen(alt, s).rot, [0, 0, 0, 0], 'ein älteres laufendes Protokoll geht weiter');
+});
 test('Protokoll: liest nur mit, stimmt mit der Nacht überein und kommt beim Auswerten unverändert an', () => {
   const spielen = mit => {
     const s = Stand.neu(11); s.profil.talente = { schaden: 2, regen: 1 }; N.neu(s, 77, 'feuerball'); const P = mit && G.Protokoll.neu(s, 'abc', 'v1'), S = s.nacht;

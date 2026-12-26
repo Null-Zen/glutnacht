@@ -9,7 +9,8 @@
   // (gut 40 % ihrer Höhe). Die Oberfläche zeichnet sie um denselben Punkt
   const TREFFER = 15;
   // Schonfrist: So viele Sekunden nach einem Treffer verletzt sie nichts. Ein Schwarm trifft damit nacheinander statt auf einmal
-  const SCHONFRIST = 0.24, AUFSTEHEN = 1.5, MISCHEN = 2;
+  // INNEHALTEN: So lange bleiben Anführer und Wächter nach ihrem Treffer stehen, damit sie entkommen kann
+  const INNEHALTEN = 1, SCHONFRIST = 0.24, AUFSTEHEN = 1.5, MISCHEN = 2;
   const LAUF = 120, SAMMELN = 62, MENGE = 440;
 
   // Wie die Nacht schwerer wird. Zwischen den Zeilen steigt alles gleichmäßig an, danach gilt die letzte weiter
@@ -239,6 +240,7 @@
   }
 
   const kraft = e => e.s * (e.weihe > 0 ? F.WEIHE : 1);   // wie hart ein Gegner gerade zuschlägt
+  const haelt = e => !!e.elite && e.hieb > 0;   // hat gerade getroffen und hält inne. Auch Wächter tragen eine Eigenart
   function gegnerZiehen(S, ev) {
     const mittel = {
       schiessen(e, w, v, mal) { if (S.feind.length < 24) S.feind.push({ x: e.x, y: e.y, ax: e.x, ay: e.y, vx: Math.cos(w) * v, vy: Math.sin(w) * v, s: kraft(e) * mal, rest: 5, von: quelle(e, 'dorn') }); },
@@ -257,7 +259,7 @@
       if (e.sx || e.sy) { const k = 0.3; e.x += e.sx * k; e.y += e.sy * k; e.sx *= 1 - k; e.sy *= 1 - k; if (Math.abs(e.sx) + Math.abs(e.sy) < 0.5) e.sx = e.sy = 0; }
       const dx = S.x - e.x, dy = S.y - e.y, d = laenge(dx, dy) || 1;
       if (e.starr > 0) e.starr -= DT;
-      else {
+      else if (!haelt(e)) {
         let f = 1;
         if (e.lang > 0) { e.lang -= DT; f = F.LANGSAM; }
         const [vx, vy] = G.KI.gegner[e.art](S, e, DT, mittel);
@@ -280,7 +282,11 @@
       }
     }
     // Von allen, die sie berühren, trifft der Stärkste. Danach hat sie die Schonfrist
-    if (hieb && S.schon <= 0) { hieb.hieb = 0.8; verletzen(S, wucht, quelle(hieb, hieb.z === 2 && ARTEN[hieb.art].wucht ? 'wucht' : 'nah'), hieb, ev); }
+    if (hieb && S.schon <= 0) {
+      const von = quelle(hieb, hieb.z === 2 && ARTEN[hieb.art].wucht ? 'wucht' : 'nah');
+      if (hieb.elite) { hieb.hieb = INNEHALTEN; hieb.z = hieb.t = 0; } else hieb.hieb = 0.8;   // ein Sprung endet mit dem Treffer
+      verletzen(S, wucht, von, hieb, ev);
+    }
     S.lang = kalt ? 0.3 : Math.max(0, S.lang - DT);
     F.auseinander(S, n);
   }
@@ -349,7 +355,7 @@
       const s = f.zu * DT;
       if (d > s + 10) { f.x += dx / d * s; f.y += dy / d * s; continue; }
       f.weg = true;
-      if (f.art === 'glut') { S.erf += f.n * (1 + W.erfahrung) * (S.segen.fuelle ? 2 : 1); ev.push({ a: 'glut', rot: !!f.rot, x: S.x, y: S.y }); }
+      if (f.art === 'glut') { const n = f.n * (1 + W.erfahrung) * (S.segen.fuelle ? 2 : 1); S.erf += n; ev.push({ a: 'glut', rot: !!f.rot, n, x: S.x, y: S.y }); }
       else if (f.art === 'gold') { const n = lohn(S, f.n); S.gold += n; ev.push({ a: 'gold', n, x: S.x, y: S.y }); }
       else if (f.art === 'trank') { const n = W.leben * 0.25; heilen(S, n); ev.push({ a: 'trank', n: Math.round(n), x: S.x, y: S.y }); }
       else { heranziehen(S); ev.push({ a: 'sog' }); }
@@ -539,7 +545,7 @@
   }
 
   G.Nacht = {
-    DT, SCHRITTE, DAUER, TREFFER, SCHONFRIST, MISCHEN, BREITE, LAUF, MENGE, SICHT_X, SICHT_Y, VERLAUF, ARTEN, ANFUEHRER, EIGENART, SEGEN, SEGENSDAUER, VERGESSEN, REGIE, FENSTER, GOLD, GABEN, FUNDARTEN, GLUTVOLL, GLUTMENGE, glutLegen,
+    DT, SCHRITTE, DAUER, TREFFER, SCHONFRIST, INNEHALTEN, haelt, MISCHEN, BREITE, LAUF, MENGE, SICHT_X, SICHT_Y, VERLAUF, ARTEN, ANFUEHRER, EIGENART, SEGEN, SEGENSDAUER, VERGESSEN, REGIE, FENSTER, GOLD, GABEN, FUNDARTEN, GLUTVOLL, GLUTMENGE, glutLegen,
     neu, schritt, waehlen, mischen, aufgeben, werteNeu, bedarf, verlauf, minute, form, quelleLesen, karteLesen, kartenLegen, truheLegenKarten, vorschau, vollendbar, fehlt, grenze, fensterOffen, aussicht, erreichbar, fuehrtZu, versperrt, drin, wach, platzFrei, offeneWege, offenerWandel, offeneLinsen, gegnerNeu
   };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});
