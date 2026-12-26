@@ -5,7 +5,7 @@ const { Stand, Nacht: N, Zauber: Zb, Zufall: Z } = G;
 // Ein Stand mitten in einer belebten Nacht
 function voll() {
   const s = Stand.neu(4), P = s.profil; P.gold = 77; P.talente = { leben: 2 }; P.wege.donnerkeil = true;
-  const S = N.neu(s, 5, 'kettenblitz'); Object.assign(S, { raenge: { kettenblitz: 3, frostwelle: 4, feuerball: 5 }, wege: { frostwelle: 'eispanzer', feuerball: 'sternenfall' }, wandel: { feuerball: 'sonnensturz' }, linsen: { feuerball: ['sammellinse', 'sturmlinse'], kettenblitz: ['zwillingslinse'] } }); S.zeit = 30 * 60 * 3; S.regie.i = 3; N.werteNeu(s);
+  const S = N.neu(s, 5, 'kettenblitz'); Object.assign(S, { raenge: { kettenblitz: 3, frostwelle: 4, feuerball: 5 }, wege: { frostwelle: 'eispanzer', feuerball: 'sternenfall' }, wandel: { feuerball: 'sonnensturz' }, linsen: { feuerball: ['sammellinse', 'strudellinse'], kettenblitz: ['zwillingslinse'] } }); S.zeit = 30 * 60 * 3; S.regie.i = 3; N.werteNeu(s);
   const w = zufallslauf(3); for (let i = 0; i < 2500; i++) { if (S.phase === 'karten') N.waehlen(s, 0); else { N.schritt(s, w()); S.leben = Math.max(50, S.leben); } }
   return s;
 }
@@ -37,15 +37,15 @@ test('Version 13: Zähe Anführer gibt es nicht mehr, die laufende Nacht geht tr
   const { stand, meldung } = Stand.lesen(JSON.stringify(alt), 1); assert.equal(meldung, ''); assert.equal(stand.nacht.gegner[0].elite, 'flink'); assert.equal(stand.version, Stand.VERSION); assert.equal(Stand.lesen(JSON.stringify({ version: 13, nacht: { gegner: 5 } }), 1).meldung, 'nacht');
 });
 test('Eine unpassende Nacht wird verworfen, der Rest bleibt', () => {
-  const kaputt = {
+  const schlaeft = Zb.LISTE.find(id => !kopie().nacht.raenge[id]), kaputt = {
     fassung: n => { n.v = 0; }, gegner: n => { n.gegner[0].art = 'gibtsnicht'; }, gegnerwert: n => { delete n.gegner[0].brand; }, ort: n => { n.x = null; }, schonfrist: n => { n.schon = 'x'; }, panzer: n => { delete n.panzer; },
     weit: n => { n.x = 1e99; }, weiterGegner: n => { n.gegner[0].y = -1e30; }, riesig: n => { n.wirkungen = [{ art: 'feld', id: 'feuerball', x: 0, y: 0, r: 1e9, rest: 1, t: 0, warte: 0 }]; },
     letzter: n => { n.letzter = 'toString::nah'; }, erlitten: n => { n.erlitten = { 'daemon::nah': { n: 1 } }; }, quelle: n => { n.erlitten = { fremd: { n: 1, summe: 1, max: 1 } }; }, dorn: n => { n.feind = [{ x: 0, y: 0, von: 'x' }]; },
     erfahrung: n => { n.erf = 1e99; }, zeit: n => { n.zeit = 1e99; }, welle: n => { n.regie.naechste = -1e99; }, regie: n => { delete n.regie; }, offen: n => { n.offen = 1e9; }, truhen: n => { n.truhen = 1e9; },
     keinRang: n => { n.raenge = {}; }, fremderZauber: n => { n.raenge.funken = 1; }, hoherRang: n => { n.raenge.feuerball = 9; }, krummerRang: n => { n.raenge.feuerball = 1.5; }, zuViele: n => { Object.assign(n.raenge, { feuerball: 1, frostwelle: 1, kettenblitz: 1, weihwasser: 1, lichtstrahl: 1 }); },
-    falscherWeg: n => { n.wege.kettenblitz = 'sternenfall'; }, wegGeerbt: n => { n.wege = { kettenblitz: 'toString' }; }, wegSchlaeft: n => { n.wege.lichtstrahl = 'prisma'; }, falscherWandel: n => { n.wandel.frostwelle = 'sonnensturz'; },
-    eigeneLinse: n => { n.linsen.feuerball = ['glutlinse']; }, dreiLinsen: n => { n.linsen.feuerball = ['sammellinse', 'sturmlinse', 'frostlinse']; }, gegensatz: n => { n.linsen.feuerball = ['sammellinse', 'streulinse']; }, linseSchlaeft: n => { n.linsen.lichtstrahl = ['glutlinse']; },
-    wirkung: n => { n.wirkungen = [null]; }, fremdeWirkung: n => { n.wirkungen = [{ art: 'toString', id: 'feuerball', x: 0, y: 0, rest: 1, t: 0, warte: 0 }]; }, wirkungSchlaeft: n => { n.wirkungen = [{ art: 'ball', id: 'lichtstrahl', x: 0, y: 0, rest: 1, t: 0, warte: 0 }]; },
+    falscherWeg: n => { n.wege.kettenblitz = 'sternenfall'; }, wegGeerbt: n => { n.wege = { kettenblitz: 'toString' }; }, wegSchlaeft: n => { n.wege[schlaeft] = Zb.ZAUBER[schlaeft].wege[0]; }, falscherWandel: n => { n.wandel.frostwelle = 'sonnensturz'; },
+    alteLinse: n => { n.linsen.feuerball = ['glutlinse']; }, dreiLinsen: n => { n.linsen.feuerball = ['sammellinse', 'strudellinse', 'bannlinse']; }, gegensatz: n => { n.linsen.feuerball = ['sammellinse', 'streulinse']; }, linseSchlaeft: n => { n.linsen[schlaeft] = ['bannlinse']; }, alteFassung: n => { n.v = 1; }, seelen: n => { n.seelen = { feuerball: 'x' }; }, fremderTakt: n => { n.takt['bann:toString'] = 1; },
+    wirkung: n => { n.wirkungen = [null]; }, fremdeWirkung: n => { n.wirkungen = [{ art: 'toString', id: 'feuerball', x: 0, y: 0, rest: 1, t: 0, warte: 0 }]; }, wirkungSchlaeft: n => { n.wirkungen = [{ art: 'ball', id: schlaeft, x: 0, y: 0, rest: 1, t: 0, warte: 0 }]; },
     fund: n => { n.funde = [{ art: 'ding', x: 0, y: 0, n: 0 }]; }, entdeckt: n => { n.entdeckt = ['fremd']; }, orte: n => { n.orte = [{ art: 'fremd', x: 0, y: 0 }]; }, fenster: n => { n.orte = [{ art: 'fenster', x: 0, y: 0, birgt: 'toString', waechter: 0, rest: 1 }]; },
     keineWahl: n => { n.phase = 'karten'; n.wahl = null; }, falscheWahl: n => { n.phase = 'karten'; n.aus = 'aufstieg'; n.wahl = ['glutlinse:feuerball']; }, woher: n => { n.phase = 'karten'; n.aus = 'x'; n.wahl = ['feuerball']; }
   };
@@ -58,7 +58,7 @@ test('Unsinnige Talente, Wege und Zahlen fliegen raus', () => {
 });
 
 test('Karten und Truhen überstehen das Speichern', () => {
-  for (const wahl of [['feuerball', 'weihwasser', '*gold'], ['donnerkeil', 'frostlinse:kettenblitz', '*sog']]) { const o = kopie(); Object.assign(o.nacht, { phase: 'karten', wahl, aus: 'truhe', truhen: 1, offen: 0 }); const { stand, meldung } = Stand.lesen(JSON.stringify(o), 1); assert.equal(meldung, ''); assert.deepEqual(stand.nacht.wahl, wahl); assert.ok(N.waehlen(stand, 0)); assert.equal(stand.nacht.phase, 'lauf'); }
+  for (const wahl of [['feuerball', 'weihwasser', '*gold'], ['donnerkeil', 'bannlinse:kettenblitz', '*sog']]) { const o = kopie(); Object.assign(o.nacht, { phase: 'karten', wahl, aus: 'truhe', truhen: 1, offen: 0 }); const { stand, meldung } = Stand.lesen(JSON.stringify(o), 1); assert.equal(meldung, ''); assert.deepEqual(stand.nacht.wahl, wahl); assert.ok(N.waehlen(stand, 0)); assert.equal(stand.nacht.phase, 'lauf'); }
 });
 
 test('3.000 zufällig beschädigte Stände: Laden stürzt nie ab, danach ist immer eine neue Nacht spielbar', () => {

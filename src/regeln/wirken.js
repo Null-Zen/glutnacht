@@ -3,8 +3,10 @@
 // Schaden und Umkreis lesen sie immer frisch aus S.W.zauber[id], ein neuer Rang gilt also sofort.
 (function (G) {
   'use strict';
-  const Z = G.Zufall, F = G.Feld, { DT, laenge, imKreis, naechste, nachbarn, gedraenge, zuSehen, treffen, bremsen } = F;
-  const KREIS = Math.PI * 2, STRAHL = 430, BRUCH = 300;   // Länge von Strahlen und gebrochenen Strahlen
+  const Z = G.Zufall, F = G.Feld, { DT, laenge, imKreis, naechste, nachbarn, gedraenge, zuSehen, treffen, stossen } = F;
+  const KREIS = Math.PI * 2, STRAHL = 430, BRUCH = 300, ZWEIG = 190;   // Länge von Strahlen, gebrochenen Strahlen und ihren Zweigen
+  const ZANGE = 185;                                      // so weit draußen beginnen die Wogen der Sturmflut
+  const SEELEN = 28;                                      // so viele Seelen fliegen höchstens zugleich
   const PULS = 5, WEHR = 78, KLINGE = 27;                 // Strahlen und Klingen treffen alle 5 Schritte. WEHR: so weit friert der Eispanzer, KLINGE: halbe Länge der kreisenden Schwerter
 
   const dazu = (S, art, id, mehr) => {
@@ -14,6 +16,18 @@
   };
   const zu = (S, o) => Math.atan2(o.y - S.y, o.x - S.x);
   const drehen = (von, nach) => { let d = (nach - von) % KREIS; if (d > Math.PI) d -= KREIS; if (d < -Math.PI) d += KREIS; return d; };
+  // Zieht einen Gegner ein Stück zu (x, y) hin, höchstens bis auf den Abstand nah
+  function ziehen(e, x, y, tempo, nah) {
+    const dx = x - e.x, dy = y - e.y, d = laenge(dx, dy); if (e.art === 'engel' || d <= nah) return;
+    const k = Math.min(d - nah, tempo * DT * (e.elite ? 0.3 : 1)) / d; e.x += dx * k; e.y += dy * k;
+  }
+  // Geister, Feuervögel, losgelassene Schwerter: steigen auf und jagen dann einen nach dem anderen. bild: wie sie aussehen,
+  // mal: Teil des Zauberschadens, noch: so viele treffen sie, heim: fliegt erst zur Zauberin und heilt sie so viel
+  function seele(S, id, x, y, mehr) {
+    let n = 0; for (const p of S.wirkungen) if (p.art === 'seele') n++;
+    if (n >= SEELEN) return;
+    const a = Z.zwischen(S, 0, KREIS); dazu(S, 'seele', id, Object.assign({ x, y, vx: Math.cos(a) * 80, vy: Math.sin(a) * 50 - 70, rest: 3.2, noch: 3, ziel: 0, heim: 0, traf: [] }, mehr));
+  }
   // mal: Teil des Zauberschadens, kalt: Eis statt Feuer
   const feldLegen = (S, id, x, y, r, dauer, mal, kalt) => dazu(S, 'feld', id, { x, y, r, rest: dauer, dauer, mal, kalt: !!kalt });
 
@@ -38,6 +52,12 @@
       return true;
     },
     feuerwalze(S, w, id, ev) {
+      if (w.kreis) {   // Flammenkreis: Sie rollen gleichmäßig verteilt um die Zauberin
+        if (!naechste(S, 1, w.kreis + 120).length) return false;
+        const a = Z.zwischen(S, 0, KREIS); for (let i = 0; i < w.anzahl; i++) dazu(S, 'walze', id, { w: a + i / w.anzahl * KREIS, vx: 1, vy: 0, rest: w.dauer, dauer: w.dauer, t: 0.2 });
+        ev.push({ a: 'wurf', element: 'feuer' });
+        return true;
+      }
       const orte = gedraenge(S, w.anzahl, 110, 430); if (!orte.length) return false;
       orte.forEach((e, i) => { const r = zu(S, e); dazu(S, 'walze', id, { vx: Math.cos(r) * 145, vy: Math.sin(r) * 145, rest: w.dauer, warte: i * 0.15, t: 0.2 }); });
       ev.push({ a: 'wurf', element: 'feuer' });
@@ -63,6 +83,10 @@
     },
     donnerkeil(S, w, id) {
       const l = zuSehen(S, 620).sort((a, b) => b.leben - a.leben).slice(0, w.anzahl); if (!l.length) return false;
+      if (w.schritte) {   // Donnerschritt: eine Spur auf den Stärksten zu, weitere gleichmäßig ringsum
+        for (let i = 0; i < w.anzahl; i++) for (let k = 0; k < w.schritte; k++) { const r = zu(S, l[0]) + i / w.anzahl * KREIS, d = 50 + k * w.radius * 1.2; dazu(S, 'schritt', id, { x: S.x + Math.cos(r) * d, y: S.y + Math.sin(r) * d, warte: 0.02 + k * 0.1 }); }
+        return true;
+      }
       for (let i = 0; i < w.anzahl; i++) dazu(S, 'keil', id, { nr: l[i % l.length].nr, warte: i * 0.13 });
       return true;
     },
@@ -88,7 +112,7 @@
     },
     gnadenquell(S, w, id, ev) {
       if (w.mit) {   // der Gral ist immer genau einer, er versiegt nicht
-        const da = S.wirkungen.find(p => p.id === id), rest = w.dauer + 0.2;
+        const da = S.wirkungen.find(p => p.art === 'becken' && p.id === id), rest = w.dauer + 0.2;
         if (da) da.rest = da.dauer = rest; else { dazu(S, 'becken', id, { rest, dauer: rest, quelle: true }); ev.push({ a: 'quelle', x: S.x, y: S.y }); }
         return true;
       }
@@ -99,6 +123,14 @@
     },
     flutwelle(S, w, id, ev) {
       const z = naechste(S, 1, 420)[0]; if (!z) return false;
+      if (w.zange) {   // Sturmflut: je zwei laufen quer zum Blick aufeinander zu, nie auf die Zauberin
+        for (const e of gedraenge(S, w.anzahl, w.radius, 340)) {
+          const r = zu(S, e), d = Math.max(w.radius + 20, laenge(e.x - S.x, e.y - S.y)), x = S.x + Math.cos(r) * d, y = S.y + Math.sin(r) * d, c = -Math.sin(r), s = Math.cos(r), n = ZANGE / 235;
+          for (const k of [1, -1]) dazu(S, 'flut', id, { x: x + c * k * ZANGE, y: y + s * k * ZANGE, vx: -c * k * 235, vy: -s * k * 235, rest: n, dauer: n, traf: [], schluss: k > 0 });
+        }
+        ev.push({ a: 'flut' });
+        return true;
+      }
       for (let i = 0; i < w.anzahl; i++) { const r = zu(S, z) + i / w.anzahl * KREIS; dazu(S, 'flut', id, { vx: Math.cos(r) * 235, vy: Math.sin(r) * 235, rest: w.dauer, dauer: w.dauer, traf: [] }); }
       ev.push({ a: 'flut' });
       return true;
@@ -176,13 +208,14 @@
       if (p.rest > 0) return;
       imKreis(p.x, p.y, w.radius, e => { treffen(S, e, p.id, ev); }); ev.push({ a: 'einschlag', x: p.x, y: p.y, r: w.radius, gross: !!w.krater });
       if (w.krater) feldLegen(S, p.id, p.x, p.y, w.radius * 0.85, w.krater, 0.12);
+      if (w.vogel) seele(S, p.id, p.x, p.y, { mal: w.vogel, bild: 'vogel' });
     },
     walze(S, p, w, ev) {
-      p.x += p.vx * DT; p.y += p.vy * DT;
-      if (w.sog) imKreis(p.x, p.y, w.radius * 1.7, e => { const dx = p.x - e.x, dy = p.y - e.y, d = laenge(dx, dy); if (d > 18 && e.art !== 'engel') { const k = w.sog * DT * (e.elite ? 0.3 : 1); e.x += dx / d * k; e.y += dy / d * k; } });
+      if (w.kreis && p.w != null) { p.w += 215 / w.kreis * DT; const r = w.kreis * Math.min(1, (p.dauer - p.rest) / 0.4); p.x = S.x + Math.cos(p.w) * r; p.y = S.y + Math.sin(p.w) * r; } else { p.x += p.vx * DT; p.y += p.vy * DT; }
+      if (w.sog) imKreis(p.x, p.y, w.radius * 1.7, e => { ziehen(e, p.x, p.y, w.sog, 18); });
       if (p.t < 0.3) return;
       p.t = 0; imKreis(p.x, p.y, w.radius, e => { treffen(S, e, p.id, ev); });
-      spur(S, p, w.radius * 0.8, 1.8 * (1 + S.W.dauer), 0.42);
+      spur(S, p, w.radius * 0.8, 1.8 * (1 + S.W.dauer), 0.36);
       if (w.sog) {   // jagt den Nächsten, der noch nicht in ihm steckt
         let z = null, zd = 320; imKreis(p.x, p.y, 320, e => { const d = laenge(e.x - p.x, e.y - p.y); if (d > w.radius && d < zd) { zd = d; z = e; } });
         if (z) { p.vx = (z.x - p.x) / zd * 145; p.vy = (z.y - p.y) / zd * 145; }
@@ -194,8 +227,18 @@
       imKreis(p.x, p.y, p.r, e => { treffen(S, e, p.id, ev, mehr); });
     },
     welle(S, p, w, ev) {   // trifft, wen ihr Rand gerade erreicht
-      const alt = p.r; p.r += w.radius * DT / 0.36; if (p.r >= w.radius) { p.r = w.radius; p.rest = 0; } else p.rest = 1;
+      const alt = p.r; p.r += w.radius * DT / 0.36; if (p.r >= w.radius) { p.r = w.radius; p.rest = 0; if (w.bruch) dazu(S, 'bruch', p.id, { x: p.x, y: p.y, r: p.r, rest: 0.6, dauer: 0.6 }); } else p.rest = 1;
       imKreis(p.x, p.y, p.r, e => { if (!alt || laenge(e.x - p.x, e.y - p.y) - e.r > alt) treffen(S, e, p.id, ev); });
+    },
+    bruch(S, p, w, ev) {   // Eisbruch: Was die Welle eingefroren hat, birst auf einen Schlag. Nicht jeder verstreut dabei Scherben, das wären zu viele
+      if (p.rest > 0) return;
+      let n = 0; const wirkt = { langsam: w.langsam };
+      imKreis(p.x, p.y, p.r, e => { if (!(e.eis > 0)) return; treffen(S, e, p.id, ev, { mal: w.bruch, wirkt }); if (n++ < 12) { if (S.wirkungen.length < 140) scherben(S, p.id, e.x, e.y, 3, 0.35, 0.4, 2, [e.nr]); ev.push({ a: 'scherben', x: e.x, y: e.y }); } });
+      ev.push({ a: 'bruch', x: p.x, y: p.y, r: p.r });
+    },
+    wall(S, p, w, ev) {   // Eisfestung: Wer den Ring berührt, erstarrt
+      if (p.t < 0.4) return;
+      p.t = 0; imKreis(p.x, p.y, p.r + 12, e => { if (laenge(e.x - p.x, e.y - p.y) > p.r - 12 - e.r) treffen(S, e, p.id, ev, { mal: 0.2 }); });
     },
     scherbe(S, p, w, ev) { flug(S, p, 9, ev, { mal: p.mal, wirkt: w.bluete ? null : { langsam: w.langsam } }); },
     keil(S, p, w, ev) {
@@ -204,10 +247,15 @@
       if (!e) return;
       const { x, y } = e; treffen(S, e, p.id, ev); imKreis(x, y, w.radius, g => { if (g !== e) treffen(S, g, p.id, ev, { mal: 0.5 }); });
       ev.push({ a: 'donner', x, y, r: w.radius });
-      if (w.krater) feldLegen(S, p.id, x, y, w.radius, w.krater, 0.16);
+      if (w.krater) feldLegen(S, p.id, x, y, w.radius, w.krater, 0.16).stern = true;
     },
+    schritt(S, p, w, ev) { p.rest = 0; imKreis(p.x, p.y, w.radius, e => { treffen(S, e, p.id, ev); }); ev.push({ a: 'donner', x: p.x, y: p.y, r: w.radius, klein: true }); },
     wolke(S, p, w, ev) {
       if (p.zx != null) { const dx = p.zx - p.x, dy = p.zy - p.y, d = laenge(dx, dy); if (d > 4) { p.x += dx / d * 65 * DT; p.y += dy / d * 65 * DT; } }
+      if (w.wirbel) imKreis(p.x, p.y, w.radius, e => {   // Auge des Sturms: Alles kreist um die Mitte und treibt langsam hinein
+        const dx = e.x - p.x, dy = e.y - p.y, d = laenge(dx, dy); if (e.art === 'engel' || d < 20) return;
+        const k = w.wirbel * DT * (e.elite ? 0.3 : 1) / d; e.x -= dy * k; e.y += dx * k; ziehen(e, p.x, p.y, 45, 45);
+      });
       if (p.t < 0.3) return;
       p.t = 0; const l = []; imKreis(p.x, p.y, w.radius, e => { l.push(e); });
       const z = naechste(S, 1)[0]; if (z) { p.zx = z.x; p.zy = z.y; }   // zieht dem nach, der ihr am nächsten ist
@@ -237,14 +285,15 @@
         if (e.art !== 'engel') { const k = v * DT * (e.elite ? 0.2 : e.art === 'gargoyle' ? 0.55 : 0.95); e.x += c * k; e.y += s * k; }
       });
       if (w.eis) spur(S, p, w.radius * 0.8, w.eis, 0.1, true);
+      if (p.schluss && p.rest <= 0) { imKreis(p.x, p.y, w.radius * 1.1, e => { treffen(S, e, p.id, ev, { mal: w.zange }); }); ev.push({ a: 'zusammen', x: p.x, y: p.y, r: w.radius * 1.1 }); }
     },
     strahl(S, p, w, ev) {
       p.x = S.x; p.y = S.y; nachschwenken(S, p);
       if (S.zeit % PULS === 0) aufStrecke(S, S.x, S.y, p.w, STRAHL, w.radius, e => treffen(S, e, p.id, ev));
     },
     rad(S, p, w, ev) {
-      p.x = S.x; p.y = S.y; p.w += 1.7 * p.sinn * DT;
-      if (S.zeit % PULS === 0) for (let i = 0; i < w.anzahl; i++) aufStrecke(S, S.x, S.y, p.w + i / w.anzahl * KREIS, w.radius, 10, e => treffen(S, e, p.id, ev));
+      p.x = S.x; p.y = S.y; p.w += radtempo(w) * p.sinn * DT;
+      if (S.zeit % PULS === 0) for (let i = 0; i < w.anzahl; i++) aufStrecke(S, S.x, S.y, p.w + i / w.anzahl * KREIS, w.radius, w.breit || 10, e => treffen(S, e, p.id, ev));
       if (w.scheibe && S.zeit % 15 === 7) imKreis(S.x, S.y, w.radius, e => { treffen(S, e, p.id, ev, { mal: w.scheibe, farbe: 'feuer' }); });
     },
     prisma(S, p, w, ev) {
@@ -252,11 +301,16 @@
       if (S.zeit % PULS) return;
       let erster = null, l = STRAHL; aufStrecke(S, S.x, S.y, p.w, STRAHL, w.radius, (e, d) => { if (d < l) { l = d; erster = e; } });
       p.l = erster ? Math.max(20, l) : 0; if (!erster) return;
-      treffen(S, erster, p.id, ev);
+      treffen(S, erster, p.id, ev); if (w.zweig) p.br = [];
       const x = S.x + Math.cos(p.w) * p.l, y = S.y + Math.sin(p.w) * p.l;
       for (let i = 0; i < p.n; i++) {
         const mehr = { mal: 0.7 }; if (w.bunt) { mehr.farbe = FARBTON[i % 4]; mehr.wirkt = G.Zauber.faerben(Object.assign({}, w), mehr.farbe, 1 + S.W.dauer); }
-        aufStrecke(S, x, y, faecher(p, i), BRUCH, w.radius * 0.8, e => { if (e !== erster) treffen(S, e, p.id, ev, mehr); });
+        const r = faecher(p, i);
+        if (!w.zweig) { aufStrecke(S, x, y, r, BRUCH, w.radius * 0.8, e => { if (e !== erster) treffen(S, e, p.id, ev, mehr); }); continue; }
+        // Kaleidoskop: endet am nächsten Gegner und verzweigt sich dort. br: Länge bis dahin, für das Bild
+        let z = null, zl = BRUCH; aufStrecke(S, x, y, r, BRUCH, w.radius * 0.8, (e, d) => { if (e !== erster && d > 30 && d < zl) { zl = d; z = e; } });
+        aufStrecke(S, x, y, r, zl, w.radius * 0.8, e => { if (e !== erster) treffen(S, e, p.id, ev, mehr); });
+        p.br[i] = z ? zl : 0; if (z) for (const k of [-1, 1]) aufStrecke(S, x + Math.cos(r) * zl, y + Math.sin(r) * zl, r + k * GABEL, ZWEIG, w.radius * 0.7, e => { if (e !== z) treffen(S, e, p.id, ev, { mal: w.zweig }); });
       }
     },
     hieb(S, p, w, ev) {
@@ -267,20 +321,58 @@
     kranz(S, p, w, ev) {
       p.x = S.x; p.y = S.y; p.w += 3.1 * (w.schnell || 1) * p.sinn * DT;
       if (S.zeit % PULS === 0) for (let i = 0; i < w.anzahl; i++) { const a = p.w + i / w.anzahl * KREIS; imKreis(S.x + Math.cos(a) * w.radius, S.y + Math.sin(a) * w.radius, KLINGE, e => { treffen(S, e, p.id, ev); }); }
-      if (w.ausfall && p.rest <= 0) for (let i = 0; i < w.anzahl; i++) { const a = p.w + i / w.anzahl * KREIS; dazu(S, 'klinge', p.id, { x: S.x + Math.cos(a) * w.radius, y: S.y + Math.sin(a) * w.radius, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, rest: 0.8, traf: [], mal: w.ausfall }); }
+      if (w.mahlt) imKreis(S.x, S.y, w.radius + 105, e => {   // Klingenmühle: hinein in die Klingen, von außen wie von innen
+        const dx = e.x - S.x, dy = e.y - S.y, d = laenge(dx, dy) || 1; ziehen(e, S.x + dx / d * w.radius, S.y + dy / d * w.radius, w.mahlt, 0);
+      });
+      if (w.ausfall && p.rest <= 0) for (let i = 0; i < w.anzahl; i++) { const a = p.w + i / w.anzahl * KREIS; seele(S, p.id, S.x + Math.cos(a) * w.radius, S.y + Math.sin(a) * w.radius, { vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, mal: w.ausfall, bild: 'schwert' }); }
     },
-    klinge(S, p, w, ev) { flug(S, p, 22, ev, { mal: p.mal, x: p.x, y: p.y }); },
     sichel(S, p, w, ev) {
-      if (!p.zurueck) { p.vx *= 0.955; p.vy *= 0.955; if (p.t > 0.8) { p.zurueck = true; p.traf = []; } } else {
+      if (!p.zurueck) {
+        p.vx *= 0.955; p.vy *= 0.955;
+        if (p.t > 0.8) {
+          p.zurueck = true; p.traf = [];
+          if (w.splitter && !p.klein) { const a = Z.zwischen(S, 0, KREIS); for (let k = 0; k < w.splitter; k++) { const r = a + k / w.splitter * KREIS; dazu(S, 'sichel', p.id, { x: p.x, y: p.y, vx: Math.cos(r) * 340, vy: Math.sin(r) * 340, rest: 3, t: 0.8 - w.weit, zurueck: false, traf: [], klein: true }); } ev.push({ a: 'splittert', x: p.x, y: p.y }); }
+        }
+      } else {
         const dx = S.x - p.x, dy = S.y - p.y, d = laenge(dx, dy) || 1, v = Math.min(430, 90 + (p.t - 0.8) * 620); p.vx = dx / d * v; p.vy = dy / d * v; if (d < 26) p.rest = 0;
       }
-      flug(S, p, w.radius, ev, { x: p.x, y: p.y });
+      flug(S, p, w.radius * (p.klein ? 0.62 : 1), ev, { x: p.x, y: p.y, mal: p.klein ? 0.5 : 1 });
     },
     mond(S, p, w, ev) {
       p.r += 290 / p.dauer * DT; p.w += (3.6 - p.r / 200) * DT; if (p.t > 1) { p.t = 0; p.traf = []; }
       p.vx = p.vy = 0; p.x = S.x + Math.cos(p.w) * p.r; p.y = S.y + Math.sin(p.w) * p.r; flug(S, p, w.radius, ev);
+    },
+    // ---------- Was Linsen und Vollendungen auf eigene Faust tun ----------
+    bann(S, p, w, ev) {   // zeichnet sich erst in den Boden und bricht dann aus
+      if (p.folgt) { p.x = S.x; p.y = S.y; }
+      if (p.rest > 0) return;
+      imKreis(p.x, p.y, p.r, e => { treffen(S, e, p.id, ev, { mal: w.bann * p.mal / w.schaden }); stossen(e, p.x, p.y, Math.max(50, p.r + 30 - laenge(e.x - p.x, e.y - p.y))); });
+      ev.push({ a: 'bann', x: p.x, y: p.y, r: p.r, id: p.id });
+    },
+    strudel(S, p, w, ev) {
+      imKreis(p.x, p.y, p.r * 1.15, e => { ziehen(e, p.x, p.y, 135, 16); });
+      if (p.t >= 0.4) { p.t = 0; const mehr = { mal: w.strudel / w.schaden, wirkt: Object.assign({}, w, { stoss: 0 }) }; imKreis(p.x, p.y, p.r, e => { treffen(S, e, p.id, ev, mehr); }); }
+      // Mit der Bannlinse im selben Zauber sprengt er zum Schluss auseinander, was er zusammengezogen hat
+      if (p.rest <= 0 && w.bann) dazu(S, 'bann', p.id, { x: p.x, y: p.y, r: p.r * 0.9, rest: 0.25, dauer: 0.25, mal: 0.5 });
+    },
+    seele(S, p, w, ev) {
+      let z = null;
+      if (p.dauer == null) p.dauer = p.rest;
+      if (p.t > 0.3) {
+        if (p.heim) z = S; else {
+          z = p.ziel ? S.gegner.find(e => e.nr === p.ziel && e.leben > 0) : null;
+          if (!z) { const l = nachbarn(p.x, p.y, 240, 5, p.traf); z = l.length ? Z.waehle(S, l) : null; p.ziel = z ? z.nr : 0; }
+        }
+        if (z) { const dx = z.x - p.x, dy = z.y - p.y, d = laenge(dx, dy) || 1, v = p.heim ? 430 : 340; p.vx += (dx / d * v - p.vx) * 0.2; p.vy += (dy / d * v - p.vy) * 0.2; }
+      }
+      p.x += p.vx * DT; p.y += p.vy * DT;
+      if (!z || laenge(z.x - p.x, z.y - p.y) > (p.heim ? 24 : z.r + 13)) return;
+      if (p.heim) { S.leben = Math.min(S.W.leben, S.leben + p.heim); ev.push({ a: 'erloest', x: S.x, y: S.y }); p.heim = 0; return; }
+      p.traf.push(z.nr); p.ziel = 0; treffen(S, z, p.id, ev, { mal: p.mal, x: p.x, y: p.y }); if (--p.noch <= 0) p.rest = 0;
     }
   };
+  const GABEL = 0.5;                                      // so weit spreizen sich die Zweige des Kaleidoskops
+  const radtempo = w => w.breit ? 2.5 : 1.7;              // wie schnell sich das Sonnenrad dreht
   // Richtung des i-ten gebrochenen Strahls
   const faecher = (p, i) => p.w + (i - (p.n - 1) / 2) * Math.min(0.42, 2.4 / p.n);
 
@@ -288,9 +380,27 @@
   const nochmal = (S, id) => (S.folge[id] = ((S.folge[id] || 0) + 1) % 4) === 3;
   const pause = (S, w, id) => w.zwilling && nochmal(S, id) ? 0.25 : w.takt;
 
+  // Bannlinse und Strudellinse haben ihren eigenen Takt, unabhängig vom Zauber, in dem sie stecken
+  const NEBENHER = {
+    bann(S, w, id) { if (!naechste(S, 1, w.bannkreis).length) return false; dazu(S, 'bann', id, { r: w.bannkreis, rest: 0.5, dauer: 0.5, mal: 1, folgt: true }); return true; },
+    strudel(S, w, id, ev) {
+      const e = gedraenge(S, 1, w.strudelkreis, 360)[0]; if (!e) return false;
+      dazu(S, 'strudel', id, { x: e.x, y: e.y, r: w.strudelkreis, rest: w.strudeldauer, dauer: w.strudeldauer }); ev.push({ a: 'strudel' });
+      return true;
+    }
+  };
+  function nebenher(S, w, id, ev) {
+    for (const n in NEBENHER) {
+      if (!w[n]) continue;
+      const k = n + ':' + id; S.takt[k] = (S.takt[k] == null ? 1.5 : S.takt[k]) - DT;
+      if (S.takt[k] <= 0) S.takt[k] = NEBENHER[n](S, w, id, ev) ? w[n + 'takt'] : 0.3;
+    }
+  }
+
   function zaubern(S, ev) {
     for (const id in S.W.zauber) {
       const w = S.W.zauber[id];
+      nebenher(S, w, id, ev);
       if (w.art === 'eispanzer') { panzern(S, w, id, ev); continue; }
       S.takt[id] = (S.takt[id] == null ? 0.4 : S.takt[id]) - DT;
       if (S.takt[id] > 0) continue;
@@ -310,6 +420,11 @@
     const neu = pause(S, w, id); S.panzer--; S.takt[id] = S.takt[id] > 0 ? Math.min(S.takt[id], neu) : neu;
     welle(S, id, 0); ev.push({ a: 'zerspringt', x: S.x, y: S.y, r: w.radius });
     scherben(S, id, S.x, S.y, w.scherben || 0, 1.1, 0.7, 5, []);
+    if (w.wall) {   // nur einer steht: Wächst der nächste, schmilzt der alte
+      for (const p of S.wirkungen) if (p.art === 'wall') p.rest = Math.min(p.rest, 0.3);
+      const r = w.radius * 0.9; dazu(S, 'wall', id, { r, rest: w.wall, dauer: w.wall });
+      imKreis(S.x, S.y, r + 10, e => { stossen(e, S.x, S.y, r + 48 - laenge(e.x - S.x, e.y - S.y)); });
+    }
     return true;
   }
   function scherben(S, id, x, y, n, rest, mal, durch, traf) {
@@ -322,6 +437,15 @@
     if (!w || w.art !== 'scherbenfrost' || !(e.eis > 0) || S.wirkungen.length > 140) return;
     scherben(S, id, e.x, e.y, w.scherben, 0.42, 0.6, 2, [e.nr]);
     ev.push({ a: 'scherben', x: e.x, y: e.y });
+  }
+
+  // Seelenlinse: Jeder dritte, den ihr Zauber besiegt, steigt als Geist auf. Erlösung: jeder, der in der Quelle fällt
+  function beseelen(S, e, ev) {
+    const id = e.von, w = S.W.zauber[id]; if (!w || !w.seele) return;
+    const erloest = !!w.erloest && S.wirkungen.some(p => p.art === 'becken' && laenge(e.x - p.x, e.y - p.y) < w.radius + e.r);
+    S.seelen[id] = ((S.seelen[id] || 0) + 1) % 3;
+    if (!erloest && S.seelen[id]) return;
+    seele(S, id, e.x, e.y, { mal: w.seele / w.schaden, heim: erloest ? w.erloest : 0, noch: 2, bild: 'geist' }); ev.push({ a: 'seele', x: e.x, y: e.y });
   }
 
   function laufen(S, ev) {
@@ -339,5 +463,5 @@
     if (S.quellt) S.leben = Math.min(S.W.leben, S.leben + S.quellt * DT);
   }
 
-  G.Wirken = { EINSATZ, LAUF, STRAHL, BRUCH, WEHR, faecher, zaubern, laufen, abfangen, zerspringen };
+  G.Wirken = { EINSATZ, LAUF, NEBENHER, STRAHL, BRUCH, ZWEIG, GABEL, WEHR, SEELEN, faecher, radtempo, zaubern, laufen, abfangen, zerspringen, beseelen };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

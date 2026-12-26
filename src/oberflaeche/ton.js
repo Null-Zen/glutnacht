@@ -56,6 +56,9 @@
     quelle: [0.4, () => { [523, 659, 784].forEach((f, i) => klang(f, 0.5, 0.05, 'sine', f * 1.01, i * 0.07)); zischen(0.5, 0.05, 900, 500); }],
     flut: [0.3, () => { zischen(0.7, 0.13, 420, 1300); klang(110, 0.5, 0.08, 'sine', 70); }],
     strahl: [0.8, () => { streichen(659.3, 1.35, 0.025); streichen(987.8, 1.35, 0.0175, 0.05); streichen(1318.5, 1.35, 0.011, 0.1); hauch(3400, 0.9, 0.009); }],
+    bann: [0.25, () => { klang(82, 0.45, 0.2, 'sine', 41); [392, 466, 587].forEach(f => klang(f, 0.35, 0.035, 'triangle', f * 0.98)); zischen(0.3, 0.09, 700, 3200); }],
+    strudel: [0.4, () => { zischen(0.9, 0.06, 1500, 380); klang(196, 0.8, 0.035, 'sine', 110); }],
+    seele: [0.18, () => { hauch(1500, 0.5, 0.02); klang(740, 0.4, 0.018, 'sine', 988); }],
     hieb: [0.1, () => { zischen(0.13, 0.09, 2600, 5200); klang(2400, 0.12, 0.018, 'triangle', 1900, 0.02); }],
     panzer: [0.3, () => { glas(988, 0.05); glas(1480, 0.04, 0.06); }],
     vergeltung: [0.15, () => { klang(1200, 0.12, 0.04, 'triangle', 700); }],
@@ -77,7 +80,7 @@
     const t = ac.currentTime; if (t - (zuletzt[n] || -9) < TOENE[n][0]) return;
     zuletzt[n] = t; try { TOENE[n][1](); } catch (e) { /* Ton ist entbehrlich */ }
   }
-  const NACH = { kette: 'blitz', sog: 'schrein', anfuehrer: 'ansage', waechter: 'ansage', wiederkehr: 'schrein' };
+  const NACH = { bruch: 'zerspringt', zusammen: 'flut', splittert: 'scherben', erloest: 'trank', kette: 'blitz', sog: 'schrein', anfuehrer: 'ansage', waechter: 'ansage', wiederkehr: 'schrein' };
   function ereignis(e) {
     if (e.a === 'ende') return spielen(e.sieg ? 'sieg' : 'tot');
     spielen(NACH[e.a] || e.a);

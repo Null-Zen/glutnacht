@@ -5,14 +5,18 @@
 - **Sechs Zauber**, jeder mit eigenem Element, eigener Wirkung und eigenem Spielgefühl: Feuerball, Frostwelle, Kettenblitz,
   Weihwasser, Lichtstrahl, Geisterklinge. Höchstens vier sind in einer Nacht wach. Zauber stärken sich nie gegenseitig.
 - **Woher etwas kommt, ist klar getrennt:** Der Aufstieg weckt Zauber und gibt Ränge (bis 8). Truhen der Anführer geben
-  Wege, Linsen und Verwandlungen. Zerbrochene Fenster lassen neue Wege entdecken.
+  Linsen, ab Rang 4 Wege und ab Rang 8 Verwandlungen (`SCHWELLE` in `src/regeln/zauber.js`). Ein zerbrochenes Fenster je
+  Nacht lässt einen noch unbekannten Weg entdecken und entwickelt seinen Zauber sofort, gleich welchen Rang er hat.
 - **Namen im Spiel:** Ein Weg heißt für den Spieler „Evolution“, eine Verwandlung „Vollendung“. Im Code bleibt es bei `weg` und
   `wandel`, weil Spielstände diese Namen enthalten.
 - **Wege:** Jeder Zauber hat zwei, einer je Nacht. Entdeckt wird für immer, nie gekauft. Im Lager wird nichts festgelegt,
   was die Wahl in der Nacht einschränkt.
-- **Linsen:** Zwei je Zauber, nur für diese Nacht. Sie ändern, wie ein Zauber wirkt. Keine passt ins eigene Element.
-- **Verwandlungen:** Jeder Weg hat genau eine. Sie braucht den Weg und die passende Linse, dann liegt sie sicher in der
-  nächsten Truhe.
+- **Linsen:** Sechs, zwei Plätze je Zauber, nur für diese Nacht. Der Zauber bestimmt das Element, die Linse, was er zusätzlich
+  tut. Jede passt in jeden Zauber, nur Sammel- und Streulinse schließen sich aus.
+- **Verwandlungen:** Jeder Weg hat zwei, jede mit einer anderen Linse. Überall gleich viele: vier verschiedene Linsen je Zauber,
+  vier Verwandlungen je Linse. Steckt die Linse und ist Rang 8 erreicht, liegt die Verwandlung sicher in der nächsten Truhe.
+- **Hinweise:** Karten und Pause zeigen, welche Linse wohin führt, und warnen, bevor die letzte Verwandlung verbaut ist.
+  Was noch nicht entdeckt ist, verraten sie nicht.
 - Jeder Rang bringt einem Zauber etwas Passendes, nicht nur Schaden. Kein Rang, keine Linse und kein Talent darf wirkungslos sein.
 - **Talente** sind das einzige, was dauerhaft stärker macht: passiv, für Gold, jedes für sich, jederzeit kostenlos
   zurückzusetzen. In der Nacht geben Karten nur Zauber.

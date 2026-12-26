@@ -52,10 +52,9 @@
   // Besondere Augenblicke der Nacht: [Minute, was]
   const REGIE = [[1.2, 'schwarm'], [1.8, 'anfuehrer'], [2.7, 'kreis'], [3.3, 'anfuehrer'], [4.2, 'schwarm'], [4.7, 'anfuehrer'],
     [5.6, 'kreis2'], [6, 'anfuehrer'], [6.8, 'schwarm'], [7.2, 'anfuehrer'], [8.2, 'anfuehrer'], [8.7, 'kreis2'], [9.2, 'anfuehrer'], [10, 'endgegner']];
-  // Zerbrochene Glasfenster: tauchen zu zweit auf, weit draußen und in verschiedenen Richtungen. Wer den Wächter davor
-  // besiegt, entdeckt einen Weg. ab: Minute, weck: so nah erwacht der Wächter, los: so weit weg gibt er auf.
-  // leben: Ist das erste Fenster ganz, wird der andere Wächter stärker
-  const FENSTER = { ab: 1, von: 2300, bis: 2900, weck: 320, los: 800, leben: [1, 2.4] };
+  // Das zerbrochene Glasfenster: eines je Nacht, weit draußen. Wer den Wächter davor besiegt, entdeckt einen Weg.
+  // ab: Minute, weck: so nah erwacht der Wächter, los: so weit weg gibt er auf, leben: um so viel zäher ist er als ein Anführer
+  const FENSTER = { ab: 2.5, von: 2300, bis: 2900, weck: 320, los: 800, leben: 1.3 };
   const GOLD = { truhe: [30, 50], gabe: 60, sieg: 200 };
   const FUNDARTEN = ['glut', 'gold', 'trank', 'sog'];
   const FUNDE = { gold: 0.0125, trank: 0.0055, sog: 0.001 };   // Chance je besiegtem Gegner
@@ -71,7 +70,7 @@
       x: 0, y: 0, ax: 0, ay: 0, lx: 1, ly: 0, blick: 1, geht: false,
       leben: 1, schon: 0, lang: 0, wiederkehr: false, segen: {},
       // Zauber: raenge nennt die wachen mit ihrem Rang, wege, wandel und linsen, was aus ihnen geworden ist
-      raenge: { [beginn]: 1 }, wege: {}, wandel: {}, linsen: {}, takt: {}, folge: {}, panzer: 0, quellt: 0, wirkungen: [],
+      raenge: { [beginn]: 1 }, wege: {}, wandel: {}, linsen: {}, takt: {}, folge: {}, seelen: {}, panzer: 0, quellt: 0, wirkungen: [],
       // Aufstieg: offen und truhen zählen Auswahlen, die noch ausstehen. aus: woher die Karten in wahl stammen
       stufe: 1, erf: 0, offen: 0, truhen: 0, wahl: null, aus: '', mischen: 0, entdeckt: [],
       gegner: [], feind: [], funde: [], orte: [],
@@ -105,7 +104,7 @@
       leben: A.leben * (art === 'engel' ? 1 : V.leben) * g.leben * fluch, voll: 0,
       v: A.v * V.tempo * fluch * Z.zwischen(S, 0.9, 1.1), s: A.s * V.schaden * g.schaden * fluch,
       t: Z.zwischen(S, 0, 2), z: 0, hieb: 0, seit: S.zeit, wund: 0,
-      starr: 0, lang: 0, eis: 0, weihe: 0, brand: 0, brandvon: '', sx: 0, sy: 0
+      starr: 0, lang: 0, eis: 0, weihe: 0, brand: 0, brandvon: '', von: '', sx: 0, sy: 0   // von: welcher Zauber ihn besiegt hat
     };
     if (eigenart) { e.elite = eigenart; e.leben *= K.leben; e.r *= K.groesse; e.s *= K.schaden; e.v *= eigenart === 'flink' ? K.flink : K.tempo; e.tt = 0; }
     e.voll = e.leben;
@@ -120,16 +119,13 @@
     return [S.x + (Z.chance(S, 0.5) ? -X : X), S.y + Z.zwischen(S, -Y, Y) * 0.8];
   }
   const mischung = m => Object.keys(ARTEN).filter(a => ARTEN[a].haeufig && m >= ARTEN[a].ab).map(a => [a, ARTEN[a].haeufig[0] + m * ARTEN[a].haeufig[1]]);
-  // Jedes der beiden Fenster birgt einen unbekannten Weg, möglichst aus zwei Elementen. Sind alle bekannt, birgt es eine Truhe („“)
+  // Kann sich der Zauber dieses Wegs gerade entwickeln, wenn er dabei notfalls erst erwacht?
+  const gehtAuf = (S, weg) => !S.wege[WEGE[weg].von] && (!!S.raenge[WEGE[weg].von] || platzFrei(S));
+  // Es birgt einen unbekannten Weg, möglichst einen, der sich gleich entwickeln kann. Sind alle bekannt, birgt es eine Truhe („“)
   function fensterLegen(stand) {
-    const S = stand.nacht, fremd = Zauber.WEGLISTE.filter(w => !stand.profil.wege[w]);
-    let w = Z.zwischen(S, 0, Math.PI * 2), element = '';
-    for (let i = 0; i < 2; i++) {
-      const l = fremd.filter(x => WEGE[x].element !== element), birgt = fremd.length ? Z.waehle(S, l.length ? l : fremd) : '', d = Z.zwischen(S, FENSTER.von, FENSTER.bis);
-      if (birgt) { fremd.splice(fremd.indexOf(birgt), 1); element = WEGE[birgt].element; }
-      S.orte.push({ art: 'fenster', x: S.x + Math.cos(w) * d, y: S.y + Math.sin(w) * d, segen: '', birgt, waechter: 0, rest: 1, ganz: false });
-      w += Math.PI + Z.zwischen(S, -1, 1);
-    }
+    const S = stand.nacht, fremd = Zauber.WEGLISTE.filter(w => !stand.profil.wege[w]), l = fremd.filter(w => gehtAuf(S, w));
+    const w = Z.zwischen(S, 0, Math.PI * 2), d = Z.zwischen(S, FENSTER.von, FENSTER.bis), birgt = fremd.length ? Z.waehle(S, l.length ? l : fremd) : '';
+    S.orte.push({ art: 'fenster', x: S.x + Math.cos(w) * d, y: S.y + Math.sin(w) * d, segen: '', birgt, waechter: 0, rest: 1, ganz: false });
   }
   // Der Wächter erwacht, wenn die Zauberin näher kommt. Läuft sie fort, kehrt er ins Fenster zurück und behält seine Wunden
   function fensterWachen(S, ev) {
@@ -139,7 +135,7 @@
       if (!o.waechter && d < FENSTER.weck) {
         const e = gegnerNeu(S, 'gargoyle', o.x, o.y + 20, Z.waehle(S, ['flink', 'dornig', 'eisig']));
         if (!e) continue;
-        e.waechter = true; e.voll *= FENSTER.leben[S.regie.fenster > 1 ? 1 : 0]; e.leben = e.voll * o.rest; o.waechter = e.nr;
+        e.waechter = true; e.voll *= FENSTER.leben; e.leben = e.voll * o.rest; o.waechter = e.nr;
         ev.push({ a: 'waechter', x: o.x, y: o.y });
       } else if (o.waechter && d > FENSTER.los) {
         const e = S.gegner.find(g => g.nr === o.waechter);
@@ -154,9 +150,9 @@
   // Geht das nicht, weil er schon einen Weg hat oder kein Platz mehr frei ist, liegt dafür eine Truhe da
   function fensterGanz(stand, o, ev) {
     const S = stand.nacht, weg = o.birgt, von = weg && WEGE[weg].von;
-    o.ganz = true; o.waechter = 0; S.regie.fenster++;
+    o.ganz = true; o.waechter = 0;
     if (weg) { stand.profil.wege[weg] = true; S.entdeckt.push(weg); }
-    const geht = !!weg && !S.wege[von] && (!!S.raenge[von] || platzFrei(S)), geweckt = geht && !S.raenge[von];
+    const geht = !!weg && gehtAuf(S, weg), geweckt = geht && !S.raenge[von];
     if (geht) { Object.assign(S, mitKarte(S, weg)); umgestaltet(S, von); werteNeu(stand); } else truheLegen(S, o.x, o.y + 70);
     ev.push({ a: 'fenster', weg, geweckt, entwickelt: geht, x: o.x, y: o.y });
   }
@@ -195,7 +191,7 @@
         ev.push({ a: 'endgegner' });
       }
     }
-    if (!R.fenster && m >= FENSTER.ab) { R.fenster = 1; fensterLegen(stand); ev.push({ a: 'ansage', text: 'In der Ferne leuchten zwei Fenster' }); }
+    if (!R.fenster && m >= FENSTER.ab) { R.fenster = 1; fensterLegen(stand); ev.push({ a: 'ansage', text: 'In der Ferne leuchtet ein Fenster' }); }
     // Schreine: immer höchstens einer, außerhalb des Bildes. Truhen gibt es nur von Anführern und in Fenstern
     if (!S.orte.some(o => o.art === 'schrein')) {
       R.schrein -= DT;
@@ -300,7 +296,7 @@
     const S = stand.nacht, streu = () => Z.zwischen(S, -26, 26);
     S.besiegt++;
     ev.push({ a: 'tod', art: e.art, x: e.x, y: e.y, r: e.r, elite: !!e.elite });
-    F.ueberspringen(S, e, ev); Wirken.zerspringen(S, e, ev);
+    F.ueberspringen(S, e, ev); Wirken.zerspringen(S, e, ev); Wirken.beseelen(S, e, ev);
     if (e.art === 'engel') { ende(stand, true, ev); return; }
     if (e.elite) {
       // Der Weg zum Fenster kostet Zeit. Sein Wächter lässt darum mehr Glut zurück
@@ -350,24 +346,34 @@
   // ---------- Karten und Truhen ----------
   // Karten machen einen Zauber stärker, Truhen machen ihn anders. Mögliche Karten in S.wahl:
   //   feuerball: weckt den Zauber oder gibt ihm einen Rang     sternenfall: sein Weg     sonnensturz: seine Verwandlung
-  //   frostlinse:feuerball: setzt die Linse in den Zauber       *heilung, *gold, *sog: Gaben, wenn sonst nichts mehr geht
+  //   bannlinse:feuerball: setzt die Linse in den Zauber        *heilung, *gold, *sog: Gaben, wenn sonst nichts mehr geht
   const GABEN = ['*heilung', '*gold', '*sog'];
   function karteLesen(id) {
     if (typeof id !== 'string') return null;
     if (GABEN.includes(id)) return { art: 'gabe', id };
     const [linse, von, mehr] = id.split(':');
-    if (von !== undefined) return mehr === undefined && Object.hasOwn(LINSEN, linse) && Object.hasOwn(ZAUBER, von) && LINSEN[linse].element !== ZAUBER[von].element ? { art: 'linse', id: linse, von } : null;
+    if (von !== undefined) return mehr === undefined && Object.hasOwn(LINSEN, linse) && Object.hasOwn(ZAUBER, von) ? { art: 'linse', id: linse, von } : null;
     for (const [art, l] of [['rang', ZAUBER], ['weg', WEGE], ['wandel', WANDEL]]) if (Object.hasOwn(l, id)) return { art, id, von: Zauber.grundzauber(id) };
     return null;
   }
   const drin = (S, id) => S.linsen[id] || [];
   const wach = S => LISTE.filter(id => S.raenge[id]);
-  // Was gerade möglich ist
-  const offeneWege = stand => { const S = stand.nacht; return wach(S).filter(id => !S.wege[id]).flatMap(id => ZAUBER[id].wege.filter(w => stand.profil.wege[w])); };
-  const offenerWandel = S => wach(S).filter(id => S.wege[id] && !S.wandel[id]).map(id => WEGE[S.wege[id]].wandel).filter(v => drin(S, WANDEL[v].von).includes(WANDEL[v].linse));
-  const offeneLinsen = S => wach(S).flatMap(id => Zauber.LINSENLISTE.filter(l => Zauber.passt(l, id, drin(S, id))).map(l => l + ':' + id));
-  // Führt diese Linse den Zauber zu einer Verwandlung?
-  const fuehrtZu = (S, linse, von) => { const v = S.wege[von] && !S.wandel[von] && WEGE[S.wege[von]].wandel; return v && WANDEL[v].linse === linse ? v : ''; };
+  // Was gerade möglich ist. Beide Gestalten brauchen ihren Rang, nur das Fenster entwickelt sofort
+  const offeneWege = stand => { const S = stand.nacht; return wach(S).filter(id => !S.wege[id] && S.raenge[id] >= Zauber.SCHWELLE.weg).flatMap(id => ZAUBER[id].wege.filter(w => stand.profil.wege[w])); };
+  const offenerWandel = S => wach(S).filter(id => S.wege[id] && !S.wandel[id] && S.raenge[id] >= Zauber.SCHWELLE.wandel).flatMap(id => WEGE[S.wege[id]].wandel.filter(v => drin(S, id).includes(WANDEL[v].linse)));
+  const offeneLinsen = S => wach(S).flatMap(id => Zauber.LINSENLISTE.filter(l => Zauber.passt(l, drin(S, id))).map(l => l + ':' + id));
+  // Die beiden Verwandlungen eines Wegs und wie es um ihre Linse steht: „drin“, „offen“, weil sie noch hineinpasst, oder „zu“
+  const aussicht = (S, weg) => { const l = drin(S, WEGE[weg].von); return WEGE[weg].wandel.map(v => [v, l.includes(WANDEL[v].linse) ? 'drin' : Zauber.passt(WANDEL[v].linse, l) ? 'offen' : 'zu']); };
+  // Welche Verwandlungen kann dieser Zauber in dieser Nacht noch erreichen? Hat er schon einen Weg, zählt nur der, sonst jeder entdeckte.
+  // n: Ränge, Wege und Linsen, die gelten sollen, sonst die von jetzt
+  function erreichbar(stand, id, n) {
+    const S = n || stand.nacht; if (S.wandel[id]) return [];
+    return (S.wege[id] ? [S.wege[id]] : ZAUBER[id].wege.filter(w => stand.profil.wege[w])).flatMap(w => aussicht(S, w)).filter(x => x[1] !== 'zu').map(x => x[0]);
+  }
+  // Zu welchen Verwandlungen führt diese Linse?
+  const fuehrtZu = (stand, linse, von) => erreichbar(stand, von).filter(v => WANDEL[v].linse === linse);
+  // Nimmt diese Karte dem Zauber die letzte Aussicht auf eine Verwandlung?
+  const versperrt = (stand, id) => { const k = karteLesen(id); return !!k.von && k.art !== 'wandel' && erreichbar(stand, k.von).length > 0 && !erreichbar(stand, k.von, mitKarte(stand.nacht, id)).length; };
 
   const ziehen = (S, l, wahl, gewicht) => { if (!l.length) return; const id = gewicht ? Z.gewichtet(S, l, gewicht) : Z.waehle(S, l); l.splice(l.indexOf(id), 1); wahl.push(id); };
   function auslegen(S, wahl, aus) {
@@ -389,7 +395,7 @@
     const S = stand.nacht, wahl = [], wege = offeneWege(stand), wandel = offenerWandel(S); let linsen = offeneLinsen(S);
     ziehen(S, wandel, wahl); ziehen(S, wege, wahl);
     while (wahl.length < 3 && linsen.length) {
-      ziehen(S, linsen, wahl, l => fuehrtZu(S, ...l.split(':')) ? 3 : 1);
+      ziehen(S, linsen, wahl, l => { const [linse, id] = l.split(':'); return S.wege[id] && fuehrtZu(stand, linse, id).length ? 3 : 1; });
       const art = wahl[wahl.length - 1].split(':')[0], andere = linsen.filter(l => l.split(':')[0] !== art); if (andere.length) linsen = andere;   // jede Linse nur einmal
     }
     while (wahl.length < 3 && (wandel.length || wege.length)) ziehen(S, wandel.length ? wandel : wege, wahl);
@@ -507,6 +513,6 @@
 
   G.Nacht = {
     DT, SCHRITTE, DAUER, TREFFER, SCHONFRIST, MISCHEN, BREITE, LAUF, MENGE, SICHT_X, SICHT_Y, VERLAUF, ARTEN, ANFUEHRER, EIGENART, SEGEN, SEGENSDAUER, VERGESSEN, REGIE, FENSTER, GOLD, GABEN, FUNDARTEN,
-    neu, schritt, waehlen, mischen, aufgeben, werteNeu, bedarf, verlauf, minute, form, quelleLesen, karteLesen, kartenLegen, truheLegenKarten, vorschau, fuehrtZu, drin, wach, platzFrei, offeneWege, offenerWandel, offeneLinsen, gegnerNeu
+    neu, schritt, waehlen, mischen, aufgeben, werteNeu, bedarf, verlauf, minute, form, quelleLesen, karteLesen, kartenLegen, truheLegenKarten, vorschau, aussicht, erreichbar, fuehrtZu, versperrt, drin, wach, platzFrei, offeneWege, offenerWandel, offeneLinsen, gegnerNeu
   };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

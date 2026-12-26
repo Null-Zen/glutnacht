@@ -5,17 +5,26 @@ Besprochen, aber noch nicht gebaut.
 - **Linsen und Neu mischen (bewährt):** Beim Spielen bringen die Linsen echte Entscheidungen und machen das Neumischen
   wichtig. Bei Änderungen darauf achten, dass das so bleibt: Plätze knapp halten und neue Linsen nur einführen, wenn sie
   anders wirken als die vorhandenen. Jede weitere macht es schwerer, die passende zu finden.
-- **Vollendung soll etwas Besonderes sein (noch zu besprechen):** Sie kommt beim Spielen zu schnell. Sind alle Evolutionen
-  bekannt, geben die Fenster früh zwei zusätzliche Truhen und beschleunigen es noch. Im Gespräch sind:
+- **Fortschritt über die Nächte (gewünscht, nach dem Test von Zwielicht):** Zwielicht lässt nur Evolutionen entdecken, ab
+  Mitternacht kommen Vollendungen dazu. Jedes Fenster gibt eine, die noch fehlt, bis alle da sind. So wie jetzt schon bei den
+  Evolutionen, dann auch bei den Vollendungen. Offen ist:
+  - Bei einem Fenster je Nacht wären das 12 und 24 Nächte. Ein Fenster könnte beide Vollendungen einer Evolution geben.
+  - Was die Fenster geben, wenn alles entdeckt ist.
+  - Was Schwarznacht eigenes bekommt.
+- **Kampf im Fenster (gewünscht):** Man geht in das zerbrochene Fenster hinein und kämpft dort gegen einen Boss, nicht zu lang
+  und nicht zu kurz. Er benutzt selbst die Evolution, die man bei ihm gewinnt, ab Mitternacht die Vollendung. Seine Angriffe
+  kündigen sich mit klaren Zeichen am Boden an, wie in großen Bosskämpfen von Online-Rollenspielen, nur abgespeckt.
+- **Vollendung soll etwas Besonderes sein:** Seit den Rangschwellen braucht sie Rang 8 und die passende Linse. Erst sehen, ob
+  das reicht. Sonst sind im Gespräch:
   - Mehr Ränge für die normalen Zauber.
-  - Evolutionen und Vollendungen nur von besonderen Gegnern, auch wenn sie schon entdeckt sind.
-  - Für beides immer zu den Fenstern laufen müssen.
+  - Vollendungen nur von besonderen Gegnern, auch wenn sie schon entdeckt sind.
   - Mehr Entwicklungsstufen und längere Nächte.
 - **Siebter und achter Zauber:** Sechs reichen vorerst, weil nur vier in eine Nacht passen. Mehr würden es schwerer machen,
   den passenden Weg und die passende Linse zu finden. Später kämen sie gut als Freischaltung, je mit eigenem Element.
 - **Zweite Entwicklungsstufe:** Später weitere Wege hinter den ersten, ebenfalls in der Nacht zu entdecken.
-- **Schlüssel und zweites Level (beschlossen):** Der besiegte Endgegner gibt den Schlüssel zum
-  nächsten Level. Schlüssel gibt es nie für Gold.
+- **Schlüssel und weitere Level (beschlossen):** Der besiegte Endgegner gibt den Schlüssel zum
+  nächsten Level. Schlüssel gibt es nie für Gold. Mitternacht und Schwarznacht werden dafür eigene Level statt nur
+  schwererer Nächte.
 - **Was ein neues Level ausmacht:** Nicht nur mehr Leben und Schaden der Gegner, sondern je Level eigene
   Dinge:
   - Eigene Gegner und ein eigener Endgegner.

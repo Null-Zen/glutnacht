@@ -15,6 +15,7 @@
   const EIS = ['#d9f7ff', '#8fe4ff', '#4fb8f0'], FEUER = ['#ffe08a', '#ff9a2b', '#e8480f', '#ffc53d'], GOLD = ['#ffcf45', '#ffe08a', '#c9762f'];
   const SPLITTER = { feuer: FEUER, eis: EIS, blitz: ['#fff6c9', '#b9a0ff', '#8f7bff'], wasser: ['#d9fff6', '#7df0d6', '#1fae94'], licht: ['#fffbe0', '#ffe97a', '#f0a92c'], klinge: ['#f4f8ff', '#a9bbdc', '#ffcf45'], gabe: GOLD };
   const PRISMA = ['#ff5a72', '#6fa8ff', '#b48cf5', '#2fd6a0', '#ffb52e'];   // die ersten vier in der Reihenfolge der Wirkungen des Regenbogens
+  const SCHEIN = { feuer: 'glutschein', eis: 'eisschein', blitz: 'lila', wasser: 'gruen', licht: 'gelb', klinge: 'silber' }, elementVon = p => G.Zauber.ZAUBER[p.id].element;
   const fensterart = o => o.birgt ? G.Zauber.WEGE[o.birgt].element : 'gabe';
   let cv, cx, px = 2, breit = 428, hoch = 926, zoom = 1, B = {}, fx = [], scherben = [], uhr = 0, beben = 0, schmerz = 0, bereit = false, abgang = null;
   const stick = { an: false, x: 0, y: 0, kx: 0, ky: 0 };
@@ -102,7 +103,7 @@
     nimm('gold', backen(Gr.klein('gold'), 24, 24)); nimm('trank', backen(Gr.klein('trank'), 31, 31, '#ff3b57', 6)); nimm('sog', backen(Gr.klein('sog'), 31, 31, '#2fd6a0'));
     nimm('dornfeind', backen(Gr.klein('dornfeind'), 30, 30, '#ff3b7a', 8)); nimm('stern', backen(Gr.klein('stern'), 40, 40, '#ff8a2b', 14));
     // Zauber: Name des Bildes, Größe im Feld, Schein
-    for (const [n, k, licht, rand] of [['ball', 1, '#ff8a2b', 10], ['flamme', 0.8, '#ff7a1c', 5], ['walze', 1, '#ff7a1c', 12], ['scherbe', 1, '#5fd0ff', 6], ['wolke', 1, '#6d4fd0', 10], ['flasche', 0.9, '#2fd6b0', 6], ['becken', 1], ['flut', 1, '#2fd6b0', 8], ['schwert', 1, '#8fb0ff', 7], ['sichel', 1, '#b9c9ee', 9]]) nimm(n, backen(Gr.wirkung(n), Gr.WIRKUNG[n][0] * k, Gr.WIRKUNG[n][1] * k, licht, rand));
+    for (const [n, k, licht, rand] of [['ball', 1, '#ff8a2b', 10], ['flamme', 0.8, '#ff7a1c', 5], ['walze', 1, '#ff7a1c', 12], ['scherbe', 1, '#5fd0ff', 6], ['wolke', 1, '#6d4fd0', 10], ['flasche', 0.9, '#2fd6b0', 6], ['becken', 1], ['flut', 1, '#2fd6b0', 8], ['schwert', 1, '#8fb0ff', 7], ['sichel', 1, '#b9c9ee', 9], ['geist', 1.1], ['vogel', 1.02, '#ff8a2b', 9], ['zapfen', 1, '#5fd0ff', 6]]) nimm(n, backen(Gr.wirkung(n), Gr.WIRKUNG[n][0] * k, Gr.WIRKUNG[n][1] * k, licht, rand));
     for (const o in Gr.ORTE) { const g = o === 'truhe' || o === 'schrein' ? 1.35 : 0.9; nimm(o, backen(Gr.ort(o), (Gr.ORTE[o][0] + 8) * g, (Gr.ORTE[o][1] + 8) * g, o === 'truhe' ? '#ffcf45' : o === 'schrein' ? '#7de0ff' : null)); }
     for (const f in FENSTERLICHT) for (const g of [0, 1]) nimm('fenster_' + f + g, backen(Gr.ruinenfenster(f, g), Gr.RUINE[0] * 1.7, Gr.RUINE[1] * 1.7, FENSTERLICHT[f], g ? 16 : 9));
     for (const f of ['truhe', 'schrein', 'engel']) nimm('rand_' + f, backen(Gr.randzeichen(f), 44, 44)); for (const f in FENSTERLICHT) nimm('rand_' + f, backen(Gr.randzeichen('fenster', FENSTERLICHT[f]), 48, 48));
@@ -114,6 +115,7 @@
     T.boden = boden(); T.licht = schein('#ff9a3a', 230); T.glutschein = schein('#ff7a1c', 60); T.goldschein = schein('#ffb52e', 90);
     T.eisschein = schein('#5fd0ff', 60); T.lila = schein('#8a6bff', 70); T.rosa = schein('#ff5fb4', 40); T.gruen = schein('#2fd6b0', 60); T.gelb = schein('#ffe14d', 90); T.rot = schein('#ff2440', 60); T.silber = schein('#b9c9ee', 60); T.schatten = schein('#000000', 26);
     T.becken_e = toenen(T.becken, '#7fd0ff', 0.6); T.flut_e = toenen(T.flut, '#a9e8ff', 0.6);
+    for (const f in SCHEIN) T['geist_' + f] = toenen(T.geist, FENSTERLICHT[f], 0.38);
     T.dunkel = dunkel();
     T.vorrat = new Map(); T.texte = new Map();   // füllen sich beim Spielen
     B = T; bereit = true;
@@ -160,6 +162,23 @@
       for (let k = 0; k < 3; k++) { const g = i / WIRBEL * 6.2832 + k * 2.094; x.strokeStyle = FEUER[k]; x.beginPath(); x.ellipse(0, 0, R, R * 0.36, 0, g, g + 1.75); x.stroke(); }
     }), r / R];
   }
+  // Pentagramm der Bannlinse und des Himmelsfeuers mit Umkreis 100, in der Farbe des Elements
+  const drudenfuss = f => vorrat('drudenfuss' + f, 236, 236, x => {
+    const P = [0, 1, 2, 3, 4].map(i => { const a = i * 2 / 5 * 6.2832 - 1.5708; return [Math.cos(a) * 98, Math.sin(a) * 98]; });
+    x.globalAlpha = 0.16; x.fillStyle = FENSTERLICHT[f]; x.beginPath(); x.arc(0, 0, 98, 0, 6.283); x.fill(); x.globalAlpha = 1;
+    for (const [farbe, d] of [[BLEI, 11], [FENSTERLICHT[f], 5.5], ['#fff8e0', 1.8]]) { x.strokeStyle = farbe; x.lineWidth = d; x.beginPath(); x.arc(0, 0, 98, 0, 6.283); x.stroke(); vieleck(x, P); x.stroke(); }
+    for (let i = 0; i < 20; i++) { const a = i / 20 * 6.283; x.save(); x.rotate(a); vieleck(x, [[105, -5], [113, 0], [105, 5]]); x.fillStyle = SPLITTER[f][i % 3]; x.fill(); x.strokeStyle = BLEI; x.lineWidth = 1.6; x.stroke(); x.restore(); }
+  });
+  // Strudel mit Umkreis 100: fünf Arme aus Glas, die sich nach innen winden
+  const strudelbild = f => vorrat('strudel' + f, 216, 216, x => {
+    const p = (i, u, v) => { const r = 100 * Math.exp(-0.44 * u), a = i / 5 * 6.2832 + u + v; return [Math.cos(a) * r, Math.sin(a) * r]; };
+    x.globalAlpha = 0.2; x.fillStyle = FENSTERLICHT[f]; x.beginPath(); x.arc(0, 0, 97, 0, 6.283); x.fill(); x.globalAlpha = 1; x.strokeStyle = BLEI;
+    for (let i = 0; i < 5; i++) for (let k = 0; k < 6; k++) {
+      const l = [], u = q => (k + q / 5) * 0.56; for (let q = 0; q <= 5; q++) l.push(p(i, u(q), 0)); for (let q = 5; q >= 0; q--) l.push(p(i, u(q), 0.78 - k * 0.03));
+      vieleck(x, l); x.fillStyle = SPLITTER[f][(i + k) % 3]; x.fill(); x.lineWidth = 3.4 - k * 0.35; x.stroke();
+    }
+  });
+  const flach = (s, x, y, r, w, a) => { cx.globalAlpha = a; stDreh(s, x, y, w, r / 100, r / 100); cx.globalAlpha = 1; };
   // Schadenszahlen wiederholen sich ständig. Die ältesten fliegen hinaus, sonst sammeln sich über die Nacht Tausende an
   function zahlbild(n, g, f) {
     const name = n + '/' + g + f; let s = B.texte.get(name); if (s) return s;
@@ -248,6 +267,7 @@
       case 'vergeltung': splitterring(e.x, e.y, 46, ['#e6edf9', '#a9b9d8', '#ffcf45'], 0.28, 14); return;
       case 'kette': { const p = e.weg.slice(1).map((z, i) => blitz(e.weg[i], z, 2.2, 10)); dazu(0.24, q => { cx.globalAlpha = 1 - q; p.forEach(blitzen); }); return; }
       case 'donner': {
+        if (e.klein) { const p = blitz([e.x + zufall(-40, 40), e.y - 300], [e.x, e.y], 3.4, 16); dazu(0.3, q => { cx.globalAlpha = 1 - q; blitzen(p); }); splitterring(e.x, e.y, e.r, SPLITTER.blitz, 0.3, 12); beben = Math.max(beben, 2.5); return; }
         const p = blitz([e.x + zufall(-60, 60), e.y - 420], [e.x, e.y], 4.6, 20);
         dazu(0.4, q => { cx.globalAlpha = 1 - q; blitzen(p); }); splitterring(e.x, e.y, e.r, ['#fff6c9', '#b9a0ff', '#ffd84a'], 0.4, 18); beben = Math.max(beben, 6); return;
       }
@@ -256,6 +276,12 @@
         dazu(e.gross ? 0.5 : 0.3, p => leuchten(B.glutschein, e.x, e.y, e.r * 1.7, 1 - p)); return;
       case 'zerbricht': splittern(e.x, e.y, SPLITTER.wasser, 8, 150, 5); dazu(0.3, p => { cx.globalAlpha = 1 - p; cx.strokeStyle = '#a6f7e6'; cx.lineWidth = 3; cx.beginPath(); cx.arc(e.x, e.y, e.r * (0.4 + 0.6 * p), 0, 6.283); cx.stroke(); }); return;
       case 'zerspringt': splittern(e.x, e.y, EIS, 22, 260, 8); beben = Math.max(beben, 3); return;
+      case 'bann': { const f = elementVon(e), b = drudenfuss(f); dazu(0.45, q => { leuchten(B[SCHEIN[f]], e.x, e.y, e.r * 1.5, 0.9 * (1 - q)); flach(b, e.x, e.y, e.r * (1 + 0.16 * q), 0, 0.75 * (1 - q)); }); splitterring(e.x, e.y, e.r * 1.15, SPLITTER[f], 0.35, 24); beben = Math.max(beben, 2.5); return; }
+      case 'bruch': splitterring(e.x, e.y, e.r, EIS, 0.45, 40); dazu(0.3, q => leuchten(B.eisschein, e.x, e.y, e.r * 1.25, 0.8 * (1 - q))); beben = Math.max(beben, 7); return;
+      case 'zusammen': splittern(e.x, e.y, SPLITTER.wasser, 26, 300, 9); splitterring(e.x, e.y, e.r, SPLITTER.wasser, 0.45, 26); dazu(0.3, q => leuchten(B.gruen, e.x, e.y, e.r * 1.4, 0.8 * (1 - q))); beben = Math.max(beben, 4); return;
+      case 'splittert': splittern(e.x, e.y, SPLITTER.klinge, 9, 190, 6); return;
+      case 'erloest': splitterring(e.x, e.y, 44, SPLITTER.wasser, 0.35, 10); return;
+      case 'seele': dazu(0.35, q => { cx.globalAlpha = 0.7 * (1 - q); cx.strokeStyle = '#f4f0ff'; cx.lineWidth = 2.5; cx.beginPath(); cx.ellipse(e.x, e.y + 8, 6 + 16 * q, 3 + 7 * q, 0, 0, 6.283); cx.stroke(); }); return;
       case 'scherben': splittern(e.x, e.y, EIS, 5, 150, 6); return;
       case 'funkenflug': for (const [x, y] of e.zu) dazu(0.24, p => { cx.globalAlpha = 1 - p * 0.6; stDreh(B.flamme, e.x + (x - e.x) * p, e.y + (y - e.y) * p - Math.sin(p * 3.14) * 16, 0, 0.7, 0.7); }); return;
       case 'wiederkehr': splitterring(e.x, e.y, 210, GOLD, 0.9, 40); splittern(e.x, e.y, FEUER, 26, 260, 9); beben = 8; return;
@@ -302,8 +328,8 @@
       if (!da(p.x, p.y, p.r)) return;
       const q = Math.min(1, p.rest / p.dauer * 2.5);
       if (p.kalt) { cx.globalAlpha = 0.6 * q; const s = p.r * 2 / 152; stDreh(B.becken_e, p.x, p.y, (p.x + p.y) % 6, s, s); return; }
-      leuchten(B.glutschein, p.x, p.y, p.r * 1.35, 0.75 * q);
-      const n = Math.max(1, Math.min(9, Math.round((p.r / 17) ** 1.6)));
+      leuchten(B.glutschein, p.x, p.y, p.r * 1.35, 0.75 * q); if (p.stern) flach(drudenfuss('feuer'), p.x, p.y, p.r, 0, q);
+      const n = p.stern ? 5 : Math.max(1, Math.min(9, Math.round((p.r / 17) ** 1.6)));
       for (let i = 0; i < n; i++) { const g = i * 2.4 + p.x, r = n > 1 ? p.r * 0.8 * Math.sqrt((i + 0.4) / n) : 0; cx.globalAlpha = q; const h = 0.9 + 0.2 * Math.sin(uhr * 11 + i * 2 + p.x); stDreh(B.flamme, p.x + Math.cos(g) * r, p.y + Math.sin(g) * r - 6 * h, 0.12 * Math.sin(uhr * 8 + i), 0.9, h); }
     },
     becken(S, p, w, M, da) {
@@ -333,10 +359,30 @@
       if (!da(p.x, p.y, w.radius)) return;
       const q = 1 - p.rest / p.dauer; cx.globalAlpha = 0.2 + 0.45 * q; cx.strokeStyle = '#ff9a2b'; cx.lineWidth = w.krater ? 4 : 2; cx.beginPath(); cx.arc(p.x, p.y, w.radius * (1.25 - 0.25 * q), 0, 6.283); cx.stroke();
     },
-    wolke(S, p, w, M, da) { const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a); if (da(x, y, w.radius)) leuchten(B.lila, x, y, w.radius * 1.08, 0.5 * auftauchen(p)); },
+    wolke(S, p, w, M, da) {
+      const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a); if (!da(x, y, w.radius)) return; leuchten(B.lila, x, y, w.radius * 1.08, 0.5 * auftauchen(p));
+      if (w.wirbel) { flach(strudelbild('blitz'), x, y, w.radius, uhr * 2.6, 0.5 * auftauchen(p)); flach(strudelbild('blitz'), x, y, w.radius * 0.6, uhr * 4.2, 0.45 * auftauchen(p)); }
+    },
+    bann(S, p, w, M, da) {   // zeichnet sich in den Boden, bevor er ausbricht
+      const x = p.folgt ? M.x : p.x, y = p.folgt ? M.y : p.y; if (!da(x, y, p.r)) return;
+      const q = 1 - Math.max(0, p.rest / p.dauer), f = elementVon(p); leuchten(B[SCHEIN[f]], x, y, p.r * 1.2, 0.5 * q); flach(drudenfuss(f), x, y, p.r * (0.55 + 0.45 * Math.sqrt(q)), (1 - q) * 0.9, 0.25 + 0.6 * q);
+    },
+    strudel(S, p, w, M, da) {
+      if (!da(p.x, p.y, p.r)) return;
+      const q = auftauchen(p, 4) * Math.min(1, (p.dauer - p.rest) * 5), f = elementVon(p); leuchten(B[SCHEIN[f]], p.x, p.y, p.r * 1.25, 0.55 * q); flach(strudelbild(f), p.x, p.y, p.r * (0.7 + 0.3 * q), uhr * 5, 0.75 * q);
+    },
+    bruch(S, p, w, M, da) {   // das Eis spannt sich, bevor es birst
+      if (!da(p.x, p.y, p.r)) return;
+      const q = 1 - p.rest / p.dauer; leuchten(B.eisschein, p.x, p.y, p.r * 1.2, 0.3 + 0.35 * q); cx.globalAlpha = 0.85; kreis(p.x, p.y, p.r, EIS, 34, 1.1, p.x); cx.globalAlpha = 0.35 + 0.5 * q; cx.strokeStyle = '#e9fbff'; cx.lineWidth = 2.5; cx.lineJoin = 'round'; cx.beginPath();
+      for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283 + p.x; cx.moveTo(p.x, p.y); for (let k = 1; k <= 5; k++) { const r = p.r * q * k / 5, b = a + (k % 2 ? 0.13 : -0.13); cx.lineTo(p.x + Math.cos(b) * r, p.y + Math.sin(b) * r); } }
+      cx.stroke();
+    },
+    wall(S, p, w, M, da) { if (da(p.x, p.y, p.r)) { leuchten(B.eisschein, p.x, p.y, p.r * 1.3, 0.4 * auftauchen(p, 3)); zapfen(p, -1); } },
+    kranz(S, p, w, M) { if (w.mahlt) flach(strudelbild('klinge'), M.x, M.y, w.radius + 70, uhr * 3 * p.sinn, 0.32 * auftauchen(p, 4) * Math.min(1, (p.dauer - p.rest) * 5)); },
     strahl(S, p, w, M) { const q = auftauchen(p, 6); band(M.x, M.y, strahlform(p, M.a), 26, G.Wirken.STRAHL, w.radius * (0.4 + 0.6 * q), SONNE, 0.92 * q); },
     rad(S, p, w, M) {
-      const q = auftauchen(p, 4), g = p.w - 1.7 * p.sinn * N.DT * (1 - M.a);
+      const q = auftauchen(p, 4), g = p.w - G.Wirken.radtempo(w) * p.sinn * N.DT * (1 - M.a);
+      if (w.breit) { leuchten(B.gelb, M.x, M.y, 120, 0.7 * q); band(M.x, M.y, g, 26, w.radius, w.breit * (0.5 + 0.5 * q), SONNE, 0.92 * q); return; }
       leuchten(B.gelb, M.x, M.y, w.radius * 1.1, (w.scheibe ? 0.75 : 0.35) * q);
       for (let i = 0; i < w.anzahl; i++) band(M.x, M.y, g + i / w.anzahl * 6.283, 30, w.radius, 8, w.scheibe ? MITTAG : SONNE, 0.88 * q);
       cx.globalAlpha = 0.85 * q; cx.strokeStyle = BLEI; cx.lineWidth = 7; cx.beginPath(); cx.arc(M.x, M.y, w.radius + 4, 0, 6.283); cx.stroke(); cx.strokeStyle = w.scheibe ? '#ff9a2b' : '#ffcf45'; cx.lineWidth = 3.4; cx.setLineDash([w.radius * 0.3, 4]); cx.lineDashOffset = -g * w.radius; cx.stroke(); cx.setLineDash([]);
@@ -345,11 +391,30 @@
       const q = auftauchen(p, 6), g = strahlform(p, M.a), l = p.l || G.Wirken.STRAHL; band(M.x, M.y, g, 26, l, w.radius * (0.4 + 0.6 * q), ['#fff6c9', '#ffe97a'], 0.92 * q);
       if (!p.l) return;
       const x = M.x + Math.cos(g) * l, y = M.y + Math.sin(g) * l;
-      farbstrahlen(p, w).forEach(([d, f]) => band(x, y, g + d, 8, G.Wirken.BRUCH, w.radius * 0.8, [f, f], 0.85 * q));
+      farbstrahlen(p, w).forEach(([d, f], i) => {
+        const l = p.br && p.br[i]; band(x, y, g + d, 8, l || G.Wirken.BRUCH, w.radius * 0.8, [f, f], 0.85 * q); if (!l) return;
+        for (const k of [-1, 1]) band(x + Math.cos(g + d) * l, y + Math.sin(g + d) * l, g + d + k * G.Wirken.GABEL, 4, G.Wirken.ZWEIG, w.radius * 0.6, [PRISMA[(i + 2 + k) % 5], f], 0.8 * q);
+      });
     }
   };
 
+  // Der Wall steht auf dem Boden: Was hinter der Mitte ist (-1), liegt unter den Figuren, was davor ist (1), über ihnen
+  function zapfen(p, seite) {
+    const n = Math.round(p.r / 5.4), hoch = Math.min(1, (p.dauer - p.rest) * 5) * auftauchen(p, 3);
+    for (let i = 0; i < n; i++) { const a = i / n * 6.283, s = Math.sin(a); if ((s < 0) !== (seite < 0)) continue; const g = 0.75 + 0.3 * ((i * 0.618) % 1), y = p.y + s * p.r; cx.globalAlpha = 0.9; stDreh(B.zapfen, p.x + Math.cos(a) * p.r, y - 14 * hoch, ((i * 7) % 5 - 2) * 0.07, g, g * hoch || 0.01); }
+    cx.globalAlpha = 1;
+  }
+
   const OBEN = {
+    wall(S, p, w, M, da) { if (da(p.x, p.y, p.r)) zapfen(p, 1); },
+    seele(S, p, w, M, da) {
+      const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), f = elementVon(p); if (!da(x, y, 40)) return;
+      const q = auftauchen(p, 4) * (p.t < 0.3 && p.traf.length === 0 ? 0.4 + p.t * 2 : 1), v = 1 + 0.06 * Math.sin(uhr * 9 + p.y * 0.05);
+      leuchten(B[SCHEIN[f]], x, y, 34, 0.75 * q); cx.globalAlpha = q;
+      if (p.bild === 'vogel') { for (const i of [2, 1]) { cx.globalAlpha = q * 0.25 * (3 - i); stDreh(B.flamme, x - p.vx * 0.035 * i, y - p.vy * 0.035 * i, richtung(p) - 1.571, 0.9 - i * 0.2, 0.9 - i * 0.2); } cx.globalAlpha = q; stDreh(B.vogel, x, y, richtung(p), 1, 0.78 + 0.26 * Math.sin(uhr * 17 + p.x * 0.01)); }
+      else if (p.bild === 'schwert') stDreh(B.schwert, x, y, richtung(p) + 1.571, 1.05, 1.05);
+      else { cx.globalAlpha = 0.3 * q; stDreh(B['geist_' + f], x - p.vx * 0.04, y - p.vy * 0.04, p.vx * 0.0014, 0.85, 0.85); cx.globalAlpha = 0.92 * q; stDreh(B['geist_' + f], x, y, p.vx * 0.0014, v, 2 - v); }
+    },
     ball(S, p, w, M, da) {
       const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a); if (!da(x, y, 60)) return;
       const g = Math.atan2(p.zy - p.y, p.zx - p.x), h = Math.sin(Math.PI * (1 - p.rest / p.dauer)) * 26;
@@ -372,7 +437,9 @@
     scherbe(S, p, w, M, da) { const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a); if (da(x, y, 20)) stDreh(B.scherbe, x, y, richtung(p), 0.95, 0.95); },
     wolke(S, p, w, M, da) {
       const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a) - 46 + Math.sin(uhr * 2 + p.t) * 3; if (!da(x, y, 90)) return;
-      cx.globalAlpha = 0.9 * auftauchen(p) * Math.min(1, (p.dauer - p.rest) * 4); const s = 0.75 + w.radius / 420; stDreh(B.wolke, x, y, 0, s, s);
+      cx.globalAlpha = 0.9 * auftauchen(p) * Math.min(1, (p.dauer - p.rest) * 4); const s = 0.75 + w.radius / 420;
+      if (!w.wirbel) { stDreh(B.wolke, x, y, 0, s, s); return; }
+      for (const [k, o] of [0, 1, 2, 3].map(k => [k, Math.sin(uhr * 2.6 + k * 1.571)]).sort((a, b) => a[1] - b[1])) stDreh(B.wolke, x + Math.cos(uhr * 2.6 + k * 1.571) * w.radius * 0.5, y + o * w.radius * 0.24, 0, s * 0.62, s * 0.62);   // vier Wolken kreisen um das Auge
     },
     flasche(S, p, w, M) { const q = 1 - p.rest / p.dauer; stDreh(B.flasche, zw(p, 'x', M.a), zw(p, 'y', M.a) - Math.sin(Math.PI * Math.min(1, q)) * 58, q * 9, 1, 1); },
     flut(S, p, w, M, da) {
@@ -381,7 +448,7 @@
       stDreh(w.eis ? B.flut_e : B.flut, x, y, g, 1 + 0.08 * Math.sin(uhr * 14), s);
     },
     strahl(S, p, w, M) { schimmer(M.x, M.y, strahlform(p, M.a), 26, G.Wirken.STRAHL, w.radius, '#ffd84a', auftauchen(p, 6)); leuchten(B.gelb, M.x + Math.cos(p.w) * 26, M.y + Math.sin(p.w) * 26, 34, 0.9 * auftauchen(p, 6)); },
-    rad(S, p, w, M) { const g = p.w - 1.7 * p.sinn * N.DT * (1 - M.a); for (let i = 0; i < w.anzahl; i++) schimmer(M.x, M.y, g + i / w.anzahl * 6.283, 30, w.radius, 9, '#ffd84a', auftauchen(p)); },
+    rad(S, p, w, M) { const g = p.w - G.Wirken.radtempo(w) * p.sinn * N.DT * (1 - M.a); if (w.breit) { schimmer(M.x, M.y, g, 26, w.radius, w.breit, '#ffd84a', auftauchen(p)); return; } for (let i = 0; i < w.anzahl; i++) schimmer(M.x, M.y, g + i / w.anzahl * 6.283, 30, w.radius, 9, '#ffd84a', auftauchen(p)); },
     prisma(S, p, w, M) {
       const q = auftauchen(p, 6), g = strahlform(p, M.a), l = p.l || G.Wirken.STRAHL; schimmer(M.x, M.y, g, 26, l, w.radius, '#ffe97a', q); if (!p.l) return;
       const x = M.x + Math.cos(g) * l, y = M.y + Math.sin(g) * l; leuchten(B.silber, x, y, 34, 0.9 * q);
@@ -404,9 +471,8 @@
         cx.globalAlpha = q; stDreh(B.schwert, M.x + Math.cos(b) * w.radius, M.y + Math.sin(b) * w.radius, b + (p.sinn > 0 ? 3.1416 : 0), 1.05, 0.95);
       }
     },
-    klinge(S, p, w, M, da) { const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a); if (da(x, y, 40)) stDreh(B.schwert, x, y, richtung(p) + 1.571, 1.05, 1.05); },
     sichel(S, p, w, M, da) {
-      const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), s = w.radius * 2 / 64; if (!da(x, y, 60)) return;
+      const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), s = w.radius * 2 / 64 * (p.klein ? 0.62 : 1); if (!da(x, y, 60)) return;
       cx.globalAlpha = 0.3; stDreh(B.sichel, x - p.vx * 0.03, y - p.vy * 0.03, uhr * 17 - 0.7, s, s); cx.globalAlpha = 1; stDreh(B.sichel, x, y, uhr * 17, s, s);
     },
     mond(S, p, w, M, da) {
@@ -469,7 +535,7 @@
     // Kleine Funde, Truhen und Schreine
     for (const f of S.funde) { const x = ip(f, 'x'), y = ip(f, 'y'); if (da(x, y, 20)) st(f.art === 'glut' ? (f.n >= 8 ? B.glut3 : f.n > 1 ? B.glut2 : B.glut1) : B[f.art], x, y); }
     for (const o of S.orte) if (o.art === 'fenster' && da(o.x, o.y, 330)) {   // glimmt zerbrochen und strahlt, wenn es wieder ganz ist
-      const f = fensterart(o), R = o.ganz ? 320 : 180 + 16 * Math.sin(uhr * (o.waechter ? 7 : 2)), l = { eis: B.eisschein, blitz: B.lila, wasser: B.gruen, licht: B.gelb, klinge: B.silber }[f] || B.goldschein;
+      const f = fensterart(o), R = o.ganz ? 320 : 180 + 16 * Math.sin(uhr * (o.waechter ? 7 : 2)), l = B[SCHEIN[f]] || B.goldschein;
       cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = o.ganz ? 0.9 : 0.55; cx.drawImage(l.c, o.x - R, o.y - 80 - R, 2 * R, 2 * R); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; st(B['fenster_' + f + (o.ganz ? 1 : 0)], o.x, o.y - 80);
     }
     for (const o of S.orte) if (o.art !== 'fenster' && da(o.x, o.y, 130)) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5; cx.drawImage((o.art === 'truhe' ? B.goldschein : B.eisschein).c, o.x - 115, o.y - 125, 230, 230); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; st(B[o.art], o.x, o.y - 10); }

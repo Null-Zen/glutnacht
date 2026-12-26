@@ -41,14 +41,14 @@
     return l < 0.05 ? { x: 0, y: 0 } : { x: x / l, y: y / l };
   }
 
-  // Nimmt immer zuerst, was einen Zauber entwickelt, dann Linsen, die eine Verwandlung vorbereiten. Beim Aufstieg
-  // weckt sie früh und stärkt sonst am liebsten den Zauber, der schon weit ist. Bei Gleichstand wechselt sie je Nacht
+  // Nimmt immer zuerst, was einen Zauber entwickelt, dann Linsen, die eine Verwandlung vorbereiten, zuletzt solche, die sie versperren.
+  // Beim Aufstieg weckt sie früh und stärkt sonst am liebsten den Zauber, der schon weit ist. Bei Gleichstand wechselt sie je Nacht
   function karte(stand) {
     const S = stand.nacht, glatt = stand.profil.bilanz.naechte % S.wahl.length;
     let best = 0, bw = -1;
     S.wahl.forEach((id, i) => {
       const k = Nacht.karteLesen(id), r = S.raenge[k.von] || 0;
-      const w = { wandel: 100, weg: 90 + r, linse: (Nacht.fuehrtZu(S, k.id, k.von) ? 60 : 30) + r, rang: r ? 10 + r : 14, gabe: 0 }[k.art] + (i === glatt ? 0.5 : 0);
+      const w = { wandel: 100, weg: 90 + r, linse: (k.art !== 'linse' ? 0 : Nacht.versperrt(stand, id) ? 20 : !Nacht.fuehrtZu(stand, k.id, k.von).length ? 30 : S.wege[k.von] ? 60 : 45) + r, rang: r ? 10 + r : 14, gabe: 0 }[k.art] + (i === glatt ? 0.5 : 0);
       if (w > bw) { bw = w; best = i; }
     });
     return best;

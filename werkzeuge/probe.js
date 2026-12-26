@@ -8,7 +8,7 @@ function aufstellen(form, seed) {
   const stand = Stand.neu(seed), id = Zauber.grundzauber(form), S = Nacht.neu(stand, seed, id), F = Zauber.FORMEN[form];
   S.raenge[id] = rang; S.zeit = Math.round(ab * 1800); S.regie.i = Nacht.REGIE.filter(r => r[0] < ab).length; S.regie.fenster = 1; S.stufe = 900;   // kein Aufstieg unterbricht die Probe
   if (F.weg) { S.wege[id] = F.weg; S.wandel[id] = form; S.linsen[id] = [F.linse]; } else if (F.von) S.wege[id] = form;
-  if (Zauber.LINSEN[linse] && Zauber.passt(linse, id, Nacht.drin(S, id))) S.linsen[id] = Nacht.drin(S, id).concat(linse);
+  if (Zauber.LINSEN[linse] && Zauber.passt(linse, Nacht.drin(S, id))) S.linsen[id] = Nacht.drin(S, id).concat(linse);
   Nacht.werteNeu(stand);
   return stand;
 }

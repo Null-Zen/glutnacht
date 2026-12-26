@@ -7,7 +7,7 @@
   // SICHT: halbe Breite und Höhe des sichtbaren Feldes. BREITE: so viele Welteinheiten zeigt der Bildschirm nebeneinander
   const BREITE = 690, SICHT_X = 352, SICHT_Y = 705;
   const VOLLTREFFER = 2, WEIHE = 0.7, LANGSAM = 0.55;      // Faktoren: Schaden, wie hart Geweihte zuschlagen, Tempo Ausgekühlter
-  const SPRUNG = { weite: 130, starr: 0.2, hoechst: 8 };   // Sturmlinse: so weit springt der Funke, höchstens so viele je Zeitschritt
+  const SPRUNG = { weite: 130, starr: 0.2, hoechst: 8 };   // Violett im Regenbogen: so weit springt der Funke, höchstens so viele je Zeitschritt
   const BRAND = { takt: 15, teil: 0.45, weite: 80, nachbarn: 2 };   // alle 15 Schritte verbrennt knapp die Hälfte des Rests, beim Tod springt er auf Nachbarn über
 
   // ---------- Raster für schnelle Nachbarsuche (abgeleitet, wird nie gespeichert) ----------
@@ -108,13 +108,13 @@
     if (S.segen.wut) menge *= 1.5;
     const krit = Z.chance(S, S.W.krit); if (krit) menge *= VOLLTREFFER;
     S.schadenNach[von] = (S.schadenNach[von] || 0) + Math.min(menge, e.leben);
-    e.leben -= menge; e.wund = 3;
+    e.leben -= menge; e.wund = 3; if (e.leben <= 0) e.von = von;
     const Zb = G.Zauber, farbe = m.farbe || (Zb.ZAUBER[von] ? Zb.ZAUBER[von].element : 'vergeltung');
     ev.push({ a: 'schaden', x: e.x, y: e.y - e.r, n: Math.max(1, Math.round(menge)), k: krit, farbe });
     const w = m.wirkt || S.W.zauber[von];
     if (w && !m.nach) wirken(S, e, menge, w, von, ev, m);
   }
-  // Was ein Treffer außer Schaden anrichtet. Farblinsen setzen dieselben Werte wie die Zauber ihres Elements
+  // Was ein Treffer außer Schaden anrichtet
   function wirken(S, e, menge, w, von, ev, m) {
     if (w.brand) { e.brand += menge * w.brand; e.brandvon = von; }
     if (w.weihe) e.weihe = Math.max(e.weihe, w.weihe);
@@ -133,7 +133,7 @@
     for (const e of S.gegner) if (e.brand > 0 && e.leben > 0) {
       const n = e.brand < 1 ? e.brand : e.brand * BRAND.teil;
       S.schadenNach[e.brandvon] = (S.schadenNach[e.brandvon] || 0) + Math.min(n, e.leben);
-      e.leben -= n; e.brand = n === e.brand ? 0 : e.brand - n;
+      e.leben -= n; e.brand = n === e.brand ? 0 : e.brand - n; if (e.leben <= 0) e.von = e.brandvon;
     }
   }
   // Stirbt ein Brennender, springt der Rest des Feuers auf seine Nachbarn über

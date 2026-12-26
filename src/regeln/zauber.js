@@ -6,6 +6,7 @@
   const HOECHSTRANG = 8;
   const PLAETZE = 4;          // so viele Zauber können in einer Nacht wach sein
   const LINSENPLAETZE = 2;    // so viele Linsen fasst ein Zauber
+  const SCHWELLE = { weg: 4, wandel: 8 };   // ab diesem Rang liegt die nächste Gestalt in Truhen
   const ELEMENTE = {
     feuer: { name: 'Feuer', merkmal: 'Getroffene brennen nach. Stirbt ein Brennender, springt der Rest auf Nachbarn über.' },
     eis: { name: 'Eis', merkmal: 'Getroffene erstarren und sind danach langsam.' },
@@ -30,7 +31,7 @@
   //   brand: Anteil des Schadens, der nachbrennt, starr und langsam: Sekunden, weihe: Sekunden, stoss: wie weit zurück,
   //   sprung: Chance auf einen Funkenüberschlag
   // zeilen(w) beschreibt sie für die Oberfläche
-  // WIRKUNG: was ein Element dazugibt, das ein Zauber von sich aus nicht hat. Farblinsen und Regenbogen nutzen dieselben Werte
+  // WIRKUNG: was eine Farbe des Regenbogens dazugibt
   const WIRKUNG = { feuer: ['brand', 0.45], eis: ['langsam', 2], blitz: ['sprung', 0.33], wasser: ['weihe', 2] };
   const faerben = (w, element, d) => { const [k, n] = WIRKUNG[element]; w[k] = (w[k] || 0) + n * (k === 'sprung' ? 1 : d || 1); return w; };
   const ZAUBER = {
@@ -44,15 +45,15 @@
     frostwelle: {
       name: 'Frostwelle', element: 'eis',
       text: 'Eine Welle aus Kälte läuft von dir aus und lässt alles in der Nähe erstarren.',
-      werte: wachsen({ schaden: 19, takt: 2.5, anzahl: 1, radius: 116, starr: 0.6, langsam: 1.6 },
-        { radius: 16 }, { schaden: 16 }, { takt: -0.4 }, { starr: 0.3, schaden: 12 }, { anzahl: 1 }, { radius: 20 }, { schaden: 30 }),
+      werte: wachsen({ schaden: 23, takt: 2.4, anzahl: 1, radius: 118, starr: 0.6, langsam: 1.6 },
+        { radius: 16 }, { schaden: 19 }, { takt: -0.4 }, { starr: 0.3, schaden: 15 }, { anzahl: 1 }, { radius: 20 }, { schaden: 36 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Wellen', w.anzahl], ['Umkreis', f0(w.radius)], ['Erstarrt', s(w.starr)], ['Alle', s(w.takt)]]
     },
     kettenblitz: {
       name: 'Kettenblitz', element: 'blitz',
       text: 'Schlägt in einen Gegner ein und springt von ihm auf andere über.',
       werte: wachsen({ schaden: 13, takt: 1, anzahl: 1, radius: 120, spruenge: 2, starr: 0.2 },
-        { spruenge: 1 }, { schaden: 9 }, { takt: -0.15 }, { anzahl: 1 }, { schaden: 12 }, { spruenge: 2 }, { anzahl: 1 }),
+        { spruenge: 1 }, { schaden: 9 }, { takt: -0.15, spruenge: 1 }, { anzahl: 1 }, { schaden: 12, spruenge: 1 }, { spruenge: 2 }, { anzahl: 1 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Blitze', w.anzahl], ['Sprünge', w.spruenge], ['Alle', s(w.takt)]]
     },
     weihwasser: {
@@ -72,7 +73,7 @@
     geisterklinge: {
       name: 'Geisterklinge', element: 'klinge',
       text: 'Ein beschworenes Schwert schlägt im weiten Bogen zu und stößt Gegner zurück.',
-      werte: wachsen({ schaden: 30, takt: 0.95, anzahl: 1, radius: 104, stoss: 22 },
+      werte: wachsen({ schaden: 32, takt: 0.95, anzahl: 1, radius: 104, stoss: 22 },
         { schaden: 18 }, { radius: 12 }, { takt: -0.13 }, { anzahl: 1 }, { schaden: 24 }, { radius: 14, stoss: 6 }, { schaden: 34 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Hiebe', w.anzahl], ['Reichweite', f0(w.radius)], ['Alle', s(w.takt)]]
     }
@@ -169,7 +170,8 @@
 
   // Verwandlungen: weg und linse müssen beide da sein. aendern(w, d) macht aus den fertigen Werten des Wegs die der Verwandlung.
   // d: Faktor der Wirkungsdauer, für Zeiten, die erst hier dazukommen. Jede bringt etwas Neues mit und hat höchstens einen
-  // Faktor auf ihre Kraft. Ist eine zu stark oder zu schwach, wird nur an dem gedreht
+  // Faktor auf ihre Kraft. Ist eine zu stark oder zu schwach, wird nur an dem gedreht.
+  // Jeder Weg hat zwei, jede mit einer anderen Linse. Die vier eines Zaubers brauchen vier verschiedene, und jede Linse führt gleich oft zum Ziel
   const WANDEL = {
     sonnensturz: {
       name: 'Sonnensturz', weg: 'sternenfall', linse: 'sammellinse',
@@ -177,17 +179,35 @@
       aendern(w, d) { w.schaden *= w.anzahl * 0.57; w.anzahl = 1; w.radius *= 2.15; w.krater = 3 * d; },
       zeilen: w => [['Schaden', f0(w.schaden)], ['Umkreis', f0(w.radius)], ['Krater brennt', s(w.krater)], ['Alle', s(w.takt)]]
     },
+    phoenixschwarm: {
+      name: 'Phönixschwarm', weg: 'sternenfall', linse: 'seelenlinse',
+      text: 'Aus jedem Einschlag steigt ein Vogel aus Feuer auf und jagt die Gegner weiter.',
+      aendern(w) { w.vogel = 0.85; },
+      zeilen: w => [['Schaden', f0(w.schaden)], ['Je Vogel', f0(w.schaden * w.vogel)], ['Sterne', w.anzahl], ['Umkreis', f0(w.radius)], ['Alle', s(w.takt)]]
+    },
     feuersturm: {
-      name: 'Feuersturm', weg: 'feuerwalze', linse: 'sturmlinse',
+      name: 'Feuersturm', weg: 'feuerwalze', linse: 'strudellinse',
       text: 'Die Walze richtet sich auf: Ein Wirbel aus Feuer jagt Gegner und saugt sie ein.',
       aendern(w) { w.radius *= 1.5; w.sog = 95; },
       zeilen: w => [['Schaden je 0,3 s', f0(w.schaden)], ['Wirbel', w.anzahl], ['Größe', f0(w.radius)], ['Tobt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
+    flammenkreis: {
+      name: 'Flammenkreis', weg: 'feuerwalze', linse: 'bannlinse',
+      text: 'Die Walzen kreisen um dich und brennen einen Ring in den Boden.',
+      aendern(w) { w.anzahl += 1; w.kreis = 96 + w.radius; },
+      zeilen: w => [['Schaden je 0,3 s', f0(w.schaden)], ['Walzen', w.anzahl], ['Ring', f0(w.kreis)], ['Kreist', s(w.dauer)], ['Alle', s(w.takt)]]
+    },
     frostbluete: {
       name: 'Frostblüte', weg: 'scherbenfrost', linse: 'streulinse',
       text: 'Auch wer nur ausgekühlt ist, zerspringt. Jede Scherbe lässt weitere erstarren.',
-      aendern(w) { w.schaden *= 1.1; w.bluete = true; },
+      aendern(w) { w.schaden *= 1.25; w.bluete = true; },
       zeilen: w => [['Schaden', f0(w.schaden)], ['Wellen', w.anzahl], ['Scherben', w.scherben], ['Umkreis', f0(w.radius)], ['Alle', s(w.takt)]]
+    },
+    eisbruch: {
+      name: 'Eisbruch', weg: 'scherbenfrost', linse: 'sammellinse',
+      text: 'Eine einzige gewaltige Welle friert alles ein. Gleich darauf bricht das Eis, überall zugleich.',
+      aendern(w) { w.schaden *= w.anzahl * 0.8; w.anzahl = 1; w.radius *= 1.5; w.starr *= 1.6; w.bruch = 1; },
+      zeilen: w => [['Schaden', f0(w.schaden)], ['Beim Bersten', f0(w.schaden * w.bruch)], ['Scherben', w.scherben], ['Umkreis', f0(w.radius)], ['Erstarrt', s(w.starr)], ['Alle', s(w.takt)]]
     },
     spiegelsaal: {
       name: 'Spiegelsaal', weg: 'eispanzer', linse: 'zwillingslinse',
@@ -195,17 +215,35 @@
       aendern(w) { w.anzahl += 1; w.schaden *= 1.25; w.scherben = 14; },
       zeilen: w => [['Schaden', f0(w.schaden)], ['Schichten', w.anzahl], ['Scherben', w.scherben], ['Umkreis', f0(w.radius)], ['Erneuert in', s(w.takt)]]
     },
+    eisfestung: {
+      name: 'Eisfestung', weg: 'eispanzer', linse: 'bannlinse',
+      text: 'Zerspringt eine Schicht, schleudert sie alle fort und ringsum wächst ein Wall. Wer hindurch will, friert darin fest.',
+      aendern(w, d) { w.wall = 4 * d; w.schaden *= 1.2; },
+      zeilen: w => [['Schaden', f0(w.schaden)], ['Schichten', w.anzahl], ['Wall steht', s(w.wall)], ['Umkreis', f0(w.radius)], ['Erneuert in', s(w.takt)]]
+    },
     himmelsfeuer: {
-      name: 'Himmelsfeuer', weg: 'donnerkeil', linse: 'glutlinse',
-      text: 'Wo der Keil einschlägt, brennt die Erde.',
+      name: 'Himmelsfeuer', weg: 'donnerkeil', linse: 'bannlinse',
+      text: 'Wo der Keil einschlägt, brennt er ein glühendes Pentagramm in die Erde.',
       aendern(w, d) { w.radius *= 1.25; w.krater = 2.6 * d; },
-      zeilen: w => [['Schaden', f0(w.schaden)], ['Schläge', w.anzahl], ['Umkreis', f0(w.radius)], ['Krater brennt', s(w.krater)], ['Alle', s(w.takt)]]
+      zeilen: w => [['Schaden', f0(w.schaden)], ['Schläge', w.anzahl], ['Umkreis', f0(w.radius)], ['Pentagramm brennt', s(w.krater)], ['Alle', s(w.takt)]]
+    },
+    donnerschritt: {
+      name: 'Donnerschritt', weg: 'donnerkeil', linse: 'streulinse',
+      text: 'Der Donner geht in Riesenschritten übers Feld, Schlag auf Schlag.',
+      aendern(w) { w.schritte = 6; w.schaden *= 0.62; },
+      zeilen: w => [['Schaden', f0(w.schaden)], ['Spuren', w.anzahl], ['Schläge je Spur', w.schritte], ['Umkreis', f0(w.radius)], ['Alle', s(w.takt)]]
     },
     polarlicht: {
-      name: 'Polarlicht', weg: 'gewitterwolke', linse: 'frostlinse',
-      text: 'Farbige Bänder wogen um dich und treffen alles in weitem Umkreis.',
-      aendern(w) { w.radius *= 1.75; w.schaden *= 0.13 * w.ziele * w.anzahl; w.anzahl = 1; },
+      name: 'Polarlicht', weg: 'gewitterwolke', linse: 'seelenlinse',
+      text: 'Farbige Bänder wogen um dich, treffen alles in weitem Umkreis und machen es langsam.',
+      aendern(w, d) { w.radius *= 1.75; w.schaden *= 0.13 * w.ziele * w.anzahl; w.anzahl = 1; w.langsam = 1.6 * d; },
       zeilen: w => [['Schaden je 0,5 s', f0(w.schaden)], ['Umkreis', f0(w.radius)], ['Leuchtet', s(w.dauer)], ['Alle', s(w.takt)]]
+    },
+    sturmauge: {
+      name: 'Auge des Sturms', weg: 'gewitterwolke', linse: 'strudellinse',
+      text: 'Die Wolke wird zum Wirbelsturm. Er reißt Gegner im Kreis mit, während Blitze auf sie herabfahren.',
+      aendern(w) { w.radius *= 1.25; w.ziele += 2; w.wirbel = 150; },
+      zeilen: w => [['Schaden je 0,3 s', f0(w.schaden)], ['Stürme', w.anzahl], ['Ziele', w.ziele], ['Umkreis', f0(w.radius)], ['Tobt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     gral: {
       name: 'Heiliger Gral', weg: 'gnadenquell', linse: 'sammellinse',
@@ -214,17 +252,35 @@
       aendern(w) { const k = 1.45 * w.dauer / w.takt * (w.zwilling ? 4 / 3 : 1); w.schaden *= k * w.anzahl; w.heilung *= k; w.anzahl = 1; w.radius *= 1.3; w.dauer = w.takt; w.mit = true; },
       zeilen: w => [['Schaden je 0,4 s', f0(w.schaden)], ['Heilt je s', f1(w.heilung)], ['Umkreis', f0(w.radius)]]
     },
+    erloesung: {
+      name: 'Erlösung', weg: 'gnadenquell', linse: 'seelenlinse',
+      text: 'Wer in der Quelle fällt, ist erlöst: Seine Seele fliegt zu dir, heilt dich und kämpft dann für dich.',
+      aendern(w) { w.erloest = w.heilung * 0.3; w.radius *= 1.15; },
+      zeilen: w => [['Schaden je 0,4 s', f0(w.schaden)], ['Quellen', w.anzahl], ['Heilt je s', f1(w.heilung)], ['Heilt je Seele', f1(w.erloest)], ['Umkreis', f0(w.radius)], ['Bleibt', s(w.dauer)]]
+    },
     gletscher: {
-      name: 'Gletscher', weg: 'flutwelle', linse: 'frostlinse',
+      name: 'Gletscher', weg: 'flutwelle', linse: 'strudellinse',
       text: 'Die Woge gefriert im Lauf. Wen sie erfasst, der erstarrt, und hinter ihr bleibt Eis.',
-      aendern(w, d) { w.starr = 1.2 * d; w.schaden *= 1.25; w.eis = 2.4 * d; },
+      aendern(w, d) { w.starr = 1.2 * d; w.schaden *= 1.45; w.eis = 2.4 * d; },
       zeilen: w => [['Schaden', f0(w.schaden)], ['Wellen', w.anzahl], ['Breite', f0(w.radius * 2)], ['Erstarrt', s(w.starr)], ['Eis bleibt', s(w.eis)], ['Alle', s(w.takt)]]
     },
+    sturmflut: {
+      name: 'Sturmflut', weg: 'flutwelle', linse: 'zwillingslinse',
+      text: 'Zwei Wogen nehmen die Gegner in die Zange und schlagen über ihnen zusammen.',
+      aendern(w) { w.zange = 1.5; },
+      zeilen: w => [['Schaden', f0(w.schaden)], ['Beim Zusammenschlagen', f0(w.schaden * w.zange)], ['Paare', w.anzahl], ['Breite', f0(w.radius * 2)], ['Alle', s(w.takt)]]
+    },
     mittagssonne: {
-      name: 'Mittagssonne', weg: 'sonnenrad', linse: 'glutlinse',
+      name: 'Mittagssonne', weg: 'sonnenrad', linse: 'bannlinse',
       text: 'Zwischen den Strahlen flirrt die Luft: Im ganzen Rad versengt es jeden.',
       aendern(w) { w.scheibe = 0.9; },
       zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Strahlen', w.anzahl], ['Umkreis', f0(w.radius)], ['Dreht sich', s(w.dauer)], ['Alle', s(w.takt)]]
+    },
+    leuchtfeuer: {
+      name: 'Leuchtfeuer', weg: 'sonnenrad', linse: 'sammellinse',
+      text: 'Statt vieler Speichen kreist ein einziger gewaltiger Strahl weit hinaus. Wen er blendet, der bleibt stehen.',
+      aendern(w, d) { w.schaden *= w.anzahl * 0.7; w.anzahl = 1; w.radius *= 1.75; w.breit = 32; w.starr = 0.6 * d; },
+      zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Reichweite', f0(w.radius)], ['Blendet', s(w.starr)], ['Dreht sich', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     regenbogen: {
       name: 'Regenbogen', weg: 'prisma', linse: 'streulinse',
@@ -232,26 +288,58 @@
       aendern(w) { w.anzahl += 2; w.bunt = true; },
       zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Farben', w.anzahl], ['Breite', f0(w.radius * 2)], ['Leuchtet', s(w.dauer)], ['Alle', s(w.takt)]]
     },
+    kaleidoskop: {
+      name: 'Kaleidoskop', weg: 'prisma', linse: 'zwillingslinse',
+      text: 'Jede Farbe bricht sich am nächsten Gegner noch einmal und verzweigt sich.',
+      aendern(w) { w.zweig = 0.75; },
+      zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Farben', w.anzahl], ['Zweige', w.anzahl * 2], ['Breite', f0(w.radius * 2)], ['Leuchtet', s(w.dauer)], ['Alle', s(w.takt)]]
+    },
     klingensturm: {
-      name: 'Klingensturm', weg: 'klingenkranz', linse: 'sturmlinse',
-      text: 'Die Schwerter rasen im weiten Kreis und schießen zum Schluss nach allen Seiten davon.',
-      aendern(w) { w.radius *= 1.15; w.schnell = 1.5; w.ausfall = 4; },
+      name: 'Klingensturm', weg: 'klingenkranz', linse: 'seelenlinse',
+      text: 'Mehr Schwerter rasen im weiten Kreis. Zum Schluss fliegen sie los und jagen, was noch steht.',
+      aendern(w) { w.anzahl += 2; w.radius *= 1.15; w.schnell = 1.6; w.ausfall = 4; },
       zeilen: w => [['Schaden', f0(w.schaden)], ['Schwerter', w.anzahl], ['Zum Schluss', f0(w.schaden * w.ausfall)], ['Kreis', f0(w.radius)], ['Kreist', s(w.dauer)], ['Alle', s(w.takt)]]
+    },
+    klingenmuehle: {
+      name: 'Klingenmühle', weg: 'klingenkranz', linse: 'strudellinse',
+      text: 'Der Kranz zieht alles ringsum in seine Klingen und lässt keinen hindurch.',
+      aendern(w) { w.radius *= 1.1; w.stoss = 0; w.mahlt = 110; w.schaden *= 0.8; },
+      zeilen: w => [['Schaden', f0(w.schaden)], ['Schwerter', w.anzahl], ['Kreis', f0(w.radius)], ['Mahlt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     doppelmond: {
       name: 'Doppelmond', weg: 'mondsichel', linse: 'zwillingslinse',
       text: 'Riesige Monde ziehen in immer weiteren Bahnen um dich.',
       aendern(w, d) { w.anzahl += 1; w.radius *= 1.5; w.dauer = 2.6 * d; w.takt *= 1.5; },
       zeilen: w => [['Schaden', f0(w.schaden)], ['Monde', w.anzahl], ['Größe', f0(w.radius)], ['Alle', s(w.takt)]]
+    },
+    mondsplitter: {
+      name: 'Mondsplitter', weg: 'mondsichel', linse: 'streulinse',
+      text: 'Am fernsten Punkt zerspringt jede Sichel. Ihre Splitter wirbeln auseinander und kehren mit ihr zurück.',
+      aendern(w, d) { w.splitter = 4; w.weit = 0.5 * d; },
+      zeilen: w => [['Schaden', f0(w.schaden)], ['Sicheln', w.anzahl], ['Splitter je Sichel', w.splitter], ['Größe', f0(w.radius)], ['Alle', s(w.takt)]]
     }
   };
 
-  // Linsen: Farblinsen geben ein zweites Element dazu und passen darum nie in Zauber ihres eigenen.
-  // Formlinsen gelten für alle. Bündeln und Fächern schließen sich aus
+  // Linsen: Der Zauber bestimmt das Element, die Linse, was er zusätzlich tut. Jede passt in jeden Zauber, nur Bündeln und Fächern
+  // schließen sich aus. Bann, Strudel und Seelen wirken auf eigene Faust neben dem Zauber, mit seinem Element und eigenem Schaden.
+  // Der wächst mit dem Rang des Zaubers und ist für alle Zauber gleich. zeilen(w) zeigt ihn auf der Karte
+  const eigen = (r, W, grund, jeRang) => (grund + jeRang * (r - 1)) * (1 + W.schaden);
   const LINSEN = {
-    glutlinse: { name: 'Glutlinse', element: 'feuer', text: 'Getroffene brennen nach.', aendern(w) { faerben(w, 'feuer'); } },
-    frostlinse: { name: 'Frostlinse', element: 'eis', text: 'Getroffene werden langsam.', aendern(w) { faerben(w, 'eis'); } },
-    sturmlinse: { name: 'Sturmlinse', element: 'blitz', text: 'Jeder dritte Treffer springt auf einen zweiten Gegner über.', aendern(w) { faerben(w, 'blitz'); } },
+    bannlinse: {
+      name: 'Bannlinse', text: 'Unter dir flammt immer wieder ein Pentagramm auf. Es verletzt alle darin und schleudert sie fort.',
+      aendern(w, r, W) { w.bann = eigen(r, W, 22, 9); w.bannkreis = 118 * (1 + W.weite); w.banntakt = 5 / (1 + W.zaubertempo); },
+      zeilen: w => [['Schaden', f0(w.bann)], ['Umkreis', f0(w.bannkreis)], ['Alle', s(w.banntakt)]]
+    },
+    strudellinse: {
+      name: 'Strudellinse', text: 'Im dichtesten Gedränge reißt immer wieder ein Strudel auf. Er zieht Gegner zusammen und verletzt sie.',
+      aendern(w, r, W) { w.strudel = eigen(r, W, 5, 2); w.strudelkreis = 120 * (1 + W.weite); w.strudeldauer = 1.6 * (1 + W.dauer); w.strudeltakt = 5 / (1 + W.zaubertempo); },
+      zeilen: w => [['Schaden je 0,4 s', f0(w.strudel)], ['Umkreis', f0(w.strudelkreis)], ['Alle', s(w.strudeltakt)]]
+    },
+    seelenlinse: {
+      name: 'Seelenlinse', text: 'Jeder dritte Gegner, den dieser Zauber besiegt, steigt als Geist auf und jagt andere.',
+      aendern(w, r, W) { w.seele = eigen(r, W, 14, 5); },
+      zeilen: w => [['Schaden', f0(w.seele)]]
+    },
     sammellinse: {
       name: 'Sammellinse', gegen: 'streulinse', text: 'Bündelt: halb so viele, dafür viel stärker.',
       aendern(w) { const n = w.anzahl; w.anzahl = Math.ceil(n / 2); w.schaden *= 1.45 * n / w.anzahl; if (n === 1) w.radius *= 0.9; }
@@ -265,14 +353,14 @@
 
   const LISTE = Object.keys(ZAUBER), WEGLISTE = Object.keys(WEGE), LINSENLISTE = Object.keys(LINSEN);
   for (const id of LISTE) Object.assign(ZAUBER[id], { id, wege: WEGLISTE.filter(w => WEGE[w].von === id) });
-  for (const id of WEGLISTE) Object.assign(WEGE[id], { id, element: ZAUBER[WEGE[id].von].element, wandel: Object.keys(WANDEL).find(v => WANDEL[v].weg === id) });
+  for (const id of WEGLISTE) Object.assign(WEGE[id], { id, element: ZAUBER[WEGE[id].von].element, wandel: Object.keys(WANDEL).filter(v => WANDEL[v].weg === id) });
   for (const id in WANDEL) { const g = WEGE[WANDEL[id].weg]; Object.assign(WANDEL[id], { id, von: g.von, element: g.element, werte: g.werte }); }
   for (const id of LINSENLISTE) LINSEN[id].id = id;
   const FORMEN = Object.assign({}, ZAUBER, WEGE, WANDEL);
   const grundzauber = form => FORMEN[form].von || form;
 
-  // Passt die Linse in diesen Grundzauber, in dem schon andere stecken?
-  const passt = (linse, id, drin) => drin.length < LINSENPLAETZE && LINSEN[linse].element !== ZAUBER[id].element && !drin.includes(linse) && !drin.includes(LINSEN[linse].gegen);
+  // Passt die Linse noch zu denen, die schon in einem Zauber stecken?
+  const passt = (linse, drin) => drin.length < LINSENPLAETZE && !drin.includes(linse) && !drin.includes(LINSEN[linse].gegen);
 
   // Werte einer Gestalt, wie sie wirklich trifft. W: Werte der Zauberin, linsen: was in dem Zauber steckt
   function werte(form, rang, W, linsen) {
@@ -282,11 +370,11 @@
     w.takt /= 1 + W.zaubertempo;
     w.radius *= 1 + W.weite;
     w.anzahl += W.geschosse;
-    for (const l of linsen || []) LINSEN[l].aendern(w);
+    for (const l of linsen || []) LINSEN[l].aendern(w, rang, W);
     for (const k of ['dauer', 'starr', 'langsam', 'weihe', 'brand']) if (w[k]) w[k] *= 1 + W.dauer;
     if (WANDEL[form]) g.aendern(w, 1 + W.dauer);
     return w;
   }
 
-  G.Zauber = { ELEMENTE, ZAUBER, LISTE, WEGE, WEGLISTE, WANDEL, LINSEN, LINSENLISTE, FORMEN, HOECHSTRANG, PLAETZE, LINSENPLAETZE, grundzauber, passt, faerben, werte };
+  G.Zauber = { ELEMENTE, ZAUBER, LISTE, WEGE, WEGLISTE, WANDEL, LINSEN, LINSENLISTE, FORMEN, HOECHSTRANG, PLAETZE, LINSENPLAETZE, SCHWELLE, grundzauber, passt, faerben, werte };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

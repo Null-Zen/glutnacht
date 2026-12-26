@@ -2,7 +2,7 @@
 (function (G) {
   'use strict';
   const VERSION = 14;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
-  const NACHTVERSION = 1;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
+  const NACHTVERSION = 2;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const NEUANFANG = 12;      // Stände aus älteren Versionen beginnen von vorn, nur ihre Einstellungen bleiben
   const { Heldin, Zauber, Talente } = G;
 
@@ -41,14 +41,15 @@
     // Unsinnig große Zähler ließen das Spiel endlos nachrechnen
     if (Math.abs(S.erf) > 1e6 || S.stufe < 1 || S.stufe > 1000 || S.offen < 0 || S.offen > 100 || S.truhen < 0 || S.truhen > 100 || S.zeit < 0 || S.zeit > N.SCHRITTE * 86400) return null;
     if (!Heldin.GRADE[S.grad] || !['lauf', 'karten', 'ende'].includes(S.phase)) return null;
-    for (const k of ['raenge', 'wege', 'wandel', 'linsen', 'takt', 'folge', 'segen', 'regie', 'schadenNach', 'erlitten']) if (!objekt(S[k])) return null;
+    for (const k of ['raenge', 'wege', 'wandel', 'linsen', 'takt', 'folge', 'seelen', 'segen', 'regie', 'schadenNach', 'erlitten']) if (!objekt(S[k])) return null;
     // Zauber: höchstens so viele wach, wie Platz ist. Weg, Verwandlung und Linsen müssen zu ihnen passen
     const n = Object.keys(S.raenge).length;
     if (n < 1 || n > Zauber.PLAETZE || !alle(S.raenge, (id, r) => kennt(ZAUBER, id) && Number.isInteger(r) && r >= 1 && r <= Zauber.HOECHSTRANG)) return null;
     if (!alle(S.wege, (id, w) => wach(id) && kennt(WEGE, w) && WEGE[w].von === id)) return null;
     if (!alle(S.wandel, (id, v) => kennt(WANDEL, v) && WANDEL[v].weg === S.wege[id])) return null;
-    if (!alle(S.linsen, (id, l) => wach(id) && Array.isArray(l) && l.every((x, i) => kennt(LINSEN, x) && Zauber.passt(x, id, l.slice(0, i))))) return null;
-    if (!alle(S.takt, (id, t) => kennt(ZAUBER, id) && Number.isFinite(t)) || !alle(S.folge, (id, t) => kennt(ZAUBER, id) && Number.isInteger(t))) return null;
+    if (!alle(S.linsen, (id, l) => wach(id) && Array.isArray(l) && l.every((x, i) => kennt(LINSEN, x) && Zauber.passt(x, l.slice(0, i))))) return null;
+    const takte = Object.keys(ZAUBER).flatMap(id => [id, 'bann:' + id, 'strudel:' + id]);
+    if (!alle(S.takt, (id, t) => takte.includes(id) && Number.isFinite(t)) || !alle(S.seelen, (id, n) => kennt(ZAUBER, id) && Number.isInteger(n)) || !alle(S.folge, (id, t) => kennt(ZAUBER, id) && Number.isInteger(t))) return null;
     // Was im Feld ist
     for (const k of ['gegner', 'feind', 'funde', 'orte', 'wirkungen', 'entdeckt']) if (!Array.isArray(S[k])) return null;
     // Riesige Orte oder Umkreise ließen die Suche nach Nachbarn nie enden

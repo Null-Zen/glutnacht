@@ -10,14 +10,15 @@ test('Zufall ist wiederholbar und gleichmäßig', () => {
   assert.ok(Math.abs(s / 20000 - 0.5) < 0.01);
 });
 
-test('Sechs Zauber mit sechs Elementen, jeder mit zwei Wegen, jeder Weg mit einer erreichbaren Verwandlung', () => {
+test('Sechs Zauber mit sechs Elementen, jeder mit zwei Wegen, jeder Weg mit zwei Verwandlungen', () => {
   assert.equal(Zb.LISTE.length, 6); assert.deepEqual(Zb.LISTE.map(id => Zb.ZAUBER[id].element), Object.keys(Zb.ELEMENTE));
-  assert.equal(Zb.WEGLISTE.length, 12); assert.equal(Object.keys(Zb.WANDEL).length, 12); assert.equal(Zb.LINSENLISTE.length, 6);
+  assert.equal(Zb.WEGLISTE.length, 12); assert.equal(Object.keys(Zb.WANDEL).length, 24); assert.equal(Zb.LINSENLISTE.length, 6);
   for (const id of Zb.LISTE) assert.equal(Zb.ZAUBER[id].wege.length, 2);
-  for (const w of Zb.WEGLISTE) { const v = Zb.WANDEL[Zb.WEGE[w].wandel]; assert.equal(v.weg, w); assert.ok(Zb.passt(v.linse, v.von, []), w + ': die Linse der Verwandlung passt in den Zauber'); }
-  // Beide Wege eines Zaubers brauchen verschiedene Linsen, und jede Linse führt gleich oft zu einer Verwandlung
-  for (const id of Zb.LISTE) assert.equal(new Set(Zb.ZAUBER[id].wege.map(w => Zb.WANDEL[Zb.WEGE[w].wandel].linse)).size, 2, id);
-  for (const l of Zb.LINSENLISTE) assert.equal(Object.values(Zb.WANDEL).filter(v => v.linse === l).length, 2, l);
+  for (const w of Zb.WEGLISTE) { assert.equal(Zb.WEGE[w].wandel.length, 2, w); for (const v of Zb.WEGE[w].wandel) { assert.equal(Zb.WANDEL[v].weg, w); assert.equal(Zb.WANDEL[v].von, Zb.WEGE[w].von); } }
+  // Überall gleich viele: vier verschiedene Linsen je Zauber, vier verschiedene Verwandlungen je Linse
+  for (const id of Zb.LISTE) assert.equal(new Set(Zb.ZAUBER[id].wege.flatMap(w => Zb.WEGE[w].wandel.map(v => Zb.WANDEL[v].linse))).size, 4, id);
+  for (const l of Zb.LINSENLISTE) assert.equal(Object.values(Zb.WANDEL).filter(v => v.linse === l).length, 4, l);
+  assert.ok(1 < Zb.SCHWELLE.weg && Zb.SCHWELLE.weg < Zb.SCHWELLE.wandel && Zb.SCHWELLE.wandel <= Zb.HOECHSTRANG);
   const namen = [Zb.ZAUBER, Zb.WEGE, Zb.WANDEL, Zb.LINSEN, Ta.TALENTE].flatMap(l => Object.values(l).map(x => x.name)); assert.equal(new Set(namen).size, namen.length, 'jeder Name nur einmal');
 });
 
@@ -53,12 +54,11 @@ test('Talente gelten für jede Gestalt gleich: Schaden, Tempo, Weite, Dauer, Anz
   }
 });
 
-test('Linsen: Farblinsen nie ins eigene Element, Bündeln und Fächern nie zusammen, höchstens zwei', () => {
-  for (const [l, id] of [['glutlinse', 'feuerball'], ['frostlinse', 'frostwelle'], ['sturmlinse', 'kettenblitz']]) for (const z of Zb.LISTE) assert.equal(Zb.passt(l, z, []), z !== id, l + ' in ' + z);
-  assert.ok(!Zb.passt('sammellinse', 'feuerball', ['streulinse']) && !Zb.passt('streulinse', 'feuerball', ['sammellinse'])); assert.ok(!Zb.passt('sturmlinse', 'feuerball', ['sturmlinse']), 'keine zweimal');
-  assert.ok(Zb.passt('sturmlinse', 'feuerball', ['frostlinse'])); assert.ok(!Zb.passt('zwillingslinse', 'feuerball', ['frostlinse', 'sturmlinse']), 'kein Platz mehr');
+test('Linsen: Jede passt in jeden Zauber, nur Bündeln und Fächern nie zusammen, höchstens zwei', () => {
+  const L = Zb.LINSENLISTE, gegen = ['sammellinse', 'streulinse'];
+  for (const a of L) { assert.ok(Zb.passt(a, [])); for (const b of L) assert.equal(Zb.passt(a, [b]), a !== b && !(gegen.includes(a) && gegen.includes(b)), a + ' zu ' + b); }
+  assert.ok(!Zb.passt('zwillingslinse', ['bannlinse', 'strudellinse']), 'kein Platz mehr');
   for (const form of [...Zb.LISTE, ...Zb.WEGLISTE]) for (const l of Zb.LINSENLISTE) {
-    const id = Zb.grundzauber(form); if (!Zb.passt(l, id, [])) continue;
     for (const r of [1, 4, 8]) {
       const a = Zb.werte(form, r, ohne()), b = Zb.werte(form, r, ohne(), [l]); endlich(b); assert.notDeepEqual(a, b, l + ' in ' + form); assert.ok(b.anzahl >= 1 && b.anzahl <= 16, `${form} mit ${l}: ${b.anzahl}`);
       if (l === 'sammellinse') { assert.ok(b.schaden > a.schaden * 1.4 && b.anzahl <= a.anzahl, form); } if (l === 'streulinse') assert.ok(b.anzahl > a.anzahl && b.schaden < a.schaden && b.schaden * b.anzahl > a.schaden * a.anzahl * 1.2, form);

@@ -107,6 +107,18 @@
     const p = (u, v) => (x + u * r).toFixed(1) + ' ' + (y + v * r).toFixed(1), R = (r * 0.896).toFixed(1);
     return glas([[a, `M${p(0.454, -0.891)}A${r} ${r} 0 0 0 ${p(-1, 0)}L${p(-0.35, 0)}A${R} ${R} 0 0 1 ${p(0.454, -0.891)}Z`], [b, `M${p(0.454, 0.891)}A${r} ${r} 0 0 1 ${p(-1, 0)}L${p(-0.35, 0)}A${R} ${R} 0 0 0 ${p(0.454, 0.891)}Z`]], 4.5, 1.5);
   };
+  // Pentagramm, Strudel aus n Armen, Geist
+  const drudenfuss = (x, y, r, f, d) => {
+    const p = 'M' + [0, 2, 4, 1, 3].map(i => { const a = i / 5 * 6.2832 - 1.5708; return (x + Math.cos(a) * r).toFixed(1) + ' ' + (y + Math.sin(a) * r).toFixed(1); }).join('L') + 'Z';
+    return [[BLEI, d * 2.3], [f, d]].map(([c, b]) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="none" stroke="' + c + '" stroke-width="' + b + '"/><path d="' + p + '" fill="none" stroke="' + c + '" stroke-width="' + b + '" stroke-linejoin="round"/>').join('');
+  };
+  const wirbel = (x, y, r, n, farben) => Array.from({ length: n }, (_, i) => {
+    const a = i / n * 6.2832, p = (q, w) => (x + Math.cos(a + w) * r * q).toFixed(1) + ' ' + (y + Math.sin(a + w) * r * q).toFixed(1);
+    return [farben[i % farben.length], 'M' + p(1, 0) + 'Q' + p(0.95, 0.95) + ' ' + p(0.5, 1.7) + 'Q' + p(0.25, 2.3) + ' ' + p(0.08, 3) + 'Q' + p(0.2, 1.2) + ' ' + p(0.5, 0.85) + 'Q' + p(0.75, 0.5) + ' ' + p(1, 0) + 'Z'];
+  });
+  const geist = (x, y, k) => '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')">' + glas([['#f4f0ff', 'M0 -18C-9 -18 -15 -6 -13 16L-8 9L-3 17L0 12Z'], ['#cdbcff', 'M0 -18C9 -18 15 -6 13 16L7 9L2 17L0 12Z']], 4, 1.4) + '<g fill="' + BLEI + '"><circle cx="-4.6" cy="-5" r="2.6"/><circle cx="4.6" cy="-5" r="2.6"/></g></g>';
+  // Vogel aus Feuer von oben, fliegt nach rechts
+  const vogel = k => glas([['#d93a10', '4,20 20,17 20,27 4,24 10,22'], ['#ff8a1f', '20,18 28,2 44,4 36,18'], ['#e8480f', '20,26 28,42 44,40 36,26'], ['#ffc53d', '20,17 40,15 40,29 20,27'], ['#fff3b8', '40,15 54,22 40,29']], k || 3.6, 1.3);
   const KERN = (x, y, r, f) => [[f, `M${x} ${y - r}a${r} ${r} 0 1 0 .01 0Z`]];
   const strahlen = (x, y, r0, r1, n, farben, dreh) => Array.from({ length: n }, (_, i) => { const a = (dreh || 0) + i / n * 6.2832, b = 3.1416 / n * 0.8, p = (r, w) => (x + Math.cos(w) * r).toFixed(1) + ',' + (y + Math.sin(w) * r).toFixed(1); return [farben[i % farben.length], p(r0, a - b) + ' ' + p(r1, a) + ' ' + p(r0, a + b)]; });
 
@@ -125,6 +137,9 @@
       return glas(l, 5, 1.8);
     }],
     schwert: [24, 60, () => schwert(12, 30, 1.05)],
+    geist: [34, 42, () => geist(17, 21, 1.05)],
+    vogel: [58, 44, () => vogel()],
+    zapfen: [30, 48, () => glas([['#f2fdff', '15,2 5,40 14,45'], ['#8fe4ff', '15,2 21,18 14,45'], ['#4fb8f0', '21,18 26,40 14,45']], 3.6, 1.3)],
     sichel: [70, 70, () => drehen(180, 35, 35, sichel(43, 35, 31, '#f4f8ff', '#9fb4dc'))]
   };
 
@@ -138,40 +153,52 @@
     feuerwalze: () => glas(strahlen(24, 21, 13, 20, 10, ['#ffc53d', '#ff7a1c'], 0.1).concat(kranz(24, 21, 6, 14, 8, ['#e8480f', '#ff9a2b', '#d93a10'], 0.2), KERN(24, 21, 6, '#fff3b8')), 4.5, 1.4) + glas([['#a83210', '3,41 45,41 41,46 7,46']], 3, 1.2),
     sonnensturz: () => glas([['#d93a10', '3,3 17,8 8,17'], ['#ffb52e', '20,2 24,10 15,9'], ['#ffb52e', '2,20 10,24 9,15']], 3.5, 1.3) + glas(strahlen(28, 28, 11, 19.5, 10, ['#ffcf45', '#ff7a1c'], 0).concat(kranz(28, 28, 5, 12, 8, ['#ffe08a', '#ffc53d'], 0.2), KERN(28, 28, 5, '#fffbe0')), 4.5, 1.4),
     feuersturm: () => glas([['#ffe08a', 'M6 8Q24 1 42 8Q43 15 24 16Q5 15 6 8Z'], ['#ffb52e', 'M10 18Q25 23 39 17Q38 26 24 26Q12 25 10 18Z'], ['#ff7a1c', 'M15 28Q25 32 34 27Q33 35 25 35Q17 34 15 28Z'], ['#d93a10', 'M20 37Q26 39 30 36Q29 43 22 46Q24 41 20 37Z']], 4, 1.5),
+    phoenixschwarm: () => glas([['#ff8a1f', '22,25 2,5 5,21 12,31'], ['#d93a10', '22,25 12,31 19,35'], ['#ff8a1f', '26,25 46,5 43,21 36,31'], ['#d93a10', '26,25 36,31 29,35'], ['#e8480f', '21,33 15,46 24,41'], ['#ffb52e', '27,33 33,46 24,41'], ['#ffc53d', '24,13 19,22 21,35 24,41 27,35 29,22'], ['#fff3b8', '24,3 20,11 24,16 28,11']], 4.5, 1.5),
+    flammenkreis: () => '<circle cx="24" cy="24" r="16.5" fill="none" stroke="' + BLEI + '" stroke-width="8"/><circle cx="24" cy="24" r="16.5" fill="none" stroke="#ff7a1c" stroke-width="4" stroke-dasharray="6 2.6"/>' + [[24, 7.5], [38.3, 32.3], [9.7, 32.3]].map(([x, y]) => glas(strahlen(x, y, 5, 8.5, 8, ['#ffc53d', '#ff7a1c'], 0.1).concat(KERN(x, y, 5, '#fff3b8')), 3, 1.1)).join('') + glas(flamme(24, 26, 0.5, '#ffe08a', '#ff9a2b', '#e8480f'), 2.6, 1),
     // Eis
     frostwelle: () => glas(kranz(24, 24, 14, 21, 12, ['#d9f7ff', '#8fe4ff', '#4fb8f0'], 0.1), 4.5, 1.6) + glas(kranz(24, 24, 4, 9, 8, ['#8fe4ff', '#4fb8f0'], 0.1), 3.4, 1.3),
     scherbenfrost: () => [0, 72, 144, 216, 288].map(w => drehen(w, 24, 24, glas(splitter(24, 13, 0.85), 3.4, 1.2))).join('') + glas(KERN(24, 24, 4.5, '#fff'), 2.6, 1),
     eispanzer: () => glas([['#f2fdff', '24,3 24,24 6,13'], ['#a9e8ff', '24,3 42,13 24,24'], ['#6cc9f5', '6,13 24,24 6,35'], ['#3b9fdd', '42,13 42,35 24,24'], ['#4fb8f0', '6,35 24,24 24,45'], ['#2c8bd0', '42,35 24,45 24,24']], 5, 1.7) + '<path d="M13 17l6-4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
     frostbluete: () => [0, 60, 120, 180, 240, 300].map((w, i) => drehen(w, 24, 24, glas([[i % 2 ? '#8fe4ff' : '#d9f7ff', '24,3 17,12 24,21'], [i % 2 ? '#3b9fdd' : '#6cc9f5', '24,3 31,12 24,21']], 3.2, 1.2))).join('') + glas(kranz(24, 24, 2.5, 6.5, 6, ['#ffcf45', '#ffe08a'], 0), 2.6, 1),
     spiegelsaal: () => { const s = (x, y, k) => glas([['#f2fdff', `${x},${y - 14 * k} ${x},${y} ${x - 9 * k},${y - 3 * k}`], ['#a9e8ff', `${x},${y - 14 * k} ${x + 9 * k},${y - 3 * k} ${x},${y}`], ['#6cc9f5', `${x - 9 * k},${y - 3 * k} ${x},${y} ${x},${y + 14 * k}`], ['#3b9fdd', `${x + 9 * k},${y - 3 * k} ${x},${y} ${x},${y + 14 * k}`]], 3.6, 1.3); return s(10, 24, 0.95) + s(38, 24, 0.95) + s(24, 24, 1.45); },
+    eisbruch: () => glas([['#f2fdff', '22,3 5,9 3,22 20,20'], ['#8fe4ff', '27,3 25,19 40,22 45,9'], ['#6cc9f5', '3,27 20,25 16,43 6,40'], ['#3b9fdd', '25,25 45,27 41,41 21,45']], 4.5, 1.5) + '<path d="M24.5 1L22.5 14L27 22L19 24L23 32L18 46M22 23L2 24.5M27 22L46 24.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>',
+    eisfestung: () => glas([['#d9f7ff', '4,14 9,8 14,14 14,42 4,42'], ['#6cc9f5', '34,14 39,8 44,14 44,42 34,42'], ['#a9e8ff', '16,9 24,2 24,42 16,42'], ['#4fb8f0', '24,2 32,9 32,42 24,42']], 4.5, 1.5) + glas([['#1f6fa8', 'M20 42V33Q24 27 28 33V42Z'], ['#2c8bd0', '2,42 46,42 44,47 4,47']], 3, 1.2),
     // Blitz
     kettenblitz: () => '<path d="M9 34L19 14L29 32L40 13" fill="none" stroke="' + BLEI + '" stroke-width="8" stroke-linejoin="round"/><path d="M9 34L19 14L29 32L40 13" fill="none" stroke="#b48cf5" stroke-width="4" stroke-linejoin="round"/>' + [[9, 34], [19, 14], [29, 32], [40, 13]].map(([x, y]) => glas([['#ffe14d', `${x},${y - 5.5} ${x + 5.5},${y} ${x},${y + 5.5} ${x - 5.5},${y}`]], 3, 1)).join(''),
     donnerkeil: () => glas(blitz(24, 23, 1.2), 5, 1.6) + glas([['#8f7bff', '4,42 16,38 13,46'], ['#8f7bff', '44,42 32,38 35,46']], 3, 1.2),
     gewitterwolke: () => glas([['#a99bd6', '4,17 13,6 24,4 24,18'], ['#7d6cb8', '24,4 35,6 44,17 24,18']], 4.5) + glas(blitz(24, 29, 0.9), 4, 1.4),
-    himmelsfeuer: () => glas(flamme(11, 35, 0.8, '#ffb52e', '#ff7a1c', '#d93a10'), 3.4, 1.2) + glas(flamme(37, 35, 0.8, '#ffb52e', '#ff7a1c', '#d93a10'), 3.4, 1.2) + glas(blitz(24, 21, 1.1), 5, 1.6),
+    himmelsfeuer: () => '<g transform="translate(0 18.5) scale(1 .5)">' + drudenfuss(24, 34, 20, '#ff8a2b', 3.4) + '</g>' + glas(blitz(24, 19, 1.02), 5, 1.6),
+    donnerschritt: () => glas(blitz(10, 15, 0.62), 3.4, 1.2) + glas(blitz(23, 22, 0.8), 4, 1.4) + glas(blitz(37, 28, 0.98), 4.5, 1.5),
     polarlicht: () => glas([['#7dffcf', 'M3 16Q14 3 24 12Q34 21 45 7L45 16Q34 30 24 21Q14 12 3 25Z'], ['#7de0ff', 'M3 26Q14 13 24 22Q34 31 45 17L45 26Q34 40 24 31Q14 22 3 35Z'], ['#a98bff', 'M3 36Q14 23 24 32Q34 41 45 27L45 36Q34 50 24 41Q14 32 3 45Z']], 4, 1.5),
+    sturmauge: () => glas(wirbel(24, 24, 22, 4, ['#a99bd6', '#7d6cb8', '#c9b8ff', '#5a4b92']), 4, 1.4) + glas(KERN(24, 24, 5.5, '#ffe14d'), 3, 1),
     // Weihwasser
     weihwasser: () => glas([['#f0a92c', '18,2 30,2 30,8 18,8'], ['#e6fbf6', '19,8 29,8 29,17 19,17'], ['#7df0d6', '19,17 24,17 24,45 7,39 9,26'], ['#1fae94', '24,17 29,17 39,26 41,39 24,45']], 4.5, 1.6) + glas([['#fff6d8', '21.5,24 26.5,24 26.5,28 31,28 31,32.5 26.5,32.5 26.5,39 21.5,39 21.5,32.5 17,32.5 17,28 21.5,28']], 1.6, 0.8),
     gnadenquell: () => glas([['#0f7a68', 'M3 34Q24 24 45 34Q43 45 24 46Q5 45 3 34Z'], ['#1fae94', 'M10 34Q24 28 38 34Q36 40 24 41Q12 40 10 34Z']], 4.5, 1.5) + glas([['#d9fff6', '24,3 15,18 24,22'], ['#7df0d6', '24,3 33,18 24,22'], ['#2bc4a6', '15,18 24,22 33,18 24,31']], 4, 1.4),
     flutwelle: () => glas([['#0f7a68', 'M2 44Q4 22 22 14L22 44Z'], ['#1fae94', 'M22 14Q34 8 44 16Q34 17 33 26Q33 36 46 44L22 44Z']], 4.5, 1.6) + glas([['#d9fff6', 'M11 21Q22 4 38 6Q46 9 45 18Q38 10 28 14Q18 16 11 21Z']], 3.4, 1.3),
     gral: () => glas([['#7df0d6', 'M9 11Q24 3 39 11Q24 18 9 11Z'], ['#ffcf45', 'M8 12Q24 20 24 20L24 33Q9 30 8 12Z'], ['#d98a1b', 'M40 12Q24 20 24 20L24 33Q39 30 40 12Z'], ['#f0a92c', '21,33 27,33 28,40 20,40'], ['#ffcf45', '13,40 35,40 38,46 10,46']], 4.5, 1.6),
     gletscher: () => glas([['#d9f7ff', '16,6 4,42 18,42'], ['#6cc9f5', '16,6 18,42 29,42 24,20'], ['#a9e8ff', '34,14 26,42 36,42'], ['#3b9fdd', '34,14 36,42 46,42']], 4.5, 1.6) + glas([['#1fae94', '2,42 46,42 42,47 6,47']], 3, 1.2),
+    erloesung: () => glas([['#0f7a68', 'M3 36Q24 27 45 36Q43 46 24 47Q5 46 3 36Z'], ['#1fae94', 'M11 37Q24 32 37 37Q35 42 24 42.5Q13 42 11 37Z']], 4.5, 1.5) + geist(24, 21, 0.86) + '<ellipse cx="24" cy="4" rx="7.5" ry="2.6" fill="none" stroke="' + BLEI + '" stroke-width="4.6"/><ellipse cx="24" cy="4" rx="7.5" ry="2.6" fill="none" stroke="#ffcf45" stroke-width="2.2"/>',
+    sturmflut: () => { const h = f => glas([[f[0], 'M2 45Q1 20 14 12L22 45Z'], [f[1], 'M14 12Q21 8 23.5 15Q17 17 17 26Q18 37 23.5 45L16 45Z']], 4.5, 1.5) + glas([['#d9fff6', 'M6 19Q12 5 21 6Q24 9 23.5 15Q17 11 6 19Z']], 3, 1.1); return h(['#0f7a68', '#1fae94']) + '<g transform="translate(48 0) scale(-1 1)">' + h(['#14917b', '#2bc4a6']) + '</g>'; },
     // Licht
     lichtstrahl: () => glas([['#fff6c9', '14,30 41,2 46,7'], ['#ffd84a', '14,30 46,7 47,16 18,34'], ['#f0a92c', '14,30 33,1 41,2']], 4, 1.4) + glas(kranz(14, 34, 4, 11, 8, ['#c21f45', '#ffcf45', '#2457c9', '#ffe08a'], 0.2).concat(KERN(14, 34, 4, '#fff')), 4, 1.3),
     sonnenrad: () => glas(kranz(24, 24, 17, 21.5, 12, ['#ffcf45', '#d98a1b', '#ffe08a'], 0), 4.2, 1.4) + glas(strahlen(24, 24, 5, 18, 6, ['#fff6c9', '#ffd84a'], 0.26), 3.4, 1.3) + glas(KERN(24, 24, 5, '#c21f45'), 2.6, 1),
     prisma: () => glas([['#fff6c9', '1,28 18,23 18,27']], 3, 1.1) + glas([['#ff5a72', '30,20 47,8 47,15'], ['#ffcf45', '31,23 47,15 47,23'], ['#2fd6a0', '32,26 47,23 47,31'], ['#6fa8ff', '33,29 47,31 47,40']], 3, 1.1) + glas([['#f4f8ff', '24,6 12,38 24,38'], ['#a9bbdc', '24,6 24,38 36,38']], 4.5, 1.6),
     mittagssonne: () => glas(strahlen(24, 24, 13, 22.5, 14, ['#ffcf45', '#ff8a1f'], 0).concat(kranz(24, 24, 7, 14, 10, ['#ffe08a', '#ffc53d', '#ffb52e'], 0.1), KERN(24, 24, 7, '#fffbe0')), 4.5, 1.4),
     regenbogen: () => { const b = (r, f) => [f, `M${24 - r} 38A${r} ${r} 0 0 1 ${24 + r} 38L${24 + r - 5} 38A${r - 5} ${r - 5} 0 0 0 ${24 - r + 5} 38Z`]; return glas([b(22, '#ff5a72'), b(17, '#ffcf45'), b(12, '#2fd6a0'), b(7, '#6fa8ff')], 4, 1.5) + glas([['#f4f8ff', '2,38 24,36 46,38 42,45 6,45']], 3.4, 1.2); },
+    leuchtfeuer: () => glas([['#fff6c9', '22,13 47,2 47,13'], ['#ffd84a', '22,15 47,13 47,26'], ['#f0a92c', '18,14 2,8 2,20']], 4, 1.4) + glas([['#e6edf9', '14,19 25,19 27,45 12,45'], ['#c21f45', '13.4,26 25.7,26 26.3,33 12.8,33'], ['#ffcf45', '13,10 26,10 26,19 13,19'], ['#8a1745', '12,10 19.5,3 27,10']], 4, 1.4),
+    kaleidoskop: () => glas([0, 1, 2, 3, 4, 5].flatMap(i => { const p = (r, w) => (24 + Math.cos(w) * r).toFixed(1) + ',' + (24 + Math.sin(w) * r).toFixed(1), a = i * 1.0472 - 1.5708; return [[['#ff5a72', '#ffcf45', '#2fd6a0', '#6fa8ff', '#b48cf5', '#ff9a2b'][i], '24,24 ' + p(13, a) + ' ' + p(13, a + 1.0472)], [i % 2 ? '#fff6c9' : '#d9e6ff', p(13, a) + ' ' + p(22, a + 0.5236) + ' ' + p(13, a + 1.0472)]]; }), 4, 1.4),
     // Klinge
     geisterklinge: () => drehen(45, 24, 24, schwert(24, 24, 0.95)),
     klingenkranz: () => [0, 120, 240].map(w => drehen(w, 24, 24, drehen(90, 24, 9, schwert(24, 9, 0.62, 1.5)))).join('') + '<circle cx="24" cy="24" r="6" fill="none" stroke="#a9bbdc" stroke-width="2" stroke-dasharray="3 3"/>',
     mondsichel: () => drehen(-35, 24, 24, sichel(29, 24, 21, '#f4f8ff', '#9fb4dc')),
     klingensturm: () => [0, 90, 180, 270].map(w => drehen(w, 24, 24, drehen(28, 24, 12, schwert(24, 12.5, 0.46, 1.9)))).join('') + glas(kranz(24, 24, 2.5, 6, 6, ['#b48cf5', '#8f7bff'], 0), 2.6, 1),
+    klingenmuehle: () => glas(wirbel(24, 24, 13, 3, ['#b48cf5', '#8f7bff', '#c9b8ff']), 2.8, 1) + [0, 90, 180, 270].map(w => drehen(w, 24, 24, drehen(90, 24, 7.5, schwert(24, 7.5, 0.5, 1.7)))).join(''),
+    mondsplitter: () => drehen(-35, 24, 24, sichel(27, 24, 15, '#f4f8ff', '#9fb4dc')) + [[41, 9, 30], [43, 34, 110], [9, 42, 200], [7, 10, 300]].map(([x, y, w]) => drehen(w, x, y, sichel(x + 1, y, 6.5, '#fff3b8', '#a9bbdc').replace(/stroke-width="[\d.]+"/g, 'stroke-width="2"'))).join(''),
     doppelmond: () => drehen(20, 24, 24, sichel(24, 24, 20, '#f4f8ff', '#9fb4dc')) + drehen(200, 24, 24, sichel(24, 24, 20, '#fff3b8', '#f0a92c')),
     // Linsen
-    glutlinse: () => linse(24, 24, 20, '#ff9a2b', '#e8480f', '#c92f10') + glas(flamme(24, 26, 0.6, '#ffe08a', '#ffc53d', '#ff7a1c'), 3, 1.1),
-    frostlinse: () => linse(24, 24, 20, '#8fe4ff', '#3b9fdd', '#1f6fa8') + glas(splitter(24, 25, 0.8), 3, 1.1),
-    sturmlinse: () => linse(24, 24, 20, '#b48cf5', '#7d55d6', '#5d3bb0') + glas(blitz(24, 24, 0.62), 3, 1.1),
+    bannlinse: () => linse(24, 24, 21, '#ff8a6a', '#c21f45', '#8a1745') + drudenfuss(24, 24, 14, '#ffe08a', 2.4),
+    strudellinse: () => linse(24, 24, 21, '#5fd0ff', '#2457c9', '#1a3d8f') + glas(wirbel(24, 24, 14.5, 3, ['#f2fdff', '#8fe4ff', '#c9b8ff']), 2.6, 1),
+    seelenlinse: () => linse(24, 24, 21, '#8a6bff', '#5a45d0', '#3d2f95') + geist(24, 24, 0.86),
     sammellinse: () => linse(24, 24, 13, '#fff6c9', '#ffd84a', '#f0a92c') + pfeil(8, 8, 45, '#ffcf45') + pfeil(40, 8, 135, '#ffcf45') + pfeil(8, 40, -45, '#ffcf45') + pfeil(40, 40, -135, '#ffcf45'),
     streulinse: () => linse(24, 24, 13, '#c9fff0', '#5fe3b0', '#2fae83') + pfeil(8, 8, -135, '#7dffcf') + pfeil(40, 8, -45, '#7dffcf') + pfeil(8, 40, 135, '#7dffcf') + pfeil(40, 40, 45, '#7dffcf'),
     zwillingslinse: () => linse(17, 18, 14, '#ffc2cf', '#ff7a8c', '#d81e52') + linse(31, 31, 14, '#ffc2cf', '#ff7a8c', '#d81e52'),

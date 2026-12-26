@@ -108,12 +108,28 @@ test('Der letzte Kampf: Sieg, Morgen, nächste Nacht wird frei', { timeout: 1200
 });
 
 test('Truhe: berühren, Weg wählen, der Zauber wechselt sichtbar die Gestalt', { timeout: 60000 }, async () => {
-  const st = G.Stand.neu(3); st.profil.wege.mondsichel = true; G.Nacht.neu(st, 4, 'geisterklinge'); const N = st.nacht; Object.assign(N.regie, { naechste: 1e4, schrein: 1e4, i: 99, fenster: 1 }); N.orte = [{ art: 'truhe', x: 120, y: 0, segen: '' }];
+  const st = G.Stand.neu(3); st.profil.wege.mondsichel = true; G.Nacht.neu(st, 4, 'geisterklinge'); const N = st.nacht; N.raenge.geisterklinge = G.Zauber.SCHWELLE.weg; G.Nacht.werteNeu(st); Object.assign(N.regie, { naechste: 1e4, schrein: 1e4, i: 99, fenster: 1 }); N.orte = [{ art: 'truhe', x: 120, y: 0, segen: '' }];
   const s = await starten({ stand: G.Stand.schreiben(st) }), { p, finger, tippen, lesen } = s;
   try {
     await tippen('[data-tat=fortsetzen]'); await p.waitForTimeout(200); await finger.runter(214, 640); await finger.zu(300, 640); await p.waitForSelector('.karte'); await finger.hoch(); assert.match(await p.textContent('#fenster h2'), /Truhe/); assert.equal(await p.locator('.karte').count(), 3);
     await p.waitForTimeout(400); await tippen('.karte:has-text("Mondsichel")'); assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht.W.zauber.geisterklinge.form), 'mondsichel'); assert.match(await p.textContent('#ansage'), /Mondsichel/); assert.equal(await lesen(() => Glutnacht.App.A.fenster), null);
-    await tippen('[data-tat=pause]'); await tippen('[data-tat="unter:zauber"]'); assert.match(await p.textContent('.plaetze'), /Mondsichel.*Rang 1.*Zwillingslinse: Doppelmond/s); assert.deepEqual(s.fehler, []);
+    await tippen('[data-tat=pause]'); await tippen('[data-tat="unter:zauber"]'); assert.match(await p.textContent('.plaetze'), /Mondsichel.*Rang 4.*Doppelmond.*Linse fehlt.*Mondsplitter.*Linse fehlt.*ab Rang 8/s); assert.deepEqual(s.fehler, []);
+  } finally { await s.ende(); }
+});
+
+test('Hinweise: goldener Rand für die passende Linse, Warnung in Rot, Rangschwellen und der Plan in der Pause', { timeout: 60000 }, async () => {
+  const st = G.Stand.neu(3); st.profil.wege.sternenfall = st.profil.wege.donnerkeil = true; G.Nacht.neu(st, 4, 'feuerball');
+  const s = await starten({ stand: G.Stand.schreiben(st) }), { p, tippen, lesen } = s, text = i => p.locator('.karte').nth(i).textContent();
+  const zeigen = (mehr, wahl, aus = 'truhe') => lesen(`(A => { Object.assign(A.stand.nacht, { raenge: { feuerball: 5 }, wege: {}, wandel: {}, linsen: {}, phase: 'karten', aus: '${aus}', truhen: 1, offen: 1, wahl: ${JSON.stringify(wahl)} }, ${JSON.stringify(mehr)}); Glutnacht.Nacht.werteNeu(A.stand); A.fenster = 'karten'; A.unter = ''; Glutnacht.App.zeigen(); })(Glutnacht.App.A)`);
+  try {
+    await tippen('[data-tat=fortsetzen]');
+    await zeigen({ linsen: { feuerball: ['zwillingslinse'] } }, ['sammellinse:feuerball', 'bannlinse:feuerball', 'sternenfall']);
+    assert.match(await text(0), /Als Sternenfall später: Sonnensturz/); assert.equal(await p.locator('.karte.gut').count(), 1); assert.match(await text(1), /keine Vollendung mehr/); assert.equal(await p.locator('.karte .warnung').count(), 1); assert.match(await text(2), /Sonnensturz.*Phönixschwarm.*Feuerball entwickelt sich/s);
+    await zeigen({ wege: { feuerball: 'sternenfall' } }, ['seelenlinse:feuerball', '*gold', '*sog']); assert.match(await text(0), /Schaden 34.*Führt zu Phönixschwarm/s);
+    await zeigen({ raenge: { feuerball: 7, kettenblitz: 3, weihwasser: 3 }, wege: { feuerball: 'sternenfall' }, linsen: { feuerball: ['sammellinse'] } }, ['feuerball', 'kettenblitz', 'weihwasser'], 'aufstieg');
+    assert.match(await text(0), /Mit Rang 8 liegt Sonnensturz in der nächsten Truhe/); assert.match(await text(1), /Ab Rang 4 liegt seine Evolution in Truhen/); assert.doesNotMatch(await text(2), /Evolution/, 'von Weihwasser ist keine entdeckt');
+    await lesen(() => { const A = Glutnacht.App.A; Object.assign(A.stand.nacht, { phase: 'lauf', wahl: null, linsen: { feuerball: ['sammellinse', 'bannlinse'] } }); Glutnacht.Nacht.werteNeu(A.stand); A.fenster = 'pause'; A.unter = 'zauber'; Glutnacht.App.zeigen(); });
+    const l = await p.locator('.platz').allTextContents(); assert.match(l[0], /Bannlinse: Schaden.*Sonnensturz.*Linse steckt.*Phönixschwarm.*heute nicht mehr.*Ab Rang 8 liegt Sonnensturz/s); assert.match(l[1], /Donnerkeil.*Unentdeckt.*Ab Rang 4/s); assert.match(l[2], /zerbrochenen Fenstern/); assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });
 
@@ -125,9 +141,9 @@ test('Jede Gestalt lässt sich zeichnen, auch mit allen Wirkungen im Feld', { ti
       const { Nacht: N, Zauber: Z, Leinwand: L, App } = Glutnacht, A = App.A, S = A.stand.nacht, aus = {}; A.fenster = 'pause';   // hier läuft die Zeit nur im Test
       for (const form in Z.FORMEN) {
         const F = Z.FORMEN[form], id = Z.grundzauber(form), arten = new Set();
-        Object.assign(S, { raenge: { [id]: 6 }, wege: F.weg ? { [id]: F.weg } : F.von ? { [id]: form } : {}, wandel: F.weg ? { [id]: form } : {}, linsen: F.weg ? { [id]: [F.linse] } : {}, takt: {}, folge: {}, wirkungen: [], gegner: [], schadenNach: {}, phase: 'lauf', panzer: 0, schon: 0 }); Object.assign(S.regie, { naechste: 1e4, i: 99, schrein: 1e4, fenster: 1 }); N.werteNeu(A.stand);
+        Object.assign(S, { raenge: { [id]: 6 }, wege: F.weg ? { [id]: F.weg } : F.von ? { [id]: form } : {}, wandel: F.weg ? { [id]: form } : {}, linsen: { [id]: F.weg ? [F.linse] : F.von ? ['seelenlinse', 'bannlinse'] : ['strudellinse', 'bannlinse'] }, seelen: {}, takt: {}, folge: {}, wirkungen: [], gegner: [], schadenNach: {}, phase: 'lauf', panzer: 0, schon: 0 }); Object.assign(S.regie, { naechste: 1e4, i: 99, schrein: 1e4, fenster: 1 }); N.werteNeu(A.stand);
         for (let i = 0; i < 16; i++) Object.assign(N.gegnerNeu(S, 'daemon', S.x + Math.cos(i) * (60 + i * 12), S.y + Math.sin(i) * (60 + i * 12)), { leben: 1e6, voll: 1e6, v: 30, s: 1 });
-        for (let i = 0; i < 260; i++) { S.leben = S.W.leben; S.erf = 0; /* kein Aufstieg, der hielte die Zeit an */ if (i === 150) S.gegner[0].leben = 0; for (const e of N.schritt(A.stand, { x: 1, y: 0 })) { L.ereignis(e, S, A.stand.optionen); arten.add('Ereignis ' + e.a); } for (const p of S.wirkungen) arten.add(p.art); if (i % 3 === 0) L.malen(A.stand, 0.5, 1 / 30); }
+        for (let i = 0; i < 260; i++) { S.leben = S.W.leben; S.erf = 0; /* kein Aufstieg, der hielte die Zeit an */ if (i > 60 && i % 30 === 0 && i < 250) S.gegner[0].leben = 0; for (const e of N.schritt(A.stand, { x: 1, y: 0 })) { L.ereignis(e, S, A.stand.optionen); arten.add('Ereignis ' + e.a); } for (const p of S.wirkungen) arten.add(p.art); if (i % 3 === 0) L.malen(A.stand, 0.5, 1 / 30); }
         aus[form] = { arten: [...arten], schaden: S.schadenNach[id] || 0 };
       }
       return aus;
