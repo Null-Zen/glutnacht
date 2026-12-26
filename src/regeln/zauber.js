@@ -64,7 +64,7 @@
     },
     lichtstrahl: {
       name: 'Lichtstrahl', element: 'licht',
-      text: 'Ein Strahl wie Morgenlicht durch ein Kirchenfenster. Er schwenkt den Gegnern nach.',
+      text: 'Ein Strahl wie Morgenlicht. Er schwenkt den Gegnern nach.',
       werte: wachsen({ schaden: 7, takt: 2.1, anzahl: 1, radius: 12, dauer: 1.05 },
         { schaden: 3 }, { dauer: 0.3 }, { radius: 3, schaden: 1 }, { schaden: 4 }, { anzahl: 1 }, { takt: -0.3 }, { schaden: 6 }),
       zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Strahlen', w.anzahl], ['Breite', f0(w.radius * 2)], ['Leuchtet', s(w.dauer)], ['Alle', s(w.takt)]]
