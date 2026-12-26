@@ -36,7 +36,8 @@
     for (const e of ev) {
       if (e.a === 'verletzt') dazu(P, 'h', [sek(S), S.letzter, e.n, teil(S)]);
       else if (e.a === 'schrein') dazu(P, 'e', [sek(S), 'schrein', e.segen]);
-      else if (e.a === 'fenster') dazu(P, 'e', [sek(S), 'fenster', e.weg || 'truhe']);
+      else if (e.a === 'fenster') dazu(P, 'e', [sek(S), 'fenster', e.weg]);
+      else if (e.a === 'fensterzu') dazu(P, 'e', [sek(S), 'fenster', 'zu']);
       else if (e.a === 'trank') { P.trank[0]++; P.trank[1] += e.n; }
       else if (e.a === 'tod' && e.elite) dazu(P, 'e', [sek(S), 'besiegt', e.art]);
       else if (['anfuehrer', 'waechter', 'endgegner', 'truhe', 'sog', 'wiederkehr'].includes(e.a)) dazu(P, 'e', [sek(S), e.a]);

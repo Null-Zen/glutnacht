@@ -5,11 +5,10 @@ Besprochen, aber noch nicht gebaut.
 - **Linsen und Neu mischen (bewährt):** Beim Spielen bringen die Linsen echte Entscheidungen und machen das Neumischen
   wichtig. Bei Änderungen darauf achten, dass das so bleibt: Plätze knapp halten und neue Linsen nur einführen, wenn sie
   anders wirken als die vorhandenen. Jede weitere macht es schwerer, die passende zu finden.
-- **Fortschritt über die Nächte (gewünscht, nach dem Test von Zwielicht):** Zwielicht lässt nur Evolutionen entdecken, ab
-  Mitternacht kommen Vollendungen dazu. Jedes Fenster gibt eine, die noch fehlt, bis alle da sind. So wie jetzt schon bei den
-  Evolutionen, dann auch bei den Vollendungen. Offen ist:
-  - Bei einem Fenster je Nacht wären das 12 und 24 Nächte. Ein Fenster könnte beide Vollendungen einer Evolution geben.
-  - Was die Fenster geben, wenn alles entdeckt ist.
+- **Vollendungen entdecken (gewünscht, nach dem Test von Zwielicht):** Zwielicht lässt nur Evolutionen entdecken, das ist
+  gebaut. Ab Mitternacht sollen die Fenster ebenso die Vollendungen freischalten: Jedes gibt eine, die noch fehlt und die man
+  sofort benutzen kann. Bis dahin sind sie dort alle von Anfang an möglich. Offen ist:
+  - Bei einem Fenster je Nacht wären das 24 Nächte. Ein Fenster könnte beide Vollendungen einer Evolution geben.
   - Was Schwarznacht eigenes bekommt.
 - **Kampf im Fenster (gewünscht):** Man geht in das zerbrochene Fenster hinein und kämpft dort gegen einen Boss, nicht zu lang
   und nicht zu kurz. Er benutzt selbst die Evolution, die man bei ihm gewinnt, ab Mitternacht die Vollendung. Seine Angriffe

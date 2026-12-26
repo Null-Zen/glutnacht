@@ -16,7 +16,7 @@
   const SPLITTER = { feuer: FEUER, eis: EIS, blitz: ['#fff6c9', '#b9a0ff', '#8f7bff'], wasser: ['#d9fff6', '#7df0d6', '#1fae94'], licht: ['#fffbe0', '#ffe97a', '#f0a92c'], klinge: ['#f4f8ff', '#a9bbdc', '#ffcf45'], gabe: GOLD };
   const PRISMA = ['#ff5a72', '#6fa8ff', '#b48cf5', '#2fd6a0', '#ffb52e'];   // die ersten vier in der Reihenfolge der Wirkungen des Regenbogens
   const SCHEIN = { feuer: 'glutschein', eis: 'eisschein', blitz: 'lila', wasser: 'gruen', licht: 'gelb', klinge: 'silber' }, elementVon = p => G.Zauber.ZAUBER[p.id].element;
-  const fensterart = o => o.birgt ? G.Zauber.WEGE[o.birgt].element : 'gabe';
+  const fensterart = o => G.Zauber.ZAUBER[o.von].element;
   let cv, cx, px = 2, breit = 428, hoch = 926, zoom = 1, B = {}, fx = [], scherben = [], uhr = 0, beben = 0, schmerz = 0, bereit = false, abgang = null;
   const stick = { an: false, x: 0, y: 0, kx: 0, ky: 0 };
 
@@ -291,7 +291,8 @@
       case 'sog': splitterring(S.x, S.y, 200, ['#7dffcf', '#2fd6a0'], 0.6, 26); return;
       case 'entwickelt': splitterring(S.x, S.y, 170, SPLITTER[e.element], 0.8, 34); return;
       case 'waechter': splitterring(e.x, e.y - 20, 110, ['#8ba0b8', '#50617a', '#ffcf45'], 0.6, 24); splittern(e.x, e.y - 40, ['#8ba0b8', '#50617a', '#5ff0ff'], 14, 170, 8); beben = Math.max(beben, 5); return;
-      case 'fenster': splitterring(e.x, e.y - 80, 260, SPLITTER[e.weg ? G.Zauber.WEGE[e.weg].element : 'gabe'], 1, 40); splittern(e.x, e.y - 80, ['#fff6c9', '#ffcf45', '#8fe4ff'], 26, 230, 9); return;
+      case 'fensterzu': splitterring(e.x, e.y + 70, 90, GOLD, 0.6, 16); return;
+      case 'fenster': splitterring(e.x, e.y - 80, 260, SPLITTER[G.Zauber.WEGE[e.weg].element], 1, 40); splittern(e.x, e.y - 80, ['#fff6c9', '#ffcf45', '#8fe4ff'], 26, 230, 9); return;
       case 'aufstieg': splitterring(S.x, S.y, 110, FEUER, 0.7, 24); return;
     }
   }
@@ -535,8 +536,8 @@
     // Kleine Funde, Truhen und Schreine
     for (const f of S.funde) { const x = ip(f, 'x'), y = ip(f, 'y'); if (da(x, y, 20)) st(f.art === 'glut' ? (f.n >= 8 ? B.glut3 : f.n > 1 ? B.glut2 : B.glut1) : B[f.art], x, y); }
     for (const o of S.orte) if (o.art === 'fenster' && da(o.x, o.y, 330)) {   // glimmt zerbrochen und strahlt, wenn es wieder ganz ist
-      const f = fensterart(o), R = o.ganz ? 320 : 180 + 16 * Math.sin(uhr * (o.waechter ? 7 : 2)), l = B[SCHEIN[f]] || B.goldschein;
-      cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = o.ganz ? 0.9 : 0.55; cx.drawImage(l.c, o.x - R, o.y - 80 - R, 2 * R, 2 * R); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; st(B['fenster_' + f + (o.ganz ? 1 : 0)], o.x, o.y - 80);
+      const f = fensterart(o), ganz = o.ganz || !o.birgt, R = ganz ? 320 : 180 + 16 * Math.sin(uhr * (o.waechter ? 7 : 2)), l = B[SCHEIN[f]] || B.goldschein;
+      cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = ganz ? 0.9 : 0.55; cx.drawImage(l.c, o.x - R, o.y - 80 - R, 2 * R, 2 * R); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; st(B['fenster_' + f + (ganz ? 1 : 0)], o.x, o.y - 80);
     }
     for (const o of S.orte) if (o.art !== 'fenster' && da(o.x, o.y, 130)) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5; cx.drawImage((o.art === 'truhe' ? B.goldschein : B.eisschein).c, o.x - 115, o.y - 125, 230, 230); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; st(B[o.art], o.x, o.y - 10); }
 

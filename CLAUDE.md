@@ -6,7 +6,9 @@
   Weihwasser, Lichtstrahl, Geisterklinge. Höchstens vier sind in einer Nacht wach. Zauber stärken sich nie gegenseitig.
 - **Woher etwas kommt, ist klar getrennt:** Der Aufstieg weckt Zauber und gibt Ränge (bis 8). Truhen der Anführer geben
   Linsen, ab Rang 4 Wege und ab Rang 8 Verwandlungen (`SCHWELLE` in `src/regeln/zauber.js`). Ein zerbrochenes Fenster je
-  Nacht lässt einen noch unbekannten Weg entdecken und entwickelt seinen Zauber sofort, gleich welchen Rang er hat.
+  Nacht erscheint, sobald ein Zauber Rang 4 hat, dem noch ein Weg fehlt, und gehört zu ihm. Es lässt einen seiner fehlenden Wege
+  entdecken und entwickelt ihn sofort. Ist heute nichts mehr zu entdecken, ist es zu und gibt nur eine Truhe: Andere Zauber
+  auszuprobieren lohnt sich.
 - **Namen im Spiel:** Ein Weg heißt für den Spieler „Evolution“, eine Verwandlung „Vollendung“. Im Code bleibt es bei `weg` und
   `wandel`, weil Spielstände diese Namen enthalten.
 - **Wege:** Jeder Zauber hat zwei, einer je Nacht. Entdeckt wird für immer, nie gekauft. Im Lager wird nichts festgelegt,
@@ -15,6 +17,7 @@
   tut. Jede passt in jeden Zauber, nur Sammel- und Streulinse schließen sich aus.
 - **Verwandlungen:** Jeder Weg hat zwei, jede mit einer anderen Linse. Überall gleich viele: vier verschiedene Linsen je Zauber,
   vier Verwandlungen je Linse. Steckt die Linse und ist Rang 8 erreicht, liegt die Verwandlung sicher in der nächsten Truhe.
+  Im Zwielicht gibt es noch keine (`vollendung` in `src/regeln/heldin.js`), und dort verspricht auch keine Karte eine.
 - **Hinweise:** Karten und Pause zeigen, welche Linse wohin führt, und warnen, bevor die letzte Verwandlung verbaut ist.
   Was noch nicht entdeckt ist, verraten sie nicht.
 - Jeder Rang bringt einem Zauber etwas Passendes, nicht nur Schaden. Kein Rang, keine Linse und kein Talent darf wirkungslos sein.

@@ -137,7 +137,7 @@
     else if (e.a === 'anfuehrer') ansagen('Ein Anführer naht');
     else if (e.a === 'endgegner') ansagen('Der Himmel reißt auf', 'gross');
     else if (e.a === 'waechter') ansagen('Der Wächter erwacht');
-    else if (e.a === 'fenster') { if (e.weg) { A.fund = e; speichern(); } else ansagen('Das Fenster gibt eine Truhe frei'); }
+    else if (e.a === 'fenster') { A.fund = e; speichern(); } else if (e.a === 'fensterzu') ansagen(`Von ${G.Zauber.ZAUBER[e.von].name} kennst du schon beide Evolutionen`);
     else if (e.a === 'schrein') ansagen(N.SEGEN[e.segen].name + ': ' + N.SEGEN[e.segen].text);
     else if (e.a === 'wiederkehr') ansagen('Du stehst wieder auf');
   }

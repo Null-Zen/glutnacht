@@ -80,7 +80,7 @@
     const t = ac.currentTime; if (t - (zuletzt[n] || -9) < TOENE[n][0]) return;
     zuletzt[n] = t; try { TOENE[n][1](); } catch (e) { /* Ton ist entbehrlich */ }
   }
-  const NACH = { bruch: 'zerspringt', zusammen: 'flut', splittert: 'scherben', erloest: 'trank', kette: 'blitz', sog: 'schrein', anfuehrer: 'ansage', waechter: 'ansage', wiederkehr: 'schrein' };
+  const NACH = { fensterzu: 'fund', bruch: 'zerspringt', zusammen: 'flut', splittert: 'scherben', erloest: 'trank', kette: 'blitz', sog: 'schrein', anfuehrer: 'ansage', waechter: 'ansage', wiederkehr: 'schrein' };
   function ereignis(e) {
     if (e.a === 'ende') return spielen(e.sieg ? 'sieg' : 'tot');
     spielen(NACH[e.a] || e.a);

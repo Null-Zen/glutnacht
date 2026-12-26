@@ -3,10 +3,11 @@
   'use strict';
   const { TALENTE, LISTE } = G.Talente;
   // leben, schaden: Faktoren für alle Gegner. lohn: Faktor für das Gold
+  // vollendung: Gibt es dort Verwandlungen?
   const GRADE = [
-    { id: 0, name: 'Zwielicht', leben: 1, schaden: 1, lohn: 1 },
-    { id: 1, name: 'Mitternacht', leben: 1.45, schaden: 1.3, lohn: 1.6 },
-    { id: 2, name: 'Schwarznacht', leben: 2.35, schaden: 1.85, lohn: 2.4 }
+    { id: 0, name: 'Zwielicht', leben: 0.85, schaden: 1, lohn: 1, vollendung: false },
+    { id: 1, name: 'Mitternacht', leben: 1.45, schaden: 1.3, lohn: 1.6, vollendung: true },
+    { id: 2, name: 'Schwarznacht', leben: 2.35, schaden: 1.85, lohn: 2.4, vollendung: true }
   ];
 
   const neu = seed => ({
