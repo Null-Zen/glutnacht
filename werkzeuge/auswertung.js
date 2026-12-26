@@ -30,7 +30,7 @@ function bericht(l, voll) {
     aus.push(`Nacht ${n.nr} (${n.f}), Grad ${n.grad}, ${n.aus} nach ${min(n.t)}${n.ab ? ', Protokoll erst ab ' + min(n.ab) : ''}: Stufe ${n.stufe}, besiegt ${n.besiegt}, Anführer ${n.anf}, Gold ${n.gold}, läuft ${n.geht}%`);
     aus.push('  Zauber:   ' + Object.keys(n.rang).map(id => `${n.form[id]} R${n.rang[id]}${n.linsen[id] ? ' [' + n.linsen[id] + ']' : ''} ${n.scha[id] || 0} (${jeSekunde(n)[id]}/s)`).join(', '));
     aus.push('  Erlitten: ' + anteile(Object.fromEntries(Object.entries(s).map(([q, x]) => [q, x[1]]))), '  Zuletzt:  ' + letzte);
-    aus.push(`  Schreine ${geholt} von ${sch}, liegen geblieben: Truhen ${n.liegt.truhe}, Fenster ${n.liegt.fenster}, Glut ${n.liegt.glut}, Tränke ${n.trank[0]} (${n.trank[1]} Leben), gemischt ${n.k.filter(k => k[3] < 0).length}`);
+    aus.push(`  Schreine ${geholt} von ${sch}, liegen geblieben: Truhen ${n.liegt.truhe}, Fenster ${n.liegt.fenster} | getrunken: ${n.trank[0]} Tränke (${n.trank[1]} Leben) | gemischt ${n.k.filter(k => k[3] < 0).length}`);
     aus.push('  Talente:  ' + (Object.entries(n.tal).map(([t, r]) => t + ' ' + r).join(', ') || 'keine') + (n.fps ? `  |  Bilder ${n.fps[0]}/s, tiefst ${n.fps[1]} bei ${n.fps[2]} Gegnern` : ''));
     if (n.fehler) aus.push('  FEHLER:   ' + n.fehler);
     if (voll) {
