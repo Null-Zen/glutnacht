@@ -5,13 +5,13 @@ Besprochen, aber noch nicht gebaut.
 - **Linsen und Neu mischen (bewährt):** Beim Spielen bringen die Linsen echte Entscheidungen und machen das Neumischen
   wichtig. Bei Änderungen darauf achten, dass das so bleibt: Plätze knapp halten und neue Linsen nur einführen, wenn sie
   anders wirken als die vorhandenen. Jede weitere macht es schwerer, die passende zu finden.
-- **Zwei Richtungen je Rang (Idee, erst nach dem Test der neuen Linsen):** Ein Rang bringt beim selben Zauber bisher immer
-  dasselbe. Stattdessen könnte die Karte zwei Richtungen anbieten. Damit sie den Linsen nicht in die Quere kommen:
-  - Eine Linse ändert, wo, wann und wie oft ein Zauber wirkt. Eine Richtung ändert, was er selbst mit den Gegnern macht, also
-    die Wirkung seines Elements. Beispiel Sternenfall: Der Boden brennt länger, oder Getroffene brennen stärker.
-  - Keine Richtung tut, was eine Linse schon tut. Mehr auf einmal gehört der Streulinse, bündeln der Sammellinse.
-  - Nicht bei jedem Rang, sondern nur an ein oder zwei Stellen je Zauber. Sonst dauert jeder Aufstieg zu lange.
-  - Jede Richtung mit jeder Linse messen: Keine Verbindung darf wirkungslos oder immer die beste sein.
+- **Mehr Linsen (gewünscht, erst nach dem Test der jetzigen sechs):** Später bis zu acht, neue spielt man durch Taten frei, nie
+  für Gold. Sie bringen Abwechslung, ohne dass man sich mehr merken muss, weil es bei zwei Plätzen je Zauber bleibt. Zwei
+  Richtungen je Rang sind dafür verworfen: Sie kosten Übersicht und kämen den Linsen in die Quere.
+  - Mehr als acht nicht: Je Nacht findet man nur fünf bis sechs, eine bestimmte wäre sonst fast reines Glück.
+  - Jede neue tut in jedem Zauber und jeder Evolution etwas Eigenes und nichts, was eine vorhandene schon tut.
+  - Beispiel Elementlinse: Sie verstärkt, was das Element tut. Feuer brennt länger und springt über, Frost hält länger fest.
+  - Beispiel Wagnislinse: Je weniger Leben man hat, desto öfter wirkt der Zauber. Sie ändert, was man riskiert.
 - **Vollendungen entdecken (gewünscht, nach dem Test von Zwielicht):** Zwielicht lässt nur Evolutionen entdecken, das ist
   gebaut. Ab Mitternacht sollen die Fenster ebenso die Vollendungen freischalten: Jedes gibt eine, die noch fehlt und die man
   sofort benutzen kann. Bis dahin sind sie dort alle von Anfang an möglich. Offen ist:
