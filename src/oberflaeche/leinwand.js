@@ -369,8 +369,8 @@
       const q = 1 - Math.max(0, p.rest / p.dauer), f = elementVon(p); leuchten(B[SCHEIN[f]], x, y, p.r * 1.2, 0.5 * q); flach(drudenfuss(f), x, y, p.r * (0.55 + 0.45 * Math.sqrt(q)), (1 - q) * 0.9, 0.25 + 0.6 * q);
     },
     strudel(S, p, w, M, da) {
-      if (!da(p.x, p.y, p.r)) return;
-      const q = auftauchen(p, 4) * Math.min(1, (p.dauer - p.rest) * 5), f = elementVon(p); leuchten(B[SCHEIN[f]], p.x, p.y, p.r * 1.25, 0.55 * q); flach(strudelbild(f), p.x, p.y, p.r * (0.7 + 0.3 * q), uhr * 5, 0.75 * q);
+      const x = p.folgt ? M.x : p.x, y = p.folgt ? M.y : p.y; if (!da(x, y, p.r)) return;
+      const q = auftauchen(p, 4) * Math.min(1, (p.dauer - p.rest) * 5), f = elementVon(p); leuchten(B[SCHEIN[f]], x, y, p.r * 1.25, 0.55 * q); flach(strudelbild(f), x, y, p.r * (0.7 + 0.3 * q), uhr * 5, (p.folgt ? 0.32 : 0.75) * q);
     },
     bruch(S, p, w, M, da) {   // das Eis spannt sich, bevor es birst
       if (!da(p.x, p.y, p.r)) return;
@@ -380,7 +380,7 @@
     },
     wall(S, p, w, M, da) { if (da(p.x, p.y, p.r)) { leuchten(B.eisschein, p.x, p.y, p.r * 1.3, 0.4 * auftauchen(p, 3)); zapfen(p, -1); } },
     kranz(S, p, w, M) { if (w.mahlt) flach(strudelbild('klinge'), M.x, M.y, w.radius + 70, uhr * 3 * p.sinn, 0.32 * auftauchen(p, 4) * Math.min(1, (p.dauer - p.rest) * 5)); },
-    strahl(S, p, w, M) { const q = auftauchen(p, 6); band(M.x, M.y, strahlform(p, M.a), 26, G.Wirken.STRAHL, w.radius * (0.4 + 0.6 * q), SONNE, 0.92 * q); },
+    strahl(S, p, w, M) { const q = auftauchen(p, 6); band(M.x, M.y, strahlform(p, M.a), p.fest ? 4 : 26, p.lang || G.Wirken.STRAHL, w.radius * (0.4 + 0.6 * q), p.ton == null ? SONNE : [PRISMA[p.ton], PRISMA[p.ton]], 0.92 * q); },
     rad(S, p, w, M) {
       const q = auftauchen(p, 4), g = p.w - G.Wirken.radtempo(w) * p.sinn * N.DT * (1 - M.a);
       if (w.breit) { leuchten(B.gelb, M.x, M.y, 120, 0.7 * q); band(M.x, M.y, g, 26, w.radius, w.breit * (0.5 + 0.5 * q), SONNE, 0.92 * q); return; }
@@ -399,6 +399,12 @@
     }
   };
 
+  // Strudellinse: Was den Sog selbst trägt, dreht ihn blass unter sich
+  const SOG = ['walze', 'flut', 'wolke', 'sichel', 'becken', 'rad', 'kranz'];
+  function sog(p, w, M, da) {
+    if (!w.traegt || p.klein || p.zurueck || !SOG.includes(p.art)) return;
+    const eigen = p.art === 'rad' || p.art === 'kranz', x = eigen ? M.x : zw(p, 'x', M.a), y = eigen ? M.y : zw(p, 'y', M.a), r = w.radius + w.traegt[0]; if (da(x, y, r)) flach(strudelbild(elementVon(p)), x, y, r, uhr * 3.5, 0.34 * auftauchen(p, 4) * Math.min(1, p.t * 4 + 0.2));
+  }
   // Der Wall steht auf dem Boden: Was hinter der Mitte ist (-1), liegt unter den Figuren, was davor ist (1), über ihnen
   function zapfen(p, seite) {
     const n = Math.round(p.r / 5.4), hoch = Math.min(1, (p.dauer - p.rest) * 5) * auftauchen(p, 3);
@@ -424,7 +430,7 @@
     },
     stern(S, p, w) {
       const q = Math.max(0, p.rest / p.dauer), x = p.x + 90 * q, y = p.y - 380 * q;
-      if (w.krater) { leuchten(B.glutschein, x, y, w.radius * 1.5, 0.9); const s = w.radius / 74; stDreh(B.walze, x, y, uhr * 2, s, s); } else { cx.globalAlpha = 0.5; stDreh(B.flamme, x + 6, y - 24, 0.23, 1, 1.8); cx.globalAlpha = 1; stDreh(B.stern, x, y, uhr * 7); }
+      if (w.krater) { leuchten(B.glutschein, x, y, w.radius * 1.5, 0.9); const s = w.radius / 74; stDreh(B.walze, x, y, uhr * 2, s, s); } else { cx.globalAlpha = 0.5; stDreh(B.flamme, x + 6, y - 24, 0.23, 1, 1.8); cx.globalAlpha = 1; const s = p.klein ? 0.7 : 1; stDreh(B.stern, x, y, uhr * 7, s, s); }
     },
     walze(S, p, w, M, da) {
       const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), q = auftauchen(p); if (!da(x, y, w.radius * 2)) return;
@@ -438,7 +444,7 @@
     scherbe(S, p, w, M, da) { const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a); if (da(x, y, 20)) stDreh(B.scherbe, x, y, richtung(p), 0.95, 0.95); },
     wolke(S, p, w, M, da) {
       const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a) - 46 + Math.sin(uhr * 2 + p.t) * 3; if (!da(x, y, 90)) return;
-      cx.globalAlpha = 0.9 * auftauchen(p) * Math.min(1, (p.dauer - p.rest) * 4); const s = 0.75 + w.radius / 420;
+      cx.globalAlpha = 0.9 * auftauchen(p) * Math.min(1, (p.dauer - p.rest) * 4); const s = (p.klein ? 0.3 : 0.75) + w.radius / 420;
       if (!w.wirbel) { stDreh(B.wolke, x, y, 0, s, s); return; }
       for (const [k, o] of [0, 1, 2, 3].map(k => [k, Math.sin(uhr * 2.6 + k * 1.571)]).sort((a, b) => a[1] - b[1])) stDreh(B.wolke, x + Math.cos(uhr * 2.6 + k * 1.571) * w.radius * 0.5, y + o * w.radius * 0.24, 0, s * 0.62, s * 0.62);   // vier Wolken kreisen um das Auge
     },
@@ -448,7 +454,7 @@
       cx.globalAlpha = 0.92 * auftauchen(p, 5); const s = w.radius / 98, g = richtung(p); if (!w.eis) for (const i of [2, 1]) { cx.globalAlpha *= 0.55; stDreh(B.flut, x - Math.cos(g) * i * 20, y - Math.sin(g) * i * 20, g, 0.8, s * (1 - i * 0.08)); cx.globalAlpha = 0.92 * auftauchen(p, 5); }
       stDreh(w.eis ? B.flut_e : B.flut, x, y, g, 1 + 0.08 * Math.sin(uhr * 14), s);
     },
-    strahl(S, p, w, M) { schimmer(M.x, M.y, strahlform(p, M.a), 26, G.Wirken.STRAHL, w.radius, '#ffd84a', auftauchen(p, 6)); leuchten(B.gelb, M.x + Math.cos(p.w) * 26, M.y + Math.sin(p.w) * 26, 34, 0.9 * auftauchen(p, 6)); },
+    strahl(S, p, w, M) { schimmer(M.x, M.y, strahlform(p, M.a), p.fest ? 4 : 26, p.lang || G.Wirken.STRAHL, w.radius, p.ton == null ? '#ffd84a' : PRISMA[p.ton], auftauchen(p, 6)); const v = p.fest ? 0 : 26; leuchten(B.gelb, M.x + Math.cos(p.w) * v, M.y + Math.sin(p.w) * v, 34, 0.9 * auftauchen(p, 6)); },
     rad(S, p, w, M) { const g = p.w - G.Wirken.radtempo(w) * p.sinn * N.DT * (1 - M.a); if (w.breit) { schimmer(M.x, M.y, g, 26, w.radius, w.breit, '#ffd84a', auftauchen(p)); return; } for (let i = 0; i < w.anzahl; i++) schimmer(M.x, M.y, g + i / w.anzahl * 6.283, 30, w.radius, 9, '#ffd84a', auftauchen(p)); },
     prisma(S, p, w, M) {
       const q = auftauchen(p, 6), g = strahlform(p, M.a), l = p.l || G.Wirken.STRAHL; schimmer(M.x, M.y, g, 26, l, w.radius, '#ffe97a', q); if (!p.l) return;
@@ -473,7 +479,7 @@
       }
     },
     sichel(S, p, w, M, da) {
-      const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), s = w.radius * 2 / 64 * (p.klein ? 0.62 : 1); if (!da(x, y, 60)) return;
+      const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), s = w.radius * 2 / 64 * (p.splitter ? 0.62 : 1); if (!da(x, y, 60)) return;
       cx.globalAlpha = 0.3; stDreh(B.sichel, x - p.vx * 0.03, y - p.vy * 0.03, uhr * 17 - 0.7, s, s); cx.globalAlpha = 1; stDreh(B.sichel, x, y, uhr * 17, s, s);
     },
     mond(S, p, w, M, da) {
@@ -531,7 +537,7 @@
     verteilen(940, 130, r => r < 0.55 && 'rosette');
     verteilen(230, 70, r => r < 0.12 ? 'schutt' : r < 0.2 ? 'saeule' : r < 0.27 ? 'umgestuerzt' : r < 0.34 && 'mauer');
     const mitte = { x: X, y: Y, a };
-    for (const p of S.wirkungen) if (!(p.warte > 0) && UNTEN[p.art] && S.W.zauber[p.id]) { UNTEN[p.art](S, p, S.W.zauber[p.id], mitte, da); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
+    for (const p of S.wirkungen) if (!(p.warte > 0) && S.W.zauber[p.id]) { const w = G.Wirken.werteVon(S, p); sog(p, w, mitte, da); if (UNTEN[p.art]) UNTEN[p.art](S, p, w, p.fest ? { x: p.x, y: p.y, a: mitte.a } : mitte, da); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
     if (S.panzer) leuchten(B.eisschein, X, Y, G.Wirken.WEHR * (1 + S.W.weite) * 1.2, 0.4 + 0.08 * Math.sin(uhr * 3));
     // Kleine Funde, Truhen und Schreine
     for (const f of S.funde) { const x = ip(f, 'x'), y = ip(f, 'y'); if (da(x, y, 20)) st(f.art === 'glut' ? (f.n >= 8 ? B.glut3 : f.n > 1 ? B.glut2 : B.glut1) : B[f.art], x, y); }
@@ -582,7 +588,7 @@
     });
     if (abgang && !abgang.sieg) abgangVor(X, Y, hb, ho, hu);
     if (!abgang || !abgang.bruch) zauberin(S, X, Y);   // immer obenauf, damit sie im Gedränge sichtbar bleibt
-    for (const p of S.wirkungen) if (!(p.warte > 0) && OBEN[p.art] && S.W.zauber[p.id]) { OBEN[p.art](S, p, S.W.zauber[p.id], mitte, da); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
+    for (const p of S.wirkungen) if (!(p.warte > 0) && OBEN[p.art] && S.W.zauber[p.id]) { OBEN[p.art](S, p, G.Wirken.werteVon(S, p), p.fest ? { x: p.x, y: p.y, a: mitte.a } : mitte, da); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
     for (const p of S.feind) { const x = ip(p, 'x'), y = ip(p, 'y'); if (da(x, y, 20)) stDreh(B.dornfeind, x, y, Math.atan2(p.vy, p.vx)); }
     // Scherben und Effekte
     for (const s of scherben) {

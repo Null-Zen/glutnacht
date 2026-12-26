@@ -106,9 +106,9 @@
     },
     eispanzer: {
       name: 'Eispanzer', von: 'frostwelle',
-      text: 'Fängt einen Treffer ab und zerspringt dabei in einer Frostwelle. Ist er ganz, bricht sie immer wieder von selbst hervor.',
-      werte: evolution({ schaden: 212, takt: 4.4, anzahl: 1, radius: 178, starr: 1.1, langsam: 2 },
-        { schaden: 101 }, { anzahl: 1 }, { takt: -1 }, { schaden: 154, radius: 16 }),
+      text: 'Fängt einen Treffer ab. Dabei und immer wieder, wenn er ganz ist, bricht je Schicht eine Frostwelle hervor.',
+      werte: evolution({ schaden: 195, takt: 4.6, anzahl: 1, radius: 178, starr: 1.1, langsam: 2 },
+        { schaden: 45 }, { anzahl: 1 }, { takt: -0.9 }, { schaden: 50, radius: 16 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Schichten', w.anzahl], ['Umkreis', f0(w.radius)], ['Erstarrt', s(w.starr)], ['Erneuert in', s(w.takt)]]
     },
     donnerkeil: {
@@ -321,33 +321,63 @@
     }
   };
 
-  // Linsen: Der Zauber bestimmt das Element, die Linse, was er zusätzlich tut. Jede passt in jeden Zauber, nur Bündeln und Fächern
-  // schließen sich aus. Bann, Strudel und Seelen wirken auf eigene Faust neben dem Zauber, mit seinem Element und eigenem Schaden.
-  // Der wächst mit dem Rang des Zaubers so schnell wie die Zauber selbst und ist für alle gleich. zeilen(w) zeigt ihn auf der Karte
+  // Linsen: Der Zauber bestimmt das Element, die Linse, wie er sich spielt. Jede passt in jeden Zauber, nur Bündeln und Fächern
+  // schließen sich aus. Bann, Strudel und Seelen greifen in den Ablauf ihres Zaubers ein und tun darum in jeder Gestalt etwas anderes.
+  // bei: was genau, für die Karte. Pentagramm und Strudel haben eigenen Schaden. Er wächst mit dem Rang so schnell wie die Zauber selbst
   const eigen = (r, W, grund) => grund * Math.pow(1.35, r - 1) * (1 + W.schaden);
+  // Diese Gestalten tragen den Sog der Strudellinse selbst: [wie weit über den eigenen Umkreis hinaus, Tempo, bis auf welchen Teil des
+  // Umkreises an die Mitte heran]. Alle anderen öffnen vor dem Einsatz einen Strudel. AUSSER: Vollendungen, die es doch tun
+  const TRAGEN = { feuerwalze: [75, 135, 0.2], flutwelle: [70, 120, 0.3], gewitterwolke: [60, 75, 0.25], mondsichel: [75, 150, 0.2], gnadenquell: [80, 60, 0.6], sonnenrad: [70, 45, 0.5], klingenkranz: [70, 50, 1] };
+  const AUSSER = ['polarlicht', 'doppelmond'];
+  const pentagramm = wo => wo + ' flammt immer wieder ein Pentagramm auf. Es verletzt alle darin und wirft sie zurück.';
+  const sog = (wo, dann) => wo + ' reißt ein Strudel auf und zieht Gegner zusammen. ' + dann, geist = was => 'Immer wieder wird ein Besiegter zum Geist. Beim nächsten Gegner ' + was;
+  const je = (fn, l) => { const o = {}; for (const k in l) o[k] = fn(...[].concat(l[k])); return o; };
   const LINSEN = {
     bannlinse: {
-      name: 'Bannlinse', text: 'Unter dir flammt immer wieder ein Pentagramm auf. Es verletzt alle darin und schleudert sie fort.',
-      aendern(w, r, W) { w.bann = eigen(r, W, 28); w.bannkreis = 118 * (1 + W.weite); w.banntakt = 5 / (1 + W.zaubertempo); },
+      name: 'Bannlinse', text: pentagramm('Wo der Zauber einschlägt,'),
+      bei: je(pentagramm, {
+        feuerball: 'Wo der Feuerball einschlägt,', sternenfall: 'Wo Sterne einschlagen,', feuerwalze: 'Unter der Walze', frostwelle: 'Unter dir', scherbenfrost: 'Unter dir', eispanzer: 'Unter dir',
+        kettenblitz: 'Am Ende der Blitzkette', donnerkeil: 'Wo der Keil einschlägt,', gewitterwolke: 'Unter der Wolke', weihwasser: 'Wo das Weihwasser steht,', gnadenquell: 'Mitten in der Quelle', flutwelle: 'Wo die Woge ausläuft,',
+        lichtstrahl: 'Beim ersten, den der Strahl trifft,', sonnenrad: 'Unter dir', prisma: 'Wo sich der Strahl bricht,', geisterklinge: 'Unter dir', klingenkranz: 'Unter dir', mondsichel: 'Wo die Sichel umkehrt,'
+      }),
+      aendern(w, r, W) { w.bann = eigen(r, W, 35); w.bannkreis = 118 * (1 + W.weite); w.banntakt = 5 / (1 + W.zaubertempo); },
       zeilen: w => [['Schaden', f0(w.bann)], ['Umkreis', f0(w.bannkreis)], ['Alle', s(w.banntakt)]]
     },
     strudellinse: {
-      name: 'Strudellinse', text: 'Im dichtesten Gedränge reißt immer wieder ein Strudel auf. Er zieht Gegner zusammen und verletzt sie.',
-      aendern(w, r, W) { w.strudel = eigen(r, W, 5); w.strudelkreis = 120 * (1 + W.weite); w.strudeldauer = 1.6 * (1 + W.dauer); w.strudeltakt = 5 / (1 + W.zaubertempo); },
-      zeilen: w => [['Schaden je 0,4 s', f0(w.strudel)], ['Umkreis', f0(w.strudelkreis)], ['Alle', s(w.strudeltakt)]]
+      name: 'Strudellinse', text: 'Ein Strudel zieht Gegner dort zusammen, wo der Zauber wirkt. Manche Evolution trägt ihn selbst mit sich.',
+      bei: Object.assign(je(sog, {
+        feuerball: ['Vor dem Wurf', 'Der Feuerball fliegt mitten hinein.'], sternenfall: ['Bevor sie fallen,', 'Alle Sterne stürzen mitten hinein.'], frostwelle: ['Vor der Welle', 'Dann erfasst sie alle zugleich.'],
+        scherbenfrost: ['Vor der Welle', 'So dicht treffen die Scherben am besten.'], kettenblitz: ['Vor dem Blitz', 'Dann springt er von einem zum anderen.'],
+        donnerkeil: ['Um den Stärksten', 'Dann trifft der Keil sie alle mit voller Wucht.'], weihwasser: ['Vor dem Wurf', 'Das Fläschchen zerbricht mitten darin.'], lichtstrahl: ['Vor dem Strahl', 'Dann leuchtet er mitten hinein.'],
+        prisma: ['Vor dem Strahl', 'Mitten darin bricht er sich.'], geisterklinge: ['Vor dem Hieb', 'Dann trifft die Klinge sie alle.']
+      }), {
+        feuerwalze: 'Die Walze reißt Gegner an sich und schleift sie mit durchs Feuer.', flutwelle: 'Die Woge saugt Gegner von beiden Seiten in ihre Bahn.', gewitterwolke: 'Die Wolke zieht Gegner unter sich zusammen und trifft mehr von ihnen.',
+        gnadenquell: 'Die Quelle zieht Gegner in sich hinein, aber nie bis zu dir.', sonnenrad: 'Das Rad zieht Gegner zwischen seine Strahlen, aber nie bis zu dir.', klingenkranz: 'Der Kranz zieht Gegner von weit her in seine Klingen.',
+        eispanzer: 'Immer wieder zieht ein großer Strudel Gegner in die Reichweite deiner Wellen, aber nie bis zu dir.', mondsichel: 'Auf dem Hinweg reißt die Sichel Gegner mit sich hinaus, weg von dir.'
+      }),
+      aendern(w, r, W) {
+        w.traegt = AUSSER.includes(w.form) ? null : TRAGEN[w.art] || null; w.strudel = eigen(r, W, 3.5); w.strudelkreis = 120 * (1 + W.weite); w.strudeldauer = 1.6 * (1 + W.dauer); w.strudeltakt = 5 / (1 + W.zaubertempo); if (w.ziele) w.ziele += 4;
+      },
+      zeilen: w => w.traegt ? [['Sog', f0(w.radius + w.traegt[0])]] : [['Schaden je 0,4 s', f0(w.strudel)], ['Umkreis', f0(w.strudelkreis)], ['Alle', s(w.strudeltakt)]]
     },
     seelenlinse: {
-      name: 'Seelenlinse', text: 'Jeder dritte Gegner, den dieser Zauber besiegt, steigt als Geist auf und jagt andere.',
-      aendern(w, r, W) { w.seele = eigen(r, W, 18); },
-      zeilen: w => [['Schaden', f0(w.seele)]]
+      name: 'Seelenlinse', text: geist('wirkt er deinen Zauber noch einmal, nur kleiner.'),
+      bei: je(geist, {
+        feuerball: 'explodiert er.', sternenfall: 'ruft er einen Stern herab.', feuerwalze: 'rollt er als zwei kleine Walzen weiter.', frostwelle: 'löst er eine kleine Frostwelle aus.', scherbenfrost: 'löst er eine kleine Frostwelle aus, und wieder fliegen Scherben.',
+        eispanzer: 'löst er eine kleine Frostwelle aus.', kettenblitz: 'springen von ihm Blitze weiter.', donnerkeil: 'lenkt er einen kleinen Keil herab.', gewitterwolke: 'wird er zu einer kleinen Wolke.', weihwasser: 'zerfließt er zu Weihwasser.',
+        gnadenquell: 'wird er zu einer kleinen Quelle. Auch sie heilt dich.', flutwelle: 'rollt er als kleine Woge los.', lichtstrahl: 'schickt er einen Strahl durch alle dahinter.', sonnenrad: 'wird er zu einem kleinen Sonnenrad.',
+        prisma: 'zerspringt er in farbige Strahlen.', geisterklinge: 'schlägt er rundum zu.', klingenkranz: 'kreisen kleine Schwerter um ihn.', mondsichel: 'wirft er eine kleine Sichel, die zu dir zurückkehrt.'
+      }),
+      aendern(w, r, W) { w.seele = 0.7; w.seelentakt = 1 / (1 + W.zaubertempo); },
+      zeilen: w => [['Schaden', f0(w.schaden * w.seele)], ['Höchstens alle', s(w.seelentakt)]]
     },
     sammellinse: {
-      name: 'Sammellinse', gegen: 'streulinse', text: 'Bündelt: halb so viele, dafür viel stärker.',
-      aendern(w) { const n = w.anzahl; w.anzahl = Math.ceil(n / 2); w.schaden *= 1.3 * n / w.anzahl; if (n === 1) w.radius *= 0.9; }
+      name: 'Sammellinse', gegen: 'streulinse', text: 'Bündelt: halb so viele, dafür größer und viel stärker.',
+      aendern(w) { const n = w.anzahl; w.anzahl = Math.ceil(n / 2); w.schaden *= 1.35 * n / w.anzahl; w.radius *= 1.15; }
     },
     streulinse: {
       name: 'Streulinse', gegen: 'sammellinse', text: 'Fächert auf: mehr auf einmal, jedes etwas schwächer.',
-      aendern(w) { const n = w.anzahl; w.anzahl = n + Math.max(1, Math.round(n / 2)); w.schaden *= n === 1 ? 0.7 : 0.95; }
+      aendern(w) { const n = w.anzahl; w.anzahl = n + Math.max(1, Math.round(n / 2)); w.schaden *= n === 1 ? 0.7 : 0.9; }
     },
     zwillingslinse: { name: 'Zwillingslinse', text: 'Jeder dritte Einsatz wirkt gleich noch einmal.', aendern(w) { w.zwilling = true; } }
   };

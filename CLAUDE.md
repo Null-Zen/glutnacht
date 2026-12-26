@@ -17,8 +17,11 @@
   `wandel`, weil Spielstände diese Namen enthalten.
 - **Wege:** Jeder Zauber hat zwei, einer je Nacht. Entdeckt wird für immer, nie gekauft. Im Lager wird nichts festgelegt,
   was die Wahl in der Nacht einschränkt.
-- **Linsen:** Sechs, zwei Plätze je Zauber, nur für diese Nacht. Der Zauber bestimmt das Element, die Linse, was er zusätzlich
-  tut. Jede passt in jeden Zauber, nur Sammel- und Streulinse schließen sich aus.
+- **Linsen:** Sechs, zwei Plätze je Zauber, nur für diese Nacht. Der Zauber bestimmt das Element, die Linse, wie er sich
+  spielt. Jede passt in jeden Zauber, nur Sammel- und Streulinse schließen sich aus. Eine Linse wirkt nie neben dem Zauber
+  her, sie greift in seinen Ablauf ein und tut darum in jedem Weg etwas anderes: Das Pentagramm flammt auf, wo er einschlägt,
+  der Strudel zieht dorthin, wo er wirkt, der Geist wirkt ihn im Kleinen noch einmal. `bei` in `src/regeln/zauber.js` sagt es
+  auf der Karte. Welcher Weg kommt, entscheidet eine Linse nie.
 - **Verwandlungen:** Jeder Weg hat zwei, jede mit einer anderen Linse. Überall gleich viele: vier verschiedene Linsen je Zauber,
   vier Verwandlungen je Linse. Steckt die Linse und ist Rang 8 erreicht, liegt die Verwandlung sicher in der nächsten Truhe.
   Im Zwielicht gibt es noch keine (`vollendung` in `src/regeln/heldin.js`), und dort verspricht auch keine Karte eine.
