@@ -301,21 +301,23 @@
 
   // ---------- Funde ----------
   const fund = (S, art, x, y, n) => { S.funde.push({ art, x, y, ax: x, ay: y, zu: 0, n: n || 0 }); };
-  // Sammelsteine: Liegen GLUTVOLL Glutsteine im Bild, wächst neue Glut dem fernsten sichtbaren zu, und er färbt sich rot.
-  // Läuft die Zauberin weiter, ist bald ein anderer der fernste. So bleibt eine Spur roter Steine zurück, und keine Glut geht verloren.
-  // Liegen GLUTMENGE auf der ganzen Karte, geht der allerfernste in seinem nächsten Nachbarn auf und macht hier Platz.
-  const GLUTVOLL = 200, GLUTMENGE = 300;
+  // Sammelstein: Liegen GLUTVOLL Glutsteine im Bild, färbt sich der fernste sichtbare rot und nimmt von da an alle neue Glut auf.
+  // Er bleibt der einzige, bis sie ihn holt oder weit genug fort ist, dass keiner mehr in der Nähe liegt (NAEHE, in Bildgrößen).
+  // Nachrücken: Liegt der allerfernste Stein weiter als GLUTWEIT fort, verschwindet er und seine Glut geht an den Sammelstein,
+  // sonst an den Stein, der ihr am nächsten liegt. Je neuer Glut einer. So geht keine Glut verloren. GLUTMENGE begrenzt nur den Spielstand
+  const GLUTVOLL = 200, GLUTWEIT = 3 * BREITE, GLUTMENGE = 600, NAEHE = 1.5;
   const zuwachsen = (g, n) => { g.n += n; g.rot = true; };
   function fernste(S, liste) { let g = null, weit = -1; for (const f of liste) { const d = laenge(f.x - S.x, f.y - S.y); if (d > weit) { weit = d; g = f; } } return g; }
   function glutLegen(S, x, y, n) {
-    const liegt = S.funde.filter(f => f.art === 'glut' && !f.zu), imBild = liegt.filter(f => F.sichtbar(S, f));
-    if (imBild.length >= GLUTVOLL) { zuwachsen(fernste(S, imBild), n); return; }
-    if (liegt.length >= GLUTMENGE) {
-      const g = fernste(S, liegt); let nachbar = null, nah = Infinity;
-      for (const f of liegt) { const d = laenge(f.x - g.x, f.y - g.y); if (f !== g && d < nah) { nah = d; nachbar = f; } }
-      zuwachsen(nachbar, g.n); S.funde.splice(S.funde.indexOf(g), 1);
+    const liegt = S.funde.filter(f => f.art === 'glut' && !f.zu), rot = fernste(S, liegt.filter(f => f.rot && Math.abs(f.x - S.x) < SICHT_X * NAEHE && Math.abs(f.y - S.y) < SICHT_Y * NAEHE));
+    const g = fernste(S, liegt);
+    if (g && g !== rot && liegt.length > 1 && (laenge(g.x - S.x, g.y - S.y) > GLUTWEIT || liegt.length >= GLUTMENGE)) {
+      let ziel = rot, nah = Infinity;
+      if (!rot) for (const f of liegt) { const d = laenge(f.x - S.x, f.y - S.y); if (f !== g && d < nah) { nah = d; ziel = f; } }
+      zuwachsen(ziel, g.n); S.funde.splice(S.funde.indexOf(g), 1);
     }
-    fund(S, 'glut', x, y, n);
+    const imBild = liegt.filter(f => F.sichtbar(S, f));
+    if (imBild.length >= GLUTVOLL) zuwachsen(rot || fernste(S, imBild), n); else fund(S, 'glut', x, y, n);
   }
   // Gold, wie es bei der Zauberin ankommt: Schwerere Nächte lohnen mehr
   const lohn = (S, n) => Math.round(n * (1 + S.W.gold) * Heldin.GRADE[S.grad].lohn);
@@ -545,7 +547,7 @@
   }
 
   G.Nacht = {
-    DT, SCHRITTE, DAUER, TREFFER, SCHONFRIST, INNEHALTEN, haelt, MISCHEN, BREITE, LAUF, MENGE, SICHT_X, SICHT_Y, VERLAUF, ARTEN, ANFUEHRER, EIGENART, SEGEN, SEGENSDAUER, VERGESSEN, REGIE, FENSTER, GOLD, GABEN, FUNDARTEN, GLUTVOLL, GLUTMENGE, glutLegen,
+    DT, SCHRITTE, DAUER, TREFFER, SCHONFRIST, INNEHALTEN, haelt, MISCHEN, BREITE, LAUF, MENGE, SICHT_X, SICHT_Y, VERLAUF, ARTEN, ANFUEHRER, EIGENART, SEGEN, SEGENSDAUER, VERGESSEN, REGIE, FENSTER, GOLD, GABEN, FUNDARTEN, GLUTVOLL, GLUTWEIT, GLUTMENGE, glutLegen,
     neu, schritt, waehlen, mischen, aufgeben, werteNeu, bedarf, verlauf, minute, form, quelleLesen, karteLesen, kartenLegen, truheLegenKarten, vorschau, vollendbar, fehlt, grenze, fensterOffen, aussicht, erreichbar, fuehrtZu, versperrt, drin, wach, platzFrei, offeneWege, offenerWandel, offeneLinsen, gegnerNeu
   };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

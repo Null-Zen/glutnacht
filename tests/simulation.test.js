@@ -5,7 +5,7 @@ const { Stand, KI, Nacht: N, Zauber: Zb } = G;
 
 function pruefen(stand) {
   const S = stand.nacht; endlich(S);
-  assert.ok(S.leben <= S.W.leben + 1e-9); assert.ok(S.gegner.length <= N.MENGE); assert.ok(S.funde.length <= 420, 'Funde ' + S.funde.length); assert.ok(S.wirkungen.length < 500, 'Wirkungen ' + S.wirkungen.length);
+  assert.ok(S.leben <= S.W.leben + 1e-9); assert.ok(S.gegner.length <= N.MENGE); assert.ok(S.funde.length <= N.GLUTMENGE + 120, 'Funde ' + S.funde.length); assert.ok(S.wirkungen.length < 500, 'Wirkungen ' + S.wirkungen.length);
   assert.ok(S.gegner.every(e => e.leben > 0)); assert.equal(new Set(S.gegner.map(e => e.nr)).size, S.gegner.length); assert.ok(S.wirkungen.every(p => S.raenge[p.id]), 'nur wache Zauber wirken');
   assert.equal(Stand.lesen(Stand.schreiben(stand), 1).meldung, '', 'ließe sich jederzeit speichern');
 }

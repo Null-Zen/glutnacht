@@ -230,16 +230,20 @@ test('Die Nacht zählt mit, welcher Gegner wie viel Schaden gemacht hat und wer 
   for (const q of ['toString::nah', 'daemon:x:nah', 'daemon::x', 'daemon', 'daemon::nah:x', '', null]) assert.equal(N.quelleLesen(q), null);
 });
 
-test('Sammelsteine: Ist das Bild voll, wächst der fernste sichtbare Stein, keine Glut geht verloren', () => {
-  const s = stille(3), S = s.nacht, summe = () => S.funde.reduce((a, f) => a + f.n, 0), rote = () => S.funde.filter(f => f.rot); S.funde = []; S.x = S.y = 0;
+test('Sammelstein: Ist das Bild voll, bündelt ein einziger roter Stein alle neue Glut, sehr ferne rückt nach', () => {
+  const s = stille(3), S = s.nacht, summe = () => S.funde.reduce((a, f) => a + f.n, 0), rote = () => S.funde.filter(f => f.rot).map(f => [f.x, f.n]).sort((a, b) => a[0] - b[0]); S.funde = []; S.x = S.y = 0;
   for (let i = 0; i < N.GLUTVOLL; i++) N.glutLegen(S, 100 + i, 0, 1);
-  assert.equal(S.funde.length, N.GLUTVOLL); assert.equal(rote().length, 0, 'bis dahin alles gewöhnlich');
-  N.glutLegen(S, 0, 50, 3); assert.equal(S.funde.length, N.GLUTVOLL); assert.deepEqual(rote().map(f => [f.x, f.n]), [[99 + N.GLUTVOLL, 4]]);
-  S.x = 400; N.glutLegen(S, 400, 50, 2); assert.deepEqual(rote().map(f => [f.x, f.n]).sort((a, b) => a[0] - b[0]), [[100, 3], [99 + N.GLUTVOLL, 4]], 'nach dem Weiterlaufen ein anderer');
-  S.x = 5000; N.glutLegen(S, 5000, 50, 1); assert.equal(rote().length, 2, 'außer Sicht liegt neue Glut wieder gewöhnlich da'); assert.equal(S.funde.length, N.GLUTVOLL + 1);
-  while (S.funde.length < N.GLUTMENGE) N.glutLegen(S, 5000, 100, 1);
-  const vorher = summe(); N.glutLegen(S, 5000, 100, 1); assert.equal(S.funde.length, N.GLUTMENGE, 'der allerfernste macht Platz'); assert.equal(summe(), vorher + 1); assert.ok(!S.funde.some(f => f.x === 100)); assert.equal(S.funde.find(f => f.x === 101).n, 4, 'sein Nachbar übernimmt');
-  const r = S.funde.find(f => f.x === 101), erf = S.erf; S.funde = [r]; S.x = 101; const ev = N.schritt(s, still); assert.ok(ev.some(e => e.a === 'glut' && e.rot)); assert.ok(S.erf + S.stufe > erf + 1 || S.offen || S.phase === 'karten');
+  assert.equal(S.funde.length, N.GLUTVOLL); assert.deepEqual(rote(), [], 'bis dahin alles gewöhnlich');
+  N.glutLegen(S, 0, 50, 3); assert.equal(S.funde.length, N.GLUTVOLL); assert.deepEqual(rote(), [[299, 4]], 'der fernste sichtbare');
+  for (const x of [400, 250, -20, 330]) { S.x = x; N.glutLegen(S, x, 50, 2); } assert.deepEqual(rote(), [[299, 12]], 'wer sich nur bewegt, bekommt keinen zweiten roten Stein');
+  S.funde = S.funde.filter(f => !f.rot); S.funde.push({ art: 'glut', x: 150, y: 9, ax: 150, ay: 9, zu: 0, n: 1 }); S.x = 0; N.glutLegen(S, 0, 50, 5); assert.deepEqual(rote(), [[298, 6]], 'ist er geholt, wird es der nächste fernste');
+  // Außer Sicht liegt neue Glut wieder gewöhnlich da. Noch nicht weit genug fort: Nichts rückt nach
+  S.x = 298 + N.GLUTWEIT - 300; N.glutLegen(S, S.x, 50, 1); assert.equal(S.funde.length, N.GLUTVOLL + 1); assert.deepEqual(rote(), [[298, 6]]);
+  // Sehr weit fort: Je neuer Glut verschwindet der allerfernste Stein, seine Glut geht an den nächstgelegenen, dann bleibt es bei dem
+  S.x = 5000; S.funde.push({ art: 'glut', x: 5100, y: 0, ax: 5100, ay: 0, zu: 0, n: 1 }); const vorher = summe(), zahl = S.funde.length;
+  N.glutLegen(S, 5200, 0, 1); assert.equal(S.funde.length, zahl); assert.equal(summe(), vorher + 1); assert.ok(!S.funde.some(f => f.x === 100), 'der allerfernste ist fort'); assert.deepEqual(rote(), [[298, 6], [5100, 2]]);
+  for (let i = 0; i < 250; i++) { N.glutLegen(S, 5300, 0, 1); } assert.equal(summe(), vorher + 251); assert.ok(S.funde.every(f => f.x > 5000), 'alles ist nachgerückt'); assert.deepEqual(rote().map(f => f[0]), [5100], 'in einen einzigen Stein');
+  const erf = S.erf, r = S.funde.find(f => f.rot); S.stufe = 200; S.funde = [r]; S.x = r.x; const ev = N.schritt(s, still); assert.ok(ev.some(e => e.a === 'glut' && e.rot)); assert.ok(S.erf - erf >= r.n - 1e-9);
 });
 test('Talente in der Nacht: Schutzschleier, Dornenhaut, Freie Wahl, Goldene Hand, Langer Arm, Wissensdurst, Leichtfuß', () => {
   const s = umringt(12, { schonfrist: 0.25 }), S = s.nacht, wann = []; for (let t = 0; t < 60; t++) { const vor = S.leben; N.schritt(s, still); if (S.leben < vor) wann.push(t); }
