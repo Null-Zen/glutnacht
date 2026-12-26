@@ -355,7 +355,7 @@
     else if (r - FUNDE.sog * glueck < 0) fund(S, 'sog', e.x, e.y);
   }
 
-  const heranziehen = S => { for (const g of S.funde) if (g.art === 'glut' && !g.zu) g.zu = 200; };
+  const heranziehen = S => { for (const g of S.funde) if ((g.art === 'glut' || g.art === 'gold') && !g.zu) g.zu = 200; };
   const heilen = (S, n) => { S.leben = Math.min(S.W.leben, S.leben + n); };
   function sammeln(stand, ev) {
     const S = stand.nacht, W = S.W, weite = SAMMELN * (1 + W.sammeln);

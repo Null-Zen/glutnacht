@@ -185,6 +185,13 @@ test('Zweite Evolution am Fenster: wechseln statt Truhe, Rang und Linsen bleiben
   const c = vor(); c.S.orte = c.S.orte.filter(o => o.art !== 'truhe'); assert.equal(N.wechseln(c.s, 'sternenfall'), false, 'ist die Truhe verbraucht, geht es nicht mehr');
 });
 
+test('Sog zieht Glut und Gold heran, Tränke bleiben liegen', () => {
+  const s = stille(5, 'feuerball'), S = s.nacht, f = (art, x) => ({ art, x, y: S.y, ax: x, ay: S.y, n: 3, zu: 0 });
+  S.funde = [f('sog', S.x), f('gold', S.x + 700), f('glut', S.x - 700), f('trank', S.x + 710)]; N.schritt(s, still);
+  assert.deepEqual(S.funde.map(g => [g.art, g.zu > 0]).sort(), [['glut', true], ['gold', true], ['trank', false]]);
+  for (let i = 0; i < 120; i++) { S.schon = 1; N.schritt(s, still); } assert.ok(S.gold >= 3); assert.deepEqual(S.funde.map(g => g.art), ['trank']);
+});
+
 test('Sieg gibt den nächsten Grad frei; das Gold bleibt auch bei einer Niederlage ganz', () => {
   const s = stille(8); s.nacht.gold = 100; N.aufgeben(s); assert.equal(s.profil.gold, 100); assert.equal(s.profil.freierGrad, 0); assert.equal(s.profil.bilanz.naechte, 1);
   s.nacht = null; N.neu(s, 2); s.nacht.zeit = 30 * N.DAUER - 1; s.nacht.regie.i = N.REGIE.length - 1; N.schritt(s, still);

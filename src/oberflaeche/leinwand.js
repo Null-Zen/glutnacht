@@ -356,11 +356,17 @@
   // Gebrochene Strahlen des Prismas: [Abweichung vom Strahl, Farbe]
   const farbstrahlen = (p, w) => Array.from({ length: p.n }, (_, i) => [G.Wirken.faecher(p, i) - p.w, PRISMA[w.bunt ? i % 4 : i % 5]]);
 
+  const brandfleck = () => vorrat('brandfleck', 156, 156, x => { const g = x.createRadialGradient(0, 0, 0, 0, 0, 74); g.addColorStop(0, 'rgba(176,58,14,.62)'); g.addColorStop(0.5, 'rgba(140,38,12,.5)'); g.addColorStop(0.8, 'rgba(96,22,10,.3)'); g.addColorStop(1, 'rgba(60,12,8,0)'); x.fillStyle = g; x.fillRect(-76, -76, 152, 152); });
   const UNTEN = {
     feld(S, p, w, M, da) {
       if (!da(p.x, p.y, p.r)) return;
       const q = Math.min(1, p.rest / p.dauer * 2.5);
       if (p.kalt) { cx.globalAlpha = 0.6 * q; const s = p.r * 2 / 152; stDreh(B.becken_e, p.x, p.y, (p.x + p.y) % 6, s, s); return; }
+      if (!p.stern && w.art === 'feuerwalze') {   // Spur der Walze: versengter Boden mit etwas Glut, die Stücke gehen ineinander über
+        const s = p.r / 60; cx.globalAlpha = 0.5 * q; stDreh(brandfleck(), p.x, p.y, (p.x + p.y) % 6, s, s);
+        for (let i = 0; i < 3; i++) { const g = i * 2.1 + p.x, r = p.r * (0.3 + 0.2 * i), h = 0.42 + 0.08 * Math.sin(uhr * 9 + i * 2 + p.x); cx.globalAlpha = 0.6 * q; stDreh(B.flamme, p.x + Math.cos(g) * r, p.y + Math.sin(g) * r, 0.12 * Math.sin(uhr * 7 + i), 0.42, h); }
+        return;
+      }
       leuchten(B.glutschein, p.x, p.y, p.r * 1.35, 0.75 * q); if (p.stern) flach(drudenfuss('feuer'), p.x, p.y, p.r, 0, q);
       const n = p.stern ? 5 : Math.max(1, Math.min(9, Math.round((p.r / 17) ** 1.6)));
       for (let i = 0; i < n; i++) { const g = i * 2.4 + p.x, r = n > 1 ? p.r * 0.8 * Math.sqrt((i + 0.4) / n) : 0; cx.globalAlpha = q; const h = 0.9 + 0.2 * Math.sin(uhr * 11 + i * 2 + p.x); stDreh(B.flamme, p.x + Math.cos(g) * r, p.y + Math.sin(g) * r - 6 * h, 0.12 * Math.sin(uhr * 8 + i), 0.9, h); }
@@ -586,28 +592,33 @@
     const mitte = { x: X, y: Y, a };
     for (const p of S.wirkungen) if (!(p.warte > 0) && S.W.zauber[p.id]) { const w = G.Wirken.werteVon(S, p); sog(p, w, mitte, da); if (UNTEN[p.art]) UNTEN[p.art](S, p, w, p.fest ? { x: p.x, y: p.y, a: mitte.a } : mitte, da); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
     if (S.panzer) leuchten(B.eisschein, X, Y, G.Wirken.WEHR * (1 + S.W.weite) * 1.2, 0.4 + 0.08 * Math.sin(uhr * 3));
-    // Kleine Funde, Truhen und Schreine
-    const besonders = [];   // Münzen und Sammelsteine liegen über der übrigen Glut
-    for (const f of S.funde) { if (f.rot || f.art === 'gold') { besonders.push(f); continue; } const x = ip(f, 'x'), y = ip(f, 'y'); if (da(x, y, 20)) st(f.art === 'glut' ? (f.n >= 8 ? B.glut3 : f.n > 1 ? B.glut2 : B.glut1) : B[f.art], x, y); }
-    for (const f of besonders) { const x = ip(f, 'x'), y = ip(f, 'y'); if (!da(x, y, 30)) continue; if (f.rot) { const s = 1 + 0.07 * Math.sin(uhr * 4 + f.n); leuchten(B.glutschein, x, y, 58, 0.55 + 0.25 * Math.sin(uhr * 4 + f.n)); stDreh(B.glutrot, x, y, 0, s, s); } else { st(B.gold, x, y); glanz(x + 6, y - 6, (uhr * 0.6 + f.n * 0.37) % 1); } }
+    // Funde und Fenster liegen unter allen Figuren, ebenso der Schein von Truhen, Schreinen und Sammelsteinen. Die Dinge selbst malt schaetze()
+    const besonders = [], rote = [], schaetzeDa = S.orte.filter(o => o.art !== 'fenster' && da(o.x, o.y, 130) && !(fall && o.x === fall.fx && o.y === fall.fy + 70));   // die Truhe am Fenster erst nach der Wahl
+    for (const f of S.funde) { if (f.rot) { if (da(f.x, f.y, 60)) rote.push(f); continue; } if (f.art === 'gold') { besonders.push(f); continue; } const x = ip(f, 'x'), y = ip(f, 'y'); if (da(x, y, 20)) st(f.art === 'glut' ? (f.n >= 8 ? B.glut3 : f.n > 1 ? B.glut2 : B.glut1) : B[f.art], x, y); }
+    for (const f of besonders) { const x = ip(f, 'x'), y = ip(f, 'y'); if (da(x, y, 30)) { st(B.gold, x, y); glanz(x + 6, y - 6, (uhr * 0.6 + f.n * 0.37) % 1); } }   // Münzen über der Glut
     for (const o of S.orte) if (o.art === 'fenster' && da(o.x, o.y, 330)) {   // glimmt zerbrochen und strahlt, wenn es wieder ganz ist
       const f = fensterart(o), ganz = (o.ganz && !(fall && fall.t < FALL.ganz && o.x === fall.fx && o.y === fall.fy)) || !o.birgt, R = ganz ? 320 : 180 + 16 * Math.sin(uhr * (o.waechter ? 7 : 2)), l = B[SCHEIN[f]] || B.goldschein;
       cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = ganz ? 0.9 : 0.55; cx.drawImage(l.c, o.x - R, o.y - 80 - R, 2 * R, 2 * R); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; st(B['fenster_' + f + (ganz ? 1 : 0)], o.x, o.y - 80);
     }
-    for (const o of S.orte) if (o.art !== 'fenster' && da(o.x, o.y, 130) && !(fall && o.x === fall.fx && o.y === fall.fy + 70)) {   // die Truhe am Fenster erst nach der Wahl
-      cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5; cx.drawImage((o.art === 'truhe' ? B.goldschein : B.eisschein).c, o.x - 115, o.y - 125, 230, 230); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; st(B[o.art], o.x, o.y - 10); }
+    for (const o of schaetzeDa) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5; cx.drawImage((o.art === 'truhe' ? B.goldschein : B.eisschein).c, o.x - 115, o.y - 125, 230, 230); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
+    for (const f of rote) leuchten(B.glutschein, ip(f, 'x'), ip(f, 'y'), 58, 0.55 + 0.25 * Math.sin(uhr * 4 + f.n));
 
     for (const p of S.wirkungen) if (!(p.warte > 0) && BODEN[p.art] && S.W.zauber[p.id]) { BODEN[p.art](S, p, G.Wirken.werteVon(S, p), p.fest ? { x: p.x, y: p.y, a: mitte.a } : mitte, da); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
     effekte(true, dt);
 
-    // Figuren von hinten nach vorn
+    // Figuren von hinten nach vorn: erst die Menge, darüber Truhen, Schreine und Sammelsteine, damit man sie im Gedränge findet,
+    // darüber Anführer, Wächter und Endgegner, denn ihre Angriffe muss man kommen sehen
+    const vorn = e => e.art === 'engel' ? 2 : e.elite ? 1 : 0;
+    const schaetze = () => { for (const o of schaetzeDa) st(B[o.art], o.x, o.y - 10); for (const f of rote) { const s = 1 + 0.07 * Math.sin(uhr * 4 + f.n); stDreh(B.glutrot, ip(f, 'x'), ip(f, 'y'), 0, s, s); } };
     reihe.length = 0; const springer = S.gegner.filter(e => e.z && !abgang && da(e.x, e.y, 70)).map(e => [e, sprungbahn(S, e)]).filter(p => p[1]).sort((p, q) => Math.hypot(p[0].x - S.x, p[0].y - S.y) - Math.hypot(q[0].x - S.x, q[0].y - S.y));
     for (const [e, b] of springer) spur(ip(e, 'x'), ip(e, 'y'), b, 1);
     for (const e of S.gegner) {
       if (abgang && abgang.sieg && (abgang.weg.has(e.nr) || Math.hypot(e.x - X, e.y - Y) < abgang.r)) { if (!abgang.weg.has(e.nr)) { abgang.weg.add(e.nr); splittern(e.x, e.y, FARBEN[e.art], 4, 120, 6); } continue; }
       e.art === 'engel' || da(ip(e, 'x'), ip(e, 'y'), 70) ? reihe.push(e) : 0; }
-    reihe.sort((p, q) => (p.art === 'engel') - (q.art === 'engel') || p.y - q.y);   // der Endgegner steht immer vor der Menge
+    reihe.sort((p, q) => vorn(p) - vorn(q) || p.y - q.y);
+    let gelegt = false;
     for (const e of reihe) {
+      if (!gelegt && vorn(e)) { schaetze(); gelegt = true; }
       const [x, y] = druck(ip(e, 'x'), ip(e, 'y'), X, Y);
       const bild = e.art + (e.elite ? '!' : ''), s = B[bild + (e.starr > 0 ? '_e' : e.wund ? '_w' : e.lang > 0 ? '_k' : '')];
       const fuss = Math.max(e.r + 3, s.h * 0.44);   // so weit reicht die Figur unter ihre Mitte, der Trefferkreis sitzt im Körper
@@ -633,6 +644,7 @@
       }
       if (e.elite && e.leben < e.voll) { const b = 58, Y0 = y + fuss - s.h - 6; cx.fillStyle = BLEI; cx.fillRect(x - b / 2 - 1.5, Y0 - 1.5, b + 3, 7); cx.fillStyle = '#ff3b57'; cx.fillRect(x - b / 2, Y0, b * Math.max(0, e.leben / e.voll), 4); }
     }
+    if (!gelegt) schaetze();
     // Auch im Gedränge soll man den Sprung kommen sehen: Bahn und Glut liegen zart über den Figuren, die Bahn aber nur bei
     // den sechs nächsten, sonst wird spät in der Nacht alles rot
     springer.forEach(([e, b], i) => {
@@ -711,5 +723,5 @@
   }
   const leeren = () => { fx = []; scherben = []; beben = 0; schmerz = 0; abgang = fall = null; };
 
-  G.Leinwand = { anlegen, groesse, malen, ereignis, leeren, sparen, stick, gezeigt, frei, randplatz, sprungbahn, ABGANG, FALL, bereit: () => bereit, voll: () => feinheit >= 2 };
+  G.Leinwand = { anlegen, groesse, malen, ereignis, leeren, sparen, stick, gezeigt, frei, randplatz, sprungbahn, MITTE, ABGANG, FALL, bereit: () => bereit, voll: () => feinheit >= 2 };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

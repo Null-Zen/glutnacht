@@ -206,6 +206,22 @@ test('Pfeile: von mehreren Truhen wird nur die nächste gezeigt, dazu Schrein un
   } finally { await s.ende(); }
 });
 
+test('Ebenen: Truhe, Schrein und Sammelstein liegen über der Menge, aber unter Anführern, Wächtern und dem Endgegner', { timeout: 40000 }, async () => {
+  const s = await starten();
+  try {
+    const l = await s.lesen(() => {
+      const G = Glutnacht, L = G.Leinwand, st = G.Stand.neu(3); G.Nacht.neu(st, 4, 'feuerball'); const S = st.nacht, c = document.querySelector('canvas'), aus = {}; S.zeit = 9000;
+      const bild = (ding, wer) => { L.leeren(); S.orte = []; S.funde = []; S.gegner = []; S.feind = []; S.wirkungen = []; S.endgegner = 0;
+        if (ding === 'glut') S.funde = [{ art: 'glut', x: 100, y: -90, ax: 100, ay: -90, n: 700, rot: true, zu: 0 }]; else S.orte = [{ art: ding, x: 100, y: -80, segen: ding === 'schrein' ? 'eile' : '' }];
+        if (wer) { const e = G.Nacht.gegnerNeu(S, wer === 'engel' ? 'engel' : 'daemon', 100, -88, wer === 'anfuehrer' ? 'eisig' : undefined); Object.assign(e, { x: 100, y: -88, ax: 100, ay: -88, seit: 0 }); }
+        L.malen(st, 1, 0);
+        const k = c.width / G.Nacht.BREITE, Y = Math.round(L.MITTE * c.height - 90 * k), X = Math.round(c.width / 2 + 100 * k); return [...c.getContext('2d').getImageData(X - 3, Y - 3, 6, 6).data].join(); };
+      for (const ding of ['truhe', 'schrein', 'glut']) { const leer = bild(ding); aus[ding] = ['menge', 'anfuehrer', 'engel'].map(w => bild(ding, w) === leer); } return aus;
+    });
+    for (const ding in l) assert.deepEqual(l[ding], [true, false, false], ding + ': gleich zu sehen hinter Menge, Anführer, Endgegner'); assert.deepEqual(s.fehler, []);
+  } finally { await s.ende(); }
+});
+
 test('Zeichen am Rand liegen nie unter der Anzeige, auch mit Kameraaussparung, Segen und Endgegner', { timeout: 40000 }, async () => {
   for (const [breite, hoehe, oben] of [[428, 926, 68], [375, 667, 14]]) {
     const s = await starten(); try {
