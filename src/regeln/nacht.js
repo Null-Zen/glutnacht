@@ -205,7 +205,7 @@
         ev.push({ a: 'ansage', text: 'Sie kreisen dich ein' });
       } else if (was === 'anfuehrer') {
         const [x, y] = rand(S), art = Z.waehle(S, m < 3 ? ['daemon'] : ['daemon', 'gargoyle', 'vampir']);
-        if (gegnerNeu(S, art, x, y, Z.waehle(S, EIGENART))) ev.push({ a: 'anfuehrer' });
+        const e = gegnerNeu(S, art, x, y, Z.waehle(S, EIGENART)); if (e) ev.push({ a: 'anfuehrer', eigenart: e.elite });
       } else {
         S.gegner = S.gegner.slice(0, MENGE - 1);   // für ihn ist immer Platz
         S.endgegner = gegnerNeu(S, 'engel', S.x, S.y - SICHT_Y * 0.9).nr;

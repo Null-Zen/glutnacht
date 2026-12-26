@@ -424,7 +424,8 @@
       if (w.breit) { leuchten(B.gelb, M.x, M.y, 120, 0.7 * q); band(M.x, M.y, g, 26, w.radius, w.breit * (0.5 + 0.5 * q), SONNE, 0.92 * q); return; }
       leuchten(B.gelb, M.x, M.y, w.radius * 1.1, (w.scheibe ? 0.75 : 0.35) * q);
       for (let i = 0; i < w.anzahl; i++) band(M.x, M.y, g + i / w.anzahl * 6.283, 30, w.radius, 8, w.scheibe ? MITTAG : SONNE, 0.88 * q);
-      cx.globalAlpha = 0.85 * q; cx.strokeStyle = BLEI; cx.lineWidth = 7; cx.beginPath(); cx.arc(M.x, M.y, w.radius + 4, 0, 6.283); cx.stroke(); cx.strokeStyle = w.scheibe ? '#ff9a2b' : '#ffcf45'; cx.lineWidth = 3.4; cx.setLineDash([w.radius * 0.3, 4]); cx.lineDashOffset = -g * w.radius; cx.stroke(); cx.setLineDash([]);
+      if (!w.scheibe) return;   // nur wo auch zwischen den Strahlen alles brennt, zeigt ein Rand, wie weit
+      cx.globalAlpha = 0.85 * q; cx.strokeStyle = BLEI; cx.lineWidth = 7; cx.beginPath(); cx.arc(M.x, M.y, w.radius + 4, 0, 6.283); cx.stroke(); cx.strokeStyle = '#ff9a2b'; cx.lineWidth = 3.4; cx.setLineDash([w.radius * 0.3, 4]); cx.lineDashOffset = -g * w.radius; cx.stroke(); cx.setLineDash([]);
     },
     prisma(S, p, w, M) {
       const q = auftauchen(p, 6), g = strahlform(p, M.a), l = p.l || G.Wirken.STRAHL; band(M.x, M.y, g, 26, l, w.radius * (0.4 + 0.6 * q), ['#fff6c9', '#ffe97a'], 0.92 * q);

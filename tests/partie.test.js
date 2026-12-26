@@ -90,6 +90,16 @@ test('Zweite Evolution am Fenster: wechseln oder behalten und eine Truhe nehmen'
   } finally { await s.ende(); }
 });
 
+test('Ein Anführer wird angekündigt, und die Ansage wartet, solange eine Auswahl offen ist', { timeout: 40000 }, async () => {
+  const st = G.Stand.neu(3); G.Nacht.neu(st, 4, 'feuerball'); const N = st.nacht; st.profil.bilanz.naechte = 1; N.zeit = 60 * G.Nacht.SCHRITTE - 5; Object.assign(N.regie, { naechste: 1e4, schrein: 1e4, i: 0, fenster: 1 });
+  const s = await starten({ stand: G.Stand.schreiben(st) }), { p, tippen, lesen } = s, an = () => lesen(() => document.querySelector('#ansage').classList.contains('an'));
+  try {
+    await tippen('[data-tat=fortsetzen]'); await p.waitForFunction(() => /^Ein (flinker|dorniger|eisiger) Anführer naht$/.test(document.querySelector('#ansage').textContent)); assert.ok(await lesen(() => { const S = Glutnacht.App.A.stand.nacht, e = S.gegner.find(e => e.elite); S.schon = 1e4; return { flink: 'flinker', dornig: 'dorniger', eisig: 'eisiger' }[e.elite] === document.querySelector('#ansage').textContent.split(' ')[1]; }));
+    await lesen(() => Glutnacht.App.pausieren()); assert.equal(await p.locator('#ansage').isVisible(), false); await p.waitForTimeout(3600); assert.ok(await an(), 'wartet'); await tippen('[data-tat=weiter]'); assert.ok(await p.locator('#ansage').isVisible());
+    await p.waitForFunction(() => !document.querySelector('#ansage').classList.contains('an'), null, { timeout: 6000 }); assert.deepEqual(s.fehler, []);
+  } finally { await s.ende(); }
+});
+
 test('Zugeschlossenes Fenster: Hinweis und Truhe, wenn beide Evolutionen des Zaubers bekannt sind', { timeout: 60000 }, async () => {
   const st = G.Stand.neu(3); st.profil.wege.feuerwalze = st.profil.wege.sternenfall = true; G.Nacht.neu(st, 4, 'feuerball'); const N = st.nacht; Object.assign(N.regie, { naechste: 1e4, schrein: 1e4, i: 99, fenster: 1 });
   N.orte = [{ art: 'fenster', x: 420, y: 0, segen: '', von: 'feuerball', birgt: '', waechter: 0, rest: 1, ganz: false, nah: false }];

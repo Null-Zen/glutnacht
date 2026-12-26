@@ -42,7 +42,7 @@
     $('lager').hidden = !lager; $('anzeige').hidden = lager; $('feld').style.visibility = lager ? 'hidden' : 'visible';
     $('lager').innerHTML = lager ? M.lager(A.stand, A) : '';
     $('fenster').innerHTML = A.fenster ? M[A.fenster](A.stand, A) : '';
-    $('fenster').hidden = !A.fenster;
+    $('fenster').hidden = !A.fenster; $('ansage').hidden = lager || !!A.fenster;
     $('blatt').innerHTML = M.blatt(A.stand, A); $('blatt').hidden = !$('blatt').innerHTML;
     document.querySelectorAll('.rollen').forEach((e, i) => { e.scrollTop = rollen[(e.dataset.rolle || '') + A.reiter + A.unter + i] || 0; });
     if (!lager) anzeige(true);
@@ -52,8 +52,10 @@
     while (m.children.length > 3) m.firstChild.remove();
     setTimeout(() => e.remove(), 2600);
   }
-  let ansageUhr = 0;
-  function ansagen(text, kl) { const e = $('ansage'); e.textContent = text; e.className = 'an ' + (kl || ''); clearTimeout(ansageUhr); if (kl !== 'lang') ansageUhr = setTimeout(() => { e.className = ''; }, 2400); }
+  let ansageRest = 0;
+  // Steht so lange im Bild, wie die Nacht läuft: Öffnet sich eine Auswahl, wartet der Text und ist danach noch zu lesen
+  function ansagen(text, kl) { const e = $('ansage'); e.textContent = text; e.className = 'an ' + (kl || ''); ansageRest = kl === 'lang' ? Infinity : kl === 'gefahr' ? 3.2 : 2.4; }
+  function ansageAltern(dt) { if (ansageRest > 0 && (ansageRest -= dt) <= 0) $('ansage').className = ''; }
 
   const alt = {}; let hudLage = '';
   function setzen(id, wert, art) { if (alt[id] === wert) return; alt[id] = wert; const e = $(id); if (art === 'breite') e.style.transform = 'scaleX(' + wert + ')'; else if (art === 'html') e.innerHTML = wert; else if (art === 'weg') e.hidden = wert; else e.textContent = wert; }
@@ -120,6 +122,7 @@
     try {
       const S = A.stand.nacht;
       if (abgang) { L.malen(A.stand, 1, dt); abgang -= dt; if (abgang <= 0) { abgang = 0; oeffnen('ende'); } return; }
+      if (!A.fenster) ansageAltern(dt);
       if (A.fund && !A.fenster) { fallen(dt); return; }
       if (!A.fenster && quer.matches) pausieren();
       if (!A.fenster) {
@@ -143,9 +146,9 @@
   function ereignis(e, S) {
     L.ereignis(e, S, A.stand.optionen); if (e.a !== 'fenster') T.ereignis(e);
     if (e.a === 'ansage') ansagen(e.text);
-    else if (e.a === 'anfuehrer') ansagen('Ein Anführer naht');
+    else if (e.a === 'anfuehrer') ansagen(`Ein ${{ flink: 'flinker', dornig: 'dorniger', eisig: 'eisiger' }[e.eigenart]} Anführer naht`, 'gefahr');
     else if (e.a === 'endgegner') ansagen('Der Himmel reißt auf', 'gross');
-    else if (e.a === 'waechter') ansagen('Der Wächter erwacht');
+    else if (e.a === 'waechter') ansagen('Der Wächter erwacht', 'gefahr');
     else if (e.a === 'fenster') { A.fund = e; gefallen = 0; stickAus(); anzeige(); speichern(); } else if (e.a === 'fensterwartet') ansagen(`Öffnet sich, sobald ${G.Zauber.ZAUBER[e.von].name} Rang ${G.Zauber.SCHWELLE.weg} hat`); else if (e.a === 'fensterzu') ansagen(`Von ${G.Zauber.ZAUBER[e.von].name} kennst du schon beide Evolutionen`);
     else if (e.a === 'schrein') ansagen(N.SEGEN[e.segen].name + ': ' + N.SEGEN[e.segen].text);
     else if (e.a === 'wiederkehr') ansagen('Du stehst wieder auf');
