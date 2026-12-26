@@ -159,12 +159,23 @@
   const platzFrei = S => Object.keys(S.raenge).length < Zauber.PLAETZE;
   const truheLegen = (S, x, y) => S.orte.push({ art: 'truhe', x, y, segen: '' });
   // Der Wächter ist besiegt: Der Weg gehört der Zauberin für immer, und sein Zauber entwickelt sich sofort. Hat er heute schon
-  // einen Weg, liegt dafür eine Truhe da
-  function fensterGanz(stand, o, ev) {
+  // einen Weg, liegt dafür eine Truhe da, und sie darf sie gegen den neuen Weg tauschen, siehe wechseln. e: der Wächter
+  function fensterGanz(stand, o, e, ev) {
     const S = stand.nacht, weg = o.birgt, von = o.von, geht = !S.wege[von];
     o.ganz = true; o.waechter = 0; stand.profil.wege[weg] = true; S.entdeckt.push(weg);
     if (geht) { Object.assign(S, mitKarte(S, weg)); umgestaltet(S, von); werteNeu(stand); } else truheLegen(S, o.x, o.y + 70);
-    ev.push({ a: 'fenster', weg, entwickelt: geht, x: o.x, y: o.y });
+    ev.push({ a: 'fenster', weg, entwickelt: geht, x: o.x, y: o.y, wx: e.x, wy: e.y });
+  }
+  // Statt der Truhe am Fenster nimmt der Zauber gleich seinen anderen Weg. Rang und Linsen bleiben, eine Vollendung des alten Wegs nicht.
+  // Geht nur für den Weg, den sie zuletzt entdeckt hat, und nur, solange die Truhe noch zu haben ist
+  function wechseln(stand, weg) {
+    const S = stand.nacht; if (!S || S.phase === 'ende' || S.entdeckt[S.entdeckt.length - 1] !== weg) return false;
+    const von = WEGE[weg].von, o = S.orte.find(x => x.art === 'fenster' && x.ganz && x.birgt === weg); if (!o || !S.wege[von] || S.wege[von] === weg) return false;
+    const truhe = S.orte.find(x => x.art === 'truhe' && x.x === o.x && x.y === o.y + 70);
+    if (truhe) S.orte = S.orte.filter(x => x !== truhe); else if (S.truhen > 0) S.truhen--; else return false;   // stand sie darauf, hat sie die Truhe schon
+    delete S.wandel[von]; Object.assign(S, mitKarte(S, weg)); umgestaltet(S, von); werteNeu(stand);
+    if (S.phase === 'karten') weiter(stand);
+    return true;
   }
   function regie(stand, ev) {
     const S = stand.nacht, m = minute(S), R = S.regie, V = verlauf(m);
@@ -324,13 +335,13 @@
   function gestorben(stand, e, ev) {
     const S = stand.nacht, streu = () => Z.zwischen(S, -26, 26);
     S.besiegt++;
-    ev.push({ a: 'tod', art: e.art, x: e.x, y: e.y, r: e.r, elite: !!e.elite });
+    ev.push({ a: 'tod', art: e.art, x: e.x, y: e.y, r: e.r, elite: !!e.elite, waechter: !!e.waechter });
     F.ueberspringen(S, e, ev); Wirken.zerspringen(S, e, ev); Wirken.beseelen(S, e, ev);
     if (e.art === 'engel') { ende(stand, true, ev); return; }
     if (e.elite) {
       // Der Weg zum Fenster kostet Zeit. Sein Wächter lässt darum mehr Glut zurück
       for (let i = 0; i < (e.waechter ? 10 : 6); i++) glutLegen(S, e.x + streu(), e.y + streu(), e.waechter ? 6 + Math.floor(minute(S) * 3) : 5 + Math.floor(minute(S)));
-      if (e.waechter) { const o = S.orte.find(x => x.art === 'fenster' && x.waechter === e.nr); if (o) fensterGanz(stand, o, ev); return; }
+      if (e.waechter) { const o = S.orte.find(x => x.art === 'fenster' && x.waechter === e.nr); if (o) fensterGanz(stand, o, e, ev); return; }
       S.anfuehrer++; truheLegen(S, e.x, e.y);
       if (Z.chance(S, 0.5)) fund(S, 'trank', e.x + streu(), e.y + streu());
       return;
@@ -548,6 +559,6 @@
 
   G.Nacht = {
     DT, SCHRITTE, DAUER, TREFFER, SCHONFRIST, INNEHALTEN, haelt, MISCHEN, BREITE, LAUF, MENGE, SICHT_X, SICHT_Y, VERLAUF, ARTEN, ANFUEHRER, EIGENART, SEGEN, SEGENSDAUER, VERGESSEN, REGIE, FENSTER, GOLD, GABEN, FUNDARTEN, GLUTVOLL, GLUTWEIT, GLUTMENGE, glutLegen,
-    neu, schritt, waehlen, mischen, aufgeben, werteNeu, bedarf, verlauf, minute, form, quelleLesen, karteLesen, kartenLegen, truheLegenKarten, vorschau, vollendbar, fehlt, grenze, fensterOffen, aussicht, erreichbar, fuehrtZu, versperrt, drin, wach, platzFrei, offeneWege, offenerWandel, offeneLinsen, gegnerNeu
+    neu, schritt, waehlen, wechseln, mischen, aufgeben, werteNeu, bedarf, verlauf, minute, form, quelleLesen, karteLesen, kartenLegen, truheLegenKarten, vorschau, vollendbar, fehlt, grenze, fensterOffen, aussicht, erreichbar, fuehrtZu, versperrt, drin, wach, platzFrei, offeneWege, offenerWandel, offeneLinsen, gegnerNeu
   };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

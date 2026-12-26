@@ -17,7 +17,7 @@
   const PRISMA = ['#ff5a72', '#6fa8ff', '#b48cf5', '#2fd6a0', '#ffb52e'];   // die ersten vier in der Reihenfolge der Wirkungen des Regenbogens
   const SCHEIN = { feuer: 'glutschein', eis: 'eisschein', blitz: 'lila', wasser: 'gruen', licht: 'gelb', klinge: 'silber' }, elementVon = p => G.Zauber.ZAUBER[p.id].element;
   const fensterart = o => G.Zauber.ZAUBER[o.von].element;
-  let cv, cx, px = 2, breit = 428, hoch = 926, zoom = 1, B = {}, fx = [], scherben = [], uhr = 0, beben = 0, schmerz = 0, bereit = false, abgang = null;
+  let cv, cx, px = 2, breit = 428, hoch = 926, zoom = 1, B = {}, fx = [], scherben = [], uhr = 0, beben = 0, schmerz = 0, bereit = false, abgang = null, fall = null;
   const stick = { an: false, x: 0, y: 0, kx: 0, ky: 0 };
 
   // ---------- Bilder vorbereiten ----------
@@ -224,6 +224,35 @@
     abgang.bruch = true; beben = 7; scherben = []; fx = [];
     splittern(X, Y, GLAS, 34, 330, 15); splittern(X, Y, GLAS, 30, 170, 9); for (const s of scherben) s.l *= 1.7; splitterring(X, Y, 150, FEUER, 0.55, 28);
   }
+  // Der Wächter fällt: Alles steht still, Risse laufen durch ihn, er zerspringt, und seine Scherben fliegen ins Fenster und machen es ganz.
+  // Sekunden: wann er zerspringt, wann das Fenster ganz ist, wann alles vorbei ist. app.js hält das Spiel so lange an
+  const FALL = { bruch: 0.6, ganz: 1.35, dauer: 1.9 };
+  const RISSE = Array.from({ length: 9 }, (_, i) => { let w = i / 9 * 6.283 + (i % 2) * 0.25, x = 0, y = 0; return Array.from({ length: 4 }, (_, k) => { w += ((i * 7 + k * 5) % 5 - 2) * 0.2; x += Math.cos(w) * 11; y += Math.sin(w) * 12; return [x, y]; }); });
+  function fallBild(X, Y, hb, ho, hu, dt) {
+    const f = fall, vor = f.t; f.t += dt; const t = f.t, farben = SPLITTER[f.element].concat('#8ba0b8', '#50617a'), schein = B[SCHEIN[f.element]] || B.goldschein;
+    cx.fillStyle = `rgba(6,7,13,${0.5 * Math.min(grenze(t / 0.25), grenze((FALL.dauer - t) / 0.3))})`; cx.fillRect(X - hb - 20, Y - ho - 20, 2 * hb + 40, ho + hu + 40);
+    if (t < FALL.bruch) {
+      const q = t / FALL.bruch, x = f.x + zufall(-2.5, 2.5) * q, y = f.y + zufall(-2, 2) * q;
+      leuchten(schein, x, y, 60 + 70 * q, 0.9 * q); st(B[q > 0.75 ? 'gargoyle!_w' : 'gargoyle!'], x, y);
+      cx.lineJoin = cx.lineCap = 'round';
+      for (const [farbe, b] of [[BLEI, 5], ['#fffbe8', 2.2]]) { cx.strokeStyle = farbe; cx.lineWidth = b; cx.beginPath(); for (const r of RISSE) { cx.moveTo(x, y); const n = grenze(q * 1.25) * r.length; r.forEach(([a, c], k) => { if (k < n) cx.lineTo(x + a * Math.min(1, n - k), y + c * Math.min(1, n - k)); }); } cx.stroke(); }
+      return;
+    }
+    if (vor < FALL.bruch) {
+      beben = 8; const n = scherben.length; splittern(f.x, f.y, farben, 30, 300, 14); splittern(f.x, f.y, farben, 26, 150, 9); for (const s of scherben.slice(n)) s.l *= 1.5;
+      splitterring(f.x, f.y, 130, SPLITTER[f.element], 0.5, 26);
+    }
+    if (t < FALL.bruch + 0.35) leuchten(schein, f.x, f.y, 190, 1 - (t - FALL.bruch) / 0.35);
+    // Die Scherben steigen im Bogen ins Fenster
+    for (let i = 0; i < 22 && t < FALL.ganz; i++) {
+      const ab = FALL.bruch + 0.05 + (i % 11) * 0.022, q = grenze((t - ab) / (FALL.ganz - ab)), s = q * q * (3 - 2 * q), a = i * 2.4, r = 26 + (i * 17) % 60, bogen = Math.sin(Math.PI * q);
+      const x = f.x + (f.fx - f.x) * s + Math.cos(a) * r * bogen, y = f.y + (f.fy - 80 - f.y) * s + Math.sin(a) * r * bogen - 30 * bogen;
+      cx.globalAlpha = 1; stDreh(splitterbild(farben[i % farben.length], i % 3), x, y, a + t * 9, 1.3 - 0.5 * q, 1.3 - 0.5 * q);
+    }
+    if (vor < FALL.ganz && t >= FALL.ganz) { splitterring(f.fx, f.fy - 80, 260, SPLITTER[f.element], 0.9, 40); splittern(f.fx, f.fy - 80, ['#fff6c9', '#ffcf45', '#8fe4ff'], 26, 230, 9); beben = 4; }
+    if (t >= FALL.ganz) leuchten(schein, f.fx, f.fy - 80, 300, grenze((FALL.dauer - t) / 0.5));
+    if (t >= FALL.dauer) fall = null;
+  }
   // Beim Zerspringen weicht das Gedränge zurück: nur im Bild, der Spielstand bleibt, wie er ist
   function druck(x, y, X, Y) {
     if (!abgang || !abgang.bruch) return [x, y];
@@ -263,7 +292,7 @@
         } });
         return;
       }
-      case 'tod': splittern(e.x, e.y, FARBEN[e.art], e.art === 'engel' ? 60 : e.elite ? 26 : 6, e.art === 'engel' ? 340 : e.elite ? 220 : 130, e.elite || e.art === 'engel' ? 9 : 6); if (e.elite) beben = Math.max(beben, 5); if (e.art === 'engel') beben = 14; return;
+      case 'tod': if (e.waechter) return; splittern(e.x, e.y, FARBEN[e.art], e.art === 'engel' ? 60 : e.elite ? 26 : 6, e.art === 'engel' ? 340 : e.elite ? 220 : 130, e.elite || e.art === 'engel' ? 9 : 6); if (e.elite) beben = Math.max(beben, 5); if (e.art === 'engel') beben = 14; return;
       case 'ende': abgang = { t: 0, sieg: e.sieg, r: 0, weg: new Set() }; schmerz = e.sieg ? 0 : 1; return;
       case 'verletzt': schmerz = 1; beben = Math.max(beben, 3 + Math.min(5, e.n / 6)); return;
       case 'vergeltung': splitterring(e.x, e.y, 46, ['#e6edf9', '#a9b9d8', '#ffcf45'], 0.28, 14); return;
@@ -295,7 +324,7 @@
       case 'entwickelt': splitterring(S.x, S.y, 170, SPLITTER[e.element], 0.8, 34); return;
       case 'waechter': splitterring(e.x, e.y - 20, 110, ['#8ba0b8', '#50617a', '#ffcf45'], 0.6, 24); splittern(e.x, e.y - 40, ['#8ba0b8', '#50617a', '#5ff0ff'], 14, 170, 8); beben = Math.max(beben, 5); return;
       case 'fensterzu': splitterring(e.x, e.y + 70, 90, GOLD, 0.6, 16); return;
-      case 'fenster': splitterring(e.x, e.y - 80, 260, SPLITTER[G.Zauber.WEGE[e.weg].element], 1, 40); splittern(e.x, e.y - 80, ['#fff6c9', '#ffcf45', '#8fe4ff'], 26, 230, 9); return;
+      case 'fenster': fall = { t: 0, x: e.wx, y: e.wy, fx: e.x, fy: e.y, element: G.Zauber.WEGE[e.weg].element }; return;
       case 'aufstieg': splitterring(S.x, S.y, 110, FEUER, 0.7, 24); return;
     }
   }
@@ -562,10 +591,11 @@
     for (const f of S.funde) { if (f.rot || f.art === 'gold') { besonders.push(f); continue; } const x = ip(f, 'x'), y = ip(f, 'y'); if (da(x, y, 20)) st(f.art === 'glut' ? (f.n >= 8 ? B.glut3 : f.n > 1 ? B.glut2 : B.glut1) : B[f.art], x, y); }
     for (const f of besonders) { const x = ip(f, 'x'), y = ip(f, 'y'); if (!da(x, y, 30)) continue; if (f.rot) { const s = 1 + 0.07 * Math.sin(uhr * 4 + f.n); leuchten(B.glutschein, x, y, 58, 0.55 + 0.25 * Math.sin(uhr * 4 + f.n)); stDreh(B.glutrot, x, y, 0, s, s); } else { st(B.gold, x, y); glanz(x + 6, y - 6, (uhr * 0.6 + f.n * 0.37) % 1); } }
     for (const o of S.orte) if (o.art === 'fenster' && da(o.x, o.y, 330)) {   // glimmt zerbrochen und strahlt, wenn es wieder ganz ist
-      const f = fensterart(o), ganz = o.ganz || !o.birgt, R = ganz ? 320 : 180 + 16 * Math.sin(uhr * (o.waechter ? 7 : 2)), l = B[SCHEIN[f]] || B.goldschein;
+      const f = fensterart(o), ganz = (o.ganz && !(fall && fall.t < FALL.ganz && o.x === fall.fx && o.y === fall.fy)) || !o.birgt, R = ganz ? 320 : 180 + 16 * Math.sin(uhr * (o.waechter ? 7 : 2)), l = B[SCHEIN[f]] || B.goldschein;
       cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = ganz ? 0.9 : 0.55; cx.drawImage(l.c, o.x - R, o.y - 80 - R, 2 * R, 2 * R); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; st(B['fenster_' + f + (ganz ? 1 : 0)], o.x, o.y - 80);
     }
-    for (const o of S.orte) if (o.art !== 'fenster' && da(o.x, o.y, 130)) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5; cx.drawImage((o.art === 'truhe' ? B.goldschein : B.eisschein).c, o.x - 115, o.y - 125, 230, 230); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; st(B[o.art], o.x, o.y - 10); }
+    for (const o of S.orte) if (o.art !== 'fenster' && da(o.x, o.y, 130) && !(fall && o.x === fall.fx && o.y === fall.fy + 70)) {   // die Truhe am Fenster erst nach der Wahl
+      cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5; cx.drawImage((o.art === 'truhe' ? B.goldschein : B.eisschein).c, o.x - 115, o.y - 125, 230, 230); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; st(B[o.art], o.x, o.y - 10); }
 
     for (const p of S.wirkungen) if (!(p.warte > 0) && BODEN[p.art] && S.W.zauber[p.id]) { BODEN[p.art](S, p, G.Wirken.werteVon(S, p), p.fest ? { x: p.x, y: p.y, a: mitte.a } : mitte, da); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
     effekte(true, dt);
@@ -610,6 +640,7 @@
       cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.95; cx.drawImage(B.rot.c, x - R, y - R, 2 * R, 2 * R); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
     });
     if (abgang && !abgang.sieg) abgangVor(X, Y, hb, ho, hu);
+    if (fall && !abgang) { fallBild(X, Y, hb, ho, hu, dt); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
     if (!abgang || !abgang.bruch) zauberin(S, X, Y);   // immer obenauf, damit sie im Gedränge sichtbar bleibt
     for (const p of S.wirkungen) if (!(p.warte > 0) && OBEN[p.art] && S.W.zauber[p.id]) { OBEN[p.art](S, p, G.Wirken.werteVon(S, p), p.fest ? { x: p.x, y: p.y, a: mitte.a } : mitte, da); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
     // Scherben und Effekte
@@ -678,7 +709,7 @@
       cx.drawImage(s.c, zx - s.w / 2, zy - s.h / 2, s.w, s.h);
     }
   }
-  const leeren = () => { fx = []; scherben = []; beben = 0; schmerz = 0; abgang = null; };
+  const leeren = () => { fx = []; scherben = []; beben = 0; schmerz = 0; abgang = fall = null; };
 
-  G.Leinwand = { anlegen, groesse, malen, ereignis, leeren, sparen, stick, gezeigt, frei, randplatz, sprungbahn, ABGANG, bereit: () => bereit, voll: () => feinheit >= 2 };
+  G.Leinwand = { anlegen, groesse, malen, ereignis, leeren, sparen, stick, gezeigt, frei, randplatz, sprungbahn, ABGANG, FALL, bereit: () => bereit, voll: () => feinheit >= 2 };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

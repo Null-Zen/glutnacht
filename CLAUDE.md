@@ -19,7 +19,8 @@
   Anführer geben Linsen und ab Rang 8 Verwandlungen. Unbekannte Wege stecken in Fenstern.
 - **Eine Nacht** dauert 11 Minuten, dann kommt der Endgegner. In Minute 1, 3, 5, 7 und 9 kommt ein Anführer mit Truhe.
 - **Zerbrochenes Fenster:** eines je Nacht, ab Minute 2. Es gehört zum Zauber mit dem höchsten Rang, dem noch ein Weg fehlt,
-  und öffnet sich, sobald er Rang 4 hat. Es lässt einen seiner fehlenden Wege entdecken und entwickelt ihn sofort. Ist heute
+  und öffnet sich, sobald er Rang 4 hat. Es lässt einen seiner fehlenden Wege entdecken und entwickelt ihn sofort. Hat er heute schon einen Weg, wählt der Spieler:
+  wechseln (Rang und Linsen bleiben) oder behalten und eine Truhe nehmen. Solange der Wächter zerspringt, steht das Spiel still. Ist heute
   nichts mehr zu entdecken, ist es zu und gibt nur eine Truhe: Andere Zauber auszuprobieren lohnt sich.
 - **Namen im Spiel:** Ein Weg heißt für den Spieler „Evolution“, eine Verwandlung „Vollendung“. Im Code bleibt es bei `weg` und
   `wandel`, weil Spielstände diese Namen enthalten.

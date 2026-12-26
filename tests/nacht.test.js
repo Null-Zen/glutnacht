@@ -176,6 +176,15 @@ test('Fenster geschafft: Der Weg gehört ihr für immer, der Zauber entwickelt s
   N.aufgeben(s); assert.deepEqual(Object.keys(s.profil.wege), S.entdeckt, 'bleibt auch nach einer verlorenen Nacht'); s.nacht = null; N.neu(s, 2); assert.deepEqual([s.nacht.wege, s.nacht.linsen, s.nacht.entdeckt], [{}, {}, []], 'aber jede Nacht beginnt neu');
 });
 
+test('Zweite Evolution am Fenster: wechseln statt Truhe, Rang und Linsen bleiben', () => {
+  const vor = (mehr = {}) => { const s = stille(5, 'feuerball'), S = setzen(s, Object.assign({ raenge: { feuerball: 6 }, wege: { feuerball: 'feuerwalze' }, linsen: { feuerball: ['bannlinse', 'streulinse'] } }, mehr)); Object.assign(S, { funde: [], orte: [{ art: 'fenster', x: S.x + 300, y: S.y, segen: '', von: 'feuerball', birgt: 'sternenfall', waechter: 0, rest: 1, ganz: false, nah: false }] }); N.schritt(s, still); const e = S.gegner.find(g => g.waechter); e.leben = 0; const ev = N.schritt(s, still), f = ev.find(x => x.a === 'fenster'); assert.ok(Math.hypot(f.wx - e.x, f.wy - e.y) < 1, 'sagt, wo der Wächter fiel'); assert.ok(ev.some(x => x.a === 'tod' && x.waechter)); return { s, S }; };
+  const { s, S } = vor(); assert.equal(truhen(S).length, 1); assert.equal(N.wechseln(s, 'feuerwalze'), false); assert.equal(N.wechseln(s, 'prisma'), false); assert.ok(N.wechseln(s, 'sternenfall'));
+  assert.deepEqual([S.wege.feuerball, S.raenge.feuerball, S.linsen.feuerball, truhen(S).length, S.W.zauber.feuerball.form], ['sternenfall', 6, ['bannlinse', 'streulinse'], 0, 'sternenfall']); assert.equal(N.wechseln(s, 'sternenfall'), false, 'nur einmal'); assert.equal(Stand.lesen(Stand.schreiben(s), 1).meldung, '');
+  const b = vor(); b.S.x = truhen(b.S)[0].x; b.S.y = truhen(b.S)[0].y; N.schritt(b.s, still); assert.equal(b.S.phase, 'karten'); const n = b.S.truhen; assert.ok(N.wechseln(b.s, 'sternenfall')); assert.equal(b.S.truhen, n - 1, 'stand sie schon auf der Truhe, gibt sie sie zurück'); if (n === 1) assert.equal(b.S.phase, 'lauf');
+  const w = vor({ raenge: { feuerball: 8 }, wandel: { feuerball: 'sonnensturz' }, wege: { feuerball: 'sternenfall' } }); w.S.orte[0].birgt = 'feuerwalze'; w.S.entdeckt = ['feuerwalze']; assert.ok(N.wechseln(w.s, 'feuerwalze')); assert.equal(N.form(w.S, 'feuerball'), 'feuerwalze', 'ohne die alte Vollendung');
+  const c = vor(); c.S.orte = c.S.orte.filter(o => o.art !== 'truhe'); assert.equal(N.wechseln(c.s, 'sternenfall'), false, 'ist die Truhe verbraucht, geht es nicht mehr');
+});
+
 test('Sieg gibt den nächsten Grad frei; das Gold bleibt auch bei einer Niederlage ganz', () => {
   const s = stille(8); s.nacht.gold = 100; N.aufgeben(s); assert.equal(s.profil.gold, 100); assert.equal(s.profil.freierGrad, 0); assert.equal(s.profil.bilanz.naechte, 1);
   s.nacht = null; N.neu(s, 2); s.nacht.zeit = 30 * N.DAUER - 1; s.nacht.regie.i = N.REGIE.length - 1; N.schritt(s, still);

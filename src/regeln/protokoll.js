@@ -49,6 +49,8 @@
   }
   // aus und wahl: woher die Karten kamen und welche es waren. i: gewählte Karte, -1 = gemischt
   const karte = (P, stand, aus, wahl, i) => dazu(P, 'k', [Math.round(stand.nacht.zeit / N.SCHRITTE), aus === 'truhe' ? 't' : 'a', wahl.slice(), i]);
+  // Was sie außerhalb der Karten entschieden hat
+  const vermerk = (P, stand, was, zusatz) => dazu(P, 'e', [sek(stand.nacht), was, zusatz]);
   // Schließt ab. bilder: [je Sekunde, langsamste Sekunde, bei wie vielen Gegnern] oder null. fehler: Text, wenn die Nacht daran zerbrach
   function ende(P, stand, bilder, fehler) {
     const S = stand.nacht, orte = art => S.orte.filter(o => o.art === art && !o.ganz).length;
@@ -74,5 +76,5 @@
   // Eine Zeile zum Lesen, ohne Zeichen, die in einer Adresse viel Platz brauchen
   const kurz = l => `Nacht ${l.nr}, ${l.f}, ${G.Heldin.GRADE[l.grad].name}, ${Math.floor(l.t / 60)}.${String(l.t % 60).padStart(2, '0')} min, ${{ sieg: 'gewonnen', tot: 'gefallen', auf: 'aufgegeben', fehler: 'Fehler' }[l.aus]}, Stufe ${l.stufe}, ${l.besiegt} besiegt`;
 
-  G.Protokoll = { neu, schritt, karte, ende, lesen, kurz };
+  G.Protokoll = { neu, schritt, karte, vermerk, ende, lesen, kurz };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

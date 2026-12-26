@@ -63,11 +63,30 @@ test('Fenster entdecken: hinlaufen, Wächter besiegen, der Weg erscheint, dann g
     await p.waitForFunction(() => /Öffnet sich, sobald Feuerball Rang 4 hat/.test(document.querySelector('#ansage').textContent), null, { timeout: 15000 }); await lesen(() => { const A = Glutnacht.App.A; A.stand.nacht.raenge.feuerball = 4; Glutnacht.Nacht.werteNeu(A.stand); });
     await p.waitForFunction(() => Glutnacht.App.A.stand.nacht.gegner.some(e => e.waechter), null, { timeout: 15000 }); assert.match(await p.textContent('#ansage'), /Wächter/);
     await lesen(() => { const S = Glutnacht.App.A.stand.nacht; S.erf = Glutnacht.Nacht.bedarf(1); S.gegner.find(e => e.waechter).leben = -1; });
-    await p.waitForSelector('.entdeckung'); assert.match(await p.textContent('.entdeckung'), /Neue Evolution entdeckt.*Feuerwalze.*entwickelt sich sofort.*für immer/s);
+    // Solange der Wächter zerspringt, steht die Nacht still: kein Fenster, keine Pause, kein Schaden
+    await p.waitForFunction(() => Glutnacht.App.A.fund); const halt = await lesen(() => { const { A, pausieren } = Glutnacht.App; pausieren(); return [A.fenster, A.stand.nacht.zeit, A.stand.nacht.leben]; }); assert.equal(halt[0], null, 'erst zerspringt der Wächter');
+    await p.waitForTimeout(500); assert.deepEqual(await lesen(() => [Glutnacht.App.A.stand.nacht.zeit, Glutnacht.App.A.stand.nacht.leben]), halt.slice(1));
+    await p.waitForSelector('.entdeckung'); assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht.zeit), halt[1]); assert.match(await p.textContent('.entdeckung'), /Neue Evolution entdeckt.*Feuerwalze.*entwickelt sich sofort.*für immer/s);
     assert.ok(await lesen(() => JSON.parse(localStorage.getItem('glutnacht.stand')).profil.wege.feuerwalze), 'gleich gesichert');
     await finger.hoch(); assert.equal(await lesen(() => Glutnacht.App.A.fenster), 'entdeckung', 'Loslassen schließt nichts');
     await p.waitForTimeout(400); await tippen('[data-tat=weiter]'); await p.waitForSelector('.karte'); await p.waitForTimeout(400); await tippen('[data-tat="karte:0"]');
     assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht.wege.feuerball), 'feuerwalze'); await lesen(() => Glutnacht.App.TATEN.aufgeben()); assert.match(await p.textContent('.voll.ende'), /Entdeckt: Feuerwalze/); assert.deepEqual(s.fehler, []);
+  } finally { await s.ende(); }
+});
+
+test('Zweite Evolution am Fenster: wechseln oder behalten und eine Truhe nehmen', { timeout: 60000 }, async () => {
+  const st = G.Stand.neu(3); G.Nacht.neu(st, 4, 'feuerball'); const N = st.nacht; Object.assign(N.regie, { naechste: 1e4, schrein: 1e4, i: 99, fenster: 1 });
+  Object.assign(N, { raenge: { feuerball: 6 }, wege: { feuerball: 'feuerwalze' }, linsen: { feuerball: ['bannlinse'] } }); st.profil.wege.feuerwalze = true; G.Nacht.werteNeu(st);
+  N.orte = [{ art: 'fenster', x: 260, y: 0, segen: '', von: 'feuerball', birgt: 'sternenfall', waechter: 0, rest: 1, ganz: false, nah: false }];
+  const s = await starten({ stand: G.Stand.schreiben(st) }), { p, tippen, lesen } = s, nacht = () => lesen(() => { const S = Glutnacht.App.A.stand.nacht; return [S.wege.feuerball, S.raenge.feuerball, S.orte.filter(o => o.art === 'truhe').length, Glutnacht.App.A.fenster]; });
+  try {
+    for (const [tat, soll] of [['wechseln', ['sternenfall', 6, 0, null]], ['behalten', ['feuerwalze', 6, 1, null]]]) {
+      await p.evaluate(t => { const App = Glutnacht.App; App.A.stand = Glutnacht.Stand.lesen(t, 1).stand; App.TATEN.insLager(); }, G.Stand.schreiben(st));
+      await tippen('[data-tat=fortsetzen]'); await p.waitForFunction(() => Glutnacht.App.A.stand.nacht.gegner.some(e => e.waechter), null, { timeout: 15000 }); await lesen(() => { Glutnacht.App.A.stand.nacht.gegner.find(e => e.waechter).leben = -1; });
+      await p.waitForSelector('.entdeckung'); assert.match(await p.textContent('.entdeckung'), /Jetzt.*Feuerwalze.*Neu.*Sternenfall.*Bannlinse wird:.*Rang 6 und seine Linsen.*Behalten \+ Truhe.*Wechseln/s); assert.equal(await p.locator('.entdeckung [data-tat=weiter]').count(), 0);
+      await p.waitForTimeout(400); await tippen(`[data-tat=${tat}]`); assert.deepEqual(await nacht(), soll, tat); assert.equal(await lesen(() => Glutnacht.App.A.protokoll.e.at(-1)[1]), tat === 'wechseln' ? 'gewechselt' : 'behalten');
+    }
+    assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });
 
