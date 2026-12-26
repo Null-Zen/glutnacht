@@ -8,11 +8,15 @@ Besprochen, aber noch nicht gebaut.
 - **Sammelmechanik der roten Glut (freigegeben, nach der nächsten Auswertung):** Darf dann von Grund auf neu gedacht werden.
   Der Sinn bleibt: Der Boden wird nicht zu voll, keine Glut geht verloren, und ein roter Stein ist ein seltenes, lohnendes Ziel
   in einiger Entfernung, für das man sich bewegt. Darauf achten: wie viele je Nacht entstehen und wie weit weg.
-- **24 Endgestalten (gewünscht, irgendwann):** 6 Zauber, 12 Evolutionen, 24 Vollendungen. Alle 24 sind schon gebaut und getestet, aber
-  bis Mitternacht gesperrt und an Linsen gebunden. Offen ist, wann sie kommen und ob ohne Linse als Bedingung.
-  - Vorschlag: ohne Linse. Auf Rang 8 liegen beide Vollendungen der Evolution zur Wahl, das passt zum Leitbild (es kommt aus dem
-    Zauber selbst). Linsen bleiben, ändern aber nur, wie sich ein Zauber spielt.
-  - Vorher muss sich das Grundgerüst aus 6 Zaubern und 12 Evolutionen im Spiel bewährt haben, sonst baut man alles dreimal um.
+- **24 Endgestalten (gewünscht, Aufbau und Zeitpunkt noch offen):** Zwei Wege dorthin:
+  - 6 Zauber, 12 Evolutionen, 24 Vollendungen, wie heute angelegt. Die Vollendungen sind gebaut, aber bis Mitternacht gesperrt und
+    an Linsen gebunden.
+  - 12 Zauber, 24 Evolutionen, nur ein Schritt (Vorschlag): Die heutigen 12 Evolutionen werden zu Zaubern ab Rang 1, die heutigen
+    24 Vollendungen zu ihren Evolutionen. Ohne Linse als Bedingung. Linsen bleiben und ändern nur, wie sich ein Zauber spielt.
+  - Gemessen in 8 Nächten (v1.0.46 bis 56): Alle vier Plätze sind nach 1:09 bis 2:11 voll. Danach bringen 95 von 143 Aufstiegen
+    nur noch Ränge derselben vier Zauber. Mehr Zauber allein beleben darum nur den Anfang. Dazu gehört, dass Plätze später
+    frei werden oder es mehr sind.
+  - Vorher ein paar Nächte mit den festen Bahnen (v1.0.60) spielen, denn sie gehen in alle 24 ein.
 - **Mehr Linsen (gewünscht, erst nach dem Test der jetzigen sechs):** Später bis zu acht, neue spielt man durch Taten frei, nie
   für Gold. Sie bringen Abwechslung, ohne dass man sich mehr merken muss, weil es bei zwei Plätzen je Zauber bleibt. Zwei
   Richtungen je Rang sind dafür verworfen: Sie kosten Übersicht und kämen den Linsen in die Quere.
