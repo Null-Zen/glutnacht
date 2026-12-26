@@ -218,6 +218,7 @@
     senden() { T.spielen('tippen'); A.blatt = { was: 'senden' }; A.paket = undefined; zeigen(); Aw.paket().then(p => { A.paket = p; if (A.blatt && A.blatt.was === 'senden') zeigen(); }); },
     gesendet() { const p = A.paket; if (p) setTimeout(() => { Aw.abhaken(p.linkIds); A.blatt = null; zeigen(); }, 400); },
     kopieren() { const p = A.paket; if (p) Aw.kopieren(p.text).then(ging => { if (ging) { Aw.abhaken(p.ids); A.blatt = null; zeigen(); } melden(ging ? 'Auswertung kopiert' : 'Kopieren geht hier nicht'); }); },
+    berichteLoeschen() { Aw.vergessen(); A.paket = undefined; A.blatt = null; zeigen(); melden('Berichte gelöscht'); },
     loeschen() { Aw.leeren(); A.protokoll = null; try { localStorage.removeItem(SCHLUESSEL); } catch (e) { /* egal */ } A.stand = Stand.neu(same()); A.blatt = null; A.reiter = 'nacht'; speichern(); zeigen(); },
     erneuern() { speichern(); $('lager').classList.add('laedt'); const weiter = () => location.reload(); const w = navigator.serviceWorker; if (w) w.getRegistration().then(r => r && r.update()).then(weiter, weiter); else weiter(); }
   };

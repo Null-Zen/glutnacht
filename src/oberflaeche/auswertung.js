@@ -10,7 +10,8 @@
   const alle = () => { const l = lesen(FERTIG, []); return Array.isArray(l) ? l.filter(x => x && x.n && x.n.id) : []; };
   const merken = n => schreiben(FERTIG, alle().concat({ n, weg: false }).slice(-HOECHSTENS));
   const abhaken = ids => schreiben(FERTIG, alle().map(x => ids.includes(x.n.id) ? { n: x.n, weg: true } : x));
-  const leeren = () => { schreiben(FERTIG, null); schreiben(LAUFEND, null); };
+  const vergessen = () => schreiben(FERTIG, null);   // nur die fertigen Nächte, eine laufende zählt weiter mit
+  const leeren = () => { vergessen(); schreiben(LAUFEND, null); };
 
   // JSON zusammenpressen und so schreiben, dass es unverändert in eine Adresse passt. Kann der Browser das nicht, bleibt es ungepresst
   async function verpacken(naechte) {
@@ -32,5 +33,5 @@
     const f = document.createElement('textarea'); f.value = t; f.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.append(f); f.select(); f.setSelectionRange(0, t.length);
     let ging = false; try { ging = document.execCommand('copy'); } catch (e) { /* geht nicht */ } f.remove(); return ging;
   }
-  G.Auswertung = { alle, merken, abhaken, leeren, paket, kopieren, laufend: () => lesen(LAUFEND, null), sichern: p => schreiben(LAUFEND, p) };
+  G.Auswertung = { alle, merken, abhaken, vergessen, leeren, paket, kopieren, laufend: () => lesen(LAUFEND, null), sichern: p => schreiben(LAUFEND, p) };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});
