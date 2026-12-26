@@ -43,15 +43,16 @@
     const P = stand.profil, b = A.blatt;
     if (!b) return '';
     if (b.was === 'senden') return rahmen(senden(A.paket));
+    const offen = b.was === 'loeschen' ? G.Auswertung.alle().filter(x => !x.weg).length : 0;
     const F = {
       aufgeben: ['Nacht aufgeben?', 'Dein Gold und entdeckte Evolutionen behältst du.', 'aufgeben', 'Aufgeben'],
       talente: ['Alle Talente zurücksetzen?', `Du bekommst das ganze Gold wieder, ${zahl(H.talentWert(P))} Stück, und kannst neu wählen. Das kostet nichts.`, 'talenteZurueck', 'Neu wählen'],
       neuanfang: ['Alles neu', 'Die Zauber sind von Grund auf neu: sechs Elemente, jedes spielt sich anders. Dazu kommen Linsen und Vollendungen aus den Truhen der Anführer.</p><p>Darum beginnst du von vorne. Ausrüstung gibt es nicht mehr.', '', ''],
       unlesbar: ['Ein neuer Anfang', 'Der alte Spielstand war nicht lesbar. Du beginnst neu.', '', ''],
       nachtweg: ['Die Nacht ist vorbei', 'Die angefangene Nacht passt nicht zur neuen Fassung. Gold, Talente und Evolutionen sind noch da.', '', ''],
-      loeschen: ['Spielstand löschen?', 'Talente, Evolutionen und Gold sind dann weg. Das lässt sich nicht rückgängig machen.', 'loeschen', 'Endgültig löschen']
+      loeschen: ['Spielstand löschen?', `Talente, Evolutionen und Gold sind dann weg, ebenso die gemerkten Auswertungen deiner letzten Nächte.${offen ? ` Noch nicht gesendet: ${naechte(offen)}.` : ''} Das lässt sich nicht rückgängig machen.`, 'loeschen', 'Endgültig löschen']
     }[b.was];
-    const i = `<h3 class="frage">${F[0]}</h3><p>${F[1]}</p><div class="knoepfe">${F[2] ? knopf(F[2], F[3], b.was === 'loeschen' ? 'gefahr' : 'glut') + knopf('zu', 'Zurück', 'still') : knopf('zu', 'Verstanden', 'glut')}</div>`;
+    const i = `<h3 class="frage">${F[0]}</h3><p>${F[1]}</p><div class="knoepfe">${offen ? knopf('senden', 'Erst senden', 'glut') : ''}${F[2] ? knopf(F[2], F[3], b.was === 'loeschen' ? 'gefahr' : 'glut') + knopf('zu', 'Zurück', 'still') : knopf('zu', 'Verstanden', 'glut')}</div>`;
     return rahmen(i);
   }
   const rahmen = i => `<div class="schleier" data-tat="zu"></div><div class="blatt rollen" role="dialog" aria-modal="true">${i}</div>`;

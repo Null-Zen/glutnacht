@@ -101,7 +101,7 @@
     }
     nimm('glut1', backen(Gr.klein('glut'), 19, 19, '#ff7a1c')); nimm('glut2', backen(Gr.klein('glut'), 25, 25, '#ff7a1c')); nimm('glut3', backen(Gr.klein('glut'), 33, 33, '#ffb52e', 10));
     nimm('gold', backen(Gr.klein('gold'), 24, 24)); nimm('trank', backen(Gr.klein('trank'), 31, 31, '#ff3b57', 6)); nimm('sog', backen(Gr.klein('sog'), 31, 31, '#2fd6a0'));
-    nimm('dornfeind', backen(Gr.klein('dornfeind'), 30, 30, '#ff3b7a', 8)); nimm('stern', backen(Gr.klein('stern'), 40, 40, '#ff8a2b', 14));
+    nimm('dornfeind', backen(Gr.klein('dornfeind'), 38, 38, '#ff3b7a', 6)); nimm('stern', backen(Gr.klein('stern'), 40, 40, '#ff8a2b', 14));
     // Zauber: Name des Bildes, Größe im Feld, Schein
     for (const [n, k, licht, rand] of [['ball', 1, '#ff8a2b', 10], ['flamme', 0.8, '#ff7a1c', 5], ['walze', 1, '#ff7a1c', 12], ['scherbe', 1, '#5fd0ff', 6], ['wolke', 1, '#6d4fd0', 10], ['flasche', 0.9, '#2fd6b0', 6], ['becken', 1], ['flut', 1, '#2fd6b0', 8], ['schwert', 1, '#8fb0ff', 7], ['sichel', 1, '#b9c9ee', 9], ['geist', 1.1], ['vogel', 1.02, '#ff8a2b', 9], ['zapfen', 1, '#5fd0ff', 6]]) nimm(n, backen(Gr.wirkung(n), Gr.WIRKUNG[n][0] * k, Gr.WIRKUNG[n][1] * k, licht, rand));
     for (const o in Gr.ORTE) { const g = o === 'truhe' || o === 'schrein' ? 1.35 : 0.9; nimm(o, backen(Gr.ort(o), (Gr.ORTE[o][0] + 8) * g, (Gr.ORTE[o][1] + 8) * g, o === 'truhe' ? '#ffcf45' : o === 'schrein' ? '#7de0ff' : null)); }
@@ -507,6 +507,11 @@
     if (lang < 8) return;
     const s = spurbild(); cx.save(); cx.translate(x, y); cx.rotate(w); cx.globalAlpha = deckt * (0.35 + 0.65 * q); cx.drawImage(s.c, 0, -s.h / 2, lang, s.h); cx.restore();
   }
+  // Unter jedem Dorn: ein dunkler Kreis mit hellem Rand, dahinter ein Schweif gegen die Flugrichtung
+  const dornspur = () => vorrat('dornspur', 124, 52, x => {
+    x.beginPath(); x.moveTo(-60, 0); x.lineTo(-6, -17); x.lineTo(-6, 17); x.closePath(); x.fillStyle = '#ff3b7a99'; x.fill();
+    x.beginPath(); x.arc(0, 0, 21, 0, 6.283); x.fillStyle = '#12060ee0'; x.fill(); x.strokeStyle = BLEI; x.lineWidth = 7; x.stroke(); x.strokeStyle = '#ffd3e6'; x.lineWidth = 3; x.stroke();
+  });
   const reihe = [];
 
   function malen(stand, a, dt) {
@@ -589,7 +594,6 @@
     if (abgang && !abgang.sieg) abgangVor(X, Y, hb, ho, hu);
     if (!abgang || !abgang.bruch) zauberin(S, X, Y);   // immer obenauf, damit sie im Gedränge sichtbar bleibt
     for (const p of S.wirkungen) if (!(p.warte > 0) && OBEN[p.art] && S.W.zauber[p.id]) { OBEN[p.art](S, p, G.Wirken.werteVon(S, p), p.fest ? { x: p.x, y: p.y, a: mitte.a } : mitte, da); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
-    for (const p of S.feind) { const x = ip(p, 'x'), y = ip(p, 'y'); if (da(x, y, 20)) stDreh(B.dornfeind, x, y, Math.atan2(p.vy, p.vx)); }
     // Scherben und Effekte
     for (const s of scherben) {
       s.t += dt; s.vy += 260 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.d += s.vd * dt;
@@ -601,6 +605,8 @@
     for (const f of fx) { f.t += dt; const p = f.t / f.dauer; if (p >= 1) continue; if (f.zahl) zahlen++; cx.globalAlpha = 1; f.malen(p); }
     fx = fx.filter(f => f.t < f.dauer);
     cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
+    // Dornen der Gegner liegen über allen Effekten, damit man sie im Gedränge kommen sieht
+    for (const p of S.feind) { const x = ip(p, 'x'), y = ip(p, 'y'), w = Math.atan2(p.vy, p.vx), q = 1 + 0.08 * Math.sin(uhr * 12); if (da(x, y, 50)) { stDreh(dornspur(), x, y, w, q, q); stDreh(B.dornfeind, x, y, w); } }
 
     // Bildschirmebene
     cx.setTransform(px, 0, 0, px, 0, 0);
