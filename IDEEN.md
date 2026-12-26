@@ -5,6 +5,12 @@ Besprochen, aber noch nicht gebaut.
 - **Linsen und Neu mischen (bewährt):** Beim Spielen bringen die Linsen echte Entscheidungen und machen das Neumischen
   wichtig. Bei Änderungen darauf achten, dass das so bleibt: Plätze knapp halten und neue Linsen nur einführen, wenn sie
   anders wirken als die vorhandenen. Jede weitere macht es schwerer, die passende zu finden.
+- **Vollendung soll etwas Besonderes sein (noch zu besprechen):** Sie kommt beim Spielen zu schnell. Sind alle Evolutionen
+  bekannt, geben die Fenster früh zwei zusätzliche Truhen und beschleunigen es noch. Im Gespräch sind:
+  - Mehr Ränge für die normalen Zauber.
+  - Evolutionen und Vollendungen nur von besonderen Gegnern, auch wenn sie schon entdeckt sind.
+  - Für beides immer zu den Fenstern laufen müssen.
+  - Mehr Entwicklungsstufen und längere Nächte.
 - **Siebter und achter Zauber:** Sechs reichen vorerst, weil nur vier in eine Nacht passen. Mehr würden es schwerer machen,
   den passenden Weg und die passende Linse zu finden. Später kämen sie gut als Freischaltung, je mit eigenem Element.
 - **Zweite Entwicklungsstufe:** Später weitere Wege hinter den ersten, ebenfalls in der Nacht zu entdecken.
