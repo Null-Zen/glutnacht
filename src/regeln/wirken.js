@@ -202,7 +202,7 @@
     },
     doppelmond(S, w, id, ev) {
       if (!nahe(S, 380)) return false;
-      ringsum(S, w, r => { dazu(S, 'mond', id, { w: r, r: 40, rest: w.dauer, dauer: w.dauer, traf: [] }); });
+      ringsum(S, w, (r, i) => { dazu(S, 'mond', id, { w: r, r: 40, gold: i % 2 === 1, rest: w.dauer, dauer: w.dauer, traf: [] }); });
       ev.push({ a: 'hieb' }); return true;
     }
   };

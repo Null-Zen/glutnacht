@@ -47,7 +47,7 @@
     },
     kettenblitz: {
       name: 'Kettenblitz', element: 'blitz', art: 'sucht', text: 'Schlägt in einen Gegner ein und springt von ihm auf andere über.',
-      werte: zauber({ schaden: 15, takt: 1, anzahl: 1, radius: 130, spruenge: 3, starr: 0.2 }, { spruenge: 1 }, { schaden: 9 }, { anzahl: 1 }),
+      werte: zauber({ schaden: 15, takt: 1, anzahl: 1, radius: 130, spruenge: 3, starr: 0.2 }, { spruenge: 2 }, { schaden: 10 }, { anzahl: 1 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Blitze', w.anzahl], ['Sprünge', w.spruenge], ['Alle', s(w.takt)]]
     },
     weihwasser: {
@@ -78,18 +78,18 @@
     },
     mondsichel: {
       name: 'Mondsichel', element: 'klinge', art: 'bahn', text: 'Sicheln wirbeln hinaus und kehren zurück. Sie treffen auf beiden Wegen.',
-      werte: zauber({ schaden: 24, takt: 1.5, anzahl: 1, radius: 32, stoss: 8 }, { schaden: 12 }, { anzahl: 1 }, { takt: -0.25, radius: 3 }),
+      werte: zauber({ schaden: 28, takt: 1.5, anzahl: 1, radius: 33, stoss: 8 }, { schaden: 16 }, { anzahl: 1 }, { takt: -0.25, radius: 5 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Sicheln', w.anzahl], ['Größe', f0(w.radius)], ['Alle', s(w.takt)]]
     },
     // ---------- Bleiben rund um sie ----------
     frostwelle: {
       name: 'Frostwelle', element: 'eis', art: 'rund', text: 'Eine Welle aus Kälte läuft von dir aus und lässt alles in der Nähe erstarren.',
-      werte: zauber({ schaden: 29, takt: 2.2, anzahl: 1, radius: 142, starr: 0.6, langsam: 1.6 }, { radius: 26 }, { schaden: 29 }, { anzahl: 1 }),
+      werte: zauber({ schaden: 30, takt: 2.2, anzahl: 1, radius: 146, starr: 0.6, langsam: 1.6 }, { radius: 26 }, { schaden: 32 }, { anzahl: 1 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Wellen', w.anzahl], ['Umkreis', f0(w.radius)], ['Erstarrt', s(w.starr)], ['Alle', s(w.takt)]]
     },
     eispanzer: {
       name: 'Eispanzer', element: 'eis', art: 'rund', text: 'Fängt einen Treffer ab und zerspringt. Hält er, sprengt er im selben Takt Splitter nach allen Seiten.',
-      werte: zauber({ schaden: 21, takt: 2.4, anzahl: 8, radius: 11, dauer: 0.7, schichten: 1, starr: 0.35, langsam: 1.6 }, { schaden: 13 }, { anzahl: 4 }, { schichten: 1 }),
+      werte: zauber({ schaden: 23, takt: 2.4, anzahl: 8, radius: 11, dauer: 0.75, schichten: 1, starr: 0.35, langsam: 1.6 }, { schaden: 13 }, { anzahl: 4 }, { schichten: 1 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Schichten', w.schichten], ['Splitter', w.anzahl], ['Erstarrt', s(w.starr)], ['Alle', s(w.takt)]]
     },
     gewitterwolke: {
@@ -99,7 +99,7 @@
     },
     sonnenrad: {
       name: 'Sonnenrad', element: 'licht', art: 'rund', text: 'Strahlen drehen sich um dich wie die Speichen eines runden Fensters.',
-      werte: zauber({ schaden: 8, takt: 4.6, anzahl: 3, radius: 150, dauer: 3 }, { schaden: 5 }, { radius: 24, dauer: 0.4 }, { anzahl: 1 }),
+      werte: zauber({ schaden: 9, takt: 4.4, anzahl: 3, radius: 156, dauer: 3 }, { schaden: 7 }, { radius: 26, dauer: 0.4 }, { anzahl: 1 }),
       zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Strahlen', w.anzahl], ['Umkreis', f0(w.radius)], ['Dreht sich', s(w.dauer)], ['Alle', s(w.takt)]]
     }
   };
@@ -114,12 +114,12 @@
     },
     phoenixschwarm: {
       name: 'Phönixschwarm', von: 'feuerball', art: 'sucht', text: 'Aus jeder Explosion steigt ein Vogel aus Feuer auf und stürzt sich auf die nächsten Gegner.',
-      werte: evolution({ schaden: 62, takt: 1.5, anzahl: 2, radius: 74, brand: 0.35, vogel: 1, opfer: 4 }, { schaden: 24 }, { opfer: 2 }, { anzahl: 1 }, { schaden: 40 }),
+      werte: evolution({ schaden: 58, takt: 1.6, anzahl: 2, radius: 74, brand: 0.35, vogel: 1, opfer: 4 }, { schaden: 20 }, { opfer: 1 }, { anzahl: 1 }, { schaden: 34 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Vögel', w.anzahl], ['Opfer je Vogel', w.opfer], ['Umkreis', f0(w.radius)], ['Alle', s(w.takt)]]
     },
     feuersturm: {
       name: 'Feuersturm', von: 'feuerwalze', art: 'bahn', text: 'Die Walze richtet sich auf zu einem Wirbel aus Feuer. Er schlängelt sich weit hinaus und wirft Glut nach beiden Seiten.',
-      werte: evolution({ schaden: 46, takt: 2.7, anzahl: 2, radius: 66, dauer: 3.2, brand: 0.3 }, { schaden: 18 }, { radius: 9, dauer: 0.4 }, { anzahl: 1 }, { schaden: 34 }),
+      werte: evolution({ schaden: 42, takt: 2.8, anzahl: 2, radius: 66, dauer: 3.2, brand: 0.3 }, { schaden: 15 }, { radius: 8, dauer: 0.3 }, { anzahl: 1 }, { schaden: 26 }),
       zeilen: w => [['Schaden je 0,3 s', f0(w.schaden)], ['Wirbel', w.anzahl], ['Größe', f0(w.radius)], ['Tobt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     flammenkreis: {
@@ -130,7 +130,7 @@
     // ---------- Eis ----------
     scherbenfrost: {
       name: 'Scherbenfrost', von: 'frostwelle', art: 'rund', text: 'Wer erstarrt stirbt, zerspringt. Seine Scherben lassen die Nachbarn erstarren.',
-      werte: evolution({ schaden: 88, takt: 2.1, anzahl: 2, radius: 178, starr: 0.8, langsam: 1.8, scherben: 4, frost: 1 }, { scherben: 2 }, { schaden: 38 }, { takt: -0.3 }, { schaden: 46 }),
+      werte: evolution({ schaden: 86, takt: 2.2, anzahl: 2, radius: 186, starr: 0.8, langsam: 1.8, scherben: 4, frost: 1 }, { scherben: 1 }, { schaden: 34 }, { takt: -0.25 }, { schaden: 44, scherben: 1 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Wellen', w.anzahl], ['Scherben', w.scherben], ['Umkreis', f0(w.radius)], ['Erstarrt', s(w.starr)], ['Alle', s(w.takt)]]
     },
     eisbruch: {
@@ -140,7 +140,7 @@
     },
     spiegelsaal: {
       name: 'Spiegelsaal', von: 'eispanzer', art: 'rund', text: 'Ein Kreis aus Spiegeln umgibt dich. Jeder Splitter prallt an ihm ab und trifft auf dem Rückweg noch einmal.',
-      werte: evolution({ schaden: 74, takt: 1.9, anzahl: 14, radius: 13, dauer: 1.15, schichten: 2, starr: 0.4, langsam: 1.6, spiegel: 1 }, { schaden: 28 }, { schichten: 1 }, { anzahl: 5 }, { schaden: 52 }),
+      werte: evolution({ schaden: 82, takt: 1.9, anzahl: 14, radius: 14, dauer: 1.15, schichten: 2, starr: 0.4, langsam: 1.6, spiegel: 1 }, { schaden: 34 }, { schichten: 1 }, { anzahl: 6 }, { schaden: 72 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Schichten', w.schichten], ['Splitter', w.anzahl], ['Erstarrt', s(w.starr)], ['Alle', s(w.takt)]]
     },
     eisfestung: {
@@ -156,23 +156,23 @@
     },
     donnerschritt: {
       name: 'Donnerschritt', von: 'kettenblitz', art: 'bahn', text: 'Der Donner geht in Riesenschritten übers Feld, vor dir und hinter dir, Schlag auf Schlag.',
-      werte: evolution({ schaden: 125, takt: 1.8, anzahl: 2, radius: 78, schritte: 5, starr: 0.4 }, { schaden: 45 }, { schritte: 1 }, { anzahl: 1 }, { schaden: 85 }),
+      werte: evolution({ schaden: 118, takt: 1.8, anzahl: 2, radius: 78, schritte: 5, starr: 0.4 }, { schaden: 38 }, { schritte: 1 }, { anzahl: 1 }, { schaden: 64 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Spuren', w.anzahl], ['Schläge je Spur', w.schritte], ['Umkreis', f0(w.radius)], ['Alle', s(w.takt)]]
     },
     polarlicht: {
       name: 'Polarlicht', von: 'gewitterwolke', art: 'rund', text: 'Farbige Bänder wogen um dich, treffen alles in weitem Umkreis und machen es langsam.',
-      werte: evolution({ schaden: 30, takt: 4.4, anzahl: 1, radius: 262, dauer: 4.4, langsam: 1.6 }, { schaden: 11 }, { radius: 26 }, { schaden: 16 }, { schaden: 25 }),
+      werte: evolution({ schaden: 28, takt: 4.4, anzahl: 1, radius: 256, dauer: 4.4, langsam: 1.6 }, { schaden: 9 }, { radius: 24 }, { schaden: 13 }, { schaden: 20 }),
       zeilen: w => [['Schaden je 0,5 s', f0(w.schaden)], ['Lichter', w.anzahl], ['Umkreis', f0(w.radius)], ['Leuchtet', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     sturmauge: {
       name: 'Auge des Sturms', von: 'gewitterwolke', art: 'rund', text: 'Um dich ist es still, ringsum tobt ein Kreis aus schwarzen Wolken. Wer hindurch will, wird vom Blitz getroffen.',
-      werte: evolution({ schaden: 62, takt: 4.6, anzahl: 5, radius: 74, dauer: 4.2, kreis: 172, starr: 0.35 }, { anzahl: 2 }, { schaden: 24 }, { radius: 14 }, { schaden: 52 }),
+      werte: evolution({ schaden: 62, takt: 4.6, anzahl: 6, radius: 74, dauer: 4.2, kreis: 172, starr: 0.35 }, { anzahl: 3 }, { schaden: 34 }, { radius: 14, anzahl: 2 }, { schaden: 74, anzahl: 2 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Blitze je 0,3 s', w.anzahl], ['Breite', f0(w.radius * 2)], ['Tobt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     // ---------- Wasser ----------
     gral: {
       name: 'Heiliger Gral', von: 'weihwasser', art: 'rund', text: 'Eine Quelle geht mit dir, wohin du auch läufst. Sie heilt dich, und Welle um Welle verätzt Gegner.',
-      werte: evolution({ schaden: 34, takt: 0.8, anzahl: 1, radius: 138, dauer: 1, weihe: 1.5, heilung: 1.4 }, { schaden: 14 }, { radius: 18 }, { heilung: 0.8, takt: -0.1 }, { schaden: 28 }),
+      werte: evolution({ schaden: 42, takt: 0.8, anzahl: 1, radius: 150, dauer: 1, weihe: 1.5, heilung: 1.4 }, { schaden: 20 }, { radius: 24 }, { heilung: 0.8, takt: -0.12 }, { schaden: 52 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Heilt je s', f1(w.heilung)], ['Umkreis', f0(w.radius)], ['Alle', s(w.takt)]]
     },
     geysire: {
@@ -182,7 +182,7 @@
     },
     gletscher: {
       name: 'Gletscher', von: 'flutwelle', art: 'bahn', text: 'Die Woge gefriert im Lauf. Wen sie erfasst, der erstarrt, und hinter ihr bleibt Eis.',
-      werte: evolution({ schaden: 132, takt: 2.4, anzahl: 2, radius: 112, dauer: 1.45, weihe: 2, starr: 1.1, eis: 2.4 }, { schaden: 44 }, { anzahl: 1 }, { dauer: 0.35, radius: 10 }, { schaden: 70 }),
+      werte: evolution({ schaden: 104, takt: 2.5, anzahl: 2, radius: 108, dauer: 1.45, weihe: 2, starr: 0.9, eis: 2.4 }, { schaden: 28 }, { anzahl: 1 }, { dauer: 0.3, radius: 8 }, { schaden: 44 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Wogen', w.anzahl], ['Breite', f0(w.radius * 2)], ['Erstarrt', s(w.starr)], ['Eis bleibt', s(w.eis)], ['Alle', s(w.takt)]]
     },
     sturmflut: {
@@ -203,23 +203,23 @@
     },
     mittagssonne: {
       name: 'Mittagssonne', von: 'sonnenrad', art: 'rund', text: 'Du stehst im Herzen einer Sonne. Zwischen ihren Strahlen flirrt die Luft und versengt jeden.',
-      werte: evolution({ schaden: 24, takt: 4.6, anzahl: 6, radius: 205, dauer: 3.6, scheibe: 0.9 }, { schaden: 9 }, { dauer: 0.6 }, { anzahl: 1, radius: 14 }, { schaden: 18 }),
+      werte: evolution({ schaden: 28, takt: 4.6, anzahl: 6, radius: 212, dauer: 3.6, scheibe: 0.9 }, { schaden: 11 }, { dauer: 0.6 }, { anzahl: 1, radius: 16 }, { schaden: 23 }),
       zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Strahlen', w.anzahl], ['Umkreis', f0(w.radius)], ['Dreht sich', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     leuchtfeuer: {
       name: 'Leuchtfeuer', von: 'sonnenrad', art: 'rund', text: 'Ein einziger gewaltiger Strahl fegt um dich herum. Wen er blendet, der bleibt stehen.',
-      werte: evolution({ schaden: 74, takt: 4.6, anzahl: 1, radius: 390, dauer: 3.8, breit: 34, starr: 0.6 }, { schaden: 28 }, { breit: 8 }, { dauer: 0.6 }, { schaden: 58 }),
+      werte: evolution({ schaden: 72, takt: 4.6, anzahl: 1, radius: 380, dauer: 3.8, breit: 34, starr: 0.6 }, { schaden: 25 }, { breit: 7 }, { dauer: 0.6 }, { schaden: 50 }),
       zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Strahlen', w.anzahl], ['Reichweite', f0(w.radius)], ['Blendet', s(w.starr)], ['Dreht sich', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     // ---------- Klinge ----------
     klingensturm: {
       name: 'Klingensturm', von: 'geisterklinge', art: 'sucht', text: 'Ein Kranz aus Schwertern rast um dich. Zum Schluss fliegen sie los und jagen, was noch steht.',
-      werte: evolution({ schaden: 50, takt: 4.4, anzahl: 6, radius: 118, dauer: 3, stoss: 10, ausfall: 3 }, { schaden: 18 }, { anzahl: 1 }, { radius: 14 }, { schaden: 30, anzahl: 1 }),
+      werte: evolution({ schaden: 58, takt: 4.2, anzahl: 6, radius: 124, dauer: 3, stoss: 10, ausfall: 3 }, { schaden: 22 }, { anzahl: 1 }, { radius: 16 }, { schaden: 38, anzahl: 1 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Schwerter', w.anzahl], ['Zum Schluss', f0(w.schaden * w.ausfall)], ['Kreis', f0(w.radius)], ['Kreist', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     klingenmuehle: {
       name: 'Klingenmühle', von: 'geisterklinge', art: 'rund', text: 'Zwei Kränze aus Schwertern drehen sich gegeneinander, ein enger und ein weiter. Dazwischen bleibt nichts heil.',
-      werte: evolution({ schaden: 44, takt: 4.6, anzahl: 4, radius: 136, dauer: 4.2, stoss: 8, innen: 0.55 }, { schaden: 16 }, { anzahl: 1 }, { dauer: 0.4, radius: 10 }, { schaden: 32 }),
+      werte: evolution({ schaden: 52, takt: 4.6, anzahl: 4, radius: 142, dauer: 4.2, stoss: 8, innen: 0.55 }, { schaden: 19 }, { anzahl: 1 }, { dauer: 0.4, radius: 12 }, { schaden: 40 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Schwerter', w.anzahl * 2], ['Kreis', f0(w.radius)], ['Mahlt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     doppelmond: {

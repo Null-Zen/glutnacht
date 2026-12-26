@@ -10,11 +10,11 @@
   //  Minute, Leben, Schaden, Tempo, höchstens zugleich, neue je Welle
   const VERLAUF = [
     [0, 0.85, 0.3, 0.7, 14, 3.2],
-    [2.5, 2.1, 0.9, 0.95, 98, 7.4],
-    [5, 5.7, 1.6, 1, 170, 11.8],
-    [7.5, 22, 2.6, 1.06, 260, 16.5],
-    [10, 64, 3.4, 1.12, 330, 21],
-    [12, 105, 4.1, 1.15, 330, 25]];
+    [2.5, 2.4, 0.9, 0.95, 98, 7.4],
+    [5, 10, 1.6, 1, 170, 11.8],
+    [7.5, 62, 2.6, 1.06, 260, 16.5],
+    [10, 250, 3.4, 1.12, 330, 21],
+    [12, 450, 4.1, 1.15, 330, 25]];
   const WELLE = 0.8;         // Sekunden zwischen zwei Wellen
   function verlauf(m) {
     let i = 1; while (i < VERLAUF.length - 1 && m > VERLAUF[i][0]) i++;
@@ -32,7 +32,7 @@
     succubus: { leben: 24, v: 53, s: 11, r: 13, glut: 3, ab: 1.8, haeufig: [1, 0.2] },
     gargoyle: { leben: 52, v: 39, s: 20, r: 18, glut: 4, ab: 2.6, haeufig: [0.5, 0.5] },
     vampir: { leben: 48, v: 69, s: 14, r: 14, glut: 1, wucht: 1.5, zerfall: 2, ab: 4.4, haeufig: [0.5, 0.45] },
-    engel: { leben: 20000, v: 50, s: 19, r: 36, glut: 0, wucht: 1.6 }
+    engel: { leben: 36000, v: 50, s: 19, r: 36, glut: 0, wucht: 1.6 }
   };
   // Anführer tragen eine Eigenart. Namen haben Gegner im Spiel nicht, ihr Aussehen genügt.
   const EIGENART = ['flink', 'dornig', 'eisig'];
@@ -48,8 +48,8 @@
   const RING = { zahl: 66, von: 480, bis: 165, zu: 26, tempo: 95, leben: [2, 1], schaden: 0.5, glut: 2 };
   // Zerbrochene Glasfenster: vier je Nacht. Nähert sich die Zauberin mit einem reifen Zauber, erwacht der Wächter. Fällt er, entwickelt sich einer ihrer
   // Zauber, welcher, wählt sie. von, bis: Entfernung, weck: so nah erwacht der Wächter, los: so weit weg gibt er auf, waechter: wer in welchem
-  // Fenster steckt, leben: um so viel zäher als ein Anführer, fern: so weit zurückgelassen leuchtet es anderswo in ihrer Nähe wieder auf
-  const FENSTER = { von: 1250, bis: 1650, fern: 2600, weck: 320, los: 800, waechter: ['gargoyle', 'vampir', 'daemon', 'gargoyle'], leben: [0.8, 1.2, 1.4, 1.5] };
+  // Fenster steckt, leben: um so viel zäher als ein Anführer zur selben Zeit, fern: so weit zurückgelassen leuchtet es anderswo in ihrer Nähe wieder auf
+  const FENSTER = { von: 1250, bis: 1650, fern: 2600, weck: 320, los: 800, waechter: ['gargoyle', 'vampir', 'daemon', 'gargoyle'], leben: [0.8, 1, 0.9, 0.75] };
 
   // ---------- Gegner ----------
   function gegnerNeu(S, art, x, y, eigenart) {

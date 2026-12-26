@@ -19,7 +19,7 @@
   const LINSEN = {
     sammellinse: {
       name: 'Sammellinse', text: 'Bündelt: halb so viele, dafür größer und viel stärker.', bei: () => 'Halb so viele auf einmal, dafür größer und viel stärker.',
-      aendern(w) { const n = w.anzahl; w.anzahl = Math.ceil(n / 2); w.schaden *= 1.4 * n / w.anzahl; w.radius *= 1.15; }
+      aendern(w) { const n = w.anzahl; w.anzahl = Math.ceil(n / 2); w.schaden *= 1.45 * n / w.anzahl; w.radius *= 1.2; }
     },
     streulinse: {
       name: 'Streulinse', text: 'Fächert auf: mehr auf einmal, jedes etwas schwächer.', bei: () => 'Mehr auf einmal, jedes etwas schwächer.',

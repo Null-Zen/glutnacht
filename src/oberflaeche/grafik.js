@@ -120,7 +120,11 @@
   });
   const geist = (x, y, k) => '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')">' + glas([['#f4f0ff', 'M0 -18C-9 -18 -15 -6 -13 16L-8 9L-3 17L0 12Z'], ['#cdbcff', 'M0 -18C9 -18 15 -6 13 16L7 9L2 17L0 12Z']], 4, 1.4) + '<g fill="' + BLEI + '"><circle cx="-4.6" cy="-5" r="2.6"/><circle cx="4.6" cy="-5" r="2.6"/></g></g>';
   // Vogel aus Feuer von oben, fliegt nach rechts
-  const vogel = k => glas([['#d93a10', '4,20 20,17 20,27 4,24 10,22'], ['#ff8a1f', '20,18 28,2 44,4 36,18'], ['#e8480f', '20,26 28,42 44,40 36,26'], ['#ffc53d', '20,17 40,15 40,29 20,27'], ['#fff3b8', '40,15 54,22 40,29']], k || 3.6, 1.3);
+  // Phönix von oben, er fliegt nach rechts: geschwungene Flügel aus je drei Federn, drei lange Schwanzfedern
+  const vogel = () => {
+    const halb = [['#b3240c', '3,17 13,17 32,27 27,31'], ['#c92f0e', '36,28 13,5 27,4 45,24'], ['#f0641a', '40,28 26,3 40,6 50,25'], ['#ffab2e', '46,28 41,6 52,14 56,27']], um = p => p.split(' ').map(q => { const [x, y] = q.split(','); return x + ',' + (64 - y); }).join(' ');
+    return glas(halb.concat(halb.map(([f, p]) => [f, um(p)]), [['#ff8a1f', '1,32 14,28 31,29 31,35 14,36'], ['#ffc53d', '27,32 38,25 55,26 60,32 55,38 38,39'], ['#fff3b8', '55,26 63,27 73,32 63,37 55,38 58,32']]), 3.4, 1.2);
+  };
   const KERN = (x, y, r, f) => [[f, `M${x} ${y - r}a${r} ${r} 0 1 0 .01 0Z`]];
   const strahlen = (x, y, r0, r1, n, farben, dreh) => Array.from({ length: n }, (_, i) => { const a = (dreh || 0) + i / n * 6.2832, b = 3.1416 / n * 0.8, p = (r, w) => (x + Math.cos(w) * r).toFixed(1) + ',' + (y + Math.sin(w) * r).toFixed(1); return [farben[i % farben.length], p(r0, a - b) + ' ' + p(r1, a) + ' ' + p(r0, a + b)]; });
 
@@ -140,7 +144,7 @@
     }],
     schwert: [24, 60, () => schwert(12, 30, 1.05)],
     geist: [34, 42, () => geist(17, 21, 1.05)],
-    vogel: [58, 44, () => vogel()],
+    vogel: [76, 64, () => vogel()],
     zapfen: [30, 48, () => glas([['#f2fdff', '15,2 5,40 14,45'], ['#8fe4ff', '15,2 21,18 14,45'], ['#4fb8f0', '21,18 26,40 14,45']], 3.6, 1.3)],
     sichel: [70, 70, () => drehen(180, 35, 35, sichel(43, 35, 31, '#f4f8ff', '#9fb4dc'))]
   };
