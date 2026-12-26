@@ -39,7 +39,8 @@
 - **Talente** sind das einzige, was dauerhaft stärker macht: passiv, für Gold, jedes für sich, jederzeit kostenlos
   zurückzusetzen. In der Nacht geben Karten nur Zauber.
 - **Schwierigkeit:** Leben und Schaden der Gegner steigen mit der Zeit. Die Kleinen im Schwarm schlagen mild zu, hart trifft,
-  wen man kommen sieht. Geschosse der Gegner bleiben die Ausnahme. Nach einem Treffer schützt eine kurze Schonfrist.
+  wen man kommen sieht. Springen und stürmen mit roter Warnung dürfen nur Anführer und der Endgegner, gewöhnliche Gegner
+  drängen einfach heran. Geschosse der Gegner bleiben die Ausnahme. Nach einem Treffer schützt eine kurze Schonfrist.
 - **Ausrüstung** gibt es nicht und ist nicht mehr geplant. Was Gegner fallen lassen, wirkt sofort und nur in dieser Nacht.
 
 Bevor eine neue Mechanik dazukommt: Tut eine vorhandene schon dasselbe? Dann lieber die ausbauen oder ersetzen.

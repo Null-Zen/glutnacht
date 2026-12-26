@@ -492,7 +492,7 @@
   const st = (s, x, y) => cx.drawImage(s.c, x - s.w / 2, y - s.h / 2, s.w, s.h);
   function stDreh(s, x, y, w, sx, sy) { cx.save(); cx.translate(x, y); if (w) cx.rotate(w); cx.scale(sx || 1, sy || 1); cx.drawImage(s.c, -s.w / 2, -s.h / 2, s.w, s.h); cx.restore(); }
   const streu = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-  // Bahn eines Vampirs, der sich zum Sprung duckt oder gerade springt: [Richtung, Länge, wie weit er ausgeholt hat], sonst null
+  // Bahn eines Anführers, der sich zum Sprung duckt oder gerade springt: [Richtung, Länge, wie weit er ausgeholt hat], sonst null
   function sprungbahn(S, e) {
     if (e.art !== 'vampir' || !e.z || e.leben <= 0) return null;
     const P = G.KI.SPRUNG, v = P.tempo * (e.lang > 0 ? G.Feld.LANGSAM : 1);

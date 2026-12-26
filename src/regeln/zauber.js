@@ -135,8 +135,8 @@
     flutwelle: {
       name: 'Flutwelle', von: 'weihwasser',
       text: 'Eine breite Woge rollt los und schwemmt Gegner vor sich her.',
-      werte: evolution({ schaden: 118, takt: 2.4, anzahl: 1, radius: 104, dauer: 1.3, weihe: 2 },
-        { schaden: 45 }, { anzahl: 1 }, { dauer: 0.35, radius: 10 }, { schaden: 61 }),
+      werte: evolution({ schaden: 127, takt: 2.4, anzahl: 1, radius: 104, dauer: 1.3, weihe: 2 },
+        { schaden: 49 }, { anzahl: 1 }, { dauer: 0.35, radius: 10 }, { schaden: 66 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Wellen', w.anzahl], ['Breite', f0(w.radius * 2)], ['Rollt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     sonnenrad: {

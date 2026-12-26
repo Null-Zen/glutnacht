@@ -16,11 +16,11 @@
   //  Minute, Leben, Schaden, Tempo, höchstens zugleich, neue je Welle
   const VERLAUF = [
     [0, 0.85, 0.3, 0.7, 14, 3.2],
-    [2.5, 2.1, 0.85, 0.95, 98, 7.4],
-    [5, 5.1, 1.2, 1, 170, 11.8],
-    [7.5, 19, 1.85, 1.06, 260, 16.5],
-    [10, 55, 2.5, 1.12, 330, 21],
-    [12, 90, 3.1, 1.15, 330, 25]];
+    [2.5, 2.1, 0.9, 0.95, 98, 7.4],
+    [5, 5.7, 1.6, 1, 170, 11.8],
+    [7.5, 22, 2.6, 1.06, 260, 16.5],
+    [10, 64, 3.4, 1.12, 330, 21],
+    [12, 105, 4.1, 1.15, 330, 25]];
   const WELLE = 0.8;         // Sekunden zwischen zwei Wellen
   function verlauf(m) {
     let i = 1; while (i < VERLAUF.length - 1 && m > VERLAUF[i][0]) i++;
@@ -29,15 +29,15 @@
   }
 
   // Jede Art hat eine Aufgabe: Dämonen drängen, Fledermäuse hetzen, der Gargoyle hält auf, der Succubus zwingt zum Ausweichen,
-  // der Vampir überrascht. Die Kleinen im Gedränge schlagen mild zu. Hart trifft nur, wen man kommen sieht: der langsame Gargoyle,
-  // der angekündigte Dorn, Anführer, und mit „wucht“ der Sprung des Vampirs und der Ansturm des Endgegners.
+  // der Vampir zerfällt beim Sterben in Fledermäuse. Springen und stürmen dürfen nur Anführer und der Endgegner. Die Kleinen im
+  // Gedränge schlagen mild zu. Hart trifft nur, wen man kommen sieht: der langsame Gargoyle, der angekündigte Dorn, Anführer, und mit „wucht“ der Sprung eines Anführers und der Ansturm des Endgegners.
   // ab: Minute, haeufig: Gewicht in der Mischung und wie schnell es je Minute steigt
   const ARTEN = {
     daemon: { leben: 11, v: 54, s: 8, r: 13, glut: 1, ab: 0, haeufig: [10, 0] },
     fledermaus: { leben: 6, v: 88, s: 5, r: 10, glut: 1, ab: 0.6, haeufig: [5, 0] },
     succubus: { leben: 24, v: 53, s: 11, r: 13, glut: 3, ab: 1.8, haeufig: [1, 0.2] },
     gargoyle: { leben: 52, v: 39, s: 20, r: 18, glut: 4, ab: 2.6, haeufig: [0.5, 0.5] },
-    vampir: { leben: 28, v: 69, s: 11, r: 14, glut: 3, wucht: 1.5, ab: 4.4, haeufig: [0.5, 0.45] },
+    vampir: { leben: 48, v: 69, s: 14, r: 14, glut: 1, wucht: 1.5, zerfall: 2, ab: 4.4, haeufig: [0.5, 0.45] },
     engel: { leben: 20000, v: 50, s: 19, r: 36, glut: 0, wucht: 1.6 }
   };
   // Anführer tragen eine Eigenart. Namen haben Gegner im Spiel nicht, ihr Aussehen genügt.
@@ -316,6 +316,8 @@
       return;
     }
     glutLegen(S, e.x, e.y, ARTEN[e.art].glut);
+    // Ein Vampir zerfällt in Fledermäuse. Sie stieben auseinander und beißen nicht sofort
+    for (let i = 0, n = ARTEN[e.art].zerfall || 0; i < n; i++) { const w = Z.zwischen(S, 0, 6.283), f = gegnerNeu(S, 'fledermaus', e.x + Math.cos(w) * 12, e.y + Math.sin(w) * 12); if (f) Object.assign(f, { hieb: 0.6, sx: Math.cos(w) * 30, sy: Math.sin(w) * 30 }); }
     const glueck = 1 + S.W.fund; let r = Z.zahl(S);   // mehr Gold bringt die Goldene Hand, siehe lohn
     if ((r -= FUNDE.gold) < 0 || S.besiegt === ERSTES) fund(S, 'gold', e.x + 6, e.y, Z.ganz(S, 3, 6) + Math.floor(minute(S) / 2));
     else if ((r -= FUNDE.trank * glueck) < 0) fund(S, 'trank', e.x - 6, e.y);

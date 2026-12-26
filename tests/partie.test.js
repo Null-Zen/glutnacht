@@ -123,7 +123,7 @@ test('Truhe und Aufstieg: Linse nehmen, Evolution wählen, der Zauber wechselt s
   const s = await starten({ stand: G.Stand.schreiben(st) }), { p, finger, tippen, lesen } = s;
   try {
     await tippen('[data-tat=fortsetzen]'); await p.waitForTimeout(200); await finger.runter(214, 640); await finger.zu(300, 640); await p.waitForSelector('.karte'); await finger.hoch(); assert.match(await p.textContent('#fenster h2'), /Truhe/); assert.equal(await p.locator('.karte').count(), 3);
-    await p.waitForTimeout(400); assert.equal(await p.locator('.karte:has-text("für Geisterklinge")').count(), 3, 'nur Linsen'); await lesen(() => { const S = Glutnacht.App.A.stand.nacht; S.wahl = ['bannlinse:geisterklinge', '*gold', '*sog']; }); await tippen('[data-tat="karte:0"]'); await lesen(() => { const S = Glutnacht.App.A.stand.nacht; S.erf = Glutnacht.Nacht.bedarf(S.stufe); });
+    await p.waitForTimeout(400); assert.equal(await p.locator('.karte:has-text("für Geisterklinge")').count(), 3, 'nur Linsen'); await lesen(() => { const S = Glutnacht.App.A.stand.nacht; S.wahl = ['bannlinse:geisterklinge', '*gold', '*sog']; Glutnacht.App.zeigen(); }); const plaetze = () => lesen(() => [...document.querySelectorAll('.mitlinse')].map(k => [k.querySelectorAll('.bild .drin img').length, k.querySelectorAll('.bild .drin i').length].join())); assert.deepEqual(await plaetze(), ['0,2'], 'zwei leere Plätze'); await lesen(() => { const A = Glutnacht.App.A, S = A.stand.nacht; S.linsen.geisterklinge = ['strudellinse']; Glutnacht.App.zeigen(); }); assert.deepEqual(await plaetze(), ['1,1'], 'einer ist schon gefüllt'); await lesen(() => { Glutnacht.App.A.stand.nacht.linsen = {}; Glutnacht.App.zeigen(); }); await p.waitForTimeout(400); await tippen('[data-tat="karte:0"]'); await lesen(() => { const S = Glutnacht.App.A.stand.nacht; S.erf = Glutnacht.Nacht.bedarf(S.stufe); });
     await p.waitForSelector('.karte:has-text("Mondsichel")'); assert.match(await p.textContent('#fenster h2'), /Aufstieg/); await p.waitForTimeout(400); await tippen('.karte:has-text("Mondsichel")'); assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht.W.zauber.geisterklinge.form), 'mondsichel'); assert.match(await p.textContent('#ansage'), /Mondsichel/); assert.equal(await lesen(() => Glutnacht.App.A.fenster), null);
     await tippen('[data-tat=pause]'); await tippen('[data-tat="unter:zauber"]'); assert.match(await p.textContent('.plaetze'), /Mondsichel.*Rang 4\/8.*Doppelmond.*Linse fehlt.*Mondsplitter.*Linse fehlt.*ab Rang 8/s); assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
@@ -205,12 +205,12 @@ test('Zeichen am Rand liegen nie unter der Anzeige, auch mit Kameraaussparung, S
   }
 });
 
-test('Die rote Spur zeigt genau, wohin der Vampir springt, auch wenn er ausgekühlt ist', { timeout: 40000 }, async () => {
+test('Die rote Spur zeigt genau, wohin ein Anführer springt, auch wenn er ausgekühlt ist', { timeout: 40000 }, async () => {
   const s = await starten();
   try {
     const l = await s.lesen(() => [0, 9].map(lang => {
       const G = Glutnacht, st = G.Stand.neu(3); G.Nacht.neu(st, 4, 'feuerball'); const S = st.nacht; S.takt.feuerball = 1e4; Object.assign(S.regie, { naechste: 1e4, schrein: 1e4, i: 99, fenster: 1 }); S.schon = 1e4;
-      const e = G.Nacht.gegnerNeu(S, 'vampir', 150, -110); Object.assign(e, { t: 9, leben: 1e6, voll: 1e6, lang }); let schritte = 0, gewarnt = 0, bahn = null, von = null;
+      const e = G.Nacht.gegnerNeu(S, 'vampir', 150, -110, 'eisig'); Object.assign(e, { t: 9, leben: 1e6, voll: 1e6, lang }); let schritte = 0, gewarnt = 0, bahn = null, von = null;
       const vorher = G.Leinwand.sprungbahn(S, e); while (e.z !== 2 && schritte++ < 99) { G.Nacht.schritt(st, { x: 0, y: 0 }); if (e.z === 1) { gewarnt++; bahn = G.Leinwand.sprungbahn(S, e); von = [e.x, e.y]; } }
       S.x = S.ax = 400; S.y = S.ay = 300;   // die Zauberin ist längst woanders, der Sprung geht trotzdem geradeaus
       while (e.z === 2) G.Nacht.schritt(st, { x: 0, y: 0 });

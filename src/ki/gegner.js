@@ -8,7 +8,7 @@
     return [dx / d * v, dy / d * v, d];
   };
 
-  // Sprung des Vampirs: so lange duckt er sich, so lange und so schnell springt er. Die Darstellung zeigt danach seine Bahn an
+  // Sprung eines Vampirs, der Anführer ist: so lange duckt er sich, so lange und so schnell springt er. Die Darstellung zeigt danach seine Bahn an
   const SPRUNG = { ducken: 0.55, dauer: 0.6, tempo: 310 };
 
   const VERHALTEN = {
@@ -37,9 +37,10 @@
       return [vx, vy];
     },
 
-    // Läuft an, duckt sich, springt. z: 0 = laufen, 1 = ducken, 2 = springen
+    // Läuft einfach heran. Nur als Anführer duckt er sich und springt. z: 0 = laufen, 1 = ducken, 2 = springen
     vampir(S, e, dt) {
       const [vx, vy, d] = zu(S, e, e.v);
+      if (!e.elite) { e.z = 0; return [vx, vy]; }
       e.t += dt;
       if (e.z === 1) {
         if (e.t > SPRUNG.ducken) { e.z = 2; e.t = 0; e.w = Math.atan2(S.y - e.y, S.x - e.x); }

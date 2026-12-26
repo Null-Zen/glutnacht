@@ -207,17 +207,25 @@ test('Schonfrist: Nach einem Treffer verletzt sie eine Viertelsekunde lang nicht
 test('Von mehreren trifft der Stärkste, und Sprung und Ansturm haben mehr Wucht', () => {
   const treffer = mach => { const s = umringt(6), S = s.nacht; mach(S.gegner); const vor = S.leben; N.schritt(s, still); return Math.round(vor - S.leben); };
   assert.equal(treffer(() => {}), 10); assert.equal(treffer(l => { l[4].s = 37; }), 37, 'ein Kleiner schützt nicht vor einem Großen');
-  const v = z => treffer(l => { Object.assign(l[2], { art: 'vampir', z, t: 0, w: Math.atan2(-l[2].y, -l[2].x) }); }); assert.equal(v(0), 10); assert.equal(v(2), Math.round(10 * N.ARTEN.vampir.wucht));
+  const v = z => treffer(l => { Object.assign(l[2], { art: 'vampir', elite: 'flink', tt: 0, z, t: 0, w: Math.atan2(-l[2].y, -l[2].x) }); }); assert.equal(v(0), 10); assert.equal(v(2), Math.round(10 * N.ARTEN.vampir.wucht));
   for (const a of ['daemon', 'fledermaus']) assert.ok(N.ARTEN[a].s * 2 < N.ARTEN.gargoyle.s, 'Die Kleinen bleiben mild');
+});
+
+test('Vampire springen nur als Anführer. Die anderen laufen heran und zerfallen beim Sterben in zwei Fledermäuse', () => {
+  const lauf = eigenart => { const s = umringt(1), S = s.nacht; S.gegner = []; S.regie.i = 99; S.regie.naechste = S.regie.schrein = 1e4; S.regie.fenster = 1; const e = N.gegnerNeu(S, 'vampir', 170, 0, eigenart); e.leben = e.voll = 1e9; let sprang = false, schnell = 0; for (let i = 0; i < 300; i++) { S.schon = 9; N.schritt(s, still); sprang = sprang || e.z > 0; schnell = Math.max(schnell, Math.hypot(e.x - e.ax, e.y - e.ay) * 30); } return [sprang, schnell, s, e]; };
+  const [sprang, schnell, s, e] = lauf(); assert.equal(sprang, false); assert.ok(schnell < 110, 'kein Satz nach vorn: ' + schnell); assert.equal(lauf('flink')[0], true, 'als Anführer schon');
+  const S = s.nacht; e.z = 1; N.schritt(s, still); assert.equal(e.z, 0, 'auch in einer älteren gespeicherten Nacht nicht');
+  S.schon = 0; e.leben = 0; const vor = S.leben; N.schritt(s, still); assert.deepEqual(S.gegner.map(g => g.art), ['fledermaus', 'fledermaus']); for (let i = 0; i < 12; i++) N.schritt(s, still); assert.equal(S.leben, vor, 'sie beißen nicht sofort');
+  S.gegner = [S.gegner[0]]; S.gegner[0].leben = 0; N.schritt(s, still); assert.equal(S.gegner.length, 0, 'eine Fledermaus zerfällt nicht weiter');
 });
 
 test('Die Nacht zählt mit, welcher Gegner wie viel Schaden gemacht hat und wer zuletzt traf', () => {
   const s = umringt(1), S = s.nacht, weiter = () => { S.schon = 0; S.gegner[0].hieb = 0; S.gegner[0].x = S.x + 5; S.gegner[0].y = S.y; const vor = S.leben; N.schritt(s, still); return vor - S.leben; };
   let summe = weiter(); summe += weiter(); assert.deepEqual(Object.keys(S.erlitten), ['daemon::nah']); assert.equal(S.erlitten['daemon::nah'].n, 2);
-  Object.assign(S.gegner[0], { art: 'vampir', z: 2, w: 0 }); summe += weiter(); assert.equal(S.letzter, 'vampir::wucht');
+  Object.assign(S.gegner[0], { art: 'vampir', elite: 'flink', tt: 0, z: 2, w: 0 }); summe += weiter(); assert.equal(S.letzter, 'vampir:anfuehrer:wucht');
   Object.assign(S.gegner[0], { art: 'gargoyle', z: 0, elite: 'flink', tt: 0 }); summe += weiter(); S.gegner[0].waechter = true; summe += weiter();
   S.gegner = []; S.schon = 0; S.feind.push({ x: S.x, y: S.y, ax: 0, ay: 0, vx: 0, vy: 0, s: 50, rest: 1, von: 'succubus::dorn' }); const vor = S.leben; N.schritt(s, still); summe += vor - S.leben;
-  assert.deepEqual(Object.keys(S.erlitten), ['daemon::nah', 'vampir::wucht', 'gargoyle:anfuehrer:nah', 'gargoyle:waechter:nah', 'succubus::dorn']); assert.equal(S.letzter, 'succubus::dorn');
+  assert.deepEqual(Object.keys(S.erlitten), ['daemon::nah', 'vampir:anfuehrer:wucht', 'gargoyle:anfuehrer:nah', 'gargoyle:waechter:nah', 'succubus::dorn']); assert.equal(S.letzter, 'succubus::dorn');
   assert.ok(Math.abs(Object.values(S.erlitten).reduce((a, l) => a + l.summe, 0) - summe) < 1e-6, 'zusammen genau das verlorene Leben'); for (const l of Object.values(S.erlitten)) assert.ok(l.max > 0 && l.max <= l.summe + 1e-9);
   for (const q of ['toString::nah', 'daemon:x:nah', 'daemon::x', 'daemon', 'daemon::nah:x', '', null]) assert.equal(N.quelleLesen(q), null);
 });
@@ -248,7 +256,7 @@ test('Geschosse bleiben sparsam, und ihre Trefferzone ist kleiner als die Zauber
 test('Protokoll: liest nur mit, stimmt mit der Nacht überein und kommt beim Auswerten unverändert an', () => {
   const spielen = mit => {
     const s = Stand.neu(11); s.profil.talente = { schaden: 2, regen: 1 }; N.neu(s, 77, 'feuerball'); const P = mit && G.Protokoll.neu(s, 'abc', 'v1'), S = s.nacht;
-    for (let i = 0; i < 30 * 60 * 12 && S.phase !== 'ende'; i++) {
+    for (let i = 0; i < 30 * 60 * 16 && S.phase !== 'ende'; i++) {
       if (S.phase === 'karten') { if (S.mischen && i % 3 === 0) { const { wahl, aus } = S; N.mischen(s); if (P) G.Protokoll.karte(P, s, aus, wahl, -1); } const { wahl, aus } = S; assert.ok(N.waehlen(s, i % 3)); if (P) G.Protokoll.karte(P, s, aus, wahl, i % 3); continue; }
       const ev = N.schritt(s, G.KI.spieler.bewegung(S)); if (P) G.Protokoll.schritt(P, s, ev);
     }
