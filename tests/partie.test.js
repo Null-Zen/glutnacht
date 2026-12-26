@@ -187,6 +187,24 @@ test('Pfeile: von mehreren Truhen wird nur die nächste gezeigt, dazu Schrein un
   } finally { await s.ende(); }
 });
 
+test('Zeichen am Rand liegen nie unter der Anzeige, auch mit Kameraaussparung, Segen und Endgegner', { timeout: 40000 }, async () => {
+  for (const [breite, hoehe, oben] of [[428, 926, 68], [375, 667, 14]]) {
+    const s = await starten(); try {
+      await s.p.setViewportSize({ width: breite, height: hoehe }); await s.p.addStyleTag({ content: `:root{--oben:${oben}px!important}` }); await s.p.waitForTimeout(400);
+      for (const voll of [false, true]) {
+        await s.lesen(voll => { const G = Glutnacht, A = G.App.A; if (!A.stand.nacht) G.Nacht.neu(A.stand, 4, 'feuerball'); const S = A.stand.nacht; S.schon = 1e4; Object.assign(S.regie, { naechste: 1e4, schrein: 1e4, i: 99, fenster: 1 }); A.ansicht = 'nacht'; A.fenster = null;
+          if (voll) { for (const x of Object.keys(G.Nacht.SEGEN)) S.segen[x] = 30; const e = G.Nacht.gegnerNeu(S, 'daemon', 900, 0); e.v = 0; e.leben = e.voll = 1e9; S.endgegner = e.nr; } G.App.zeigen(); }, voll);
+        await s.p.waitForTimeout(1500);
+        const drunter = await s.lesen(() => { const L = Glutnacht.Leinwand, w = innerWidth, h = innerHeight, l = [], teile = [...document.querySelectorAll('#anzeige .links, #anzeige .rechts, #anzeige #h-zeit, #anzeige #h-gegner, #anzeige #h-segen')].filter(e => e.offsetHeight).map(e => [e.id || e.className, e.getBoundingClientRect()]); if (teile.length < 3) l.push('Anzeige fehlt'); const [b, g] = ['h-gegner', 'h-segen'].map(n => (teile.find(t => t[0] === n) || [])[1]); if (b && g && g.top < b.bottom) l.push('Segen über dem Lebensbalken');
+          for (let i = 0; i < 360; i++) { const a = i / 57.3, p = L.randplatz(w / 2 + Math.cos(a) * 3000, h * 0.52 + Math.sin(a) * 3000); if (!p) { l.push('kein Zeichen ' + i); continue; } if (p[0] < 35 || p[0] > w - 35 || p[1] > h - 35) l.push('draußen ' + i);
+            for (const [n, r] of teile) if (Math.hypot(p[0] - Math.max(r.left, Math.min(r.right, p[0])), p[1] - Math.max(r.top, Math.min(r.bottom, p[1]))) < 36) l.push(n + ' ' + i); } return l; });
+        assert.deepEqual(drunter, [], `${breite} × ${hoehe}, ${voll ? 'mit' : 'ohne'} Segen und Endgegner`);
+      }
+      assert.deepEqual(s.fehler, []);
+    } finally { await s.ende(); }
+  }
+});
+
 test('Die rote Spur zeigt genau, wohin der Vampir springt, auch wenn er ausgekühlt ist', { timeout: 40000 }, async () => {
   const s = await starten();
   try {

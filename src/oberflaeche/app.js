@@ -55,7 +55,7 @@
   let ansageUhr = 0;
   function ansagen(text, kl) { const e = $('ansage'); e.textContent = text; e.className = 'an ' + (kl || ''); clearTimeout(ansageUhr); if (kl !== 'lang') ansageUhr = setTimeout(() => { e.className = ''; }, 2400); }
 
-  const alt = {};
+  const alt = {}; let hudLage = '';
   function setzen(id, wert, art) { if (alt[id] === wert) return; alt[id] = wert; const e = $(id); if (art === 'breite') e.style.transform = 'scaleX(' + wert + ')'; else if (art === 'html') e.innerHTML = wert; else if (art === 'weg') e.hidden = wert; else e.textContent = wert; }
   function anzeige() {
     const S = A.stand.nacht; if (!S) return;
@@ -64,6 +64,8 @@
     const k = S.endgegner && S.gegner.find(e => e.nr === S.endgegner);
     setzen('h-gegner', !k, 'weg'); if (k) setzen('h-gegnerleben', Math.max(0, k.leben / k.voll).toFixed(3), 'breite');
     setzen('h-segen', Object.keys(S.segen).map(s => `<span>${N.SEGEN[s].text} <b>${Math.ceil(S.segen[s])}</b></span>`).join(''), 'html');
+    // Die Zeichen am Rand bleiben unter der Anzeige. Gemessen wird nur, wenn sich ihre Höhe ändert
+    const lage = Object.keys(S.segen).length + (k ? 'e' : ''); if (lage !== hudLage) { L.frei(Math.max(...[...$('anzeige').querySelectorAll('.links, .rechts button, #h-gegner, #h-segen')].map(e => e.getBoundingClientRect().bottom)) - $('spiel').getBoundingClientRect().top, !hudLage); hudLage = lage; }
   }
 
   // ---------- Nacht ----------
@@ -230,7 +232,7 @@
   }
 
   let messUhr = 0;
-  function messen() { clearTimeout(messUhr); messUhr = setTimeout(() => { const r = $('spiel').getBoundingClientRect(); if (r.width) L.groesse(Math.round(r.width), Math.round(r.height)).catch(e => console.error(e)); }, 30); }
+  function messen() { clearTimeout(messUhr); messUhr = setTimeout(() => { const r = $('spiel').getBoundingClientRect(); if (r.width) hudLage = '', L.groesse(Math.round(r.width), Math.round(r.height)).catch(e => console.error(e)); }, 30); }
   async function beginnen() {
     laden(); L.anlegen($('feld')); eingaben(); zeigen();
     if (document.fonts && document.fonts.load) await Promise.all([document.fonts.load('700 16px Overlock'), document.fonts.load('400 30px Rakkas')]).catch(() => {});

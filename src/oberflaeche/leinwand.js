@@ -634,19 +634,27 @@
     const weit = o => (o.x - S.x) ** 2 + (o.y - S.y) ** 2, truhe = S.orte.filter(o => o.art === 'truhe').sort((a, b) => weit(a) - weit(b))[0];
     return S.orte.filter(o => !o.ganz && (o.art !== 'truhe' || o === truhe));
   }
+  // Unter der Anzeige oben bleibt Platz für das Zeichen samt Pfeil. Wie weit sie reicht, misst app.js und meldet es mit frei()
+  const PFEIL = 36; let randZiel = 138, randOben = 138;
+  function frei(unterkante, sofort) { randZiel = unterkante + PFEIL + 6; if (sofort) randOben = randZiel; }
+  // Wo steht das Zeichen für ein Ziel? null, wenn das Ziel selbst zu sehen ist
+  function randplatz(sx, sy) {
+    const l = PFEIL, r = breit - PFEIL, o = randOben, u = hoch - 64; if (sx > l - 14 && sx < r + 14 && sy > o - 20 && sy < u + 20) return null;
+    const mx = breit / 2, my = hoch * MITTE, dx = sx - mx, dy = sy - my, k = Math.min(dx ? (dx > 0 ? r - mx : mx - l) / Math.abs(dx) : 9, dy ? (dy > 0 ? u - my : my - o) / Math.abs(dy) : 9);
+    return [mx + dx * k, my + dy * k, Math.atan2(dy, dx)];
+  }
   function zeiger(S, X, Y, ho) {
+    randOben += (randZiel - randOben) * 0.15;
     const ziele = gezeigt(S).map(o => o.art === 'fenster' ? [o.x, o.y - 60, fensterart(o)] : [o.x, o.y, o.art]);
     const e = S.endgegner && S.gegner.find(g => g.nr === S.endgegner); if (e) ziele.push([e.x, e.y, 'engel']);
     for (const [x, y, art] of ziele) {
-      const sx = (x - X) * zoom + breit / 2, sy = (y - Y + ho) * zoom, l = 36, r = breit - 36, o = 138, u = hoch - 64;
-      if (sx > l - 14 && sx < r + 14 && sy > o - 20 && sy < u + 20) continue;
-      const mx = breit / 2, my = hoch * MITTE, dx = sx - mx, dy = sy - my, k = Math.min(dx ? (dx > 0 ? r - mx : mx - l) / Math.abs(dx) : 9, dy ? (dy > 0 ? u - my : my - o) / Math.abs(dy) : 9);
-      const zx = mx + dx * k, zy = my + dy * k, w = Math.atan2(dy, dx), s = B['rand_' + art], spitze = (d, a) => [zx + Math.cos(w + a) * d, zy + Math.sin(w + a) * d];
-      vieleck(cx, [spitze(36, 0), spitze(27, 0.36), spitze(27, -0.36)]); cx.fillStyle = G.Grafik.RANDFARBE[art]; cx.fill(); cx.strokeStyle = BLEI; cx.lineWidth = 2; cx.stroke();
+      const platz = randplatz((x - X) * zoom + breit / 2, (y - Y + ho) * zoom); if (!platz) continue;
+      const [zx, zy, w] = platz, s = B['rand_' + art], spitze = (d, a) => [zx + Math.cos(w + a) * d, zy + Math.sin(w + a) * d];
+      vieleck(cx, [spitze(PFEIL, 0), spitze(27, 0.36), spitze(27, -0.36)]); cx.fillStyle = G.Grafik.RANDFARBE[art]; cx.fill(); cx.strokeStyle = BLEI; cx.lineWidth = 2; cx.stroke();
       cx.drawImage(s.c, zx - s.w / 2, zy - s.h / 2, s.w, s.h);
     }
   }
   const leeren = () => { fx = []; scherben = []; beben = 0; schmerz = 0; abgang = null; };
 
-  G.Leinwand = { anlegen, groesse, malen, ereignis, leeren, sparen, stick, gezeigt, sprungbahn, ABGANG, bereit: () => bereit, voll: () => feinheit >= 2 };
+  G.Leinwand = { anlegen, groesse, malen, ereignis, leeren, sparen, stick, gezeigt, frei, randplatz, sprungbahn, ABGANG, bereit: () => bereit, voll: () => feinheit >= 2 };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});
