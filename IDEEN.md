@@ -5,18 +5,29 @@ Besprochen, aber noch nicht gebaut.
 - **Linsen und Neu mischen (bewährt):** Beim Spielen bringen die Linsen echte Entscheidungen und machen das Neumischen
   wichtig. Bei Änderungen darauf achten, dass das so bleibt: Plätze knapp halten und neue Linsen nur einführen, wenn sie
   anders wirken als die vorhandenen. Jede weitere macht es schwerer, die passende zu finden.
-- **Sammelmechanik der roten Glut (freigegeben, nach der nächsten Auswertung):** Darf dann von Grund auf neu gedacht werden.
-  Der Sinn bleibt: Der Boden wird nicht zu voll, keine Glut geht verloren, und ein roter Stein ist ein seltenes, lohnendes Ziel
-  in einiger Entfernung, für das man sich bewegt. Darauf achten: wie viele je Nacht entstehen und wie weit weg.
-- **24 Endgestalten (gewünscht, Aufbau und Zeitpunkt noch offen):** Zwei Wege dorthin:
-  - 6 Zauber, 12 Evolutionen, 24 Vollendungen, wie heute angelegt. Die Vollendungen sind gebaut, aber bis Mitternacht gesperrt und
-    an Linsen gebunden.
-  - 12 Zauber, 24 Evolutionen, nur ein Schritt (Vorschlag): Die heutigen 12 Evolutionen werden zu Zaubern ab Rang 1, die heutigen
-    24 Vollendungen zu ihren Evolutionen. Ohne Linse als Bedingung. Linsen bleiben und ändern nur, wie sich ein Zauber spielt.
-  - Gemessen in 8 Nächten (v1.0.46 bis 56): Alle vier Plätze sind nach 1:09 bis 2:11 voll. Danach bringen 95 von 143 Aufstiegen
-    nur noch Ränge derselben vier Zauber. Mehr Zauber allein beleben darum nur den Anfang. Dazu gehört, dass Plätze später
-    frei werden oder es mehr sind.
-  - Vorher ein paar Nächte mit den festen Bahnen (v1.0.60) spielen, denn sie gehen in alle 24 ein.
+- **Sammelmechanik der roten Glut (Vorschlag liegt vor, wartet auf Freigabe):** Der Sinn bleibt: Der Boden wird nicht zu voll, keine
+  Glut geht verloren, und ein roter Stein ist ein seltenes, lohnendes Ziel in einiger Entfernung, für das man sich bewegt.
+  - Anlass (Nacht 8, v1.0.56): In Minute 7 lagen 2874 Glut am Boden, das sind gut drei Aufstiege. In fünf roten Steinen steckten nur 1075.
+  - Glut, die etwa 12 Sekunden liegen bleibt, fliegt sichtbar zu einem roten Stein. Der Funkenzug zeigt, wo er ist, ohne Pfeil.
+  - Der Stein liegt am Bildrand, dort wo am meisten alte Glut war, nie direkt neben der Zauberin. Höchstens einer wächst zugleich.
+  - Er wächst in drei Größen. Voll ist er, wenn er etwa einen ganzen Aufstieg wert ist. Erst dann beginnt der nächste.
+  - Lässt man ihn weit zurück, zieht sein Inhalt an den Bildrand nach.
+- **12 Zauber, 24 Evolutionen (Plan liegt vor, wartet auf Freigabe):** Ein Schritt statt zwei. Alle Gestalten darin sind schon gebaut.
+  - Sucht Gegner: Feuerball (Sternenfall, Phönixschwarm), Kettenblitz (Donnerkeil, Donnerschritt), Weihwasser (Heiliger Gral,
+    Erlösung), Geisterklinge (Klingensturm, Klingenmühle)
+  - Feste Bahn: Feuerwalze (Feuersturm, Flammenkreis), Flutwelle (Gletscher, Sturmflut), Prisma (Regenbogen, Kaleidoskop),
+    Mondsichel (Doppelmond, Mondsplitter)
+  - Rund um sie: Frostwelle (Scherbenfrost, Eisbruch), Eispanzer (Spiegelsaal, Eisfestung), Gewitterwolke (Polarlicht, Auge des
+    Sturms), Sonnenrad (Mittagssonne, Leuchtfeuer)
+  - Es entfallen Lichtstrahl, Gnadenquell, Klingenkranz, Sonnensturz, Himmelsfeuer und Frostblüte.
+  - Ränge 1 bis 5, dann als sechste Karte die Evolution, eine von zweien. Keine Linse als Bedingung.
+  - Vier Plätze am Anfang, der fünfte nach dem Anführer in Minute 3, der sechste nach dem in Minute 5. Was so spät erwacht,
+    beginnt auf Rang 2 oder 3.
+  - Fenster entdecken beide Evolutionen eines Zaubers auf einmal, sonst bräuchte man 24 Nächte. Schon Entdecktes zählt weiter.
+  - Rechenmodell mit den Aufstiegszeiten aus den gesendeten Nächten, heute gegen Plan: verschiedene Zauber auf den Karten 5,8 gegen
+    10,4 je Nacht, dasselbe Angebot zweimal hintereinander 60 % gegen 30 %, Evolutionen bis Minute 9 3,0 gegen 3,8.
+  - Gefahr: Sechs Zauber zugleich machen das Bild voller. Wird es unruhig, bleibt es bei fünf Plätzen.
+  - Reihenfolge: rote Glut, einige Nächte mit festen Bahnen (v1.0.60), dieser Umbau, danach Mitternacht.
 - **Mehr Linsen (gewünscht, erst nach dem Test der jetzigen sechs):** Später bis zu acht, neue spielt man durch Taten frei, nie
   für Gold. Sie bringen Abwechslung, ohne dass man sich mehr merken muss, weil es bei zwei Plätzen je Zauber bleibt. Zwei
   Richtungen je Rang sind dafür verworfen: Sie kosten Übersicht und kämen den Linsen in die Quere.
