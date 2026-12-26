@@ -79,8 +79,8 @@ Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen
   dunkel und ruhig. Gemalt wird aus Bildern, die einmal aus dem SVG entstehen; häufige Effekte ebenso (`vorrat` in
   `src/oberflaeche/leinwand.js`), statt sie in jedem Bild als Linien zu zeichnen.
   Flächen liegen immer unter Gegnern und Zauberin, darüber nur, was fliegt, schmale Klingen, Blitze und Dornen der Gegner.
-  Reihenfolge im Feld von unten nach oben: Boden, Flächen und kleine Funde, Fenster, gewöhnliche Gegner, dann Truhen, Schreine und
-  Sammelsteine (ihr Schein bleibt unten), Anführer und Wächter, Endgegner, Zauberin, Geschosse, Zahlen, Dornen der Gegner. Gegner tragen im Spiel keine Namen, sie sprechen für sich.
+  Reihenfolge im Feld von unten nach oben: Boden, Fenster, Glut und Münzen, Flächen, gewöhnliche Gegner, dann Truhen, Schreine,
+  Tränke, Sog und Sammelsteine (ihr Schein bleibt unten), Anführer und Wächter, Endgegner, Zauberin, Geschosse, Zahlen, Dornen der Gegner. Gegner tragen im Spiel keine Namen, sie sprechen für sich.
 - **Vorbilder:** Nur Mechanik übernehmen. Alle Namen, Texte und Grafiken sind eigene, auch die
   Regeltexte; der Grafikstil imitiert kein Original.
 - **Sprache** in Spiel und Doku: Deutsch. Auch Bezeichner im Code sind deutsch.
