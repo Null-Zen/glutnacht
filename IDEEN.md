@@ -2,6 +2,9 @@
 
 Besprochen, aber noch nicht gebaut.
 
+- **Linsen und Neu mischen (bewährt):** Beim Spielen bringen die Linsen echte Entscheidungen und machen das Neumischen
+  wichtig. Bei Änderungen darauf achten, dass das so bleibt: Plätze knapp halten und neue Linsen nur einführen, wenn sie
+  anders wirken als die vorhandenen. Jede weitere macht es schwerer, die passende zu finden.
 - **Siebter und achter Zauber:** Sechs reichen vorerst, weil nur vier in eine Nacht passen. Mehr würden es schwerer machen,
   den passenden Weg und die passende Linse zu finden. Später kämen sie gut als Freischaltung, je mit eigenem Element.
 - **Zweite Entwicklungsstufe:** Später weitere Wege hinter den ersten, ebenfalls in der Nacht zu entdecken.
