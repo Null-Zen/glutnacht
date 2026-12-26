@@ -110,9 +110,9 @@
   function mehr(stand, A) {
     const P = stand.profil, o = stand.optionen, B = P.bilanz;
     if (A.unter === 'regeln') return `<header class="kopf"><h2>Regeln</h2>${knopf('unter:', 'Zurück', 'still klein')}</header><div class="rollen regeln">${regeln()}</div>`;
-    const schalter = (k, t) => `<button class="schalter" role="switch" aria-checked="${!!o[k]}" data-tat="option:${k}"><span>${t}</span><i></i></button>`;
+    const schalter = (k, t, klein) => `<button class="schalter" role="switch" aria-checked="${!!o[k]}" data-tat="option:${k}"><span>${t}${klein ? `<small>${klein}</small>` : ''}</span><i></i></button>`;
     return `<header class="kopf"><h2>Mehr</h2></header><div class="rollen">${knopf('unter:regeln', 'Regeln nachlesen', 'glut')}
-      <h3>Einstellungen</h3>${schalter('ton', 'Töne')}${schalter('zahlen', 'Schadenszahlen')}
+      <h3>Einstellungen</h3>${schalter('ton', 'Töne')}${schalter('zahlen', 'Schadenszahlen')}${schalter('akku', 'Akku sparen', '30 Bilder je Sekunde, etwas weniger weich')}
       <h3>Bisher</h3><dl class="bilanz"><dt>Nächte</dt><dd>${zahl(B.naechte)}</dd><dt>Überstanden</dt><dd>${zahl(B.siege)}</dd><dt>Längste Nacht</dt><dd>${zeit(B.laengste)}</dd><dt>Gegner besiegt</dt><dd>${zahl(B.besiegt)}</dd></dl>
       <h3>Spielstand</h3><p class="einleitung">Alles wird von selbst auf diesem Gerät gespeichert. Löschst du das Symbol vom Home-Bildschirm, ist auch der Spielstand weg.</p>${knopf('frage:loeschen', 'Spielstand löschen', 'gefahr')}
       <p class="fassung">Glutnacht ${sicher(G.FASSUNG || 'Entwicklung')}</p></div>`;
@@ -195,12 +195,17 @@
     }).join('')}</ul>`;
   }
 
-  function ende(stand) {
+  // Für die Entwicklungsphase: wie flüssig diese Nacht auf diesem Gerät lief
+  function messung(A, o) {
+    const m = A.messung; if (!m || !m.zeit) return '';
+    return `<small>${Math.round(m.bilder / m.zeit)} Bilder/s, langsamste Sekunde ${Math.round(m.langsam)} bei ${zahl(m.gegner)} Gegnern${o.akku ? ' · Akku sparen' : ''}${G.Leinwand.voll() ? '' : ' · gröber'}</small>`;
+  }
+  function ende(stand, A) {
     const S = stand.nacht, E = S.ergebnis, P = stand.profil;
     const top = Object.entries(S.schadenNach).sort((a, b) => b[1] - a[1]), max = top.length ? top[0][1] : 1;
     const wie = id => [`Rang ${S.raenge[id]}`].concat(N.drin(S, id).map(l => LINSEN[l].name)).join(', ');
     // Die Kopfzeile bleibt beim Blättern stehen: So ist auf jedem Bildschirmfoto zu sehen, um welche Nacht es geht
-    return `<div class="voll ende ${E.sieg ? 'sieg' : ''}"><p class="welche"><b>Nacht ${zahl(P.bilanz.naechte)}</b> · ${H.GRADE[S.grad].name}${S.W.fluch ? ' · Fluch ' + Math.round(S.W.fluch / TALENTE.fluch.werte[0].je) : ''} · ${zeit(S.zeit / N.SCHRITTE)} · Stufe ${S.stufe} · ${sicher(G.FASSUNG || 'Entwicklung')}</p><div class="rollen"><h2>${E.sieg ? 'Der Morgen graut' : 'Die Ruine behält dich'}</h2>
+    return `<div class="voll ende ${E.sieg ? 'sieg' : ''}"><p class="welche"><b>Nacht ${zahl(P.bilanz.naechte)}</b> · ${H.GRADE[S.grad].name}${S.W.fluch ? ' · Fluch ' + Math.round(S.W.fluch / TALENTE.fluch.werte[0].je) : ''} · ${zeit(S.zeit / N.SCHRITTE)} · Stufe ${S.stufe} · ${sicher(G.FASSUNG || 'Entwicklung')}${messung(A, stand.optionen)}</p><div class="rollen"><h2>${E.sieg ? 'Der Morgen graut' : 'Die Ruine behält dich'}</h2>
       <p class="einleitung">${E.sieg ? 'Du hast die Nacht überstanden.' : `Du hast ${zeit(S.zeit / N.SCHRITTE)} durchgehalten. Das Gold gehört dir.`}</p>
       ${S.entdeckt.length ? `<p class="freigabe">Entdeckt: ${liste(S.entdeckt.map(w => WEGE[w].name))}</p>` : ''}
       ${E.neuerGrad ? `<p class="freigabe">Neu geöffnet: ${H.GRADE[P.freierGrad].name}</p>` : ''}

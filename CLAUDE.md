@@ -44,7 +44,8 @@ Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen
 - **Grafiken** als SVG im Code, keine Bilder aus fremden Quellen. Stil: Buntglas wie in
   alten Kirchenfenstern, also leuchtende Farbflächen mit kräftigen dunklen Konturen (Bleiruten)
   auf fast schwarzem Grund. Kleine Figuren bestehen aus wenigen großen Flächen, der Boden bleibt
-  dunkel und ruhig. Gegner tragen im Spiel keine Namen, sie sprechen für sich.
+  dunkel und ruhig. Gemalt wird aus Bildern, die einmal aus dem SVG entstehen; häufige Effekte ebenso (`vorrat` in
+  `src/oberflaeche/leinwand.js`), statt sie in jedem Bild als Linien zu zeichnen. Gegner tragen im Spiel keine Namen, sie sprechen für sich.
 - **Vorbilder:** Nur Mechanik übernehmen. Alle Namen, Texte und Grafiken sind eigene, auch die
   Regeltexte; der Grafikstil imitiert kein Original.
 - **Sprache** in Spiel und Doku: Deutsch. Auch Bezeichner im Code sind deutsch.

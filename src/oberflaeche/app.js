@@ -5,7 +5,7 @@
   const SCHLUESSEL = 'glutnacht.stand', ALT = 'glutnacht.alt';
   const $ = id => document.getElementById(id);
   // ansicht: lager | nacht. fenster: null | beginn | pause | karten | entdeckung | ende
-  const A = { stand: null, ansicht: 'lager', reiter: 'nacht', fenster: null, unter: '', blatt: null, zauber: 'feuerball', fassungNeu: false, tempo: 1, fund: null };
+  const A = { stand: null, ansicht: 'lager', reiter: 'nacht', fenster: null, unter: '', blatt: null, zauber: 'feuerball', messung: null, fassungNeu: false, tempo: 1, fund: null };
   const same = () => (crypto.getRandomValues(new Int32Array(1))[0]);
 
   // ---------- Speichern ----------
@@ -64,7 +64,7 @@
   function nachtBeginnen(beginn) {
     const P = A.stand.profil;
     if (!G.Zauber.LISTE.includes(beginn)) { A.fenster = 'beginn'; zeigen(); return; }
-    N.neu(A.stand, same(), beginn); betreten();
+    N.neu(A.stand, same(), beginn); A.messung = null; betreten();
     if (!P.bilanz.naechte) ansagen('Ziehe den Finger, um zu laufen', 'lang');
   }
   function betreten() {
@@ -80,12 +80,27 @@
     abgang = L.ABGANG[sieg ? 'sieg' : 'tot']; stickAus(); $('anzeige').classList.add('fort'); $('ansage').className = '';
     speichern();   // Gold und Wege sind schon sicher
   }
-  let zaehler = 0, dauer = 0, rest = 0, letzte = 0, seitSpeichern = 0, oeffnung = 0, hudUhr = 0;
+  // Zählt die gemalten Bilder je Sekunde. Das steht am Ende der Nacht und entscheidet, ob gröber gezeichnet wird.
+  let zaehler = 0, dauer = 0, zaeh = 0, beste = 0;   // beste: so viele schafft das Gerät. Im Stromsparmodus des iPhones sind es nie mehr als 30
+  function bilderZaehlen(echt, gegner) {
+    if (echt > 0.5) { zaehler = dauer = 0; return; }   // war im Hintergrund
+    const m = A.messung || (A.messung = { sekunden: -1, bilder: 0, zeit: 0, langsam: 0, gegner: 0 });
+    dauer += echt; zaehler++; if (dauer < 1) return;
+    const je = zaehler / dauer;
+    if (++m.sekunden > 0) {   // die erste Sekunde zählt nicht, da wird noch aufgebaut
+      m.bilder += zaehler; m.zeit += dauer; if (!m.langsam || je < m.langsam) { m.langsam = je; m.gegner = gegner; } beste = Math.max(beste, je);
+      // Zwei zähe Sekunden nacheinander: gröber zeichnen. Malt das Gerät ohnehin nur 30 Bilder, hilft das nicht
+      zaeh = !A.stand.optionen.akku && je < 40 && (je < beste * 0.7 || je < 25) || je < 20 ? zaeh + 1 : 0; if (zaeh > 1) { zaeh = 0; L.sparen(); }
+    }
+    zaehler = dauer = 0;
+  }
+  let rest = 0, letzte = 0, seitSpeichern = 0, oeffnung = 0, hudUhr = 0;
   const eingabe = { x: 0, y: 0 }, tasten = {};
   const quer = window.matchMedia('(orientation: landscape) and (max-height: 500px) and (pointer: coarse)');
   function schleife(t) {
     requestAnimationFrame(schleife);
-    const dt = Math.min(0.1, (t - letzte) / 1000 || 0); letzte = t;
+    if (A.stand && A.stand.optionen.akku && t - letzte < 1000 / 30 - 4) return;   // Akku sparen: höchstens 30 Bilder je Sekunde
+    const echt = (t - letzte) / 1000 || 0, dt = Math.min(0.1, echt); letzte = t;
     if (A.ansicht !== 'nacht' || !A.stand.nacht || !L.bereit()) return;
     try {
       const S = A.stand.nacht;
@@ -98,8 +113,7 @@
         if (S.phase === 'ende') { A.fund = null; abgehen(S.ergebnis.sieg); return; }
         if (A.fund) oeffnen('entdeckung'); else if (S.phase === 'karten') oeffnen('karten');
         seitSpeichern += dt; if (seitSpeichern > 4) { seitSpeichern = 0; speichern(); }
-        // Im Schnitt unter 40 Bildern je Sekunde: gröber zeichnen
-        dauer += dt; if (++zaehler >= 120) { if (dauer / zaehler > 1 / 40) L.sparen(); zaehler = 0; dauer = 0; }
+        bilderZaehlen(echt, S.gegner.length);
         hudUhr += dt; if (hudUhr > 0.1) { hudUhr = 0; anzeige(); }
       }
       if (!A.fenster || A.fenster === 'karten' || A.fenster === 'entdeckung') L.malen(A.stand, A.fenster ? 1 : rest / N.DT, dt);

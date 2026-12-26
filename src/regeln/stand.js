@@ -1,15 +1,17 @@
 // Spielstand: ein JSON-Objekt { version, profil, nacht, optionen }. Lesen, prüfen, umwandeln.
 (function (G) {
   'use strict';
-  const VERSION = 12;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 13;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 1;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const NEUANFANG = 12;      // Stände aus älteren Versionen beginnen von vorn, nur ihre Einstellungen bleiben
   const { Heldin, Zauber, Talente } = G;
 
   // UMWANDELN[n] macht aus Version n die Version n + 1, für alle n ab NEUANFANG
-  const UMWANDELN = {};
+  const UMWANDELN = {
+    12: s => s   // neu ist nur die Einstellung „akku“, fehlt sie, ist sie aus
+  };
 
-  const optionen = () => ({ ton: true, zahlen: true });
+  const optionen = () => ({ ton: true, zahlen: true, akku: false });
   const neu = seed => ({ version: VERSION, profil: Heldin.neu(seed), nacht: null, optionen: optionen() });
 
   const objekt = x => !!x && typeof x === 'object' && !Array.isArray(x);

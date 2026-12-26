@@ -114,6 +114,7 @@
     T.eisschein = schein('#5fd0ff', 60); T.lila = schein('#8a6bff', 70); T.rosa = schein('#ff5fb4', 40); T.gruen = schein('#2fd6b0', 60); T.gelb = schein('#ffe14d', 90); T.silber = schein('#b9c9ee', 60); T.schatten = schein('#000000', 26);
     T.becken_e = toenen(T.becken, '#7fd0ff', 0.6); T.flut_e = toenen(T.flut, '#a9e8ff', 0.6);
     T.dunkel = dunkel();
+    T.vorrat = new Map(); T.texte = new Map();   // füllen sich beim Spielen
     B = T; bereit = true;
   }
 
@@ -135,28 +136,56 @@
   function splittern(x, y, farben, n, tempo, gr) {
     for (let i = 0; i < n && scherben.length < 260; i++) {
       const w = zufall(0, 6.283), v = zufall(0.35, 1) * tempo;
-      scherben.push({ x, y, vx: Math.cos(w) * v, vy: Math.sin(w) * v - 40, d: zufall(0, 6), vd: zufall(-9, 9), t: 0, l: zufall(0.35, 0.7), g: zufall(0.6, 1.2) * gr, f: farben[i % farben.length], a: zufall(-0.5, 0.5) });
+      scherben.push({ x, y, vx: Math.cos(w) * v, vy: Math.sin(w) * v - 40, d: zufall(0, 6), vd: zufall(-9, 9), t: 0, l: zufall(0.35, 0.7), g: zufall(0.6, 1.2) * gr, f: farben[i % farben.length], v: Math.floor(Math.random() * 3) });
     }
   }
-  function zacken(a, b, streu) {
-    const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, n = Math.max(2, Math.round(L / 22)), p = [];
-    for (let k = 1; k <= n; k++) { const t = k / n, j = k < n ? (k % 2 ? 1 : -1) * zufall(0.4, 1) * streu : 0; p.push([a[0] + (b[0] - a[0]) * t - (b[1] - a[1]) / L * j, a[1] + (b[1] - a[1]) * t + (b[0] - a[0]) / L * j]); }
-    return p;
+  // Was oft vorkommt, wird beim ersten Mal in ein kleines Bild gemalt und danach nur noch kopiert. Das schont Grafikchip und Akku.
+  // name: eindeutig, w × h: Größe in Einheiten, malen(x): zeichnet um die Mitte (0, 0)
+  function vorrat(name, w, h, malen) {
+    let s = B.vorrat.get(name); if (s) return s;
+    const k = px * zoom, c = leer(w * k, h * k), x = c.getContext('2d'); x.setTransform(k, 0, 0, k, c.width / 2, c.height / 2); x.lineJoin = x.lineCap = 'round'; malen(x);
+    s = { c, w: c.width / k, h: c.height / k }; B.vorrat.set(name, s); return s;
   }
-  function linienzug(p, d) {
-    const zug = () => { cx.beginPath(); p.forEach((q, i) => i ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1])); cx.stroke(); };
-    cx.lineJoin = 'round'; cx.lineCap = 'round';
-    cx.strokeStyle = '#7d55d6'; cx.globalAlpha *= 0.45; cx.lineWidth = d * 4; zug(); cx.globalAlpha /= 0.45;
-    cx.strokeStyle = BLEI; cx.lineWidth = d * 2.3; zug(); cx.strokeStyle = '#b9a0ff'; cx.lineWidth = d * 1.45; zug(); cx.strokeStyle = '#fff6c9'; cx.lineWidth = d * 0.6; zug();
+  const vieleck = (x, punkte) => { x.beginPath(); punkte.forEach(([a, b]) => x.lineTo(a, b)); x.closePath(); };
+  const splitterbild = (f, v) => vorrat('splitter' + f + v, 26, 26, x => { const a = v * 0.4 - 0.4; vieleck(x, [[9, 0], [0, 9 * (0.7 + a)], [-7.2, 0]]); x.fillStyle = f; x.fill(); x.strokeStyle = BLEI; x.lineWidth = 1.6; x.stroke(); });
+  const rautenbild = f => vorrat('raute' + f, 24, 17, x => { vieleck(x, [[10, 0], [0, 6], [-10, 0], [0, -6]]); x.fillStyle = f; x.fill(); x.strokeStyle = BLEI; x.lineWidth = 1.6; x.stroke(); });
+  const heiligenschein = () => vorrat('heilig', 22, 11, x => { x.globalAlpha = 0.8; x.strokeStyle = '#7df0d6'; x.lineWidth = 2; x.beginPath(); x.ellipse(0, 0, 9, 3.5, 0, 0, 6.283); x.stroke(); });
+  // Ring des Feuerwirbels in zwölf Drehungen, für schmale und weite Ringe eigene Bilder, damit die Linien gleich dick bleiben
+  const WIRBEL = 12;
+  function wirbelring(r, dreh) {
+    const R = r < 45 ? 30 : 60, i = Math.floor(dreh / 6.2832 * WIRBEL) % WIRBEL;
+    return [vorrat('wirbel' + R + '/' + i, 2 * R + 16, R * 0.72 + 16, x => {
+      x.strokeStyle = BLEI; x.lineWidth = 13; x.beginPath(); x.ellipse(0, 0, R, R * 0.36, 0, 0, 6.283); x.stroke(); x.lineWidth = 8;
+      for (let k = 0; k < 3; k++) { const g = i / WIRBEL * 6.2832 + k * 2.094; x.strokeStyle = FEUER[k]; x.beginPath(); x.ellipse(0, 0, R, R * 0.36, 0, g, g + 1.75); x.stroke(); }
+    }), r / R];
+  }
+  // Schadenszahlen wiederholen sich ständig. Die ältesten fliegen hinaus, sonst sammeln sich über die Nacht Tausende an
+  function zahlbild(n, g, f) {
+    const name = n + '/' + g + f; let s = B.texte.get(name); if (s) return s;
+    const k = px * zoom, font = '700 ' + g + 'px Overlock'; cx.font = font;
+    const c = leer((cx.measureText(n).width + 10) * k, g * 1.5 * k), x = c.getContext('2d'); x.setTransform(k, 0, 0, k, c.width / 2, g * 1.1 * k);
+    x.font = font; x.textAlign = 'center'; x.lineJoin = 'round'; x.lineWidth = 5; x.strokeStyle = BLEI; x.fillStyle = f; x.strokeText(n, 0, 0); x.fillText(n, 0, 0);
+    s = { c, w: c.width / k, h: c.height / k };
+    if (!document.fonts.check(font)) return s;   // die Schrift lädt noch: nicht mit der Ersatzschrift aufheben
+    if (B.texte.size >= 150) B.texte.delete(B.texte.keys().next().value);
+    B.texte.set(name, s); return s;
+  }
+  // Blitze: gezackte Stücke in sechs Längen und drei Formen. Gezeichnet wird das passende, gedreht und leicht gestreckt.
+  const LAENGEN = [30, 60, 110, 190, 300, 430];
+  function blitz(a, b, d, streu) { return { a, b, d, streu, form: Math.floor(Math.random() * 3), um: Math.random() < 0.5 ? -1 : 1 }; }
+  function blitzen({ a, b, d, streu, form, um }) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.sqrt(dx * dx + dy * dy); if (l < 1) return;
+    const L = LAENGEN.reduce((x, y) => Math.abs(y - l) < Math.abs(x - l) ? y : x), rand = d * 2 + 1;
+    const s = vorrat('blitz' + d + '/' + L + '/' + form, L + 2 * rand, 2 * (streu + rand), x => {
+      const n = Math.max(2, Math.round(L / 22)), hoehe = k => (k % 2 ? 1 : -1) * (0.4 + 0.6 * ((k * 0.618 + form * 0.37) % 1)) * streu;
+      const zug = (f, w, alpha) => { x.globalAlpha = alpha; x.strokeStyle = f; x.lineWidth = w; x.beginPath(); for (let k = 0; k <= n; k++) x.lineTo(-L / 2 + L * k / n, k && k < n ? hoehe(k) : 0); x.stroke(); };
+      zug('#7d55d6', d * 4, 0.45); zug(BLEI, d * 2.3, 1); zug('#b9a0ff', d * 1.45, 1); zug('#fff6c9', d * 0.6, 1);
+    });
+    stDreh(s, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(dy, dx), l / L, um);
   }
   // Kreis aus n Splittern
   function kreis(x, y, R, farben, n, gross, dreh) {
-    cx.lineWidth = 1.6; cx.strokeStyle = BLEI; cx.lineJoin = 'round';
-    for (let i = 0; i < n; i++) {
-      const a = i / n * 6.283 + (dreh || 0), s = (7 + (i % 3) * 3) * gross, c = Math.cos(a), q = Math.sin(a), X = x + c * R, Y = y + q * R;
-      cx.beginPath(); cx.moveTo(X + c * s, Y + q * s); cx.lineTo(X - q * s * 0.6, Y + c * s * 0.6); cx.lineTo(X - c * s, Y - q * s); cx.lineTo(X + q * s * 0.6, Y - c * s * 0.6); cx.closePath();
-      cx.fillStyle = farben[i % farben.length]; cx.fill(); cx.stroke();
-    }
+    for (let i = 0; i < n; i++) { const a = i / n * 6.283 + (dreh || 0), s = (7 + (i % 3) * 3) * gross / 10; stDreh(rautenbild(farben[i % farben.length]), x + Math.cos(a) * R, y + Math.sin(a) * R, a, s, s); }
   }
   // Ring aus Splittern, der sich bis r ausdehnt
   function splitterring(x, y, r, farben, dauer, n) {
@@ -207,9 +236,8 @@
         zahlen++;
         const x = e.x + zufall(-8, 8), y = e.y, n = String(e.n), g = e.k ? 29 : 20, f = e.k ? '#fff3b8' : ZAHLFARBE[e.farbe];
         fx.push({ t: 0, dauer: e.k ? 0.75 : 0.5, zahl: true, malen(p) {
-          cx.globalAlpha = p < 0.6 ? 1 : 1 - (p - 0.6) / 0.4; cx.font = '700 ' + g + 'px Overlock'; cx.textAlign = 'center';
-          cx.lineWidth = 5; cx.lineJoin = 'round'; cx.strokeStyle = BLEI; cx.fillStyle = f;
-          const Y = y - 24 * (1 - (1 - p) ** 2); cx.strokeText(n, x, Y); cx.fillText(n, x, Y);
+          const s = zahlbild(n, g, f); cx.globalAlpha = p < 0.6 ? 1 : 1 - (p - 0.6) / 0.4;
+          cx.drawImage(s.c, x - s.w / 2, y - 24 * (1 - (1 - p) ** 2) - g * 1.1, s.w, s.h);
         } });
         return;
       }
@@ -217,12 +245,12 @@
       case 'ende': abgang = { t: 0, sieg: e.sieg, r: 0, weg: new Set() }; schmerz = e.sieg ? 0 : 1; return;
       case 'verletzt': schmerz = 1; beben = Math.max(beben, 3 + Math.min(5, e.n / 6)); return;
       case 'vergeltung': splitterring(e.x, e.y, 46, ['#e6edf9', '#a9b9d8', '#ffcf45'], 0.28, 14); return;
-      case 'kette': { const p = [e.weg[0]]; for (let i = 1; i < e.weg.length; i++) p.push(...zacken(e.weg[i - 1], e.weg[i], 10)); dazu(0.24, q => { cx.globalAlpha = 1 - q; linienzug(p, 2.2); }); return; }
+      case 'kette': { const p = e.weg.slice(1).map((z, i) => blitz(e.weg[i], z, 2.2, 10)); dazu(0.24, q => { cx.globalAlpha = 1 - q; p.forEach(blitzen); }); return; }
       case 'donner': {
-        const a = [e.x + zufall(-60, 60), e.y - 420], p = [a, ...zacken(a, [e.x, e.y], 20)];
-        dazu(0.4, q => { cx.globalAlpha = 1 - q; linienzug(p, 4.6); }); splitterring(e.x, e.y, e.r, ['#fff6c9', '#b9a0ff', '#ffd84a'], 0.4, 18); beben = Math.max(beben, 6); return;
+        const p = blitz([e.x + zufall(-60, 60), e.y - 420], [e.x, e.y], 4.6, 20);
+        dazu(0.4, q => { cx.globalAlpha = 1 - q; blitzen(p); }); splitterring(e.x, e.y, e.r, ['#fff6c9', '#b9a0ff', '#ffd84a'], 0.4, 18); beben = Math.max(beben, 6); return;
       }
-      case 'zack': { const p = [[e.x, e.y], ...zacken([e.x, e.y], [e.zx, e.zy], 7)]; dazu(0.14, q => { cx.globalAlpha = 1 - q; linienzug(p, 1.4); }); return; }
+      case 'zack': { const p = blitz([e.x, e.y], [e.zx, e.zy], 1.4, 7); dazu(0.14, q => { cx.globalAlpha = 1 - q; blitzen(p); }); return; }
       case 'einschlag': splitterring(e.x, e.y, e.r, FEUER, e.gross ? 0.7 : 0.38, e.gross ? 34 : 16); splittern(e.x, e.y, FEUER, e.gross ? 26 : 6, e.gross ? 260 : 170, e.gross ? 9 : 6); beben = Math.max(beben, e.gross ? 7 : 1.5);
         dazu(e.gross ? 0.5 : 0.3, p => leuchten(B.glutschein, e.x, e.y, e.r * 1.7, 1 - p)); return;
       case 'zerbricht': splittern(e.x, e.y, SPLITTER.wasser, 8, 150, 5); dazu(0.3, p => { cx.globalAlpha = 1 - p; cx.strokeStyle = '#a6f7e6'; cx.lineWidth = 3; cx.beginPath(); cx.arc(e.x, e.y, e.r * (0.4 + 0.6 * p), 0, 6.283); cx.stroke(); }); return;
@@ -336,9 +364,8 @@
       leuchten(B.glutschein, x, y, w.radius * 1.9, 0.8 * q); cx.globalAlpha = q;
       if (!w.sog) { const s = w.radius * 2 / 114; stDreh(B.walze, x, y, uhr * 7 * (p.vx < 0 ? -1 : 1), s, s); return; }
       for (let i = 0; i < 6; i++) {   // Ringe, die nach oben weiter werden und schwanken
-        const r = w.radius * (0.3 + i * 0.13), X = x + Math.sin(uhr * 6 + i * 0.9) * (3 + i * 2), Y = y + w.radius * 0.45 - i * w.radius * 0.33, g = uhr * (11 - i) + i;
-        cx.lineCap = 'round'; cx.strokeStyle = BLEI; cx.lineWidth = 13; cx.beginPath(); cx.ellipse(X, Y, r, r * 0.36, 0, 0, 6.283); cx.stroke();
-        for (let k = 0; k < 3; k++) { cx.strokeStyle = FEUER[(i + k) % 4]; cx.lineWidth = 8; cx.beginPath(); cx.ellipse(X, Y, r, r * 0.36, 0, g + k * 2.094, g + k * 2.094 + 1.75); cx.stroke(); }
+        const r = w.radius * (0.3 + i * 0.13), X = x + Math.sin(uhr * 6 + i * 0.9) * (3 + i * 2), Y = y + w.radius * 0.45 - i * w.radius * 0.33;
+        const [s, k] = wirbelring(r, uhr * (11 - i) + i * 3); stDreh(s, X, Y, 0, k, k);
       }
     },
     scherbe(S, p, w, M, da) { const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a); if (da(x, y, 20)) stDreh(B.scherbe, x, y, richtung(p), 0.95, 0.95); },
@@ -457,7 +484,7 @@
       const my = y + fuss - s.h / 2 * sy + dy;
       stDreh(s, x, my, w, sx * wuchs, sy * wuchs);
       if (e.brand > 1) { const q = uhr * 10 + e.nr; stDreh(B.flamme, x + Math.sin(q * 0.2) * e.r * 0.4, y - 1, 0.15 * Math.sin(q), 0.65, 0.7 + 0.15 * Math.sin(q * 1.3)); }
-      if (e.weihe > 0) { cx.strokeStyle = '#7df0d6'; cx.lineWidth = 2; cx.globalAlpha = 0.8; cx.beginPath(); cx.ellipse(x, y - e.r - 6, 9, 3.5, 0, 0, 6.283); cx.stroke(); cx.globalAlpha = 1; }
+      if (e.weihe > 0) st(heiligenschein(), x, y - e.r - 6);
       if (e.art === 'succubus' && e.z === 1) {   // ihre Kugel leuchtet auf, bevor sie wirft
         const R = 12 + 26 * Math.min(1, e.t / 0.6); cx.globalCompositeOperation = 'lighter'; cx.drawImage(B.rosa.c, x + s.w * 0.29 - R, my - s.h * 0.25 - R, 2 * R, 2 * R); cx.globalCompositeOperation = 'source-over';
       }
@@ -468,12 +495,10 @@
     for (const p of S.wirkungen) if (!(p.warte > 0) && OBEN[p.art] && S.W.zauber[p.id]) { OBEN[p.art](S, p, S.W.zauber[p.id], mitte, da); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
     for (const p of S.feind) { const x = ip(p, 'x'), y = ip(p, 'y'); if (da(x, y, 20)) stDreh(B.dornfeind, x, y, Math.atan2(p.vy, p.vx)); }
     // Scherben und Effekte
-    cx.lineWidth = 1.2; cx.strokeStyle = BLEI; cx.lineJoin = 'round';
     for (const s of scherben) {
       s.t += dt; s.vy += 260 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.d += s.vd * dt;
       const q = s.t / s.l; if (q >= 1) continue;
-      cx.globalAlpha = 1 - q * q; const c = Math.cos(s.d) * s.g, d = Math.sin(s.d) * s.g;
-      cx.beginPath(); cx.moveTo(s.x + c, s.y + d); cx.lineTo(s.x - d * (0.7 + s.a), s.y + c * (0.7 + s.a)); cx.lineTo(s.x - c * 0.8, s.y - d * 0.8); cx.closePath(); cx.fillStyle = s.f; cx.fill(); cx.stroke();
+      cx.globalAlpha = 1 - q * q; stDreh(splitterbild(s.f, s.v), s.x, s.y, s.d, s.g / 9, s.g / 9);
     }
     scherben = scherben.filter(s => s.t < s.l);
     zahlen = 0;
@@ -524,5 +549,5 @@
   }
   const leeren = () => { fx = []; scherben = []; beben = 0; schmerz = 0; abgang = null; };
 
-  G.Leinwand = { anlegen, groesse, malen, ereignis, leeren, sparen, stick, ABGANG, bereit: () => bereit };
+  G.Leinwand = { anlegen, groesse, malen, ereignis, leeren, sparen, stick, ABGANG, bereit: () => bereit, voll: () => feinheit >= 2 };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

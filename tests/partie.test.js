@@ -134,3 +134,14 @@ test('Jede Gestalt lässt sich zeichnen, auch mit allen Wirkungen im Feld', { ti
     for (const f in G.Zauber.FORMEN) assert.ok(aus[f].arten.length && aus[f].schaden > 0, f + ' ' + JSON.stringify(aus[f])); assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });
+
+test('Bilder je Sekunde: gezählt und am Ende gezeigt, „Akku sparen“ halbiert sie, die Nacht läuft gleich schnell', { timeout: 60000 }, async () => {
+  const s = await starten(), { p, tippen, lesen } = s;
+  // Zählt in zwei Sekunden, wie oft gemalt wird und wie weit die Nacht kommt
+  const zaehlen = () => lesen(() => new Promise(ja => { const L = Glutnacht.Leinwand, alt = L.malen, S = Glutnacht.App.A.stand.nacht, von = S.zeit, t = performance.now(); let n = 0; L.malen = (...a) => { n++; alt(...a); }; setTimeout(() => { L.malen = alt; const d = (performance.now() - t) / 1000; ja({ bilder: n / d, schritte: (S.zeit - von) / d }); }, 2000); }));
+  try {
+    await tippen('[data-tat=los]'); await tippen('[data-tat="beginn:feuerball"]'); await p.waitForTimeout(1500); const voll = await zaehlen(); await lesen(() => { Glutnacht.App.A.stand.optionen.akku = true; }); const spar = await zaehlen();
+    assert.ok(spar.bilder <= 31.5, 'höchstens 30: ' + JSON.stringify(spar)); if (voll.bilder > 50) assert.ok(spar.bilder > 20, JSON.stringify([voll, spar])); assert.ok(Math.abs(spar.schritte - 30) < 4, 'gleiches Tempo: ' + JSON.stringify([voll, spar]));
+    await tippen('[data-tat=pause]'); await tippen('[data-tat=insLager]'); await tippen('[data-tat="frage:aufgeben"]'); await tippen('[data-tat=aufgeben]'); assert.match(await p.textContent('.welche small'), /^\d+ Bilder\/s, langsamste Sekunde \d+ bei \d+ Gegnern · Akku sparen/); assert.deepEqual(s.fehler, []);
+  } finally { await s.ende(); }
+});

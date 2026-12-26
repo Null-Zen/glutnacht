@@ -22,11 +22,16 @@ test('Leer, kaputt oder fremd ergibt einen neuen Stand', () => {
 test('Stände aus der Zeit vor den neuen Zaubern beginnen von vorn, nur die Einstellungen bleiben', () => {
   for (let v = 1; v < Stand.NEUANFANG; v++) {
     const alt = { version: v, profil: { gold: 900, stufe: 12, rucksack: [{ nr: 1 }], wege: { zunder: true }, talente: { leben: 3 } }, nacht: { karten: { funken: 3 }, gegner: [] }, optionen: { ton: false, zahlen: true, verwerten: 2 } };
-    const { stand, meldung, von } = Stand.lesen(JSON.stringify(alt), 1); assert.equal(meldung, 'neuanfang'); assert.equal(von, v); assert.deepEqual(stand.profil, G.Heldin.neu(1)); assert.equal(stand.nacht, null); assert.deepEqual(stand.optionen, { ton: false, zahlen: true }); assert.equal(Stand.lesen(Stand.schreiben(stand), 1).meldung, '', 'der Hinweis kommt nur einmal');
+    const { stand, meldung, von } = Stand.lesen(JSON.stringify(alt), 1); assert.equal(meldung, 'neuanfang'); assert.equal(von, v); assert.deepEqual(stand.profil, G.Heldin.neu(1)); assert.equal(stand.nacht, null); assert.deepEqual(stand.optionen, { ton: false, zahlen: true, akku: false }); assert.equal(Stand.lesen(Stand.schreiben(stand), 1).meldung, '', 'der Hinweis kommt nur einmal');
   }
   for (let v = Stand.NEUANFANG; v < Stand.VERSION; v++) assert.equal(typeof Stand.UMWANDELN[v], 'function', 'Version ' + v);
 });
 
+test('Version 12 bleibt ganz erhalten, auch mitten in der Nacht. Neu ist nur „Akku sparen“, anfangs aus', () => {
+  const s = Stand.neu(4); s.profil.gold = 321; s.profil.talente.leben = 2; s.profil.wege.prisma = true; G.Nacht.neu(s, 7, 'feuerball'); for (let i = 0; i < 300; i++) G.Nacht.schritt(s, { x: 1, y: 0 });
+  const alt = JSON.parse(Stand.schreiben(s)); alt.version = 12; delete alt.optionen.akku; alt.optionen.ton = false; const { stand, meldung } = Stand.lesen(JSON.stringify(alt), 1);
+  assert.equal(meldung, ''); assert.deepEqual(stand.profil, s.profil); assert.equal(stand.nacht.zeit, s.nacht.zeit); assert.deepEqual(stand.optionen, { ton: false, zahlen: true, akku: false }); assert.equal(stand.version, Stand.VERSION);
+});
 test('Eine unpassende Nacht wird verworfen, der Rest bleibt', () => {
   const kaputt = {
     fassung: n => { n.v = 0; }, gegner: n => { n.gegner[0].art = 'gibtsnicht'; }, gegnerwert: n => { delete n.gegner[0].brand; }, ort: n => { n.x = null; }, schonfrist: n => { n.schon = 'x'; }, panzer: n => { delete n.panzer; },
