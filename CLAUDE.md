@@ -16,13 +16,13 @@
   zurückzusetzen. In der Nacht geben Karten nur Zauber.
 - **Schwierigkeit:** Leben und Schaden der Gegner steigen mit der Zeit. Die Kleinen im Schwarm schlagen mild zu, hart trifft,
   wen man kommen sieht. Geschosse der Gegner bleiben die Ausnahme. Nach einem Treffer schützt eine kurze Schonfrist.
-- **Ausrüstung und Beute** gibt es gerade nicht. Sie werden später neu gebaut, siehe `IDEEN.md`.
+- **Ausrüstung** gibt es nicht und ist nicht mehr geplant. Was Gegner fallen lassen, wirkt sofort und nur in dieser Nacht.
 
 Bevor eine neue Mechanik dazukommt: Tut eine vorhandene schon dasselbe? Dann lieber die ausbauen oder ersetzen.
 Eine neue Wirkung kommt nur hinein, wenn sie eine Entscheidung verändert oder einen spürbaren Moment schafft. Macht sie nur
 Zahlen größer, gehört sie in einen Wert, den es schon gibt. Jeder Wert hat genau eine Quelle im Code, jede Verwandlung höchstens
 einen Faktor auf ihre Kraft, und was ein Talent tut, steht auch da.
-Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen, später dazu Beute klassischer Action-Rollenspiele.
+Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen.
 
 ## Grundsätze
 
