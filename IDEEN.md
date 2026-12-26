@@ -13,11 +13,16 @@ Besprochen, aber noch nicht gebaut.
 - **Kampf im Fenster (gewünscht):** Man geht in das zerbrochene Fenster hinein und kämpft dort gegen einen Boss, nicht zu lang
   und nicht zu kurz. Er benutzt selbst die Evolution, die man bei ihm gewinnt, ab Mitternacht die Vollendung. Seine Angriffe
   kündigen sich mit klaren Zeichen am Boden an, wie in großen Bosskämpfen von Online-Rollenspielen, nur abgespeckt.
-- **Vollendung soll etwas Besonderes sein:** Seit den Rangschwellen braucht sie Rang 8 und die passende Linse. Erst sehen, ob
-  das reicht. Sonst sind im Gespräch:
-  - Mehr Ränge für die normalen Zauber.
+- **Vollendungen bis Rang 12 (abgesprochen, erst mit Mitternacht):** Dann gilt überall dieselbe Regel: Zauber bis 4,
+  Evolutionen bis 8, Vollendungen bis 12.
+- **Vollendung soll etwas Besonderes sein:** Sie braucht Rang 8 und die passende Linse. Erst sehen, ob das reicht. Sonst sind
+  im Gespräch:
   - Vollendungen nur von besonderen Gegnern, auch wenn sie schon entdeckt sind.
   - Mehr Entwicklungsstufen und längere Nächte.
+- **Beim Testen von Zwielicht beobachten:**
+  - Sind alle Zauber am Ende, bringt der Aufstieg nur noch Heilung, Gold oder Sog. Das soll zeigen, dass Evolutionen fehlen.
+  - Linsen führen dort zu keiner Vollendung. Sind sie trotzdem eine echte Entscheidung?
+  - Ein früher Sieg öffnet Mitternacht auch mit wenigen Evolutionen. Reicht es, dass man an den Gegnern merkt, dass es zu früh war?
 - **Siebter und achter Zauber:** Sechs reichen vorerst, weil nur vier in eine Nacht passen. Mehr würden es schwerer machen,
   den passenden Weg und die passende Linse zu finden. Später kämen sie gut als Freischaltung, je mit eigenem Element.
 - **Zweite Entwicklungsstufe:** Später weitere Wege hinter den ersten, ebenfalls in der Nacht zu entdecken.

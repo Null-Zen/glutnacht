@@ -4,11 +4,15 @@
 
 - **Sechs Zauber**, jeder mit eigenem Element, eigener Wirkung und eigenem Spielgefühl: Feuerball, Frostwelle, Kettenblitz,
   Weihwasser, Lichtstrahl, Geisterklinge. Höchstens vier sind in einer Nacht wach. Zauber stärken sich nie gegenseitig.
-- **Woher etwas kommt, ist klar getrennt:** Der Aufstieg weckt Zauber und gibt Ränge (bis 8). Truhen der Anführer geben
-  Linsen, ab Rang 4 Wege und ab Rang 8 Verwandlungen (`SCHWELLE` in `src/regeln/zauber.js`). Ein zerbrochenes Fenster je
-  Nacht erscheint, sobald ein Zauber Rang 4 hat, dem noch ein Weg fehlt, und gehört zu ihm. Es lässt einen seiner fehlenden Wege
-  entdecken und entwickelt ihn sofort. Ist heute nichts mehr zu entdecken, ist es zu und gibt nur eine Truhe: Andere Zauber
-  auszuprobieren lohnt sich.
+- **Ränge:** Ein Zauber geht nur bis Rang 4, erst sein Weg führt weiter bis Rang 8 (`SCHWELLE`, `grenze` in
+  `src/regeln/zauber.js`). Wer stärker werden will, muss Wege entdecken. Rang 4 ist bei jedem Zauber ein Einsatz mehr, und kein
+  Weg darf auf Rang 4 schwächer sein als sein Zauber.
+- **Woher etwas kommt, ist klar getrennt:** Der Aufstieg weckt Zauber, gibt Ränge und ab Rang 4 bekannte Wege. Truhen der
+  Anführer geben Linsen und ab Rang 8 Verwandlungen. Unbekannte Wege stecken in Fenstern.
+- **Eine Nacht** dauert 11 Minuten, dann kommt der Endgegner. In Minute 1, 3, 5, 7 und 9 kommt ein Anführer mit Truhe.
+- **Zerbrochenes Fenster:** eines je Nacht, ab Minute 2. Es gehört zum Zauber mit dem höchsten Rang, dem noch ein Weg fehlt,
+  und öffnet sich, sobald er Rang 4 hat. Es lässt einen seiner fehlenden Wege entdecken und entwickelt ihn sofort. Ist heute
+  nichts mehr zu entdecken, ist es zu und gibt nur eine Truhe: Andere Zauber auszuprobieren lohnt sich.
 - **Namen im Spiel:** Ein Weg heißt für den Spieler „Evolution“, eine Verwandlung „Vollendung“. Im Code bleibt es bei `weg` und
   `wandel`, weil Spielstände diese Namen enthalten.
 - **Wege:** Jeder Zauber hat zwei, einer je Nacht. Entdeckt wird für immer, nie gekauft. Im Lager wird nichts festgelegt,

@@ -58,10 +58,10 @@ test('Scherbenfrost: nur wer erstarrt stirbt, zerspringt. Frostblüte: auch wer 
 
 test('Eispanzer: fängt einen Treffer ganz ab, zerspringt, wächst nach; der Spiegelsaal schleudert Scherben', () => {
   for (const form of ['eispanzer', 'spiegelsaal']) {
-    const s = feld(form, { rang: 1, gegner: [[15, 0, { s: 40, v: 40 }], [160, 30]] }), S = s.nacht; S.gegner[0].hieb = 1e4; lauf(s, 10); assert.equal(S.panzer, S.W.zauber.frostwelle.anzahl, 'voll aufgebaut'); const voll = S.panzer;
+    const s = feld(form, { gegner: [[15, 0, { s: 40, v: 40 }], [160, 30]] }), S = s.nacht; S.gegner[0].hieb = 1e4; lauf(s, 10); assert.equal(S.panzer, S.W.zauber.frostwelle.anzahl, 'voll aufgebaut'); assert.ok(weh(S.gegner[1]) > 0, 'ist er ganz, bricht die Welle von selbst hervor'); lauf(s, 1); S.gegner[0].starr = 0; const voll = S.panzer;
     S.leben = S.W.leben; S.schon = 0; S.gegner[0].hieb = 0; const ev = lauf(s, 0.05); assert.ok(ev.some(e => e.a === 'zerspringt')); assert.equal(S.leben, S.W.leben, 'kein Schaden'); assert.equal(S.panzer, voll - 1); assert.deepEqual(S.erlitten, {});
     const fern = weh(S.gegner[1]); S.gegner[0].hieb = 1e4; assert.equal(S.wirkungen.filter(p => p.art === 'scherbe').length, form === 'spiegelsaal' ? 14 : 0); lauf(s, 1); assert.ok(form === 'eispanzer' || weh(S.gegner[1]) >= fern); lauf(s, 8); assert.equal(S.panzer, voll, 'nachgewachsen');
-    S.panzer = 0; S.schon = 0; S.takt.frostwelle = 3; S.gegner[0].hieb = 0; lauf(s, 0.05); assert.ok(S.leben < S.W.leben, 'ohne Schicht trifft es');
+    S.panzer = 0; S.schon = 0; S.takt.frostwelle = 3; S.gegner[0].hieb = S.gegner[0].starr = 0; lauf(s, 0.05); assert.ok(S.leben < S.W.leben, 'ohne Schicht trifft es');
   }
 });
 
@@ -100,7 +100,7 @@ test('Flutwelle schwemmt Gegner fort, der Gletscher lässt sie erstarren', () =>
 
 test('Licht: Der Strahl durchdringt alles auf seiner Bahn, das Prisma fächert hinter dem ersten auf', () => {
   const s = feld('lichtstrahl', { rang: 1, gegner: [[80, 0], [200, 0], [350, 0], [80, 160]] }); lauf(s, 1); const [a, b, c, d] = s.nacht.gegner.map(weh); assert.ok(a > 0 && b > 0 && c > 0); assert.equal(d, 0, 'daneben');
-  const p = feld('prisma', { rang: 1, gegner: [[100, 0], [300, 80], [300, -80]] }); lauf(p, 1); const w = p.nacht.gegner.map(weh); assert.ok(w[0] > 0 && w[1] > 0 && w[2] > 0, w.join());
+  const p = feld('prisma', { gegner: [[100, 0], [300, 43], [300, -43]] }); lauf(p, 1); const w = p.nacht.gegner.map(weh); assert.ok(w[0] > 0 && w[1] > 0 && w[2] > 0, w.join());
   const t = feld('sonnenrad', { gegner: ringsum }); lauf(t, 2.5); assert.ok(t.nacht.gegner.every(e => weh(e) > 0), 'rundum');
   // Regenbogen: Jede Farbe wirkt anders
   const r = feld('regenbogen', { rang: 8, gegner: [[60, 0], ...Array.from({ length: 13 }, (_, i) => [60 + Math.cos((i - 6) / 5) * 180, Math.sin((i - 6) / 5) * 180])] }); let brand = 0, lang = 0, weihe = 0; lauf(r, 3, S => { for (const e of S.gegner) { if (e.brand) brand = 1; if (e.lang) lang = 1; if (e.weihe) weihe = 1; } }); assert.deepEqual([brand, lang, weihe], [1, 1, 1]);
@@ -182,8 +182,12 @@ test('Klinge vollendet: Die Mühle zieht in ihre Klingen, jede Sichel zerspringt
   const m = zaehlen('mondsplitter', 1.4, p => p.klein, [[120, 0]], 1); const n = m.S.W.zauber.geisterklinge.anzahl; assert.equal(m.n, 4 * n); assert.equal(m.ev.filter(e => e.a === 'splittert').length, n);
 });
 
-test('Jede Verwandlung schlägt ihren Weg im Gedränge', () => {
-  // Gleiche Nacht, gleiche Laufstrecke, die Linse der Verwandlung steckt in beiden
-  const leistung = (form, linsen) => { let sum = 0; for (const seed of [1, 2]) { const s = feld(form, { rang: 5, linsen }), S = s.nacht, weg = zufallslauf(seed); S.zufall = seed; S.zeit = 30 * 60 * 8; Object.assign(S.regie, { naechste: 0, i: 99 }); S.schon = 0; S.stufe = 900; for (let i = 0; i < 30 * 30; i++) { S.leben = S.W.leben; S.erf = 0; S.orte = []; N.schritt(s, weg()); } sum += S.schadenNach[Zb.grundzauber(form)]; } return sum; };
-  const schwach = []; for (const id in Zb.WANDEL) { const v = Zb.WANDEL[id], f = leistung(id) / leistung(v.weg, [v.linse]); if (process.env.ZEIGEN) console.log(id, f.toFixed(2)); if (!(f > 1.05)) schwach.push(`${id} ${f.toFixed(2)}`); } assert.deepEqual(schwach, []);
+// Schaden in einer halben Minute im Gedränge: gleiche Nacht, gleiche Laufstrecke
+const leistung = (form, rang, minute, linsen) => { let sum = 0; for (const seed of [1, 2]) { const s = feld(form, { rang, linsen }), S = s.nacht, weg = zufallslauf(seed); S.zufall = seed; S.zeit = 30 * 60 * minute; Object.assign(S.regie, { naechste: 0, i: 99 }); S.schon = 0; S.stufe = 900; for (let i = 0; i < 30 * 30; i++) { S.leben = S.W.leben; S.erf = 0; S.orte = []; N.schritt(s, weg()); } sum += S.schadenNach[Zb.grundzauber(form)]; } return sum; };
+test('Jede Verwandlung schlägt ihren Weg im Gedränge, mit derselben Linse', () => {
+  const schwach = []; for (const id in Zb.WANDEL) { const v = Zb.WANDEL[id], f = leistung(id, 8, 9.5) / leistung(v.weg, 8, 9.5, [v.linse]); if (process.env.ZEIGEN) console.log(id, f.toFixed(2)); if (!(f > 1.05)) schwach.push(`${id} ${f.toFixed(2)}`); } assert.deepEqual(schwach, []);
+});
+
+test('Keine Evolution ist ein Rückschritt: Schon auf Rang 4 leistet sie im Gedränge mehr als ihr Zauber', () => {   // der Eispanzer schützt dazu
+  const schwach = []; for (const id of Zb.LISTE) { const vor = leistung(id, 4, 7); for (const w of Zb.ZAUBER[id].wege) { const f = leistung(w, 4, 7) / vor; if (process.env.ZEIGEN) console.log(w, f.toFixed(2)); if (!(f > 1.05)) schwach.push(`${w} ${f.toFixed(2)}`); } } assert.deepEqual(schwach, []);
 });

@@ -407,9 +407,13 @@
       S.takt[id] = EINSATZ[w.art](S, w, id, ev) ? pause(S, w, id) : 0.15;
     }
   }
-  // Der Eispanzer wird nicht geworfen: Er wächst Schicht um Schicht nach. Solange eine hält, friert, wer nahe kommt
+  // Der Eispanzer wird nicht geworfen: Er wächst Schicht um Schicht nach. Ist er ganz, schickt er im selben Takt eine Frostwelle los.
+  // Solange eine Schicht hält, friert, wer nahe kommt
   function panzern(S, w, id, ev) {
-    if (S.panzer < w.anzahl) { S.takt[id] = (S.takt[id] > 0 ? S.takt[id] : S.takt[id] == null ? 0.8 : w.takt) - DT; if (S.takt[id] <= 0) { S.panzer++; S.takt[id] = 0; ev.push({ a: 'panzer' }); } }
+    S.takt[id] = (S.takt[id] == null ? 0.8 : S.takt[id]) - DT;
+    if (S.takt[id] <= 0) {
+      if (S.panzer < w.anzahl) { S.panzer++; S.takt[id] = w.takt; ev.push({ a: 'panzer' }); } else S.takt[id] = EINSATZ.frostwelle(S, Object.assign({}, w, { anzahl: 1 }), id, ev) ? pause(S, w, id) : 0.15;
+    }
     S.panzer = Math.min(S.panzer, w.anzahl);
     if (S.panzer && S.zeit % 15 === 5) { const wirkt = Object.assign({}, w, { starr: 0, langsam: 0.8 }); imKreis(S.x, S.y, WEHR * (1 + S.W.weite), e => { treffen(S, e, id, ev, { mal: 0.3, wirkt }); }); }
   }

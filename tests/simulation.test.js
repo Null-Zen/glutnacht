@@ -14,9 +14,9 @@ function spielen(i) {
   KI.spieler.lager(stand, Zb.LISTE[i % 6]); const gold = P.gold, kannte = Object.keys(P.wege); let k = 0;
   const S = KI.spieler.nacht(stand, i * 31 + 5, s => { if (++k % 400 === 0) { pruefen(s); for (const id in s.nacht.raenge) formen.add(N.form(s.nacht, id)); } });
   assert.equal(S.phase, 'ende', 'Nacht ' + i + ' endet'); assert.ok(S.ergebnis); assert.equal(P.gold, gold + S.gold); assert.equal(P.bilanz.naechte, 1);
-  // Jeder Rang stammt aus einer Karte, dem Beginn oder einem Fenster, jede Veränderung aus einer Truhe oder einem Fenster
-  const zahl = o => Object.values(o).flat().length, raenge = Object.values(S.raenge).reduce((a, b) => a + b, 0); assert.ok(raenge <= S.stufe + S.entdeckt.length, `${raenge} Ränge bei Stufe ${S.stufe}`); assert.ok(Object.keys(S.raenge).length <= Zb.PLAETZE);
-  assert.ok(zahl(S.wege) + zahl(S.wandel) + zahl(S.linsen) <= (S.anfuehrer + 2) * (P.talente.glueck ? 2 : 1), 'Truhen und Fenster, mit Glück zwei Funde je Truhe'); assert.deepEqual(Object.keys(P.wege).sort(), kannte.concat(S.entdeckt).sort());
+  // Jeder Rang und jede Evolution stammt aus einer Karte, dem Beginn oder einem Fenster, Linsen und Vollendungen nur aus Truhen
+  const zahl = o => Object.values(o).flat().length, raenge = Object.values(S.raenge).reduce((a, b) => a + b, 0); assert.ok(raenge + zahl(S.wege) <= S.stufe + S.entdeckt.length, `${raenge} Ränge bei Stufe ${S.stufe}`); for (const id in S.raenge) assert.ok(S.raenge[id] <= N.grenze(S, id)); assert.ok(Object.keys(S.raenge).length <= Zb.PLAETZE);
+  assert.ok(zahl(S.wandel) + zahl(S.linsen) <= (S.anfuehrer + 1) * (P.talente.glueck ? 2 : 1), 'Truhen und Fenster, mit Glück zwei Funde je Truhe'); assert.deepEqual(Object.keys(P.wege).sort(), kannte.concat(S.entdeckt).sort());
   return [...formen];
 }
 if (isMainThread) test('36 Nächte mit allen Startzaubern und Graden laufen sauber bis zum Ende', async () => {

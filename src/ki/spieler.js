@@ -31,7 +31,7 @@
       const d = laenge(o.x - S.x, o.y - S.y);
       if (o.art !== 'fenster') naeher(o, d / (o.art === 'truhe' ? 6 : 5));
       // Zerbrochene Fenster: hinlaufen, solange es ihr gut geht und nichts Besseres nahe liegt, und beim Wächter bleiben
-      else if (sucht.fenster && !o.ganz && !S.endgegner && S.leben > S.W.leben * 0.4) naeher(o, o.waechter ? (d > 260 ? 20 : 1e9) : 60 + d / 1e4);
+      else if (sucht.fenster && !o.ganz && (!o.birgt || Nacht.fensterOffen(S, o)) && !S.endgegner && S.leben > S.W.leben * 0.4) naeher(o, o.waechter ? (d > 260 ? 20 : 1e9) : 60 + d / 1e4);
     }
     if (ziel) {
       const dx = ziel.x - S.x, dy = ziel.y - S.y, d = laenge(dx, dy) || 1, k = druck > 1.6 ? 0.25 : 0.9;

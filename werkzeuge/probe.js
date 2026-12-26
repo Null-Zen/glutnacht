@@ -3,10 +3,10 @@
 // Aufruf: node werkzeuge/probe.js [Rang] [Ab Minute] [Wiederholungen] [Linse|-] [verwandelt|wege|grund]
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads'), os = require('os');
 const G = require('./regeln-laden'), { Zauber, Nacht, Stand } = G;
-const rang = +process.argv[2] || 5, ab = +process.argv[3] || 3.5, mal = +process.argv[4] || 5, linse = process.argv[5], nur = { grund: Zauber.ZAUBER, wege: Zauber.WEGE, verwandelt: Zauber.WANDEL }[process.argv[6]];
+const wunsch = +process.argv[2] || 5, ab = +process.argv[3] || 3.5, mal = +process.argv[4] || 5, linse = process.argv[5], nur = { grund: Zauber.ZAUBER, wege: Zauber.WEGE, verwandelt: Zauber.WANDEL }[process.argv[6]];
 function aufstellen(form, seed) {
   const stand = Stand.neu(seed), id = Zauber.grundzauber(form), S = Nacht.neu(stand, seed, id), F = Zauber.FORMEN[form];
-  S.raenge[id] = rang; S.zeit = Math.round(ab * 1800); S.regie.i = Nacht.REGIE.filter(r => r[0] < ab).length; S.regie.fenster = 1; S.stufe = 900;   // kein Aufstieg unterbricht die Probe
+  S.raenge[id] = F.von ? Math.max(wunsch, Zauber.SCHWELLE.weg) : Math.min(wunsch, Zauber.SCHWELLE.weg); S.zeit = Math.round(ab * 1800); S.regie.i = Nacht.REGIE.filter(r => r[0] < ab).length; S.regie.fenster = 1; S.stufe = 900;   // kein Aufstieg unterbricht die Probe
   if (F.weg) { S.wege[id] = F.weg; S.wandel[id] = form; S.linsen[id] = [F.linse]; } else if (F.von) S.wege[id] = form;
   if (Zauber.LINSEN[linse] && Zauber.passt(linse, Nacht.drin(S, id))) S.linsen[id] = Nacht.drin(S, id).concat(linse);
   Nacht.werteNeu(stand);

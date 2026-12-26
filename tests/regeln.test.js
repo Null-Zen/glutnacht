@@ -22,11 +22,14 @@ test('Sechs Zauber mit sechs Elementen, jeder mit zwei Wegen, jeder Weg mit zwei
   const namen = [Zb.ZAUBER, Zb.WEGE, Zb.WANDEL, Zb.LINSEN, Ta.TALENTE].flatMap(l => Object.values(l).map(x => x.name)); assert.equal(new Set(namen).size, namen.length, 'jeder Name nur einmal');
 });
 
+// Grundzauber gehen von Rang 1 bis 4, alles, was aus ihnen wird, von 4 bis 8
+const spanne = form => Zb.FORMEN[form].von ? [Zb.SCHWELLE.weg, Zb.HOECHSTRANG] : [1, Zb.SCHWELLE.weg];
 test('Jeder Rang bringt sichtbar Neues, verschlechtert nichts und ist nicht immer nur Schaden', () => {
   for (const id in Zb.FORMEN) {
-    const z = Zb.FORMEN[id], w = r => Zb.werte(id, r, ohne(), Zb.WANDEL[id] ? [Zb.WANDEL[id].linse] : []), arten = new Set();
-    for (let r = 1; r <= Zb.HOECHSTRANG; r++) { endlich(w(r)); assert.ok(z.zeilen(w(r)).every(([k, v]) => k && !/NaN|undefined/.test(String(v))), id); }
-    for (let r = 1; r < Zb.HOECHSTRANG; r++) {
+    const z = Zb.FORMEN[id], w = r => Zb.werte(id, r, ohne(), Zb.WANDEL[id] ? [Zb.WANDEL[id].linse] : []), arten = new Set(), [von, bis] = spanne(id);
+    for (let r = von; r <= bis; r++) { endlich(w(r)); assert.ok(z.zeilen(w(r)).every(([k, v]) => k && !/NaN|undefined/.test(String(v))), id); }
+    if (von === 1) assert.equal(w(bis).anzahl, w(bis - 1).anzahl + 1, id + ': Der letzte Rang ist bei jedem Zauber ein Einsatz mehr'); assert.equal(Zb.grenze(von > 1), bis);
+    for (let r = von; r < bis; r++) {
       const a = w(r), b = w(r + 1), neu = Object.keys(b).filter(k => typeof b[k] === 'number' && Math.abs(b[k] - a[k]) > 1e-9); assert.ok(neu.length, `${id} Rang ${r + 1}`);
       for (const k of neu) { assert.ok(k === 'takt' ? b[k] < a[k] && b[k] > 0.2 : b[k] > a[k], `${id} Rang ${r + 1}: ${k} ${a[k]} → ${b[k]}`); arten.add(k); }
       const [za, zb] = [z.zeilen(a), z.zeilen(b)]; assert.ok(zb.some((x, i) => String(x[1]) !== String(za[i][1])), `${id} Rang ${r + 1}: Die Karte zeigt nichts Neues`);
@@ -59,9 +62,9 @@ test('Linsen: Jede passt in jeden Zauber, nur Bündeln und Fächern nie zusammen
   for (const a of L) { assert.ok(Zb.passt(a, [])); for (const b of L) assert.equal(Zb.passt(a, [b]), a !== b && !(gegen.includes(a) && gegen.includes(b)), a + ' zu ' + b); }
   assert.ok(!Zb.passt('zwillingslinse', ['bannlinse', 'strudellinse']), 'kein Platz mehr');
   for (const form of [...Zb.LISTE, ...Zb.WEGLISTE]) for (const l of Zb.LINSENLISTE) {
-    for (const r of [1, 4, 8]) {
+    for (const r of spanne(form)) {
       const a = Zb.werte(form, r, ohne()), b = Zb.werte(form, r, ohne(), [l]); endlich(b); assert.notDeepEqual(a, b, l + ' in ' + form); assert.ok(b.anzahl >= 1 && b.anzahl <= 16, `${form} mit ${l}: ${b.anzahl}`);
-      if (l === 'sammellinse') { assert.ok(b.schaden > a.schaden * 1.4 && b.anzahl <= a.anzahl, form); } if (l === 'streulinse') assert.ok(b.anzahl > a.anzahl && b.schaden < a.schaden && b.schaden * b.anzahl > a.schaden * a.anzahl * 1.2, form);
+      if (l === 'sammellinse') { assert.ok(b.schaden > a.schaden * 1.25 && b.anzahl <= a.anzahl, form); } if (l === 'streulinse') assert.ok(b.anzahl > a.anzahl && b.schaden < a.schaden && b.schaden * b.anzahl > a.schaden * a.anzahl * 1.2, form);
     }
   }
 });

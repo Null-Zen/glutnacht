@@ -38,9 +38,21 @@ test('Aufstieg: drei verschiedene Karten. Solange Platz ist, weckt mindestens ei
   const nimm = id => { S.offen = 1; S.phase = 'karten'; S.aus = 'aufstieg'; S.wahl = [id]; assert.ok(N.waehlen(s, 0)); };
   nimm('frostwelle'); nimm('kettenblitz'); nimm('weihwasser'); nimm('weihwasser'); assert.deepEqual(S.raenge, { feuerball: 1, frostwelle: 1, kettenblitz: 1, weihwasser: 2 }); assert.equal(N.platzFrei(S), false);
   for (let i = 0; i < 300; i++) assert.ok(legen().every(id => S.raenge[id]), 'kein fünfter Zauber');
-  // Ausgereizt: Gaben füllen auf, und nie geht ein Rang über das Höchste
-  S.raenge.feuerball = S.raenge.frostwelle = S.raenge.kettenblitz = Zb.HOECHSTRANG; N.werteNeu(s); assert.equal(legen().filter(id => id[0] === '*').length, 2); S.raenge.weihwasser = Zb.HOECHSTRANG; N.werteNeu(s); assert.deepEqual(legen().slice().sort(), ['*gold', '*heilung', '*sog']);
+  // Ausgereizt: Ohne Evolution ist bei Rang 4 Schluss, Gaben füllen auf
+  S.raenge.feuerball = S.raenge.frostwelle = S.raenge.kettenblitz = Zb.SCHWELLE.weg; N.werteNeu(s); assert.equal(legen().filter(id => id[0] === '*').length, 2); S.raenge.weihwasser = Zb.SCHWELLE.weg; N.werteNeu(s); assert.deepEqual(legen().slice().sort(), ['*gold', '*heilung', '*sog']);
   S.leben = 1; assert.ok(N.waehlen(s, S.wahl.indexOf('*heilung'))); assert.equal(S.leben, S.W.leben); assert.equal(S.phase, 'lauf');
+});
+
+test('Evolution: liegt ab Rang 4 beim Aufstieg bereit, sind beide bekannt, dann nebeneinander. Erst sie führt weiter bis Rang 8', () => {
+  const s = stille(8, 'feuerball'), S = s.nacht, legen = () => { S.offen = 1; N.kartenLegen(s); return S.wahl.slice(); }, [a, b] = Zb.ZAUBER.feuerball.wege; Object.assign(s.profil.wege, { [a]: true, mondsichel: true });
+  setzen(s, { raenge: { feuerball: 3 } }); for (let i = 0; i < 50; i++) assert.ok(!legen().some(id => Zb.WEGE[id]), 'noch zu niedrig');
+  setzen(s, { raenge: { feuerball: 4 } }); for (let i = 0; i < 50; i++) { const w = legen(); assert.deepEqual(w.filter(id => Zb.WEGE[id]), [a], 'nur die bekannte, und nicht die eines schlafenden Zaubers'); assert.equal(new Set(w).size, 3); assert.ok(!w.includes('feuerball'), 'ohne sie geht es nicht weiter'); assert.ok(w.some(id => Zb.ZAUBER[id]), 'ein neuer Zauber bleibt zur Wahl'); }
+  s.profil.wege[b] = true; for (let i = 0; i < 50; i++) { const w = legen(); assert.ok(w.includes(a) && w.includes(b)); assert.ok(w.some(id => Zb.ZAUBER[id])); }
+  // Sind mehrere so weit, kommt jeder einmal dran, nie zwei zugleich
+  setzen(s, { raenge: { feuerball: 4, geisterklinge: 4 } }); const dran = new Set(); for (let i = 0; i < 80; i++) { const von = new Set(legen().filter(id => Zb.WEGE[id]).map(id => Zb.WEGE[id].von)); assert.equal(von.size, 1); dran.add([...von][0]); } assert.equal(dran.size, 2);
+  setzen(s, { raenge: { feuerball: 4 } }); legen(); assert.ok(N.waehlen(s, S.wahl.indexOf(a))); assert.equal(N.form(S, 'feuerball'), a); assert.equal(S.raenge.feuerball, 4); assert.equal(N.grenze(S, 'feuerball'), Zb.HOECHSTRANG);
+  for (let i = 0; i < 50; i++) { const w = legen(); assert.ok(w.includes('feuerball')); assert.ok(!w.some(id => Zb.WEGE[id]), 'nur eine je Nacht'); }
+  setzen(s, { raenge: { feuerball: 8 } }); for (let i = 0; i < 50; i++) assert.ok(!legen().includes('feuerball'));
 });
 
 test('Neu mischen zählt herunter und hilft beim Aufstieg wie bei Truhen', () => {
@@ -51,20 +63,19 @@ test('Neu mischen zählt herunter und hilft beim Aufstieg wie bei Truhen', () =>
 test('Glückskind: manchmal eine vierte Karte, die beim Mischen bleibt, und manchmal zwei Funde in einer Truhe', () => {
   const s = stille(6), S = s.nacht; S.W.vierte = 1; S.offen = 1; N.kartenLegen(s); assert.equal(new Set(S.wahl).size, 4); S.W.vierte = 0; assert.ok(N.mischen(s)); assert.equal(new Set(S.wahl).size, 4, 'bleibt beim Mischen'); assert.ok(N.waehlen(s, 3)); assert.equal(S.phase, 'lauf');
   // Gibt es nichts mehr zu stärken, liegen drei Gaben da, nie eine leere vierte Karte
-  setzen(s, { raenge: Object.fromEntries(Zb.LISTE.slice(0, 4).map(id => [id, Zb.HOECHSTRANG])) }); S.W.vierte = 1; S.offen = 1; N.kartenLegen(s); assert.deepEqual(S.wahl.slice().sort(), ['*gold', '*heilung', '*sog']); N.waehlen(s, 0);
+  setzen(s, { raenge: Object.fromEntries(Zb.LISTE.slice(0, 4).map(id => [id, Zb.SCHWELLE.weg])) }); S.W.vierte = 1; S.offen = 1; N.kartenLegen(s); assert.deepEqual(S.wahl.slice().sort(), ['*gold', '*heilung', '*sog']); N.waehlen(s, 0);
   for (const [doppelt, wieoft] of [[0, 1], [1, 2]]) { const q = stille(6), Q = q.nacht; Q.W.doppelt = doppelt; Q.orte = [{ art: 'truhe', x: 0, y: 0, segen: '' }]; N.schritt(q, still); let n = 0; while (Q.phase === 'karten') { assert.equal(Q.aus, 'truhe'); assert.equal(Q.wahl.length, 3); n++; N.waehlen(q, 0); } assert.equal(n, wieoft); }
   // Ohne das Talent nie, mit ihm so oft, wie es dasteht
   const oft = r => { const q = stille(6); q.profil.talente.glueck = r; N.werteNeu(q); let n = 0; for (let i = 0; i < 2000; i++) { N.kartenLegen(q); if (q.nacht.wahl.length > 3) n++; } return n / 2000; }; assert.equal(oft(0), 0); assert.ok(Math.abs(oft(5) - 0.25) < 0.04);
 });
 
-test('Truhe: Sie bietet bekannte Wege, passende Linsen und fertige Verwandlungen, nie Ränge oder Unmögliches', () => {
+test('Truhe: Sie bietet passende Linsen und fertige Verwandlungen, nie Ränge, Wege oder Unmögliches', () => {
   const s = stille(8, 'feuerball', { grad: 1 }), S = s.nacht, legen = () => { S.truhen = 1; N.truheLegenKarten(s); return S.wahl.slice(); };
-  for (let i = 0; i < 200; i++) { const w = legen(); assert.equal(new Set(w.map(k => k.split(':')[0])).size, 3, 'drei verschiedene Linsen'); for (const id of w) { const k = N.karteLesen(id); assert.equal(k.art, 'linse', 'noch kein Weg bekannt: ' + id); assert.equal(k.von, 'feuerball'); } }
-  s.profil.wege.sternenfall = s.profil.wege.mondsichel = true; S.raenge.feuerball = Zb.SCHWELLE.weg - 1; N.werteNeu(s); for (let i = 0; i < 50; i++) assert.ok(!legen().includes('sternenfall'), 'noch zu niedrig'); S.raenge.feuerball++; N.werteNeu(s); for (let i = 0; i < 50; i++) { const w = legen(); assert.ok(w.includes('sternenfall')); assert.ok(!w.includes('mondsichel'), 'sein Zauber schläft'); }
-  // Weg nehmen, Linse einsetzen, dann liegt die Verwandlung obenauf
-  legen(); assert.ok(N.waehlen(s, S.wahl.indexOf('sternenfall'))); assert.equal(N.form(S, 'feuerball'), 'sternenfall'); assert.deepEqual(N.fuehrtZu(s, 'sammellinse', 'feuerball'), ['sonnensturz']);
-  for (let i = 0; i < 50; i++) assert.ok(legen().every(id => N.karteLesen(id).art === 'linse'), 'der Weg steht fest');
-  S.wahl = ['sammellinse:feuerball']; N.waehlen(s, 0); assert.deepEqual(S.linsen, { feuerball: ['sammellinse'] }); S.raenge.feuerball = Zb.SCHWELLE.wandel - 1; assert.deepEqual(N.offenerWandel(S), [], 'noch zu niedrig'); S.raenge.feuerball++; assert.deepEqual(N.offenerWandel(S), ['sonnensturz']);
+  for (let i = 0; i < 200; i++) { const w = legen(); assert.equal(new Set(w.map(k => k.split(':')[0])).size, 3, 'drei verschiedene Linsen'); for (const id of w) { const k = N.karteLesen(id); assert.equal(k.art, 'linse', id); assert.equal(k.von, 'feuerball'); } }
+  s.profil.wege.sternenfall = true; S.raenge.feuerball = Zb.SCHWELLE.weg; N.werteNeu(s); for (let i = 0; i < 50; i++) assert.ok(legen().every(id => N.karteLesen(id).art === 'linse'), 'Wege gibt der Aufstieg');
+  // Mit Weg und Linse liegt die Verwandlung obenauf
+  setzen(s, { wege: { feuerball: 'sternenfall' } }); legen(); N.waehlen(s, S.wahl.findIndex(id => id[0] !== '*')); setzen(s, { linsen: {} }); assert.deepEqual(N.fuehrtZu(s, 'sammellinse', 'feuerball'), ['sonnensturz']);
+  legen(); S.wahl = ['sammellinse:feuerball']; N.waehlen(s, 0); assert.deepEqual(S.linsen, { feuerball: ['sammellinse'] }); S.raenge.feuerball = Zb.SCHWELLE.wandel - 1; assert.deepEqual(N.offenerWandel(S), [], 'noch zu niedrig'); S.raenge.feuerball++; assert.deepEqual(N.offenerWandel(S), ['sonnensturz']);
   { const l = S.linsen; S.linsen = { feuerball: ['sammellinse', 'seelenlinse'] }; assert.deepEqual(N.offenerWandel(S), ['sonnensturz', 'phoenixschwarm']); for (let i = 0; i < 20; i++) assert.ok(['sonnensturz', 'phoenixschwarm'].every(x => legen().includes(x)), 'beide zur Wahl'); S.linsen = l; }
   for (let i = 0; i < 50; i++) { const w = legen(); assert.ok(w.includes('sonnensturz')); assert.ok(!w.includes('streulinse:feuerball')); } N.waehlen(s, S.wahl.indexOf('sonnensturz')); assert.equal(N.form(S, 'feuerball'), 'sonnensturz'); assert.equal(S.W.zauber.feuerball.form, 'sonnensturz');
   S.wahl = ['bannlinse:feuerball']; S.phase = 'karten'; S.aus = 'truhe'; S.truhen = 1; N.waehlen(s, 0); assert.equal(S.linsen.feuerball.length, 2); assert.deepEqual(legen().sort(), ['*gold', '*heilung', '*sog'], 'nichts mehr zu verändern');
@@ -116,24 +127,28 @@ test('Aufstieg und Truhe zugleich: erst die Karten, dann die Truhe', () => {
 
 // Eine ruhige Nacht kurz vor dem Augenblick, in dem das Fenster auftaucht
 const vorFenstern = (seed, beginn, mehr) => { const s = stille(seed, beginn, mehr); setzen(s, { raenge: { [beginn || 'feuerball']: Zb.SCHWELLE.weg } }); s.nacht.regie.fenster = 0; s.nacht.zeit = 30 * 60 * N.FENSTER.ab - 2; return s; };
-test('Zerbrochenes Fenster: eines je Nacht, weit draußen, für den hochgespielten Zauber, dem noch eine Evolution fehlt', () => {
+test('Zerbrochenes Fenster: eines je Nacht, weit draußen, für den Zauber mit dem höchsten Rang, dem noch eine Evolution fehlt', () => {
   const kennt = (...l) => ({ wege: Object.fromEntries(l.map(w => [w, true])) }), alle = (...ohne) => kennt(...Zb.WEGLISTE.filter(w => !ohne.includes(w))), F = Zb.ZAUBER.feuerball.wege, G4 = Zb.ZAUBER.geisterklinge.wege;
   const legt = (seed, mehr, raenge, wege) => { const s = vorFenstern(seed, 'feuerball', mehr), S = setzen(s, { raenge, wege: wege || {} }); N.schritt(s, still); assert.equal(fenster(S).length, 0, 'nicht zu früh'); N.schritt(s, still); return [s, S, fenster(S)[0]]; };
-  // Die Farbe folgt der Wahl der Spielerin, nur welche der fehlenden darin steckt, ist Zufall
+  // Die Farbe folgt der Wahl der Spielerin, nur welche der fehlenden darin steckt, ist Zufall. Auf Rang 4 wartet es nicht
   const inhalt = new Set();
   for (let i = 0; i < 30; i++) {
-    const [s, S, o] = legt(i, kennt(...F), { feuerball: 7, lichtstrahl: 3, geisterklinge: 4 }), d = Math.hypot(o.x - S.x, o.y - S.y); assert.equal(o.von, 'geisterklinge'); inhalt.add(o.birgt); assert.ok(d >= N.FENSTER.von - 1 && d <= N.FENSTER.bis + 1);
+    const [s, S, o] = legt(i, kennt(...F), { feuerball: 4, lichtstrahl: 1, geisterklinge: 2 }), d = Math.hypot(o.x - S.x, o.y - S.y); assert.equal(o.von, 'geisterklinge'); inhalt.add(o.birgt); assert.ok(d >= N.FENSTER.von - 1 && d <= N.FENSTER.bis + 1);
     for (let k = 0; k < 200; k++) N.schritt(s, still); S.x += 9000; N.schritt(s, still); assert.equal(fenster(S).length, 1, 'nur einmal je Nacht, und es bleibt stehen');
   }
-  assert.deepEqual([...inhalt].sort(), G4.slice().sort()); assert.equal(legt(3, kennt(...F, G4[0]), { feuerball: 7, geisterklinge: 4 })[2].birgt, G4[1], 'nie eine bekannte');
-  // Sind mehrere so weit: der höchste Rang, bei Gleichstand der zuerst geweckte, und zuletzt, wer heute schon einen Weg hat
-  assert.equal(legt(3, {}, { geisterklinge: 4, feuerball: 6 })[2].von, 'feuerball'); assert.equal(legt(3, {}, { geisterklinge: 5, feuerball: 5 })[2].von, 'geisterklinge'); assert.equal(legt(3, kennt(F[0]), { feuerball: 6, geisterklinge: 4 }, { feuerball: F[0] })[2].von, 'geisterklinge');
-  // Es wartet, solange einer der Zauber oder ein freier Platz noch etwas hergeben kann
-  for (const [mehr, raenge] of [[{}, { feuerball: 3, frostwelle: 3 }], [kennt(...F), { feuerball: 8, frostwelle: 3 }], [alle(G4[0]), { feuerball: 8 }]]) {
-    const [s, S, o] = legt(3, mehr, raenge); assert.equal(o, undefined); for (let i = 0; i < 200; i++) N.schritt(s, still); assert.equal(fenster(S).length, 0); const neu = raenge.frostwelle ? 'frostwelle' : 'geisterklinge'; S.raenge[neu] = 4; N.schritt(s, still); assert.equal(fenster(S)[0].von, neu); assert.ok(fenster(S)[0].birgt);
-  }
+  assert.deepEqual([...inhalt].sort(), G4.slice().sort()); assert.equal(legt(3, kennt(...F, G4[0]), { feuerball: 4, geisterklinge: 1 })[2].birgt, G4[1], 'nie eine bekannte');
+  // Der höchste Rang, bei Gleichstand der zuerst geweckte, und zuletzt, wer heute schon einen Weg hat
+  assert.equal(legt(3, {}, { geisterklinge: 2, feuerball: 3 })[2].von, 'feuerball'); assert.equal(legt(3, {}, { geisterklinge: 3, feuerball: 3 })[2].von, 'geisterklinge'); assert.equal(legt(3, kennt(F[0]), { feuerball: 6, geisterklinge: 1 }, { feuerball: F[0] })[2].von, 'geisterklinge');
+  // Fehlt den wachen nichts mehr, wartet es auf einen neuen Zauber
+  { const [s, S, o] = legt(3, alle(G4[0]), { feuerball: 4 }); assert.equal(o, undefined); for (let i = 0; i < 200; i++) N.schritt(s, still); assert.equal(fenster(S).length, 0); S.raenge.geisterklinge = 1; N.schritt(s, still); assert.equal(fenster(S)[0].von, 'geisterklinge'); assert.equal(fenster(S)[0].birgt, G4[0]); }
   // Zu ist es nur, wenn heute nichts mehr zu entdecken ist
   assert.equal(legt(3, alle(), { feuerball: 4 })[2].birgt, ''); assert.equal(legt(3, alle(G4[0]), { feuerball: 4, frostwelle: 1, kettenblitz: 1, lichtstrahl: 1 })[2].birgt, '');
+});
+
+test('Das Fenster öffnet sich erst mit Rang 4 seines Zaubers. Vorher sagt es das jedes Mal, wenn sie kommt', () => {
+  const s = vorFenstern(3), S = setzen(s, { raenge: { feuerball: 3 } }); N.schritt(s, still); N.schritt(s, still); const [o] = fenster(S), hin = d => { S.x = o.x + d; S.y = o.y; S.leben = S.W.leben; return N.schritt(s, still).filter(e => e.a === 'fensterwartet').map(e => e.von); }, wache = () => S.gegner.filter(e => e.waechter).length;
+  assert.deepEqual(hin(N.FENSTER.weck + 9), []); assert.deepEqual(hin(N.FENSTER.weck - 9), ['feuerball']); for (let i = 0; i < 30; i++) assert.deepEqual(hin(200), [], 'nicht ohne Ende'); assert.equal(wache(), 0);
+  hin(N.FENSTER.weck + 9); assert.deepEqual(hin(200), ['feuerball'], 'beim nächsten Mal wieder'); assert.equal(Stand.lesen(Stand.schreiben(s), 1).meldung, ''); setzen(s, { raenge: { feuerball: 4 } }); assert.deepEqual(hin(200), []); assert.equal(wache(), 1, 'steht sie schon davor, geht es sofort los');
 });
 
 test('Ist nichts mehr zu entdecken, ist das Fenster zu: kein Wächter, nur eine Truhe und ein Hinweis', () => {
@@ -153,9 +168,9 @@ test('Der Wächter erwacht in der Nähe, gibt weit weg auf und behält seine Wun
 });
 
 test('Fenster geschafft: Der Weg gehört ihr für immer, der Zauber entwickelt sich sofort. Hat er heute schon einen Weg, gibt es eine Truhe', () => {
-  const s = stille(5, 'feuerball'), S = setzen(s, { raenge: { feuerball: 4, geisterklinge: 1 } });
-  const brich = birgt => { Object.assign(S, { phase: 'lauf', offen: 0, erf: 0, wahl: null, funde: [], orte: [{ art: 'fenster', x: S.x + 300, y: S.y, segen: '', von: Zb.WEGE[birgt].von, birgt, waechter: 0, rest: 1, ganz: false }] }); N.schritt(s, still); S.gegner.find(e => e.waechter).leben = 0; const e = N.schritt(s, still).find(x => x.a === 'fenster'); return [e.weg, e.entwickelt, truhen(S).length]; };
-  assert.deepEqual(brich('mondsichel'), ['mondsichel', true, 0]); assert.equal(S.raenge.geisterklinge, 1, 'auch auf Rang 1'); assert.equal(N.form(S, 'geisterklinge'), 'mondsichel');
+  const s = stille(5, 'feuerball'), S = setzen(s, { raenge: { feuerball: 4, geisterklinge: 4 } });
+  const brich = birgt => { Object.assign(S, { phase: 'lauf', offen: 0, erf: 0, wahl: null, funde: [], orte: [{ art: 'fenster', x: S.x + 300, y: S.y, segen: '', von: Zb.WEGE[birgt].von, birgt, waechter: 0, rest: 1, ganz: false, nah: false }] }); N.schritt(s, still); S.gegner.find(e => e.waechter).leben = 0; const e = N.schritt(s, still).find(x => x.a === 'fenster'); return [e.weg, e.entwickelt, truhen(S).length]; };
+  assert.deepEqual(brich('mondsichel'), ['mondsichel', true, 0]); assert.equal(S.raenge.geisterklinge, 4, 'der Rang bleibt'); assert.equal(N.form(S, 'geisterklinge'), 'mondsichel');
   assert.deepEqual(brich('feuerwalze'), ['feuerwalze', true, 0]); assert.equal(S.raenge.feuerball, 4);
   assert.deepEqual(brich('sternenfall'), ['sternenfall', false, 1]); assert.equal(S.wege.feuerball, 'feuerwalze', 'der gewählte Weg bleibt'); assert.deepEqual(S.entdeckt, ['mondsichel', 'feuerwalze', 'sternenfall']);
   N.aufgeben(s); assert.deepEqual(Object.keys(s.profil.wege), S.entdeckt, 'bleibt auch nach einer verlorenen Nacht'); s.nacht = null; N.neu(s, 2); assert.deepEqual([s.nacht.wege, s.nacht.linsen, s.nacht.entdeckt], [{}, {}, []], 'aber jede Nacht beginnt neu');
@@ -163,7 +178,7 @@ test('Fenster geschafft: Der Weg gehört ihr für immer, der Zauber entwickelt s
 
 test('Sieg gibt den nächsten Grad frei; das Gold bleibt auch bei einer Niederlage ganz', () => {
   const s = stille(8); s.nacht.gold = 100; N.aufgeben(s); assert.equal(s.profil.gold, 100); assert.equal(s.profil.freierGrad, 0); assert.equal(s.profil.bilanz.naechte, 1);
-  s.nacht = null; N.neu(s, 2); s.nacht.zeit = 30 * 600 - 1; s.nacht.regie.i = N.REGIE.length - 1; N.schritt(s, still);
+  s.nacht = null; N.neu(s, 2); s.nacht.zeit = 30 * N.DAUER - 1; s.nacht.regie.i = N.REGIE.length - 1; N.schritt(s, still);
   const k = s.nacht.gegner.find(e => e.nr === s.nacht.endgegner); assert.equal(k.art, 'engel'); k.leben = 0; N.schritt(s, still); assert.equal(s.nacht.phase, 'ende'); assert.ok(s.nacht.ergebnis.sieg && s.nacht.ergebnis.neuerGrad); assert.equal(s.profil.freierGrad, 1); assert.equal(s.profil.gold, 100 + s.nacht.gold); assert.ok(s.nacht.gold >= N.GOLD.sieg);
 });
 
