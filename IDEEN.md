@@ -5,6 +5,9 @@ Besprochen, aber noch nicht gebaut.
 - **Linsen und Neu mischen (bewährt):** Beim Spielen bringen die Linsen echte Entscheidungen und machen das Neumischen
   wichtig. Bei Änderungen darauf achten, dass das so bleibt: Plätze knapp halten und neue Linsen nur einführen, wenn sie
   anders wirken als die vorhandenen. Jede weitere macht es schwerer, die passende zu finden.
+- **Sammelmechanik der roten Glut (freigegeben, nach der nächsten Auswertung):** Darf dann von Grund auf neu gedacht werden.
+  Der Sinn bleibt: Der Boden wird nicht zu voll, keine Glut geht verloren, und ein roter Stein ist ein seltenes, lohnendes Ziel
+  in einiger Entfernung, für das man sich bewegt. Darauf achten: wie viele je Nacht entstehen und wie weit weg.
 - **Mehr Linsen (gewünscht, erst nach dem Test der jetzigen sechs):** Später bis zu acht, neue spielt man durch Taten frei, nie
   für Gold. Sie bringen Abwechslung, ohne dass man sich mehr merken muss, weil es bei zwei Plätzen je Zauber bleibt. Zwei
   Richtungen je Rang sind dafür verworfen: Sie kosten Übersicht und kämen den Linsen in die Quere.

@@ -257,9 +257,15 @@ test('Sammelstein: Ist das Bild voll, bündelt ein einziger roter Stein alle neu
   S.x = 298 + N.GLUTWEIT - 300; N.glutLegen(S, S.x, 50, 1); assert.equal(S.funde.length, N.GLUTVOLL + 1); assert.deepEqual(rote(), [[298, 6]]);
   // Sehr weit fort: Je neuer Glut verschwindet der allerfernste Stein, seine Glut geht an den nächstgelegenen, dann bleibt es bei dem
   S.x = 5000; S.funde.push({ art: 'glut', x: 5100, y: 0, ax: 5100, ay: 0, zu: 0, n: 1 }); const vorher = summe(), zahl = S.funde.length;
-  N.glutLegen(S, 5200, 0, 1); assert.equal(S.funde.length, zahl); assert.equal(summe(), vorher + 1); assert.ok(!S.funde.some(f => f.x === 100), 'der allerfernste ist fort'); assert.deepEqual(rote(), [[298, 6], [5100, 2]]);
-  for (let i = 0; i < 250; i++) { N.glutLegen(S, 5300, 0, 1); } assert.equal(summe(), vorher + 251); assert.ok(S.funde.every(f => f.x > 5000), 'alles ist nachgerückt'); assert.deepEqual(rote().map(f => f[0]), [5100], 'in einen einzigen Stein');
+  N.glutLegen(S, 5200, 0, 1); assert.equal(S.funde.length, zahl); assert.equal(summe(), vorher + 1); assert.ok(!S.funde.some(f => f.x === 100), 'der allerfernste ist fort'); assert.deepEqual(rote(), [[298, 6]], 'der nächstgelegene bleibt gewöhnlich'); assert.equal(S.funde.find(f => f.x === 5100).n, 2);
+  for (let i = 0; i < 250; i++) { N.glutLegen(S, 5300, 0, 1); } assert.equal(summe(), vorher + 251); assert.ok(S.funde.every(f => f.x > 5000), 'alles ist nachgerückt'); assert.equal(rote().length, 1, 'der rote ist mitgekommen'); assert.ok(rote()[0][1] >= 6);
   const erf = S.erf, r = S.funde.find(f => f.rot); S.stufe = 200; S.funde = [r]; S.x = r.x; const ev = N.schritt(s, still); assert.ok(ev.some(e => e.a === 'glut' && e.rot)); assert.ok(S.erf - erf >= r.n - 1e-9);
+});
+test('Sammelstein: Nach dem Aufheben entsteht neben ihr kein neuer, auch wenn ferne Glut nachrückt', () => {
+  const s = stille(3), S = s.nacht, stein = (x, n, rot) => Object.assign({ art: 'glut', x, y: 0, ax: x, ay: 0, zu: 0, n }, rot ? { rot: true } : {}), summe = () => S.funde.reduce((a, f) => a + f.n, 0);
+  S.x = S.y = 0; S.funde = [stein(40, 1), stein(90, 1), stein(180, 1)]; for (let i = 0; i < 50; i++) S.funde.push(stein(N.GLUTWEIT + 100 + i, 2));
+  for (let i = 0; i < 40; i++) N.glutLegen(S, 60, 40, 1); assert.ok(!S.funde.some(f => f.rot)); assert.equal(summe(), 143);
+  S.funde.push(stein(N.GLUTWEIT + 900, 70, true)); N.glutLegen(S, 60, 40, 1); assert.deepEqual(S.funde.filter(f => f.rot).map(f => [f.x, f.n]), [[180, 71]], 'ein ferner roter kommt am Rand des Bildes an, nicht neben ihr');
 });
 test('Talente in der Nacht: Schutzschleier, Dornenhaut, Freie Wahl, Goldene Hand, Langer Arm, Wissensdurst, Leichtfuß', () => {
   const s = umringt(12, { schonfrist: 0.25 }), S = s.nacht, wann = []; for (let t = 0; t < 60; t++) { const vor = S.leben; N.schritt(s, still); if (S.leben < vor) wann.push(t); }
