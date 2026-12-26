@@ -224,10 +224,12 @@
   // Mit welchen Werten eine Wirkung im Feld gerade rechnet
   const werteVon = (S, p) => { const w = S.W.zauber[p.id]; return w && p.klein ? kleiner(w) : w; };
 
-  // Bannlinse: Trifft der Zauber, flammt dort ein Pentagramm auf, wenn sein Takt um ist. Er wartet kurz auf einen Treffer ins Gedränge
+  // Bannlinse: Trifft der Zauber, flammt dort ein Pentagramm auf, wenn sein Takt um ist. Er wartet kurz auf ein Gedränge
+  // Es zählt, wer nach dem Treffer noch steht, damit es nicht ins Leere geht. Solange ein Strudel desselben Zaubers zieht, wartet es
   // n: wie viele der Zauber gerade trifft, mit: Es gehört zur Zauberin und geht mit ihr
   function einschlag(S, w, id, x, y, n, mit) {
-    const k = 'bann:' + id; if (!w.bann || !n || S.takt[k] == null || S.takt[k] > (n >= 4 ? 0 : -1)) return;
+    const k = 'bann:' + id; if (!w.bann || !n || S.takt[k] == null || S.takt[k] > 0 || offenerStrudel(S, id)) return;
+    let da = 0; imKreis(x, y, w.bannkreis * 0.95, () => { da++; }); if (!da || (da < 4 && S.takt[k] > -1)) return;
     S.takt[k] = w.banntakt; dazu(S, 'bann', id, { x, y, r: w.bannkreis, rest: 0.5, dauer: 0.5, mal: 1, folgt: !!mit });
   }
   // Strudellinse: Was über das Feld zieht oder lange steht, trägt den Sog selbst. Alle anderen öffnen vor dem Einsatz einen Strudel, siehe strudeln()
@@ -414,15 +416,13 @@
     bann(S, p, w, ev) {   // zeichnet sich erst in den Boden und bricht dann aus
       if (p.folgt) { p.x = S.x; p.y = S.y; }
       if (p.rest > 0) return;
-      imKreis(p.x, p.y, p.r, e => { treffen(S, e, p.id, ev, { mal: w.bann * p.mal / w.schaden }); stossen(e, p.auf ? p.x : S.x, p.auf ? p.y : S.y, Math.max(50, p.r + 30 - laenge(e.x - p.x, e.y - p.y))); });
+      imKreis(p.x, p.y, p.r, e => { treffen(S, e, p.id, ev, { mal: w.bann * p.mal / w.schaden }); stossen(e, S.x, S.y, Math.max(50, p.r + 30 - laenge(e.x - p.x, e.y - p.y))); });
       ev.push({ a: 'bann', x: p.x, y: p.y, r: p.r, id: p.id });
     },
     strudel(S, p, w, ev) {
       if (p.folgt) { p.x = S.x; p.y = S.y; }
       imKreis(p.x, p.y, p.r * 1.15, e => { ziehen(e, p.x, p.y, 135, p.nah || 16); });
       if (p.t >= 0.4) { p.t = 0; const mehr = { mal: w.strudel / w.schaden, wirkt: Object.assign({}, w, { stoss: 0 }) }; imKreis(p.x, p.y, p.r, e => { treffen(S, e, p.id, ev, mehr); }); }
-      // Mit der Bannlinse im selben Zauber sprengt er zum Schluss auseinander, was er zusammengezogen hat
-      if (p.rest <= 0 && w.bann) dazu(S, 'bann', p.id, { x: p.x, y: p.y, r: Math.min(p.r * 0.9, w.bannkreis * 1.2), rest: 0.25, dauer: 0.25, mal: 0.5, auf: true });
     },
     seele(S, p, w, ev) {
       let z = null;
@@ -456,16 +456,21 @@
   // S.seelen: so viele Schritte, bis der nächste Geist aufsteigen kann
   function nebenher(S, w, id) { if (S.seelen[id] > 0) S.seelen[id]--; for (const n of ['bann', 'strudel']) if (w[n]) { const k = n + ':' + id; S.takt[k] = Math.max(-2, (S.takt[k] == null ? 1.5 : S.takt[k]) - DT); } }
   // Strudellinse: Bevor der Zauber zuschlägt, reißt dort, wo er hinschlägt, ein Strudel auf und zieht zusammen, was er dann trifft
+  // Mit der Bannlinse im selben Zauber wechseln sie sich ab: Das Pentagramm kommt frühestens, wenn der halbe Takt des Strudels um ist
+  const oeffnen = (S, w, id, ev, mehr) => {
+    S.takt['strudel:' + id] = w.strudeltakt; if (w.bann) S.takt['bann:' + id] = w.strudeltakt / 2;
+    dazu(S, 'strudel', id, Object.assign({ rest: w.strudeldauer, dauer: w.strudeldauer }, mehr)); ev.push({ a: 'strudel' });
+  };
   const RINGSUM = ['frostwelle', 'scherbenfrost', 'geisterklinge'];
   function strudeln(S, w, id, ev) {
     const k = 'strudel:' + id; if (!w.strudel || w.traegt || S.takt[k] > 0) return;
     if (w.art === 'eispanzer') {   // ringsum, von weit her, aber nie bis zu ihr
       if (!naechste(S, 1, w.radius + 110).length) return;
-      S.takt[k] = w.strudeltakt; dazu(S, 'strudel', id, { r: w.radius + 110, nah: w.radius * 0.55, folgt: true, rest: w.strudeldauer, dauer: w.strudeldauer }); ev.push({ a: 'strudel' }); return;
+      oeffnen(S, w, id, ev, { r: w.radius + 110, nah: w.radius * 0.55, folgt: true }); return;
     }
     const rund = RINGSUM.includes(w.art), o = w.art === 'donnerkeil' ? zuSehen(S, 620).reduce((a, e) => !a || e.leben > a.leben ? e : a, null) : gedraenge(S, 1, w.strudelkreis, rund ? w.radius + 80 : 340)[0]; if (!o) return;
     const q = rund ? Math.min(1, w.radius * 0.7 / (laenge(o.x - S.x, o.y - S.y) || 1)) : 1;   // was rundum wirkt, zieht sie in seine Reichweite
-    S.takt[k] = w.strudeltakt; dazu(S, 'strudel', id, { x: S.x + (o.x - S.x) * q, y: S.y + (o.y - S.y) * q, r: w.strudelkreis, rest: w.strudeldauer, dauer: w.strudeldauer }); ev.push({ a: 'strudel' });
+    oeffnen(S, w, id, ev, { x: S.x + (o.x - S.x) * q, y: S.y + (o.y - S.y) * q, r: w.strudelkreis });
   }
   const einsetzen = (S, w, id, ev) => EINSATZ[w.art](S, w, id, ev) ? pause(S, w, id) : 0.15;   // die Zeit bis zum nächsten
 
@@ -486,7 +491,7 @@
       if (S.panzer < w.anzahl) { S.panzer++; S.takt[id] = w.takt; ev.push({ a: 'panzer' }); } else S.takt[id] = einsetzen(S, w, id, ev);
     }
     S.panzer = Math.min(S.panzer, w.anzahl);
-    if (S.panzer && S.zeit % 15 === 5) { const wirkt = Object.assign({}, w, { starr: 0, langsam: 0.8 }); imKreis(S.x, S.y, WEHR * (1 + S.W.weite), e => { treffen(S, e, id, ev, { mal: 0.3, wirkt }); }); }
+    if (S.panzer && S.zeit % 15 === 5) { const wirkt = Object.assign({}, w, { starr: 0, langsam: 0.8 }); let n = 0; imKreis(S.x, S.y, WEHR * (1 + S.W.weite), e => { n++; treffen(S, e, id, ev, { mal: 0.3, wirkt }); }); einschlag(S, w, id, S.x, S.y, n, true); }
   }
   // Fängt einen Treffer ab, wenn eine Schicht da ist
   function abfangen(S, ev) {

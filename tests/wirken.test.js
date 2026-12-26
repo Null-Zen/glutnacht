@@ -119,7 +119,7 @@ const haufen = (x = 110) => [[x, 0, leicht], [x + 24, 24, leicht], [x + 24, -24,
 test('Bannlinse: Das Pentagramm flammt auf, wo der Zauber einschlägt, und schleudert alle von der Zauberin fort', () => {
   const RINGSUM = ['frostwelle', 'scherbenfrost', 'eispanzer', 'sonnenrad', 'geisterklinge', 'klingenkranz', 'gnadenquell'];
   for (const form of ALLE) {
-    const s = feld(form, { linsen: ['bannlinse'], gegner: haufen() }), ev = lauf(s, 9), b = ev.filter(e => e.a === 'bann'); assert.ok(b.length >= 1 && b.length <= 2, form + ': höchstens alle fünf Sekunden, ' + b.length);
+    const s = feld(form, { linsen: ['bannlinse'], gegner: haufen(...(RINGSUM.includes(form) ? [60] : [])) }), ev = lauf(s, 9), b = ev.filter(e => e.a === 'bann'); assert.ok(b.length >= 1 && b.length <= 2, form + ': höchstens alle fünf Sekunden, ' + b.length);
     const d = Math.hypot(b[0].x, b[0].y); assert.ok(RINGSUM.includes(form) ? d < 5 : d > 50, `${form}: ${d}`);
   }
   // Ohne Treffer kein Pentagramm, und es trägt das Element
@@ -140,8 +140,13 @@ test('Strudellinse: Der Strudel reißt vor dem Einsatz auf, wo der Zauber hinzie
   const treffer = linsen => { const s = feld('feuerball', { rang: 1, linsen, gegner: weit }); s.nacht.takt['strudel:feuerball'] = 0; s.nacht.takt.feuerball = 1.2; lauf(s, 2.4); return s.nacht.gegner.filter(e => e.brand > 0).length; }; assert.ok(treffer(['strudellinse']) > treffer([]));
   // Der Keil trifft im Strudel alle mit voller Wucht
   { const s = feld('donnerkeil', { linsen: ['strudellinse'], gegner: [[150, 0, { leben: 2e6, voll: 2e6 }], [180, 0, leicht]] }); s.nacht.takt['strudel:kettenblitz'] = 0; s.nacht.takt.kettenblitz = 0.6; const ev = lauf(s, 0.8).filter(e => e.a === 'schaden' && e.n >= 150); assert.equal(ev.length, 2); assert.ok(Math.abs(ev[0].n - ev[1].n) <= 1, ev.map(e => e.n).join()); }
-  // Mit der Bannlinse im selben Zauber sprengt er zum Schluss alles auseinander
-  const b = feld('lichtstrahl', { linsen: ['strudellinse', 'bannlinse'], gegner: weit }); b.nacht.takt['bann:lichtstrahl'] = 1e4; let eng = 1e9; const da = lauf(b, 4, Q => { eng = Math.min(eng, breit(Q)); }); assert.ok(eng < 45, 'dicht beisammen: ' + eng); assert.ok(da.some(e => e.a === 'bann' && e.x > 100)); assert.ok(breit(b.nacht) > 80, 'auseinander: ' + breit(b.nacht));
+  // Mit der Bannlinse im selben Zauber wechseln sie sich ab, und kein Pentagramm flammt auf, solange der Strudel zieht oder wo niemand mehr steht
+  for (const form of ['feuerball', 'sternenfall', 'frostwelle', 'eispanzer', 'kettenblitz', 'weihwasser', 'lichtstrahl', 'geisterklinge']) {
+    const s = feld(form, { linsen: ['strudellinse', 'bannlinse'], gegner: haufen(90) }), id = Zb.grundzauber(form); let folge = '';
+    lauf(s, 24, (Q, l) => { for (const e of l) if (e.a === 'strudel') folge += 's'; else if (e.a === 'bann') { folge += 'b'; assert.ok(!Q.wirkungen.some(p => p.art === 'strudel' && p.id === id && p.rest > 0.1), form); } });
+    const b = folge.split('b').length - 1, n = folge.length - b; assert.ok(b >= 1 && n >= 2 && b <= n + 1, form + ' ' + folge);
+  }
+  { const s = feld('feuerball', { rang: 4, linsen: ['bannlinse'], gegner: haufen(150).map(g => [g[0], g[1], { leben: 1, voll: 1 }]) }); assert.ok(!lauf(s, 6).some(e => e.a === 'bann'), 'niemand steht mehr'); }
 });
 
 test('Seelenlinse: Immer wieder steigt ein Besiegter auf und wirkt den Zauber beim nächsten Gegner noch einmal, kleiner', () => {
