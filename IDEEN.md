@@ -28,7 +28,9 @@ Besprochen, aber noch nicht gebaut.
 - **Zweite Entwicklungsstufe:** Später weitere Wege hinter den ersten, ebenfalls in der Nacht zu entdecken.
 - **Schlüssel und weitere Level (beschlossen):** Der besiegte Endgegner gibt den Schlüssel zum
   nächsten Level. Schlüssel gibt es nie für Gold. Mitternacht und Schwarznacht werden dafür eigene Level statt nur
-  schwererer Nächte.
+  schwererer Nächte. Das kommt erst, wenn Zwielicht sich gut spielt. Bis dahin bleiben beide, wie sie sind.
+  Gemessen im Dezember 2026: Mit allen Evolutionen ist Mitternacht kaum schwerer als Zwielicht, weil die Vollendungen so
+  stark sind. Beim Bauen die Gegner dort neu einstellen.
 - **Was ein neues Level ausmacht:** Nicht nur mehr Leben und Schaden der Gegner, sondern je Level eigene
   Dinge:
   - Eigene Gegner und ein eigener Endgegner.
