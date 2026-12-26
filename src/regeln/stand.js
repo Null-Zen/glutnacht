@@ -1,7 +1,7 @@
 // Spielstand: ein JSON-Objekt { version, profil, nacht, optionen }. Lesen, prüfen, umwandeln.
 (function (G) {
   'use strict';
-  const VERSION = 15;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 16;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 3;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const NEUANFANG = 12;      // Stände aus älteren Versionen beginnen von vorn, nur ihre Einstellungen bleiben
   const { Heldin, Zauber, Talente } = G;
@@ -11,6 +11,7 @@
     12: s => s,   // neu ist nur die Einstellung „akku“, fehlt sie, ist sie aus
     13: s => { const l = objekt(s.nacht) && s.nacht.gegner; for (const e of Array.isArray(l) ? l : []) if (objekt(e) && e.elite === 'zaeh') e.elite = 'flink'; return s; },   // zähe Anführer gibt es nicht mehr
     14: s => s,   // neu ist nur das Merkmal „rot“ an Sammelsteinen, fehlt es, ist die Glut gewöhnlich
+    15: s => s,   // neu ist nur die Einkreisung (regie.ring und ring an Gegnern), fehlt sie, läuft gerade keine
   };
 
   const optionen = () => ({ ton: true, zahlen: true, akku: false });
@@ -64,6 +65,8 @@
     if (!S.orte.every(o => o.art === 'truhe' || (o.art === 'schrein' && kennt(N.SEGEN, o.segen)) || (o.art === 'fenster' && wach(o.von) && (o.birgt === '' || (kennt(WEGE, o.birgt) && WEGE[o.birgt].von === o.von)) && Number.isFinite(o.waechter) && Number.isFinite(o.rest)))) return null;
     if (!S.entdeckt.every(w => kennt(WEGE, w)) || !alle(S.segen, (id, t) => kennt(N.SEGEN, id) && Number.isFinite(t))) return null;
     if (!['naechste', 'i', 'schrein', 'fenster'].every(k => Number.isFinite(S.regie[k]) && Math.abs(S.regie[k]) < 1e5)) return null;
+    const ring = S.regie.ring; if (ring !== undefined && !(objekt(ring) && ['x', 'y', 'r'].every(k => Number.isFinite(ring[k]) && klein(ring[k])))) return null;
+    if (!S.gegner.every(e => e.ring === undefined || Number.isFinite(e.ring))) return null;
     if (!alle(S.erlitten, (q, l) => N.quelleLesen(q) && objekt(l) && ['n', 'summe', 'max'].every(k => Number.isFinite(l[k])))) return null;
     // Die Auswahl muss noch wählbar sein
     if (S.phase === 'karten' && !(Array.isArray(S.wahl) && S.wahl.length && ['aufstieg', 'truhe'].includes(S.aus) && S.wahl.every(id => N.karteLesen(id)))) return null;

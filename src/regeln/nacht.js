@@ -52,7 +52,12 @@
   const VERGESSEN = 2 * BREITE;   // so weit weg verschwinden Schreine und ganze Fenster. Ein neuer Schrein verdrängt nie einen alten
   // Besondere Augenblicke der Nacht: [Minute, was]. Alle zwei Minuten ein Anführer, dazwischen Schwärme und Kreise
   const REGIE = [[1, 'anfuehrer'], [1.6, 'schwarm'], [2.5, 'kreis'], [3, 'anfuehrer'], [4.2, 'schwarm'], [5, 'anfuehrer'],
-    [6, 'kreis2'], [7, 'anfuehrer'], [7.8, 'schwarm'], [9, 'anfuehrer'], [9.8, 'kreis2'], [DAUER / 60, 'endgegner']];
+    [6, 'kreis'], [7, 'anfuehrer'], [7.8, 'schwarm'], [9, 'anfuehrer'], [9.8, 'kreis'], [DAUER / 60, 'endgegner']];
+  // Einkreisung: Gargoyles stehen Schulter an Schulter im Kreis, der sich langsam zuzieht. Sie lassen sich nicht beiseiteschieben, die
+  // Zauberin muss sich eine Lücke schlagen. Ist sie draußen oder der Kreis eng, löst er sich auf und jeder läuft wieder für sich.
+  // von, bis: Umkreis am Anfang und am Ende, zu: wie schnell er schrumpft, tempo: wie schnell jeder auf seinen Platz rückt,
+  // leben, schaden: gemessen an gewöhnlichen Gargoyles, der erste Kreis ist zäher, weil sie da noch schwach sind, glut: was jeder hinterlässt
+  const RING = { zahl: 66, von: 480, bis: 165, zu: 26, tempo: 95, leben: [2, 1], schaden: 0.5, glut: 2 };
   // Das zerbrochene Glasfenster: eines je Nacht, weit draußen. Es öffnet sich erst, wenn sein Zauber hoch genug für seinen Weg ist.
   // Wer dann den Wächter davor besiegt, entdeckt ihn. ab: Minute, in der es aufleuchtet, weck: so nah erwacht der Wächter,
   // los: so weit weg gibt er auf, leben: um so viel zäher ist er als ein Anführer
@@ -180,6 +185,7 @@
   function regie(stand, ev) {
     const S = stand.nacht, m = minute(S), R = S.regie, V = verlauf(m);
     const mehr = 1 + S.W.fluch;   // der Fluch lockt mehr an, außer Anführern und dem Endgegner
+    if (R.ring) { R.ring.r -= RING.zu * DT; if (R.ring.r <= RING.bis || laenge(S.x - R.ring.x, S.y - R.ring.y) > R.ring.r + 40) delete R.ring; }
     R.naechste -= DT;
     if (R.naechste <= 0) {
       R.naechste = WELLE;
@@ -199,10 +205,15 @@
         const w = Z.zwischen(S, 0, Math.PI * 2);
         for (let i = 0; i < (16 + m * 3) * mehr; i++) gegnerNeu(S, 'fledermaus', S.x + Math.cos(w) * 560 + Z.zwischen(S, -150, 150), S.y + Math.sin(w) * 800 + Z.zwischen(S, -150, 150));
         ev.push({ a: 'ansage', text: 'Ein Schwarm zieht auf' });
-      } else if (was === 'kreis' || was === 'kreis2') {
-        const n = Math.round(38 * mehr), art = was === 'kreis' ? 'daemon' : 'gargoyle';
-        for (let i = 0; i < n; i++) gegnerNeu(S, i % 4 && was === 'kreis2' ? 'daemon' : art, S.x + Math.cos(i / n * 6.283) * 365, S.y + Math.sin(i / n * 6.283) * 430);
-        ev.push({ a: 'ansage', text: 'Sie kreisen dich ein' });
+      } else if (was === 'kreis') {
+        let platz = MENGE - RING.zahl; S.gegner = S.gegner.filter(e => e.elite || platz-- > 0);   // der Kreis hat nie Lücken
+        for (const e of S.gegner) delete e.ring;
+        R.ring = { x: S.x, y: S.y, r: RING.von };
+        for (let i = 0; i < RING.zahl; i++) {
+          const w = i / RING.zahl * 6.2832, e = gegnerNeu(S, 'gargoyle', S.x + Math.cos(w) * RING.von, S.y + Math.sin(w) * RING.von); if (!e) break;
+          e.ring = w; e.leben = e.voll = e.voll * RING.leben[m < 4 ? 0 : 1]; e.s *= RING.schaden;
+        }
+        ev.push({ a: 'ansage', text: 'Sie kreisen dich ein, brich durch!' });
       } else if (was === 'anfuehrer') {
         const [x, y] = rand(S), art = Z.waehle(S, m < 3 ? ['daemon'] : ['daemon', 'gargoyle', 'vampir']);
         const e = gegnerNeu(S, art, x, y, Z.waehle(S, EIGENART)); if (e) ev.push({ a: 'anfuehrer', eigenart: e.elite });
@@ -252,7 +263,13 @@
 
   const kraft = e => e.s * (e.weihe > 0 ? F.WEIHE : 1);   // wie hart ein Gegner gerade zuschlägt
   const haelt = e => !!e.elite && e.hieb > 0;   // hat gerade getroffen und hält inne. Auch Wächter tragen eine Eigenart
+  // Weg zu seinem Platz im Kreis
+  function einreihen(e, ring) {
+    const x = ring.x + Math.cos(e.ring) * ring.r - e.x, y = ring.y + Math.sin(e.ring) * ring.r - e.y, d = laenge(x, y), v = Math.min(RING.tempo, d / DT);
+    return d < 0.01 ? [0, 0] : [x / d * v, y / d * v];
+  }
   function gegnerZiehen(S, ev) {
+    const steht = e => !!S.regie.ring && e.ring !== undefined;   // gehört zu einem Kreis, der noch hält
     const mittel = {
       schiessen(e, w, v, mal) { if (S.feind.length < 24) S.feind.push({ x: e.x, y: e.y, ax: e.x, ay: e.y, vx: Math.cos(w) * v, vy: Math.sin(w) * v, s: kraft(e) * mal, rest: 5, von: quelle(e, 'dorn') }); },
       rufen(art, x, y) { gegnerNeu(S, art, x, y); }
@@ -273,14 +290,14 @@
       else if (!haelt(e)) {
         let f = 1;
         if (e.lang > 0) { e.lang -= DT; f = F.LANGSAM; }
-        const [vx, vy] = G.KI.gegner[e.art](S, e, DT, mittel);
+        const [vx, vy] = steht(e) ? einreihen(e, S.regie.ring) : G.KI.gegner[e.art](S, e, DT, mittel);
         e.x += vx * f * DT; e.y += vy * f * DT;
         // Dornige Anführer werfen nach sichtbarem Ausholen drei Dornen im Fächer auf die Zauberin. Fliegt schon genug, warten sie
         if (e.elite === 'dornig') { e.tt += DT; if (e.tt > 5.2 && S.feind.length >= 4) e.tt = 3.7; if (e.tt > 5.2) { e.tt = 0; if (d < 450) for (let k = -1; k < 2; k++) mittel.schiessen(e, Math.atan2(dy, dx) + k * 0.35, 125, 0.6); } }
         if (e.elite === 'eisig' && d < 138) kalt = true;
       }
       // Zu weit abgehängt: auf der anderen Seite wieder auftauchen. Ein Wächter bleibt zurück
-      if (!e.waechter && (Math.abs(dx) > SICHT_X + 190 || Math.abs(dy) > SICHT_Y + 190)) {
+      if (!e.waechter && !steht(e) && (Math.abs(dx) > SICHT_X + 190 || Math.abs(dy) > SICHT_Y + 190)) {
         if (e.elite || e.art === 'engel') { e.x += dx * 0.45; e.y += dy * 0.45; } else { const p = rand(S); e.x = p[0]; e.y = p[1]; }
         e.ax = e.x; e.ay = e.y; continue;
       }
@@ -289,7 +306,7 @@
       if (d < nah) {
         const s = kraft(e) * (e.z === 2 && ARTEN[e.art].wucht || 1);
         if (e.hieb <= 0 && e.starr <= 0 && s > wucht) { hieb = e; wucht = s; }
-        if (e.art !== 'engel') { e.x = S.x - dx / d * nah; e.y = S.y - dy / d * nah; }
+        if (steht(e)) { S.x = e.x + dx / d * nah; S.y = e.y + dy / d * nah; } else if (e.art !== 'engel') { e.x = S.x - dx / d * nah; e.y = S.y - dy / d * nah; }
       }
     }
     // Von allen, die sie berühren, trifft der Stärkste. Danach hat sie die Schonfrist
@@ -348,7 +365,7 @@
       if (Z.chance(S, 0.5)) fund(S, 'trank', e.x + streu(), e.y + streu());
       return;
     }
-    glutLegen(S, e.x, e.y, ARTEN[e.art].glut);
+    glutLegen(S, e.x, e.y, e.ring === undefined ? ARTEN[e.art].glut : RING.glut);
     // Ein Vampir zerfällt in Fledermäuse. Sie stieben auseinander und beißen nicht sofort
     for (let i = 0, n = ARTEN[e.art].zerfall || 0; i < n; i++) { const w = Z.zwischen(S, 0, 6.283), f = gegnerNeu(S, 'fledermaus', e.x + Math.cos(w) * 12, e.y + Math.sin(w) * 12); if (f) Object.assign(f, { hieb: 0.6, sx: Math.cos(w) * 30, sy: Math.sin(w) * 30 }); }
     const glueck = 1 + S.W.fund; let r = Z.zahl(S);   // mehr Gold bringt die Goldene Hand, siehe lohn
@@ -484,9 +501,14 @@
     werteNeu(stand); weiter(stand);
     return true;
   }
+  // Gibt es andere Karten als die, die gerade daliegen? Sonst lässt sich nicht mischen
+  function andereKarten(stand) {
+    const S = stand.nacht, l = S.aus === 'truhe' ? offenerWandel(S).concat(offeneLinsen(S)) : offeneWege(stand).concat(LISTE.filter(id => S.raenge[id] ? S.raenge[id] < grenze(S, id) : platzFrei(S)));
+    return l.some(id => !S.wahl.includes(id));
+  }
   function mischen(stand) {
     const S = stand.nacht;
-    if (!S || S.phase !== 'karten' || S.mischen < 1) return false;
+    if (!S || S.phase !== 'karten' || S.mischen < 1 || !andereKarten(stand)) return false;
     S.mischen--; if (S.aus === 'truhe') truheLegenKarten(stand, S.wahl); else kartenLegen(stand, Math.max(3, S.wahl.length), S.wahl);   // eine vierte Karte bleibt
     return true;
   }
@@ -562,7 +584,7 @@
   }
 
   G.Nacht = {
-    DT, SCHRITTE, DAUER, TREFFER, SCHONFRIST, INNEHALTEN, haelt, MISCHEN, BREITE, LAUF, MENGE, SICHT_X, SICHT_Y, VERLAUF, ARTEN, ANFUEHRER, EIGENART, SEGEN, SEGENSDAUER, VERGESSEN, REGIE, FENSTER, GOLD, GABEN, FUNDARTEN, GLUTVOLL, GLUTWEIT, GLUTMENGE, glutLegen,
-    neu, schritt, waehlen, wechseln, mischen, aufgeben, werteNeu, bedarf, verlauf, minute, form, quelleLesen, karteLesen, kartenLegen, truheLegenKarten, vorschau, vollendbar, fehlt, grenze, fensterOffen, aussicht, erreichbar, fuehrtZu, versperrt, drin, wach, platzFrei, offeneWege, offenerWandel, offeneLinsen, gegnerNeu
+    DT, SCHRITTE, DAUER, TREFFER, SCHONFRIST, INNEHALTEN, haelt, MISCHEN, BREITE, LAUF, MENGE, SICHT_X, SICHT_Y, VERLAUF, ARTEN, ANFUEHRER, EIGENART, RING, SEGEN, SEGENSDAUER, VERGESSEN, REGIE, FENSTER, GOLD, GABEN, FUNDARTEN, GLUTVOLL, GLUTWEIT, GLUTMENGE, glutLegen,
+    neu, schritt, waehlen, wechseln, mischen, andereKarten, aufgeben, werteNeu, bedarf, verlauf, minute, form, quelleLesen, karteLesen, kartenLegen, truheLegenKarten, vorschau, vollendbar, fehlt, grenze, fensterOffen, aussicht, erreichbar, fuehrtZu, versperrt, drin, wach, platzFrei, offeneWege, offenerWandel, offeneLinsen, gegnerNeu
   };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

@@ -18,6 +18,8 @@
 - **Woher etwas kommt, ist klar getrennt:** Der Aufstieg weckt Zauber, gibt Ränge und ab Rang 4 bekannte Wege. Truhen der
   Anführer geben Linsen und ab Rang 8 Verwandlungen. Unbekannte Wege stecken in Fenstern.
 - **Eine Nacht** dauert 11 Minuten, dann kommt der Endgegner. In Minute 1, 3, 5, 7 und 9 kommt ein Anführer mit Truhe.
+- **Einkreisung** in Minute 2,5, 6 und 9,8: ein dichter Kreis aus Gargoyles, der sich langsam zuzieht. Sie lassen sich als einzige
+  Gegner nicht beiseiteschieben, man schlägt sich eine Lücke. Ist die Zauberin draußen oder der Kreis eng, löst er sich auf.
 - **Zerbrochenes Fenster:** eines je Nacht, ab Minute 2. Es gehört zum Zauber mit dem höchsten Rang, dem noch ein Weg fehlt,
   und öffnet sich, sobald er Rang 4 hat. Es lässt einen seiner fehlenden Wege entdecken und entwickelt ihn sofort. Hat er heute schon einen Weg, wählt der Spieler:
   wechseln (Rang und Linsen bleiben) oder behalten und eine Truhe nehmen. Solange der Wächter zerspringt, steht das Spiel still. Ist heute

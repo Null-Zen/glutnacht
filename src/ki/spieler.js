@@ -25,7 +25,8 @@
     for (const p of S.feind) ausweichen(p.x, p.y, p.vx, p.vy, 110, 1.2);
     for (const e of S.gegner) if (e.z === 2 && (e.art === 'vampir' || e.art === 'engel')) ausweichen(e.x, e.y, Math.cos(e.w), Math.sin(e.w), e.art === 'engel' ? 330 : 190, 2);
     let ziel = null, best = 1e9;
-    const naeher = (o, wert) => { if (wert < best) { best = wert; ziel = o; } };
+    const ring = S.regie.ring;   // eingekreist holt sie nur, was drinnen liegt
+    const naeher = (o, wert) => { if (ring && laenge(o.x - ring.x, o.y - ring.y) > ring.r - 70) return; if (wert < best) { best = wert; ziel = o; } };
     for (const f of S.funde) naeher(f, laenge(f.x - S.x, f.y - S.y) / (f.art === 'trank' ? (S.leben < S.W.leben * 0.6 ? 6 : 0.5) : 1 + f.n * 0.05));
     for (const o of S.orte) {
       const d = laenge(o.x - S.x, o.y - S.y);

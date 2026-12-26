@@ -272,8 +272,20 @@ test('Neu mischen bringt nie dasselbe Ergebnis, solange andere Karten möglich s
     // Eine Evolution liegt weiter obenauf, der Rest wechselt
     s.profil.wege = { sternenfall: true }; setzen(s, { raenge: { feuerball: 4, frostwelle: 2, weihwasser: 1, kettenblitz: 3 } }); N.kartenLegen(s, 3); mischen(true, 'mit Evolution'); assert.ok(S.wahl.includes('sternenfall'));
     // Geht nichts anderes, bleibt es dabei
-    s.profil.wege = {}; setzen(s, { raenge: { feuerball: 4, frostwelle: 4, weihwasser: 4, kettenblitz: 3 } }); N.kartenLegen(s, 3); mischen(false, 'nichts anderes');
+    s.profil.wege = {}; setzen(s, { raenge: { feuerball: 4, frostwelle: 4, weihwasser: 4, kettenblitz: 3 } }); N.kartenLegen(s, 3); S.mischen = 1; const vor = S.wahl.slice(); assert.equal(N.andereKarten(s), false); assert.equal(N.mischen(s), false); assert.deepEqual([S.wahl, S.mischen], [vor, 1], 'kostet nichts');
   }
+});
+test('Einkreisung: dichter Kreis, zieht sich langsam zu, hält sie auf und löst sich auf, wenn sie draußen ist', () => {
+  const beginnen = () => { const s = stille(4), S = s.nacht; S.W.zauber = {}; S.gegner = []; S.stufe = 900; S.zeit = 2.5 * 1800; Object.assign(S.regie, { i: N.REGIE.findIndex(r => r[1] === 'kreis'), naechste: 1e4, schrein: 1e4, fenster: 1 }); N.schritt(s, still); return { s, S, im: () => S.gegner.filter(e => e.ring !== undefined) }; };
+  const { s, S, im } = beginnen(); assert.equal(im().length, N.RING.zahl); assert.ok(S.regie.ring.r > N.RING.von - 2);
+  const luecke = () => { const g = im().sort((a, b) => a.ring - b.ring); return Math.max(...g.map((e, i) => { const o = g[(i + 1) % g.length]; return Math.hypot(e.x - o.x, e.y - o.y); })); }; assert.ok(luecke() < 2 * (im()[0].r + 11), 'niemand passt hindurch');
+  // Sie läuft nach rechts gegen die Wand und kommt nicht durch
+  for (let i = 0; i < 200; i++) { S.leben = S.W.leben; N.schritt(s, { x: 1, y: 0 }); } assert.ok(S.regie.ring); assert.ok(S.x < S.regie.ring.r && S.x > S.regie.ring.r - 60, 'steht an der Wand'); assert.ok(luecke() < 58);
+  { const r = Stand.lesen(Stand.schreiben(s), 1); assert.equal(r.meldung, ''); assert.deepEqual(r.stand.nacht.regie.ring, S.regie.ring); const kaputt = JSON.parse(Stand.schreiben(s)); kaputt.nacht.regie.ring.r = 'x'; assert.equal(Stand.lesen(JSON.stringify(kaputt), 1).stand.nacht, null); }
+  // Eine Lücke genügt, dann löst er sich auf
+  for (const e of im()) if (Math.abs(e.y - S.y) < 90 && e.x > 0) e.leben = 0; for (let i = 0; i < 60 && S.regie.ring; i++) { S.leben = S.W.leben; N.schritt(s, { x: 1, y: 0 }); } assert.ok(!S.regie.ring, 'ausgebrochen'); assert.ok(im().length > 40);
+  // Wer nichts tut, steht am Ende im engen Kreis, dann läuft jeder wieder für sich
+  const b = beginnen(); let zeit = 0; while (b.S.regie.ring) { b.S.leben = b.S.W.leben; N.schritt(b.s, still); zeit++; } assert.ok(zeit > 300 && zeit < 420); for (let i = 0; i < 150; i++) { b.S.leben = b.S.W.leben; N.schritt(b.s, still); } assert.ok(b.im().some(e => Math.hypot(e.x - b.S.x, e.y - b.S.y) < 60), 'rücken nach');
 });
 test('Sammelstein: Nach dem Aufheben entsteht neben ihr kein neuer, auch wenn ferne Glut nachrückt', () => {
   const s = stille(3), S = s.nacht, stein = (x, n, rot) => Object.assign({ art: 'glut', x, y: 0, ax: x, ay: 0, zu: 0, n }, rot ? { rot: true } : {}), summe = () => S.funde.reduce((a, f) => a + f.n, 0);
