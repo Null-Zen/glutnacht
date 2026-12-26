@@ -8,6 +8,14 @@ Besprochen, aber noch nicht gebaut.
 - **Sammelmechanik der roten Glut (freigegeben, nach der nächsten Auswertung):** Darf dann von Grund auf neu gedacht werden.
   Der Sinn bleibt: Der Boden wird nicht zu voll, keine Glut geht verloren, und ein roter Stein ist ein seltenes, lohnendes Ziel
   in einiger Entfernung, für das man sich bewegt. Darauf achten: wie viele je Nacht entstehen und wie weit weg.
+- **Strudel und Pentagramm im selben Zauber abwechseln (gewünscht, mit der nächsten Auswertung):** Beim Feuerball flammte das
+  Pentagramm oft gleich nach dem Strudel an derselben Stelle auf und traf niemanden mehr. Im Code gibt es dafür drei Gründe:
+  - Beide Linsen haben denselben Takt von 5 Sekunden und starten zugleich. Der Feuerball, der in den Strudel fliegt, löst darum
+    oft auch das Pentagramm aus.
+  - Am Ende jedes Strudels flammt zusätzlich ein Pentagramm mit halbem Schaden auf, auch wenn dort niemand mehr steht.
+  - Das Pentagramm zählt, wen der Einschlag getroffen hat, nicht wer danach noch steht.
+  - Vorschlag: ein Wurf mit Strudel, einer der nächsten mit Pentagramm an anderer Stelle, für alle Zauber mit beiden Linsen. Vorher
+    und nachher messen, wie oft das Pentagramm leer ausgeht.
 - **Mehr Linsen (gewünscht, erst nach dem Test der jetzigen sechs):** Später bis zu acht, neue spielt man durch Taten frei, nie
   für Gold. Sie bringen Abwechslung, ohne dass man sich mehr merken muss, weil es bei zwei Plätzen je Zauber bleibt. Zwei
   Richtungen je Rang sind dafür verworfen: Sie kosten Übersicht und kämen den Linsen in die Quere.
