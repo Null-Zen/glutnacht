@@ -41,8 +41,8 @@
     engel: { leben: 20000, v: 50, s: 19, r: 36, glut: 0, wucht: 1.6 }
   };
   // Anführer tragen eine Eigenart. Namen haben Gegner im Spiel nicht, ihr Aussehen genügt.
-  const EIGENART = ['flink', 'zaeh', 'dornig', 'eisig'];
-  const ANFUEHRER = { leben: 13, zaeh: 22, schaden: 1.7, tempo: 1.1, flink: 1.7, groesse: 1.6 };
+  const EIGENART = ['flink', 'dornig', 'eisig'];
+  const ANFUEHRER = { leben: 15, schaden: 1.7, tempo: 1.1, flink: 1.7, groesse: 1.6 };
   const SEGEN = {
     wut: { name: 'Schrein der Wut', text: '50 % mehr Schaden' }, eile: { name: 'Schrein der Eile', text: '35 % schneller' },
     fuelle: { name: 'Schrein der Fülle', text: 'Doppelte Glut' }, schutz: { name: 'Schrein der Ruhe', text: 'Halber Schaden' }
@@ -106,7 +106,7 @@
       t: Z.zwischen(S, 0, 2), z: 0, hieb: 0, seit: S.zeit, wund: 0,
       starr: 0, lang: 0, eis: 0, weihe: 0, brand: 0, brandvon: '', sx: 0, sy: 0
     };
-    if (eigenart) { e.elite = eigenart; e.leben *= eigenart === 'zaeh' ? K.zaeh : K.leben; e.r *= K.groesse; e.s *= K.schaden; e.v *= eigenart === 'flink' ? K.flink : K.tempo; e.tt = 0; }
+    if (eigenart) { e.elite = eigenart; e.leben *= K.leben; e.r *= K.groesse; e.s *= K.schaden; e.v *= eigenart === 'flink' ? K.flink : K.tempo; e.tt = 0; }
     e.voll = e.leben;
     S.gegner.push(e);
     return e;
@@ -310,10 +310,10 @@
       return;
     }
     glutLegen(S, e.x, e.y, ARTEN[e.art].glut);
-    const mehr = 1 + S.W.fund; let r = Z.zahl(S);
-    if ((r -= FUNDE.gold * mehr) < 0 || S.besiegt === ERSTES) fund(S, 'gold', e.x + 6, e.y, Z.ganz(S, 3, 6) + Math.floor(minute(S) / 2));
-    else if ((r -= FUNDE.trank * mehr) < 0) fund(S, 'trank', e.x - 6, e.y);
-    else if (r - FUNDE.sog * mehr < 0) fund(S, 'sog', e.x, e.y);
+    const glueck = 1 + S.W.fund; let r = Z.zahl(S);   // mehr Gold bringt die Goldene Hand, siehe lohn
+    if ((r -= FUNDE.gold) < 0 || S.besiegt === ERSTES) fund(S, 'gold', e.x + 6, e.y, Z.ganz(S, 3, 6) + Math.floor(minute(S) / 2));
+    else if ((r -= FUNDE.trank * glueck) < 0) fund(S, 'trank', e.x - 6, e.y);
+    else if (r - FUNDE.sog * glueck < 0) fund(S, 'sog', e.x, e.y);
   }
 
   const heranziehen = S => { for (const g of S.funde) if (g.art === 'glut' && !g.zu) g.zu = 200; };
@@ -340,7 +340,7 @@
       if (d > 1900 && (o.art === 'schrein' || o.ganz)) o.weg = true;
       if (d > 46 || o.art === 'fenster') continue;
       o.weg = true;
-      if (o.art === 'truhe') { S.truhen++; const n = lohn(S, Z.ganz(S, ...GOLD.truhe)); S.gold += n; ev.push({ a: 'truhe', x: o.x, y: o.y, n }); }
+      if (o.art === 'truhe') { S.truhen += Z.chance(S, W.doppelt) ? 2 : 1; const n = lohn(S, Z.ganz(S, ...GOLD.truhe)); S.gold += n; ev.push({ a: 'truhe', x: o.x, y: o.y, n }); }
       else { S.segen[o.segen] = SEGENSDAUER; ev.push({ a: 'schrein', segen: o.segen, x: o.x, y: o.y }); }
     }
     S.orte = S.orte.filter(o => !o.weg);
@@ -374,11 +374,13 @@
     for (let i = wahl.length - 1; i > 0; i--) { const j = Z.ganz(S, 0, i); [wahl[i], wahl[j]] = [wahl[j], wahl[i]]; }
     S.wahl = wahl; S.aus = aus; S.phase = 'karten';
   }
-  // Aufstieg: Solange ein Platz frei ist, weckt mindestens eine der drei Karten einen Zauber. Mindestens eine gibt einen Rang
-  function kartenLegen(stand) {
+  // Aufstieg: Solange ein Platz frei ist, weckt mindestens eine der Karten einen Zauber. Mindestens eine gibt einen Rang.
+  // n: wie viele, mit Glück vier
+  function kartenLegen(stand, n) {
     const S = stand.nacht, wahl = [], staerker = wach(S).filter(id => S.raenge[id] < Zauber.HOECHSTRANG), wecken = platzFrei(S) ? LISTE.filter(id => !S.raenge[id]) : [];
+    n = n || (Z.chance(S, S.W.vierte) ? 4 : 3);
     ziehen(S, wecken, wahl); ziehen(S, staerker, wahl);
-    while (wahl.length < 3 && (staerker.length || wecken.length)) ziehen(S, staerker.length && (!wecken.length || Z.chance(S, 0.6)) ? staerker : wecken, wahl);
+    while (wahl.length < n && (staerker.length || wecken.length)) ziehen(S, staerker.length && (!wecken.length || Z.chance(S, 0.6)) ? staerker : wecken, wahl);
     auslegen(S, wahl, 'aufstieg');
   }
   // Truhe: Eine Verwandlung und ein Weg liegen immer obenauf, wenn es sie gibt. Der Rest sind Linsen, am ehesten solche, die eine Verwandlung vorbereiten
@@ -428,7 +430,7 @@
   function mischen(stand) {
     const S = stand.nacht;
     if (!S || S.phase !== 'karten' || S.mischen < 1) return false;
-    S.mischen--; if (S.aus === 'truhe') truheLegenKarten(stand); else kartenLegen(stand);
+    S.mischen--; if (S.aus === 'truhe') truheLegenKarten(stand); else kartenLegen(stand, Math.max(3, S.wahl.length));   // eine vierte Karte bleibt
     return true;
   }
 

@@ -23,7 +23,7 @@ function messen(form) {
     lebt += laufen(aufstellen(form, 100 + i), 6).zeit / 1800 - ab;
     const T = laufen(aufstellen(form, 200 + i), 0.75, true); menge += T.schadenNach[Zauber.grundzauber(form)] / 45 || 0;
     const stand = aufstellen(form, 300 + i), S = stand.nacht; S.regie.naechste = 1e4; S.regie.i = 99;
-    const e = Nacht.gegnerNeu(S, 'daemon', 90, 0, 'zaeh'); e.leben = e.voll = 1e6; laufen(stand, 0.4, true); einzeln += (1e6 - e.leben) / 24;
+    const e = Nacht.gegnerNeu(S, 'daemon', 90, 0, 'eisig'); e.leben = e.voll = 1e6; laufen(stand, 0.4, true); einzeln += (1e6 - e.leben) / 24;
   }
   return [lebt / mal, menge / mal, einzeln / mal];
 }

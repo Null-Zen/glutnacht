@@ -30,6 +30,13 @@ test('Jede erlaubte Linse läuft in jeder Gestalt sauber und nach JSON und zurü
   }
 });
 
+test('Keine Linse ist wirkungslos, in keiner Gestalt', () => {
+  const ablauf = (form, linse) => { const s = feld(form, { gegner: [[15, 0, { s: 5 }], ...ringsum] }), S = s.nacht, id = Zb.grundzauber(form); if (linse) S.linsen[id] = S.linsen[id].concat(linse); N.werteNeu(s); S.schon = 0; let kalt = 0; const orte = S.gegner.map(e => [e.x, e.y]);
+    lauf(s, 26, Q => { Q.leben = Q.W.leben; Q.gegner.forEach((e, i) => { [e.x, e.y] = orte[i]; if (e.lang > 0) kalt++; }); });   // niemand weicht zurück
+    return S.gegner.map(weh).join() + kalt; }, tot = [];
+  for (const form in Zb.FORMEN) { const ohne = ablauf(form), da = Zb.WANDEL[form] ? [Zb.WANDEL[form].linse] : []; for (const l of Zb.LINSENLISTE) if (Zb.passt(l, Zb.grundzauber(form), da) && ablauf(form, l) === ohne) tot.push(form + ' ' + l); } assert.deepEqual(tot, []);
+});
+
 test('Feuer: Getroffene brennen nach. Stirbt ein Brennender, springt der Rest auf Nachbarn über', () => {
   const s = feld('feuerball', { gegner: [[200, 0], [260, 0]] }), S = s.nacht, [a, b] = S.gegner; S.takt.feuerball = 1e4; a.brand = 100; a.brandvon = 'feuerball';
   lauf(s, 5); assert.ok(weh(a) > 98 && weh(a) <= 100.001, 'brennt ganz ab: ' + weh(a)); assert.equal(weh(b), 0); assert.ok(Math.abs(S.schadenNach.feuerball - weh(a)) < 1e-6);

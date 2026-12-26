@@ -1,14 +1,15 @@
 // Spielstand: ein JSON-Objekt { version, profil, nacht, optionen }. Lesen, prüfen, umwandeln.
 (function (G) {
   'use strict';
-  const VERSION = 13;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 14;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 1;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const NEUANFANG = 12;      // Stände aus älteren Versionen beginnen von vorn, nur ihre Einstellungen bleiben
   const { Heldin, Zauber, Talente } = G;
 
   // UMWANDELN[n] macht aus Version n die Version n + 1, für alle n ab NEUANFANG
   const UMWANDELN = {
-    12: s => s   // neu ist nur die Einstellung „akku“, fehlt sie, ist sie aus
+    12: s => s,   // neu ist nur die Einstellung „akku“, fehlt sie, ist sie aus
+    13: s => { const l = objekt(s.nacht) && s.nacht.gegner; for (const e of Array.isArray(l) ? l : []) if (objekt(e) && e.elite === 'zaeh') e.elite = 'flink'; return s; }   // zähe Anführer gibt es nicht mehr
   };
 
   const optionen = () => ({ ton: true, zahlen: true, akku: false });

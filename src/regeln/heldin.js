@@ -31,7 +31,7 @@
     const W = {
       leben: 100, regen: 0.3, schutz: 0, vergeltung: 0, tempo: 0, schonfrist: 0, wiederkehr: 0,
       schaden: 0, zaubertempo: 0, weite: 0, dauer: 0, geschosse: 0, krit: 0.05,
-      sammeln: 0, fund: 0, erfahrung: 0, gold: 0, mischen: 0, fluch: 0
+      sammeln: 0, fund: 0, vierte: 0, doppelt: 0, erfahrung: 0, gold: 0, mischen: 0, fluch: 0
     };
     for (const id of LISTE) for (const w of TALENTE[id].werte) W[w.stat] += w.je * (P.talente[id] || 0);
     return W;

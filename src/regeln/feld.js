@@ -121,7 +121,6 @@
     if (w.starr) erstarren(e, w.starr);
     if (w.langsam) bremsen(e, w.langsam);
     if (w.scherben && von === 'frostwelle') e.eis = Math.max(e.eis, (w.bluete ? w.langsam : w.starr) * (e.elite ? 0.35 : 1));   // so lange zerspringt, wer stirbt
-    if (w.kaelte) { bremsen(e, 1.5 * (1 + S.W.dauer)); if (Z.chance(S, Math.min(0.6, menge / e.voll))) erstarren(e, 0.8 * (1 + S.W.dauer)); }
     if (w.stoss) stossen(e, m.x == null ? S.x : m.x, m.y == null ? S.y : m.y, w.stoss);
     if (w.sprung && spruenge < SPRUNG.hoechst && Z.chance(S, w.sprung)) {
       const z = nachbarn(e.x, e.y, SPRUNG.weite, 1, [e.nr])[0];

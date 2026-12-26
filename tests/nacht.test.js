@@ -48,6 +48,15 @@ test('Neu mischen zählt herunter und hilft beim Aufstieg wie bei Truhen', () =>
   S.truhen = 1; N.truheLegenKarten(s); assert.ok(N.mischen(s)); assert.equal(S.aus, 'truhe'); assert.equal(N.mischen(s), false); N.waehlen(s, 0); assert.equal(S.phase, 'lauf'); assert.equal(N.mischen(s), false);
 });
 
+test('Glückskind: manchmal eine vierte Karte, die beim Mischen bleibt, und manchmal zwei Funde in einer Truhe', () => {
+  const s = stille(6), S = s.nacht; S.W.vierte = 1; S.offen = 1; N.kartenLegen(s); assert.equal(new Set(S.wahl).size, 4); S.W.vierte = 0; assert.ok(N.mischen(s)); assert.equal(new Set(S.wahl).size, 4, 'bleibt beim Mischen'); assert.ok(N.waehlen(s, 3)); assert.equal(S.phase, 'lauf');
+  // Gibt es nichts mehr zu stärken, liegen drei Gaben da, nie eine leere vierte Karte
+  setzen(s, { raenge: Object.fromEntries(Zb.LISTE.slice(0, 4).map(id => [id, Zb.HOECHSTRANG])) }); S.W.vierte = 1; S.offen = 1; N.kartenLegen(s); assert.deepEqual(S.wahl.slice().sort(), ['*gold', '*heilung', '*sog']); N.waehlen(s, 0);
+  for (const [doppelt, wieoft] of [[0, 1], [1, 2]]) { const q = stille(6), Q = q.nacht; Q.W.doppelt = doppelt; Q.orte = [{ art: 'truhe', x: 0, y: 0, segen: '' }]; N.schritt(q, still); let n = 0; while (Q.phase === 'karten') { assert.equal(Q.aus, 'truhe'); assert.equal(Q.wahl.length, 3); n++; N.waehlen(q, 0); } assert.equal(n, wieoft); }
+  // Ohne das Talent nie, mit ihm so oft, wie es dasteht
+  const oft = r => { const q = stille(6); q.profil.talente.glueck = r; N.werteNeu(q); let n = 0; for (let i = 0; i < 2000; i++) { N.kartenLegen(q); if (q.nacht.wahl.length > 3) n++; } return n / 2000; }; assert.equal(oft(0), 0); assert.ok(Math.abs(oft(5) - 0.25) < 0.04);
+});
+
 test('Truhe: Sie bietet bekannte Wege, passende Linsen und fertige Verwandlungen, nie Ränge oder Unmögliches', () => {
   const s = stille(8, 'feuerball'), S = s.nacht, legen = () => { S.truhen = 1; N.truheLegenKarten(s); return S.wahl.slice(); };
   for (let i = 0; i < 200; i++) { const w = legen(); assert.equal(new Set(w.map(k => k.split(':')[0])).size, 3, 'drei verschiedene Linsen'); for (const id of w) { const k = N.karteLesen(id); assert.equal(k.art, 'linse', 'noch kein Weg bekannt: ' + id); assert.equal(k.von, 'feuerball'); assert.notEqual(k.id, 'glutlinse'); } }
@@ -72,7 +81,7 @@ test('Die Vorschau zeigt genau, was die Karte bringt', () => {
 test('Truhen lassen nur Anführer zurück. Berühren öffnet sie, beim Sieg werden die übrigen zu Gold', () => {
   const s = nacht(6), S = s.nacht; let schreine = 0;
   for (let i = 0; i < 30 * 105; i++) { if (S.phase === 'karten') N.waehlen(s, 0); else N.schritt(s, still); S.leben = S.W.leben; assert.equal(truhen(S).length, 0, 'keine von selbst'); schreine = Math.max(schreine, S.orte.filter(o => o.art === 'schrein').length); } assert.equal(schreine, 1, 'Schreine schon');
-  const q = stille(6), Q = q.nacht; stell(Q, 'gargoyle', 400, 0, '', tot); N.schritt(q, still); assert.equal(truhen(Q).length, 0, 'gewöhnlicher Gegner'); stell(Q, 'gargoyle', 400, 0, 'zaeh', tot); N.schritt(q, still); assert.equal(truhen(Q).length, 1); assert.equal(Q.anfuehrer, 1);
+  const q = stille(6), Q = q.nacht; stell(Q, 'gargoyle', 400, 0, '', tot); N.schritt(q, still); assert.equal(truhen(Q).length, 0, 'gewöhnlicher Gegner'); stell(Q, 'gargoyle', 400, 0, 'dornig', tot); N.schritt(q, still); assert.equal(truhen(Q).length, 1); assert.equal(Q.anfuehrer, 1);
   const o = truhen(Q)[0], gold = Q.gold; Q.funde = []; o.x = Q.x; o.y = Q.y; const ev = N.schritt(q, still); assert.ok(ev.some(x => x.a === 'truhe')); assert.equal(Q.phase, 'karten'); assert.equal(Q.aus, 'truhe'); assert.ok(Q.gold >= gold + N.GOLD.truhe[0]); N.waehlen(q, 0); assert.equal(Q.phase, 'lauf');
   const g = Q.gold; stell(Q, 'gargoyle', 400, 0, 'flink', tot); stell(Q, 'engel', 0, 300, '', tot); N.schritt(q, still); assert.ok(Q.ergebnis.sieg); assert.equal(Q.gold, g + N.GOLD.sieg + N.GOLD.gabe);
 });

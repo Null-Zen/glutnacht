@@ -67,7 +67,7 @@ test('Linsen: Farblinsen nie ins eigene Element, Bündeln und Fächern nie zusam
 });
 
 test('Talente: Kaufen kostet Gold, wirkt auf den richtigen Wert und endet beim letzten Rang', () => {
-  assert.equal(Ta.LISTE.length, 17); assert.ok(!Ta.TALENTE.krit); assert.deepEqual(Ta.TALENTE.glueck.werte.map(w => w.stat), ['krit', 'fund'], 'Glück bringt auch Volltreffer'); assert.ok(Ta.LISTE.every(id => Ta.GRUPPEN[Ta.TALENTE[id].gruppe]));
+  assert.equal(Ta.LISTE.length, 17); assert.ok(!Ta.TALENTE.krit); assert.deepEqual(Ta.TALENTE.glueck.werte.map(w => w.stat), ['krit', 'fund', 'vierte', 'doppelt'], 'Glück'); assert.ok(Ta.LISTE.every(id => Ta.GRUPPEN[Ta.TALENTE[id].gruppe]));
   for (const id of Ta.LISTE) {
     const P = H.neu(3), t = Ta.TALENTE[id], vor = H.werte(P); assert.equal(H.talentKaufen(P, id), false, 'ohne Gold nichts'); P.gold = 20000;
     for (let r = 1; r <= t.preise.length; r++) {

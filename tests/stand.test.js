@@ -32,6 +32,10 @@ test('Version 12 bleibt ganz erhalten, auch mitten in der Nacht. Neu ist nur „
   const alt = JSON.parse(Stand.schreiben(s)); alt.version = 12; delete alt.optionen.akku; alt.optionen.ton = false; const { stand, meldung } = Stand.lesen(JSON.stringify(alt), 1);
   assert.equal(meldung, ''); assert.deepEqual(stand.profil, s.profil); assert.equal(stand.nacht.zeit, s.nacht.zeit); assert.deepEqual(stand.optionen, { ton: false, zahlen: true, akku: false }); assert.equal(stand.version, Stand.VERSION);
 });
+test('Version 13: Zähe Anführer gibt es nicht mehr, die laufende Nacht geht trotzdem weiter', () => {
+  const s = Stand.neu(4), S = G.Nacht.neu(s, 7, 'feuerball'); G.Nacht.gegnerNeu(S, 'daemon', 90, 0, 'dornig'); const alt = JSON.parse(Stand.schreiben(s)); alt.version = 13; alt.nacht.gegner[0].elite = 'zaeh';
+  const { stand, meldung } = Stand.lesen(JSON.stringify(alt), 1); assert.equal(meldung, ''); assert.equal(stand.nacht.gegner[0].elite, 'flink'); assert.equal(stand.version, Stand.VERSION); assert.equal(Stand.lesen(JSON.stringify({ version: 13, nacht: { gegner: 5 } }), 1).meldung, 'nacht');
+});
 test('Eine unpassende Nacht wird verworfen, der Rest bleibt', () => {
   const kaputt = {
     fassung: n => { n.v = 0; }, gegner: n => { n.gegner[0].art = 'gibtsnicht'; }, gegnerwert: n => { delete n.gegner[0].brand; }, ort: n => { n.x = null; }, schonfrist: n => { n.schon = 'x'; }, panzer: n => { delete n.panzer; },

@@ -24,10 +24,11 @@
     dauer: T('zauber', 'Langer Atem', ['Wirkungsdauer', 'dauer', 0.06]),
     geschosse: kostet(T('zauber', 'Volle Hände', ['Anzahl bei jedem Zauber', 'geschosse', 1, plus]), [3000]),
     sammeln: T('beute', 'Langer Arm', ['Sammelweite', 'sammeln', 0.1]),
-    glueck: T('beute', 'Glückskind', ['Volltreffer', 'krit', 0.02], ['Tränke und Gold von Gegnern', 'fund', 0.05]),
     erfahrung: T('beute', 'Wissensdurst', ['Mehr Glut', 'erfahrung', 0.04]),
     gold: T('beute', 'Goldene Hand', ['Gold', 'gold', 0.1]),
     mischen: T('beute', 'Freie Wahl', ['Neu mischen', 'mischen', 1, plus]),
+    glueck: T('beute', 'Glückskind', ['Volltreffer', 'krit', 0.02], ['Tränke und Sog von Gegnern', 'fund', 0.05],
+      ['Vierte Karte beim Aufstieg', 'vierte', 0.05, prozent], ['Zwei Funde in einer Truhe', 'doppelt', 0.03, prozent]),
     // Ein Wagnis für gute Spieler: stärkere Gegner gegen mehr Lohn je Nacht
     fluch: kostet(T('fluch', 'Fluch', ['Leben, Schaden, Tempo und Zahl der Gegner', 'fluch', 0.05], ['Gold', 'gold', 0.2]), [500, 1000])
   };

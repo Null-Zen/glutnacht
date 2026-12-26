@@ -161,7 +161,7 @@
     p.x += p.vx * DT; p.y += p.vy * DT;
     imKreis(p.x, p.y, r, e => { if (p.traf.includes(e.nr)) return false; p.traf.push(e.nr); treffen(S, e, p.id, ev, mehr); return p.durch != null && --p.durch <= 0 ? (p.rest = 0, true) : false; });
   }
-  const FARBEN = [w => ({ brand: 0.6 }), w => ({ kaelte: true }), w => ({ sprung: 0.35 }), w => ({ weihe: 2 })], FARBTON = ['feuer', 'eis', 'blitz', 'wasser'];
+  const FARBTON = ['feuer', 'eis', 'blitz', 'wasser'];
 
   const LAUF = {
     ball(S, p, w, ev) {
@@ -171,14 +171,14 @@
     stern(S, p, w, ev) {
       if (p.rest > 0) return;
       imKreis(p.x, p.y, w.radius, e => { treffen(S, e, p.id, ev); }); ev.push({ a: 'einschlag', x: p.x, y: p.y, r: w.radius, gross: !!w.krater });
-      if (w.krater) feldLegen(S, p.id, p.x, p.y, w.radius * 0.85, w.krater, 0.1);
+      if (w.krater) feldLegen(S, p.id, p.x, p.y, w.radius * 0.85, w.krater, 0.12);
     },
     walze(S, p, w, ev) {
       p.x += p.vx * DT; p.y += p.vy * DT;
       if (w.sog) imKreis(p.x, p.y, w.radius * 1.7, e => { const dx = p.x - e.x, dy = p.y - e.y, d = laenge(dx, dy); if (d > 18 && e.art !== 'engel') { const k = w.sog * DT * (e.elite ? 0.3 : 1); e.x += dx / d * k; e.y += dy / d * k; } });
       if (p.t < 0.3) return;
       p.t = 0; imKreis(p.x, p.y, w.radius, e => { treffen(S, e, p.id, ev); });
-      spur(S, p, w.radius * 0.8, 1.8 * (1 + S.W.dauer), 0.35);
+      spur(S, p, w.radius * 0.8, 1.8 * (1 + S.W.dauer), 0.42);
       if (w.sog) {   // jagt den Nächsten, der noch nicht in ihm steckt
         let z = null, zd = 320; imKreis(p.x, p.y, 320, e => { const d = laenge(e.x - p.x, e.y - p.y); if (d > w.radius && d < zd) { zd = d; z = e; } });
         if (z) { p.vx = (z.x - p.x) / zd * 145; p.vy = (z.y - p.y) / zd * 145; }
@@ -186,7 +186,7 @@
     },
     feld(S, p, w, ev) {
       if (p.t < 0.5) return;
-      p.t = 0; const mehr = { mal: p.mal, farbe: p.kalt ? 'eis' : 'feuer', wirkt: p.kalt ? { langsam: 1.2 } : { brand: 0.2 } };
+      p.t = 0; const mehr = { mal: p.mal, farbe: p.kalt ? 'eis' : 'feuer', nach: !p.kalt, wirkt: { langsam: 1.2 } };
       imKreis(p.x, p.y, p.r, e => { treffen(S, e, p.id, ev, mehr); });
     },
     welle(S, p, w, ev) {   // trifft, wen ihr Rand gerade erreicht
@@ -200,7 +200,7 @@
       if (!e) return;
       const { x, y } = e; treffen(S, e, p.id, ev); imKreis(x, y, w.radius, g => { if (g !== e) treffen(S, g, p.id, ev, { mal: 0.5 }); });
       ev.push({ a: 'donner', x, y, r: w.radius });
-      if (w.krater) feldLegen(S, p.id, x, y, w.radius, w.krater, 0.13);
+      if (w.krater) feldLegen(S, p.id, x, y, w.radius, w.krater, 0.16);
     },
     wolke(S, p, w, ev) {
       if (p.zx != null) { const dx = p.zx - p.x, dy = p.zy - p.y, d = laenge(dx, dy); if (d > 4) { p.x += dx / d * 65 * DT; p.y += dy / d * 65 * DT; } }
@@ -251,7 +251,7 @@
       treffen(S, erster, p.id, ev);
       const x = S.x + Math.cos(p.w) * p.l, y = S.y + Math.sin(p.w) * p.l;
       for (let i = 0; i < p.n; i++) {
-        const mehr = { mal: 0.7 }; if (w.bunt) { mehr.wirkt = Object.assign({}, w, FARBEN[i % 4](w)); mehr.farbe = FARBTON[i % 4]; }
+        const mehr = { mal: 0.7 }; if (w.bunt) { mehr.farbe = FARBTON[i % 4]; mehr.wirkt = G.Zauber.faerben(Object.assign({}, w), mehr.farbe, 1 + S.W.dauer); }
         aufStrecke(S, x, y, faecher(p, i), BRUCH, w.radius * 0.8, e => { if (e !== erster) treffen(S, e, p.id, ev, mehr); });
       }
     },
