@@ -48,6 +48,7 @@
     fuelle: { name: 'Schrein der Fülle', text: 'Doppelte Glut' }, schutz: { name: 'Schrein der Ruhe', text: 'Halber Schaden' }
   };
   const SEGENSDAUER = 25;
+  const VERGESSEN = 2 * BREITE;   // so weit weg verschwinden Schreine und ganze Fenster. Ein neuer Schrein verdrängt nie einen alten
   // Besondere Augenblicke der Nacht: [Minute, was]
   const REGIE = [[1.2, 'schwarm'], [1.8, 'anfuehrer'], [2.7, 'kreis'], [3.3, 'anfuehrer'], [4.2, 'schwarm'], [4.7, 'anfuehrer'],
     [5.6, 'kreis2'], [6, 'anfuehrer'], [6.8, 'schwarm'], [7.2, 'anfuehrer'], [8.2, 'anfuehrer'], [8.7, 'kreis2'], [9.2, 'anfuehrer'], [10, 'endgegner']];
@@ -337,7 +338,7 @@
     S.funde = S.funde.filter(f => !f.weg);
     for (const o of S.orte) {
       const d = laenge(o.x - S.x, o.y - S.y);
-      if (d > 1900 && (o.art === 'schrein' || o.ganz)) o.weg = true;
+      if (d > VERGESSEN && (o.art === 'schrein' || o.ganz)) o.weg = true;
       if (d > 46 || o.art === 'fenster') continue;
       o.weg = true;
       if (o.art === 'truhe') { S.truhen += Z.chance(S, W.doppelt) ? 2 : 1; const n = lohn(S, Z.ganz(S, ...GOLD.truhe)); S.gold += n; ev.push({ a: 'truhe', x: o.x, y: o.y, n }); }
@@ -505,7 +506,7 @@
   }
 
   G.Nacht = {
-    DT, SCHRITTE, DAUER, TREFFER, SCHONFRIST, MISCHEN, BREITE, LAUF, MENGE, SICHT_X, SICHT_Y, VERLAUF, ARTEN, ANFUEHRER, EIGENART, SEGEN, SEGENSDAUER, REGIE, FENSTER, GOLD, GABEN, FUNDARTEN,
+    DT, SCHRITTE, DAUER, TREFFER, SCHONFRIST, MISCHEN, BREITE, LAUF, MENGE, SICHT_X, SICHT_Y, VERLAUF, ARTEN, ANFUEHRER, EIGENART, SEGEN, SEGENSDAUER, VERGESSEN, REGIE, FENSTER, GOLD, GABEN, FUNDARTEN,
     neu, schritt, waehlen, mischen, aufgeben, werteNeu, bedarf, verlauf, minute, form, quelleLesen, karteLesen, kartenLegen, truheLegenKarten, vorschau, fuehrtZu, drin, wach, platzFrei, offeneWege, offenerWandel, offeneLinsen, gegnerNeu
   };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

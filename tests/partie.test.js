@@ -145,3 +145,11 @@ test('Bilder je Sekunde: gezählt und am Ende gezeigt, „Akku sparen“ halbier
     await tippen('[data-tat=pause]'); await tippen('[data-tat=insLager]'); await tippen('[data-tat="frage:aufgeben"]'); await tippen('[data-tat=aufgeben]'); assert.match(await p.textContent('.welche small'), /^\d+ Bilder\/s, langsamste Sekunde \d+ bei \d+ Gegnern · Akku sparen/); assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });
+
+test('Pfeile: von mehreren Truhen wird nur die nächste gezeigt, dazu Schrein und offene Fenster', { timeout: 40000 }, async () => {
+  const s = await starten();
+  try {
+    assert.deepEqual(await s.lesen(() => { const o = (art, x, ganz) => ({ art, x, y: 0, ganz }); return Glutnacht.Leinwand.gezeigt({ x: 100, y: 0, orte: [o('truhe', 900), o('fenster', 2000, false), o('truhe', -500), o('schrein', 700), o('truhe', 3000), o('fenster', -2000, true)] }).map(z => z.art + z.x); }), ['fenster2000', 'truhe-500', 'schrein700']);
+    assert.deepEqual(await s.lesen(() => Glutnacht.Leinwand.gezeigt({ x: 0, y: 0, orte: [] })), []); assert.deepEqual(s.fehler, []);
+  } finally { await s.ende(); }
+});

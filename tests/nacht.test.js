@@ -86,6 +86,12 @@ test('Truhen lassen nur Anführer zurück. Berühren öffnet sie, beim Sieg werd
   const g = Q.gold; stell(Q, 'gargoyle', 400, 0, 'flink', tot); stell(Q, 'engel', 0, 300, '', tot); N.schritt(q, still); assert.ok(Q.ergebnis.sieg); assert.equal(Q.gold, g + N.GOLD.sieg + N.GOLD.gabe);
 });
 
+test('Ein Schrein verschwindet nach zwei Bildschirmbreiten, sonst bleibt er stehen. Truhen bleiben immer', () => {
+  const s = stille(6), S = s.nacht, legen = (art, x) => S.orte.push({ art, x, y: 0, segen: art === 'schrein' ? 'wut' : '' }); assert.equal(N.VERGESSEN, 2 * N.BREITE);
+  S.regie.schrein = 1; legen('schrein', N.VERGESSEN - 5); legen('truhe', 5000); for (let i = 0; i < 30 * 120; i++) { S.leben = S.W.leben; S.erf = 0; N.schritt(s, still); } assert.deepEqual(S.orte.filter(o => o.art !== 'fenster').map(o => [o.art, o.x]), [['schrein', N.VERGESSEN - 5], ['truhe', 5000]], 'kein neuer verdrängt ihn');
+  S.orte[0].x = N.VERGESSEN + 5; N.schritt(s, still); assert.deepEqual(S.orte.filter(o => o.art !== 'fenster').map(o => o.art), ['truhe']);
+});
+
 test('Aufstieg und Truhe zugleich: erst die Karten, dann die Truhe', () => {
   const s = stille(6), S = s.nacht; S.erf = N.bedarf(1) + N.bedarf(2); S.orte = [{ art: 'truhe', x: 0, y: 0, segen: '' }]; N.schritt(s, still); const folge = []; while (S.phase === 'karten') { folge.push(S.aus); N.waehlen(s, 0); } assert.deepEqual(folge, ['aufstieg', 'aufstieg', 'truhe']); assert.equal(S.stufe, 3);
 });

@@ -533,9 +533,13 @@
     }
     const b = 46; cx.fillStyle = BLEI; cx.fillRect(x - b / 2 - 2, fuss + 5, b + 4, 10); cx.fillStyle = '#ff3b57'; cx.fillRect(x - b / 2, fuss + 7, b * Math.max(0, S.leben / S.W.leben), 6);
   }
-  // Pfeile am Rand zeigen auf Fenster, Truhen, Schreine und den Endgegner
+  // Pfeile am Rand zeigen auf Fenster, Schreine und den Endgegner, von allen Truhen aber nur auf die nächste
+  function gezeigt(S) {
+    const weit = o => (o.x - S.x) ** 2 + (o.y - S.y) ** 2, truhe = S.orte.filter(o => o.art === 'truhe').sort((a, b) => weit(a) - weit(b))[0];
+    return S.orte.filter(o => !o.ganz && (o.art !== 'truhe' || o === truhe));
+  }
   function zeiger(S, X, Y, ho) {
-    const ziele = S.orte.filter(o => !o.ganz).map(o => o.art === 'fenster' ? [o.x, o.y - 60, B['fenster_' + fensterart(o) + 1], FENSTERLICHT[fensterart(o)], 36] : [o.x, o.y, B[o.art], o.art === 'truhe' ? '#ffcf45' : '#7de0ff']);
+    const ziele = gezeigt(S).map(o => o.art === 'fenster' ? [o.x, o.y - 60, B['fenster_' + fensterart(o) + 1], FENSTERLICHT[fensterart(o)], 36] : [o.x, o.y, B[o.art], o.art === 'truhe' ? '#ffcf45' : '#7de0ff']);
     const e = S.endgegner && S.gegner.find(g => g.nr === S.endgegner); if (e) ziele.push([e.x, e.y, B.engel, '#ff3b30']);
     for (const [x, y, s, f, gross] of ziele) {
       const sx = (x - X) * zoom + breit / 2, sy = (y - Y + ho) * zoom, l = 30, r = breit - 30, o = 138, u = hoch - 64;
@@ -549,5 +553,5 @@
   }
   const leeren = () => { fx = []; scherben = []; beben = 0; schmerz = 0; abgang = null; };
 
-  G.Leinwand = { anlegen, groesse, malen, ereignis, leeren, sparen, stick, ABGANG, bereit: () => bereit, voll: () => feinheit >= 2 };
+  G.Leinwand = { anlegen, groesse, malen, ereignis, leeren, sparen, stick, gezeigt, ABGANG, bereit: () => bereit, voll: () => feinheit >= 2 };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});
