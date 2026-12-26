@@ -68,7 +68,8 @@
 
   Object.assign(KLEIN, {
     sog: () => glas(kranz(16, 16, 5, 13, 8, ['#7dffcf', '#2fd6a0', '#b9ffe6', '#17a67a'], 0.2).concat([['#fff', 'M16 11a5 5 0 1 0 .01 0Z']]), 3.4, 1.2),
-    dornfeind: () => glas([['#ff86ba', '29,16 15,10 13,16'], ['#d93a84', '29,16 15,22 13,16'], ['#2fc4a2', '15,10 4,16 13,16'], ['#17806f', '15,22 4,16 13,16']], 3, 1.1),
+    // Heller Rand in der Form des Dorns, darin der schmale schwarze: So hebt er sich von allem ab
+    dornfeind: () => '<path d="M26 16L15 11L6 16L15 21Z" fill="#fff0f6" stroke="#fff0f6" stroke-width="6.4" stroke-linejoin="round"/>' + glas([['#ff86ba', '26,16 15,11 13,16'], ['#d93a84', '26,16 15,21 13,16'], ['#2fc4a2', '15,11 6,16 13,16'], ['#17806f', '15,21 6,16 13,16']], 3, 0.9),
     stern: () => glas([['#fff3b8', '16,2 20,12 16,16 12,12'], ['#ffc53d', '30,16 20,20 16,16 20,12'], ['#ff7a1c', '16,30 12,20 16,16 20,20'], ['#ffc53d', '2,16 12,12 16,16 12,20']], 3, 1.2)
   });
 

@@ -101,7 +101,7 @@
     }
     nimm('glut1', backen(Gr.klein('glut'), 19, 19, '#ff7a1c')); nimm('glut2', backen(Gr.klein('glut'), 25, 25, '#ff7a1c')); nimm('glut3', backen(Gr.klein('glut'), 33, 33, '#ffb52e', 10));
     nimm('glutrot', backen(Gr.klein('glutrot'), 52, 52, '#ff5a70', 16)); nimm('gold', backen(Gr.klein('gold'), 34, 34, '#ffe08a', 7)); nimm('trank', backen(Gr.klein('trank'), 31, 31, '#ff3b57', 6)); nimm('sog', backen(Gr.klein('sog'), 31, 31, '#2fd6a0'));
-    nimm('dornfeind', backen(Gr.klein('dornfeind'), 38, 38, '#ff3b7a', 6)); nimm('stern', backen(Gr.klein('stern'), 40, 40, '#ff8a2b', 14));
+    nimm('dornfeind', backen(Gr.klein('dornfeind'), 54, 54, '#ff3b7a', 6)); nimm('stern', backen(Gr.klein('stern'), 40, 40, '#ff8a2b', 14));
     // Zauber: Name des Bildes, Größe im Feld, Schein
     for (const [n, k, licht, rand] of [['ball', 1, '#ff8a2b', 10], ['flamme', 0.8, '#ff7a1c', 5], ['walze', 1, '#ff7a1c', 12], ['scherbe', 1, '#5fd0ff', 6], ['wolke', 1, '#6d4fd0', 10], ['flasche', 0.9, '#2fd6b0', 6], ['becken', 1], ['flut', 1, '#2fd6b0', 8], ['schwert', 1, '#8fb0ff', 7], ['sichel', 1, '#b9c9ee', 9], ['geist', 1.1], ['vogel', 1.02, '#ff8a2b', 9], ['zapfen', 1, '#5fd0ff', 6]]) nimm(n, backen(Gr.wirkung(n), Gr.WIRKUNG[n][0] * k, Gr.WIRKUNG[n][1] * k, licht, rand));
     for (const o in Gr.ORTE) { const g = o === 'truhe' || o === 'schrein' ? 1.35 : 0.9; nimm(o, backen(Gr.ort(o), (Gr.ORTE[o][0] + 8) * g, (Gr.ORTE[o][1] + 8) * g, o === 'truhe' ? '#ffcf45' : o === 'schrein' ? '#7de0ff' : null)); }
@@ -521,10 +521,9 @@
     if (lang < 8) return;
     const s = spurbild(); cx.save(); cx.translate(x, y); cx.rotate(w); cx.globalAlpha = deckt * (0.35 + 0.65 * q); cx.drawImage(s.c, 0, -s.h / 2, lang, s.h); cx.restore();
   }
-  // Unter jedem Dorn: ein dunkler Kreis mit hellem Rand, dahinter ein Schweif gegen die Flugrichtung
-  const dornspur = () => vorrat('dornspur', 124, 52, x => {
-    x.beginPath(); x.moveTo(-60, 0); x.lineTo(-6, -17); x.lineTo(-6, 17); x.closePath(); x.fillStyle = '#ff3b7a99'; x.fill();
-    x.beginPath(); x.arc(0, 0, 21, 0, 6.283); x.fillStyle = '#12060ee0'; x.fill(); x.strokeStyle = BLEI; x.lineWidth = 7; x.stroke(); x.strokeStyle = '#ffd3e6'; x.lineWidth = 3; x.stroke();
+  // Hinter jedem Dorn ein Schweif gegen die Flugrichtung. Den hellen Rand trägt der Dorn selbst
+  const dornspur = () => vorrat('dornspur', 124, 28, x => {
+    const v = x.createLinearGradient(-60, 0, 0, 0); v.addColorStop(0, '#ff3b7a00'); v.addColorStop(1, '#ff3b7acc'); x.fillStyle = v; x.beginPath(); x.moveTo(-60, 0); x.lineTo(0, -10); x.lineTo(0, 10); x.closePath(); x.fill();
   });
   const reihe = [];
 
