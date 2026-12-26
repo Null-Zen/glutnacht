@@ -65,10 +65,9 @@ test('Eispanzer: fängt einen Treffer ganz ab, zerspringt, wächst nach; der Spi
   }
 });
 
-test('Blitz: Die Kette springt von einem zum nächsten, der Donnerkeil sucht den Stärksten, die Wolke zieht nach', () => {
+test('Blitz: Die Kette springt von einem zum nächsten, der Donnerkeil sucht den Stärksten', () => {
   let s = feld('kettenblitz', { rang: 1, gegner: [[100, 0], [140, 40], [180, 0], [400, 300]] }); const k = lauf(s, 0.5).find(e => e.a === 'kette'); assert.equal(k.weg.length, 4, 'Zauberin und drei Gegner'); assert.equal(new Set(k.weg.map(String)).size, 4, 'jeder nur einmal');
   s = feld('donnerkeil', { rang: 1, gegner: [[60, 0, { leben: 1000 }], [260, 0], [-260, 0, { leben: 500 }]] }); lauf(s, 0.6); assert.ok(weh(s.nacht.gegner[1]) >= 100); assert.equal(s.nacht.gegner[0].leben, 1000);
-  s = feld('gewitterwolke', { rang: 1, gegner: [[250, 0]] }); s.nacht.takt.gewitterwolke = 0; lauf(s, 0.5); s.nacht.gegner[0].x = -150; const x = s.nacht.wirkungen[0].x; lauf(s, 2); assert.ok(s.nacht.wirkungen[0].x < x - 80);
   s = feld('polarlicht', { gegner: ringsum }); lauf(s, 1.5); assert.ok(s.nacht.gegner.every(e => weh(e) > 0 && e.lang > 0), 'trifft alle und bremst sie');
 });
 
@@ -93,14 +92,30 @@ test('Weihwasser: Getroffene schlagen schwächer zu. Der Gnadenquell heilt nur, 
   const g = feld('gral', { rang: 8, talente: { zaubertempo: 5, dauer: 5 } }); lauf(g, 1); lauf(g, 14, Q => assert.equal(Q.wirkungen.length, 1));
 });
 
+// Wie weit etwas im Bogenmaß gewandert ist
+const gewandert = (S, p, alt) => { const w = Math.atan2(p.y - S.y, p.x - S.x); let d = w - alt; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return [w, d]; };
+test('Große Wirkungen folgen festen Bahnen: Wo die Gegner stehen, ändert nichts daran', () => {
+  const bahn = (form, gegner, laufe = ruhe) => { const s = feld(form, { rang: 6, gegner }), l = []; for (let i = 0; i < 300; i++) { N.schritt(s, laufe); for (const p of s.nacht.wirkungen) if (p.art !== 'feld') l.push([p.art, Math.round(p.x), Math.round(p.y), p.w && Math.round(p.w * 100)].join()); } return l; };
+  for (const form of ['lichtstrahl', 'prisma', 'sonnenrad', 'gewitterwolke', 'flutwelle', 'feuerwalze', 'mondsichel', 'klingenkranz', 'gnadenquell', 'frostwelle']) { const a = bahn(form, [[80, 0]]); assert.ok(a.length > 50, form); assert.deepEqual(a, bahn(form, [[-60, 50], [30, -70], [90, 20]]), form); }
+  // Strahl und Woge gehen dorthin, wohin sie läuft, und nach hinten
+  for (const [form, art] of [['lichtstrahl', 'strahl'], ['flutwelle', 'flut']]) for (const [x, y] of [[0, -1], [-1, 0]]) {
+    const s = feld(form, { gegner: [[80, 0]] }), S = s.nacht; let l = []; for (let i = 0; i < 90 && !l.length; i++) { N.schritt(s, { x, y }); l = S.wirkungen.filter(p => p.art === art); } const p = l[0], r = p.w === undefined ? Math.atan2(p.vy, p.vx) : p.w + p.dauer / 2; assert.ok(Math.cos(r - Math.atan2(y, x)) > 0.95, `${form} ${r}`); assert.ok(l.length >= 2);
+  }
+  // Die Wolken bleiben im selben Abstand und gleichmäßig verteilt, auch wenn eine neue kommt. Sie wandern im Uhrzeigersinn
+  { const s = feld('gewitterwolke', { rang: 8, gegner: [[80, 0]] }), S = s.nacht; const alt = new Map(); let n = 0; for (let i = 0; i < 600; i++) { N.schritt(s, { x: 0, y: i % 60 < 30 ? 1 : -1 }); for (const p of S.wirkungen) { assert.ok(Math.abs(fern(p, S.x, S.y) - 185) < 1); if (alt.has(p)) { const [w, d] = gewandert(S, p, alt.get(p)); assert.ok(d > 0 && d < 0.1, 'ruckt nicht: ' + d); alt.set(p, w); n++; } else alt.set(p, Math.atan2(p.y - S.y, p.x - S.x)); } } assert.ok(n > 500); }
+  // Jede Walze rollt ein Stück weiter als die letzte
+  { const s = feld('feuerwalze', { rang: 4, gegner: [[80, 0]] }), l = []; lauf(s, 9, S => { for (const p of S.wirkungen) if (p.art === 'walze' && !l.includes(p)) l.push(p); }); assert.ok(l.length >= 3); for (let i = 1; i < l.length; i++) assert.ok(l[i].hin - l[i - 1].hin > 0.8 && l[i].hin - l[i - 1].hin < 2.4); }
+});
+
 test('Flutwelle schwemmt Gegner fort, der Gletscher lässt sie erstarren', () => {
   const s = feld('flutwelle', { gegner: [[90, 0, { art: 'daemon', r: 13 }]] }); s.nacht.takt.weihwasser = 0; lauf(s, 1); assert.ok(s.nacht.gegner[0].x > 200, 'weit weg: ' + s.nacht.gegner[0].x);
   const g = feld('gletscher', { gegner: [[90, 0]] }); let starr = 0, feldEis = false; lauf(g, 1.2, S => { starr = Math.max(starr, S.gegner[0].starr); feldEis = feldEis || S.wirkungen.some(p => p.art === 'feld' && p.kalt); }); assert.ok(starr > 0.8); assert.ok(feldEis);
 });
 
-test('Licht: Der Strahl durchdringt alles auf seiner Bahn, das Prisma fächert hinter dem ersten auf', () => {
+test('Licht: Der Strahl durchdringt alles auf seiner Bahn, das Prisma bricht ihn in festem Abstand und wandert um sie herum', () => {
   const s = feld('lichtstrahl', { rang: 1, gegner: [[80, 0], [200, 0], [350, 0], [80, 160]] }); lauf(s, 1); const [a, b, c, d] = s.nacht.gegner.map(weh); assert.ok(a > 0 && b > 0 && c > 0); assert.equal(d, 0, 'daneben');
-  const p = feld('prisma', { gegner: [[100, 0], [300, 43], [300, -43]] }); lauf(p, 1); const w = p.nacht.gegner.map(weh); assert.ok(w[0] > 0 && w[1] > 0 && w[2] > 0, w.join());
+  const p = feld('prisma', { gegner: [[90, 0], [-300, 40], [0, 380], [0, -380]] }); lauf(p, 11); const w = p.nacht.gegner.map(weh); assert.ok(w.every(n => n > 0), w.join());
+  { const q = feld('prisma', { gegner: [[200, 0]] }); let vorher = 0; lauf(q, 5, S => { const l = S.wirkungen.filter(p => p.art === 'prisma'); assert.ok(l.length < 2); if (l[0]) { assert.ok(l[0].w > vorher && l[0].w - vorher < 0.5 || !vorher); vorher = l[0].w; } }); assert.ok(vorher > 3); }
   const t = feld('sonnenrad', { gegner: ringsum }); lauf(t, 2.5); assert.ok(t.nacht.gegner.every(e => weh(e) > 0), 'rundum');
   // Regenbogen: Jede Farbe wirkt anders
   const r = feld('regenbogen', { rang: 8, gegner: [[60, 0], ...Array.from({ length: 13 }, (_, i) => [60 + Math.cos((i - 6) / 5) * 180, Math.sin((i - 6) / 5) * 180])] }); let brand = 0, lang = 0, weihe = 0; lauf(r, 3, S => { for (const e of S.gegner) { if (e.brand) brand = 1; if (e.lang) lang = 1; if (e.weihe) weihe = 1; } }); assert.deepEqual([brand, lang, weihe], [1, 1, 1]);
@@ -132,7 +147,7 @@ test('Strudellinse: Der Strudel reißt vor dem Einsatz auf, wo der Zauber hinzie
   const weit = [[150, 0, leicht], [150, 75, leicht], [150, -75, leicht], [215, 0, leicht]], breit = S => Math.max(...S.gegner.map(e => fern(e, S.gegner[0].x, S.gegner[0].y)));
   for (const form of ALLE) {
     const s = feld(form, { linsen: ['strudellinse'], gegner: weit }), S = s.nacht, w = S.W.zauber[Zb.grundzauber(form)], o = feld(form, { gegner: weit }); lauf(o, 6); const ev = lauf(s, 6), n = ev.filter(e => e.a === 'strudel').length;
-    assert.equal(!!w.traegt, form in { feuerwalze: 1, flutwelle: 1, gewitterwolke: 1, mondsichel: 1, gnadenquell: 1, sonnenrad: 1, klingenkranz: 1 }, form); assert.ok(w.traegt ? n === 0 : n >= 1 && n <= 2, form + ' ' + n);
+    assert.equal(!!w.traegt, form in { feuerwalze: 1, flutwelle: 1, gewitterwolke: 1, mondsichel: 1, gnadenquell: 1, sonnenrad: 1, klingenkranz: 1, prisma: 1 }, form); assert.ok(w.traegt ? n === 0 : n >= 1 && n <= 2, form + ' ' + n);
     assert.notDeepEqual(S.gegner.map(e => [e.x, e.y]), o.nacht.gegner.map(e => [e.x, e.y]), form + ' zieht');
     assert.ok(S.gegner.every(e => fern(e, 0, 0) > 40), form + ': nie bis zur Zauberin');
   }
@@ -195,7 +210,7 @@ test('Eis vollendet: Das Eis bricht überall zugleich, und der Wall der Festung 
 test('Blitz vollendet: brennendes Pentagramm, Schritte immer weiter hinaus, ein Wirbel, der im Kreis mitreißt', () => {
   assert.ok(zaehlen('himmelsfeuer', 1.5, p => p.art === 'feld' && p.stern).n > 0);
   const d = zaehlen('donnerschritt', 1.2, () => false, [[150, 0]], 1).ev.filter(e => e.a === 'donner').map(e => Math.hypot(e.x, e.y)); assert.ok(d.length >= 6); for (let i = 1; i < d.length; i++) assert.ok(d[i] > d[i - 1] - 1e-6); assert.ok(d[d.length - 1] > d[0] * 5);
-  const s = feld('sturmauge', { gegner: [[200, 60, leicht], [200, -60, leicht], [200, 0]] }), S = s.nacht, e = S.gegner[0]; let um = 0, vor = null; lauf(s, 3, () => { const p = S.wirkungen.find(x => x.art === 'wolke'); if (!p) return; const a = Math.atan2(e.y - p.y, e.x - p.x); if (vor != null) um += Math.atan2(Math.sin(a - vor), Math.cos(a - vor)); vor = a; }); assert.ok(Math.abs(um) > 2, 'Drehung: ' + um);
+  const s = feld('sturmauge', { gegner: [[200, 60, leicht], [200, -60, leicht], [200, 0]] }), S = s.nacht, e = S.gegner[0]; let um = 0, vor = null; lauf(s, 3, () => { const p = S.wirkungen.find(x => x.art === 'wolke'); if (!p) return; const a = Math.atan2(e.y - p.y, e.x - p.x); if (vor != null) um += Math.atan2(Math.sin(a - vor), Math.cos(a - vor)); vor = a; }); assert.ok(Math.abs(um) > 1.5, 'Drehung: ' + um);
 });
 
 test('Weihwasser vollendet: Erlöste heilen, die Zange schlägt über den Gegnern zusammen', () => {
@@ -203,9 +218,9 @@ test('Weihwasser vollendet: Erlöste heilen, die Zange schlägt über den Gegner
   const f = feld('sturmflut', { gegner: [[200, 110, leicht], [200, -110, leicht], [200, 0, leicht]] }), F2 = f.nacht; assert.ok(lauf(f, 2).some(e => e.a === 'zusammen')); assert.ok(Math.abs(F2.gegner[0].y - F2.gegner[1].y) < 120, 'zusammengeschoben');
 });
 
-test('Licht vollendet: Ein einziger Strahl blendet, und jede Farbe verzweigt sich hinter dem Nächsten', () => {
+test('Licht vollendet: Ein einziger Strahl blendet, und jede Farbe verzweigt sich', () => {
   const s = feld('leuchtfeuer', { gegner: [[260, 0, leicht], [-260, 0, leicht]] }), S = s.nacht; assert.equal(S.W.zauber.lichtstrahl.anzahl, 1); S.gegner[0].x = 100; let starr = 0; lauf(s, 4, () => { starr = Math.max(starr, S.gegner[0].starr); }); assert.ok(starr > 0); assert.ok(weh(S.gegner[1]) > 0, 'reicht weit');
-  const k = zaehlen('kaleidoskop', 0.6, p => p.art === 'prisma' && p.br && p.br.some(l => l > 0), [[80, 0], ...Array.from({ length: 9 }, (_, i) => [80 + Math.cos((i - 4) / 5) * 90, Math.sin((i - 4) / 5) * 90])]); assert.ok(k.n > 0);
+  const rund = r => Array.from({ length: 24 }, (_, i) => [Math.cos(i / 3.82) * r, Math.sin(i / 3.82) * r, leicht]).concat([[-60, 0]]), k = feld('kaleidoskop', { gegner: rund(440) }); lauf(k, 4); const p = feld('prisma', { gegner: rund(440) }); lauf(p, 4); const n = s => s.nacht.gegner.filter(e => weh(e) > 0).length; assert.ok(n(k) > n(p), `${n(k)} statt ${n(p)}: die Zweige reichen weiter`);
 });
 
 test('Klinge vollendet: Die Mühle zieht in ihre Klingen, jede Sichel zerspringt einmal', () => {

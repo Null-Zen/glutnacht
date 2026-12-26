@@ -12,6 +12,13 @@
 
 - **Sechs Zauber**, jeder mit eigenem Element, eigener Wirkung und eigenem Spielgefühl: Feuerball, Frostwelle, Kettenblitz,
   Weihwasser, Lichtstrahl, Geisterklinge. Höchstens vier sind in einer Nacht wach. Zauber stärken sich nie gegenseitig.
+- **Drei Arten zu wirken:** Höchstens gut ein Drittel der Gestalten sucht sich Gegner, und nur mit kleinen Wirkungen. Große springen nie
+  hin und her, das verwirrt. Sie folgen festen Bahnen, egal wo Gegner stehen. Jeder Zauber außer dem Eis bietet mit seinen Wegen
+  verschiedene Arten an. Eine neue Gestalt oder Verwandlung behält die Art ihres Wegs.
+  - Sucht Gegner (6): Feuerball, Sternenfall, Kettenblitz, Donnerkeil, Weihwasser, Geisterklinge
+  - Feste Bahn oder Richtung (5): Lichtstrahl und Flutwelle (Laufrichtung und nach hinten), Feuerwalze und Mondsichel (ringsum, jedes Mal
+    ein Stück weiter), Prisma (wandert wie ein Leuchtturm). `vorn` und `zeiger` in `src/regeln/wirken.js`
+  - Rund um sie (7): Frostwelle, Scherbenfrost, Eispanzer, Gewitterwolke (kreist), Gnadenquell, Sonnenrad, Klingenkranz
 - **Ränge:** Ein Zauber geht nur bis Rang 4, erst sein Weg führt weiter bis Rang 8 (`SCHWELLE`, `grenze` in
   `src/regeln/zauber.js`). Wer stärker werden will, muss Wege entdecken. Rang 4 ist bei jedem Zauber ein Einsatz mehr, und kein
   Weg darf auf Rang 4 schwächer sein als sein Zauber.

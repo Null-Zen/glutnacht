@@ -8,6 +8,11 @@ Besprochen, aber noch nicht gebaut.
 - **Sammelmechanik der roten Glut (freigegeben, nach der nächsten Auswertung):** Darf dann von Grund auf neu gedacht werden.
   Der Sinn bleibt: Der Boden wird nicht zu voll, keine Glut geht verloren, und ein roter Stein ist ein seltenes, lohnendes Ziel
   in einiger Entfernung, für das man sich bewegt. Darauf achten: wie viele je Nacht entstehen und wie weit weg.
+- **24 Endgestalten (gewünscht, irgendwann):** 6 Zauber, 12 Evolutionen, 24 Vollendungen. Alle 24 sind schon gebaut und getestet, aber
+  bis Mitternacht gesperrt und an Linsen gebunden. Offen ist, wann sie kommen und ob ohne Linse als Bedingung.
+  - Vorschlag: ohne Linse. Auf Rang 8 liegen beide Vollendungen der Evolution zur Wahl, das passt zum Leitbild (es kommt aus dem
+    Zauber selbst). Linsen bleiben, ändern aber nur, wie sich ein Zauber spielt.
+  - Vorher muss sich das Grundgerüst aus 6 Zaubern und 12 Evolutionen im Spiel bewährt haben, sonst baut man alles dreimal um.
 - **Mehr Linsen (gewünscht, erst nach dem Test der jetzigen sechs):** Später bis zu acht, neue spielt man durch Taten frei, nie
   für Gold. Sie bringen Abwechslung, ohne dass man sich mehr merken muss, weil es bei zwei Plätzen je Zauber bleibt. Zwei
   Richtungen je Rang sind dafür verworfen: Sie kosten Übersicht und kämen den Linsen in die Quere.

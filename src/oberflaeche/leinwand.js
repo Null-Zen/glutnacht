@@ -428,12 +428,11 @@
       cx.globalAlpha = 0.85 * q; cx.strokeStyle = BLEI; cx.lineWidth = 7; cx.beginPath(); cx.arc(M.x, M.y, w.radius + 4, 0, 6.283); cx.stroke(); cx.strokeStyle = '#ff9a2b'; cx.lineWidth = 3.4; cx.setLineDash([w.radius * 0.3, 4]); cx.lineDashOffset = -g * w.radius; cx.stroke(); cx.setLineDash([]);
     },
     prisma(S, p, w, M) {
-      const q = auftauchen(p, 6), g = strahlform(p, M.a), l = p.l || G.Wirken.STRAHL; band(M.x, M.y, g, 26, l, w.radius * (0.4 + 0.6 * q), ['#fff6c9', '#ffe97a'], 0.92 * q);
-      if (!p.l) return;
-      const x = M.x + Math.cos(g) * l, y = M.y + Math.sin(g) * l;
+      const q = auftauchen(p, 6), g = strahlform(p, M.a), k = G.Wirken.KRISTALL, l = w.zweig ? G.Wirken.ZWEIG : G.Wirken.BRUCH; band(M.x, M.y, g, 26, k, w.radius * (0.4 + 0.6 * q), ['#fff6c9', '#ffe97a'], 0.92 * q);
+      const x = M.x + Math.cos(g) * k, y = M.y + Math.sin(g) * k;
       farbstrahlen(p, w).forEach(([d, f], i) => {
-        const l = p.br && p.br[i]; band(x, y, g + d, 8, l || G.Wirken.BRUCH, w.radius * 0.8, [f, f], 0.85 * q); if (!l) return;
-        for (const k of [-1, 1]) band(x + Math.cos(g + d) * l, y + Math.sin(g + d) * l, g + d + k * G.Wirken.GABEL, 4, G.Wirken.ZWEIG, w.radius * 0.6, [PRISMA[(i + 2 + k) % 5], f], 0.8 * q);
+        band(x, y, g + d, 8, l, w.radius * 0.8, [f, f], 0.85 * q);
+        if (w.zweig) for (const k of [-1, 1]) band(x + Math.cos(g + d) * l, y + Math.sin(g + d) * l, g + d + k * G.Wirken.GABEL, 4, G.Wirken.ZWEIG, w.radius * 0.6, [PRISMA[(i + 2 + k) % 5], f], 0.8 * q);
       });
     }
   };
@@ -515,7 +514,7 @@
     flasche(S, p, w, M) { const q = 1 - p.rest / p.dauer; stDreh(B.flasche, zw(p, 'x', M.a), zw(p, 'y', M.a) - Math.sin(Math.PI * Math.min(1, q)) * 58, q * 9, 1, 1); },
     strahl(S, p, w, M) { schimmer(M.x, M.y, strahlform(p, M.a), p.fest ? 4 : 26, p.lang || G.Wirken.STRAHL, w.radius, p.ton == null ? '#ffd84a' : PRISMA[p.ton], auftauchen(p, 6)); const v = p.fest ? 0 : 26; leuchten(B.gelb, M.x + Math.cos(p.w) * v, M.y + Math.sin(p.w) * v, 34, 0.9 * auftauchen(p, 6)); },
     prisma(S, p, w, M) {
-      const q = auftauchen(p, 6), g = strahlform(p, M.a), l = p.l || G.Wirken.STRAHL; schimmer(M.x, M.y, g, 26, l, w.radius, '#ffe97a', q); if (!p.l) return;
+      const q = auftauchen(p, 6), g = strahlform(p, M.a), l = G.Wirken.KRISTALL; schimmer(M.x, M.y, g, 26, l, w.radius, '#ffe97a', q);
       const x = M.x + Math.cos(g) * l, y = M.y + Math.sin(g) * l; leuchten(B.silber, x, y, 34, 0.9 * q);
       cx.save(); cx.translate(x, y); cx.rotate(g); cx.globalAlpha = q; cx.lineJoin = 'round'; cx.lineWidth = 3; cx.strokeStyle = BLEI;
       for (const [f, a] of [['#f4f8ff', [[-11, 0], [9, -14], [4, 0]]], ['#a9bbdc', [[-11, 0], [4, 0], [9, 14]]]]) { cx.beginPath(); a.forEach(([u, v]) => cx.lineTo(u, v)); cx.closePath(); cx.fillStyle = f; cx.fill(); cx.stroke(); }

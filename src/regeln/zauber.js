@@ -66,9 +66,9 @@
     },
     lichtstrahl: {
       name: 'Lichtstrahl', element: 'licht',
-      text: 'Ein Strahl wie Morgenlicht. Er schwenkt den Gegnern nach.',
-      werte: zauber({ schaden: 7, takt: 2.1, anzahl: 1, radius: 12, dauer: 1.05 },
-        { schaden: 3 }, { dauer: 0.3, radius: 2 }, { anzahl: 1 }),
+      text: 'Strahlen wie Morgenlicht streichen in festem Bogen über das Feld, vor dir und hinter dir.',
+      werte: zauber({ schaden: 8, takt: 2.1, anzahl: 2, radius: 13, dauer: 1.05 },
+        { schaden: 4 }, { dauer: 0.3, radius: 3 }, { anzahl: 1 }),
       zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Strahlen', w.anzahl], ['Breite', f0(w.radius * 2)], ['Leuchtet', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     geisterklinge: {
@@ -92,9 +92,9 @@
     },
     feuerwalze: {
       name: 'Feuerwalze', von: 'feuerball',
-      text: 'Rollt durch alles hindurch und lässt den Boden hinter sich brennen.',
-      werte: evolution({ schaden: 29, takt: 2.5, anzahl: 1, radius: 49, dauer: 3, brand: 0.3 },
-        { schaden: 14 }, { anzahl: 1 }, { dauer: 0.8, radius: 6 }, { schaden: 20 }),
+      text: 'Rollt durch alles hindurch und lässt den Boden brennen. Jede Walze rollt im Uhrzeigersinn ein Stück weiter als die letzte.',
+      werte: evolution({ schaden: 44, takt: 2.5, anzahl: 1, radius: 49, dauer: 3, brand: 0.3 },
+        { schaden: 20 }, { anzahl: 1 }, { dauer: 0.8, radius: 6 }, { schaden: 28 }),
       zeilen: w => [['Schaden je 0,3 s', f0(w.schaden)], ['Walzen', w.anzahl], ['Größe', f0(w.radius)], ['Rollt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     scherbenfrost: {
@@ -120,7 +120,7 @@
     },
     gewitterwolke: {
       name: 'Gewitterwolke', von: 'kettenblitz',
-      text: 'Eine Wolke zieht den Gegnern nach und lässt Blitze regnen.',
+      text: 'Eine Wolke zieht in weitem Kreis um dich und lässt Blitze regnen.',
       werte: evolution({ schaden: 34, takt: 4.4, anzahl: 1, radius: 155, dauer: 4.4, ziele: 8, starr: 0.35 },
         { ziele: 4 }, { schaden: 16 }, { anzahl: 1 }, { schaden: 18, ziele: 3 }),
       zeilen: w => [['Schaden je 0,3 s', f0(w.schaden)], ['Wolken', w.anzahl], ['Ziele', w.ziele], ['Umkreis', f0(w.radius)], ['Bleibt', s(w.dauer)], ['Alle', s(w.takt)]]
@@ -134,9 +134,9 @@
     },
     flutwelle: {
       name: 'Flutwelle', von: 'weihwasser',
-      text: 'Eine breite Woge rollt los und schwemmt Gegner vor sich her.',
-      werte: evolution({ schaden: 127, takt: 2.4, anzahl: 1, radius: 104, dauer: 1.3, weihe: 2 },
-        { schaden: 49 }, { anzahl: 1 }, { dauer: 0.35, radius: 10 }, { schaden: 66 }),
+      text: 'Breite Wogen rollen los, vor dir und hinter dir, und schwemmen Gegner fort.',
+      werte: evolution({ schaden: 112, takt: 2.4, anzahl: 2, radius: 104, dauer: 1.3, weihe: 2 },
+        { schaden: 38 }, { anzahl: 1 }, { dauer: 0.35, radius: 10 }, { schaden: 50 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Wellen', w.anzahl], ['Breite', f0(w.radius * 2)], ['Rollt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     sonnenrad: {
@@ -148,9 +148,9 @@
     },
     prisma: {
       name: 'Prisma', von: 'lichtstrahl',
-      text: 'Am ersten Gegner bricht sich der Strahl und fächert in Farben weiter.',
-      werte: evolution({ schaden: 22, takt: 1.95, anzahl: 4, radius: 11, dauer: 1.45 },
-        { schaden: 8 }, { anzahl: 1 }, { takt: -0.3 }, { schaden: 11, radius: 3 }),
+      text: 'Vor dir bricht sich ein Strahl und fächert in Farben weit hinaus. Er wandert langsam um dich wie das Licht eines Leuchtturms.',
+      werte: evolution({ schaden: 34, takt: 5.6, anzahl: 4, radius: 11, dauer: 4.4 },
+        { schaden: 11 }, { anzahl: 1 }, { takt: -0.7 }, { schaden: 16, radius: 3 }),
       zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Farben', w.anzahl], ['Breite', f0(w.radius * 2)], ['Leuchtet', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     klingenkranz: {
@@ -162,7 +162,7 @@
     },
     mondsichel: {
       name: 'Mondsichel', von: 'geisterklinge',
-      text: 'Eine Sichel wirbelt hinaus und kehrt zurück. Sie trifft auf beiden Wegen.',
+      text: 'Sicheln wirbeln nach allen Seiten hinaus und kehren zurück. Sie treffen auf beiden Wegen.',
       werte: evolution({ schaden: 75, takt: 1.5, anzahl: 2, radius: 37, stoss: 10 },
         { schaden: 25 }, { takt: -0.3 }, { anzahl: 1 }, { schaden: 34 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Sicheln', w.anzahl], ['Größe', f0(w.radius)], ['Alle', s(w.takt)]]
@@ -188,7 +188,7 @@
     },
     feuersturm: {
       name: 'Feuersturm', weg: 'feuerwalze', linse: 'strudellinse',
-      text: 'Die Walze richtet sich auf: Ein Wirbel aus Feuer jagt Gegner und saugt sie ein.',
+      text: 'Die Walze richtet sich auf: Ein Wirbel aus Feuer schlängelt sich hinaus und saugt Gegner ein.',
       aendern(w) { w.radius *= 1.5; w.sog = 95; },
       zeilen: w => [['Schaden je 0,3 s', f0(w.schaden)], ['Wirbel', w.anzahl], ['Größe', f0(w.radius)], ['Tobt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
@@ -267,7 +267,7 @@
     },
     sturmflut: {
       name: 'Sturmflut', weg: 'flutwelle', linse: 'zwillingslinse',
-      text: 'Zwei Wogen nehmen die Gegner in die Zange und schlagen über ihnen zusammen.',
+      text: 'Zwei Wogen nehmen die Gegner vor dir in die Zange und schlagen über ihnen zusammen.',
       aendern(w) { w.zange = 1.5; },
       zeilen: w => [['Schaden', f0(w.schaden)], ['Beim Zusammenschlagen', f0(w.schaden * w.zange)], ['Paare', w.anzahl], ['Breite', f0(w.radius * 2)], ['Alle', s(w.takt)]]
     },
@@ -291,7 +291,7 @@
     },
     kaleidoskop: {
       name: 'Kaleidoskop', weg: 'prisma', linse: 'zwillingslinse',
-      text: 'Jede Farbe bricht sich am nächsten Gegner noch einmal und verzweigt sich.',
+      text: 'Jede Farbe bricht sich unterwegs noch einmal und verzweigt sich.',
       aendern(w) { w.zweig = 0.75; },
       zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Farben', w.anzahl], ['Zweige', w.anzahl * 2], ['Breite', f0(w.radius * 2)], ['Leuchtet', s(w.dauer)], ['Alle', s(w.takt)]]
     },
@@ -327,7 +327,7 @@
   const eigen = (r, W, grund) => grund * Math.pow(1.35, r - 1) * (1 + W.schaden);
   // Diese Gestalten tragen den Sog der Strudellinse selbst: [wie weit über den eigenen Umkreis hinaus, Tempo, bis auf welchen Teil des
   // Umkreises an die Mitte heran]. Alle anderen öffnen vor dem Einsatz einen Strudel. AUSSER: Vollendungen, die es doch tun
-  const TRAGEN = { feuerwalze: [75, 135, 0.2], flutwelle: [70, 120, 0.3], gewitterwolke: [60, 75, 0.25], mondsichel: [75, 150, 0.2], gnadenquell: [80, 60, 0.6], sonnenrad: [70, 45, 0.5], klingenkranz: [70, 50, 1] };
+  const TRAGEN = { feuerwalze: [75, 135, 0.2], flutwelle: [70, 120, 0.3], gewitterwolke: [60, 75, 0.25], mondsichel: [75, 150, 0.2], gnadenquell: [80, 60, 0.6], sonnenrad: [70, 45, 0.5], klingenkranz: [70, 50, 1], prisma: [85, 60, 1.5] };
   const AUSSER = ['polarlicht', 'doppelmond'];
   const pentagramm = wo => wo + ' flammt immer wieder ein Pentagramm auf. Es verletzt alle darin und wirft sie zurück.';
   const sog = (wo, dann) => wo + ' reißt ein Strudel auf und zieht Gegner zusammen. ' + dann, geist = was => 'Immer wieder wird ein Besiegter zum Geist. Beim nächsten Gegner ' + was;
@@ -338,7 +338,7 @@
       bei: je(pentagramm, {
         feuerball: 'Wo der Feuerball einschlägt,', sternenfall: 'Wo Sterne einschlagen,', feuerwalze: 'Unter der Walze', frostwelle: 'Unter dir', scherbenfrost: 'Unter dir', eispanzer: 'Unter dir',
         kettenblitz: 'Am Ende der Blitzkette', donnerkeil: 'Wo der Keil einschlägt,', gewitterwolke: 'Unter der Wolke', weihwasser: 'Wo das Weihwasser steht,', gnadenquell: 'Mitten in der Quelle', flutwelle: 'Wo die Woge ausläuft,',
-        lichtstrahl: 'Beim ersten, den der Strahl trifft,', sonnenrad: 'Unter dir', prisma: 'Wo sich der Strahl bricht,', geisterklinge: 'Unter dir', klingenkranz: 'Unter dir', mondsichel: 'Wo die Sichel umkehrt,'
+        lichtstrahl: 'Beim Nächsten im Strahl', sonnenrad: 'Unter dir', prisma: 'Wo sich der Strahl bricht,', geisterklinge: 'Unter dir', klingenkranz: 'Unter dir', mondsichel: 'Wo die Sichel umkehrt,'
       }),
       aendern(w, r, W) { w.bann = eigen(r, W, 35); w.bannkreis = 118 * (1 + W.weite); w.banntakt = 5 / (1 + W.zaubertempo); },
       zeilen: w => [['Schaden', f0(w.bann)], ['Umkreis', f0(w.bannkreis)], ['Alle', s(w.banntakt)]]
@@ -348,10 +348,10 @@
       bei: Object.assign(je(sog, {
         feuerball: ['Vor dem Wurf', 'Der Feuerball fliegt mitten hinein.'], sternenfall: ['Bevor sie fallen,', 'Alle Sterne stürzen mitten hinein.'], frostwelle: ['Vor der Welle', 'Dann erfasst sie alle zugleich.'],
         scherbenfrost: ['Vor der Welle', 'So dicht treffen die Scherben am besten.'], kettenblitz: ['Vor dem Blitz', 'Dann springt er von einem zum anderen.'],
-        donnerkeil: ['Um den Stärksten', 'Dann trifft der Keil sie alle mit voller Wucht.'], weihwasser: ['Vor dem Wurf', 'Das Fläschchen zerbricht mitten darin.'], lichtstrahl: ['Vor dem Strahl', 'Dann leuchtet er mitten hinein.'],
-        prisma: ['Vor dem Strahl', 'Mitten darin bricht er sich.'], geisterklinge: ['Vor dem Hieb', 'Dann trifft die Klinge sie alle.']
+        donnerkeil: ['Um den Stärksten', 'Dann trifft der Keil sie alle mit voller Wucht.'], weihwasser: ['Vor dem Wurf', 'Das Fläschchen zerbricht mitten darin.'], lichtstrahl: ['Vor dir', 'Dann leuchtet der Strahl mitten hinein.'],
+        geisterklinge: ['Vor dem Hieb', 'Dann trifft die Klinge sie alle.']
       }), {
-        feuerwalze: 'Die Walze reißt Gegner an sich und schleift sie mit durchs Feuer.', flutwelle: 'Die Woge saugt Gegner von beiden Seiten in ihre Bahn.', gewitterwolke: 'Die Wolke zieht Gegner unter sich zusammen und trifft mehr von ihnen.',
+        feuerwalze: 'Die Walze reißt Gegner an sich und schleift sie mit durchs Feuer.', flutwelle: 'Die Woge saugt Gegner von beiden Seiten in ihre Bahn.', gewitterwolke: 'Die Wolke zieht Gegner unter sich zusammen und trifft mehr von ihnen.', prisma: 'Wo sich der Strahl bricht, zieht er Gegner in sein Licht, aber nie bis zu dir.',
         gnadenquell: 'Die Quelle zieht Gegner in sich hinein, aber nie bis zu dir.', sonnenrad: 'Das Rad zieht Gegner zwischen seine Strahlen, aber nie bis zu dir.', klingenkranz: 'Der Kranz zieht Gegner von weit her in seine Klingen.',
         eispanzer: 'Immer wieder zieht ein großer Strudel Gegner in die Reichweite deiner Wellen, aber nie bis zu dir.', mondsichel: 'Auf dem Hinweg reißt die Sichel Gegner mit sich hinaus, weg von dir.'
       }),
