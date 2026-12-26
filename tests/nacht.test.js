@@ -261,6 +261,20 @@ test('Sammelstein: Ist das Bild voll, bündelt ein einziger roter Stein alle neu
   for (let i = 0; i < 250; i++) { N.glutLegen(S, 5300, 0, 1); } assert.equal(summe(), vorher + 251); assert.ok(S.funde.every(f => f.x > 5000), 'alles ist nachgerückt'); assert.equal(rote().length, 1, 'der rote ist mitgekommen'); assert.ok(rote()[0][1] >= 6);
   const erf = S.erf, r = S.funde.find(f => f.rot); S.stufe = 200; S.funde = [r]; S.x = r.x; const ev = N.schritt(s, still); assert.ok(ev.some(e => e.a === 'glut' && e.rot)); assert.ok(S.erf - erf >= r.n - 1e-9);
 });
+test('Neu mischen bringt nie dasselbe Ergebnis, solange andere Karten möglich sind', () => {
+  const gleich = (a, b) => a.length === b.length && a.every(id => b.includes(id));
+  for (let i = 0; i < 60; i++) {
+    const s = stille(i + 1), S = s.nacht, mischen = (soll, was) => { S.mischen = 1; const vor = S.wahl.slice(); assert.ok(N.mischen(s)); assert.equal(gleich(vor, S.wahl), !soll, `${was}: ${vor} → ${S.wahl}`); return S.wahl.filter(id => !vor.includes(id)).length; };
+    S.offen = S.truhen = 1; N.kartenLegen(s); assert.equal(mischen(true, 'Anfang'), 2, 'beide schlafenden Zauber sind neu');
+    // Vier wache Zauber, alle können steigen: Die vierte Karte muss dabei sein
+    setzen(s, { raenge: { feuerball: 1, frostwelle: 2, weihwasser: 1, kettenblitz: 3 } }); S.W.vierte = 0; N.kartenLegen(s, 3); assert.equal(mischen(true, 'vier Zauber'), 1);
+    N.truheLegenKarten(s); assert.equal(mischen(true, 'Truhe'), 3);
+    // Eine Evolution liegt weiter obenauf, der Rest wechselt
+    s.profil.wege = { sternenfall: true }; setzen(s, { raenge: { feuerball: 4, frostwelle: 2, weihwasser: 1, kettenblitz: 3 } }); N.kartenLegen(s, 3); mischen(true, 'mit Evolution'); assert.ok(S.wahl.includes('sternenfall'));
+    // Geht nichts anderes, bleibt es dabei
+    s.profil.wege = {}; setzen(s, { raenge: { feuerball: 4, frostwelle: 4, weihwasser: 4, kettenblitz: 3 } }); N.kartenLegen(s, 3); mischen(false, 'nichts anderes');
+  }
+});
 test('Sammelstein: Nach dem Aufheben entsteht neben ihr kein neuer, auch wenn ferne Glut nachrückt', () => {
   const s = stille(3), S = s.nacht, stein = (x, n, rot) => Object.assign({ art: 'glut', x, y: 0, ax: x, ay: 0, zu: 0, n }, rot ? { rot: true } : {}), summe = () => S.funde.reduce((a, f) => a + f.n, 0);
   S.x = S.y = 0; S.funde = [stein(40, 1), stein(90, 1), stein(180, 1)]; for (let i = 0; i < 50; i++) S.funde.push(stein(N.GLUTWEIT + 100 + i, 2));

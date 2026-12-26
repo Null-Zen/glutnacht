@@ -422,7 +422,9 @@
   // Nimmt diese Karte dem Zauber die letzte Aussicht auf eine Verwandlung?
   const versperrt = (stand, id) => { const k = karteLesen(id); return !!k.von && k.art !== 'wandel' && erreichbar(stand, k.von).length > 0 && !erreichbar(stand, k.von, mitKarte(stand.nacht, id)).length; };
 
-  const ziehen = (S, l, wahl, gewicht) => { if (!l.length) return; const id = gewicht ? Z.gewichtet(S, l, gewicht) : Z.waehle(S, l); l.splice(l.indexOf(id), 1); wahl.push(id); };
+  // alt: die Karten, die beim Neumischen gerade dalagen. Sie kommen nur wieder, wenn es nichts anderes mehr gibt
+  const frisch = (l, alt) => { const n = l.filter(id => !alt.includes(id)); return n.length ? n : l; };
+  const ziehen = (S, l, wahl, alt, gewicht) => { if (!l.length) return; const f = frisch(l, alt), id = gewicht ? Z.gewichtet(S, f, gewicht) : Z.waehle(S, f); l.splice(l.indexOf(id), 1); wahl.push(id); };
   function auslegen(S, wahl, aus) {
     for (const g of GABEN) if (wahl.length < 3) wahl.push(g);
     for (let i = wahl.length - 1; i > 0; i--) { const j = Z.ganz(S, 0, i); [wahl[i], wahl[j]] = [wahl[j], wahl[i]]; }
@@ -430,23 +432,23 @@
   }
   // Aufstieg: Ist ein Zauber so weit und einer seiner Wege bekannt, liegt der obenauf, beide nebeneinander, wenn beide bekannt sind.
   // Solange ein Platz frei ist, weckt mindestens eine der Karten einen Zauber. Der Rest gibt Ränge. n: wie viele, mit Glück vier
-  function kartenLegen(stand, n) {
+  function kartenLegen(stand, n, alt = []) {
     const S = stand.nacht, wahl = [], wege = offeneWege(stand), staerker = wach(S).filter(id => S.raenge[id] < grenze(S, id)), wecken = platzFrei(S) ? LISTE.filter(id => !S.raenge[id]) : [];
     n = n || (Z.chance(S, S.W.vierte) ? 4 : 3);
-    if (wege.length) { const von = WEGE[Z.waehle(S, wege)].von; wahl.push(...wege.filter(w => WEGE[w].von === von)); }
-    ziehen(S, wecken, wahl); if (wahl.length < n) ziehen(S, staerker, wahl);
-    while (wahl.length < n && (staerker.length || wecken.length)) ziehen(S, staerker.length && (!wecken.length || Z.chance(S, 0.6)) ? staerker : wecken, wahl);
+    if (wege.length) { const von = WEGE[Z.waehle(S, frisch(wege, alt))].von; wahl.push(...wege.filter(w => WEGE[w].von === von)); }
+    ziehen(S, wecken, wahl, alt); if (wahl.length < n) ziehen(S, staerker, wahl, alt);
+    while (wahl.length < n && (staerker.length || wecken.length)) ziehen(S, staerker.length && (!wecken.length || Z.chance(S, 0.6)) ? staerker : wecken, wahl, alt);
     auslegen(S, wahl, 'aufstieg');
   }
   // Truhe: Eine Verwandlung liegt immer obenauf, wenn es sie gibt. Der Rest sind Linsen, am ehesten solche, die eine Verwandlung vorbereiten
-  function truheLegenKarten(stand) {
+  function truheLegenKarten(stand, alt = []) {
     const S = stand.nacht, wahl = [], wandel = offenerWandel(S); let linsen = offeneLinsen(S);
-    ziehen(S, wandel, wahl);
+    ziehen(S, wandel, wahl, alt);
     while (wahl.length < 3 && linsen.length) {
-      ziehen(S, linsen, wahl, l => { const [linse, id] = l.split(':'); return S.wege[id] && fuehrtZu(stand, linse, id).length ? 3 : 1; });
+      ziehen(S, linsen, wahl, alt, l => { const [linse, id] = l.split(':'); return S.wege[id] && fuehrtZu(stand, linse, id).length ? 3 : 1; });
       const art = wahl[wahl.length - 1].split(':')[0], andere = linsen.filter(l => l.split(':')[0] !== art); if (andere.length) linsen = andere;   // jede Linse nur einmal
     }
-    while (wahl.length < 3 && wandel.length) ziehen(S, wandel, wahl);
+    while (wahl.length < 3 && wandel.length) ziehen(S, wandel, wahl, alt);
     auslegen(S, wahl, 'truhe');
   }
   // Ränge, Wege, Verwandlungen und Linsen, wie sie nach Wahl der Karte wären
@@ -485,7 +487,7 @@
   function mischen(stand) {
     const S = stand.nacht;
     if (!S || S.phase !== 'karten' || S.mischen < 1) return false;
-    S.mischen--; if (S.aus === 'truhe') truheLegenKarten(stand); else kartenLegen(stand, Math.max(3, S.wahl.length));   // eine vierte Karte bleibt
+    S.mischen--; if (S.aus === 'truhe') truheLegenKarten(stand, S.wahl); else kartenLegen(stand, Math.max(3, S.wahl.length), S.wahl);   // eine vierte Karte bleibt
     return true;
   }
 
