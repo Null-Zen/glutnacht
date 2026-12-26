@@ -295,8 +295,20 @@
 
   // ---------- Funde ----------
   const fund = (S, art, x, y, n) => { S.funde.push({ art, x, y, ax: x, ay: y, zu: 0, n: n || 0 }); };
+  // Sammelsteine: Liegen GLUTVOLL Glutsteine im Bild, wächst neue Glut dem fernsten sichtbaren zu, und er färbt sich rot.
+  // Läuft die Zauberin weiter, ist bald ein anderer der fernste. So bleibt eine Spur roter Steine zurück, und keine Glut geht verloren.
+  // Liegen GLUTMENGE auf der ganzen Karte, geht der allerfernste in seinem nächsten Nachbarn auf und macht hier Platz.
+  const GLUTVOLL = 200, GLUTMENGE = 300;
+  const zuwachsen = (g, n) => { g.n += n; g.rot = true; };
+  function fernste(S, liste) { let g = null, weit = -1; for (const f of liste) { const d = laenge(f.x - S.x, f.y - S.y); if (d > weit) { weit = d; g = f; } } return g; }
   function glutLegen(S, x, y, n) {
-    if (S.funde.length > 260) { const g = S.funde.find(f => f.art === 'glut' && !f.zu); if (g) { g.n += n; return; } }
+    const liegt = S.funde.filter(f => f.art === 'glut' && !f.zu), imBild = liegt.filter(f => F.sichtbar(S, f));
+    if (imBild.length >= GLUTVOLL) { zuwachsen(fernste(S, imBild), n); return; }
+    if (liegt.length >= GLUTMENGE) {
+      const g = fernste(S, liegt); let nachbar = null, nah = Infinity;
+      for (const f of liegt) { const d = laenge(f.x - g.x, f.y - g.y); if (f !== g && d < nah) { nah = d; nachbar = f; } }
+      zuwachsen(nachbar, g.n); S.funde.splice(S.funde.indexOf(g), 1);
+    }
     fund(S, 'glut', x, y, n);
   }
   // Gold, wie es bei der Zauberin ankommt: Schwerere Nächte lohnen mehr
@@ -337,7 +349,7 @@
       const s = f.zu * DT;
       if (d > s + 10) { f.x += dx / d * s; f.y += dy / d * s; continue; }
       f.weg = true;
-      if (f.art === 'glut') { S.erf += f.n * (1 + W.erfahrung) * (S.segen.fuelle ? 2 : 1); ev.push({ a: 'glut' }); }
+      if (f.art === 'glut') { S.erf += f.n * (1 + W.erfahrung) * (S.segen.fuelle ? 2 : 1); ev.push({ a: 'glut', rot: !!f.rot, x: S.x, y: S.y }); }
       else if (f.art === 'gold') { const n = lohn(S, f.n); S.gold += n; ev.push({ a: 'gold', n, x: S.x, y: S.y }); }
       else if (f.art === 'trank') { const n = W.leben * 0.25; heilen(S, n); ev.push({ a: 'trank', n: Math.round(n), x: S.x, y: S.y }); }
       else { heranziehen(S); ev.push({ a: 'sog' }); }
@@ -527,7 +539,7 @@
   }
 
   G.Nacht = {
-    DT, SCHRITTE, DAUER, TREFFER, SCHONFRIST, MISCHEN, BREITE, LAUF, MENGE, SICHT_X, SICHT_Y, VERLAUF, ARTEN, ANFUEHRER, EIGENART, SEGEN, SEGENSDAUER, VERGESSEN, REGIE, FENSTER, GOLD, GABEN, FUNDARTEN,
+    DT, SCHRITTE, DAUER, TREFFER, SCHONFRIST, MISCHEN, BREITE, LAUF, MENGE, SICHT_X, SICHT_Y, VERLAUF, ARTEN, ANFUEHRER, EIGENART, SEGEN, SEGENSDAUER, VERGESSEN, REGIE, FENSTER, GOLD, GABEN, FUNDARTEN, GLUTVOLL, GLUTMENGE, glutLegen,
     neu, schritt, waehlen, mischen, aufgeben, werteNeu, bedarf, verlauf, minute, form, quelleLesen, karteLesen, kartenLegen, truheLegenKarten, vorschau, vollendbar, fehlt, grenze, fensterOffen, aussicht, erreichbar, fuehrtZu, versperrt, drin, wach, platzFrei, offeneWege, offenerWandel, offeneLinsen, gegnerNeu
   };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

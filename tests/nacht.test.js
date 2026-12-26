@@ -230,6 +230,17 @@ test('Die Nacht zählt mit, welcher Gegner wie viel Schaden gemacht hat und wer 
   for (const q of ['toString::nah', 'daemon:x:nah', 'daemon::x', 'daemon', 'daemon::nah:x', '', null]) assert.equal(N.quelleLesen(q), null);
 });
 
+test('Sammelsteine: Ist das Bild voll, wächst der fernste sichtbare Stein, keine Glut geht verloren', () => {
+  const s = stille(3), S = s.nacht, summe = () => S.funde.reduce((a, f) => a + f.n, 0), rote = () => S.funde.filter(f => f.rot); S.funde = []; S.x = S.y = 0;
+  for (let i = 0; i < N.GLUTVOLL; i++) N.glutLegen(S, 100 + i, 0, 1);
+  assert.equal(S.funde.length, N.GLUTVOLL); assert.equal(rote().length, 0, 'bis dahin alles gewöhnlich');
+  N.glutLegen(S, 0, 50, 3); assert.equal(S.funde.length, N.GLUTVOLL); assert.deepEqual(rote().map(f => [f.x, f.n]), [[99 + N.GLUTVOLL, 4]]);
+  S.x = 400; N.glutLegen(S, 400, 50, 2); assert.deepEqual(rote().map(f => [f.x, f.n]).sort((a, b) => a[0] - b[0]), [[100, 3], [99 + N.GLUTVOLL, 4]], 'nach dem Weiterlaufen ein anderer');
+  S.x = 5000; N.glutLegen(S, 5000, 50, 1); assert.equal(rote().length, 2, 'außer Sicht liegt neue Glut wieder gewöhnlich da'); assert.equal(S.funde.length, N.GLUTVOLL + 1);
+  while (S.funde.length < N.GLUTMENGE) N.glutLegen(S, 5000, 100, 1);
+  const vorher = summe(); N.glutLegen(S, 5000, 100, 1); assert.equal(S.funde.length, N.GLUTMENGE, 'der allerfernste macht Platz'); assert.equal(summe(), vorher + 1); assert.ok(!S.funde.some(f => f.x === 100)); assert.equal(S.funde.find(f => f.x === 101).n, 4, 'sein Nachbar übernimmt');
+  const r = S.funde.find(f => f.x === 101), erf = S.erf; S.funde = [r]; S.x = 101; const ev = N.schritt(s, still); assert.ok(ev.some(e => e.a === 'glut' && e.rot)); assert.ok(S.erf + S.stufe > erf + 1 || S.offen || S.phase === 'karten');
+});
 test('Talente in der Nacht: Schutzschleier, Dornenhaut, Freie Wahl, Goldene Hand, Langer Arm, Wissensdurst, Leichtfuß', () => {
   const s = umringt(12, { schonfrist: 0.25 }), S = s.nacht, wann = []; for (let t = 0; t < 60; t++) { const vor = S.leben; N.schritt(s, still); if (S.leben < vor) wann.push(t); }
   assert.ok(wann.length >= 3 && wann.length <= 5, wann.join()); for (let i = 1; i < wann.length; i++) assert.ok((wann[i] - wann[i - 1]) * N.DT >= N.SCHONFRIST + 0.25 - 1e-9);

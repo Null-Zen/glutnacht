@@ -100,7 +100,7 @@
       if (a !== 'zauberin' && a !== 'engel') nimm(a + '!', backen(Gr.figur(a), w * K * 1.65, h * K * 1.65));
     }
     nimm('glut1', backen(Gr.klein('glut'), 19, 19, '#ff7a1c')); nimm('glut2', backen(Gr.klein('glut'), 25, 25, '#ff7a1c')); nimm('glut3', backen(Gr.klein('glut'), 33, 33, '#ffb52e', 10));
-    nimm('gold', backen(Gr.klein('gold'), 24, 24)); nimm('trank', backen(Gr.klein('trank'), 31, 31, '#ff3b57', 6)); nimm('sog', backen(Gr.klein('sog'), 31, 31, '#2fd6a0'));
+    nimm('glutrot', backen(Gr.klein('glutrot'), 52, 52, '#ff5a70', 16)); nimm('gold', backen(Gr.klein('gold'), 34, 34, '#ffe08a', 7)); nimm('trank', backen(Gr.klein('trank'), 31, 31, '#ff3b57', 6)); nimm('sog', backen(Gr.klein('sog'), 31, 31, '#2fd6a0'));
     nimm('dornfeind', backen(Gr.klein('dornfeind'), 38, 38, '#ff3b7a', 6)); nimm('stern', backen(Gr.klein('stern'), 40, 40, '#ff8a2b', 14));
     // Zauber: Name des Bildes, Größe im Feld, Schein
     for (const [n, k, licht, rand] of [['ball', 1, '#ff8a2b', 10], ['flamme', 0.8, '#ff7a1c', 5], ['walze', 1, '#ff7a1c', 12], ['scherbe', 1, '#5fd0ff', 6], ['wolke', 1, '#6d4fd0', 10], ['flasche', 0.9, '#2fd6b0', 6], ['becken', 1], ['flut', 1, '#2fd6b0', 8], ['schwert', 1, '#8fb0ff', 7], ['sichel', 1, '#b9c9ee', 9], ['geist', 1.1], ['vogel', 1.02, '#ff8a2b', 9], ['zapfen', 1, '#5fd0ff', 6]]) nimm(n, backen(Gr.wirkung(n), Gr.WIRKUNG[n][0] * k, Gr.WIRKUNG[n][1] * k, licht, rand));
@@ -287,6 +287,7 @@
       case 'scherben': splittern(e.x, e.y, EIS, 5, 150, 6); return;
       case 'funkenflug': for (const [x, y] of e.zu) dazu(0.24, p => { cx.globalAlpha = 1 - p * 0.6; stDreh(B.flamme, e.x + (x - e.x) * p, e.y + (y - e.y) * p - Math.sin(p * 3.14) * 16, 0, 0.7, 0.7); }); return;
       case 'wiederkehr': splitterring(e.x, e.y, 210, GOLD, 0.9, 40); splittern(e.x, e.y, FEUER, 26, 260, 9); beben = 8; return;
+      case 'glut': if (e.rot) { splitterring(e.x, e.y, 80, ['#ff8fa0', '#ff2f4f', '#d4102f'], 0.45, 18); splittern(e.x, e.y, ['#ff8fa0', '#ff2f4f', '#fff0d8'], 10, 190, 7); } return;
       case 'truhe': splittern(e.x, e.y, GOLD, 18, 200, 7); dazu(1, p => schrift('+' + e.n, e.x, e.y - 40 - p * 22, 24, '#ffcf45', 1 - p)); return;
       case 'schrein': splitterring(e.x, e.y, 90, ['#7de0ff', '#ffcf45', '#fff'], 0.6, 20); return;
       case 'trank': dazu(0.8, p => schrift('+' + e.n, S.x, S.y - 46 - p * 22, 24, '#7dffcf', 1 - p)); return;
@@ -500,6 +501,8 @@
   };
 
   // ---------- Malen ----------
+  // Kurzes Aufblitzen auf Münzen. q: Stelle im Umlauf von 0 bis 1, nur am Anfang ist etwas zu sehen
+  function glanz(x, y, q) { if (q > 0.25) return; const r = 13 * Math.sin(q * 4 * Math.PI), k = r * 0.16; cx.fillStyle = '#fffdf0'; cx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * 0.7854, l = i % 2 ? k : r; cx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); } cx.fill(); }
   const st = (s, x, y) => cx.drawImage(s.c, x - s.w / 2, y - s.h / 2, s.w, s.h);
   function stDreh(s, x, y, w, sx, sy) { cx.save(); cx.translate(x, y); if (w) cx.rotate(w); cx.scale(sx || 1, sy || 1); cx.drawImage(s.c, -s.w / 2, -s.h / 2, s.w, s.h); cx.restore(); }
   const streu = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -556,7 +559,9 @@
     for (const p of S.wirkungen) if (!(p.warte > 0) && S.W.zauber[p.id]) { const w = G.Wirken.werteVon(S, p); sog(p, w, mitte, da); if (UNTEN[p.art]) UNTEN[p.art](S, p, w, p.fest ? { x: p.x, y: p.y, a: mitte.a } : mitte, da); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
     if (S.panzer) leuchten(B.eisschein, X, Y, G.Wirken.WEHR * (1 + S.W.weite) * 1.2, 0.4 + 0.08 * Math.sin(uhr * 3));
     // Kleine Funde, Truhen und Schreine
-    for (const f of S.funde) { const x = ip(f, 'x'), y = ip(f, 'y'); if (da(x, y, 20)) st(f.art === 'glut' ? (f.n >= 8 ? B.glut3 : f.n > 1 ? B.glut2 : B.glut1) : B[f.art], x, y); }
+    const besonders = [];   // Münzen und Sammelsteine liegen über der übrigen Glut
+    for (const f of S.funde) { if (f.rot || f.art === 'gold') { besonders.push(f); continue; } const x = ip(f, 'x'), y = ip(f, 'y'); if (da(x, y, 20)) st(f.art === 'glut' ? (f.n >= 8 ? B.glut3 : f.n > 1 ? B.glut2 : B.glut1) : B[f.art], x, y); }
+    for (const f of besonders) { const x = ip(f, 'x'), y = ip(f, 'y'); if (!da(x, y, 30)) continue; if (f.rot) { const s = 1 + 0.07 * Math.sin(uhr * 4 + f.n); leuchten(B.glutschein, x, y, 58, 0.55 + 0.25 * Math.sin(uhr * 4 + f.n)); stDreh(B.glutrot, x, y, 0, s, s); } else { st(B.gold, x, y); glanz(x + 6, y - 6, (uhr * 0.6 + f.n * 0.37) % 1); } }
     for (const o of S.orte) if (o.art === 'fenster' && da(o.x, o.y, 330)) {   // glimmt zerbrochen und strahlt, wenn es wieder ganz ist
       const f = fensterart(o), ganz = o.ganz || !o.birgt, R = ganz ? 320 : 180 + 16 * Math.sin(uhr * (o.waechter ? 7 : 2)), l = B[SCHEIN[f]] || B.goldschein;
       cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = ganz ? 0.9 : 0.55; cx.drawImage(l.c, o.x - R, o.y - 80 - R, 2 * R, 2 * R); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; st(B['fenster_' + f + (ganz ? 1 : 0)], o.x, o.y - 80);
