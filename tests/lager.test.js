@@ -115,3 +115,19 @@ test('Endbildschirm: Ist die Überschrift weggescrollt, passt auch die vollste N
     if (process.env.BILD) await s.p.screenshot({ path: process.env.BILD });
   } finally { await s.ende(); }
 });
+
+test('Jeder Ton ist zu hören und keiner übersteuert', { timeout: 40000 }, async () => {
+  const s = await starten();
+  try {
+    const quelle = fs.readFileSync(path.join(__dirname, '../src/oberflaeche/ton.js'), 'utf8');
+    const laut = await s.p.evaluate(async code => {   // spielt jeden Ton für sich in einen Speicher statt in den Lautsprecher
+      const l = {}, echt = window.AudioContext, G = {};
+      for (const n of Glutnacht.Ton.NAMEN) {
+        let ac; window.AudioContext = function () { ac = new OfflineAudioContext(1, 44100, 44100); Object.defineProperty(ac, 'state', { value: 'running' }); return ac; };
+        new Function('globalThis', code)(G); G.Glutnacht.Ton.wecken(); G.Glutnacht.Ton.spielen(n); l[n] = (await ac.startRendering()).getChannelData(0).reduce((m, x) => Math.max(m, Math.abs(x)), 0);
+      }
+      window.AudioContext = echt; return l;
+    }, quelle);
+    assert.ok(Object.keys(laut).length > 25); for (const n in laut) assert.ok(laut[n] > 0.001 && laut[n] < 0.9, `${n}: ${laut[n]}`); assert.deepEqual(s.fehler, []);
+  } finally { await s.ende(); }
+});

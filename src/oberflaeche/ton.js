@@ -26,6 +26,18 @@
     s.buffer = rausch; f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(von, t); f.frequency.exponentialRampToValueAtTime(bis, t + dauer);
     g.gain.setValueAtTime(laut, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dauer); s.connect(f); f.connect(g); g.connect(aus); s.start(t); s.stop(t + dauer);
   }
+  // Gestrichenes Glas: schwillt weich an, die Tonhöhe bleibt fest. Zwei fast gleiche Töne schweben gegeneinander
+  function streichen(f, dauer, laut, wann) {
+    const t = ac.currentTime + (wann || 0), g = ac.createGain(); g.connect(aus);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(laut, t + 0.14); g.gain.exponentialRampToValueAtTime(0.0001, t + dauer);
+    for (const [d, l] of [[0, 1], [2.2, 0.7]]) { const o = ac.createOscillator(), m = ac.createGain(); o.frequency.value = f + d; m.gain.value = l; o.connect(m); m.connect(g); o.start(t); o.stop(t + dauer + 0.02); }
+  }
+  // Leiser Hauch, der mit anschwillt
+  function hauch(f, dauer, laut) {
+    const t = ac.currentTime, s = ac.createBufferSource(), q = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = rausch; s.loop = true; q.type = 'bandpass'; q.Q.value = 0.8; q.frequency.value = f; s.connect(q); q.connect(g); g.connect(aus);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(laut, t + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, t + dauer); s.start(t); s.stop(t + dauer);
+  }
   const glas = (f, laut, wann) => { klang(f, 0.35, laut, 'sine', 0, wann); klang(f * 2.76, 0.2, laut * 0.4, 'sine', 0, wann); klang(f * 5.4, 0.1, laut * 0.2, 'sine', 0, wann); };
   let glutTon = 0;
   // [Mindestabstand in s, Klang]
@@ -43,7 +55,7 @@
     zerbricht: [0.1, () => { glas(2100 + Math.random() * 700, 0.035); zischen(0.22, 0.06, 1400, 500); }],
     quelle: [0.4, () => { [523, 659, 784].forEach((f, i) => klang(f, 0.5, 0.05, 'sine', f * 1.01, i * 0.07)); zischen(0.5, 0.05, 900, 500); }],
     flut: [0.3, () => { zischen(0.7, 0.13, 420, 1300); klang(110, 0.5, 0.08, 'sine', 70); }],
-    strahl: [0.4, () => { klang(880, 0.55, 0.045, 'sine', 1320); klang(1320, 0.5, 0.03, 'triangle', 1760, 0.03); }],
+    strahl: [0.8, () => { streichen(659.3, 1.35, 0.025); streichen(987.8, 1.35, 0.0175, 0.05); streichen(1318.5, 1.35, 0.011, 0.1); hauch(3400, 0.9, 0.009); }],
     hieb: [0.1, () => { zischen(0.13, 0.09, 2600, 5200); klang(2400, 0.12, 0.018, 'triangle', 1900, 0.02); }],
     panzer: [0.3, () => { glas(988, 0.05); glas(1480, 0.04, 0.06); }],
     vergeltung: [0.15, () => { klang(1200, 0.12, 0.04, 'triangle', 700); }],
@@ -70,5 +82,5 @@
     if (e.a === 'ende') return spielen(e.sieg ? 'sieg' : 'tot');
     spielen(NACH[e.a] || e.a);
   }
-  G.Ton = { wecken, spielen, ereignis, schalten(x) { an = x; if (!x && ac) ac.suspend().catch(() => {}); else if (x) wecken(); } };
+  G.Ton = { NAMEN: Object.keys(TOENE), wecken, spielen, ereignis, schalten(x) { an = x; if (!x && ac) ac.suspend().catch(() => {}); else if (x) wecken(); } };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});
