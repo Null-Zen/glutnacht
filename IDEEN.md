@@ -23,13 +23,12 @@ Besprochen, aber noch nicht gebaut.
   ausgereift. Gemessen mit der Test-KI: Mehr Leben der Gegner trennt Anfänger von Fortgeschrittenen, mehr Schaden nicht.
 - **Reihenfolge (vom Nutzer, 27.12.2026):** Erst Zauber und Evolutionen mit unterschiedlichen Mechaniken, die Spieler und Gegner zu
   verschiedenen Stellungen bewegen, dann alles abstimmen und an der Progression arbeiten.
-- **Neue Mechaniken für fünf Evolutionen (Vorschlag, noch nicht freigegeben):** Kein Zauber fragt bisher, ob man läuft, steht oder wohin man
-  zurückkehrt, und kein Zauber lockt Gegner weg. Die zwölf Startzauber bleiben.
-  - Flammenkreis: Man läuft den Ring selbst. Hinter der Zauberin brennt eine Spur, und schließt sie sich, brennt alles darin.
-  - Blitzableiter statt Donnerschritt: Eine Stange bleibt im Boden, zwischen ihr und der Zauberin spannt sich ein Blitz.
-  - Spiegelbild statt Spiegelsaal: Eine Figur aus Eis bleibt stehen und lockt gewöhnliche Gegner an, dann zerspringt sie.
-  - Heiliger Gral: Die Quelle bleibt am Ort und wächst, solange man in ihr steht.
-  - Klingenzug statt Klingenmühle: Im Laufen sammeln sich Schwerter hinter der Zauberin, beim Anhalten schießen sie nach vorn.
+- **Neue Mechaniken für drei Evolutionen (Vorschlag, noch nicht freigegeben):** Die zwölf Startzauber und die Elemente bleiben.
+  - Blitzableiter statt Donnerschritt (gefällt dem Nutzer): Eine Stange bleibt im Boden, zwischen ihr und der Zauberin spannt sich ein Blitz.
+  - Weihkessel statt Heiliger Gral: Ein Kessel pendelt an langer Kette vor der Zauberin hin und her. Die Heilung entfällt.
+  - Spiegelbild statt Spiegelsaal: Ein Abbild aus Eis läuft ihr verzögert nach und wirft dieselben Splitter. Nichts prallt mehr ab.
+  - Verworfen: den Feuerring selbst laufen (zu viel Konzentration auf einen langen Vorgang), eine Figur, die Gegner anlockt (wirkt nicht auf
+    Bosse), eine Quelle, in der man stehen muss, um zu heilen, und Schwerter, die beim Anhalten losschießen.
 - **Evolutionen später in der Nacht (vom Nutzer, 27.12.2026, für später):** Zum Testen ist es gut, dass sie früh kommen, auf Dauer kommen sie
   zu früh. Gesucht ist eine Lösung, die zum Thema passt. Wer im Endgame alles ausreizt, darf weiterhin schnell fertig sein.
   - Stand mit der Test-KI: erste Evolution nach etwa 2,7 von 15 Minuten, die zweite nach 4,5, die dritte nach 7,6, die vierte nach 12.
