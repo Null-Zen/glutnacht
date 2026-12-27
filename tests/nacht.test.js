@@ -11,7 +11,7 @@ const setzen = (s, was) => { Object.assign(s.nacht, was); N.werteNeu(s); return 
 const stell = (S, art, x, y, eigenart, mehr) => Object.assign(N.gegnerNeu(S, art, x, y, eigenart), { v: 0 }, mehr), tot = { leben: -1 };
 const truhen = S => S.orte.filter(o => o.art === 'truhe');
 // Ein Fenster, dessen Wächter schon besiegt ist, und eine Nacht, in der gerade eines aufgeleuchtet ist
-const offenesFenster = () => ({ art: 'fenster', x: 200, y: 0, segen: '', nr: 0, element: 'eis', birgt: '', waechter: 0, rest: 1, ganz: true, nah: false });
+const offenesFenster = () => ({ art: 'fenster', x: 200, y: 0, segen: '', nr: 0, element: 'eis', birgt: '', waechter: 0, ganz: true, nah: false });
 const mitFenster = (seed, raenge) => { const s = stille(seed, 'feuerball'), S = setzen(s, { raenge: raenge || { feuerball: 4 }, zeit: 3600 }); S.regie.i = N.REGIE.findIndex(r => r[1] === 'fenster'); S.regie.fenster = 0; N.schritt(s, still); S.regie.i = 99; return [s, S, S.orte.find(o => o.art === 'fenster')]; };
 
 test('Dieselbe Nacht läuft zweimal gleich, auch mit Speichern und Laden mittendrin', () => {
@@ -120,14 +120,17 @@ test('Ohne reifen Zauber schläft der Wächter. Das Fenster sagt es jedes Mal, w
   hin(N.FENSTER.weck + 9); assert.equal(hin(200), 1, 'beim nächsten Mal wieder'); assert.equal(Stand.lesen(Stand.schreiben(s), 1).meldung, ''); setzen(s, { raenge: { feuerball: 4 } }); assert.equal(hin(200), 0); assert.equal(wache(), 1, 'steht sie schon davor, geht es sofort los');
 });
 
-test('Der Wächter erwacht in der Nähe, gibt weit weg auf und behält seine Wunden', () => {
+test('Der Wächter erwacht in der Nähe, verfolgt sie überallhin und kehrt nie zurück', () => {
   const [s, S, a] = mitFenster(3), hin = d => { S.x = a.x + d; S.y = a.y; S.leben = S.W.leben; return N.schritt(s, still); }, wache = () => S.gegner.filter(e => e.waechter);
-  hin(N.FENSTER.weck + 5); assert.equal(wache().length, 0); assert.ok(hin(N.FENSTER.weck - 5).some(e => e.a === 'waechter')); assert.equal(wache().length, 1); assert.equal(wache()[0].art, N.FENSTER.waechter[0]); const voll = wache()[0].voll;
-  { const e = wache()[0], x = e.x; hin(N.FENSTER.los - 50); assert.ok(Math.abs(e.x - x) < 20, 'er springt nicht hinterher'); }
-  hin(N.FENSTER.weck - 5); assert.equal(wache().length, 1); wache()[0].leben = voll * 0.4; hin(N.FENSTER.los + 50); assert.equal(wache().length, 0); assert.equal(S.besiegt, 0);
-  { const r = Stand.lesen(Stand.schreiben(s), 1); assert.equal(r.meldung, ''); assert.deepEqual(r.stand.nacht.orte, S.orte); }
-  hin(300); const e = wache()[0]; assert.ok(Math.abs(e.leben / e.voll - 0.4) < 0.05); e.leben = 0; const ev = hin(300); assert.ok(a.ganz); assert.ok(ev.some(x => x.a === 'fensterfrei' && !x.truhe)); assert.ok(ev.some(x => x.a === 'tod' && x.waechter)); assert.deepEqual([S.anfuehrer, S.waechter, truhen(S).length], [0, 1, 0], 'zählt nicht als Anführer');
-  assert.equal(S.phase, 'karten'); assert.equal(S.aus, 'fenster'); N.waehlen(s, 0); while (S.phase === 'karten') N.waehlen(s, 0); hin(200); assert.equal(wache().length, 0, 'ein ganzes Fenster braucht keinen Wächter');
+  hin(N.FENSTER.weck + 5); assert.equal(wache().length, 0); assert.ok(hin(N.FENSTER.weck - 5).some(e => e.a === 'waechter')); assert.equal(wache().length, 1); assert.equal(wache()[0].art, N.FENSTER.waechter[0]);
+  const e = wache()[0]; e.voll = 1e9; e.leben = 4e8; let weit = 0;
+  for (let i = 0; i < 30 * 40; i++) { S.leben = S.W.leben; S.erf = 0; S.gegner = S.gegner.filter(g => g === e); assert.ok(!N.schritt(s, { x: 1, y: 0 }).some(x => x.a === 'waechter'), 'er erwacht nur einmal'); weit = Math.max(weit, Math.hypot(e.x - S.x, e.y - S.y)); }
+  assert.ok(S.x - a.x > N.VERGESSEN * 2, 'sie ist weit gelaufen'); assert.equal(wache()[0], e, 'es ist noch derselbe'); assert.ok(weit < N.SICHT_X + 260, 'er bleibt ihr auf den Fersen: ' + weit); assert.ok(e.leben <= 4e8, 'seine Wunden bleiben');
+  for (let i = 0; i < 30 * 12; i++) { S.leben = S.W.leben; S.erf = 0; S.gegner = S.gegner.filter(g => g === e); N.schritt(s, still); } assert.ok(Math.hypot(e.x - S.x, e.y - S.y) < 60, 'bleibt sie stehen, holt er sie ein');
+  // Weit weg von seinem Fenster besiegt: Die Wahl kommt trotzdem, und das Fenster verschwindet erst danach
+  e.leben = 0; S.erf = 0; const ev = N.schritt(s, still); assert.ok(a.ganz); assert.ok(ev.some(x => x.a === 'fensterfrei' && !x.truhe)); assert.ok(ev.some(x => x.a === 'tod' && x.waechter)); assert.deepEqual([S.anfuehrer, S.waechter, truhen(S).length], [0, 1, 0], 'zählt nicht als Anführer');
+  assert.equal(S.phase, 'karten'); assert.equal(S.aus, 'fenster'); assert.ok(S.orte.includes(a)); assert.equal(Stand.lesen(Stand.schreiben(s), 1).meldung, ''); N.waehlen(s, 0); assert.ok(S.evo.feuerball); while (S.phase === 'karten') N.waehlen(s, 0);
+  S.erf = 0; N.schritt(s, still); assert.ok(!S.orte.includes(a)); assert.equal(wache().length, 0, 'ein ganzes Fenster braucht keinen Wächter');
 });
 
 test('Am Fenster: beide Evolutionen eines reifen Zaubers, dazu eine eines zweiten. Rang und Linse bleiben, entdeckt ist für immer', () => {
@@ -143,7 +146,7 @@ test('Am Fenster: beide Evolutionen eines reifen Zaubers, dazu eine eines zweite
 
 test('Hat sie nichts mehr zu entwickeln, lässt der Wächter eine Truhe zurück', () => {
   const vier = ['feuerball', 'frostwelle', 'prisma', 'mondsichel'], evo = Object.fromEntries(vier.map(id => [id, Zb.ZAUBER[id].evolutionen[0]])), [s, S, o] = mitFenster(4, Object.fromEntries(vier.map(id => [id, 5]))); setzen(s, { evo });
-  S.x = o.x + 200; S.y = o.y; N.schritt(s, still); const e = S.gegner.find(g => g.waechter); assert.ok(e); e.leben = 0; S.erf = 0; S.funde = []; const ev = N.schritt(s, still); assert.ok(ev.some(x => x.a === 'fensterfrei' && x.truhe)); assert.equal(o.birgt, 'truhe'); assert.equal(truhen(S).length, 1); assert.equal(Stand.lesen(Stand.schreiben(s), 1).meldung, '');
+  S.x = o.x + 200; S.y = o.y; N.schritt(s, still); const e = S.gegner.find(g => g.waechter); assert.ok(e); e.leben = 0; S.erf = 0; S.funde = []; const ev = N.schritt(s, still); assert.ok(ev.some(x => x.a === 'fensterfrei' && x.truhe)); assert.equal(o.birgt, 'truhe'); assert.deepEqual(truhen(S).map(x => [x.x, x.y]), [[e.x, e.y]], 'die Truhe liegt, wo er fiel'); assert.equal(Stand.lesen(Stand.schreiben(s), 1).meldung, '');
   // Ist noch ein Platz frei, wartet es lieber auf einen neuen Zauber
   S.anfuehrer = 2; assert.equal(N.fensterOffen(S), false); S.anfuehrer = 0; assert.equal(N.fensterOffen(S), true);
 });

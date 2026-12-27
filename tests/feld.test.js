@@ -33,10 +33,10 @@ test('Bilder je Sekunde: gezählt und am Ende gezeigt, „Akku sparen“ halbier
   } finally { await s.ende(); }
 });
 
-test('Pfeile: von mehreren Truhen wird nur die nächste gezeigt, dazu Schrein und offene Fenster', { timeout: 40000 }, async () => {
+test('Pfeile: von mehreren Truhen wird nur die nächste gezeigt, dazu Schrein und schlafende Fenster', { timeout: 40000 }, async () => {
   const s = await starten();
   try {
-    assert.deepEqual(await s.lesen(() => { const o = (art, x, ganz) => ({ art, x, y: 0, ganz }); return Glutnacht.Leinwand.gezeigt({ x: 100, y: 0, orte: [o('truhe', 900), o('fenster', 2000, false), o('truhe', -500), o('schrein', 700), o('truhe', 3000), o('fenster', -2000, true)] }).map(z => z.art + z.x); }), ['fenster2000', 'truhe-500', 'schrein700']);
+    assert.deepEqual(await s.lesen(() => { const o = (art, x, ganz, waechter) => ({ art, x, y: 0, ganz, waechter }); return Glutnacht.Leinwand.gezeigt({ x: 100, y: 0, orte: [o('truhe', 900), o('fenster', 2000, false), o('truhe', -500), o('schrein', 700), o('truhe', 3000), o('fenster', -2000, true), o('fenster', 1500, false, 7)] }).map(z => z.art + z.x); }), ['fenster2000', 'truhe-500', 'schrein700']);
     assert.deepEqual(await s.lesen(() => Glutnacht.Leinwand.gezeigt({ x: 0, y: 0, orte: [] })), []); assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });

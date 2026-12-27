@@ -103,8 +103,8 @@
         if (e.elite === 'dornig') { e.tt += DT; if (e.tt > 5.2 && S.feind.length >= 4) e.tt = 3.7; if (e.tt > 5.2) { e.tt = 0; if (d < 450) for (let k = -1; k < 2; k++) mittel.schiessen(e, Math.atan2(dy, dx) + k * 0.35, 125, 0.6); } }
         if (e.elite === 'eisig' && d < 138) kalt = true;
       }
-      // Zu weit abgehängt: auf der anderen Seite wieder auftauchen. Ein Wächter bleibt zurück
-      if (!e.waechter && !steht(e) && (Math.abs(dx) > SICHT_X + 190 || Math.abs(dy) > SICHT_Y + 190)) {
+      // Zu weit abgehängt: auf der anderen Seite wieder auftauchen, Anführer und Wächter ein Stück näher
+      if (!steht(e) && (Math.abs(dx) > SICHT_X + 190 || Math.abs(dy) > SICHT_Y + 190)) {
         if (e.elite || e.art === 'engel') { e.x += dx * 0.45; e.y += dy * 0.45; } else { const p = rand(S); e.x = p[0]; e.y = p[1]; }
         e.ax = e.x; e.ay = e.y; continue;
       }

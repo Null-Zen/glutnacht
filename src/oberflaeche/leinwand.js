@@ -198,6 +198,7 @@
     splittern(X, Y, GLAS, 34, 330, 15); splittern(X, Y, GLAS, 30, 170, 9); for (const s of scherben) s.l *= 1.7; splitterring(X, Y, 150, FEUER, 0.55, 28);
   }
   // Der Wächter fällt: Alles steht still, Risse laufen durch ihn, er zerspringt, und seine Scherben fliegen ins Fenster und machen es ganz.
+  // Fällt er weit weg davon, fliegen sie zur Zauberin oder setzen sich zur Truhe zusammen
   // Sekunden: wann er zerspringt, wann das Fenster ganz ist, wann alles vorbei ist. app.js hält das Spiel so lange an
   const FALL = { bruch: 0.6, ganz: 1.35, dauer: 1.9 };
   const RISSE = Array.from({ length: 9 }, (_, i) => { let w = i / 9 * 6.283 + (i % 2) * 0.25, x = 0, y = 0; return Array.from({ length: 4 }, (_, k) => { w += ((i * 7 + k * 5) % 5 - 2) * 0.2; x += Math.cos(w) * 11; y += Math.sin(w) * 12; return [x, y]; }); });
@@ -216,14 +217,14 @@
       splitterring(f.x, f.y, 130, SPLITTER[f.element], 0.5, 26);
     }
     if (t < FALL.bruch + 0.35) leuchten(schein, f.x, f.y, 190, 1 - (t - FALL.bruch) / 0.35);
-    // Die Scherben steigen im Bogen ins Fenster
+    // Die Scherben steigen im Bogen an ihr Ziel
     for (let i = 0; i < 22 && t < FALL.ganz; i++) {
       const ab = FALL.bruch + 0.05 + (i % 11) * 0.022, q = grenze((t - ab) / (FALL.ganz - ab)), s = q * q * (3 - 2 * q), a = i * 2.4, r = 26 + (i * 17) % 60, bogen = Math.sin(Math.PI * q);
-      const x = f.x + (f.fx - f.x) * s + Math.cos(a) * r * bogen, y = f.y + (f.fy - 80 - f.y) * s + Math.sin(a) * r * bogen - 30 * bogen;
+      const x = f.x + (f.zx - f.x) * s + Math.cos(a) * r * bogen, y = f.y + (f.zy - f.y) * s + Math.sin(a) * r * bogen - 30 * bogen;
       cx.globalAlpha = 1; stDreh(splitterbild(farben[i % farben.length], i % 3), x, y, a + t * 9, 1.3 - 0.5 * q, 1.3 - 0.5 * q);
     }
-    if (vor < FALL.ganz && t >= FALL.ganz) { splitterring(f.fx, f.fy - 80, 260, SPLITTER[f.element], 0.9, 40); splittern(f.fx, f.fy - 80, ['#fff6c9', '#ffcf45', '#8fe4ff'], 26, 230, 9); beben = 4; }
-    if (t >= FALL.ganz) leuchten(schein, f.fx, f.fy - 80, 300, grenze((FALL.dauer - t) / 0.5));
+    if (vor < FALL.ganz && t >= FALL.ganz) { splitterring(f.zx, f.zy, 260, SPLITTER[f.element], 0.9, 40); splittern(f.zx, f.zy, ['#fff6c9', '#ffcf45', '#8fe4ff'], 26, 230, 9); beben = 4; }
+    if (t >= FALL.ganz) leuchten(schein, f.zx, f.zy, 300, grenze((FALL.dauer - t) / 0.5));
     if (t >= FALL.dauer) fall = null;
   }
   // Beim Zerspringen weicht das Gedränge zurück: nur im Bild, der Spielstand bleibt, wie er ist
@@ -278,7 +279,10 @@
       case 'trank': dazu(0.8, p => schrift('+' + e.n, S.x, S.y - 46 - p * 22, 24, '#7dffcf', 1 - p)); return;
       case 'sog': splitterring(S.x, S.y, 200, ['#7dffcf', '#2fd6a0'], 0.6, 26); return;
       case 'waechter': splitterring(e.x, e.y - 20, 110, ['#8ba0b8', '#50617a', '#ffcf45'], 0.6, 24); splittern(e.x, e.y - 40, ['#8ba0b8', '#50617a', '#5ff0ff'], 14, 170, 8); beben = Math.max(beben, 5); return;
-      case 'fensterfrei': fall = { t: 0, x: gefallen.x, y: gefallen.y, art: gefallen.art, fx: e.x, fy: e.y, element: e.truhe ? 'gabe' : S.orte.find(o => o.art === 'fenster' && o.x === e.x && o.y === e.y).element }; return;
+      case 'fensterfrei': {
+        const x = (e.x - S.x) * zoom + breit / 2, y = (e.y - 80 - S.y) * zoom + hoch * MITTE, [zx, zy] = x > 0 && x < breit && y > 0 && y < hoch ? [e.x, e.y - 80] : e.truhe ? [gefallen.x, gefallen.y] : [S.x, S.y - 20];
+        fall = { t: 0, x: gefallen.x, y: gefallen.y, art: gefallen.art, fx: e.x, fy: e.y, zx, zy, element: e.truhe ? 'gabe' : S.orte.find(o => o.art === 'fenster' && o.x === e.x && o.y === e.y).element }; return;
+      }
       case 'aufstieg': splitterring(S.x, S.y, 110, FEUER, 0.7, 24); return;
     }
   }
@@ -346,7 +350,7 @@
     Zauberbild.jetzt(cx, B, uhr); Zauberbild.malen(Zauberbild.UNTEN, S, mitte, da);
     if (S.panzer) leuchten(B.eisschein, X, Y, 84, 0.4 + 0.08 * Math.sin(uhr * 3));
     // Fenster, Glut und Münzen liegen unter allen Figuren, ebenso der Schein von Truhen, Schreinen und Sammelsteinen. Die Dinge selbst malt schaetze()
-    const muenzen = [], seltene = [], schaetzeDa = S.orte.filter(o => o.art !== 'fenster' && da(o.x, o.y, 130) && !(fall && o.x === fall.fx && o.y === fall.fy + 70));   // die Truhe am Fenster erst nach der Wahl
+    const muenzen = [], seltene = [], schaetzeDa = S.orte.filter(o => o.art !== 'fenster' && da(o.x, o.y, 130) && !(fall && o.x === fall.x && o.y === fall.y));   // die Truhe des Wächters erst, wenn er zersprungen ist
     for (const o of S.orte) if (o.art === 'fenster' && da(o.x, o.y, 330)) {   // glimmt zerbrochen und strahlt, wenn es wieder ganz ist
       const f = fensterart(o), ganz = o.ganz && !(fall && fall.t < FALL.ganz && o.x === fall.fx && o.y === fall.fy), R = ganz ? 320 : 180 + 16 * Math.sin(uhr * (o.waechter ? 7 : 2)), l = B[Zauberbild.SCHEIN[f]] || B.goldschein;
       cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = ganz ? 0.9 : 0.55; cx.drawImage(l.c, o.x - R, o.y - 80 - R, 2 * R, 2 * R); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; st(B['fenster_' + f + (ganz ? 1 : 0)], o.x, o.y - 80);
@@ -451,10 +455,10 @@
     }
     const b = 46; cx.fillStyle = BLEI; cx.fillRect(x - b / 2 - 2, fuss + 5, b + 4, 10); cx.fillStyle = '#ff3b57'; cx.fillRect(x - b / 2, fuss + 7, b * Math.max(0, S.leben / S.W.leben), 6);
   }
-  // Pfeile am Rand zeigen auf Fenster, Schreine und den Endgegner, von allen Truhen aber nur auf die nächste
+  // Pfeile am Rand zeigen auf schlafende Fenster, Schreine und den Endgegner, von allen Truhen aber nur auf die nächste
   function gezeigt(S) {
     const weit = o => (o.x - S.x) ** 2 + (o.y - S.y) ** 2, truhe = S.orte.filter(o => o.art === 'truhe').sort((a, b) => weit(a) - weit(b))[0];
-    return S.orte.filter(o => !o.ganz && (o.art !== 'truhe' || o === truhe));
+    return S.orte.filter(o => !o.ganz && !o.waechter && (o.art !== 'truhe' || o === truhe));
   }
   // Unter der Anzeige oben bleibt Platz für das Zeichen samt Pfeil. Wie weit sie reicht, misst app.js und meldet es mit frei()
   const PFEIL = 36; let randZiel = 138, randOben = 138;

@@ -47,9 +47,9 @@
   // leben, schaden: gemessen an gewöhnlichen Gargoyles, der erste Kreis ist zäher, weil sie da noch schwach sind, glut: was jeder hinterlässt
   const RING = { zahl: 66, von: 480, bis: 165, zu: 26, tempo: 95, leben: [2, 1], schaden: 0.5, glut: 2 };
   // Zerbrochene Glasfenster: vier je Nacht. Nähert sich die Zauberin mit einem reifen Zauber, erwacht der Wächter. Fällt er, entwickelt sich einer ihrer
-  // Zauber, welcher, wählt sie. von, bis: Entfernung, weck: so nah erwacht der Wächter, los: so weit weg gibt er auf, waechter: wer in welchem
+  // Zauber, welcher, wählt sie. von, bis: Entfernung, weck: so nah erwacht der Wächter, waechter: wer in welchem
   // Fenster steckt, leben: um so viel zäher als ein Anführer zur selben Zeit, fern: so weit zurückgelassen leuchtet es anderswo in ihrer Nähe wieder auf
-  const FENSTER = { von: 1250, bis: 1650, fern: 2600, weck: 320, los: 800, waechter: ['gargoyle', 'vampir', 'daemon', 'gargoyle'], leben: [0.8, 1, 0.9, 0.75] };
+  const FENSTER = { von: 1250, bis: 1650, fern: 2600, weck: 320, waechter: ['gargoyle', 'vampir', 'daemon', 'gargoyle'], leben: [0.8, 1, 0.9, 0.75] };
 
   // ---------- Gegner ----------
   function gegnerNeu(S, art, x, y, eigenart) {
@@ -86,30 +86,26 @@
   const irgendwo = S => { const w = Z.zwischen(S, 0, Math.PI * 2), d = Z.zwischen(S, FENSTER.von, FENSTER.bis); return { x: S.x + Math.cos(w) * d, y: S.y + Math.sin(w) * d }; };
   function fensterLegen(S, ev) {
     const { x, y } = irgendwo(S), nr = S.regie.fenster++;
-    S.orte.push({ art: 'fenster', x, y, segen: '', nr, element: Z.waehle(S, Object.keys(Zauber.ELEMENTE)), birgt: '', waechter: 0, rest: 1, ganz: false, nah: false });
+    S.orte.push({ art: 'fenster', x, y, segen: '', nr, element: Z.waehle(S, Object.keys(Zauber.ELEMENTE)), birgt: '', waechter: 0, ganz: false, nah: false });
     ev.push({ a: 'ansage', text: 'In der Ferne leuchtet ein Fenster' });
   }
-  // Ist noch kein Zauber reif, sagt das Fenster es jedes Mal, wenn sie kommt. Läuft sie dem Wächter davon, kehrt er zurück und behält seine Wunden
+  // Ist noch kein Zauber reif, sagt das Fenster es jedes Mal, wenn sie kommt. Einmal wach, verfolgt der Wächter sie wie ein Anführer und kehrt nie zurück
   function fensterWachen(S, ev) {
     for (const o of S.orte) {
-      if (o.art !== 'fenster' || o.ganz) continue;
-      let d = laenge(o.x - S.x, o.y - S.y); if (!o.waechter && d > FENSTER.fern) { Object.assign(o, irgendwo(S)); d = FENSTER.von; }
-      if (!o.waechter && !fensterOffen(S)) { if (d < FENSTER.weck !== o.nah) { o.nah = !o.nah; if (o.nah) ev.push({ a: 'fensterwartet' }); } continue; }
-      if (!o.waechter && d < FENSTER.weck) {
+      if (o.art !== 'fenster' || o.ganz || o.waechter) continue;
+      let d = laenge(o.x - S.x, o.y - S.y); if (d > FENSTER.fern) { Object.assign(o, irgendwo(S)); d = FENSTER.von; }
+      if (!fensterOffen(S)) { if (d < FENSTER.weck !== o.nah) { o.nah = !o.nah; if (o.nah) ev.push({ a: 'fensterwartet' }); } continue; }
+      if (d < FENSTER.weck) {
         const k = Math.min(o.nr, FENSTER.leben.length - 1), e = gegnerNeu(S, FENSTER.waechter[k], o.x, o.y + 20, Z.waehle(S, EIGENART)); if (!e) continue;
-        e.waechter = true; e.voll *= FENSTER.leben[k]; e.leben = e.voll * o.rest; o.waechter = e.nr;
+        e.waechter = true; e.voll *= FENSTER.leben[k]; e.leben = e.voll; o.waechter = e.nr;
         ev.push({ a: 'waechter', x: o.x, y: o.y });
-      } else if (o.waechter && d > FENSTER.los) {
-        const e = S.gegner.find(g => g.nr === o.waechter);
-        if (e) { o.rest = Math.max(0.05, e.leben / e.voll); S.gegner = S.gegner.filter(g => g !== e); }
-        o.waechter = 0;
       }
     }
   }
-  // Der Wächter e ist besiegt. Danach stehen die Evolutionen zur Wahl, siehe karten.js
+  // Der Wächter e ist besiegt, vielleicht weit weg von seinem Fenster. Eine Truhe liegt darum, wo er fiel. Danach stehen die Evolutionen zur Wahl, siehe karten.js
   function fensterFrei(S, e, ev) {
     const o = S.orte.find(x => x.art === 'fenster' && x.waechter === e.nr); S.waechter++; if (!o) return;
-    o.ganz = true; o.waechter = 0; if (!reif(S).length) { o.birgt = 'truhe'; truheLegen(S, o.x, o.y + 70); }
+    o.ganz = true; o.waechter = 0; if (!reif(S).length) { o.birgt = 'truhe'; truheLegen(S, e.x, e.y); }
     ev.push({ a: 'fensterfrei', x: o.x, y: o.y, truhe: o.birgt === 'truhe' });
   }
   const truheLegen = (S, x, y) => S.orte.push({ art: 'truhe', x, y, segen: '' });

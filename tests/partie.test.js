@@ -55,7 +55,7 @@ test('Erste Nacht komplett: Zauber wählen, wischen, Karten, Pause, Ende, zurüc
 
 // Eine stille Nacht: Es kommt nichts, was der Test nicht will
 const stille = (beginn, mehr = {}, entdeckt = {}) => { const st = G.Stand.neu(3); st.profil.entdeckt = entdeckt; G.Nacht.neu(st, 4, beginn); Object.assign(st.nacht, mehr); G.Nacht.werteNeu(st); Object.assign(st.nacht.regie, { naechste: 1e4, schrein: 1e4, i: 99 }); return st; };
-const fensterBei = (x, y = 0) => ({ art: 'fenster', x, y, segen: '', nr: 0, element: 'feuer', birgt: '', waechter: 0, rest: 1, ganz: false, nah: false });
+const fensterBei = (x, y = 0) => ({ art: 'fenster', x, y, segen: '', nr: 0, element: 'feuer', birgt: '', waechter: 0, ganz: false, nah: false });
 
 test('Fenster: hinlaufen, Wächter wecken und besiegen, Evolution wählen, der Zauber verwandelt sich, dann geht der Aufstieg vor sich', { timeout: 60000 }, async () => {
   const st = stille('feuerball', { raenge: { feuerball: 3 } }); st.nacht.orte = [fensterBei(520)]; const s = await starten({ stand: G.Stand.schreiben(st) }), { p, finger, tippen, lesen } = s;
@@ -81,7 +81,7 @@ test('Zwei reife Zauber am Fenster: drei Evolutionen zur Wahl. Hat alles sich sc
   try {
     await tippen('[data-tat=fortsetzen]'); await besiegen(); await p.waitForSelector('.karte.evo'); assert.equal(await p.locator('.karte.evo').count(), 3); const text = await p.textContent('#fenster'); assert.match(text, /Welcher\?/); assert.match(text, /aus Feuerball/); assert.match(text, /aus Prisma/); assert.match(text, /Bannlinse bleibt darin/);
     await lesen(() => { const A = Glutnacht.App.A, S = A.stand.nacht; Object.assign(S, { anfuehrer: 9, raenge: { feuerball: 4 }, evo: {} }); for (const id of Glutnacht.Zauber.LISTE.slice(0, 6)) { S.raenge[id] = 5; S.evo[id] = Glutnacht.Zauber.ZAUBER[id].evolutionen[0]; } delete S.evo.feuerball; S.raenge.feuerball = 4; S.wahl = ['sternenfall', 'phoenixschwarm']; Glutnacht.Nacht.werteNeu(A.stand); Glutnacht.App.zeigen(); }); await p.waitForTimeout(400); await tippen('[data-tat="karte:1"]');
-    await lesen(() => { const S = Glutnacht.App.A.stand.nacht; S.wirkungen = []; S.orte.push({ art: 'fenster', x: S.x + 160, y: S.y, segen: '', nr: 1, element: 'eis', birgt: '', waechter: 0, rest: 1, ganz: false, nah: false }); }); await besiegen();
+    await lesen(() => { const S = Glutnacht.App.A.stand.nacht; S.wirkungen = []; S.orte.push({ art: 'fenster', x: S.x + 160, y: S.y, segen: '', nr: 1, element: 'eis', birgt: '', waechter: 0, ganz: false, nah: false }); }); await besiegen();
     await p.waitForFunction(() => Glutnacht.App.A.stand.nacht.orte.some(o => o.art === 'truhe') && !Glutnacht.App.A.fund, null, { timeout: 15000 }); assert.equal(await lesen(() => Glutnacht.App.A.fenster), null, 'keine leere Auswahl'); assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });

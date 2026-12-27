@@ -166,11 +166,6 @@
         const r = w.radius * (p.gross ? 1.6 : 1); if (!da(p.x, p.y, r)) return;
         const q = 1 - p.rest / p.dauer; cx.globalAlpha = 0.2 + 0.45 * q; cx.strokeStyle = p.gross ? '#ffcf45' : '#ff9a2b'; cx.lineWidth = p.gross ? 4.5 : 2; cx.beginPath(); cx.arc(p.x, p.y, r * (1.25 - 0.25 * q), 0, VOLL); cx.stroke();
       },
-      wolke(S, p, w, M, da) { const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a); if (da(x, y, w.radius)) leuchten(B.lila, x, y, w.radius * 1.08, 0.5 * auftauchen(p)); },
-      auge(S, p, w, M) {   // die Bahn, in der der Sturm tobt
-        const q = auftauchen(p, 3) * beginnen(p, 4); cx.globalAlpha = 0.34 * q; cx.strokeStyle = '#2a1b52'; cx.lineWidth = w.radius * 2; cx.beginPath(); cx.arc(M.x, M.y, w.kreis, 0, VOLL); cx.stroke();
-        for (const [r, s] of [[-1, 1], [1, -1]]) reif(M.x, M.y, w.kreis + r * w.radius, r < 0 ? '#ffcf45' : '#a98bff', 3, 0.7 * q, [26, 9], uhr * 60 * s);
-      },
       geysir(S, p, w, M, da) {   // der Boden reißt auf und brodelt
         if (!da(p.x, p.y, w.radius)) return;
         const q = Math.min(1, p.t / Wi.SPALT); if (p.los) return; leuchten(B.gruen, p.x, p.y, w.radius * 1.3 * q, 0.8 * q); reif(p.x, p.y, w.radius * (0.4 + 0.6 * q), '#7df0d6', 3, 0.7 * q, [12, 7], -uhr * 80);
@@ -198,7 +193,7 @@
       },
       prisma(S, p, w, M) {
         const q = auftauchen(p, 6) * beginnen(p, 8), g = winkel(p, M.a), k = Wi.KRISTALL, l = w.zweig ? Wi.ZWEIG : Wi.BRUCH, evo = w.form !== 'prisma', x = M.x + Math.cos(g) * k, y = M.y + Math.sin(g) * k, strahlen = farbstrahlen(p, w, g);
-        band(M.x, M.y, g, 26, k, w.radius * (0.4 + 0.6 * q), ['#fff6c9', '#ffe97a'], 0.92 * q, evo);
+        band(M.x, M.y, g, 26, k, w.radius * 0.8, ['#fff6c9', '#ffe97a'], 0.92 * q, evo);
         if (w.bunt) {   // Regenbogen: farbige Bögen verbinden die Strahlen
           const a0 = strahlen[0][0], a1 = strahlen[strahlen.length - 1][0]; leuchten(B.gelb, x, y, 190, 0.45 * q);
           [0.94, 0.86, 0.78, 0.7].forEach((r, i) => { cx.lineCap = 'butt'; cx.globalAlpha = 0.85 * q; cx.beginPath(); cx.arc(x, y, l * r, a0, a1); cx.strokeStyle = BLEI; cx.lineWidth = 21; cx.stroke(); cx.strokeStyle = PRISMA[[0, 4, 3, 1][i]]; cx.lineWidth = 16; cx.stroke(); });
@@ -313,7 +308,7 @@
       },
       strahl(S, p, w, M) { const q = auftauchen(p, 6); schimmer(M.x, M.y, p.w, 4, Wi.BRUCH, w.radius, PRISMA[p.ton], q); leuchten(B.gelb, M.x, M.y, 34, 0.9 * q); },
       prisma(S, p, w, M) {
-        const q = auftauchen(p, 6) * beginnen(p, 8), g = winkel(p, M.a), l = Wi.KRISTALL, x = M.x + Math.cos(g) * l, y = M.y + Math.sin(g) * l, evo = w.form !== 'prisma'; schimmer(M.x, M.y, g, 26, l, w.radius, '#ffe97a', q);
+        const q = auftauchen(p, 6) * beginnen(p, 8), g = winkel(p, M.a), l = Wi.KRISTALL, x = M.x + Math.cos(g) * l, y = M.y + Math.sin(g) * l, evo = w.form !== 'prisma'; schimmer(M.x, M.y, g, 26, l, w.radius * 0.6, '#ffe97a', q);
         leuchten(B.silber, x, y, evo ? 62 : 34, 0.9 * q); if (evo) { flach(farbrose(), x, y, w.zweig ? 38 : 44, uhr * 1.6, q); return; }
         cx.save(); cx.translate(x, y); cx.rotate(g); cx.globalAlpha = q; cx.lineJoin = 'round'; cx.lineWidth = 3; cx.strokeStyle = BLEI;
         for (const [f, a] of [['#f4f8ff', [[-11, 0], [9, -14], [4, 0]]], ['#a9bbdc', [[-11, 0], [4, 0], [9, 14]]]]) { cx.beginPath(); a.forEach(([u, v]) => cx.lineTo(u, v)); cx.closePath(); cx.fillStyle = f; cx.fill(); cx.stroke(); }

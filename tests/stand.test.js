@@ -36,6 +36,11 @@ test('Versionen 12 bis 16: Gold, Talente und Zählungen bleiben. Was es von den 
   }
   for (const p of [null, 5, {}, { wege: 3 }, { wege: { sternenfall: 'x' } }]) assert.deepEqual(Stand.lesen(JSON.stringify({ version: 16, profil: p }), 1).stand.profil.entdeckt, {});
 });
+test('Version 17: Die angefangene Nacht geht weiter, Fenster merken sich keine Wunden mehr', () => {
+  const s = Stand.neu(4); N.neu(s, 1, 'feuerball'); const o = { art: 'fenster', x: 900, y: 0, segen: '', nr: 0, element: 'eis', birgt: '', waechter: 0, ganz: false, nah: false }; s.nacht.orte = [{ ...o, rest: 0.4 }]; s.version = 17;
+  const { stand, meldung } = Stand.lesen(Stand.schreiben(s), 1); assert.equal(meldung, ''); assert.deepEqual(stand.nacht.orte, [o]);
+  for (const nacht of [null, 5, {}, { orte: 3 }, { orte: [null] }]) assert.equal(Stand.lesen(JSON.stringify({ version: 17, profil: {}, nacht }), 1).stand.version, Stand.VERSION);
+});
 test('Eine unpassende Nacht wird verworfen, der Rest bleibt', () => {
   const schlaeft = Zb.LISTE.find(id => !kopie().nacht.raenge[id]), kaputt = {
     fassung: n => { n.v = 0; }, gegner: n => { n.gegner[0].art = 'gibtsnicht'; }, gegnerwert: n => { delete n.gegner[0].brand; }, ort: n => { n.x = null; }, schonfrist: n => { n.schon = 'x'; }, panzer: n => { delete n.panzer; },
@@ -46,7 +51,7 @@ test('Eine unpassende Nacht wird verworfen, der Rest bleibt', () => {
     falscheEvo: n => { n.evo.kettenblitz = 'sternenfall'; }, evoGeerbt: n => { n.evo = { kettenblitz: 'toString' }; }, evoSchlaeft: n => { n.evo[schlaeft] = Zb.ZAUBER[schlaeft].evolutionen[0]; }, zauberAlsEvo: n => { n.evo.frostwelle = 'eispanzer'; },
     fremdeLinse: n => { n.linse.feuerball = 'sprunglinse'; }, zweiLinsen: n => { n.linse.feuerball = ['sammellinse', 'strudellinse']; }, linseSchlaeft: n => { n.linse[schlaeft] = 'bannlinse'; }, alteFassung: n => { n.v = 3; }, seelen: n => { n.seelen = { feuerball: 'x' }; }, fremderTakt: n => { n.takt['bann:toString'] = 1; },
     wirkung: n => { n.wirkungen = [null]; }, fremdeWirkung: n => { n.wirkungen = [{ art: 'toString', id: 'feuerball', x: 0, y: 0, rest: 1, t: 0, warte: 0 }]; }, wirkungSchlaeft: n => { n.wirkungen = [{ art: 'ball', id: schlaeft, x: 0, y: 0, rest: 1, t: 0, warte: 0 }]; },
-    fund: n => { n.funde = [{ art: 'ding', x: 0, y: 0, n: 0 }]; }, steinOhneGroesse: n => { n.funde = [{ art: 'glut', x: 0, y: 0, n: 5, seit: 0, rot: true }]; }, glutOhneAlter: n => { n.funde = [{ art: 'glut', x: 0, y: 0, n: 5 }]; }, roterTrank: n => { n.funde = [{ art: 'trank', x: 0, y: 0, n: 0, rot: true }]; }, entdeckt: n => { n.entdeckt = ['fremd']; }, orte: n => { n.orte = [{ art: 'fremd', x: 0, y: 0 }]; }, fenster: n => { n.orte = [{ art: 'fenster', x: 0, y: 0, nr: 0, element: 'eis', birgt: 'toString', waechter: 0, rest: 1 }]; }, fremdesFenster: n => { n.orte = [{ art: 'fenster', x: 0, y: 0, nr: 0, element: 'holz', birgt: '', waechter: 0, rest: 1 }]; }, wahlOhneFenster: n => { Object.assign(n, { phase: 'karten', aus: 'fenster', wahl: ['donnerkeil'], orte: [] }); },
+    fund: n => { n.funde = [{ art: 'ding', x: 0, y: 0, n: 0 }]; }, steinOhneGroesse: n => { n.funde = [{ art: 'glut', x: 0, y: 0, n: 5, seit: 0, rot: true }]; }, glutOhneAlter: n => { n.funde = [{ art: 'glut', x: 0, y: 0, n: 5 }]; }, roterTrank: n => { n.funde = [{ art: 'trank', x: 0, y: 0, n: 0, rot: true }]; }, entdeckt: n => { n.entdeckt = ['fremd']; }, orte: n => { n.orte = [{ art: 'fremd', x: 0, y: 0 }]; }, fenster: n => { n.orte = [{ art: 'fenster', x: 0, y: 0, nr: 0, element: 'eis', birgt: 'toString', waechter: 0 }]; }, fremdesFenster: n => { n.orte = [{ art: 'fenster', x: 0, y: 0, nr: 0, element: 'holz', birgt: '', waechter: 0 }]; }, wahlOhneFenster: n => { Object.assign(n, { phase: 'karten', aus: 'fenster', wahl: ['donnerkeil'], orte: [] }); },
     keineWahl: n => { n.phase = 'karten'; n.wahl = null; }, falscheWahl: n => { n.phase = 'karten'; n.aus = 'aufstieg'; n.wahl = ['sprunglinse:feuerball']; }, woher: n => { n.phase = 'karten'; n.aus = 'x'; n.wahl = ['feuerball']; }
   };
   for (const k in kaputt) { const o = kopie(); kaputt[k](o.nacht); const r = Stand.lesen(JSON.stringify(o), 1); assert.equal(r.meldung, 'nacht', k); assert.equal(r.stand.nacht, null); assert.equal(r.stand.profil.gold, 77); assert.deepEqual(r.stand.profil.entdeckt, { donnerkeil: true }); }
@@ -58,7 +63,7 @@ test('Unsinnige Talente, Evolutionen und Zahlen fliegen raus', () => {
 });
 
 test('Karten und Truhen überstehen das Speichern', () => {
-  const orte = [{ art: 'fenster', x: 0, y: 0, nr: 1, element: 'eis', birgt: '', waechter: 0, rest: 1, ganz: true, nah: true }];
+  const orte = [{ art: 'fenster', x: 0, y: 0, nr: 1, element: 'eis', birgt: '', waechter: 0, ganz: true, nah: true }];
   for (const [aus, wahl] of [['aufstieg', ['feuerball', 'weihwasser', '*gold']], ['truhe', ['bannlinse:kettenblitz', '*sog']], ['fenster', ['donnerkeil', 'donnerschritt']]]) { const o = kopie(); Object.assign(o.nacht, { phase: 'karten', wahl, aus, orte, truhen: aus === 'truhe' ? 1 : 0, offen: aus === 'aufstieg' ? 1 : 0 }); if (aus !== 'fenster') o.nacht.orte = []; o.nacht.raenge.kettenblitz = 4; const { stand, meldung } = Stand.lesen(JSON.stringify(o), 1); assert.equal(meldung, ''); assert.deepEqual(stand.nacht.wahl, wahl); assert.ok(N.waehlen(stand, 0)); assert.equal(stand.nacht.phase, 'lauf'); }
 });
 

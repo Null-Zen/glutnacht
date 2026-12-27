@@ -1,7 +1,7 @@
 // Spielstand: ein JSON-Objekt { version, profil, nacht, optionen }. Lesen, prüfen, umwandeln.
 (function (G) {
   'use strict';
-  const VERSION = 17;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 18;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 4;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const NEUANFANG = 12;      // Stände aus älteren Versionen beginnen von vorn, nur ihre Einstellungen bleiben
   const UMBAU = 17;          // seitdem gibt es zwölf Zauber. Wer von davor kommt, erfährt es einmal
@@ -17,7 +17,8 @@
       const P = objekt(s.profil) ? s.profil : {}, wege = objekt(P.wege) ? P.wege : {}; P.entdeckt = {}; delete P.wege;
       for (const [alt, evo] of [['sternenfall', 'sternenfall'], ['donnerkeil', 'donnerkeil'], ['scherbenfrost', 'scherbenfrost'], ['gnadenquell', 'gral'], ['klingenkranz', 'klingenmuehle']]) if (wege[alt] === true) P.entdeckt[evo] = true;
       return s;
-    }
+    },
+    17: s => { const l = objekt(s.nacht) && s.nacht.orte; for (const o of Array.isArray(l) ? l : []) if (objekt(o)) delete o.rest; return s; }   // Wächter kehren nicht mehr zurück, ihr Fenster merkt sich keine Wunden
   };
 
   const optionen = () => ({ ton: true, zahlen: true, akku: false });
@@ -66,7 +67,7 @@
     if (!S.wirkungen.every(p => kennt(G.Wirken.LAUF, p.art) && wach(p.id) && ['rest', 't', 'warte'].every(k => Number.isFinite(p[k])))) return null;
     if (!S.feind.every(p => N.quelleLesen(p.von) && Number.isFinite(p.s)) || (S.letzter !== '' && !N.quelleLesen(S.letzter))) return null;
     if (!S.funde.every(f => N.FUNDARTEN.includes(f.art) && Number.isFinite(f.n) && (f.art !== 'glut' || Number.isFinite(f.seit)) && (f.rot === undefined || (f.rot === true && f.art === 'glut' && [1, 2, 3].includes(f.groesse))))) return null;
-    if (!S.orte.every(o => o.art === 'truhe' || (o.art === 'schrein' && kennt(N.SEGEN, o.segen)) || (o.art === 'fenster' && kennt(Zauber.ELEMENTE, o.element) && (o.birgt === '' || o.birgt === 'truhe' || evo(o.birgt)) && ['nr', 'waechter', 'rest'].every(k => Number.isFinite(o[k]))))) return null;
+    if (!S.orte.every(o => o.art === 'truhe' || (o.art === 'schrein' && kennt(N.SEGEN, o.segen)) || (o.art === 'fenster' && kennt(Zauber.ELEMENTE, o.element) && (o.birgt === '' || o.birgt === 'truhe' || evo(o.birgt)) && ['nr', 'waechter'].every(k => Number.isFinite(o[k]))))) return null;
     if (!S.entdeckt.every(evo) || !alle(S.segen, (id, t) => kennt(N.SEGEN, id) && Number.isFinite(t))) return null;
     if (!['naechste', 'i', 'schrein', 'fenster'].every(k => Number.isFinite(S.regie[k]) && Math.abs(S.regie[k]) < 1e5)) return null;
     const ring = S.regie.ring; if (ring !== undefined && !(objekt(ring) && ['x', 'y', 'r'].every(k => Number.isFinite(ring[k]) && klein(ring[k])))) return null;

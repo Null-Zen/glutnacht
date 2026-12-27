@@ -99,7 +99,7 @@
     S.funde = S.funde.filter(f => !f.weg);
     for (const o of S.orte) {
       const d = laenge(o.x - S.x, o.y - S.y);
-      if (d > VERGESSEN && (o.art === 'schrein' || o.ganz)) o.weg = true;
+      if (d > VERGESSEN && (o.art === 'schrein' || o.birgt)) o.weg = true;   // ein ganzes Fenster bleibt, bis sie gewählt hat
       if (d > 46 || o.art === 'fenster') continue;
       o.weg = true;
       if (o.art === 'truhe') { S.truhen += Z.chance(S, W.doppelt) ? 2 : 1; const n = lohn(S, Z.ganz(S, ...GOLD.truhe)); S.gold += n; ev.push({ a: 'truhe', x: o.x, y: o.y, n }); }
