@@ -16,6 +16,7 @@
   const SCHWERT = { tempo: 520, faecher: 0.17 };          // Klingensturm: Tempo, Winkel zwischen zwei Schwertern
   // Kaleidoskop: je Muster drei Kränze aus Scherben, [Abstand, um wie viel versetzt], gemessen am Umkreis und an der Lücke. SCHERBE: Größe einer jeden
   const MUSTER = [[[0.3, 0], [0.58, 0.5], [0.86, 0]], [[0.4, 0.5], [0.62, 0], [0.86, 0.5]], [[0.3, 0], [0.58, 0.25], [0.86, 0.5]], [[0.46, 0], [0.86, 0.18], [0.86, -0.18]]], SCHERBE = 0.14;
+  const MONDE = { innen: 92, aussen: 330 };               // Doppelmond: von hier bis hier ziehen die Monde. Innen gerade so weit, dass sie die Zauberin nicht verdecken
   const ANSAUGEN = 0.45;                                  // so lange zieht ein Strudel, bevor der Zauber hineinschlägt
   const PULS = 5, KLINGE = 27, SPALT = 0.4;               // Strahlen und Klingen treffen alle 5 Schritte, KLINGE: halbe Länge der kreisenden Schwerter, SPALT: so lange brodelt ein Geysir
   const VOLL = 140;                                       // sind so viele Wirkungen im Feld, zerspringt keiner mehr
@@ -212,7 +213,7 @@
     },
     doppelmond(S, w, id, ev) {
       if (!nahe(S, 380)) return false;
-      ringsum(S, w, (r, i) => { dazu(S, 'mond', id, { w: r, r: 40, gold: i % 2 === 1, rest: w.dauer, dauer: w.dauer, traf: [] }); });
+      ringsum(S, w, (r, i) => { dazu(S, 'mond', id, { w: r, r: MONDE.innen, gold: i % 2 === 1, rest: w.dauer, dauer: w.dauer, traf: [] }); });
       ev.push({ a: 'hieb' }); return true;
     }
   };
@@ -393,7 +394,7 @@
       flug(S, p, w.radius * (p.splitter ? 0.62 : 1), w, ev, { x: p.x, y: p.y, mal: p.splitter ? 0.5 : 1 });
     },
     mond(S, p, w, ev) {
-      p.r += 290 / p.dauer * DT; p.w += (3.6 - p.r / 200) * DT; if (p.t > 1) { p.t = 0; einschlag(S, w, p.id, p.x, p.y, p.traf.length); p.traf = []; }
+      p.r += (MONDE.aussen - MONDE.innen) / p.dauer * DT; p.w += (3.6 - p.r / 200) * DT; if (p.t > 1) { p.t = 0; einschlag(S, w, p.id, p.x, p.y, p.traf.length); p.traf = []; }
       p.vx = p.vy = 0; p.x = S.x + Math.cos(p.w) * p.r; p.y = S.y + Math.sin(p.w) * p.r; tragen(S, p, w); flug(S, p, w.radius, w, ev, { x: p.x, y: p.y });
     },
     jaeger(S, p, w, ev) {

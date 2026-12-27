@@ -56,6 +56,16 @@
     // Eisfläche aus Schollen, die gleich zerspringt
     const schollen = () => vorrat('schollen', 212, 212, x => { let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (const [r0, r1, n] of [[66, 98, 13], [34, 66, 9], [0, 34, 5]]) for (let i = 0; i < n; i++) { const a = i / n * VOLL + r0, b = a + VOLL / n, m = (a + b) / 2 + (r() - 0.5) * 0.2, p = (q, w) => [Math.cos(w) * q, Math.sin(w) * q]; vieleck(x, [p(r0 + r() * 8, a), p(r1, a), p(r1 * 1.02, m), p(r1, b), p(r0 + r() * 8, b)]); x.fillStyle = ['#8fe4ff', '#d9f7ff', '#4fb8f0', '#6cc9f5'][Math.floor(r() * 4)]; x.globalAlpha = 0.72; x.fill(); x.globalAlpha = 1; x.strokeStyle = BLEI; x.lineWidth = 3; x.stroke(); } });
     const blitzstern = () => vorrat('blitzstern', 216, 216, x => { blaetter(x, 26, 98, 8, ['#b9a0ff', '#8f7bff'], 0, 0.55); blaetter(x, 20, 66, 8, ['#fff6c9', '#ffe14d'], 0.393, 0.5); scheiben(x, 0.5, 24, 8, ['#ffffff', '#fff6c9'], 0, 2); });
+    // Donnerkeil: ein schwerer Keil aus Glas, die Spitze unten, und die Platten, die er aus dem Boden bricht
+    const donnerkeil = () => vorrat('donnerkeil', 104, 214, x => {
+      x.lineJoin = 'round'; for (const [f, p] of [['#5b46c4', [[0, 100], [-42, -34], [-30, -76], [-15, -44]]], ['#a392f5', [[0, 100], [-15, -44], [17, -40]]], ['#46359c', [[0, 100], [17, -40], [28, -82], [42, -30]]], ['#cfc4ff', [[-30, -76], [-6, -100], [28, -82], [17, -40], [-15, -44]]]]) { vieleck(x, p); x.fillStyle = f; x.fill(); x.strokeStyle = BLEI; x.lineWidth = 4.5; x.stroke(); }
+      vieleck(x, [[4, -36], [-8, 6], [0, 4], [-3, 44], [9, -4], [1, -2], [10, -36]]); x.fillStyle = '#ffe14d'; x.fill(); x.lineWidth = 2; x.stroke();   // der Blitz, der darin steckt
+    });
+    const keilbruch = () => vorrat('keilbruch', 212, 212, x => {
+      let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, p = (q, a) => [Math.cos(a) * q, Math.sin(a) * q]; x.lineJoin = 'round';
+      const n = 11, w = Array.from({ length: n }, (_, i) => (i + 0.5 * r()) / n * VOLL); w.push(w[0] + VOLL);
+      for (let i = 0; i < n; i++) { const a = w[i] + 0.05, b = w[i + 1] - 0.05, m = a + (b - a) * (0.3 + 0.4 * r()), innen = 20 + r() * 26; vieleck(x, [p(innen, m), p(60 + r() * 14, a), p(97, a + 0.04), p(90 + r() * 8, m), p(97, b - 0.04), p(56 + r() * 14, b)]); x.fillStyle = ['#3d3474', '#4d4292', '#332b62'][i % 3]; x.fill(); x.strokeStyle = BLEI; x.lineWidth = 4; x.stroke(); }
+    });
     const spiegel = () => vorrat('spiegel', 40, 74, x => { vieleck(x, [[0, -33], [15, -20], [15, 28], [-15, 28], [-15, -20]]); x.fillStyle = '#5fb8ea'; x.fill(); vieleck(x, [[0, -33], [-15, -20], [-15, 28], [-3, 28]]); x.fillStyle = '#d9f7ff'; x.fill(); vieleck(x, [[4, -24], [9, -20], [-4, 24], [-9, 24]]); x.fillStyle = '#ffffffcc'; x.fill(); vieleck(x, [[0, -33], [15, -20], [15, 28], [-15, 28], [-15, -20]]); x.strokeStyle = BLEI; x.lineWidth = 6; x.stroke(); x.strokeStyle = '#ffcf45'; x.lineWidth = 2.6; x.stroke(); });
     // Vollmond aus Glas: silbern oder golden
     const vollmond = g => vorrat('mond' + g, 216, 216, x => {
@@ -312,9 +322,14 @@
     const EREIGNIS = {
       kette(e) { const p = e.weg.slice(1).map((z, i) => blitz(e.weg[i], z, 2.2, 10)); dazu(0.24, q => { cx.globalAlpha = 1 - q; p.forEach(blitzen); }); },
       zack(e) { const p = blitz([e.x, e.y], [e.zx, e.zy], 1.4, 7); dazu(0.14, q => { cx.globalAlpha = 1 - q; blitzen(p); }); },
-      donner(e) {   // der Blitz und, was er am Boden trifft
-        const stark = !e.klein, p = [blitz([e.x + zufall(-60, 60), e.y - (stark ? 440 : 320)], [e.x, e.y], stark ? 5.6 : 3.8, stark ? 22 : 17)];
-        dazu(stark ? 0.36 : 0.28, q => { cx.globalAlpha = 1 - q; p.forEach(blitzen); }); dazu(0.36, q => flach(blitzstern(), e.x, e.y, e.r * (0.7 + 0.3 * Math.min(1, q * 4)), e.x, 1 - q * q), true);
+      donner(e) {
+        if (!e.klein) {   // Donnerkeil: Der Keil fährt in den Boden und bricht ihn auf, so weit der Schlag trifft
+          const k = e.r / 100;
+          dazu(0.42, q => { const fall = Math.max(0, 1 - q * 7); cx.globalAlpha = q < 0.6 ? 1 : (1 - q) / 0.4; stDreh(donnerkeil(), e.x, e.y - (80 + fall * 260) * k, 0, k, k); });
+          dazu(0.42, q => { if (q > 0.1) flach(keilbruch(), e.x, e.y, e.r * (0.8 + 0.2 * Math.min(1, (q - 0.1) * 8)), e.x, 0.75 * (1 - q * q)); }, true); return;
+        }
+        const p = blitz([e.x + zufall(-60, 60), e.y - 320], [e.x, e.y], 3.8, 17);   // Donnerschritt: der Blitz und, was er am Boden trifft
+        dazu(0.28, q => { cx.globalAlpha = 1 - q; blitzen(p); }); dazu(0.36, q => flach(blitzstern(), e.x, e.y, e.r * (0.7 + 0.3 * Math.min(1, q * 4)), e.x, 1 - q * q), true);
       },
       einschlag(e) { dazu(e.gross ? 0.42 : 0.3, q => flach(knall(e.gross ? 1 : 0), e.x, e.y, e.r * (0.5 + 0.5 * Math.min(1, q * 4)), e.x, 0.95 * (1 - q * q)), true); },
       bann(e) { const b = drudenfuss(elementVon(e)); dazu(0.3, q => flach(b, e.x, e.y, e.r, 0, 1 - q), true); },

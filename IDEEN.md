@@ -24,17 +24,12 @@ Besprochen, aber noch nicht gebaut.
 - **Reihenfolge (vom Nutzer, 27.12.2026):** Erst Zauber und Evolutionen mit unterschiedlichen Mechaniken, die Spieler und Gegner zu
   verschiedenen Stellungen bewegen, dann alles abstimmen und an der Progression arbeiten.
 - **Neue Mechaniken für Evolutionen (noch nicht freigegeben):** Startzauber, Elemente, Heiliger Gral und Spiegelsaal bleiben.
-  - Blitzableiter statt Donnerschritt (der Nutzer sieht sich erst Donnerschritt und Donnerkeil im Spiel an): Hinter der Zauberin schlägt eine Stange in den Boden, zwischen beiden
+  - Blitzableiter statt Donnerschritt (nur, falls sich Donnerschritt und Donnerkeil mit seinem neuen Bild noch zu ähnlich anfühlen): Hinter der Zauberin schlägt eine Stange in den Boden, zwischen beiden
     spannt sich ein Blitz und trifft jeden, der ihn berührt. Voll ausgebaut stehen zwei Stangen.
   - Noch ohne Platz: ein Weihkessel, der an langer Kette vor ihr pendelt, und ein Spiegelbild aus Eis, das ihr verzögert nachläuft und
     dieselben Splitter wirft.
   - Verworfen: den Feuerring selbst laufen (zu viel Konzentration auf einen langen Vorgang), eine Figur, die Gegner anlockt (wirkt nicht auf
     Bosse), eine Quelle, in der man stehen muss, um zu heilen, und Schwerter, die beim Anhalten losschießen.
-- **Kleine Anpassungen an Evolutionen (Vorschlag, noch nicht freigegeben):**
-  - Donnerkeil: Gut die Hälfte der Schläge trifft weit draußen (über 350 vom Spieler). Besser erst die Stärksten in der Nähe, Bosse immer.
-  - Donnerkeil: Er sieht aus wie der Donnerschritt, nur größer. Besser ein schwerer Keil aus Glas, der in den Boden fährt.
-  - Donnerschritt: Auf Rang 4 trifft jeder dritte Schlag niemanden. Das darf so sein, er folgt festen Bahnen.
-  - Doppelmond: Die Monde beginnen sehr dicht an der Zauberin, auf Rang 8 zu dritt. Vielleicht etwas weiter außen.
 - **Golem als Startzauber (vom Nutzer, 27.12.2026, falls ein zu ähnlicher Zauber herausfällt):** Ein Golem aus einem Element oder aus Eisen
   jagt selbstständig Gegner, Art „sucht“. Tauschkandidaten von sich aus melden, wenn ein Tausch dem Spiel hilft.
   - Bester Kandidat: Geisterklinge. Eisen passt zum Element Klinge, die Zahl der suchenden Zauber bleibt gleich, und seine Faust ersetzt den

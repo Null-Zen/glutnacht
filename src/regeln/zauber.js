@@ -150,7 +150,7 @@
     },
     // ---------- Blitz ----------
     donnerkeil: {
-      name: 'Donnerkeil', von: 'kettenblitz', art: 'sucht', text: 'Gewaltige Schläge auf die stärksten Gegner in Sicht.',
+      name: 'Donnerkeil', von: 'kettenblitz', art: 'sucht', text: 'Schwere Keile aus Glas fahren in die stärksten Gegner in Sicht.',
       werte: evolution({ schaden: 215, takt: 1.4, anzahl: 2, radius: 92, starr: 0.6 }, { schaden: 90 }, { radius: 14, starr: 0.2 }, { anzahl: 1 }, { schaden: 145 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Schläge', w.anzahl], ['Umkreis', f0(w.radius)], ['Betäubt', s(w.starr)], ['Alle', s(w.takt)]]
     },
