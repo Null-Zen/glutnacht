@@ -22,7 +22,8 @@
 - **Drei Arten zu wirken**, je vier Zauber (`art`): „Sucht Gegner“ nur mit kleinen Wirkungen, „Feste Bahn“ und „Rund um dich“. Große
   Wirkungen springen nie hin und her, das verwirrt. Sie folgen festen Bahnen, egal wo Gegner stehen (`vorn` und `zeiger` in
   `src/regeln/wirken.js`). Höchstens gut ein Drittel der Gestalten sucht. Ein Test prüft das für jede einzelne.
-- **Regeln für neue Zauber (vom Nutzer):** Sie wirken auch, wenn man nicht perfekt steht, gute Stellung lohnt sich nur zusätzlich. Sie wirken
+- **Regeln für neue Zauber (vom Nutzer):** Sie wirken auch, wenn man nicht perfekt steht. Das ist nicht eng gemeint: Wer sich schlecht
+  stellt, darf mit manchen Zaubern ins Leere treffen. Nur darf ein Zauber nicht erst bei genau der richtigen Stellung nützen. Sie wirken
   auch gegen Bosse. Die Suche folgt einer klaren Aussage in einem Satz, zum Beispiel „der stärkste Gegner“, ohne Ausnahmen und Vorrang. Um
   das, was er nicht trifft, kümmert sich ein anderer Zauber. Kein langer Vorgang, der die ganze Aufmerksamkeit braucht. Heilung ist
   erlaubt, Abprallen nur, wenn es zum Thema passt.
