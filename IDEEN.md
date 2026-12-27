@@ -2,6 +2,12 @@
 
 Besprochen, aber noch nicht gebaut.
 
+- **VOR DEM NÄCHSTEN UPDATE ANSPRECHEN: Sonnenstrahl statt Prisma (vom Nutzer, 27.12.2026, noch nicht entschieden):** Startzauber wird ein
+  einfarbiger Strahl ohne Auffächerung, „Sonnenstrahl“. Erst die Evolution bricht ihn zum Prisma. Wie viele Strahlen, zeigen Tests.
+  Regenbogen ist ihm optisch zu viel.
+  - Offen: Der Startzauber darf dem Sonnenrad und dem Leuchtfeuer nicht zu ähnlich werden. Vorschlag: Er steht je Einsatz still und rückt
+    beim nächsten weiter wie der Zeiger einer Sonnenuhr.
+  - Offen: die zweite Evolution. Vorschlag: Prisma übernimmt vom Regenbogen, dass jede Farbe anders wirkt, Kaleidoskop bleibt.
 - **Nach dem Neubau (12 Zauber, 24 Evolutionen, ein Linsenplatz) beobachten:**
   - Wird es mit sechs Zaubern zugleich zu voll auf dem Bild? Dann bleibt es bei fünf Plätzen (`PLAETZE` in `src/regeln/zauber.js`).
   - Vier Fenster je Nacht: Sind die Wächter stark genug, dass die Verwandlung verdient ist, und schwach genug, dass man sich hintraut?
