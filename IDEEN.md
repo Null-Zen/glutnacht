@@ -12,6 +12,13 @@ Besprochen, aber noch nicht gebaut.
     Kratzer. Die Eisfestung ist wohl zu stark, der Gral als zweiter Weg zum Überleben zu schwach, und der Tsunami schützt fast wie Eis.
 - **Gezielte Wellen (vom Nutzer, 27.12.2026, für später):** Bisher folgt die Menge allgemeinen Regeln (`VERLAUF`, `haeufig`), fest geplant sind nur
   Schwärme, Einkreisungen, Anführer, Fenster und Endgegner (`REGIE`). Denkbar sind eigene Wellen zu bestimmten Zeiten, zum Beispiel ein Gefolge, wenn ein Anführer kommt.
+- **Feste Richtungen (vom Nutzer, 27.12.2026, Option, falls sich Zauber als zu stark erweisen):** Flutwelle, Tsunami, Sturmflut, Donnerschritt und Polarlicht
+  richten sich nach der Laufrichtung. Damit lässt sich ein Weg freischaufeln. Mit festen Richtungen deckt man das Bild durch Kombinationen ab.
+  Die Laufrichtung darf bestimmen, welche Seite zuerst auslöst. Die Test-KI kann das nicht beurteilen, sie bahnt sich nie einen Weg (mit und ohne gleich lang).
+  - Vorschlag, Stufe 1: Flutwelle links und rechts, Tsunami oben und unten (seine Wogen reichen seitlich über das Bild hinaus), Sturmflut als Zange links und
+    rechts, Donnerschritt abwechselnd auf beiden Diagonalen, mit vier Schlägen in alle Ecken. Eine dritte Woge wechselt zwischen den freien Seiten.
+    Polarlicht bleibt lenkbar, als einziger Zauber.
+  - Stufe 2, nur wenn das Kombinieren Spaß macht: Mondsichel oben und unten statt im Uhrzeigersinn. Die übrigen wandern weiter und schließen Lücken.
 - **Mehr Linsen:** Acht sind genug. Neue nur, wenn sie anders wirken als die vorhandenen, und nur durch Taten, nie für Gold.
   - Beispiel Elementlinse: Sie verstärkt, was das Element tut. Feuer brennt länger und springt über, Frost hält länger fest.
 - **Dritte Stufe ab Mitternacht (offen):** Die alten Vollendungen sind im Neubau aufgegangen, ihre besten Bilder sind jetzt Evolutionen. Ob
