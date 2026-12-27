@@ -129,6 +129,11 @@ test('Sonnenuhr, Prisma und Leuchtfeuer teilen sich einen Zeitplan: alle zwei R�
   for (const evo of ['prisma', 'leuchtfeuer']) [6, 5.2, 5.2, 4.4, 4.4].forEach((soll, i) => assert.ok(Math.abs(runde(evo, i + 4, 0) - soll) < 0.02, `${evo} Rang ${i + 4} ${runde(evo, i + 4, 0)}`));
   for (const linse of [undefined, 'zwillingslinse', 'wagnislinse']) for (const tempo of [0, 0.04, 0.12, 0.2, 0.35]) { const a = runde('sonnenuhr', 4, tempo, linse); for (const evo of ['prisma', 'leuchtfeuer']) { const b = runde(evo, 4, tempo, linse); assert.ok(Math.abs(a - b) < 0.04, `${evo} ${linse} ${tempo}: ${a} ${b}`); } if (!linse) assert.ok(Math.abs(a - 6 / (1 + tempo)) < 0.03, `${tempo}: ${a}`); }
 });
+test('Was sich um sie dreht, braucht je Thema gleich lang für eine Runde: Räder aus Licht 3,7 Sekunden, Klingen 3', () => {
+  for (const [form, art, soll] of [['sonnenrad', 'rad', 3.7], ['mittagssonne', 'rad', 3.7], ['klingenmuehle', 'kranz', 3], ['doppelmond', 'mond', 3]]) for (const rang of [4, 8]) {
+    const s = feld(form, { rang, gegner: [[90, 0]] }), S = s.nacht, vor = new Map(); let n = 0; lauf(s, 6, () => { for (const p of S.wirkungen) if (p.art === art) { if (vor.has(p)) { n++; assert.ok(Math.abs(2 * Math.PI / Math.abs(p.w - vor.get(p)) / 30 - soll) < 0.01, form); } vor.set(p, p.w); } }); assert.ok(n > 60, form);
+  }
+});
 test('Flutwelle: schwemmt Gegner fort', () => { const s = feld('flutwelle', { gegner: [[90, 0, leicht]] }); lauf(s, 1.5); assert.ok(s.nacht.gegner[0].x > 200, 'weit weg: ' + s.nacht.gegner[0].x); });
 test('Sonnenuhr: Der Strahl steht still, geht mit ihr und springt bei jedem Schlag eine Stunde weiter, ohne einen auszulassen', () => {
   for (const [form, sprung] of [['sonnenuhr', 1], ['prisma', 1], ['leuchtfeuer', 2]]) {

@@ -23,11 +23,6 @@ Besprochen, aber noch nicht gebaut.
   - Stufe 2, nur wenn das Kombinieren Spaß macht: Mondsichel oben und unten statt im Uhrzeigersinn. Die übrigen wandern weiter und schließen Lücken.
 - **Talente freispielen durch Wege (vom Nutzer, 27.12.2026, für später):** Talente werden freigespielt, und zwar so, dass die Zauberin dafür größere
   Strecken durch das Level läuft.
-- **Gleiche Umlaufzeiten (Vorschlag zum Grundsatz des Nutzers, 27.12.2026, noch nicht freigegeben):** Gemessen in Sekunden je Runde: Sonnenuhr, Prisma und
-  Leuchtfeuer 6,8 bis 4,4, Gewitterwolke 7,4, Richtung von Feuerwalze, Feuersturm, Mondsichel und Mondsplitter 10, Sonnenrad und Mittagssonne 3,7, Flammenkreis 3,8,
-  Doppelmond 2 bis 3,2, Klingenmühle 2,2 und gegenläufig 1,7, Kaleidoskop 15,7 (steht fast still).
-  - Vorschlag: zwei Tempi. Uhr, 6 Sekunden: was nur an einer Stelle trifft (Gewitterwolke, Feuerwalze, Feuersturm, Mondsichel, Mondsplitter).
-    Rad, 3,7 Sekunden: was mit mehreren Armen kreist (dazu Klingenmühle, beide Kränze, und Doppelmond). Kaleidoskop bleibt. Stärke danach nachmessen.
 - **Verbannen (vom Nutzer, 27.12.2026, noch nicht freigegeben):** In der Nacht eine Karte verbannen, sie kommt bis zum Morgen nicht wieder. Vorschlag: einmal je
   Nacht, nur neue Zauber beim Aufstieg und Linsen in Truhen, nie Evolutionen. Sofort liegt eine andere Karte da. Mehr davon höchstens über ein Talent.
 - **Mehr Linsen:** Acht sind genug. Neue nur, wenn sie anders wirken als die vorhandenen, und nur durch Taten, nie für Gold.

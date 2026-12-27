@@ -19,6 +19,8 @@
   // Kaleidoskop: je Muster drei Kränze aus Scherben, [Abstand, um wie viel versetzt], gemessen am Umkreis und an der Lücke. SCHERBE: Größe einer jeden
   const MUSTER = [[[0.43, 0], [0.65, 0.5], [0.86, 0]], [[0.45, 0.5], [0.66, 0], [0.86, 0.5]], [[0.43, 0], [0.65, 0.25], [0.86, 0.5]], [[0.46, 0], [0.86, 0.18], [0.86, -0.18]]], SCHERBE = 0.14;
   const MONDE = { innen: 92, aussen: 330 };               // Doppelmond: von hier bis hier ziehen die Monde. Innen gerade so weit, dass sie die Zauberin nicht verdecken
+  // Umlauf: Räder aus Licht drehen sich ruhig (RAD, 3,7 Sekunden je Runde), Klingen etwas schneller, alle gleich (SCHNITT, 3 Sekunden je Runde)
+  const RAD = 1.7, SCHNITT = KREIS / 3;
   const ANSAUGEN = 0.45;                                  // so lange zieht ein Strudel, bevor der Zauber hineinschlägt
   const PULS = 5, KLINGE = 27, SPALT = 0.4;               // Strahlen und Klingen treffen alle 5 Schritte, KLINGE: halbe Länge der kreisenden Schwerter, SPALT: so lange brodelt ein Geysir
   const VOLL = 140;                                       // sind so viele Wirkungen im Feld, zerspringt keiner mehr
@@ -209,7 +211,7 @@
     },
     klingenmuehle(S, w, id, ev) {
       if (!nahe(S, w.radius + 120)) return false;
-      for (const k of [1, -1]) dazu(S, 'kranz', id, { w: k * zeiger(S, UMLAUF.wurf), sinn: k, teil: k > 0 ? 1 : w.innen, tempo: k > 0 ? 2.8 : 3.8, rest: w.dauer, dauer: w.dauer });
+      for (const k of [1, -1]) dazu(S, 'kranz', id, { w: k * zeiger(S, SCHNITT), sinn: k, teil: k > 0 ? 1 : w.innen, rest: w.dauer, dauer: w.dauer });
       ev.push({ a: 'hieb' }); return true;
     },
     mondsichel(S, w, id, ev) {
@@ -244,7 +246,7 @@
     imKreis(p.x, p.y, r, e => { if (p.traf.includes(e.nr)) return false; p.traf.push(e.nr); treffen(S, e, p.id, w, ev, mehr); return p.durch != null && --p.durch <= 0 ? (p.rest = 0, true) : false; });
   }
   const zumZiel = p => { const k = Math.min(1, DT / (p.rest + DT)); p.x += (p.zx - p.x) * k; p.y += (p.zy - p.y) * k; };
-  const FARBTON = ['feuer', 'eis', 'blitz', 'wasser', 'licht'], RAD = 1.7;   // Farben des Prismas der Reihe nach, wie schnell sich ein Rad dreht
+  const FARBTON = ['feuer', 'eis', 'blitz', 'wasser', 'licht'];   // Farben des Prismas der Reihe nach
   const faecher = (p, w, i) => p.w + (i - (w.anzahl - 1) / 2) * Math.min(0.24, 1.6 / w.anzahl);   // Richtung des i-ten gebrochenen Strahls
   // Scherben des Kaleidoskops, wie sie gerade liegen: [Winkel, Abstand, Umkreis, in welchem Kranz]. Das Muster dreht sich langsam
   const scherben = (p, w, dreh) => MUSTER[p.nummer].flatMap(([r, v], k) => Array.from({ length: w.anzahl }, (_, i) => [dreh + (i + v) / w.anzahl * KREIS, r * w.radius, w.radius * SCHERBE * (0.7 + 0.35 * r), k]));
@@ -402,7 +404,7 @@
       if (n) einschlag(S, w, p.id, x / n, y / n, n);
     },
     kranz(S, p, w, ev) {   // teil: wie weit draußen er kreist, gemessen am Umkreis
-      mitgehen(S, p); p.w += p.tempo * p.sinn * DT; const r = w.radius * p.teil;
+      mitgehen(S, p); p.w += SCHNITT * p.sinn * DT; const r = w.radius * p.teil;
       if (S.zeit % PULS === 0) { let n = 0; for (let i = 0; i < w.anzahl; i++) { const a = p.w + i / w.anzahl * KREIS; n += flaeche(S, p.x + Math.cos(a) * r, p.y + Math.sin(a) * r, KLINGE, p.id, w, ev); } einschlag(S, w, p.id, p.x, p.y, n, true); }
     },
     schwert(S, p, w, ev) { const n = p.traf.length; flug(S, p, w.radius, w, ev); if (p.traf.length > n) einschlag(S, w, p.id, p.x, p.y, p.traf.length); },   // Klingensturm: geradeaus durch alle
@@ -420,7 +422,7 @@
       flug(S, p, w.radius, w, ev, { x: p.x, y: p.y });
     },
     mond(S, p, w, ev) {
-      p.r += (MONDE.aussen - MONDE.innen) / p.dauer * DT; p.w += (3.6 - p.r / 200) * DT; if (p.t > 1) { p.t = 0; einschlag(S, w, p.id, p.x, p.y, p.traf.length); p.traf = []; }
+      p.r += (MONDE.aussen - MONDE.innen) / p.dauer * DT; p.w += SCHNITT * DT; if (p.t > 1) { p.t = 0; einschlag(S, w, p.id, p.x, p.y, p.traf.length); p.traf = []; }
       p.vx = p.vy = 0; p.x = S.x + Math.cos(p.w) * p.r; p.y = S.y + Math.sin(p.w) * p.r; tragen(S, p, w); flug(S, p, w.radius, w, ev, { x: p.x, y: p.y });
     },
     jaeger(S, p, w, ev) {
