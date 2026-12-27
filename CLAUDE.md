@@ -136,10 +136,10 @@ Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen
   auf dunklem Grund. Kleine Figuren bestehen aus wenigen großen Flächen. Gemalt wird aus Bildern, die einmal aus dem SVG entstehen; häufige Effekte ebenso (`vorrat` in
   `src/oberflaeche/leinwand.js`), statt sie in jedem Bild als Linien zu zeichnen.
   Der Boden ist mittelhell, kühl und ruhig (weiche Fugen, kaum Moos, blasse Trümmer), damit sich die dunklen Umrisse der Gegner davon abheben.
-  Flächen und alles Große liegen unter Gegnern und Zauberin, auch Wolken, Geysire, Sicheln und die Eisfestung. Darüber nur Kleines, das fliegt, schmale Klingen, Blitze und Dornen der Gegner.
+  Flächen und alles Große liegen unter Gegnern und Zauberin, auch Geysire, Sicheln und die Eisfestung. Ausnahme (vom Nutzer): Wolken schweben über allen Gegnern und Funden, leicht durchscheinend, damit nahe Gegner erkennbar bleiben. Darüber nur Kleines, das fliegt, schmale Klingen, Blitze und Dornen der Gegner.
   Um die Zauberin bleibt Platz für die Hüllen des Eispanzers: Was rund um sie entsteht, beginnt außerhalb davon oder ist dort noch unsichtbar.
   Reihenfolge im Feld von unten nach oben: Boden, Eisfestung, Fenster, Glut und Münzen, Flächen, gewöhnliche Gegner, dann Truhen, Schreine,
-  Tränke, Sog und Sammelsteine (ihr Schein bleibt unten), Anführer und Wächter, Endgegner, Zauberin, Geschosse, Zahlen, Dornen der Gegner. Gegner tragen im Spiel keine Namen, sie sprechen für sich.
+  Tränke, Sog und Sammelsteine (ihr Schein bleibt unten), Anführer und Wächter, Endgegner, Wolken, rote Warnungen vor Sprüngen, Zauberin, Geschosse, Zahlen, Dornen der Gegner. Gegner tragen im Spiel keine Namen, sie sprechen für sich.
 - **Vorbilder:** Nur Mechanik übernehmen. Alle Namen, Texte und Grafiken sind eigene, auch die
   Regeltexte; der Grafikstil imitiert kein Original.
 - **Sprache** in Spiel und Doku: Deutsch. Auch Bezeichner im Code sind deutsch.

@@ -1,5 +1,5 @@
 // Malt die Zauber im Feld: was in S.wirkungen steht und die kurzen Effekte, die ihre Ereignisse auslösen. Liest den Spielstand nur.
-// Drei Ebenen: UNTEN liegt am Boden, BODEN rollt oder streicht darüber, immer noch unter allen Gegnern, OBEN liegt über den Figuren. Dort steht nur, was
+// Vier Ebenen: UNTEN liegt am Boden, BODEN rollt oder streicht darüber, immer noch unter allen Gegnern, HOCH sind die Wolken über allen Gegnern, OBEN liegt über den Figuren. Dort steht nur, was
 // fliegt, dazu schmale Klingen und Blitze. STETS: was zu einer Gestalt immer dazugehört, solange sie wach ist.
 // Gezeigt wird nur, was wirkt: die Schadenszone und das, woraus der Schaden kommt. Kein Schein, kein Nachleuchten, keine Linie an der Grenze, kein
 // Wackeln. Ein- und Ausblenden ist erlaubt. Evolutionen beeindrucken durch Form und Größe.
@@ -222,11 +222,6 @@
 
     // ---------- Rollt oder streicht über den Boden ----------
     const BODEN = {
-      wolke(S, p, w, M, da) {
-        const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a) - 46 + Math.sin(uhr * 2 + (p.ab || 0)) * 3; if (!da(x, y, 90)) return;
-        const q = 0.9 * auftauchen(p) * beginnen(p, 4), s = (p.klein ? 0.3 : 0.75) + w.radius / 420;
-        cx.globalAlpha = q; stDreh(B.wolke, x, y, 0, s, s);
-      },
       geysir(S, p, w, M, da) {   // die Säule schießt empor und fällt in sich zusammen
         if (!p.los || !da(p.x, p.y, 200)) return;
         const q = grenze((p.t - Wi.SPALT) / 0.6), h = Math.sin(Math.PI * Math.min(1, 0.18 + q * 0.82)) * (0.75 + w.radius / 260), b = (0.55 + w.radius / 200) * (1 - q * 0.35), s = saeule();
@@ -254,9 +249,6 @@
         const bild = B.flut; if (evo) { cx.globalAlpha = 0.6 * a; stDreh(bild, x - c * 14 * dick, y - n * 14 * dick, g, 1.05 * dick, s * 0.94); }
         cx.globalAlpha = 0.94 * a; stDreh(bild, x, y, g, dick * ((evo ? 1.2 : 1) + 0.08 * Math.sin(uhr * 14)), s);
       },
-      auge(S, p, w, M) {   // zwei Kränze schwarzer Wolken, die gegeneinander ziehen
-        const q = auftauchen(p, 3) * beginnen(p, 4); for (const [r, n, v, k] of [[w.kreis + w.radius * 0.42, 9, 0.5, 0.86], [w.kreis - w.radius * 0.34, 7, -0.7, 0.7]]) for (let i = 0; i < n; i++) { const a = i / n * VOLL + uhr * v; cx.globalAlpha = 0.8 * q; stDreh(B.wolke_d, M.x + Math.cos(a) * r, M.y + Math.sin(a) * r, 0, k * (1 + w.radius / 700), k * (1 + w.radius / 700)); }
-      },
       mond(S, p, w, M, da) {
         const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a); if (da(x, y, w.radius)) flach(vollmond(p.gold), x, y, w.radius, uhr * 0.9, auftauchen(p) * beginnen(p, 5));
       },
@@ -264,6 +256,18 @@
         const [q, von, bis, um] = schwung(p, M), R = w.radius; cx.save(); cx.translate(M.x, M.y); cx.rotate(p.w);
         cx.beginPath(); cx.arc(0, 0, R, von, bis, um); cx.arc(0, 0, R * 0.52, bis, von + (bis - von) * 0.25, !um); cx.closePath();
         cx.globalAlpha = 0.6 * (1 - q * q); cx.fillStyle = '#c4d4f5'; cx.fill(); cx.strokeStyle = BLEI; cx.lineWidth = 3; cx.lineJoin = 'round'; cx.stroke(); cx.restore();
+      }
+    };
+
+    // ---------- Wolken: hoch über allen Gegnern und Funden, nur Warnungen, die Zauberin und OBEN liegen noch darüber ----------
+    const HOCH = {
+      wolke(S, p, w, M, da) {
+        const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a) - 46 + Math.sin(uhr * 2 + (p.ab || 0)) * 3; if (!da(x, y, 90)) return;
+        const q = 0.8 * auftauchen(p) * beginnen(p, 4), s = (p.klein ? 0.3 : 0.75) + w.radius / 420;
+        cx.globalAlpha = q; stDreh(B.wolke, x, y, 0, s, s);
+      },
+      auge(S, p, w, M) {   // zwei Kränze schwarzer Wolken, die gegeneinander ziehen. Durchscheinend, damit man nahe Gegner darunter sieht
+        const q = auftauchen(p, 3) * beginnen(p, 4); for (const [r, n, v, k] of [[w.kreis + w.radius * 0.42, 9, 0.5, 0.86], [w.kreis - w.radius * 0.34, 7, -0.7, 0.7]]) for (let i = 0; i < n; i++) { const a = i / n * VOLL + uhr * v; cx.globalAlpha = 0.6 * q; stDreh(B.wolke_d, M.x + Math.cos(a) * r, M.y + Math.sin(a) * r, 0, k * (1 + w.radius / 700), k * (1 + w.radius / 700)); }
       }
     };
 
@@ -350,6 +354,6 @@
         splitterring(S.x, S.y, 260, SPLITTER[e.element], 1, 46); splittern(S.x, S.y, SPLITTER[e.element].concat('#ffcf45'), 40, 330, 10); beben(7);
       }
     };
-    return { jetzt, malen, huelle, GRUND, UNTEN, BODEN, OBEN, EREIGNIS, SCHEIN };
+    return { jetzt, malen, huelle, GRUND, UNTEN, BODEN, HOCH, OBEN, EREIGNIS, SCHEIN };
   };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

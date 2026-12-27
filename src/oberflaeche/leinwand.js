@@ -404,6 +404,7 @@
       if (e.elite && e.leben < e.voll) { const b = 58, Y0 = y + fuss - hoehe - 6; cx.fillStyle = BLEI; cx.fillRect(x - b / 2 - 1.5, Y0 - 1.5, b + 3, 7); cx.fillStyle = '#ff3b57'; cx.fillRect(x - b / 2, Y0, b * Math.max(0, e.leben / e.voll), 4); }
     }
     if (!gelegt) schaetze();
+    Zauberbild.malen(Zauberbild.HOCH, S, mitte, da); cx.globalAlpha = 1;
     // Auch im Gedränge soll man den Sprung kommen sehen: Bahn und Glut liegen zart über den Figuren, die Bahn aber nur bei
     // den sechs nächsten, sonst wird spät in der Nacht alles rot
     springer.forEach(([e, b], i) => {
