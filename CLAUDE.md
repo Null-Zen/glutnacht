@@ -52,6 +52,12 @@
 - **Zauber schlicht halten (Vorgabe):** Gezeigt wird nur, was wirkt: die Schadenszone und das, woraus der Schaden kommt (Wolke, Schwert,
   Kristall). Außerhalb der Schadenszone kein Schein, kein Nachleuchten, kein Abdunkeln des Bodens und keine Hilfslinien an den Grenzen.
   Ein- und Ausblenden ist erlaubt.
+- **Bild und Trefferzone (Vorgabe):** Kleine Abweichungen sind erlaubt, jede mit einem Grund.
+  - Angriffe der Gegner: streng. Was die Zauberin trifft, muss man sehen. Im Zweifel ist die Gefahr kleiner als das Bild, nie größer.
+  - Eigene Zauber: Das Bild darf kleiner oder ruhiger sein als die Wirkung, wenn es der Übersicht hilft. Das gilt vor allem dicht an der
+    Zauberin: Ein Zauber darf dort treffen, ohne dass man ihn sieht (so die Splitter des Eispanzers unter seinen Hüllen).
+  - Nie umgekehrt: Ein Zauber, der sichtbar über einen Gegner geht, trifft ihn auch. Schaden im Takt ist erlaubt.
+  - Der äußere Rand stimmt immer, aus ihm liest man die Reichweite ab.
 - **Zauber unterscheidbar halten (Vorgabe):** Jeder Zauber und jede Evolution fördert eine eigene Spielweise oder Stellung. Die beiden Zauber
   eines Elements haben getrennte Mechaniken:
   - Feuer: Der Feuerball sucht das Gedränge, nur die Feuerwalze lässt den Boden brennen. Der Flammenkreis bleibt liegen, wo er gelegt wird.
