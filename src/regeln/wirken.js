@@ -187,8 +187,9 @@
       const n = w.bunt ? 1 : w.anzahl, laden = w.laden || 0; for (let i = 0; i < n; i++) dazu(S, 'zeiger', id, { w: stunde(S, w, id) + i / n * KREIS, t: PULS * DT - laden, rest: w.dauer + laden, dauer: w.dauer + laden });
       ev.push({ a: w.laden ? 'strahl' : 'tick', tack: (S.folge[id] || 0) % 2 });
     },
-    sonnenrad(S, w, id, ev) {
-      const ab = luecke(S, 'rad', w.anzahl); dazu(S, 'rad', id, { ab, w: zeiger(S, RAD) + ab, sinn: 1, rest: w.dauer, dauer: w.dauer });
+    sonnenrad(S, w, id, ev) {   // Fehlt durch Talente nur noch ein Augenblick bis zum nächsten Einsatz, bleibt es so lange stehen, sonst sähe man es flackern
+      const ab = luecke(S, 'rad', w.anzahl), fehlt = w.takt - w.dauer, bleibt = fehlt >= 0 && fehlt < 0.13 ? w.takt + DT : w.dauer;
+      dazu(S, 'rad', id, { ab, w: zeiger(S, RAD) + ab, sinn: 1, rest: bleibt, dauer: bleibt });
       ev.push({ a: 'strahl' });
     },
     kaleidoskop(S, w, id, ev) {

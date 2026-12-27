@@ -106,7 +106,7 @@
     },
     sonnenrad: {
       name: 'Sonnenrad', element: 'licht', art: 'rund', text: 'Strahlen leuchten auf, drehen sich um dich wie die Speichen eines runden Fensters und verblassen wieder.',
-      werte: zauber({ schaden: 11, takt: 5, anzahl: 3, radius: 156, dauer: 3 }, { schaden: 9 }, { radius: 26 }, { anzahl: 1 }),
+      werte: zauber({ schaden: 10, takt: 5, anzahl: 3, radius: 156, dauer: 3.2 }, { schaden: 9 }, { radius: 26 }, { anzahl: 1 }),
       zeilen: w => [[je('rad'), f0(w.schaden)], ['Strahlen', w.anzahl], ['Umkreis', f0(w.radius)], ['Dreht sich', s(w.dauer)], ['Alle', s(w.takt)]]
     }
   };

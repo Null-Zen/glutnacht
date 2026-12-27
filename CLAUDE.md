@@ -29,6 +29,8 @@
   - Intervall (`warte`): Abstand innerhalb einer Salve. Er ist fest, kein Talent ändert ihn.
   - Dauer (`dauer`): wie lange ein Einsatz wirkt. Langer Atem verlängert sie. Kürzer als der Cooldown: Der Zauber macht Pause. Gleich lang: Er ist ohne
     Pause da, so Gewitterwolke, Auge des Sturms, Klingenmühle und Flammenkreis, ihre Grundwerte sind darum genau gleich. Länger: Einsätze überlappen.
+    Bei Dauerangriffen ist eine Pause entweder gar nicht da oder deutlich, ohne Talente ab etwa einer Sekunde. Winzige sehen wie ein Fehler aus. Beim Sonnenrad und der
+    Mittagssonne schließen Langer Atem und Flinke Finger sie nach und nach, voll ausgebaut (3,2 s Dauer, 5 s Cooldown) scheinen sie ohne Pause.
   - Trefferabstand (`SPERRE` in `src/regeln/zauber.js`, auf der Karte „Schaden je“): Wer eine Fläche berührt, wird sofort getroffen, danach ist er so lange sicher.
     Jeder Gegner und jeder Einsatz zählt für sich, nie setzt etwas alle zugleich zurück. Kein Talent ändert ihn.
   - Was überlappt, muss man sehen: Der neue Einsatz kreist mitten in der größten Lücke (`luecke`). Gibt es keine Lücken wie beim Auge des Sturms, sieht man

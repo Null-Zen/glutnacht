@@ -186,8 +186,8 @@
         const q = auftauchen(p, 4) * beginnen(p, 5), f = elementVon(p); flach(strudelbild(f), x, y, p.r * (0.7 + 0.3 * q), uhr * 5, (p.folgt ? 0.32 : 0.75) * q);
       },
       strahl(S, p, w, M) { band(M.x, M.y, p.w, 4, Wi.STRAHL * 0.7 * beginnen(p, 10), w.radius, LASER, 0.92 * auftauchen(p, 6)); },
-      rad(S, p, w, M) {   // geht auf, dreht sich und verblasst
-        const q = auftauchen(p, 2) * beginnen(p, 4), g = winkel(p, M.a), sonne = w.form === 'mittagssonne' && !p.klein; if (sonne && gleiche(S, p)[0] === p) flach(sonnenbild(), M.x, M.y, w.radius * (0.7 + 0.3 * beginnen(p, 4)), -g * 0.5, 0.72 * q);
+      rad(S, p, w, M) {   // geht auf, dreht sich und verblasst, außer das nächste schließt direkt an
+        const q = dabei(S, p, 4, 2), g = winkel(p, M.a), sonne = w.form === 'mittagssonne' && !p.klein; if (sonne && gleiche(S, p)[0] === p) flach(sonnenbild(), M.x, M.y, w.radius * (0.7 + 0.3 * (nahtlos.get(p) ? 1 : beginnen(p, 4))), -g * 0.5, 0.72 * nurEiner(S, p, 4, 2));
         for (let i = 0; i < w.anzahl; i++) band(M.x, M.y, g + i / w.anzahl * VOLL, p.klein ? 4 : sonne ? 78 : 30, w.radius * (sonne ? 0.8 : 1), sonne ? 7 : 9, sonne ? MITTAG : SONNE, 0.9 * q, false, sonne);
       },
       muster(S, p, w, M) {   // Kaleidoskop: Die Scherben fügen sich von innen nach außen und klappen am Ende wieder zu

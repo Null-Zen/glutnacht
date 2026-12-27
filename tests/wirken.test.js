@@ -192,6 +192,12 @@ test('Sonnenuhr: Der Strahl steht still, geht mit ihr und springt bei jedem Schl
 test('Sonnenrad: leuchtet auf, trifft rundum und macht Pause', () => {
   const s = feld('sonnenrad', { rang: 1, gegner: ringsum }); let an = 0; lauf(s, 20, S => { an += S.wirkungen.some(p => p.art === 'rad') / 600; }); assert.ok(s.nacht.gegner.every(e => weh(e) > 0)); assert.ok(an > 0.5 && an < 0.7, 'leuchtet nicht dauernd: ' + an);
 });
+test('Sonnenrad und Mittagssonne: Ohne Talente eine klare Pause, mit vollen gar keine, und nie eine so kurze, dass sie flackern', () => {
+  for (const [form, rang] of [['sonnenrad', 1], ['sonnenrad', 4], ['mittagssonne', 4], ['mittagssonne', 8]]) for (const zaubertempo of [0, 1, 2, 3, 4, 5]) for (const dauer of [0, 1, 2, 3, 4, 5]) {
+    const s = feld(form, { rang, talente: { zaubertempo, dauer } }), pausen = new Set(); let leer = 0; lauf(s, 1); lauf(s, 24, S => { if (S.wirkungen.some(p => p.art === 'rad')) { if (leer) pausen.add(leer); leer = 0; } else leer++; });
+    const kurz = Math.min(...pausen), was = `${form} ${rang} ${zaubertempo} ${dauer}: ${[...pausen]}`; assert.ok(kurz > 3, was); if (zaubertempo + dauer === 0) assert.ok(kurz > 30, was); if (zaubertempo + dauer === 10) assert.equal(pausen.size, 0, was);
+  }
+});
 test('Geisterklinge und Mondsichel: Der Hieb trifft im Bogen und stößt zurück, die Sichel trifft hin und zurück', () => {
   let s = feld('geisterklinge', { rang: 1, gegner: [[70, 0, leicht], [-90, 0]] }); lauf(s, 0.6); assert.ok(weh(s.nacht.gegner[0]) > 0 && s.nacht.gegner[0].x > 80); assert.equal(weh(s.nacht.gegner[1]), 0, 'nicht hinter ihr');
   s = feld('mondsichel', { rang: 1, gegner: [[0, -120]] }); werte(s).takt = 1e3; const n = lauf(s, 3).filter(e => e.a === 'schaden').length; assert.equal(n, 2); assert.equal(s.nacht.wirkungen.length, 0, 'wieder gefangen');
