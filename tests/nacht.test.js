@@ -108,8 +108,8 @@ test('Alles zugleich: erst das Fenster, dann die Aufstiege, dann die Truhe', () 
   const s = stille(6), S = s.nacht; S.erf = N.bedarf(1) + N.bedarf(2); setzen(s, { raenge: { feuerball: 4 }, orte: [{ art: 'truhe', x: 0, y: 0, segen: '' }, offenesFenster()] }); N.schritt(s, still); const folge = []; while (S.phase === 'karten') { folge.push(S.aus); N.waehlen(s, 0); } assert.deepEqual(folge, ['fenster', 'aufstieg', 'aufstieg', 'truhe']); assert.equal(S.stufe, 3);
 });
 
-test('Fenster: in Minute 2, 4, 6 und 8 je eines, weit draußen. Weit zurückgelassen leuchtet es anderswo wieder auf', () => {
-  assert.deepEqual(N.REGIE.filter(r => r[1] === 'fenster').map(r => r[0]), [2, 4, 6, 8]); assert.deepEqual([N.FENSTER.waechter.length, N.FENSTER.leben.length], [4, 4]);
+test('Fenster: in Minute 2, 4, 7 und 10 je eines, weit draußen. Weit zurückgelassen leuchtet es anderswo wieder auf', () => {
+  assert.deepEqual(N.REGIE.filter(r => r[1] === 'fenster').map(r => r[0]), [2, 4, 7, 10]); assert.deepEqual([N.FENSTER.waechter.length, N.FENSTER.leben.length], [4, 4]);
   for (let i = 0; i < 20; i++) { const [, S, o] = mitFenster(i), d = Math.hypot(o.x - S.x, o.y - S.y); assert.ok(d >= N.FENSTER.von - 1 && d <= N.FENSTER.bis + 1); assert.ok(Zb.ELEMENTE[o.element]); assert.equal(o.birgt, ''); }
   const [s, S, o] = mitFenster(3), ort = [o.x, o.y]; S.x = o.x + N.FENSTER.fern - 9; S.y = o.y; N.schritt(s, still); assert.deepEqual([o.x, o.y], ort, 'noch nah genug'); S.x += 20; N.schritt(s, still); assert.notDeepEqual([o.x, o.y], ort); assert.ok(Math.hypot(o.x - S.x, o.y - S.y) <= N.FENSTER.bis + 1);
 });

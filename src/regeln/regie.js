@@ -2,19 +2,21 @@
 (function (G) {
   'use strict';
   const Z = G.Zufall, F = G.Feld, { Zauber, Heldin } = G, { DT, laenge, BREITE, SICHT_X, SICHT_Y } = F;
-  const SCHRITTE = 30, DAUER = 660;     // Der Endgegner kommt nach 11 Minuten
+  const SCHRITTE = 30, DAUER = 900;     // Der Endgegner kommt nach 15 Minuten
   const MENGE = 440;                    // so viele Gegner stehen höchstens im Feld
   const minute = S => S.zeit / SCHRITTE / 60;
 
   // Wie die Nacht schwerer wird. Zwischen den Zeilen steigt alles gleichmäßig an, danach gilt die letzte weiter
+  // Ab Minute 4 wächst vor allem das Leben der Gegner: Wer stärker geworden ist, merkt es daran, und wer noch keine Talente hat, scheitert eher
   //  Minute, Leben, Schaden, Tempo, höchstens zugleich, neue je Welle
   const VERLAUF = [
     [0, 0.85, 0.3, 0.7, 14, 3.2],
     [2.5, 2.4, 0.9, 0.95, 98, 7.4],
-    [5, 11, 1.6, 1, 170, 11.8],
-    [7.5, 74, 2.7, 1.06, 260, 16.5],
-    [10, 300, 3.5, 1.12, 330, 21],
-    [12, 540, 4.2, 1.15, 330, 25]];
+    [4, 7.5, 1.3, 0.98, 141, 10],
+    [5.5, 16.5, 1.6, 1, 170, 11.8],
+    [9.5, 111, 2.7, 1.06, 260, 16.5],
+    [13.5, 450, 3.5, 1.12, 330, 21],
+    [16.5, 810, 4.2, 1.15, 330, 25]];
   const WELLE = 0.8;         // Sekunden zwischen zwei Wellen
   function verlauf(m) {
     let i = 1; while (i < VERLAUF.length - 1 && m > VERLAUF[i][0]) i++;
@@ -29,18 +31,18 @@
   const ARTEN = {
     daemon: { leben: 11, v: 54, s: 8, r: 13, glut: 1, ab: 0, haeufig: [10, 0] },
     fledermaus: { leben: 6, v: 88, s: 5, r: 10, glut: 1, ab: 0.6, haeufig: [5, 0] },
-    succubus: { leben: 24, v: 53, s: 11, r: 13, glut: 3, ab: 1.8, haeufig: [1, 0.2] },
-    gargoyle: { leben: 52, v: 39, s: 20, r: 18, glut: 4, ab: 2.6, haeufig: [0.5, 0.5] },
-    vampir: { leben: 48, v: 69, s: 14, r: 14, glut: 1, wucht: 1.5, zerfall: 2, ab: 4.4, haeufig: [0.5, 0.45] },
+    succubus: { leben: 24, v: 53, s: 11, r: 13, glut: 3, ab: 1.8, haeufig: [1, 0.15] },
+    gargoyle: { leben: 52, v: 39, s: 20, r: 18, glut: 4, ab: 2.6, haeufig: [0.5, 0.37] },
+    vampir: { leben: 48, v: 69, s: 14, r: 14, glut: 1, wucht: 1.5, zerfall: 2, ab: 4.4, haeufig: [0.5, 0.33] },
     engel: { leben: 36000, v: 50, s: 19, r: 36, glut: 0, wucht: 1.6 }
   };
   // Anführer tragen eine Eigenart. Namen haben Gegner im Spiel nicht, ihr Aussehen genügt.
   const EIGENART = ['flink', 'dornig', 'eisig'];
   const ANFUEHRER = { leben: 15, schaden: 1.7, tempo: 1.1, flink: 1.7, groesse: 1.6 };
   const VERGESSEN = 2 * BREITE;   // so weit weg verschwinden Schreine und ganze Fenster. Ein neuer Schrein verdrängt nie einen alten
-  // Der Takt der Nacht: [Minute, was]. In jeder ungeraden Minute ein Anführer mit Truhe, in jeder geraden ein Fenster, dazwischen Schwärme und Kreise
-  const REGIE = [[1, 'anfuehrer'], [1.5, 'schwarm'], [2, 'fenster'], [2.6, 'kreis'], [3, 'anfuehrer'], [4, 'fenster'], [4.5, 'schwarm'], [5, 'anfuehrer'],
-    [6, 'fenster'], [6.5, 'kreis'], [7, 'anfuehrer'], [7.6, 'schwarm'], [8, 'fenster'], [9, 'anfuehrer'], [9.8, 'kreis'], [DAUER / 60, 'endgegner']];
+  // Der Takt der Nacht: [Minute, was]. Anführer mit Truhe und Fenster wechseln sich ab, dazwischen Schwärme und Kreise. Nach Minute 4 liegt mehr Luft dazwischen
+  const REGIE = [[1, 'anfuehrer'], [1.5, 'schwarm'], [2, 'fenster'], [2.6, 'kreis'], [3, 'anfuehrer'], [4, 'fenster'], [5, 'schwarm'], [6, 'anfuehrer'],
+    [7, 'fenster'], [8, 'kreis'], [9, 'anfuehrer'], [9.7, 'schwarm'], [10, 'fenster'], [12, 'anfuehrer'], [13.3, 'kreis'], [DAUER / 60, 'endgegner']];
   // Einkreisung: Gargoyles stehen Schulter an Schulter im Kreis, der sich langsam zuzieht. Sie lassen sich nicht beiseiteschieben, die
   // Zauberin muss sich eine Lücke schlagen. Ist sie draußen oder der Kreis eng, löst er sich auf und jeder läuft wieder für sich.
   // von, bis: Umkreis am Anfang und am Ende, zu: wie schnell er schrumpft, tempo: wie schnell jeder auf seinen Platz rückt,

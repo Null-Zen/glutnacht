@@ -332,7 +332,7 @@
     const da = (x, y, r) => x > X - hb - r && x < X + hb + r && y > Y - ho - r && y < Y + hu + r;
 
     for (let i = Math.floor((X - hb - 20) / KACHEL); i * KACHEL < X + hb + 20; i++) for (let j = Math.floor((Y - ho - 20) / KACHEL); j * KACHEL < Y + hu + 20; j++) cx.drawImage(B.boden.c, i * KACHEL, j * KACHEL, KACHEL + 0.6, KACHEL + 0.6);
-    const morgen = Math.max(0, Math.min(1, (N.minute(S) - 6) / 4));
+    const morgen = Math.max(0, Math.min(1, (N.minute(S) - N.DAUER / 60 + 5) / 4));
     cx.globalCompositeOperation = 'lighter';
     if (morgen) { cx.fillStyle = 'rgba(190,70,60,' + 0.16 * morgen + ')'; cx.fillRect(X - hb - 20, Y - ho - 20, 2 * hb + 40, ho + hu + 40); }
     cx.globalAlpha = 0.34 + 0.03 * Math.sin(uhr * 3); st(B.licht, X, Y); cx.globalAlpha = 1;

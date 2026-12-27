@@ -56,7 +56,7 @@ if (!isMainThread) {
       console.log('  Erlitten  ' + Object.entries(l).sort((a, b) => b[1].s - a[1].s).map(([q, o]) => `${q} ${Math.round(100 * o.s / summe)} % (${Math.round(o.s / o.n)} je Treffer, ${o.tot} Tode)`).join('  '));
     }
     // Wann endet die Nacht? Je Minute, wie viele Nächte dort verloren gingen
-    console.log('\nVerloren je Minute: ' + Array.from({ length: 13 }, (_, i) => i + ': ' + alle.filter(x => !x.sieg && Math.floor(x.min) === i).length).join('  '));
+    console.log('\nVerloren je Minute: ' + Array.from({ length: G.Nacht.DAUER / 60 + 2 }, (_, i) => i + ': ' + alle.filter(x => !x.sieg && Math.floor(x.min) === i).length).join('  '));
     const erste = Object.values(aus).map(b => b.map(r => r[0])).flat();
     console.log(`\nErste Nacht: Ø ${mittel(erste, x => x.min, 1)} min`);
     // Was die Gestalten leisten: Anteil am Schaden, 1 = genau so viel wie die anderen wachen Zauber zur selben Zeit

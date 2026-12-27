@@ -35,13 +35,14 @@
 - **Drei Quellen, klar getrennt** (`src/regeln/karten.js`): Der Aufstieg weckt Zauber und gibt Ränge. Truhen der Anführer geben Linsen.
   Fenster geben Evolutionen. Beim Aufstieg weckt mindestens eine Karte etwas Neues, solange ein Platz frei ist, und eine stärkt einen der
   beiden Zauber, die am weitesten sind. In einer Truhe liegen drei verschiedene Linsen.
-- **Eine Nacht** dauert 11 Minuten, dann kommt der Endgegner (`REGIE` in `src/regeln/regie.js`).
-  - Zerbrochene Fenster in Minute 2, 4, 6 und 8. Mit einem reifen Zauber erwacht dort ein Wächter, jeder stärker als der letzte. Er
+- **Eine Nacht** dauert 15 Minuten, dann kommt der Endgegner (`REGIE` in `src/regeln/regie.js`). Nach Minute 4 wird der Anstieg ruhiger.
+  Ohne Talente und Evolutionen darf man recht schnell scheitern, umso mehr spürt man, wie man Nacht für Nacht länger durchhält.
+  - Zerbrochene Fenster in Minute 2, 4, 7 und 10. Mit einem reifen Zauber erwacht dort ein Wächter, jeder stärker als der letzte. Er
     verfolgt die Zauberin wie ein Anführer und kehrt nie zurück. Ist er besiegt, setzt sich das Fenster zusammen, und man wählt: beide
     Evolutionen eines reifen Zaubers, dazu eine eines zweiten. Ohne reifen Zauber wartet es. Fenster verfallen nie, sie rücken nach. Kann
     sich nichts mehr entwickeln, bleibt eine Truhe.
-  - Anführer mit Truhe in Minute 1, 3, 5, 7 und 9.
-  - Einkreisung in Minute 2,6, 6,5 und 9,8: ein dichter Kreis aus Gargoyles, der sich langsam zuzieht. Sie lassen sich als einzige Gegner nicht
+  - Anführer mit Truhe in Minute 1, 3, 6, 9 und 12.
+  - Einkreisung in Minute 2,6, 8 und 13,3: ein dichter Kreis aus Gargoyles, der sich langsam zuzieht. Sie lassen sich als einzige Gegner nicht
     beiseiteschieben, man schlägt sich eine Lücke. Ist die Zauberin draußen oder der Kreis eng, löst er sich auf.
   - Solange ein Wächter zerspringt, steht das Spiel still. Die Verwandlung wirft alle ringsum zurück und schützt die Zauberin kurz.
 - **Zauber schlicht halten (Vorgabe):** Gezeigt wird nur, was wirkt: die Schadenszone und das, woraus der Schaden kommt (Wolke, Schwert,

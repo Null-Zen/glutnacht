@@ -19,12 +19,8 @@ Besprochen, aber noch nicht gebaut.
   nächsten Level. Schlüssel gibt es nie für Gold. Mitternacht und Schwarznacht werden dafür eigene Level statt nur
   schwererer Nächte. Das kommt erst, wenn Zwielicht sich gut spielt. Bis dahin bleiben beide, wie sie sind.
   Beim Bauen die Gegner dort neu einstellen, sie stammen noch aus der Zeit vor dem Neubau.
-- **Länge der Nacht (Frage des Nutzers vom 27.12.2026, noch nicht freigegeben):** 11 Minuten sind ihm zu kurz und hektisch, 15 oder 20 stehen zur
-  Wahl. Von ihm: Wer noch keine Evolutionen und Talente hat, darf weiterhin recht schnell scheitern, das verstärkt das Gefühl, besser zu werden.
-  - Vorschlag: erst 15. Die ersten 4 Minuten bleiben, danach steigt alles langsamer an, Fenster und Anführer rücken weiter auseinander.
-  - Gemessen mit der Test-KI, je 24 Nächte zu 15 Minuten: Wird der Anstieg nur flacher, gewinnt sie auch ohne Talente 13. Haben die Gegner ab
-    Minute 4 dazu die Hälfte mehr Leben, sind es ohne Talente 7 und mit vielen Talenten 16. Mehr Schaden der Gegner trennt die beiden nicht.
-  - 20 Minuten erst, wenn es mehr zu holen gibt, denn die Zauber sind vorher ausgereift.
+- **Nacht mit 20 Minuten:** Seit dem 27.12.2026 dauert sie 15 statt 11. 20 erst, wenn es mehr zu holen gibt, denn die Zauber sind vorher
+  ausgereift. Gemessen mit der Test-KI: Mehr Leben der Gegner trennt Anfänger von Fortgeschrittenen, mehr Schaden nicht.
 - **Zauber nach und nach freischalten (vom Nutzer, 27.12.2026, für später):** Zum Testen sind im Zwielicht alle da. Später gibt es im ersten
   Level nur einen Teil der Zauber und Evolutionen, die übrigen kommen mit den nächsten Leveln, vier Level sollten rechnerisch aufgehen. Jede
   Stufe braucht einen Mix aus verschiedenen Mechaniken.
