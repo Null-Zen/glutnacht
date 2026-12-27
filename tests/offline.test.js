@@ -17,6 +17,7 @@ test('Offline spielen, danach aktualisieren, Spielstand bleibt', { skip: ART !==
     bauen(ordner, 'v2'); await an(); await lesen(() => { document.dispatchEvent(new Event('visibilitychange')); }); await p.waitForFunction(() => Glutnacht.App.A.fassungNeu);
     assert.equal(await p.locator('[data-tat=erneuern]').count(), 0); await tippen('[data-tat=pause]'); await tippen('[data-tat=insLager]'); await tippen('[data-tat=erneuern]');
     await p.waitForFunction(() => globalThis.Glutnacht && Glutnacht.FASSUNG === 'v2' && Glutnacht.App); await bereit(); assert.equal(await lesen(() => Glutnacht.App.A.stand.profil.gold), 777); assert.ok(await lesen(() => Glutnacht.App.A.stand.nacht.zeit) > 0); assert.equal(await p.locator('[data-tat=erneuern]').count(), 0);
-    await p.waitForFunction(async () => (await caches.keys()).length === 1); await aus(); await p.reload(); await bereit(); assert.equal(await lesen(() => Glutnacht.FASSUNG), 'v2', 'auch offline die neue');
+    // Erst wenn die neue Fassung fertig eingerichtet ist, geht das Netz weg. Mitten im Einrichten blieb das Neuladen in Chromium selten hängen
+    await p.waitForFunction(async () => { const r = await navigator.serviceWorker.getRegistration(), l = await caches.keys(); return !r.installing && !r.waiting && r.active.state === 'activated' && l.length === 1; }); await aus(); await p.reload(); await bereit(); assert.equal(await lesen(() => Glutnacht.FASSUNG), 'v2', 'auch offline die neue');
   } finally { await s.ende(); server.closeAllConnections(); server.close(); fs.rmSync(ordner, { recursive: true, force: true }); }
 });
