@@ -44,6 +44,11 @@
   - Einkreisung in Minute 2,6, 6,5 und 9,8: ein dichter Kreis aus Gargoyles, der sich langsam zuzieht. Sie lassen sich als einzige Gegner nicht
     beiseiteschieben, man schlägt sich eine Lücke. Ist die Zauberin draußen oder der Kreis eng, löst er sich auf.
   - Solange ein Wächter zerspringt, steht das Spiel still. Die Verwandlung wirft alle ringsum zurück und schützt die Zauberin kurz.
+- **Zauber schlicht halten (Vorgabe):** Gezeigt wird nur, was wirkt: die Schadenszone und das, woraus der Schaden kommt (Wolke, Schwert,
+  Kristall). Außerhalb der Schadenszone kein Schein, kein Nachleuchten, kein Abdunkeln des Bodens und keine Hilfslinien an den Grenzen.
+  Ein- und Ausblenden ist erlaubt.
+- **Zauber unterscheidbar halten (Vorgabe):** Jeder Zauber und jede Evolution fördert eine eigene Spielweise oder Stellung. Die beiden Zauber
+  eines Elements haben getrennte Mechaniken.
 - **Entdecken:** Eine Evolution gilt als entdeckt, sobald man sie einmal gewählt hat. Man braucht das nicht, um sie wieder zu bekommen, es
   füllt das Zauberbuch und bringt einmal Gold. Unentdeckte liegen etwas öfter auf den Karten. Lager und Pause verraten sie nicht. Im Lager
   wird nichts festgelegt, was die Wahl in der Nacht einschränkt.

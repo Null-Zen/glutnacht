@@ -11,6 +11,10 @@ Besprochen, aber noch nicht gebaut.
     wirkt. Der Strahl der Sonnenuhr schießt wie ein Laser aus der Zauberin, das Sonnenrad blendet sich ein und aus.
   - Vorschlag: Leuchtfeuer wechselt zur Sonnenuhr und tickt, Kaleidoskop wechselt zum Sonnenrad und wird ein nahes Muster,
     das alle paar Sekunden umspringt. Regenbogen entfällt.
+- **Alle Zauber entrümpeln und trennen (Vorgabe vom Nutzer, 27.12.2026, Umsetzung noch nicht freigegeben):** Die Regeln dazu stehen in CLAUDE.md.
+  - Vorschlag: Vier Evolutionen legen einen Ring um sie, drei füllen einen Kreis. Klingensturm schießt seine Schwerter gerade hinaus, der
+    Flammenkreis bleibt liegen, wo er gelegt wurde, das Polarlicht zieht als Vorhang übers Feld, brennenden Boden hinterlässt nur die Feuerwalze.
+  - Vorschlag nach der Auswertung: Rote Steine bringen 39 bis 54 % der Glut, das ist zu viel.
 - **Nach dem Neubau (12 Zauber, 24 Evolutionen, ein Linsenplatz) beobachten:**
   - Wird es mit sechs Zaubern zugleich zu voll auf dem Bild? Dann bleibt es bei fünf Plätzen (`PLAETZE` in `src/regeln/zauber.js`).
   - Vier Fenster je Nacht: Sind die Wächter stark genug, dass die Verwandlung verdient ist, und schwach genug, dass man sich hintraut?
