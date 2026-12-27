@@ -120,6 +120,15 @@ test('Zwei Wogen rollen in voller Breite los, ab drei gehen sie als geschlossene
     assert.equal(vor, w.radius);
   }
 });
+test('Sonnenuhr, Prisma und Leuchtfeuer teilen sich einen Zeitplan: alle zwei Ränge gleich viel schneller, und Boni treffen alle gleich', () => {
+  const runde = (form, rang, zaubertempo, linse) => {   // im Spiel gemessen, über drei Runden
+    const s = feld(form, { rang, linse, gegner: [[90, 0]] }), S = s.nacht, l = []; S.W.zauber.sonnenuhr = Zb.werte(form, rang, Object.assign({}, S.W, { zaubertempo }), linse); S.gegner[0].starr = 1e9;
+    let f = 0; for (let i = 0; i < 1000; i++) { S.leben = S.W.leben * 0.5; N.schritt(s, ruhe); if ((S.folge.sonnenuhr || 0) !== f) { f = S.folge.sonnenuhr; l.push(i); } } const n = 12 / S.W.zauber.sonnenuhr.stunden * 3; assert.ok(l.length > n, form + ' ' + l.length); return (l[n] - l[0]) / 90;
+  };
+  [6.8, 6.8, 6, 6].forEach((soll, i) => assert.ok(Math.abs(runde('sonnenuhr', i + 1, 0) - soll) < 0.02, 'Sonnenuhr Rang ' + (i + 1) + ' ' + runde('sonnenuhr', i + 1, 0)));
+  for (const evo of ['prisma', 'leuchtfeuer']) [6, 5.2, 5.2, 4.4, 4.4].forEach((soll, i) => assert.ok(Math.abs(runde(evo, i + 4, 0) - soll) < 0.02, `${evo} Rang ${i + 4} ${runde(evo, i + 4, 0)}`));
+  for (const linse of [undefined, 'zwillingslinse', 'wagnislinse']) for (const tempo of [0, 0.04, 0.12, 0.2, 0.35]) { const a = runde('sonnenuhr', 4, tempo, linse); for (const evo of ['prisma', 'leuchtfeuer']) { const b = runde(evo, 4, tempo, linse); assert.ok(Math.abs(a - b) < 0.04, `${evo} ${linse} ${tempo}: ${a} ${b}`); } if (!linse) assert.ok(Math.abs(a - 6 / (1 + tempo)) < 0.03, `${tempo}: ${a}`); }
+});
 test('Flutwelle: schwemmt Gegner fort', () => { const s = feld('flutwelle', { gegner: [[90, 0, leicht]] }); lauf(s, 1.5); assert.ok(s.nacht.gegner[0].x > 200, 'weit weg: ' + s.nacht.gegner[0].x); });
 test('Sonnenuhr: Der Strahl steht still, geht mit ihr und springt bei jedem Schlag eine Stunde weiter, ohne einen auszulassen', () => {
   for (const [form, sprung] of [['sonnenuhr', 1], ['prisma', 1], ['leuchtfeuer', 2]]) {

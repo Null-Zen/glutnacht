@@ -10,7 +10,7 @@
   const BAHN = 185, UMLAUF = { wolke: 0.85, wurf: 0.63 };
   // Alle Strahlen der Sonnenuhr stehen immer genau auf einer der zwölf Stunden, die erste ist oben. S.folge zählt die Einsätze. Sie rückt je Einsatz
   // eine Stunde weiter, das Leuchtfeuer zwei: jede Runde auf 12, 2, 4, 6, 8 und 10
-  const stunde = (S, w, id) => (S.folge[id] || 0) * (w.laden ? 2 : 1) * KREIS / 12 - KREIS / 4;
+  const stunde = (S, w, id) => (S.folge[id] || 0) * (w.stunden || 1) * KREIS / 12 - KREIS / 4;
   const vorn = S => Math.atan2(S.ly, S.lx), zeiger = (S, tempo) => S.zeit * DT * tempo;
   const FAECHER = 2.6;   // so breit streuen die Mondsplitter, von der Zauberin fort
   const ZANGE = 185, WOGE = 235, SPLITTER = 330;          // so weit draußen beginnen die Wogen der Sturmflut, Tempo von Wogen und Eissplittern
@@ -443,7 +443,8 @@
     for (const id in S.W.zauber) {
       const w = S.W.zauber[id]; L.nebenher(S, w, id); if (w.schichten) wachsen(S, w, ev);
       S.takt[id] = (S.takt[id] == null ? 0.4 : S.takt[id]) - DT * L.tempo(S, w); if (S.takt[id] <= ANSAUGEN) L.strudeln(S, w, id, ev);
-      if (S.takt[id] <= 0) S.takt[id] = EINSATZ[w.form](S, w, id, ev) ? L.pause(S, w, id) : 0.15;
+      // stunden: Was der letzte Schritt zu viel war, zählt schon für den nächsten Schlag. So stimmt die Dauer einer Runde auch mit krummen Werten durch Talente
+      if (S.takt[id] <= 0) { const rest = w.stunden ? Math.max(S.takt[id], -DT) : 0; S.takt[id] = EINSATZ[w.form](S, w, id, ev) ? L.pause(S, w, id) + rest : 0.15; }
     }
   }
   // Eispanzer: Schicht um Schicht wächst nach. S.panzer: wie viele gerade da sind

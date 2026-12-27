@@ -29,6 +29,9 @@
     return w;
   };
   const zauber = (...l) => wachsen(1, ...l), evolution = (...l) => wachsen(REIF, ...l);
+  // Umlauf von Sonnenuhr, Prisma und Leuchtfeuer: stunden: so viele rückt ein Schlag weiter, takt: ganze Spielschritte je Stunde (30 sind eine Sekunde).
+  // Alle drei teilen sich einen Zeitplan, der alle zwei Ränge gleich viel schneller wird: 17, 15, 13, 11 Schritte je Stunde, also 6,8, 6, 5,2 und 4,4 Sekunden je Runde
+  const jeStunde = (schritte, stunden) => schritte * stunden / 30, runde = w => ['Eine Runde', s(w.takt * 12 / w.stunden)];
 
   // Alle teilen sich dieselben Werte, damit Talente und Linsen überall gleich gelten:
   //   schaden, takt: Sekunden bis zum nächsten Einsatz, anzahl: wie viele je Einsatz, radius: Umkreis oder Breite, dauer: Sekunden
@@ -73,8 +76,8 @@
     },
     sonnenuhr: {
       name: 'Sonnenuhr', element: 'licht', art: 'bahn', text: 'Ein Strahl schießt weit aus dir heraus und rückt Schlag auf Schlag weiter wie ein Sekundenzeiger.',
-      werte: zauber({ schaden: 13, takt: 0.6, anzahl: 1, radius: 12, dauer: 0.36 }, { schaden: 7 }, { takt: -0.12 }, { anzahl: 1 }),
-      zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Zeiger', w.anzahl], ['Breite', f0(w.radius * 2)], ['Leuchtet', s(w.dauer)], ['Alle', s(w.takt)]]
+      werte: zauber({ schaden: 13, takt: jeStunde(17, 1), stunden: 1, anzahl: 1, radius: 12, dauer: 0.36 }, { schaden: 7 }, { takt: -jeStunde(2, 1) }, { anzahl: 1 }),
+      zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Zeiger', w.anzahl], ['Breite', f0(w.radius * 2)], ['Leuchtet', s(w.dauer)], runde(w)]
     },
     mondsichel: {
       name: 'Mondsichel', element: 'klinge', art: 'bahn', text: 'Sicheln wirbeln hinaus und kehren zurück. Sie treffen auf beiden Wegen.',
@@ -193,13 +196,13 @@
     // ---------- Licht ----------
     prisma: {
       name: 'Prisma', von: 'sonnenuhr', art: 'bahn', text: 'Der Strahl bricht sich in Farben: Rot brennt, Blau bremst, Violett springt über, Grün weiht, Gold trifft doppelt.',
-      werte: evolution({ schaden: 46, takt: 0.8, anzahl: 3, radius: 13, dauer: 0.5, bunt: 1 }, { schaden: 16 }, { anzahl: 1 }, { takt: -0.12 }, { schaden: 30, anzahl: 1 }),
-      zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Farben', w.anzahl], ['Breite', f0(w.radius * 2)], ['Leuchtet', s(w.dauer)], ['Alle', s(w.takt)]]
+      werte: evolution({ schaden: 33, takt: jeStunde(15, 1), stunden: 1, anzahl: 3, radius: 13, dauer: 0.36, bunt: 1 }, { schaden: 9, takt: -jeStunde(2, 1) }, { anzahl: 1 }, { takt: -jeStunde(2, 1) }, { schaden: 16, anzahl: 1 }),
+      zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Farben', w.anzahl], ['Breite', f0(w.radius * 2)], ['Leuchtet', s(w.dauer)], runde(w)]
     },
     leuchtfeuer: {
       name: 'Leuchtfeuer', von: 'sonnenuhr', art: 'bahn', text: 'Lädt sich auf und entfesselt einen gewaltigen Strahl, der in großen Sprüngen weiterrückt. Wen er blendet, der bleibt stehen.',
-      werte: evolution({ schaden: 76, takt: 0.89, anzahl: 1, radius: 36, dauer: 0.45, laden: 0.25, starr: 0.6 }, { schaden: 28 }, { radius: 8 }, { takt: -0.15 }, { schaden: 56 }),
-      zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Strahlen', w.anzahl], ['Breite', f0(w.radius * 2)], ['Blendet', s(w.starr)], ['Leuchtet', s(w.dauer)], ['Alle', s(w.takt)]]
+      werte: evolution({ schaden: 76, takt: jeStunde(15, 2), stunden: 2, anzahl: 1, radius: 36, dauer: 0.45, laden: 0.25, starr: 0.6 }, { schaden: 28, takt: -jeStunde(2, 2) }, { radius: 8 }, { takt: -jeStunde(2, 2) }, { schaden: 56 }),
+      zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Strahlen', w.anzahl], ['Breite', f0(w.radius * 2)], ['Blendet', s(w.starr)], ['Leuchtet', s(w.dauer)], runde(w)]
     },
     mittagssonne: {
       name: 'Mittagssonne', von: 'sonnenrad', art: 'rund', text: 'Eine Sonne geht um dich auf und versengt jeden, der dir nahe kommt. Dann geht sie unter, bis zum nächsten Mal.',

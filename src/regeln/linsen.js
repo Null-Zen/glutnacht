@@ -68,9 +68,10 @@
   // ---------- Takt ----------
   const tempo = (S, w) => w.wagnis ? 1 + w.wagnis * (1 - S.leben / S.W.leben) : 1;
   // Die Zeit bis zum nächsten Einsatz. S.nach zählt Einsätze, die sofort folgen, S.folge alle bisherigen, auch für die Sonnenuhr und die Muster des Kaleidoskops
+  // Springt ein Strahl zwei Stunden weiter, wartet er auch hier doppelt so lange. So brauchen Sonnenuhr, Prisma und Leuchtfeuer mit jeder Linse gleich lang für eine Runde
   function pause(S, w, id) {
-    S.folge[id] = (S.folge[id] || 0) + 1; if (w.zwilling && S.folge[id] % 3 === 2) return 0.25;
-    if (S.nach[id] > 0) { S.nach[id]--; return 0.3; }
+    const mal = w.stunden || 1; S.folge[id] = (S.folge[id] || 0) + 1; if (w.zwilling && S.folge[id] % 3 === 2) return 0.25 * mal;
+    if (S.nach[id] > 0) { S.nach[id]--; return 0.3 * mal; }
     return w.takt;
   }
   // Glutlinse: rot: ob es ein Sammelstein war

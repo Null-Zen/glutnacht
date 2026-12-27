@@ -74,6 +74,8 @@
   - Licht: Die Sonnenuhr reicht weit und rückt Schlag auf Schlag weiter, das Sonnenrad ist nah und dreht sich. Beide gehen an und aus.
     Die Strahlen der Sonnenuhr und ihrer Evolutionen stehen immer genau auf einer der zwölf Stunden, auch mit Talenten.
     Das Leuchtfeuer nimmt jede Runde dieselben sechs: 12, 2, 4, 6, 8 und 10 (vom Nutzer).
+    Alle drei teilen sich einen Zeitplan (vom Nutzer): Eine Runde dauert 6,8 Sekunden, ab Rang 3 6, ab Rang 5 5,2 und ab Rang 7 4,4. Die Evolutionen beginnen so
+    schnell, wie die Sonnenuhr aufhört, und Talente und Linsen treffen alle gleich. Neue Werte immer als ganze Spielschritte je Stunde (`jeStunde`).
   - Klinge: Geisterklinge nah, Mondsichel fern. Einen Kranz um sie hat nur die Klingenmühle, der Klingensturm schießt geradeaus.
 - **Entdecken:** Eine Evolution gilt als entdeckt, sobald man sie einmal gewählt hat. Man braucht das nicht, um sie wieder zu bekommen, es
   füllt das Zauberbuch und bringt einmal Gold. Unentdeckte liegen etwas öfter auf den Karten. Lager und Pause verraten sie nicht. Im Lager
