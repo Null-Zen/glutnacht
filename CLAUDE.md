@@ -24,6 +24,8 @@
   `src/regeln/wirken.js`). Höchstens gut ein Drittel der Gestalten sucht. Ein Test prüft das für jede einzelne.
 - **Zeiten eines Zaubers (vom Nutzer):** Jeder hat bis zu vier, jede mit einer einzigen Quelle.
   - Cooldown (`takt`, auf der Karte „Alle“): von Einsatz zu Einsatz. Er läuft immer ab dem Einsatz, egal wie lange der noch wirkt. Flinke Finger verkürzt ihn.
+    Zauber ruhen nie (vom Nutzer): Sie wirken im Cooldown weiter, auch wenn kein Gegner da ist, das macht den Reiz solcher Spiele aus. Nur die Art
+    „Sucht Gegner“ ist ausgenommen, sie wartet auf ein Ziel in Reichweite. Für den Strudel der Strudellinse gilt dasselbe wie für seinen Zauber.
   - Intervall (`warte`): Abstand innerhalb einer Salve. Er ist fest, kein Talent ändert ihn.
   - Dauer (`dauer`): wie lange ein Einsatz wirkt. Langer Atem verlängert sie. Kürzer als der Cooldown: Der Zauber macht Pause. Gleich lang: Er ist ohne
     Pause da, so Gewitterwolke, Auge des Sturms, Klingenmühle und Flammenkreis, ihre Grundwerte sind darum genau gleich. Länger: Einsätze überlappen.

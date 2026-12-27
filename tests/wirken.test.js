@@ -73,6 +73,14 @@ test('Große Wirkungen folgen festen Bahnen oder bleiben bei ihr: Wo die Gegner 
   // Die Woge geht dorthin, wohin sie läuft, und nach hinten
   for (const form of ['flutwelle', 'tsunami']) for (const [x, y] of [[0, -1], [-1, 0]]) { const s = feld(form, { gegner: [[80, 0]] }), S = s.nacht; let l = []; for (let i = 0; i < 90 && !l.length; i++) { N.schritt(s, { x, y }); l = S.wirkungen.filter(p => p.art === 'flut'); } assert.ok(Math.cos(Math.atan2(l[0].vy, l[0].vx) - Math.atan2(y, x)) > 0.95, form); assert.ok(l.length >= 2); }
 });
+test('Nur wer Gegner sucht, wartet auf sie. Alle anderen wirken in ihrem Cooldown immer weiter', () => {
+  for (const form of ALLE) for (const linse of [undefined, 'strudellinse', 'bannlinse', 'seelenlinse']) {
+    const s = feld(form, { linse }), S = s.nacht, id = Zb.grundzauber(form), w = werte(s), sucht = Zb.FORMEN[form].art === 'sucht'; let sieht = 0; const ev = lauf(s, 10, Q => { sieht = Math.max(sieht, Q.wirkungen.length); });
+    assert.equal(S.folge[id] || 0, sucht ? 0 : Math.floor((10 - 0.4) / w.takt + 1e-6) + 1, form + ' ' + linse); assert.equal(sieht > 0, !sucht, form); assert.ok(!ev.some(e => e.a === 'schaden'));
+    if (!sucht || linse) continue;   // steht jemand da, geht es sofort los
+    Object.assign(N.gegnerNeu(S, 'gargoyle', S.x + 60, S.y), { leben: 1e6, voll: 1e6, v: 0, s: 0 }); lauf(s, 0.3); assert.equal(S.folge[id], 1, form);
+  }
+});
 // Wie weit etwas im Bogenmaß gewandert ist
 const gewandert = (S, p, alt) => { const w = Math.atan2(p.y - S.y, p.x - S.x); let d = w - alt; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return [w, d]; };
 test('Die Gewitterwolken wandern in festem Abstand im Uhrzeigersinn um sie, jede Walze rollt ein Stück weiter als die letzte', () => {

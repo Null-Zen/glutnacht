@@ -82,7 +82,6 @@
     l.forEach((a, i) => { const d = (i + 1 < l.length ? l[i + 1] : l[0] + je) - a; if (d > breit + 1e-6) { breit = d; ab = a + d / 2; } });
     return ab % je;
   }
-  const nahe = (S, weite) => naechste(S, 1, weite).length > 0;
   // Ein Blitz springt vom Gegner e aus weiter. weg: woher er kommt
   function kette(S, w, id, e, weg, ev) {
     const traf = [];
@@ -90,77 +89,65 @@
     ev.push({ a: 'kette', weg }); return traf.length;
   }
 
+  // Nur wer Gegner sucht, wartet auf sie: Findet er keinen, gibt er false zurück und versucht es gleich wieder. Alle anderen wirken immer weiter, auch wenn niemand da ist
   const EINSATZ = {
     // ---------- Feuer ----------
     feuerball(S, w, id, ev) {
       const orte = ziele(S, id, w.anzahl, w.radius, 340); if (!orte.length) return false;
       orte.forEach((e, i) => { const n = Math.max(0.1, laenge(e.x - S.x, e.y - S.y) / 400); dazu(S, 'ball', id, { zx: e.x, zy: e.y, rest: n, dauer: n, warte: i * 0.1 }); });
-      ev.push({ a: 'wurf', element: 'feuer' }); return true;
+      ev.push({ a: 'wurf', element: 'feuer' });
     },
     sternenfall(S, w, id) {
       const da = zuSehen(S, 560), sog = offenerStrudel(S, id); if (!da.length) return false;
       for (let i = 0; i < w.anzahl; i++) { const gross = i === w.anzahl - 1, e = sog || Z.waehle(S, da), n = gross ? 0.75 : 0.5; dazu(S, 'stern', id, { x: e.x + Z.zwischen(S, -34, 34), y: e.y + Z.zwischen(S, -34, 34), rest: n, dauer: n, warte: i * 0.09, gross }); }
-      return true;
     },
     feuerwalze(S, w, id, ev) {
-      if (!nahe(S, 430)) return false;
       wuerfe(S, w, id, r => { dazu(S, 'walze', id, { hin: r, vx: Math.cos(r) * 145, vy: Math.sin(r) * 145, rest: w.dauer, dauer: w.dauer, t: 0.2 }); });
-      ev.push({ a: 'wurf', element: 'feuer' }); return true;
+      ev.push({ a: 'wurf', element: 'feuer' });
     },
     feuersturm(S, w, id, ev) {
-      if (!nahe(S, 480)) return false;
       wuerfe(S, w, id, (r, i) => { dazu(S, 'wirbel', id, { hin: r, seite: i % 2 ? -1 : 1, vx: 0, vy: 0, rest: w.dauer, dauer: w.dauer, t: 0.2 }); });
-      ev.push({ a: 'wurf', element: 'feuer' }); return true;
+      ev.push({ a: 'wurf', element: 'feuer' });
     },
     flammenkreis(S, w, id, ev) {
-      if (!nahe(S, w.kreis + 130)) return false;
       const ab = luecke(S, 'walze', w.anzahl); for (let i = 0; i < w.anzahl; i++) dazu(S, 'walze', id, { mx: S.x, my: S.y, ab, w: zeiger(S, ROLLT / w.kreis) + ab + i / w.anzahl * KREIS, rest: w.dauer, dauer: w.dauer });   // der Ring bleibt um diese Stelle
-      ev.push({ a: 'wurf', element: 'feuer' }); return true;
+      ev.push({ a: 'wurf', element: 'feuer' });
     },
     // ---------- Eis ----------
     frostwelle(S, w, id, ev) {
-      if (!nahe(S, w.radius + 10)) return false;
       for (let i = 0; i < w.anzahl; i++) dazu(S, 'welle', id, { r: 0, warte: i * 0.35, mit: true });
-      ev.push({ a: 'welle' }); return true;
+      ev.push({ a: 'welle' });
     },
     eispanzer(S, w, id, ev) {
-      if (!nahe(S, 260)) return false;
       splittern(S, id, S.x, S.y, w.anzahl, { rest: w.dauer, dauer: w.dauer, durch: 3, zurueck: false });
       if (w.wall) {   // Eisfestung: Es steht immer nur ein Wall, der alte schmilzt. Wer drinnen ist, wird hinausgeschleudert
         for (const p of S.wirkungen) if (p.art === 'wall') p.rest = Math.min(p.rest, 0.3);
         dazu(S, 'wall', id, { r: w.wallkreis, rest: w.wall, dauer: w.wall });
         imKreis(S.x, S.y, w.wallkreis + 10, e => { stossen(e, S.x, S.y, w.wallkreis + 48 - laenge(e.x - S.x, e.y - S.y)); });
       }
-      ev.push({ a: 'welle' }); return true;
+      ev.push({ a: 'welle' });
     },
     // ---------- Blitz ----------
     kettenblitz(S, w, id, ev) {
       let nah = naechste(S, 4 + w.anzahl, 340); if (!nah.length) return false;
       const sog = offenerStrudel(S, id); if (sog) { const l = nachbarn(sog.x, sog.y, sog.r, 4 + w.anzahl, []); if (l.length) nah = l; }
       for (let i = 0; i < w.anzahl; i++) { const weg = [[S.x, S.y - 10]], n = kette(S, w, id, Z.waehle(S, nah), weg, ev), [x, y] = weg[weg.length - 1]; einschlag(S, w, id, x, y, n); }
-      return true;
     },
     donnerkeil(S, w, id) {
       const l = zuSehen(S, 620).sort((a, b) => b.leben - a.leben).slice(0, w.anzahl); if (!l.length) return false;
       const sog = offenerStrudel(S, id); if (sog) { const m = nachbarn(sog.x, sog.y, sog.r, 99, []).sort((a, b) => b.leben - a.leben)[0]; if (m) l[0] = m; }
       for (let i = 0; i < w.anzahl; i++) dazu(S, 'keil', id, { nr: l[i % l.length].nr, warte: i * 0.13 });
-      return true;
     },
     donnerschritt(S, w, id) {
-      if (!nahe(S, 460)) return false;
       nachVorn(S, w, r => { for (let k = 0; k < w.schritte; k++) { const d = 50 + k * w.radius * 1.2, a = r + (k % 2 ? 0.1 : -0.1); dazu(S, 'schritt', id, { x: S.x + Math.cos(a) * d, y: S.y + Math.sin(a) * d, warte: 0.02 + k * 0.11, nummer: k }); } });
-      return true;
     },
     gewitterwolke(S, w, id) {
-      if (!nahe(S, BAHN + w.radius)) return false;
       const l = luecke(S, 'wolke', w.anzahl); for (let i = 0; i < w.anzahl; i++) kreisen(S, dazu(S, 'wolke', id, { ab: l + i / w.anzahl * KREIS, rest: w.dauer, dauer: w.dauer }), true);
-      return true;
     },
     polarlicht(S, w, id) {
-      if (!nahe(S, 420)) return false;
-      nachVorn(S, w, r => { const c = Math.cos(r), n = Math.sin(r); dazu(S, 'polar', id, { x: S.x - c * VORHANG.ab, y: S.y - n * VORHANG.ab, vx: c * VORHANG.tempo, vy: n * VORHANG.tempo, rest: w.dauer, dauer: w.dauer }); }); return true;
+      nachVorn(S, w, r => { const c = Math.cos(r), n = Math.sin(r); dazu(S, 'polar', id, { x: S.x - c * VORHANG.ab, y: S.y - n * VORHANG.ab, vx: c * VORHANG.tempo, vy: n * VORHANG.tempo, rest: w.dauer, dauer: w.dauer }); });
     },
-    sturmauge(S, w, id) { if (!nahe(S, w.kreis + w.radius + 40)) return false; dazu(S, 'auge', id, { rest: w.dauer, dauer: w.dauer, t: 0.1 }); return true; },
+    sturmauge(S, w, id) { dazu(S, 'auge', id, { rest: w.dauer, dauer: w.dauer, t: 0.1 }); },
     // ---------- Wasser ----------
     weihwasser(S, w, id, ev) {
       const orte = ziele(S, id, w.anzahl, w.radius, 330), da = []; if (!orte.length) return false;
@@ -172,74 +159,63 @@
         for (let n = 0; n < 6 && da.some(z => laenge(z[0] - x, z[1] - y) < w.radius * 1.2); n++) { const a = heim(da[0]) + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * KREIS / 6; x = da[0][0] + Math.cos(a) * w.radius * 1.4; y = da[0][1] + Math.sin(a) * w.radius * 1.4; }
         da.push([x, y]); dazu(S, 'flasche', id, { zx: x, zy: y, rest: 0.42, dauer: 0.42, warte: i * 0.09 });
       });
-      ev.push({ a: 'wurf', element: 'wasser' }); return true;
+      ev.push({ a: 'wurf', element: 'wasser' });
     },
     // Der Gral versiegt nie. Jeder Einsatz schickt Wellen durch ihn hindurch
     gral(S, w, id, ev) {
       const da = S.wirkungen.find(p => p.art === 'quelle'), rest = w.takt + 0.5;
       if (da) { da.rest = da.dauer = rest; } else { dazu(S, 'quelle', id, { rest, dauer: rest }); ev.push({ a: 'quelle', x: S.x, y: S.y }); }
       for (let i = 0; i < w.anzahl; i++) dazu(S, 'puls', id, { warte: i * 0.2, rest: 0.45, dauer: 0.45, los: false });
-      return true;
     },
     geysire(S, w, id) {
       const orte = ziele(S, id, w.anzahl, w.radius, 380); if (!orte.length) return false;
       orte.forEach((e, i) => { const d = Z.zwischen(S, 0, 14), a = Z.zwischen(S, 0, KREIS); dazu(S, 'geysir', id, { x: e.x + Math.cos(a) * d, y: e.y + Math.sin(a) * d, rest: SPALT + 0.6, dauer: SPALT + 0.6, warte: i * 0.12, los: false }); });
-      return true;
     },
     flutwelle(S, w, id, ev) {
-      if (!nahe(S, 420)) return false;
       nachVorn(S, w, r => { dazu(S, 'flut', id, { vx: Math.cos(r) * WOGE, vy: Math.sin(r) * WOGE, rest: w.dauer, dauer: w.dauer, traf: [], keil: keil(w.anzahl) }); });
-      ev.push({ a: 'flut' }); return true;
+      ev.push({ a: 'flut' });
     },
     sturmflut(S, w, id, ev) {   // je zwei laufen quer zu ihrem Weg aufeinander zu, nie auf die Zauberin
-      if (!nahe(S, 420)) return false;
       nachVorn(S, w, (r, i) => {
         const d = w.radius + 45, x = S.x + Math.cos(r) * d, y = S.y + Math.sin(r) * d, c = -Math.sin(r), t = Math.cos(r), n = ZANGE / WOGE;
         for (const k of [1, -1]) dazu(S, 'flut', id, { x: x + c * k * ZANGE, y: y + t * k * ZANGE, vx: -c * k * WOGE, vy: -t * k * WOGE, rest: n, dauer: n, traf: [], schluss: k > 0, warte: i * 0.22 });
       });
-      ev.push({ a: 'flut' }); return true;
+      ev.push({ a: 'flut' });
     },
     // ---------- Licht ----------
     sonnenuhr(S, w, id, ev) {   // jeder Einsatz ist ein Schlag der Uhr
-      if (!nahe(S, STRAHL)) return false;
       const n = w.bunt ? 1 : w.anzahl, laden = w.laden || 0; for (let i = 0; i < n; i++) dazu(S, 'zeiger', id, { w: stunde(S, w, id) + i / n * KREIS, t: PULS * DT - laden, rest: w.dauer + laden, dauer: w.dauer + laden });
-      ev.push({ a: w.laden ? 'strahl' : 'tick', tack: (S.folge[id] || 0) % 2 }); return true;
+      ev.push({ a: w.laden ? 'strahl' : 'tick', tack: (S.folge[id] || 0) % 2 });
     },
     sonnenrad(S, w, id, ev) {
-      if (!nahe(S, w.radius + 60)) return false;
       const ab = luecke(S, 'rad', w.anzahl); dazu(S, 'rad', id, { ab, w: zeiger(S, RAD) + ab, sinn: 1, rest: w.dauer, dauer: w.dauer });
-      ev.push({ a: 'strahl' }); return true;
+      ev.push({ a: 'strahl' });
     },
     kaleidoskop(S, w, id, ev) {
-      if (!nahe(S, w.radius + 40)) return false;
       const nummer = (S.folge[id] || 0) % MUSTER.length; dazu(S, 'muster', id, { nummer, w: zeiger(S, 0.4), rest: w.dauer, dauer: w.dauer });
-      ev.push({ a: 'strahl' }); return true;
+      ev.push({ a: 'strahl' });
     },
     // ---------- Klinge ----------
     geisterklinge(S, w, id) {
       const z = offenerStrudel(S, id) || naechste(S, 1, w.radius + 12)[0]; if (!z) return false;
       for (let i = 0; i < w.anzahl; i++) dazu(S, 'hieb', id, { w: zu(S, z) + [0, Math.PI, Math.PI / 2, -Math.PI / 2][i % 4], seite: i % 2 ? -1 : 1, warte: i * 0.13, rest: 0.22, dauer: 0.22, los: false });
-      return true;
     },
     klingensturm(S, w, id, ev) {
       const z = offenerStrudel(S, id) || naechste(S, 1, 420)[0]; if (!z) return false;
       for (let i = 0; i < w.anzahl; i++) { const k = i - (w.anzahl - 1) / 2, r = zu(S, z) + k * SCHWERT.faecher; dazu(S, 'schwert', id, { vx: Math.cos(r) * SCHWERT.tempo, vy: Math.sin(r) * SCHWERT.tempo, rest: w.dauer, dauer: w.dauer, traf: [], mit: true, warte: Math.abs(k) * 0.035 }); }
-      ev.push({ a: 'hieb' }); return true;
+      ev.push({ a: 'hieb' });
     },
     klingenmuehle(S, w, id, ev) {
-      if (!nahe(S, w.radius + 120)) return false;
       const ab = luecke(S, 'kranz', w.anzahl); for (const k of [1, -1]) dazu(S, 'kranz', id, { ab, w: k * zeiger(S, SCHNITT) + ab, sinn: k, teil: k > 0 ? 1 : w.innen, rest: w.dauer, dauer: w.dauer });
-      ev.push({ a: 'hieb' }); return true;
+      ev.push({ a: 'hieb' });
     },
     mondsichel(S, w, id, ev) {
-      if (!nahe(S, 380)) return false;
       wuerfe(S, w, id, r => { dazu(S, 'sichel', id, { vx: Math.cos(r) * 400, vy: Math.sin(r) * 400, rest: 3, zurueck: false, traf: [] }); });
-      ev.push({ a: 'hieb' }); return true;
+      ev.push({ a: 'hieb' });
     },
     doppelmond(S, w, id, ev) {
-      if (!nahe(S, 380)) return false;
       ringsum(S, w, (r, i) => { dazu(S, 'mond', id, { w: r, r: MONDE.innen, gold: i % 2 === 1, rest: w.dauer, dauer: w.dauer }); });
-      ev.push({ a: 'hieb' }); return true;
+      ev.push({ a: 'hieb' });
     }
   };
   // Diese Evolutionen wirken wie ihr Zauber, der Unterschied zeigt sich erst im Feld
@@ -455,9 +431,9 @@
     for (const id in S.W.zauber) {
       const w = S.W.zauber[id]; L.nebenher(S, w, id); if (w.schichten) wachsen(S, w, ev);
       S.takt[id] = (S.takt[id] == null ? 0.4 : S.takt[id]) - DT * L.tempo(S, w); if (S.takt[id] <= ANSAUGEN) L.strudeln(S, w, id, ev);
-      // Der Cooldown läuft immer ab dem Einsatz, egal wie lange der noch wirkt. Was der letzte Schritt zu viel war, zählt schon für den nächsten: So stimmt
+      // Der Cooldown läuft immer ab dem Einsatz, egal wie lange der noch wirkt und ob ein Gegner da ist. Was der letzte Schritt zu viel war, zählt schon für den nächsten: So stimmt
       // die Zeit auf der Karte auch mit krummen Werten durch Talente, und was so lange dauert wie sein Cooldown, ist ohne Pause da
-      if (S.takt[id] <= 1e-9) { const rest = Math.min(0, Math.max(S.takt[id], -DT)); S.takt[id] = EINSATZ[w.form](S, w, id, ev) ? L.pause(S, w, id) + rest : 0.15; }
+      if (S.takt[id] <= 1e-9) { const rest = Math.min(0, Math.max(S.takt[id], -DT)); S.takt[id] = EINSATZ[w.form](S, w, id, ev) === false ? 0.15 : L.pause(S, w, id) + rest; }
     }
   }
   // Eispanzer: Schicht um Schicht wächst nach. S.panzer: wie viele gerade da sind

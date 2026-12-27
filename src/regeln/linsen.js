@@ -3,7 +3,7 @@
 // Manche ändern nur Werte (aendern). Andere greifen beim Wirken ein, wirken.js und nacht.js rufen dafür die Funktionen unten auf.
 (function (G) {
   'use strict';
-  const Z = G.Zufall, F = G.Feld, Zb = G.Zauber, { DT, laenge, imKreis, naechste, nachbarn, gedraenge, zuSehen, stossen } = F, { f0, s } = Zb;
+  const Z = G.Zufall, F = G.Feld, Zb = G.Zauber, { DT, laenge, imKreis, nachbarn, gedraenge, zuSehen, stossen } = F, { f0, s } = Zb;
   const KREIS = Math.PI * 2, prozent = x => Math.round(x * 100) + '\u00a0%';
   // Pentagramm und Strudel haben eigenen Schaden. Er wächst mit dem Rang so schnell wie die Zauber selbst
   const eigen = (r, W, grund) => grund * Math.pow(1.38, r - 1) * (1 + W.schaden);
@@ -102,13 +102,13 @@
   }
   // Was sich über das Feld bewegt, nimmt den Sog mit, zieht aber niemanden bis zur Zauberin
   function tragen(S, p, w, x = p.x, y = p.y) { if (w.sog === 'traegt' && !p.klein) imKreis(x, y, w.radius + 75 * (1 + S.W.weite), e => { const d = laenge(e.x - S.x, e.y - S.y); if (d > 75 || laenge(x - S.x, y - S.y) > d) ziehen(e, x, y, 125, Math.max(16, w.radius * 0.25)); }); }
-  // Alle anderen öffnen kurz vor dem Einsatz einen Strudel, damit der Zauber hineinschlägt
+  // Alle anderen öffnen kurz vor dem Einsatz einen Strudel, damit der Zauber hineinschlägt. Nur wer Gegner sucht, wartet damit auf sie
   function strudeln(S, w, id, ev) {
     const k = 'linse:' + id; if (!w.strudel || w.sog === 'traegt' || S.takt[k] > 0) return;
     const auf = mehr => { S.takt[k] = w.strudeltakt; G.Wirken.dazu(S, 'strudel', id, Object.assign({ rest: w.strudeldauer, dauer: w.strudeldauer }, mehr)); ev.push({ a: 'strudel' }); };
-    if (w.sog === 'ringsum') { const r = reichweite(w); if (naechste(S, 1, r + 100).length) auf({ r: r + 100, nah: Math.min(130, r * 0.6), folgt: true }); return; }
+    if (w.sog === 'ringsum') { const r = reichweite(w); auf({ r: r + 100, nah: Math.min(130, r * 0.6), folgt: true }); return; }
     // voraus: dorthin, wohin er gleich zielt
-    if (w.sog === 'voraus') { const r = id === 'sonnenuhr' ? G.Wirken.stunde(S, w, id) : Math.atan2(S.ly, S.lx), x = S.x + Math.cos(r) * 170, y = S.y + Math.sin(r) * 170; let da = false; imKreis(x, y, w.strudelkreis, () => da = true); if (da) auf({ x, y, r: w.strudelkreis }); return; }
+    if (w.sog === 'voraus') { const r = id === 'sonnenuhr' ? G.Wirken.stunde(S, w, id) : Math.atan2(S.ly, S.lx), x = S.x + Math.cos(r) * 170, y = S.y + Math.sin(r) * 170; auf({ x, y, r: w.strudelkreis }); return; }
     const hieb = w.form === 'geisterklinge', o = w.form === 'donnerkeil' ? zuSehen(S, 620).reduce((a, e) => !a || e.leben > a.leben ? e : a, null) : gedraenge(S, 1, w.strudelkreis, hieb ? w.radius + 80 : 340)[0]; if (!o) return;
     const q = hieb ? Math.min(1, w.radius * 0.7 / (laenge(o.x - S.x, o.y - S.y) || 1)) : 1;   // die Klinge muss ihn erreichen
     auf({ x: S.x + (o.x - S.x) * q, y: S.y + (o.y - S.y) * q, r: w.strudelkreis });
