@@ -23,10 +23,11 @@ Besprochen, aber noch nicht gebaut.
   ausgereift. Gemessen mit der Test-KI: Mehr Leben der Gegner trennt Anfänger von Fortgeschrittenen, mehr Schaden nicht.
 - **Reihenfolge (vom Nutzer, 27.12.2026):** Erst Zauber und Evolutionen mit unterschiedlichen Mechaniken, die Spieler und Gegner zu
   verschiedenen Stellungen bewegen, dann alles abstimmen und an der Progression arbeiten.
-- **Neue Mechaniken für drei Evolutionen (Vorschlag, noch nicht freigegeben):** Die zwölf Startzauber und die Elemente bleiben.
-  - Blitzableiter statt Donnerschritt (gefällt dem Nutzer): Eine Stange bleibt im Boden, zwischen ihr und der Zauberin spannt sich ein Blitz.
-  - Weihkessel statt Heiliger Gral: Ein Kessel pendelt an langer Kette vor der Zauberin hin und her. Die Heilung entfällt.
-  - Spiegelbild statt Spiegelsaal: Ein Abbild aus Eis läuft ihr verzögert nach und wirft dieselben Splitter. Nichts prallt mehr ab.
+- **Neue Mechaniken für Evolutionen (noch nicht freigegeben):** Startzauber, Elemente, Heiliger Gral und Spiegelsaal bleiben.
+  - Blitzableiter statt Donnerschritt (der Nutzer vergleicht gerade): Hinter der Zauberin schlägt eine Stange in den Boden, zwischen beiden
+    spannt sich ein Blitz und trifft jeden, der ihn berührt. Voll ausgebaut stehen zwei Stangen.
+  - Noch ohne Platz: ein Weihkessel, der an langer Kette vor ihr pendelt, und ein Spiegelbild aus Eis, das ihr verzögert nachläuft und
+    dieselben Splitter wirft.
   - Verworfen: den Feuerring selbst laufen (zu viel Konzentration auf einen langen Vorgang), eine Figur, die Gegner anlockt (wirkt nicht auf
     Bosse), eine Quelle, in der man stehen muss, um zu heilen, und Schwerter, die beim Anhalten losschießen.
 - **Evolutionen später in der Nacht (vom Nutzer, 27.12.2026, für später):** Zum Testen ist es gut, dass sie früh kommen, auf Dauer kommen sie

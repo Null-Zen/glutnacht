@@ -23,8 +23,7 @@
   Wirkungen springen nie hin und her, das verwirrt. Sie folgen festen Bahnen, egal wo Gegner stehen (`vorn` und `zeiger` in
   `src/regeln/wirken.js`). Höchstens gut ein Drittel der Gestalten sucht. Ein Test prüft das für jede einzelne.
 - **Regeln für neue Zauber (vom Nutzer):** Sie wirken auch, wenn man nicht perfekt steht, gute Stellung lohnt sich nur zusätzlich. Sie wirken
-  auch gegen Bosse. Kein langer Vorgang, der die ganze Aufmerksamkeit braucht. Keine eigene Heilung. Keine abprallenden Geschosse. (Heiliger
-  Gral und Spiegelsaal verstoßen noch dagegen, siehe IDEEN.md.)
+  auch gegen Bosse. Kein langer Vorgang, der die ganze Aufmerksamkeit braucht. Heilung ist erlaubt, Abprallen nur, wenn es zum Thema passt.
 - **Linsen und Zauber sind getrennt:** Der Zauber bestimmt Element, Ort und Schaden. Die Linse (`src/regeln/linsen.js`) bestimmt, was
   dazu geschieht: Bann schleudert fort, Strudel zieht heran, Seelen wirken ihn am Gegner noch einmal, Zwilling verdoppelt, Glut antwortet
   aufs Sammeln, Wagnis auf wenig Leben, Sammel und Streu verändern Kraft und Zahl. Kein Zauber und keine Evolution tut, was eine Linse tut.
