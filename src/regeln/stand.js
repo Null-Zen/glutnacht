@@ -1,7 +1,7 @@
 // Spielstand: ein JSON-Objekt { version, profil, nacht, optionen }. Lesen, prüfen, umwandeln.
 (function (G) {
   'use strict';
-  const VERSION = 19;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 20;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 4;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const NEUANFANG = 12;      // Stände aus älteren Versionen beginnen von vorn, nur ihre Einstellungen bleiben
   const UMBAU = 17;          // seitdem gibt es zwölf Zauber. Wer von davor kommt, erfährt es einmal
@@ -25,6 +25,11 @@
       // Eine laufende Nacht behält Rang, Linse und Platz in der Auswahl. Was gerade im Feld wirkt, vergeht, der nächste Einsatz kommt sofort
       const neu = { prisma: 'sonnenuhr', regenbogen: 'prisma', kaleidoskop: 'leuchtfeuer', leuchtfeuer: 'kaleidoskop' }; s.nacht.wirkungen = [];
       s.nacht = JSON.parse(JSON.stringify(s.nacht).replace(/\b(prisma|regenbogen|kaleidoskop|leuchtfeuer)\b/g, n => neu[n])); if (objekt(s.nacht.evo)) for (const e of Object.values(s.nacht.evo)) E[e] = true;
+      return s;
+    },
+    19: s => {   // Der Gletscher heißt Tsunami, denn Eis und Wasser sind klar getrennt. Seine Eisflächen im Feld sind jetzt Wasser
+      const E = objekt(s.profil) && objekt(s.profil.entdeckt) ? s.profil.entdeckt : {}; if (E.gletscher === true) E.tsunami = true; delete E.gletscher;
+      if (objekt(s.nacht)) { s.nacht = JSON.parse(JSON.stringify(s.nacht).replace(/\bgletscher\b/g, 'tsunami')); for (const p of Array.isArray(s.nacht.wirkungen) ? s.nacht.wirkungen : []) if (objekt(p) && p.art === 'feld') { p.nass = p.kalt === true; delete p.kalt; } }
       return s;
     }
   };

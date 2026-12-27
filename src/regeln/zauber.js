@@ -6,7 +6,7 @@
   const PLAETZE = { anfang: 4, hoechst: 6 };       // so viele Zauber können in einer Nacht wach sein, siehe Karten.plaetze
   const ELEMENTE = {
     feuer: { name: 'Feuer', merkmal: 'Getroffene brennen nach. Stirbt ein Brennender, springt der Rest auf Nachbarn über.' },
-    eis: { name: 'Eis', merkmal: 'Getroffene erstarren und sind danach langsam.' },
+    eis: { name: 'Eis', merkmal: 'Schützt dich: Erstarrte Gegner können dich nicht verletzen. Danach sind sie langsam.', schutz: 'Eis schützt: Erstarrte Gegner können dich nicht verletzen.' },   // tauscht Kraft gegen Schutz
     blitz: { name: 'Blitz', merkmal: 'Trifft sofort und betäubt kurz.' },
     wasser: { name: 'Wasser', merkmal: 'Getroffene sind geweiht und schlagen schwächer zu.' },
     licht: { name: 'Licht', merkmal: 'Durchdringt alles auf seiner Bahn.' },
@@ -83,8 +83,8 @@
     },
     // ---------- Bleiben rund um sie ----------
     frostwelle: {
-      name: 'Frostwelle', element: 'eis', art: 'rund', text: 'Eine Welle aus Kälte läuft von dir aus und lässt alles in der Nähe erstarren.',
-      werte: zauber({ schaden: 30, takt: 2.2, anzahl: 1, radius: 146, starr: 0.6, langsam: 1.6 }, { radius: 26 }, { schaden: 32 }, { anzahl: 1 }),
+      name: 'Frostwelle', element: 'eis', art: 'rund', text: 'Eine Welle aus Kälte läuft von dir aus. Alles in der Nähe erstarrt, und Dornen zerspringen.',
+      werte: zauber({ schaden: 22, takt: 2.2, anzahl: 1, radius: 146, starr: 0.6, langsam: 1.6 }, { radius: 26 }, { schaden: 24 }, { anzahl: 1 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Wellen', w.anzahl], ['Umkreis', f0(w.radius)], ['Erstarrt', s(w.starr)], ['Alle', s(w.takt)]]
     },
     eispanzer: {
@@ -129,17 +129,17 @@
     },
     // ---------- Eis ----------
     scherbenfrost: {
-      name: 'Scherbenfrost', von: 'frostwelle', art: 'rund', text: 'Wer erstarrt stirbt, zerspringt. Seine Scherben lassen die Nachbarn erstarren.',
-      werte: evolution({ schaden: 86, takt: 2.2, anzahl: 2, radius: 186, starr: 0.8, langsam: 1.8, scherben: 4, frost: 1 }, { scherben: 1 }, { schaden: 34 }, { takt: -0.25 }, { schaden: 44, scherben: 1 }),
+      name: 'Scherbenfrost', von: 'frostwelle', art: 'rund', text: 'Wer erstarrt stirbt, zerspringt, und seine Scherben lassen Nachbarn erstarren. Auch Dornen zerspringen.',
+      werte: evolution({ schaden: 64, takt: 2.2, anzahl: 2, radius: 186, starr: 0.8, langsam: 1.8, scherben: 4, frost: 1 }, { scherben: 1 }, { schaden: 26 }, { takt: -0.25 }, { schaden: 33, scherben: 1 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Wellen', w.anzahl], ['Scherben', w.scherben], ['Umkreis', f0(w.radius)], ['Erstarrt', s(w.starr)], ['Alle', s(w.takt)]]
     },
     eisbruch: {
-      name: 'Eisbruch', von: 'frostwelle', art: 'rund', text: 'Eine gewaltige Welle friert alles ein. Gleich darauf bricht das Eis, überall zugleich.',
-      werte: evolution({ schaden: 118, takt: 2.5, anzahl: 1, radius: 250, starr: 1.2, langsam: 2, frost: 1, bruch: 1 }, { schaden: 42 }, { radius: 26 }, { takt: -0.4 }, { schaden: 86 }),
+      name: 'Eisbruch', von: 'frostwelle', art: 'rund', text: 'Eine gewaltige Welle friert alles ein, und Dornen zerspringen. Gleich darauf bricht das Eis, überall zugleich.',
+      werte: evolution({ schaden: 88, takt: 2.5, anzahl: 1, radius: 250, starr: 1.2, langsam: 2, frost: 1, bruch: 1 }, { schaden: 32 }, { radius: 26 }, { takt: -0.4 }, { schaden: 64 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Beim Bersten', f0(w.schaden * w.bruch)], ['Umkreis', f0(w.radius)], ['Erstarrt', s(w.starr)], ['Alle', s(w.takt)]]
     },
     spiegelsaal: {
-      name: 'Spiegelsaal', von: 'eispanzer', art: 'rund', text: 'Ein Kreis aus Spiegeln umgibt dich. Jeder Splitter prallt an ihm ab und trifft auf dem Rückweg noch einmal.',
+      name: 'Spiegelsaal', von: 'eispanzer', art: 'rund', text: 'Ein Kreis aus Spiegeln umgibt dich. An ihnen prallen Splitter ab und treffen noch einmal, und Dornen fliegen zurück.',
       werte: evolution({ schaden: 82, takt: 1.9, anzahl: 14, radius: 14, dauer: 1.15, schichten: 2, starr: 0.4, langsam: 1.6, spiegel: 1 }, { schaden: 34 }, { schichten: 1 }, { anzahl: 6 }, { schaden: 72 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Schichten', w.schichten], ['Splitter', w.anzahl], ['Erstarrt', s(w.starr)], ['Alle', s(w.takt)]]
     },
@@ -180,10 +180,10 @@
       werte: evolution({ schaden: 78, takt: 1.7, anzahl: 4, radius: 62, weihe: 2, stoss: 34, dauer: 1.8 }, { schaden: 26 }, { anzahl: 1 }, { takt: -0.25 }, { schaden: 46, anzahl: 1 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Geysire', w.anzahl], ['Umkreis', f0(w.radius)], ['Pfütze bleibt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
-    gletscher: {
-      name: 'Gletscher', von: 'flutwelle', art: 'bahn', text: 'Die Woge gefriert im Lauf. Wen sie erfasst, der erstarrt, und hinter ihr bleibt Eis.',
-      werte: evolution({ schaden: 104, takt: 2.5, anzahl: 2, radius: 108, dauer: 1.45, weihe: 2, starr: 0.9, eis: 2.4 }, { schaden: 28 }, { anzahl: 1 }, { dauer: 0.3, radius: 8 }, { schaden: 44 }),
-      zeilen: w => [['Schaden', f0(w.schaden)], ['Wogen', w.anzahl], ['Breite', f0(w.radius * 2)], ['Erstarrt', s(w.starr)], ['Eis bleibt', s(w.eis)], ['Alle', s(w.takt)]]
+    tsunami: {
+      name: 'Tsunami', von: 'flutwelle', art: 'bahn', text: 'Eine Riesenwoge reißt Gegner mit und betäubt sie. Dahinter bleibt Wasser stehen, durch das sie nur langsam waten.',
+      werte: evolution({ schaden: 104, takt: 2.5, anzahl: 2, radius: 108, dauer: 1.45, weihe: 2, starr: 0.9, lache: 2.4 }, { schaden: 28 }, { anzahl: 1 }, { dauer: 0.3, radius: 8 }, { schaden: 44 }),
+      zeilen: w => [['Schaden', f0(w.schaden)], ['Wogen', w.anzahl], ['Breite', f0(w.radius * 2)], ['Betäubt', s(w.starr)], ['Wasser bleibt', s(w.lache)], ['Alle', s(w.takt)]]
     },
     sturmflut: {
       name: 'Sturmflut', von: 'flutwelle', art: 'bahn', text: 'Zwei Wogen nehmen alles vor dir in die Zange und schlagen darüber zusammen, dann hinter dir.',
@@ -241,7 +241,7 @@
   const grenze = evo => evo ? HOECHSTRANG : REIF;   // bis zu diesem Rang geht ein Zauber. evo: ob er sich schon entwickelt hat
 
   // Werte, wie ein Zauber wirklich trifft. W: Werte der Zauberin, linse: was in ihm steckt oder nichts
-  const DAUERN = ['dauer', 'starr', 'langsam', 'weihe', 'brand', 'wall', 'eis', 'weit'];
+  const DAUERN = ['dauer', 'starr', 'langsam', 'weihe', 'brand', 'wall', 'lache', 'weit'];
   function werte(form, rang, W, linse) {
     const w = FORMEN[form].werte(rang); w.form = form;
     w.schaden *= 1 + W.schaden; w.takt /= 1 + W.zaubertempo; w.anzahl += W.geschosse;

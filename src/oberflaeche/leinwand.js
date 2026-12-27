@@ -102,7 +102,7 @@
     nimm('gold', backen(Gr.klein('gold'), 34, 34, '#ffe08a', 7)); nimm('trank', backen(Gr.klein('trank'), 31, 31, '#ff3b57', 6)); nimm('sog', backen(Gr.klein('sog'), 31, 31, '#2fd6a0'));
     nimm('dornfeind', backen(Gr.klein('dornfeind'), 54, 54, '#ff3b7a', 6)); nimm('stern', backen(Gr.klein('stern'), 40, 40));
     // Zauber: Name des Bildes, Größe im Feld. Sie leuchten nie über ihren Rand hinaus
-    for (const [n, k] of [['ball', 1], ['flamme', 0.8], ['walze', 1], ['scherbe', 1], ['wolke', 1], ['flasche', 0.9], ['becken', 1], ['flut', 1], ['schwert', 1], ['sichel', 1], ['geist', 1.1], ['vogel', 1.02], ['zapfen', 1]]) nimm(n, backen(Gr.wirkung(n), Gr.WIRKUNG[n][0] * k, Gr.WIRKUNG[n][1] * k));
+    for (const [n, k] of [['ball', 1], ['flamme', 0.8], ['walze', 1], ['scherbe', 1], ['wolke', 1], ['flasche', 0.9], ['becken', 1], ['flut', 1], ['tsunami', 1], ['schwert', 1], ['sichel', 1], ['geist', 1.1], ['vogel', 1.02], ['zapfen', 1]]) nimm(n, backen(Gr.wirkung(n), Gr.WIRKUNG[n][0] * k, Gr.WIRKUNG[n][1] * k));
     for (const o in Gr.ORTE) { const g = o === 'truhe' || o === 'schrein' ? 1.35 : 0.9; nimm(o, backen(Gr.ort(o), (Gr.ORTE[o][0] + 8) * g, (Gr.ORTE[o][1] + 8) * g, o === 'truhe' ? '#ffcf45' : o === 'schrein' ? '#7de0ff' : null)); }
     for (const f in FENSTERLICHT) for (const g of [0, 1]) nimm('fenster_' + f + g, backen(Gr.ruinenfenster(f, g), Gr.RUINE[0] * 1.7, Gr.RUINE[1] * 1.7, FENSTERLICHT[f], g ? 16 : 9));
     for (const f of ['truhe', 'schrein', 'engel']) nimm('rand_' + f, backen(Gr.randzeichen(f), 44, 44)); for (const f in FENSTERLICHT) nimm('rand_' + f, backen(Gr.randzeichen('fenster', FENSTERLICHT[f]), 48, 48));
@@ -113,7 +113,7 @@
     }
     T.boden = boden(); T.licht = schein('#ff9a3a', 230); T.glutschein = schein('#ff7a1c', 60); T.goldschein = schein('#ffb52e', 90);
     T.eisschein = schein('#5fd0ff', 60); T.lila = schein('#8a6bff', 70); T.rosa = schein('#ff5fb4', 40); T.gruen = schein('#2fd6b0', 60); T.gelb = schein('#ffe14d', 90); T.rot = schein('#ff2440', 60); T.silber = schein('#b9c9ee', 60); T.schatten = schein('#000000', 26);
-    T.becken_e = toenen(T.becken, '#7fd0ff', 0.6); T.flut_e = toenen(T.flut, '#a9e8ff', 0.6); T.schwert_g = toenen(T.schwert, '#ffcf45', 0.5); T.sichel_g = toenen(T.sichel, '#ffc53d', 0.62); T.wolke_d = toenen(T.wolke, '#1c1140', 0.5);
+    T.schwert_g = toenen(T.schwert, '#ffcf45', 0.5); T.sichel_g = toenen(T.sichel, '#ffc53d', 0.62); T.wolke_d = toenen(T.wolke, '#1c1140', 0.5);
     for (const f in Zauberbild.SCHEIN) T['geist_' + f] = toenen(T.geist, FENSTERLICHT[f], 0.38);
     T.dunkel = dunkel();
     T.vorrat = new Map(); T.texte = new Map();   // füllen sich beim Spielen
@@ -378,7 +378,7 @@
     for (const e of reihe) {
       if (!gelegt && vorn(e)) { schaetze(); gelegt = true; }
       const [x, y] = druck(ip(e, 'x'), ip(e, 'y'), X, Y);
-      const bild = e.art + (e.elite ? '!' : ''), s = B[bild + (e.starr > 0 ? '_e' : e.wund ? '_w' : e.lang > 0 ? '_k' : '')];
+      const bild = e.art + (e.elite ? '!' : ''), s = B[bild + (e.starr > 0 && e.kalt > 0 ? '_e' : e.wund ? '_w' : e.starr > 0 || e.lang > 0 ? '_k' : '')];   // gefroren sieht nur aus, wen Eis festhält
       const fuss = Math.max(e.r + 3, s.h * 0.44);   // so weit reicht die Figur unter ihre Mitte, der Trefferkreis sitzt im Körper
       cx.globalAlpha = 0.5; cx.drawImage(B.schatten.c, x - e.r * 1.4, y + fuss - e.r * 0.65, e.r * 2.8, e.r * 1.1); cx.globalAlpha = 1;
       if (e.elite) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5; const m = { eisig: B.eisschein, dornig: B.lila }[e.elite] || B.goldschein; const R = e.elite === 'eisig' ? 138 : 62; cx.drawImage(m.c, x - R, y - R, 2 * R, 2 * R); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }

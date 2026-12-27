@@ -40,13 +40,13 @@
     if (n >= L.HOECHSTENS.jaeger) return null;
     const a = Z.zwischen(S, 0, KREIS); return dazu(S, 'jaeger', id, Object.assign({ x, y, vx: Math.cos(a) * 80, vy: Math.sin(a) * 50 - 70, rest: 3.2, noch: 3, ziel: 0, traf: [] }, mehr));
   }
-  // mal: Teil des Zauberschadens, kalt: Eis statt Feuer
-  const feldLegen = (S, id, x, y, r, dauer, mal, kalt, klein) => dazu(S, 'feld', id, { x, y, r, rest: dauer, dauer, mal, kalt: !!kalt, klein: !!klein });
+  // mal: Teil des Zauberschadens, nass: Wasser statt Feuer
+  const feldLegen = (S, id, x, y, r, dauer, mal, nass, klein) => dazu(S, 'feld', id, { x, y, r, rest: dauer, dauer, mal, nass: !!nass, klein: !!klein });
   // Was sich bewegt, zieht eine Spur aus Feldern hinter sich her. Steht es fast, kommt keines dazu
   // abstand: so weit liegen die Flächen auseinander
-  function spur(S, p, r, dauer, mal, kalt, abstand) {
+  function spur(S, p, r, dauer, mal, nass, abstand) {
     if (p.sx != null && laenge(p.x - p.sx, p.y - p.sy) < (abstand || r * 0.9)) return;
-    p.sx = p.x; p.sy = p.y; feldLegen(S, p.id, p.x, p.y, r, dauer, mal, kalt, p.klein);
+    p.sx = p.x; p.sy = p.y; feldLegen(S, p.id, p.x, p.y, r, dauer, mal, nass, p.klein);
   }
   // Eissplitter nach allen Seiten, vom selben Winkel an, damit sie ein Muster bilden
   function splittern(S, id, x, y, n, mehr) { const a = zeiger(S, 0.4); for (let i = 0; i < n; i++) { const w = a + i / n * KREIS; dazu(S, 'splitter', id, Object.assign({ x, y, vx: Math.cos(w) * SPLITTER, vy: Math.sin(w) * SPLITTER, traf: [], mal: 1 }, mehr)); } }
@@ -223,7 +223,7 @@
     }
   };
   // Diese Evolutionen wirken wie ihr Zauber, der Unterschied zeigt sich erst im Feld
-  for (const [evo, id] of [['phoenixschwarm', 'feuerball'], ['scherbenfrost', 'frostwelle'], ['eisbruch', 'frostwelle'], ['spiegelsaal', 'eispanzer'], ['eisfestung', 'eispanzer'], ['gletscher', 'flutwelle'],
+  for (const [evo, id] of [['phoenixschwarm', 'feuerball'], ['scherbenfrost', 'frostwelle'], ['eisbruch', 'frostwelle'], ['spiegelsaal', 'eispanzer'], ['eisfestung', 'eispanzer'], ['tsunami', 'flutwelle'],
     ['prisma', 'sonnenuhr'], ['leuchtfeuer', 'sonnenuhr'], ['mittagssonne', 'sonnenrad'], ['mondsplitter', 'mondsichel']]) EINSATZ[evo] = EINSATZ[id];
 
   // Eine Wolke zieht in festem Abstand um die Zauberin. ab: ihr Vorsprung vor dem Zeiger, neu: steht eben erst da
@@ -247,6 +247,24 @@
   const faecher = (p, w, i) => p.w + (i - (w.anzahl - 1) / 2) * Math.min(0.24, 1.6 / w.anzahl);   // Richtung des i-ten gebrochenen Strahls
   // Scherben des Kaleidoskops, wie sie gerade liegen: [Winkel, Abstand, Umkreis, in welchem Kranz]. Das Muster dreht sich langsam
   const scherben = (p, w, dreh) => MUSTER[p.nummer].flatMap(([r, v], k) => Array.from({ length: w.anzahl }, (_, i) => [dreh + (i + v) / w.anzahl * KREIS, r * w.radius, w.radius * SCHERBE * (0.7 + 0.35 * r), k]));
+
+  // Eis hält Dornen auf: Alle, für die faengt gilt, sind weg. mit(d) sagt, was aus ihnen wird
+  const DORN = 8, SPIEGEL = { zahl: 12, breit: 16, lang: 32 };
+  function dornen(S, faengt, ev, mit) {
+    if (!S.feind.length) return;
+    S.feind = S.feind.filter(d => { if (!faengt(d)) return true; ev.push({ a: 'dornbruch', x: d.x, y: d.y }); if (mit) mit(d); return false; });
+  }
+  // Wo die Spiegel des Spiegelsaals stehen: Umkreis und Winkel des ersten. a: wie weit das Bild zwischen zwei Schritten ist
+  const spiegel = (S, w, a) => ({ r: SPLITTER * w.dauer / 2 + 14, w: (S.zeit + (a || 0)) * DT * 0.12 });
+  // Ein Dorn, der von außen einen Spiegel trifft, fliegt als Splitter dorthin zurück, wo er herkam. Zwischen den Spiegeln kommt er durch
+  function spiegeln(S, ev) {
+    const id = 'eispanzer', w = S.W.zauber[id]; if (!w || !w.spiegel) return;
+    const m = spiegel(S, w), je = KREIS / SPIEGEL.zahl;
+    dornen(S, d => {
+      const x = d.x - S.x, y = d.y - S.y, l = laenge(x, y); if (Math.abs(l - m.r) > SPIEGEL.lang || x * d.vx + y * d.vy > 0) return false;
+      const a = Math.atan2(y, x) - m.w; return Math.abs(a - Math.round(a / je) * je) * l < SPIEGEL.breit + DORN;
+    }, ev, d => { const v = SPLITTER / laenge(d.vx, d.vy); dazu(S, 'splitter', id, { x: d.x, y: d.y, vx: -d.vx * v, vy: -d.vy * v, traf: [], mal: 1, rest: 0.9, dauer: 0.9, durch: 3, zurueck: true }); });
+  }
 
   const LAUF = Object.assign({
     // ---------- Feuer ----------
@@ -275,12 +293,13 @@
     funke(S, p, w, ev) { flug(S, p, 14, w, ev, { mal: 0.6 }); },
     feld(S, p, w, ev) {
       if (p.t < 0.5) return;
-      p.t = 0; const mehr = { mal: p.mal, farbe: p.kalt ? 'eis' : 'feuer', nach: !p.kalt, wirkt: { langsam: 1.2 } };
+      p.t = 0; const mehr = { mal: p.mal, farbe: p.nass ? 'wasser' : 'feuer', nach: !p.nass, wirkt: { langsam: 1.2 } };
       imKreis(p.x, p.y, p.r, e => { treffen(S, e, p.id, w, ev, mehr); });
     },
     // ---------- Eis ----------
-    welle(S, p, w, ev) {   // trifft, wen ihr Rand gerade erreicht
+    welle(S, p, w, ev) {   // trifft, wen ihr Rand gerade erreicht. Dornen darin zerspringen
       const alt = p.r; p.r += w.radius * DT / 0.36; if (p.r >= w.radius) { p.r = w.radius; p.rest = 0; if (w.bruch) dazu(S, 'bruch', p.id, { x: p.x, y: p.y, r: p.r, rest: 0.6, dauer: 0.6 }); } else p.rest = 1;
+      dornen(S, d => laenge(d.x - p.x, d.y - p.y) < p.r + DORN, ev);
       imKreis(p.x, p.y, p.r, e => { if (!alt || laenge(e.x - p.x, e.y - p.y) - e.r > alt) { p.n = (p.n || 0) + 1; treffen(S, e, p.id, w, ev); } });
       if (!p.rest) einschlag(S, w, p.id, p.x, p.y, p.n, !p.fest);
     },
@@ -347,7 +366,7 @@
         if (!p.traf.includes(e.nr)) { p.traf.push(e.nr); treffen(S, e, p.id, w, ev); }
         if (e.art !== 'engel') { const k = v * DT * (e.elite ? 0.2 : e.art === 'gargoyle' ? 0.55 : 0.95); e.x += c * k; e.y += n * k; }
       });
-      if (w.eis) spur(S, p, b * 0.8, w.eis, 0.13, true, w.radius);
+      if (w.lache) spur(S, p, b * 0.8, w.lache, 0.13, true, w.radius);
       if (p.rest > 0) return;
       einschlag(S, w, p.id, p.x, p.y, p.traf.length);
       if (p.schluss) { flaeche(S, p.x, p.y, w.radius * 1.1, p.id, w, ev, { mal: w.zange }); ev.push({ a: 'zusammen', x: p.x, y: p.y, r: w.radius * 1.1 }); }
@@ -457,8 +476,9 @@
       p.rest -= DT; p.t += DT; LAUF[p.art](S, p, w, ev);
     }
     S.wirkungen = S.wirkungen.filter(p => p.rest > 0);
+    spiegeln(S, ev);
     if (S.quellt) S.leben = Math.min(S.W.leben, S.leben + S.quellt * DT);
   }
 
-  G.Wirken = { EINSATZ, LAUF, BAHN, KRISTALL, STRAHL, SPALT, SPLITTER, NEU, VORHANG, MUSTER, stunde, dazu, breite, kette, jaeger, splittern, werteVon, faecher, scherben, zaubern, laufen, abfangen, zerspringen };
+  G.Wirken = { EINSATZ, LAUF, BAHN, KRISTALL, STRAHL, SPALT, SPLITTER, NEU, VORHANG, MUSTER, stunde, dazu, breite, kette, jaeger, splittern, spiegel, SPIEGEL, werteVon, faecher, scherben, zaubern, laufen, abfangen, zerspringen };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

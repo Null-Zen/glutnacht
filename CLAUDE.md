@@ -16,7 +16,7 @@
   - Feuer: Feuerball (Phönixschwarm, Sternenfall), Feuerwalze (Feuersturm, Flammenkreis)
   - Eis: Frostwelle (Scherbenfrost, Eisbruch), Eispanzer (Spiegelsaal, Eisfestung)
   - Blitz: Kettenblitz (Donnerkeil, Donnerschritt), Gewitterwolke (Polarlicht, Auge des Sturms)
-  - Wasser: Weihwasser (Heiliger Gral, Geysire), Flutwelle (Gletscher, Sturmflut)
+  - Wasser: Weihwasser (Heiliger Gral, Geysire), Flutwelle (Tsunami, Sturmflut)
   - Licht: Sonnenuhr (Prisma, Leuchtfeuer), Sonnenrad (Mittagssonne, Kaleidoskop)
   - Klinge: Geisterklinge (Klingensturm, Klingenmühle), Mondsichel (Doppelmond, Mondsplitter)
 - **Drei Arten zu wirken**, je vier Zauber (`art`): „Sucht Gegner“ nur mit kleinen Wirkungen, „Feste Bahn“ und „Rund um dich“. Große
@@ -64,9 +64,12 @@
 - **Zauber unterscheidbar halten (Vorgabe):** Jeder Zauber und jede Evolution fördert eine eigene Spielweise oder Stellung. Die beiden Zauber
   eines Elements haben getrennte Mechaniken:
   - Feuer: Der Feuerball sucht das Gedränge, nur die Feuerwalze lässt den Boden brennen. Der Flammenkreis bleibt liegen, wo er gelegt wird.
-  - Eis: Frostwelle ist Angriff, Eispanzer ist Schutz.
+  - Eis ist das Schutzelement (Vorgabe): Es tauscht Kraft gegen Schutz. Jeder Eiszauber schützt auf seine Art, macht dafür weniger Schaden
+    und trägt auf der Karte ein Schild. An den Wellen der Frostwelle zerspringen Dornen, der Eispanzer fängt Treffer ab, der Spiegelsaal
+    wirft Dornen zurück, die einen Spiegel treffen, die Eisfestung hält alles draußen. Kein anderes Element friert ein: Gefroren sieht nur
+    aus, wen Eis festhält, wen Blitz, Licht oder Wasser betäubt, der steht nur still.
   - Blitz: Der Kettenblitz trifft sofort einzelne, die Gewitterwolke hält Abstand. Das Polarlicht zieht als Vorhang übers Feld.
-  - Wasser: Weihwasser macht Boden gefährlich, die Flutwelle schafft Platz.
+  - Wasser: Weihwasser macht Boden gefährlich, die Flutwelle schafft Platz. Eis und Wasser sind auch im Aussehen klar getrennt.
   - Licht: Die Sonnenuhr reicht weit und rückt Schlag auf Schlag weiter, das Sonnenrad ist nah und dreht sich. Beide gehen an und aus.
   - Klinge: Geisterklinge nah, Mondsichel fern. Einen Kranz um sie hat nur die Klingenmühle, der Klingensturm schießt geradeaus.
 - **Entdecken:** Eine Evolution gilt als entdeckt, sobald man sie einmal gewählt hat. Man braucht das nicht, um sie wieder zu bekommen, es

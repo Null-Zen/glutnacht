@@ -115,7 +115,7 @@
   function wirken(S, e, menge, w, von, ev, m) {
     if (w.brand) { e.brand += menge * w.brand; e.brandvon = von; }
     if (w.weihe) e.weihe = Math.max(e.weihe, w.weihe);
-    if (w.starr) erstarren(e, w.starr);
+    if (w.starr) { erstarren(e, w.starr); const Z0 = G.Zauber.ZAUBER[von]; if (Z0 && Z0.element === 'eis') e.kalt = Math.max(e.kalt || 0, e.starr); }   // kalt: so lange sieht er gefroren aus
     if (w.langsam) bremsen(e, w.langsam);
     if (w.frost) e.eis = Math.max(e.eis, w.starr * (e.elite ? 0.35 : 1));   // so lange zerspringt, wer stirbt
     if (w.stoss) stossen(e, m.x == null ? S.x : m.x, m.y == null ? S.y : m.y, w.stoss);

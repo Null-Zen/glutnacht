@@ -49,6 +49,12 @@ test('Version 18: Die Lichtzauber heißen neu, eine angefangene Nacht geht mit R
   const b = Stand.neu(4); N.neu(b, 1, 'sonnenuhr'); b.version = 18; Object.assign(b.nacht, { raenge: { prisma: 4 }, evo: { prisma: 'regenbogen' }, takt: {} }); const B = Stand.lesen(Stand.schreiben(b), 1); assert.equal(B.meldung, ''); assert.deepEqual(B.stand.nacht.evo, { sonnenuhr: 'prisma' });
   for (const kaputt of [{ nacht: null }, { nacht: 5 }, { nacht: { evo: 3 } }, { profil: { entdeckt: 5 } }, { profil: null, nacht: {} }]) assert.equal(Stand.lesen(JSON.stringify(Object.assign({ version: 18, profil: {} }, kaputt)), 1).stand.version, Stand.VERSION);
 });
+test('Version 19: Der Gletscher heißt Tsunami, eine angefangene Nacht und das Entdeckte gehen mit', () => {
+  const s = Stand.neu(4); N.neu(s, 1, 'flutwelle'); s.version = 19; s.profil.entdeckt = { gletscher: true, gral: true };
+  const feld = { art: 'feld', id: 'flutwelle', x: 0, y: 0, r: 60, rest: 2, dauer: 2, mal: 0.13, klein: false, t: 0, warte: 0, kalt: true }; Object.assign(s.nacht, { raenge: { flutwelle: 6 }, evo: { flutwelle: 'gletscher' }, takt: {}, entdeckt: ['gletscher'], wirkungen: [feld] });
+  const { stand, meldung } = Stand.lesen(Stand.schreiben(s), 1), S = stand.nacht; assert.equal(meldung, ''); assert.deepEqual(stand.profil.entdeckt, { tsunami: true, gral: true }); assert.deepEqual([S.evo, S.entdeckt], [{ flutwelle: 'tsunami' }, ['tsunami']]); assert.equal(S.wirkungen[0].nass, true); assert.ok(!('kalt' in S.wirkungen[0])); for (let i = 0; i < 90; i++) N.schritt(stand, { x: 1, y: 0 });
+  for (const kaputt of [{ nacht: null }, { nacht: 5 }, { nacht: { wirkungen: [null, 3] } }, { profil: { entdeckt: 5 } }, { profil: null, nacht: {} }]) assert.equal(Stand.lesen(JSON.stringify(Object.assign({ version: 19, profil: {} }, kaputt)), 1).stand.version, Stand.VERSION);
+});
 test('Eine unpassende Nacht wird verworfen, der Rest bleibt', () => {
   const schlaeft = Zb.LISTE.find(id => !kopie().nacht.raenge[id]), kaputt = {
     fassung: n => { n.v = 0; }, gegner: n => { n.gegner[0].art = 'gibtsnicht'; }, gegnerwert: n => { delete n.gegner[0].brand; }, ort: n => { n.x = null; }, schonfrist: n => { n.schon = 'x'; }, panzer: n => { delete n.panzer; },

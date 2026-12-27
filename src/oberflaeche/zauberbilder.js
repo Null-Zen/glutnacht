@@ -54,6 +54,8 @@
     const lichten = (x, r0, r1, weg) => { const g = x.createRadialGradient(0, 0, r0, 0, 0, r1); g.addColorStop(0, 'rgba(0,0,0,' + weg + ')'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.globalAlpha = 1; x.globalCompositeOperation = 'destination-out'; x.fillStyle = g; x.fillRect(-r1, -r1, r1 * 2, r1 * 2); x.globalCompositeOperation = 'source-over'; };
     const gralbild = () => vorrat('gral', 216, 216, x => { x.globalAlpha = 0.8; scheiben(x, 70, 96, 20, ['#14917b', '#0f7a68', '#1fae94'], 0, 3); scheiben(x, 36, 70, 12, ['#1fae94', '#2bc4a6'], 0.26, 3); scheiben(x, 12, 36, 8, ['#2bc4a6', '#7df0d6'], 0, 2.4); lichten(x, 16, 58, 0.7); x.globalAlpha = 0.6; blaetter(x, 17, 47, 8, ['#f0b94a', '#ffdf8a'], 0, 0.55); x.globalAlpha = 1; goldrand(x, 98); });
     const sonnenbild = () => vorrat('sonne', 216, 216, x => { blaetter(x, 70, 99, 24, ['#ffe08a', '#ff9a2b', '#ffcf45', '#f07a1f'], 0, 0.86); x.globalAlpha = 0.72; scheiben(x, 50, 74, 24, ['#d9581f', '#f07a1f', '#ffb52e'], 0, 3); scheiben(x, 30, 50, 14, ['#ffb52e', '#ffcf45', '#f0a92c'], 0.1, 3); scheiben(x, 12, 30, 10, ['#ffe08a', '#ffd84a'], 0, 2.6); lichten(x, 22, 68, 0.78); });
+    // Was der Tsunami stehen lässt: flaches Wasser ohne Bleiruten, damit die Flächen ineinanderlaufen, mit ein paar Kräuselungen
+    const lache = () => vorrat('lache', 216, 216, x => { const g = x.createRadialGradient(0, 0, 0, 0, 0, 98); g.addColorStop(0, '#118797'); g.addColorStop(0.8, '#0d6577'); g.addColorStop(1, '#0d657766'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, 98, 0, VOLL); x.fill(); x.strokeStyle = '#a6f7e6'; x.lineCap = 'round'; x.lineWidth = 3.6; for (const [r, a, l] of [[74, 0.4, 0.6], [42, 1.9, 0.9], [66, 3.1, 0.7], [30, 4.6, 0.9], [80, 5.1, 0.45]]) { x.beginPath(); x.arc(0, 0, r, a, a + l); x.stroke(); } });
     const eisblume = () => vorrat('eisblume', 216, 216, x => { x.globalAlpha = 0.85; blaetter(x, 44, 98, 12, ['#8fe4ff', '#4fb8f0'], 0, 0.62); blaetter(x, 18, 74, 12, ['#d9f7ff', '#a9e8ff'], 0.262, 0.5); scheiben(x, 2, 22, 6, ['#ffffff', '#d9f7ff'], 0, 2.4); });
     // Eisfläche aus Schollen, die gleich zerspringt
     const schollen = () => vorrat('schollen', 212, 212, x => { let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (const [r0, r1, n] of [[66, 98, 13], [34, 66, 9], [0, 34, 5]]) for (let i = 0; i < n; i++) { const a = i / n * VOLL + r0, b = a + VOLL / n, m = (a + b) / 2 + (r() - 0.5) * 0.2, p = (q, w) => [Math.cos(w) * q, Math.sin(w) * q]; vieleck(x, [p(r0 + r() * 8, a), p(r1, a), p(r1 * 1.02, m), p(r1, b), p(r0 + r() * 8, b)]); x.fillStyle = ['#8fe4ff', '#d9f7ff', '#4fb8f0', '#6cc9f5'][Math.floor(r() * 4)]; x.globalAlpha = 0.72; x.fill(); x.globalAlpha = 1; x.strokeStyle = BLEI; x.lineWidth = 3; x.stroke(); } });
@@ -122,7 +124,7 @@
       feld(S, p, w, M, da) {
         if (!da(p.x, p.y, p.r)) return;
         const q = Math.min(1, p.rest / p.dauer * 2.5);
-        if (p.kalt) { cx.globalAlpha = 0.6 * q; const s = p.r * 2 / 152; stDreh(B.becken_e, p.x, p.y, (p.x + p.y) % 6, s, s); return; }
+        if (p.nass) { flach(lache(), p.x, p.y, p.r, (p.x + p.y) % 6, 0.5 * q); return; }
         // Der Boden brennt: Flammen auf glühendem Glas, so weit, wie es weh tut
         const s = p.r / 66 * 0.8, n = Math.abs(Math.round(p.x + p.y)) % 3; cx.globalAlpha = 0.5 * q; stDreh(brandglas(n), p.x, p.y, 0, s, s);
         for (let i = 0; i < 3; i++) { const g = i * 2.1 + p.x, r = p.r * (0.2 + 0.2 * i), k = (0.8 + 0.12 * Math.sin(uhr * 9 + i * 2 + p.x)) * Math.min(1, p.r / 26); cx.globalAlpha = 0.92 * q; FL(p.x + Math.cos(g) * r, p.y + Math.sin(g) * r - 5, 0.14 * Math.sin(uhr * 7 + i), k * 0.85, k * q); }
@@ -248,9 +250,9 @@
       flut(S, p, w, M, da) {
         const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a); if (!da(x, y, w.radius)) return;
         const a = auftauchen(p, 5) * beginnen(p, 9), B0 = Wi.breite(p, w), s = B0 / 98, dick = 0.55 + 0.45 * B0 / w.radius, g = richtung(p), c = Math.cos(g), n = Math.sin(g), evo = w.form !== 'flutwelle' && !p.klein;
-        const bild = w.eis ? B.flut_e : B.flut; if (evo) { cx.globalAlpha = 0.6 * a; stDreh(bild, x - c * 14 * dick, y - n * 14 * dick, g, 1.05 * dick, s * 0.94); }
+        if (w.lache && !p.klein) { cx.globalAlpha = 0.96 * a; const k = dick * (1 + 0.05 * Math.sin(uhr * 11)); stDreh(B.tsunami, x - c * 14 * k, y - n * 14 * k, g, k, s); return; }   // vorn schließt die Riesenwoge mit ihrer Schadenszone ab, nach hinten ist sie tief
+        const bild = B.flut; if (evo) { cx.globalAlpha = 0.6 * a; stDreh(bild, x - c * 14 * dick, y - n * 14 * dick, g, 1.05 * dick, s * 0.94); }
         cx.globalAlpha = 0.94 * a; stDreh(bild, x, y, g, dick * ((evo ? 1.2 : 1) + 0.08 * Math.sin(uhr * 14)), s);
-        if (evo && w.eis) for (let i = -4; i <= 4; i++) { const d = i / 4.4 * B0, v = (12 - i * i * 1.1) * dick, k = dick * (1.15 - Math.abs(i) * 0.08 + 0.12 * ((i * i * 0.618) % 1)); cx.globalAlpha = a; stDreh(B.zapfen, x - n * d + c * v, y + c * d + n * v, g + 1.571 + i * 0.07, k, k * 1.15); }   // Eiszacken auf dem Kamm
       },
       auge(S, p, w, M) {   // zwei Kränze schwarzer Wolken, die gegeneinander ziehen
         const q = auftauchen(p, 3) * beginnen(p, 4); for (const [r, n, v, k] of [[w.kreis + w.radius * 0.42, 9, 0.5, 0.86], [w.kreis - w.radius * 0.34, 7, -0.7, 0.7]]) for (let i = 0; i < n; i++) { const a = i / n * VOLL + uhr * v; cx.globalAlpha = 0.8 * q; stDreh(B.wolke_d, M.x + Math.cos(a) * r, M.y + Math.sin(a) * r, 0, k * (1 + w.radius / 700), k * (1 + w.radius / 700)); }
@@ -310,8 +312,8 @@
     let blinkt = 0;   // bis wann die Spiegel aufblitzen
     const STETS = {
       spiegelsaal(S, w, M) {   // zwölf Spiegel in dem Abstand, in dem die Splitter umkehren
-        const r = Wi.SPLITTER * w.dauer / 2 + 14, hell = S.wirkungen.some(p => p.art === 'splitter' && p.id === 'eispanzer' && Math.abs(p.t - p.dauer / 2) < 0.12); if (hell) blinkt = uhr + 0.15; const q = Math.max(0, Math.min(1, (blinkt - uhr) / 0.15));
-        for (let i = 0; i < 12; i++) { const a = i / 12 * VOLL + uhr * 0.12; cx.globalAlpha = 0.5 + 0.45 * q; stDreh(spiegel(), M.x + Math.cos(a) * r, M.y + Math.sin(a) * r, a + 1.571, 1.05, 1.05); }
+        const { r, w: dreh } = Wi.spiegel(S, w, M.a - 1), hell = S.wirkungen.some(p => p.art === 'splitter' && p.id === 'eispanzer' && Math.abs(p.t - p.dauer / 2) < 0.12); if (hell) blinkt = uhr + 0.15; const q = Math.max(0, Math.min(1, (blinkt - uhr) / 0.15));
+        for (let i = 0; i < Wi.SPIEGEL.zahl; i++) { const a = i / Wi.SPIEGEL.zahl * VOLL + dreh; cx.globalAlpha = 0.5 + 0.45 * q; stDreh(spiegel(), M.x + Math.cos(a) * r, M.y + Math.sin(a) * r, a + 1.571, 1.05, 1.05); }
       }
     };
     function malen(ebene, S, M, da) {
@@ -335,6 +337,7 @@
         const p = blitz([e.x + zufall(-60, 60), e.y - 320], [e.x, e.y], 3.8, 17);   // Donnerschritt: der Blitz und, was er am Boden trifft
         dazu(0.28, q => { cx.globalAlpha = 1 - q; blitzen(p); }); dazu(0.36, q => flach(blitzstern(), e.x, e.y, e.r * (0.7 + 0.3 * Math.min(1, q * 4)), e.x, 1 - q * q), true);
       },
+      dornbruch(e) { splittern(e.x, e.y, SPLITTER.eis, 5, 150, 6); },   // ein Dorn zerspringt am Eis
       einschlag(e) { dazu(e.gross ? 0.42 : 0.3, q => flach(knall(e.gross ? 1 : 0), e.x, e.y, e.r * (0.5 + 0.5 * Math.min(1, q * 4)), e.x, 0.95 * (1 - q * q)), true); },
       bann(e) { const b = drudenfuss(elementVon(e)); dazu(0.3, q => flach(b, e.x, e.y, e.r, 0, 1 - q), true); },
       bruch(e) { dazu(0.4, q => { flach(schollen(), e.x, e.y, e.r, e.x, 0.8 * (1 - q)); for (let i = 0; i < 24; i++) { const a = i / 24 * VOLL + e.x, r = e.r * (0.2 + (i % 4) * 0.2 + 0.14 * q); cx.globalAlpha = 1 - q * q; stDreh(B.scherbe, e.x + Math.cos(a) * r, e.y + Math.sin(a) * r, a + q * 2, 1.7, 1.7); } }, true); },

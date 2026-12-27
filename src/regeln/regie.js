@@ -62,7 +62,7 @@
       leben: A.leben * (art === 'engel' ? 1 : V.leben) * g.leben * fluch, voll: 0,
       v: A.v * V.tempo * fluch * Z.zwischen(S, 0.9, 1.1), s: A.s * V.schaden * g.schaden * fluch,
       t: Z.zwischen(S, 0, 2), z: 0, hieb: 0, seit: S.zeit, wund: 0,
-      starr: 0, lang: 0, eis: 0, weihe: 0, brand: 0, brandvon: '', von: '', sx: 0, sy: 0   // von: welcher Zauber ihn besiegt hat
+      starr: 0, lang: 0, eis: 0, kalt: 0, weihe: 0, brand: 0, brandvon: '', von: '', sx: 0, sy: 0   // von: welcher Zauber ihn besiegt hat
     };
     if (eigenart) { e.elite = eigenart; e.leben *= K.leben; e.r *= K.groesse; e.s *= K.schaden; e.v *= eigenart === 'flink' ? K.flink : K.tempo; e.tt = 0; }
     e.voll = e.leben;

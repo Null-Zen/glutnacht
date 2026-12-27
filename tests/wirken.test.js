@@ -71,7 +71,7 @@ test('Große Wirkungen folgen festen Bahnen oder bleiben bei ihr: Wo die Gegner 
   // Splitter und Scherben fliegen im festen Muster los
   for (const form of ['eispanzer', 'spiegelsaal', 'eisfestung']) { const los = g => { const s = feld(form, { gegner: g }); let l = null; lauf(s, 1, S => { const p = S.wirkungen.filter(p => p.art === 'splitter'); if (!l && p.length) l = p.map(q => [Math.round(q.vx), Math.round(q.vy)]); }); return l; }; const a = los([[80, 0]]); assert.equal(a.length, werte(feld(form)).anzahl); assert.deepEqual(a, los([[-60, 50], [30, 150]]), form); }
   // Die Woge geht dorthin, wohin sie läuft, und nach hinten
-  for (const form of ['flutwelle', 'gletscher']) for (const [x, y] of [[0, -1], [-1, 0]]) { const s = feld(form, { gegner: [[80, 0]] }), S = s.nacht; let l = []; for (let i = 0; i < 90 && !l.length; i++) { N.schritt(s, { x, y }); l = S.wirkungen.filter(p => p.art === 'flut'); } assert.ok(Math.cos(Math.atan2(l[0].vy, l[0].vx) - Math.atan2(y, x)) > 0.95, form); assert.ok(l.length >= 2); }
+  for (const form of ['flutwelle', 'tsunami']) for (const [x, y] of [[0, -1], [-1, 0]]) { const s = feld(form, { gegner: [[80, 0]] }), S = s.nacht; let l = []; for (let i = 0; i < 90 && !l.length; i++) { N.schritt(s, { x, y }); l = S.wirkungen.filter(p => p.art === 'flut'); } assert.ok(Math.cos(Math.atan2(l[0].vy, l[0].vx) - Math.atan2(y, x)) > 0.95, form); assert.ok(l.length >= 2); }
 });
 // Wie weit etwas im Bogenmaß gewandert ist
 const gewandert = (S, p, alt) => { const w = Math.atan2(p.y - S.y, p.x - S.x); let d = w - alt; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return [w, d]; };
@@ -96,8 +96,24 @@ test('Eispanzer: fängt einen Treffer ganz ab, zerspringt in Splitter und wächs
     S.panzer = 0; S.schon = 0; S.takt.panzer = 3; Object.assign(e, { x: S.x + 15, y: S.y, hieb: 0, starr: 0 }); lauf(s, 0.05); assert.ok(S.leben < S.W.leben, 'ohne Schicht trifft es');
   }
 });
+// ---------- Eis tauscht Kraft gegen Schutz ----------
+const dorn = (S, x, y, v = 130) => { const l = Math.hypot(x, y), d = { x: S.x + x, y: S.y + y, ax: S.x + x, ay: S.y + y, vx: -x / l * v, vy: -y / l * v, s: 10, rest: 5, von: 'succubus::dorn' }; S.feind.push(d); return d; };
+test('An der Frostwelle und ihren Evolutionen zerspringen Dornen, an anderen Zaubern nicht', () => {
+  for (const form of ['frostwelle', 'scherbenfrost', 'eisbruch', 'feuerwalze', 'eispanzer', 'eisfestung']) {
+    const s = feld(form, { gegner: [[60, 0]] }), S = s.nacht; S.W.leben = S.leben = 1e4; let l = []; for (let i = 0; i < 90 && !S.wirkungen.length; i++) l = N.schritt(s, ruhe); const nah = dorn(S, 100, 20), weit = dorn(S, 330, 0); const ev = lauf(s, 0.4), welle = Zb.grundzauber(form) === 'frostwelle';
+    assert.equal(S.feind.includes(nah), !welle, form); assert.ok(S.feind.includes(weit), form + ': außerhalb fliegt er weiter'); assert.equal(ev.filter(e => e.a === 'dornbruch').length, welle ? 1 : 0, form);
+  }
+});
+test('Spiegelsaal: Ein Dorn, der einen Spiegel trifft, fliegt als Splitter zurück. Zwischen den Spiegeln kommt er durch', () => {
+  const wurf = daneben => {
+    const s = feld('spiegelsaal'), S = s.nacht, w = werte(s); w.takt = 1e4; S.takt.eispanzer = 1e4; S.panzer = 0; S.takt.panzer = 1e4; S.schon = 0; S.W.leben = S.leben = 1e4; S.W.regen = 0;
+    const m = Wi.spiegel(S, w), a = m.w + (daneben ? Math.PI / Wi.SPIEGEL.zahl : 0) + 0.12 * 0.4, x = Math.cos(a), y = Math.sin(a); const e = N.gegnerNeu(S, 'gargoyle', S.x + x * 330, S.y + y * 330); Object.assign(e, { leben: 1e6, voll: 1e6, v: 0, s: 0, t: -1e4 });
+    dorn(S, x * 290, y * 290); lauf(s, 3); return { heil: S.leben === 1e4, getroffen: e.leben < 1e6 };
+  };
+  assert.deepEqual(wurf(false), { heil: true, getroffen: true }); assert.deepEqual(wurf(true), { heil: false, getroffen: false });
+});
 test('Zwei Wogen rollen in voller Breite los, ab drei gehen sie als geschlossener Ring auf, ohne ihre Enden übereinander zu legen', () => {
-  for (const form of ['flutwelle', 'gletscher']) for (const n of [2, 3, 4, 5, 6]) {   // sechs sind es mit allen Talenten und der Streulinse
+  for (const form of ['flutwelle', 'tsunami']) for (const n of [2, 3, 4, 5, 6]) {   // sechs sind es mit allen Talenten und der Streulinse
     const s = feld(form, { gegner: [[80, 0]] }), S = s.nacht, w = werte(s); w.anzahl = n; let l = []; for (let i = 0; i < 90 && !l.length; i++) { N.schritt(s, ruhe); l = S.wirkungen.filter(p => p.art === 'flut'); }
     w.takt = 1e3; assert.equal(l.length, n); const x = S.x, y = S.y; if (n === 2) { assert.equal(Wi.breite(l[0], w), w.radius); continue; } assert.ok(Wi.breite(l[0], w) < w.radius * 0.5); let vor = 0;
     while (S.wirkungen.includes(l[0])) { const b = Wi.breite(l[0], w), d = Math.hypot(l[0].x - x, l[0].y - y); assert.ok(b >= vor); vor = b; if (d > 20 && b < w.radius) assert.ok(Math.abs(b - d * Math.tan(Math.PI / n)) < 1, `${form} ${n}: ${b} bei ${d}`); N.schritt(s, ruhe); }
@@ -141,10 +157,10 @@ test('Aus Blitz: Der Keil sucht den Stärksten, Schritte gehen immer weiter hina
   s = feld('polarlicht', { gegner: [[-170, 0], [0, 200], [170, 0], [170, -330]] }); const da = s.nacht.gegner, wann = da.map(() => 0); let alleLang = false; lauf(s, 4.2, S => { da.forEach((e, i) => { if (weh(e) > 0 && !wann[i]) wann[i] = S.zeit; }); alleLang = alleLang || da.slice(0, 3).every(e => e.lang > 0); }); assert.ok(0 < wann[0] && wann[0] < wann[1] && wann[1] < wann[2], 'zieht von hinten nach vorn: ' + wann); assert.equal(wann[3], 0, 'nicht breiter als gezeigt'); assert.ok(alleLang, 'bremst lange');
   s = feld('sturmauge', { gegner: [[20, 0]] }); const { kreis } = werte(s); s.nacht.gegner[0].x = 20; Object.assign(N.gegnerNeu(s.nacht, 'gargoyle', kreis, 0), { leben: 1e6, voll: 1e6, v: 0, s: 0 }); lauf(s, 3); assert.equal(weh(s.nacht.gegner[0]), 0, 'im Auge ist es still'); assert.ok(weh(s.nacht.gegner[1]) > 0);
 });
-test('Aus Wasser: Der Gral heilt und geht mit, Geysire hinterlassen Weihwasser, der Gletscher friert ein, die Zange schlägt zusammen', () => {
+test('Aus Wasser: Der Gral heilt und geht mit, Geysire hinterlassen Weihwasser, der Tsunami betäubt und lässt Wasser stehen, die Zange schlägt zusammen', () => {
   const q = feld('gral'), Q = q.nacht; Q.W.regen = 0; Q.leben = 20; lauf(q, 1); const l = Q.leben; assert.ok(l > 20.5, 'heilt: ' + l); Q.x += 400; lauf(q, 0.5); assert.ok(Q.leben > l + 0.2, 'auch nach dem Weglaufen'); const g = feld('gral', { rang: 8, talente: { zaubertempo: 5, dauer: 5 } }); lauf(g, 1); lauf(g, 14, S => assert.equal(S.wirkungen.filter(p => p.art === 'quelle').length, 1, 'versiegt nie und liegt nie doppelt'));
   const y = zaehlen('geysire', 2, p => p.art === 'becken'); assert.ok(y.ev.some(e => e.a === 'geysir')); assert.ok(y.n >= 2);
-  const e = feld('gletscher', { gegner: [[90, 0]] }); let starr = 0, eis = false; lauf(e, 1.2, S => { starr = Math.max(starr, S.gegner[0].starr); eis = eis || S.wirkungen.some(p => p.art === 'feld' && p.kalt); }); assert.ok(starr > 0.8); assert.ok(eis);
+  const e = feld('tsunami', { gegner: [[90, 0]] }); let starr = 0, nass = false; lauf(e, 1.2, S => { starr = Math.max(starr, S.gegner[0].starr); nass = nass || S.wirkungen.some(p => p.art === 'feld' && p.nass); assert.ok(!(S.gegner[0].kalt > 0), 'gefroren sieht nur aus, wen Eis trifft'); }); assert.ok(starr > 0.8); assert.ok(nass);
   const f = feld('sturmflut', { gegner: [[157, 110, leicht], [157, -110, leicht], [157, 0, leicht]] }); let nah = 1e3; assert.ok(lauf(f, 2, S => { nah = Math.min(nah, Math.abs(S.gegner[0].y - S.gegner[1].y)); }).some(e => e.a === 'zusammen')); assert.ok(nah < 120, 'zusammengeschoben: ' + nah);
 });
 test('Aus Licht: Jede Farbe des Prismas wirkt anders, das Leuchtfeuer lädt und blendet, die Sonne versengt alle, das Kaleidoskop wechselt sein Muster', () => {

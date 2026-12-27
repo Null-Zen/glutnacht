@@ -7,6 +7,9 @@ Besprochen, aber noch nicht gebaut.
   - Vier Fenster je Nacht: Sind die Wächter stark genug, dass die Verwandlung verdient ist, und schwach genug, dass man sich hintraut?
   - Gibt es Zauber, Evolutionen oder Linsen, die man immer nimmt oder nie? `werkzeuge/auswertung.js` zählt es.
   - Sind alle Zauber reif und kein Platz frei, bringt der Aufstieg nur Heilung, Gold oder Sog. Das soll zum Fenster drängen, nicht ärgern.
+  - Schutz abstimmen (Test-KI ab Minute 5, drei feste Zauber und ein vierter, höchstens 6 Minuten, Stand 27.12.2026): ohne vierten 1,2 Minuten,
+    Heiliger Gral 2,0, Frostwelle 2,7, Eisbruch und Eispanzer 3,1, Tsunami 5,2, Scherbenfrost 5,6, Spiegelsaal 5,9, Eisfestung 6,0 ohne einen
+    Kratzer. Die Eisfestung ist wohl zu stark, der Gral als zweiter Weg zum Überleben zu schwach, und der Tsunami schützt fast wie Eis.
 - **Mehr Linsen:** Acht sind genug. Neue nur, wenn sie anders wirken als die vorhandenen, und nur durch Taten, nie für Gold.
   - Beispiel Elementlinse: Sie verstärkt, was das Element tut. Feuer brennt länger und springt über, Frost hält länger fest.
 - **Dritte Stufe ab Mitternacht (offen):** Die alten Vollendungen sind im Neubau aufgegangen, ihre besten Bilder sind jetzt Evolutionen. Ob

@@ -90,6 +90,7 @@
       if (e.wund) e.wund--;
       if (e.weihe > 0) e.weihe -= DT;
       if (e.eis > 0) e.eis -= DT;
+      if (e.kalt > 0) e.kalt -= DT;
       e.hieb -= DT;
       if (e.sx || e.sy) { const k = 0.3; e.x += e.sx * k; e.y += e.sy * k; e.sx *= 1 - k; e.sy *= 1 - k; if (Math.abs(e.sx) + Math.abs(e.sy) < 0.5) e.sx = e.sy = 0; }
       const dx = S.x - e.x, dy = S.y - e.y, d = laenge(dx, dy) || 1;
@@ -201,7 +202,7 @@
     if (S.leben <= 0) {
       if (W.wiederkehr && !S.wiederkehr) {   // Aufstehen, einmal je Nacht
         S.wiederkehr = true; S.leben = W.leben * W.wiederkehr; S.schon = AUFSTEHEN;
-        for (const e of S.gegner) if (laenge(e.x - S.x, e.y - S.y) < 390) erstarren(e, 3);
+        for (const e of S.gegner) if (laenge(e.x - S.x, e.y - S.y) < 390) { erstarren(e, 3); e.kalt = e.starr; }
         ev.push({ a: 'wiederkehr', x: S.x, y: S.y });
       } else { S.leben = 0; ende(stand, false, ev); return ev; }
     }
