@@ -5,6 +5,7 @@
 //   k     Karten: [Sekunde, a = Aufstieg | t = Truhe | f = Fenster, [angeboten], gewählt], gewählt -1 = neu gemischt
 //   h     Treffer: [Sekunde, wovon (siehe quelle in nacht.js), wie viel, Leben % danach]
 //   e     Ereignisse: [Sekunde, was, Zusatz]
+//   regler  Werte der Gegner, die der Spieler zum Testen umgestellt hat, wie sie zuletzt galten (regler.js). Fehlt, wenn alles Standard ist. Wann er in der Nacht etwas umstellte, steht unter e
 //   geht  wie viel Prozent der Zeit sie lief. trank: [wie viele, geheilt zusammen]
 //   rot   Sammelsteine: [wie viele eingesammelt, ihre Glut, alle eingesammelte Glut, Glut in roten Steinen, die zuletzt noch lagen, volle Steine unter den eingesammelten]
 //   Am Ende: aus (sieg, tot, auf = aufgegeben, fehler), t, stufe, besiegt, anf, gold, form, rang, linse, scha, erl, liegt, fps
@@ -48,6 +49,11 @@
   }
   // aus und wahl: woher die Karten kamen und welche es waren. i: gewählte Karte, -1 = gemischt
   const karte = (P, stand, aus, wahl, i) => dazu(P, 'k', [Math.round(stand.nacht.zeit / N.SCHRITTE), aus[0], wahl.slice(), i]);
+  // In der Nacht umgestellt. was: '' für „alles auf Standard“, sonst eine Seite oder ein Regler
+  function regler(P, stand, was) {
+    const w = Object.hasOwn(G.Regler.REGLER, was) ? was + '=' + G.Regler.wert(stand.regler, was) : (was || 'alles') + '=standard', t = sek(stand.nacht), l = P.e[P.e.length - 1];
+    if (l && l[0] === t && l[1] === 'regler' && l[2].split('=')[0] === w.split('=')[0]) l[2] = w; else dazu(P, 'e', [t, 'regler', w]);   // mehrmals getippt zählt nur der letzte Wert
+  }
   // Schließt ab. bilder: [je Sekunde, langsamste Sekunde, bei wie vielen Gegnern] oder null. fehler: Text, wenn die Nacht daran zerbrach
   function ende(P, stand, bilder, fehler) {
     const S = stand.nacht, orte = art => S.orte.filter(o => o.art === art && !o.ganz).length;
@@ -59,6 +65,7 @@
       scha: runden(S.schadenNach), erl: Object.fromEntries(Object.entries(S.erlitten).map(([q, x]) => [q, [x.n, Math.round(x.summe), Math.round(x.max)]])), letzter: S.letzter,
       liegt: { truhe: orte('truhe'), fenster: orte('fenster'), glut: glut(S) }, trank: P.trank, rot: P.rot.map(Math.round), geht: Math.round(P.lief / Math.max(1, P.schritte) * 100), z: P.z, k: P.k, h: P.h, e: P.e
     };
+    if (G.Regler.geaendert(stand.regler).length) l.regler = Object.assign({}, stand.regler);
     if (bilder) l.fps = bilder.map(Math.round);
     if (fehler) l.fehler = String(fehler).slice(0, 400);
     return l;
@@ -69,8 +76,9 @@
     if (!roh || roh.art !== ART || !S || !['z', 'k', 'h', 'e', 'trank', 'rot'].every(f => Array.isArray(roh[f])) || roh.nr !== stand.profil.bilanz.naechte + 1 || roh.z.some(z => z[0] * N.SCHRITTE > S.zeit)) return null;
     return roh;
   }
-  // Eine Zeile zum Lesen, ohne Zeichen, die in einer Adresse viel Platz brauchen
-  const kurz = l => `Nacht ${l.nr}, ${l.f}, ${G.Heldin.GRADE[l.grad].name}, ${Math.floor(l.t / 60)}.${String(l.t % 60).padStart(2, '0')} min, ${{ sieg: 'gewonnen', tot: 'gefallen', auf: 'aufgegeben', fehler: 'Fehler' }[l.aus]}, Stufe ${l.stufe}, ${l.besiegt} besiegt`;
+  // Zum Lesen, ohne Zeichen, die in einer Adresse viel Platz brauchen: eine Zeile, dazu eine zweite, wenn Gegner umgestellt waren. Alle Werte stehen in den Daten, hier nur die ersten
+  const umgestellt = l => { const t = G.Regler.text(l.regler || {}), n = 15; return t.length ? `\nGeänderte Gegnerwerte: ${t.slice(0, n).join(', ')}${t.length > n ? ` und ${t.length - n} weitere` : ''}` : ''; };
+  const kurz = l => `Nacht ${l.nr}, ${l.f}, ${G.Heldin.GRADE[l.grad].name}, ${Math.floor(l.t / 60)}.${String(l.t % 60).padStart(2, '0')} min, ${{ sieg: 'gewonnen', tot: 'gefallen', auf: 'aufgegeben', fehler: 'Fehler' }[l.aus]}, Stufe ${l.stufe}, ${l.besiegt} besiegt${umgestellt(l)}`;
 
-  G.Protokoll = { neu, schritt, karte, ende, lesen, kurz };
+  G.Protokoll = { neu, schritt, karte, regler, ende, lesen, kurz };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

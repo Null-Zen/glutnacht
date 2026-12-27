@@ -27,6 +27,26 @@ test('Lager: Zauberbuch, Talente, Einstellungen, Regeln, löschen', { timeout: 6
   } finally { await s.ende(); }
 });
 
+test('Gegner einstellen: eigene Seite für jeden, ziehen und tippen, mit einem Tipp zurück, auch in der Pause, und alles steht im Bericht', { timeout: 60000 }, async () => {
+  const s = await starten({ stand: G.Stand.schreiben(erfahren()) }), { p, tippen, lesen } = s, regler = () => lesen(() => Glutnacht.App.A.stand.regler), text = q => p.textContent(q), zeile = id => `.regler[data-regler="${id}"]`;
+  try {
+    await tippen('[data-tat="reiter:mehr"]'); await tippen('[data-tat="unter:gegner"]'); assert.equal(await p.locator('.wahl').count(), 9); assert.ok(await p.locator('[data-tat="standard:"]').isDisabled());
+    for (const seite of G.Regler.SEITEN) { await tippen(`[data-tat="unter:gegner.${seite}"]`); assert.equal(await p.locator('.regler').count(), G.Regler.LISTE.filter(id => id.startsWith(seite + '.')).length, seite); assert.ok(await lesen(() => document.querySelector('.einstellen').scrollWidth <= innerWidth), seite + ' passt in die Breite'); assert.doesNotMatch(await text('#lager'), /undefined|NaN|Dämon|Succubus|Vampir|Gargoyle|Fledermaus/); await tippen('[data-tat="unter:gegner"]'); }
+    await tippen('[data-tat="unter:gegner.succubus"]'); const vorher = await text('#wirklich'); await tippen('[data-tat="regler:succubus.v:1"]'); assert.match(await text(zeile('succubus.v')), /Geschwindigkeit54.Punkte\/s.*Standard 53/); assert.deepEqual(await regler(), { 'succubus.v': 54 });
+    await p.locator(zeile('succubus.leben') + ' input').fill('48'); assert.deepEqual(await regler(), { 'succubus.v': 54, 'succubus.leben': 48 }); assert.notEqual(await text('#wirklich'), vorher); assert.ok(await p.locator('[data-tat="standard:succubus"]').isEnabled());
+    // Mit dem Finger ziehen, der Regler folgt und bleibt unter ihm
+    const b = await p.locator(zeile('succubus.v') + ' input').boundingBox(), y = b.y + b.height / 2, x0 = b.x + 15 + (b.width - 30) * 44 / 190; await s.finger.runter(x0, y); for (let i = 1; i <= 8; i++) await s.finger.zu(x0 + i * 10, y); await s.finger.hoch(); const v = (await regler())['succubus.v']; assert.ok(v > 90 && v < 130, 'gezogen: ' + v);
+    await tippen('[data-tat="standard:succubus.v"]'); assert.deepEqual(await regler(), { 'succubus.leben': 48 }); await tippen('[data-tat="unter:gegner"]'); assert.match(await text('.wahl[data-tat="unter:gegner.succubus"]'), /1 geändert/);
+    assert.deepEqual(await lesen(() => Glutnacht.Stand.lesen(localStorage.getItem('glutnacht.stand'), 1).stand.regler), { 'succubus.leben': 48 }, 'gleich gespeichert');
+    // In der Nacht über die Pause: Es gilt sofort, und der Bericht nennt es
+    await lesen(() => { const T = Glutnacht.App.TATEN; T.los(); T.beginn('feuerball'); T.pause(); }); await tippen('[data-tat="unter:gegner"]'); await tippen('[data-tat="unter:gegner.daemon"]'); await tippen('[data-tat="regler:daemon.v:-1"]'); assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht.W.gegner.daemon.v), 53);
+    await tippen('[data-tat="unter:gegner"]'); await tippen('[data-tat="unter:"]'); await tippen('[data-tat=weiter]'); await lesen(() => Glutnacht.App.TATEN.aufgeben()); assert.match(await text('.voll.ende'), /Gegner umgestellt.*Geschwindigkeit 53.*Leben 48/s);
+    assert.match(await lesen(() => Glutnacht.Auswertung.paket().then(x => x.text + decodeURIComponent(x.link))), /Geänderte Gegnerwerte: daemon\.v 53 statt 54, succubus\.leben 48 statt 24[\s\S]*Geänderte Gegnerwerte/, 'im Text und in der Adresse für GitHub');
+    await p.waitForTimeout(400); await tippen('[data-tat=abschluss]'); await tippen('[data-tat="reiter:mehr"]'); await tippen('[data-tat="unter:gegner"]'); await tippen('[data-tat="standard:"]'); assert.deepEqual(await regler(), {}); assert.ok(await p.locator('#blatt').isHidden(), 'ohne Rückfrage'); assert.ok(await p.locator('[data-tat="standard:"]').isDisabled());
+    assert.deepEqual(s.fehler, []);
+  } finally { await s.ende(); }
+});
+
 test('Alter Spielstand: Hinweis auf den Neuanfang, Töne bleiben aus, danach nie wieder', async () => {
   // Über eine Webadresse wie auf dem Handy: Bei Datei-Adressen verliert der Testbrowser beim Neuladen manchmal seinen Speicher, auch ohne das Spiel
   const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'glutnacht-alt-')); bauen(ordner, 'v-Test'); const seite = fs.readFileSync(path.join(ordner, 'Glutnacht.html'));

@@ -3,7 +3,7 @@
 //         node werkzeuge/auswertung.js datei.txt       ein kopierter Text, - liest von der Standardeingabe
 //         ... --voll                                   dazu Verlauf, Karten, Treffer und Ereignisse jeder Nacht
 const fs = require('fs'), zlib = require('zlib'), { execFileSync } = require('child_process');
-const PROJEKT = 'Null-Zen/glutnacht';
+const { Regler } = require('./regeln-laden.js'), PROJEKT = 'Null-Zen/glutnacht';
 
 const alteFassung = n => { const m = /^v1\.0\.(\d+)$/.exec(n.f || ''); return m && +m[1] <= 62; };
 // Alle Nächte aus einem Text. Doppelt gesendete zählen einmal, Unlesbares wird übergangen
@@ -45,6 +45,8 @@ function bericht(l, voll) {
     const s = n.erl, letzte = n.h.slice(-4).map(h => `${min(h[0])} ${h[1]} -${h[2]}`).join(' | '), sch = n.e.filter(e => e[1] === 'schrein da').length, geholt = n.e.filter(e => e[1] === 'schrein').length;
     aus.push(`Nacht ${n.nr} (${n.f}), Grad ${n.grad}, ${n.aus} nach ${min(n.t)}${n.ab ? ', Protokoll erst ab ' + min(n.ab) : ''}: Stufe ${n.stufe}, besiegt ${n.besiegt}, Anführer ${n.anf}, Gold ${n.gold}, läuft ${n.geht}%`);
     aus.push('  Zauber:   ' + Object.keys(n.rang).map(id => `${n.form[id]} R${n.rang[id]}${n.linse[id] ? ' [' + n.linse[id] + ']' : ''} ${n.scha[id] || 0} (${jeSekunde(n)[id]}/s)`).join(', '));
+    if (n.regler) aus.push('  UMGESTELLT: ' + Regler.text(n.regler).join(', '));
+    const wann = n.e.filter(e => e[1] === 'regler'); if (wann.length) aus.push('  In der Nacht umgestellt: ' + wann.map(e => min(e[0]) + ' ' + e[2]).join(', '));
     const evo = n.k.filter(k => k[1] === 'f' && k[3] >= 0); if (evo.length) aus.push('  Evolutionen: ' + evo.map(k => min(k[0]) + ' ' + k[2][k[3]]).join(', '));
     aus.push('  Erlitten: ' + anteile(Object.fromEntries(Object.entries(s).map(([q, x]) => [q, x[1]]))), '  Zuletzt:  ' + letzte);
     aus.push(`  Schreine ${geholt} von ${sch}, liegen geblieben: Truhen ${n.liegt.truhe}, Fenster ${n.liegt.fenster} | getrunken: ${n.trank[0]} Tränke (${n.trank[1]} Leben) | gemischt ${n.k.filter(k => k[3] < 0).length}`);

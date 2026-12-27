@@ -1,7 +1,7 @@
-// Spielstand: ein JSON-Objekt { version, profil, nacht, optionen }. Lesen, prüfen, umwandeln.
+// Spielstand: ein JSON-Objekt { version, profil, nacht, optionen, regler }. Lesen, prüfen, umwandeln.
 (function (G) {
   'use strict';
-  const VERSION = 20;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 21;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 4;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const NEUANFANG = 12;      // Stände aus älteren Versionen beginnen von vorn, nur ihre Einstellungen bleiben
   const UMBAU = 17;          // seitdem gibt es zwölf Zauber. Wer von davor kommt, erfährt es einmal
@@ -31,11 +31,12 @@
       const E = objekt(s.profil) && objekt(s.profil.entdeckt) ? s.profil.entdeckt : {}; if (E.gletscher === true) E.tsunami = true; delete E.gletscher;
       if (objekt(s.nacht)) { s.nacht = JSON.parse(JSON.stringify(s.nacht).replace(/\bgletscher\b/g, 'tsunami')); for (const p of Array.isArray(s.nacht.wirkungen) ? s.nacht.wirkungen : []) if (objekt(p) && p.art === 'feld') { p.nass = p.kalt === true; delete p.kalt; } }
       return s;
-    }
+    },
+    20: s => s   // neu sind nur die Regler zum Testen, fehlen sie, gilt überall der Standard
   };
 
   const optionen = () => ({ ton: true, zahlen: true, akku: false });
-  const neu = seed => ({ version: VERSION, profil: Heldin.neu(seed), nacht: null, optionen: optionen() });
+  const neu = seed => ({ version: VERSION, profil: Heldin.neu(seed), nacht: null, optionen: optionen(), regler: {} });
 
   const objekt = x => !!x && typeof x === 'object' && !Array.isArray(x);
   const zahl = (x, sonst, min, max) => Number.isFinite(x) ? Math.min(max == null ? 1e12 : max, Math.max(min == null ? 0 : min, x)) : sonst;
@@ -109,7 +110,7 @@
       for (const k in stand.optionen) if (typeof o[k] === 'boolean') stand.optionen[k] = o[k];
       if (von < NEUANFANG) return { stand, meldung: 'neuanfang', von };
       while (roh.version < VERSION) { const n = roh.version; roh = UMWANDELN[n](roh); roh.version = n + 1; }
-      stand.profil = profilPruefen(roh.profil, seed);
+      stand.profil = profilPruefen(roh.profil, seed); stand.regler = G.Regler.pruefen(roh.regler);
       let meldung = '';
       try { stand.nacht = nachtPruefen(roh.nacht); if (stand.nacht) { stand.nacht.W = null; G.Nacht.werteNeu(stand); } } catch (e) { stand.nacht = null; }
       if (roh.nacht && !stand.nacht) meldung = 'nacht';

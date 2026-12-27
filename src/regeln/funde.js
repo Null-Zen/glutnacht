@@ -1,7 +1,7 @@
 // Was auf dem Boden liegt: Glut und rote Steine, Gold, Tränke und Sog, dazu Truhen und Schreine zum Aufheben.
 (function (G) {
   'use strict';
-  const Z = G.Zufall, F = G.Feld, { Heldin, Regie, Linsen, Wirken } = G, { DT, laenge, SICHT_X, SICHT_Y } = F, { SCHRITTE, ARTEN, RING, VERGESSEN, minute, gegnerNeu, truheLegen } = Regie;
+  const Z = G.Zufall, F = G.Feld, { Heldin, Regie, Linsen, Wirken } = G, { DT, laenge, SICHT_X, SICHT_Y } = F, { SCHRITTE, RING, VERGESSEN, minute, gegnerNeu, truheLegen } = Regie;
   const SAMMELN = 62;
   const SEGEN = {
     wut: { name: 'Schrein der Wut', text: '50 % mehr Schaden' }, eile: { name: 'Schrein der Eile', text: '35 % schneller' },
@@ -67,9 +67,9 @@
       if (Z.chance(S, 0.5)) fund(S, 'trank', e.x + streu(), e.y + streu());
       return;
     }
-    glut(e.x, e.y, e.ring === undefined ? ARTEN[e.art].glut : RING.glut);
+    glut(e.x, e.y, e.ring === undefined ? S.W.gegner[e.art].glut : RING.glut);
     // Ein Vampir zerfällt in Fledermäuse. Sie stieben auseinander und beißen nicht sofort
-    for (let i = 0, n = ARTEN[e.art].zerfall || 0; i < n; i++) { const w = Z.zwischen(S, 0, 6.283), f = gegnerNeu(S, 'fledermaus', e.x + Math.cos(w) * 12, e.y + Math.sin(w) * 12); if (f) Object.assign(f, { hieb: 0.6, sx: Math.cos(w) * 30, sy: Math.sin(w) * 30 }); }
+    for (let i = 0, n = S.W.gegner[e.art].zerfall || 0; i < n; i++) { const w = Z.zwischen(S, 0, 6.283), f = gegnerNeu(S, 'fledermaus', e.x + Math.cos(w) * 12, e.y + Math.sin(w) * 12); if (f) Object.assign(f, { hieb: 0.6, sx: Math.cos(w) * 30, sy: Math.sin(w) * 30 }); }
     const glueck = 1 + S.W.fund; let r = Z.zahl(S);   // mehr Gold bringt die Goldene Hand, siehe lohn
     if ((r -= FUNDE.gold) < 0 || S.besiegt === ERSTES) fund(S, 'gold', e.x + 6, e.y, Z.ganz(S, 3, 6) + Math.floor(minute(S) / 2));
     else if ((r -= FUNDE.trank * glueck) < 0) fund(S, 'trank', e.x - 6, e.y);

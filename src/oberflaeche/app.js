@@ -202,6 +202,22 @@
     if (x || y || getippt) { eingabe.x = x; eingabe.y = y; getippt = !!(x || y); }
   }
 
+  // ---------- Regler für Gegner ----------
+  const gelten = () => { const S = A.stand.nacht; if (S && !S.ergebnis) N.werteNeu(A.stand); };
+  const stellen = (id, x) => { G.Regler.setzen(A.stand.regler, id, x); gelten(); };
+  const umgestellt = was => { if (A.protokoll && A.stand.nacht) Pr.regler(A.protokoll, A.stand, was); speichern(); };
+  // Tauscht nur die Zahlen aus: Würde alles neu gemalt, verlöre der Finger den Regler
+  function reglerZeigen(id, auchZug) {
+    const e = document.querySelector(`.regler[data-regler="${id}"]`), w = $('wirklich'), seite = id.split('.')[0]; if (!e) return;
+    e.querySelector('.stand').innerHTML = M.reglerstand(A.stand, id); if (auchZug) e.querySelector('input').value = G.Regler.wert(A.stand.regler, id);
+    if (w) w.innerHTML = M.wirklich(A.stand, seite); const k = document.querySelector(`[data-tat="standard:${seite}"]`); if (k) k.disabled = !G.Regler.geaendert(A.stand.regler, seite).length;
+  }
+  function reglerZiehen() {
+    const id = e => { const r = e.target.closest && e.target.closest('.regler'); return r && e.target.type === 'range' ? r.dataset.regler : ''; };
+    document.addEventListener('input', e => { const r = id(e); if (r) { stellen(r, +e.target.value); reglerZeigen(r); } });
+    document.addEventListener('change', e => { const r = id(e); if (r) umgestellt(r); });
+  }
+
   // ---------- Was die Knöpfe tun ----------
   const TATEN = {
     reiter(r) { T.spielen('tippen'); A.reiter = r; A.unter = ''; A.blatt = null; zeigen(); },
@@ -232,6 +248,9 @@
     zauber(id) { T.spielen('tippen'); A.zauber = id; zeigen(); },
     talent(id) { T.spielen(H.talentKaufen(A.stand.profil, id) ? 'karte' : 'nein'); speichern(); zeigen(); },
     talenteZurueck() { const g = H.talenteZurueck(A.stand.profil); T.spielen('gold'); A.blatt = null; speichern(); zeigen(); melden(M.zahl(g) + ' Gold zurückbekommen'); },
+    // Gegner einstellen: ein Schritt weniger oder mehr, und zurück auf den Standard (was: ein Regler, eine Seite oder alles)
+    regler(id, richtung) { T.spielen('tippen'); const r = G.Regler.REGLER[id]; stellen(id, G.Regler.wert(A.stand.regler, id) + richtung * r.schritt); umgestellt(id); reglerZeigen(id, true); },
+    standard(was) { T.spielen('tippen'); G.Regler.standard(A.stand.regler, was || ''); gelten(); umgestellt(was || ''); zeigen(); if (!was) melden('Alle Gegner stehen auf Standard'); },
     option(k) { const o = A.stand.optionen; o[k] = !o[k]; if (k === 'ton') T.schalten(o.ton); T.spielen('tippen'); speichern(); zeigen(); },
     // Das Paket ist fertig, bevor getippt wird: Nur eine Adresse, die sofort da ist, darf der Browser öffnen
     senden() { T.spielen('tippen'); A.blatt = { was: 'senden' }; A.paket = undefined; zeigen(); Aw.paket().then(p => { A.paket = p; if (A.blatt && A.blatt.was === 'senden') zeigen(); }); },
@@ -254,7 +273,7 @@
   let messUhr = 0;
   function messen() { clearTimeout(messUhr); messUhr = setTimeout(() => { const r = $('spiel').getBoundingClientRect(); if (r.width) hudLage = '', L.groesse(Math.round(r.width), Math.round(r.height)).catch(e => console.error(e)); }, 30); }
   async function beginnen() {
-    laden(); L.anlegen($('feld')); eingaben(); zeigen();
+    laden(); L.anlegen($('feld')); eingaben(); reglerZiehen(); zeigen();
     if (document.fonts && document.fonts.load) await Promise.all([document.fonts.load('700 16px Overlock'), document.fonts.load('400 30px Rakkas')]).catch(() => {});
     messen(); requestAnimationFrame(schleife); pruefen();
     if (A.stand.nacht && A.stand.nacht.phase === 'ende') { A.ansicht = 'nacht'; oeffnen('ende'); }

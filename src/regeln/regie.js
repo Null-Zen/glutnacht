@@ -28,17 +28,22 @@
   // der Vampir zerfällt beim Sterben in Fledermäuse. Springen und stürmen dürfen nur Anführer und der Endgegner. Die Kleinen im
   // Gedränge schlagen mild zu. Hart trifft nur, wen man kommen sieht: der langsame Gargoyle, der angekündigte Dorn, Anführer, und mit „wucht“ der Sprung eines Anführers und der Ansturm des Endgegners.
   // ab: Minute, haeufig: Gewicht in der Mischung und wie schnell es je Minute steigt
+  // Der Succubus wirft Dornen: pause: Sekunden dazwischen, weit: aus dieser Entfernung, dorntempo, dornkraft: Teil seiner Stärke, dornen: so viele fliegen
+  // höchstens, dann warten alle, hoechst: so viele sind zugleich im Feld. Endgegner: pause und (halb besiegt) eile zwischen Angriffen, sturm: Tempo, dornen, ruf: wie viele
+  // Das ist der Standard. Zum Testen lässt er sich umstellen (regler.js), darum lesen alle Regeln die Werte aus S.W.gegner
   const ARTEN = {
     daemon: { leben: 11, v: 54, s: 8, r: 13, glut: 1, ab: 0, haeufig: [10, 0] },
     fledermaus: { leben: 6, v: 88, s: 5, r: 10, glut: 1, ab: 0.6, haeufig: [5, 0] },
-    succubus: { leben: 24, v: 53, s: 11, r: 13, glut: 3, ab: 1.8, haeufig: [1, 0.15] },
+    succubus: { leben: 24, v: 53, s: 11, r: 13, glut: 3, ab: 1.8, haeufig: [1, 0.15], hoechst: 2, pause: 4, weit: 360, dorntempo: 130, dornkraft: 1, dornen: 2 },
     gargoyle: { leben: 52, v: 39, s: 20, r: 18, glut: 4, ab: 2.6, haeufig: [0.5, 0.37] },
     vampir: { leben: 48, v: 69, s: 14, r: 14, glut: 1, wucht: 1.5, zerfall: 2, ab: 4.4, haeufig: [0.5, 0.33] },
-    engel: { leben: 36000, v: 50, s: 19, r: 36, glut: 0, wucht: 1.6 }
+    engel: { leben: 36000, v: 50, s: 19, r: 36, glut: 0, wucht: 1.6, pause: 2.8, eile: 1.8, sturm: 370, dornen: 8, ruf: 5 }
   };
   // Anführer tragen eine Eigenart. Namen haben Gegner im Spiel nicht, ihr Aussehen genügt.
   const EIGENART = ['flink', 'dornig', 'eisig'];
-  const ANFUEHRER = { leben: 15, schaden: 1.7, tempo: 1.1, flink: 1.7, groesse: 1.6 };
+  // innehalten: so lange bleiben sie nach ihrem Treffer stehen, damit die Zauberin entkommen kann. sprung: Tempo, dornen: Sekunden zwischen den Würfen der Dornigen
+  const ANFUEHRER = { leben: 15, schaden: 1.7, tempo: 1.1, flink: 1.7, groesse: 1.6, innehalten: 1, sprung: 310, dornen: 5.2 };
+  const WAECHTER = { leben: 1, schaden: 1, tempo: 1 }, ALLE = { menge: 1, nachschub: 1, leben: 1, schaden: 1, tempo: 1 };   // nur zum Umstellen
   const VERGESSEN = 2 * BREITE;   // so weit weg verschwinden Schreine und ganze Fenster. Ein neuer Schrein verdrängt nie einen alten
   // Der Takt der Nacht: [Minute, was]. Anführer mit Truhe und Fenster wechseln sich ab, dazwischen Schwärme und Kreise. Nach Minute 4 liegt mehr Luft dazwischen
   const REGIE = [[1, 'anfuehrer'], [1.5, 'schwarm'], [2, 'fenster'], [2.6, 'kreis'], [3, 'anfuehrer'], [4, 'fenster'], [5, 'schwarm'], [6, 'anfuehrer'],
@@ -54,13 +59,17 @@
   const FENSTER = { von: 1250, bis: 1650, fern: 2600, weck: 320, waechter: ['gargoyle', 'vampir', 'daemon', 'gargoyle'], leben: [0.8, 0.75, 0.9, 0.75] };
 
   // ---------- Gegner ----------
+  // Wie stark ein gewöhnlicher Gegner dieser Art in Minute m ist
+  function staerke(S, art, m) {
+    const A = S.W.gegner[art], alle = S.W.gegner.alle, V = verlauf(m), g = Heldin.GRADE[S.grad], fluch = 1 + S.W.fluch;
+    return { leben: A.leben * (art === 'engel' ? 1 : V.leben) * g.leben * fluch * alle.leben, v: A.v * V.tempo * fluch * alle.tempo, s: A.s * V.schaden * g.schaden * fluch * alle.schaden };
+  }
   function gegnerNeu(S, art, x, y, eigenart) {
     if (S.gegner.length >= MENGE) return null;
-    const A = ARTEN[art], V = verlauf(minute(S)), g = Heldin.GRADE[S.grad], fluch = 1 + S.W.fluch, K = ANFUEHRER;
+    const A = S.W.gegner[art], K = S.W.gegner.anfuehrer, wie = staerke(S, art, minute(S));
     const e = {
       nr: S.nr++, art, x, y, ax: x, ay: y, r: A.r,
-      leben: A.leben * (art === 'engel' ? 1 : V.leben) * g.leben * fluch, voll: 0,
-      v: A.v * V.tempo * fluch * Z.zwischen(S, 0.9, 1.1), s: A.s * V.schaden * g.schaden * fluch,
+      leben: wie.leben, voll: 0, v: wie.v * Z.zwischen(S, 0.9, 1.1), s: wie.s,
       t: Z.zwischen(S, 0, 2), z: 0, hieb: 0, seit: S.zeit, wund: 0,
       starr: 0, lang: 0, eis: 0, kalt: 0, weihe: 0, brand: 0, brandvon: '', von: '', sx: 0, sy: 0   // von: welcher Zauber ihn besiegt hat
     };
@@ -76,7 +85,7 @@
     if (Z.chance(S, 0.45)) return [S.x + Z.zwischen(S, -X, X), S.y + (Z.chance(S, 0.5) ? -Y : Y)];
     return [S.x + (Z.chance(S, 0.5) ? -X : X), S.y + Z.zwischen(S, -Y, Y) * 0.8];
   }
-  const mischung = m => Object.keys(ARTEN).filter(a => ARTEN[a].haeufig && m >= ARTEN[a].ab).map(a => [a, ARTEN[a].haeufig[0] + m * ARTEN[a].haeufig[1]]);
+  const mischung = (W, m) => Object.keys(ARTEN).map(a => [a, W[a]]).filter(([, A]) => A.haeufig && A.oft && m >= A.ab).map(([a, A]) => [a, (A.haeufig[0] + m * A.haeufig[1]) * A.oft]);
 
   // ---------- Fenster ----------
   // Ist ein Zauber auf Rang 4 und noch nicht entwickelt, ist er reif
@@ -99,7 +108,7 @@
       if (!fensterOffen(S)) { if (d < FENSTER.weck !== o.nah) { o.nah = !o.nah; if (o.nah) ev.push({ a: 'fensterwartet' }); } continue; }
       if (d < FENSTER.weck) {
         const k = Math.min(o.nr, FENSTER.leben.length - 1), e = gegnerNeu(S, FENSTER.waechter[k], o.x, o.y + 20, Z.waehle(S, EIGENART)); if (!e) continue;
-        e.waechter = true; e.voll *= FENSTER.leben[k]; e.leben = e.voll; o.waechter = e.nr;
+        const w = S.W.gegner.waechter; e.waechter = true; e.voll *= FENSTER.leben[k] * w.leben; e.leben = e.voll; e.s *= w.schaden; e.v *= w.tempo; o.waechter = e.nr;
         ev.push({ a: 'waechter', x: o.x, y: o.y });
       }
     }
@@ -113,18 +122,18 @@
   const truheLegen = (S, x, y) => S.orte.push({ art: 'truhe', x, y, segen: '' });
 
   function regie(S, ev) {
-    const m = minute(S), R = S.regie, V = verlauf(m);
+    const m = minute(S), R = S.regie, V = verlauf(m), W = S.W.gegner;
     const mehr = 1 + S.W.fluch;   // der Fluch lockt mehr an, außer Anführern und dem Endgegner
-    if (R.ring) { R.ring.r -= RING.zu * DT; if (R.ring.r <= RING.bis || laenge(S.x - R.ring.x, S.y - R.ring.y) > R.ring.r + 40) delete R.ring; }
+    if (R.ring) { R.ring.r -= W.gargoyle.zu * DT; if (R.ring.r <= RING.bis || laenge(S.x - R.ring.x, S.y - R.ring.y) > R.ring.r + 40) delete R.ring; }
     R.naechste -= DT;
     if (R.naechste <= 0) {
       R.naechste = WELLE;
-      const n = Math.min((S.endgegner ? 65 : V.hoechst) * mehr - S.gegner.length, V.neue * mehr), liste = mischung(m);
+      const liste = mischung(W, m), n = liste.length ? Math.min((S.endgegner ? 65 : V.hoechst) * mehr * W.alle.menge - S.gegner.length, V.neue * mehr * W.alle.nachschub) : 0;
       let succubus = 0;
       for (const e of S.gegner) if (e.art === 'succubus') succubus++;
       for (let i = 0; i < n; i++) {
         let art = Z.gewichtet(S, liste, a => a[1])[0];
-        if (art === 'succubus' && succubus++ >= (m < 6 ? 2 : 3)) art = 'daemon';
+        if (art === 'succubus' && succubus++ >= W.succubus.hoechst + (m < 6 || !W.succubus.hoechst ? 0 : 1)) { if (!W.daemon.oft) continue; art = 'daemon'; }
         const [x, y] = rand(S);
         gegnerNeu(S, art, x, y);
       }
@@ -137,11 +146,11 @@
         for (let i = 0; i < (16 + m * 3) * mehr; i++) gegnerNeu(S, 'fledermaus', S.x + Math.cos(w) * 560 + Z.zwischen(S, -150, 150), S.y + Math.sin(w) * 800 + Z.zwischen(S, -150, 150));
         ev.push({ a: 'ansage', text: 'Ein Schwarm zieht auf' });
       } else if (was === 'kreis') {
-        let platz = MENGE - RING.zahl; S.gegner = S.gegner.filter(e => e.elite || platz-- > 0);   // der Kreis hat nie Lücken
+        const zahl = W.gargoyle.kreis; let platz = MENGE - zahl; S.gegner = S.gegner.filter(e => e.elite || platz-- > 0);   // der Kreis hat nie Lücken
         for (const e of S.gegner) delete e.ring;
         R.ring = { x: S.x, y: S.y, r: RING.von };
-        for (let i = 0; i < RING.zahl; i++) {
-          const w = i / RING.zahl * 6.2832, e = gegnerNeu(S, 'gargoyle', S.x + Math.cos(w) * RING.von, S.y + Math.sin(w) * RING.von); if (!e) break;
+        for (let i = 0; i < zahl; i++) {
+          const w = i / zahl * 6.2832, e = gegnerNeu(S, 'gargoyle', S.x + Math.cos(w) * RING.von, S.y + Math.sin(w) * RING.von); if (!e) break;
           e.ring = w; e.leben = e.voll = e.voll * RING.leben[m < 4 ? 0 : 1]; e.s *= RING.schaden;
         }
         ev.push({ a: 'ansage', text: 'Sie kreisen dich ein, brich durch!' });
@@ -165,5 +174,5 @@
     }
   }
 
-  G.Regie = { SCHRITTE, DAUER, MENGE, VERLAUF, ARTEN, ANFUEHRER, EIGENART, RING, REGIE, FENSTER, VERGESSEN, minute, verlauf, gegnerNeu, rand, reif, fertig, fensterOffen, fensterLegen, fensterWachen, fensterFrei, truheLegen, regie };
+  G.Regie = { SCHRITTE, DAUER, MENGE, VERLAUF, ARTEN, ANFUEHRER, WAECHTER, ALLE, EIGENART, RING, REGIE, FENSTER, VERGESSEN, minute, verlauf, staerke, gegnerNeu, rand, reif, fertig, fensterOffen, fensterLegen, fensterWachen, fensterFrei, truheLegen, regie };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

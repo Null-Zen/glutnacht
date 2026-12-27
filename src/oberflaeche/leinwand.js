@@ -301,7 +301,7 @@
   // Bahn eines Anführers, der sich zum Sprung duckt oder gerade springt: [Richtung, Länge, wie weit er ausgeholt hat], sonst null
   function sprungbahn(S, e) {
     if (e.art !== 'vampir' || !e.z || e.leben <= 0) return null;
-    const P = G.KI.SPRUNG, v = P.tempo * (e.lang > 0 ? G.Feld.LANGSAM : 1);
+    const P = G.KI.SPRUNG, v = S.W.gegner.anfuehrer.sprung * (e.lang > 0 ? G.Feld.LANGSAM : 1);
     return e.z === 1 ? [Math.atan2(S.y - e.y, S.x - e.x), v * P.dauer, Math.min(1, e.t / P.ducken)] : [e.w, v * Math.max(0, P.dauer - e.t), 1];
   }
   const spurbild = () => vorrat('sprungspur', 200, 56, x => {   // nach rechts, vorne spitz. So breit wie der Treffer
@@ -379,11 +379,12 @@
       if (!gelegt && vorn(e)) { schaetze(); gelegt = true; }
       const [x, y] = druck(ip(e, 'x'), ip(e, 'y'), X, Y);
       const bild = e.art + (e.elite ? '!' : ''), s = B[bild + (e.starr > 0 && e.kalt > 0 ? '_e' : e.wund ? '_w' : e.starr > 0 || e.lang > 0 ? '_k' : '')];   // gefroren sieht nur aus, wen Eis festhält
-      const fuss = Math.max(e.r + 3, s.h * 0.44);   // so weit reicht die Figur unter ihre Mitte, der Trefferkreis sitzt im Körper
+      const { ARTEN, ANFUEHRER } = G.Regie, gross = e.r / (ARTEN[e.art].r * (e.elite ? ANFUEHRER.groesse : 1)), hoehe = s.h * gross;   // zum Testen lässt sich die Größe umstellen, dann wächst das Bild mit
+      const fuss = Math.max(e.r + 3, hoehe * 0.44);   // so weit reicht die Figur unter ihre Mitte, der Trefferkreis sitzt im Körper
       cx.globalAlpha = 0.5; cx.drawImage(B.schatten.c, x - e.r * 1.4, y + fuss - e.r * 0.65, e.r * 2.8, e.r * 1.1); cx.globalAlpha = 1;
       if (e.elite) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5; const m = { eisig: B.eisschein, dornig: B.lila }[e.elite] || B.goldschein; const R = e.elite === 'eisig' ? 138 : 62; cx.drawImage(m.c, x - R, y - R, 2 * R, 2 * R); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
       if (e.art === 'engel' && e.z === 1) {
-        cx.save(); cx.translate(x, y); cx.rotate(e.w); cx.globalAlpha = 0.18 + 0.3 * Math.min(1, e.t); cx.fillStyle = '#ff3b30'; cx.fillRect(0, -30, 350, 60); cx.restore(); cx.globalAlpha = 1;
+        cx.save(); cx.translate(x, y); cx.rotate(e.w); cx.globalAlpha = 0.18 + 0.3 * Math.min(1, e.t); cx.fillStyle = '#ff3b30'; cx.fillRect(0, -30, 350 * S.W.gegner.engel.sturm / G.Regie.ARTEN.engel.sturm, 60); cx.restore(); cx.globalAlpha = 1;
       }
       const u = e.starr > 0 || G.Nacht.haelt(e) ? 0 : uhr, wuchs = Math.min(1, (S.zeit - e.seit + a) / 9);
       let w = 0, sx = 1, sy = 1, dy = 0;
@@ -392,15 +393,15 @@
       else if (e.art === 'engel') { w = e.z === 1 ? zufall(-0.03, 0.03) : Math.sin(u * 2.4) * 0.035; sy = 1 + Math.sin(u * 3) * 0.02; if (e.z === 3) sx = sy = 1 + 0.18 * Math.min(1, e.t / 0.7); }
       else if (e.art === 'succubus') { dy = -4 + Math.sin(u * 3.4 + e.nr) * 3; if (e.z === 1) sx = sy = 1 + 0.12 * Math.min(1, e.t / 0.5); }
       else { w = Math.sin(u * 5.5 + e.nr) * 0.09; sy = 1 + Math.sin(u * 11 + e.nr) * 0.04; }
-      if (e.elite === 'dornig' && e.tt > 3.8) { const q = 1 + 0.25 * Math.min(1, (e.tt - 3.8) / 0.5); sx *= q; sy *= q; }
-      const my = y + fuss - s.h / 2 * sy + dy;
-      stDreh(s, x, my, w, sx * wuchs, sy * wuchs);
+      const holt = S.W.gegner.anfuehrer.dornen - 1.4; if (e.elite === 'dornig' && e.tt > holt) { const q = 1 + 0.25 * Math.min(1, (e.tt - holt) / 0.5); sx *= q; sy *= q; }
+      const my = y + fuss - hoehe / 2 * sy + dy;
+      stDreh(s, x, my, w, sx * wuchs * gross, sy * wuchs * gross);
       if (e.brand > 1) { const q = uhr * 10 + e.nr; stDreh(B.flamme, x + Math.sin(q * 0.2) * e.r * 0.4, y - 1, 0.15 * Math.sin(q), 0.65, 0.7 + 0.15 * Math.sin(q * 1.3)); }
       if (e.weihe > 0) st(heiligenschein(), x, y - e.r - 6);
       if (e.art === 'succubus' && e.z === 1) {   // ihre Kugel leuchtet auf, bevor sie wirft
-        const R = 12 + 26 * Math.min(1, e.t / 0.6); cx.globalCompositeOperation = 'lighter'; cx.drawImage(B.rosa.c, x + s.w * 0.29 - R, my - s.h * 0.25 - R, 2 * R, 2 * R); cx.globalCompositeOperation = 'source-over';
+        const R = 12 + 26 * Math.min(1, e.t / 0.6); cx.globalCompositeOperation = 'lighter'; cx.drawImage(B.rosa.c, x + s.w * gross * 0.29 - R, my - hoehe * 0.25 - R, 2 * R, 2 * R); cx.globalCompositeOperation = 'source-over';
       }
-      if (e.elite && e.leben < e.voll) { const b = 58, Y0 = y + fuss - s.h - 6; cx.fillStyle = BLEI; cx.fillRect(x - b / 2 - 1.5, Y0 - 1.5, b + 3, 7); cx.fillStyle = '#ff3b57'; cx.fillRect(x - b / 2, Y0, b * Math.max(0, e.leben / e.voll), 4); }
+      if (e.elite && e.leben < e.voll) { const b = 58, Y0 = y + fuss - hoehe - 6; cx.fillStyle = BLEI; cx.fillRect(x - b / 2 - 1.5, Y0 - 1.5, b + 3, 7); cx.fillStyle = '#ff3b57'; cx.fillRect(x - b / 2, Y0, b * Math.max(0, e.leben / e.voll), 4); }
     }
     if (!gelegt) schaetze();
     // Auch im Gedränge soll man den Sprung kommen sehen: Bahn und Glut liegen zart über den Figuren, die Bahn aber nur bei

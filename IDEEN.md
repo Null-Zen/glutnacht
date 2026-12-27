@@ -10,6 +10,8 @@ Besprochen, aber noch nicht gebaut.
   - Schutz abstimmen (Test-KI ab Minute 5, drei feste Zauber und ein vierter, höchstens 6 Minuten, Stand 27.12.2026): ohne vierten 1,2 Minuten,
     Heiliger Gral 2,0, Frostwelle 2,7, Eisbruch und Eispanzer 3,1, Tsunami 5,2, Scherbenfrost 5,6, Spiegelsaal 5,9, Eisfestung 6,0 ohne einen
     Kratzer. Die Eisfestung ist wohl zu stark, der Gral als zweiter Weg zum Überleben zu schwach, und der Tsunami schützt fast wie Eis.
+- **Gezielte Wellen (vom Nutzer, 27.12.2026, für später):** Bisher folgt die Menge allgemeinen Regeln (`VERLAUF`, `haeufig`), fest geplant sind nur
+  Schwärme, Einkreisungen, Anführer, Fenster und Endgegner (`REGIE`). Denkbar sind eigene Wellen zu bestimmten Zeiten, zum Beispiel ein Gefolge, wenn ein Anführer kommt.
 - **Mehr Linsen:** Acht sind genug. Neue nur, wenn sie anders wirken als die vorhandenen, und nur durch Taten, nie für Gold.
   - Beispiel Elementlinse: Sie verstärkt, was das Element tut. Feuer brennt länger und springt über, Frost hält länger fest.
 - **Dritte Stufe ab Mitternacht (offen):** Die alten Vollendungen sind im Neubau aufgegangen, ihre besten Bilder sind jetzt Evolutionen. Ob

@@ -121,13 +121,42 @@
       <div class="knoepfe">${knopf('frage:talente', 'Talente zurücksetzen', 'still', !H.talentWert(P))}</div></div>`;
   }
 
+  // ---------- Gegner einstellen (zum Testen) ----------
+  const komma = x => zahl(Math.floor(x)) + (x % 1 ? ',' + String(x).split('.')[1] : ''), Rg = G.Regler;
+  const mitEinheit = (r, x) => komma(x) + (r.einheit && r.einheit !== '-mal' ? '\u00a0' : '') + r.einheit;
+  // Namen tragen Gegner nicht, darum Bild und Aufgabe
+  const WER = { alle: ['Alle zusammen', 'Kommt zu den Werten der einzelnen dazu'], daemon: ['', 'Drängt in großer Zahl heran'], fledermaus: ['', 'Flattert schnell heran'], succubus: ['', 'Hält Abstand und wirft Dornen'], gargoyle: ['', 'Langsam und zäh, kreist dich ein'], vampir: ['', 'Zerfällt beim Sterben in Kleine'], anfuehrer: ['Anführer', 'Größer und golden umrandet'], waechter: ['Wächter', 'Erwachen am Fenster'], engel: ['Endgegner', 'Kommt nach 15 Minuten'] };
+  const abbild = (s, h) => s === 'alle' ? '' : figur({ anfuehrer: 'vampir', waechter: 'gargoyle' }[s] || s, h);
+  // Was der Regler gerade zeigt. app.js tauscht nur das aus, solange man zieht
+  function reglerstand(stand, id) {
+    const r = Rg.REGLER[id], x = Rg.wert(stand.regler, id), neu = x !== r.normal;
+    return `<p${neu ? ' class="neu"' : ''}><b>${r.name}</b><output>${mitEinheit(r, x)}</output></p><p class="sonst"><span>${r.hilfe}</span>${neu ? `<button data-tat="standard:${id}">Standard ${mitEinheit(r, r.normal)}</button>` : '<i>Standard</i>'}</p>`;
+  }
+  const regler = (stand, r) => `<div class="regler" data-regler="${r.id}"><div class="stand">${reglerstand(stand, r.id)}</div><div class="zug"><button data-tat="regler:${r.id}:-1" aria-label="weniger">−</button><input type="range" min="${r.min}" max="${r.max}" step="${r.schritt}" value="${Rg.wert(stand.regler, r.id)}" style="--n:${((r.normal - r.min) / (r.max - r.min)).toFixed(4)}" aria-label="${r.name}"><button data-tat="regler:${r.id}:1" aria-label="mehr">+</button></div></div>`;
+  // Wie stark dieser Gegner im Lauf der Nacht wirklich ist, denn die Regler stellen nur die Grundwerte
+  function wirklich(stand, seite) {
+    const S = stand.nacht, A = N.ARTEN[seite]; if (!A) return ''; const W = Rg.werte(stand.regler), s = { W: { gegner: W, fluch: S ? S.W.fluch : H.werte(stand.profil).fluch }, grad: S ? S.grad : stand.profil.grad };
+    return `<table><tr><th>Minute</th><th>Leben</th><th>Treffer</th><th>Tempo</th></tr>${(A.haeufig ? [1, 3, 5, 10, 14].filter(m => m >= W[seite].ab) : [N.DAUER / 60]).map(m => { const w = N.staerke(s, seite, m); return `<tr><td>${m}</td><td>${zahl(w.leben)}</td><td>${komma(Math.round(w.s * 10) / 10)}</td><td>${zahl(w.v)}</td></tr>`; }).join('')}</table>`;
+  }
+  function gegnerSeiten(stand, unter) {
+    const seite = unter.split('.')[1], n = s => Rg.geaendert(stand.regler, s).length, zurueck = z => knopf('unter:' + z, 'Zurück', 'still klein'), rollen = i => `<div class="rollen einstellen" data-rolle="${unter}">${i}</div>`;
+    if (seite) return `<header class="kopf"><h2 class="wer">${abbild(seite, 44)}${WER[seite][0]}</h2>${zurueck('gegner')}</header>${rollen(`<p class="einleitung">${WER[seite][1]}. ${N.ARTEN[seite] ? 'Du stellst die Grundwerte, im Lauf der Nacht steigen sie. Was daraus wird, steht unten.' : ''}</p>
+      ${knopf('standard:' + seite, 'Diese Seite auf Standard', 'still', !n(seite))}${Rg.LISTE.map(id => Rg.REGLER[id]).filter(r => r.seite === seite).map(r => regler(stand, r)).join('')}${N.ARTEN[seite] ? `<h3>Im Lauf der Nacht</h3><div id="wirklich">${wirklich(stand, seite)}</div>` : ''}`)}`;
+    return `<header class="kopf"><h2>Gegner einstellen</h2>${zurueck('')}</header>${rollen(`<p class="einleitung">Zum Testen. Es gilt für alle Gegner, die ab jetzt erscheinen. Geänderte Werte stehen in der Auswertung. Zum Vergleich: Du läufst ${N.LAUF} Punkte/s und hast ${H.werte(stand.profil).leben} Leben, das Bild ist ${N.BREITE} Punkte breit.</p>
+      ${knopf('standard:', n() ? `Alles auf Standard (${n()} geändert)` : 'Alles steht auf Standard', n() ? 'glut' : 'still', !n())}
+      ${Rg.SEITEN.map(s => `<button class="wahl" data-tat="unter:gegner.${s}"><i>${abbild(s, 42)}</i><span>${WER[s][0] ? `<b>${WER[s][0]}</b>` : ''}<small>${WER[s][1]}</small></span><em>${n(s) ? n(s) + ' geändert' : ''}</em></button>`).join('')}`)}`;
+  }
+  const zuGegnern = stand => { const n = Rg.geaendert(stand.regler).length; return knopf('unter:gegner', `Gegner einstellen${n ? ` (${n} geändert)` : ''}`, ''); };
+
   // ---------- Mehr ----------
   function mehr(stand, A) {
     const P = stand.profil, o = stand.optionen, B = P.bilanz;
     if (A.unter === 'regeln') return `<header class="kopf"><h2>Regeln</h2>${knopf('unter:', 'Zurück', 'still klein')}</header><div class="rollen regeln">${regeln()}</div>`;
+    if (A.unter.startsWith('gegner')) return gegnerSeiten(stand, A.unter);
     const schalter = (k, t, klein) => `<button class="schalter" role="switch" aria-checked="${!!o[k]}" data-tat="option:${k}"><span>${t}${klein ? `<small>${klein}</small>` : ''}</span><i></i></button>`;
     return `<header class="kopf"><h2>Mehr</h2></header><div class="rollen">${knopf('unter:regeln', 'Regeln nachlesen', 'glut')}
       <h3>Einstellungen</h3>${schalter('ton', 'Töne')}${schalter('zahlen', 'Schadenszahlen')}${schalter('akku', 'Akku sparen', '30 Bilder je Sekunde, etwas weniger weich')}
+      <h3>Zum Testen</h3><p class="einleitung">Stelle Tempo, Angriff, Leben und mehr für jeden Gegner einzeln ein.</p>${zuGegnern(stand)}
       <h3>Bisher</h3><dl class="bilanz"><dt>Nächte</dt><dd>${zahl(B.naechte)}</dd><dt>Überstanden</dt><dd>${zahl(B.siege)}</dd><dt>Längste Nacht</dt><dd>${zeit(B.laengste)}</dd><dt>Gegner besiegt</dt><dd>${zahl(B.besiegt)}</dd></dl>
       <h3>Auswertung</h3><p class="einleitung">Das Spiel merkt sich deine letzten 20 Nächte. Du kannst sie senden, damit das Spiel besser wird. Von selbst sendet es nie etwas.</p>${knopf('senden', 'Auswertung senden', '')}${knopf('frage:berichte', 'Berichte löschen', 'still', !G.Auswertung.alle().length)}
       <h3>Spielstand</h3><p class="einleitung">Alles wird von selbst auf diesem Gerät gespeichert. Löschst du das Symbol vom Home-Bildschirm, ist auch der Spielstand weg.</p>${knopf('frage:loeschen', 'Spielstand löschen', 'gefahr')}
@@ -158,7 +187,7 @@
       <h3>Neu mischen</h3><p>${N.MISCHEN === 2 ? 'Zweimal' : N.MISCHEN + '-mal'} je Nacht darfst du die Karten gegen neue tauschen, beim Aufstieg, an einer Truhe oder an einem Fenster. Gibt es keine anderen, geht es nicht. Mit dem Talent ${TALENTE.mischen.name} geht es öfter.</p>
       <h3>Wer dich jagt</h3><p>Je länger die Nacht dauert, desto zäher werden die Gegner und desto härter schlagen sie zu.</p><ul class="arten">${g('daemon', 'Kommt langsam, aber nie allein.')}${g('fledermaus', 'Schnell und zerbrechlich, taucht in Schwärmen auf.')}${g('succubus', 'Hält Abstand. Leuchtet ihre Kugel hell auf, wirft sie gleich einen Dorn.')}${g('gargoyle', 'Aus Stein: zäh, langsam, schlägt hart zu.')}${g('vampir', 'Zerfällt beim Sterben in zwei Fledermäuse. Nur als Anführer oder Wächter springt er: Glüht er rot auf, zeigt eine Spur wohin. Weich zur Seite aus.')}${g('engel', 'Wartet am Ende der Nacht. Zeigt er eine rote Bahn, stürmt er gleich los und trifft mit voller Wucht. Bläht er sich auf, fliegt ein Kranz aus Dornen: Lauf durch eine Lücke.')}</ul>
       <h3>Einkreisung</h3><p>Dreimal je Nacht zieht sich ein Kreis aus Gargoyles langsam um dich zu. Sie lassen sich nicht beiseiteschieben: Schlag dir eine Lücke und lauf hindurch, dann löst sich der Kreis auf. Wird er ganz eng, greifen sie dich einzeln an.</p>
-      <h3>Anführer und Wächter</h3><p>Sie sind größer und golden umrandet. Manche sind besonders schnell. Umgibt sie blaues Licht, macht ihre Nähe dich langsam. Umgibt sie violettes Licht, werfen sie ab und zu drei Dornen auf dich. Kurz vorher blähen sie sich auf.</p><p>Trifft dich einer, tut das sehr weh. Danach bleibt er ${N.INNEHALTEN === 1 ? 'eine Sekunde' : N.INNEHALTEN + ' Sekunden'} lang stehen: Nutze sie, um Abstand zu gewinnen.</p>
+      <h3>Anführer und Wächter</h3><p>Sie sind größer und golden umrandet. Manche sind besonders schnell. Umgibt sie blaues Licht, macht ihre Nähe dich langsam. Umgibt sie violettes Licht, werfen sie ab und zu drei Dornen auf dich. Kurz vorher blähen sie sich auf.</p><p>Trifft dich einer, tut das sehr weh. Danach bleibt er ${N.ANFUEHRER.innehalten === 1 ? 'eine Sekunde' : N.ANFUEHRER.innehalten + ' Sekunden'} lang stehen: Nutze sie, um Abstand zu gewinnen.</p>
       <h3>Gold und Talente</h3><p>Gold liegt bei Gegnern, in Truhen und wartet am Morgen auf dich. Auch jede neu entdeckte Evolution bringt welches. Du behältst es immer. Bei der Händlerin kaufst du damit Talente. Sie wirken in jeder Nacht. Du kannst jederzeit alle zurücksetzen und bekommst das ganze Gold wieder.</p>
       <p>Ein Volltreffer macht doppelten Schaden, ohne Talente bei ${pz(W0.krit)} aller Treffer. Als ${TALENTE.glueck.name} triffst du öfter voll und findest mehr Tränke. Manchmal liegt beim Aufstieg eine vierte Karte, oder du wählst an einer Truhe zweimal. ${TALENTE.ruestung.name} mildert Treffer und wirft Schaden auf alle zurück, die dich berühren. Mit der ${TALENTE.wiederkehr.name} stehst du einmal je Nacht wieder auf. ${TALENTE.geschosse.name} geben jedem Zauber eines mehr.</p>
       <p>Der ${TALENTE.fluch.name} ist für Erfahrene: Je Rang haben alle Gegner ${pz(TALENTE.fluch.werte[0].je)} mehr Leben, schlagen härter zu, laufen schneller und kommen in größerer Zahl. Dafür gibt es ${pz(TALENTE.fluch.werte[1].je)} mehr Gold.</p>
@@ -216,7 +245,8 @@
     const S = stand.nacht, zurueck = `<div class="unterfuss">${knopf('unter:', 'Zurück', 'glut')}</div>`;
     if (A.unter === 'zauber') return `<div class="voll"><header class="kopf"><h2>Diese Nacht</h2></header><div class="rollen plaetze">${diese(stand)}</div>${zurueck}</div>`;
     if (A.unter === 'regeln') return `<div class="voll"><header class="kopf"><h2>Regeln</h2></header><div class="rollen regeln">${regeln()}</div>${zurueck}</div>`;
-    return `<div class="tafel rollen"><h2>Pause</h2><p class="einleitung">${zeit(S.zeit / N.SCHRITTE)} von ${zeit(N.DAUER)}, ${H.GRADE[S.grad].name}</p><div class="stapel">${knopf('weiter', 'Weiterspielen', 'glut')}${knopf('unter:zauber', 'Zauber dieser Nacht', '')}${knopf('unter:regeln', 'Regeln', '')}${knopf('option:ton', stand.optionen.ton ? 'Töne ausschalten' : 'Töne einschalten', 'still')}${knopf('insLager', 'Ins Lager (Nacht bleibt gespeichert)', 'still')}</div></div>`;
+    if (A.unter.startsWith('gegner')) return `<div class="voll">${gegnerSeiten(stand, A.unter)}</div>`;
+    return `<div class="tafel rollen"><h2>Pause</h2><p class="einleitung">${zeit(S.zeit / N.SCHRITTE)} von ${zeit(N.DAUER)}, ${H.GRADE[S.grad].name}</p><div class="stapel">${knopf('weiter', 'Weiterspielen', 'glut')}${knopf('unter:zauber', 'Zauber dieser Nacht', '')}${knopf('unter:regeln', 'Regeln', '')}${zuGegnern(stand)}${knopf('option:ton', stand.optionen.ton ? 'Töne ausschalten' : 'Töne einschalten', 'still')}${knopf('insLager', 'Ins Lager (Nacht bleibt gespeichert)', 'still')}</div></div>`;
   }
   // Eine Zeile der Auswertung: Bild, was, Einzelheiten, Zahl
   const posten = (bild, was, mehr, n) => `<li>${bild}<b>${was}</b><small>${mehr}</small><em>${n}</em></li>`;
@@ -237,6 +267,8 @@
     const m = A.messung; if (!m || !m.zeit) return '';
     return `<small>${Math.round(m.bilder / m.zeit)} Bilder/s, langsamste Sekunde ${Math.round(m.langsam)} bei ${zahl(m.gegner)} Gegnern${o.akku ? ' · Akku sparen' : ''}${G.Leinwand.voll() ? '' : ' · gröber'}</small>`;
   }
+  // Mit welchen umgestellten Gegnern diese Nacht zu Ende ging
+  const umgestellt = stand => { const l = Rg.SEITEN.map(s => [s, Rg.geaendert(stand.regler, s)]).filter(x => x[1].length); return l.length ? `<h3>Gegner umgestellt</h3><ul class="posten">${l.map(([s, ids]) => `<li>${abbild(s, 21)}<b>${WER[s][0]}</b><small>${ids.map(id => { const r = Rg.REGLER[id]; return `${r.name} ${mitEinheit(r, stand.regler[id])}`; }).join(', ')}</small></li>`).join('')}</ul>` : ''; };
   // Alles für ein einziges Bildschirmfoto: Ist die Überschrift weggescrollt, passt der Rest auf die Seite. Zweckmäßig statt schön
   function ende(stand, A) {
     const S = stand.nacht, E = S.ergebnis, P = stand.profil, top = Object.entries(S.schadenNach).sort((a, b) => b[1] - a[1]), summe = top.reduce((a, x) => a + x[1], 0) || 1;
@@ -246,9 +278,9 @@
       <div class="auswertung"><p>${E.sieg ? '<b>Gewonnen</b>' : 'Gefallen'} · Besiegt ${zahl(S.besiegt)} · Anführer ${S.anfuehrer} · Gold +${zahl(S.gold)}</p>
       ${E.neuerGrad ? `<p class="freigabe">Neu geöffnet: ${H.GRADE[P.freierGrad].name}</p>` : ''}${E.neueLinsen.length ? `<p class="freigabe">Neu in Truhen: ${liste(E.neueLinsen.map(l => LINSEN[l].name))}</p>` : ''}${S.entdeckt.length ? `<p class="freigabe">Entdeckt: ${liste(S.entdeckt.map(e => EVOLUTIONEN[e].name))}</p>` : ''}
       ${top.length ? `<h3>Deine Zauber <small>${zahl(summe)}</small></h3><ul class="posten genau">${top.map(([id, v]) => posten(medaillon(ZAUBER[id] ? N.form(S, id) : 'ruestung', 28), ZAUBER[id] ? FORMEN[N.form(S, id)].name : 'Vergeltung', ZAUBER[id] ? wie(id) : 'Talent', `${zahl(v)}<small>${Math.round(v / summe * 100)} %</small>`)).join('')}</ul>` : ''}${verursacher(S, Math.max(6, 16 - top.length - E.neueLinsen.length))}
-      ${talente.length ? `<h3>Talente</h3><p>${talente.join(', ')}</p>` : ''}</div></div>
+      ${talente.length ? `<h3>Talente</h3><p>${talente.join(', ')}</p>` : ''}${umgestellt(stand)}</div></div>
       <div class="unterfuss neben">${knopf('senden', 'Auswertung', 'still')}${knopf('abschluss', 'Ins Lager', 'glut')}</div></div>`;
   }
 
-  G.Masken = { lager, blatt, beginn, karten, pause, ende, zeit, zahl, klein, sicher };
+  G.Masken = { lager, blatt, beginn, karten, pause, ende, zeit, zahl, klein, sicher, reglerstand, wirklich };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

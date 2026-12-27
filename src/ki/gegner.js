@@ -8,8 +8,8 @@
     return [dx / d * v, dy / d * v, d];
   };
 
-  // Sprung eines Vampirs, der Anführer ist: so lange duckt er sich, so lange und so schnell springt er. Die Darstellung zeigt danach seine Bahn an
-  const SPRUNG = { ducken: 0.55, dauer: 0.6, tempo: 310 };
+  // Sprung eines Vampirs, der Anführer ist: so lange duckt er sich, so lange springt er. Wie schnell, steht in ANFUEHRER. Die Darstellung zeigt danach seine Bahn an
+  const SPRUNG = { ducken: 0.55, dauer: 0.6 };
 
   const VERHALTEN = {
     daemon: (S, e) => zu(S, e, e.v),
@@ -25,13 +25,13 @@
     // Hält Abstand, lässt ihre Kugel aufleuchten und wirft dann einen einzelnen Dorn. z: 0 = laufen, 1 = zielen
     // Fliegt schon genug, wartet sie: Geschosse sind die Ausnahme, die Gefahr ist das Gedränge
     succubus(S, e, dt, mittel) {
-      const [vx, vy, d] = zu(S, e, e.v);
+      const [vx, vy, d] = zu(S, e, e.v), A = S.W.gegner.succubus;
       e.t += dt;
       if (e.z === 1) {
-        if (e.t > 0.6) { e.z = 0; e.t = Z.zwischen(S, 0, 0.8); mittel.schiessen(e, Math.atan2(S.y - e.y, S.x - e.x), 130, 1); }
+        if (e.t > 0.6) { e.z = 0; e.t = Z.zwischen(S, 0, 0.8); mittel.schiessen(e, Math.atan2(S.y - e.y, S.x - e.x), A.dorntempo, A.dornkraft); }
         return [0, 0];
       }
-      if (e.t > 4 && d < 360 && S.feind.length < 2) { e.z = 1; e.t = 0; return [0, 0]; }
+      if (e.t > A.pause && d < A.weit && S.feind.length < A.dornen) { e.z = 1; e.t = 0; return [0, 0]; }
       if (d < 190) return [-vx * 0.8, -vy * 0.8];
       if (d < 260) return [-vy * 0.4, vx * 0.4];
       return [vx, vy];
@@ -48,7 +48,7 @@
       }
       if (e.z === 2) {
         if (e.t > SPRUNG.dauer) { e.z = 0; e.t = 0; }
-        return [Math.cos(e.w) * SPRUNG.tempo, Math.sin(e.w) * SPRUNG.tempo];
+        const v = S.W.gegner.anfuehrer.sprung; return [Math.cos(e.w) * v, Math.sin(e.w) * v];
       }
       if (d < 200 && e.t > 2.4) { e.z = 1; e.t = 0; }
       return [vx, vy];
@@ -57,10 +57,10 @@
     // Der Endgegner wechselt zwischen Schreiten, Ansturm, Ruf und einem einzelnen Dornenkranz mit breiten Lücken.
     // z: 0 schreiten, 1 ausholen (Ansturm), 2 Ansturm, 3 Dornen, 4 Ruf
     engel(S, e, dt, mittel) {
-      const [vx, vy] = zu(S, e, e.v), wild = e.leben < e.voll * 0.5;
+      const [vx, vy] = zu(S, e, e.v), wild = e.leben < e.voll * 0.5, A = S.W.gegner.engel;
       e.t += dt;
       if (e.z === 0) {
-        if (e.t > (wild ? 1.8 : 2.8)) {
+        if (e.t > (wild ? A.eile : A.pause)) {
           e.t = 0; e.folge = (e.folge || 0) + 1;
           e.z = [1, 3, 1, 4][e.folge % 4];
           e.w = Math.atan2(S.y - e.y, S.x - e.x); e.n = 0;
@@ -74,10 +74,10 @@
       }
       if (e.z === 2) {
         if (e.t > 0.95) { e.z = 0; e.t = 0; }
-        return [Math.cos(e.w) * 370, Math.sin(e.w) * 370];
+        return [Math.cos(e.w) * A.sturm, Math.sin(e.w) * A.sturm];
       }
       if (e.z === 3) {   // kurz stillstehen, dann ein Kranz
-        const n = wild ? 10 : 8;
+        const n = A.dornen && A.dornen + (wild ? 2 : 0);
         if (e.t > 0.8) {
           e.t = 0; e.z = 0;
           for (let i = 0; i < n; i++) mittel.schiessen(e, e.w + i / n * Math.PI * 2, 120, 0.6);
@@ -85,7 +85,7 @@
         return [0, 0];
       }
       if (e.t > 0.7) {
-        const n = wild ? 7 : 5;
+        const n = A.ruf && A.ruf + (wild ? 2 : 0);
         for (let i = 0; i < n; i++) {
           const w = i / n * Math.PI * 2;
           mittel.rufen(wild && i % 3 === 0 ? 'gargoyle' : 'daemon', e.x + Math.cos(w) * 80, e.y + Math.sin(w) * 80);

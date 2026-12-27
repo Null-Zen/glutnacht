@@ -9,8 +9,7 @@
   // (gut 40 % ihrer Höhe). Die Oberfläche zeichnet sie um denselben Punkt
   const TREFFER = 15;
   // Schonfrist: So viele Sekunden nach einem Treffer verletzt sie nichts. Ein Schwarm trifft damit nacheinander statt auf einmal
-  // INNEHALTEN: So lange bleiben Anführer und Wächter nach ihrem Treffer stehen, damit sie entkommen kann
-  const INNEHALTEN = 1, SCHONFRIST = 0.24, AUFSTEHEN = 1.5, MISCHEN = 2;
+  const SCHONFRIST = 0.24, AUFSTEHEN = 1.5, MISCHEN = 2;
   const LAUF = 120;
 
   // beginn: der Zauber, der von Anfang an wach ist. Alle anderen weckt erst eine Karte.
@@ -33,10 +32,10 @@
     S.leben = S.W.leben; S.mischen = MISCHEN + S.W.mischen;
     return S;
   }
-  // Nach jeder Wahl und nach dem Laden aufrufen. W.zauber: Werte der wachen Zauber, W.geist: womit ihre Geister wirken
+  // Nach jeder Wahl, jedem Regler und nach dem Laden aufrufen. W.zauber: Werte der wachen Zauber, W.geist: womit ihre Geister wirken, W.gegner: siehe regler.js
   function werteNeu(stand) {
     const S = stand.nacht, alt = S.W && S.W.leben, W = S.W = Heldin.werte(stand.profil);
-    W.zauber = {}; W.geist = {};
+    W.zauber = {}; W.geist = {}; W.gegner = G.Regler.werte(stand.regler);
     for (const id of LISTE) if (S.raenge[id]) { W.zauber[id] = Karten.zauberwerte(S, W, id); W.geist[id] = Linsen.geistwerte(id, S.raenge[id], W); }
     if (alt && W.leben > alt) S.leben += W.leben - alt;
     S.leben = Math.min(S.leben, W.leben); if (!S.raenge.eispanzer) S.panzer = 0;
@@ -101,7 +100,7 @@
         const [vx, vy] = steht(e) ? einreihen(e, S.regie.ring) : G.KI.gegner[e.art](S, e, DT, mittel);
         e.x += vx * f * DT; e.y += vy * f * DT;
         // Dornige Anführer werfen nach sichtbarem Ausholen drei Dornen im Fächer auf die Zauberin. Fliegt schon genug, warten sie
-        if (e.elite === 'dornig') { e.tt += DT; if (e.tt > 5.2 && S.feind.length >= 4) e.tt = 3.7; if (e.tt > 5.2) { e.tt = 0; if (d < 450) for (let k = -1; k < 2; k++) mittel.schiessen(e, Math.atan2(dy, dx) + k * 0.35, 125, 0.6); } }
+        if (e.elite === 'dornig') { const T = S.W.gegner.anfuehrer.dornen; e.tt += DT; if (e.tt > T && S.feind.length >= 4) e.tt = T - 1.5; if (e.tt > T) { e.tt = 0; if (d < 450) for (let k = -1; k < 2; k++) mittel.schiessen(e, Math.atan2(dy, dx) + k * 0.35, 125, 0.6); } }
         if (e.elite === 'eisig' && d < 138) kalt = true;
       }
       // Zu weit abgehängt: auf der anderen Seite wieder auftauchen, Anführer und Wächter ein Stück näher
@@ -120,7 +119,7 @@
     // Von allen, die sie berühren, trifft der Stärkste. Danach hat sie die Schonfrist
     if (hieb && S.schon <= 0) {
       const von = quelle(hieb, hieb.z === 2 && ARTEN[hieb.art].wucht ? 'wucht' : 'nah');
-      if (hieb.elite) { hieb.hieb = INNEHALTEN; hieb.z = hieb.t = 0; } else hieb.hieb = 0.8;   // ein Sprung endet mit dem Treffer
+      if (hieb.elite) { hieb.hieb = S.W.gegner.anfuehrer.innehalten; hieb.z = hieb.t = 0; } else hieb.hieb = 0.8;   // ein Sprung endet mit dem Treffer
       verletzen(S, wucht, von, hieb, ev);
     }
     S.lang = kalt ? 0.3 : Math.max(0, S.lang - DT);
@@ -212,5 +211,5 @@
     return ev;
   }
 
-  G.Nacht = Object.assign({}, Regie, Funde, Karten, { DT, TREFFER, SCHONFRIST, INNEHALTEN, haelt, MISCHEN, BREITE, LAUF, SICHT_X, SICHT_Y, neu, schritt, aufgeben, werteNeu, quelleLesen });
+  G.Nacht = Object.assign({}, Regie, Funde, Karten, { DT, TREFFER, SCHONFRIST, haelt, MISCHEN, BREITE, LAUF, SICHT_X, SICHT_Y, neu, schritt, aufgeben, werteNeu, quelleLesen });
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

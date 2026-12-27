@@ -8,7 +8,7 @@
     "symbole": "node werkzeuge/symbole.js",
     "balance": "node werkzeuge/balance.js",
     "test": "npm run test:regeln && npm run test:oberflaeche",
-    "test:regeln": "node --test tests/simulation.test.js tests/schwierigkeit.test.js tests/regeln.test.js tests/wirken.test.js tests/nacht.test.js tests/stand.test.js tests/bau.test.js",
+    "test:regeln": "node --test tests/simulation.test.js tests/schwierigkeit.test.js tests/regeln.test.js tests/wirken.test.js tests/nacht.test.js tests/stand.test.js tests/regler.test.js tests/bau.test.js",
     "test:oberflaeche": "node --test tests/partie.test.js tests/feld.test.js tests/lager.test.js tests/steuerung.test.js tests/offline.test.js"
   },
   "devDependencies": {
