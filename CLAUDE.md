@@ -58,6 +58,9 @@
     Zauberin: Ein Zauber darf dort treffen, ohne dass man ihn sieht (so die Splitter des Eispanzers unter seinen Hüllen).
   - Nie umgekehrt: Ein Zauber, der sichtbar über einen Gegner geht, trifft ihn auch. Schaden im Takt ist erlaubt.
   - Der äußere Rand stimmt immer, aus ihm liest man die Reichweite ab.
+- **Zauberbilder selbst prüfen (Vorgabe):** Jedes neue oder geänderte Zauberbild vor dem Veröffentlichen ansehen, allein und zusammen mit
+  anderen nahen Zaubern im Gedränge, und ungefragt nachbessern. Die Fragen dabei: Erkennt man die Zauberin und die Gegner dicht bei ihr?
+  Ist die Mitte ruhig genug? Hebt er sich von den anderen ab? Stimmen der Rand und die Regeln oben?
 - **Zauber unterscheidbar halten (Vorgabe):** Jeder Zauber und jede Evolution fördert eine eigene Spielweise oder Stellung. Die beiden Zauber
   eines Elements haben getrennte Mechaniken:
   - Feuer: Der Feuerball sucht das Gedränge, nur die Feuerwalze lässt den Boden brennen. Der Flammenkreis bleibt liegen, wo er gelegt wird.

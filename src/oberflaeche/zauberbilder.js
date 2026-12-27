@@ -50,8 +50,10 @@
     });
     // Explosion aus Glas, so groß wie ihr Umkreis. gross: der riesige Stern
     const knall = gross => vorrat('knall' + gross, 212, 212, x => { blaetter(x, 52, 99, gross ? 20 : 14, ['#e8480f', '#ff9a2b', '#d93a10'], 0, 0.95); blaetter(x, 30, 74, gross ? 14 : 10, ['#ffc53d', '#ff9a2b'], 0.2, 0.9); scheiben(x, 2, 36, gross ? 10 : 7, ['#ffe08a', '#fff3b8'], 0.1, 3); });
-    const gralbild = () => vorrat('gral', 216, 216, x => { x.globalAlpha = 0.8; scheiben(x, 70, 96, 20, ['#14917b', '#0f7a68', '#1fae94'], 0, 3); scheiben(x, 38, 70, 12, ['#1fae94', '#2bc4a6'], 0.26, 3); blaetter(x, 26, 84, 8, ['#f0a92c', '#ffcf45'], 0, 0.5); blaetter(x, 22, 60, 8, ['#ffe08a', '#fff3b8'], 0.393, 0.55); scheiben(x, 2, 27, 8, ['#d9fff6', '#7df0d6'], 0, 2.4); x.globalAlpha = 1; goldrand(x, 98); });
-    const sonnenbild = () => vorrat('sonne', 216, 216, x => { blaetter(x, 70, 99, 24, ['#ffe08a', '#ff9a2b', '#ffcf45', '#f07a1f'], 0, 0.86); x.globalAlpha = 0.72; scheiben(x, 50, 74, 24, ['#d9581f', '#f07a1f', '#ffb52e'], 0, 3); scheiben(x, 30, 50, 14, ['#ffb52e', '#ffcf45', '#f0a92c'], 0.1, 3); scheiben(x, 12, 30, 10, ['#ffe08a', '#ffd84a'], 0, 2.6); x.globalAlpha = 1; });
+    // Nimmt einem Bild die Mitte, damit man die Zauberin und nahe Gegner erkennt: innen bleibt nur ein Hauch, ab r1 ist es voll da
+    const lichten = (x, r0, r1, weg) => { const g = x.createRadialGradient(0, 0, r0, 0, 0, r1); g.addColorStop(0, 'rgba(0,0,0,' + weg + ')'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.globalAlpha = 1; x.globalCompositeOperation = 'destination-out'; x.fillStyle = g; x.fillRect(-r1, -r1, r1 * 2, r1 * 2); x.globalCompositeOperation = 'source-over'; };
+    const gralbild = () => vorrat('gral', 216, 216, x => { x.globalAlpha = 0.8; scheiben(x, 70, 96, 20, ['#14917b', '#0f7a68', '#1fae94'], 0, 3); scheiben(x, 36, 70, 12, ['#1fae94', '#2bc4a6'], 0.26, 3); scheiben(x, 12, 36, 8, ['#2bc4a6', '#7df0d6'], 0, 2.4); lichten(x, 16, 58, 0.7); x.globalAlpha = 0.6; blaetter(x, 17, 47, 8, ['#f0b94a', '#ffdf8a'], 0, 0.55); x.globalAlpha = 1; goldrand(x, 98); });
+    const sonnenbild = () => vorrat('sonne', 216, 216, x => { blaetter(x, 70, 99, 24, ['#ffe08a', '#ff9a2b', '#ffcf45', '#f07a1f'], 0, 0.86); x.globalAlpha = 0.72; scheiben(x, 50, 74, 24, ['#d9581f', '#f07a1f', '#ffb52e'], 0, 3); scheiben(x, 30, 50, 14, ['#ffb52e', '#ffcf45', '#f0a92c'], 0.1, 3); scheiben(x, 12, 30, 10, ['#ffe08a', '#ffd84a'], 0, 2.6); lichten(x, 22, 68, 0.78); });
     const eisblume = () => vorrat('eisblume', 216, 216, x => { x.globalAlpha = 0.85; blaetter(x, 44, 98, 12, ['#8fe4ff', '#4fb8f0'], 0, 0.62); blaetter(x, 18, 74, 12, ['#d9f7ff', '#a9e8ff'], 0.262, 0.5); scheiben(x, 2, 22, 6, ['#ffffff', '#d9f7ff'], 0, 2.4); });
     // Eisfläche aus Schollen, die gleich zerspringt
     const schollen = () => vorrat('schollen', 212, 212, x => { let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (const [r0, r1, n] of [[66, 98, 13], [34, 66, 9], [0, 34, 5]]) for (let i = 0; i < n; i++) { const a = i / n * VOLL + r0, b = a + VOLL / n, m = (a + b) / 2 + (r() - 0.5) * 0.2, p = (q, w) => [Math.cos(w) * q, Math.sin(w) * q]; vieleck(x, [p(r0 + r() * 8, a), p(r1, a), p(r1 * 1.02, m), p(r1, b), p(r0 + r() * 8, b)]); x.fillStyle = ['#8fe4ff', '#d9f7ff', '#4fb8f0', '#6cc9f5'][Math.floor(r() * 4)]; x.globalAlpha = 0.72; x.fill(); x.globalAlpha = 1; x.strokeStyle = BLEI; x.lineWidth = 3; x.stroke(); } });
@@ -88,15 +90,15 @@
       for (const [a, b, r] of [[-82, -150, 8], [82, -150, 8], [-58, -196, 11], [58, -198, 12], [-34, -206, 15], [34, -204, 15], [-14, -228, 15], [15, -230, 16], [0, -248, 12]]) { x.beginPath(); x.arc(a, b, r, 0, VOLL); x.fillStyle = b < -220 ? '#f2fffb' : '#a6f7e6'; x.fill(); x.lineWidth = 4; x.stroke(); }
     });
 
-    // Ein Lichtband aus Glasscheiben, die nach außen wandern. gold: mit goldenem Rand
-    function band(x, y, w, von, bis, breit, farben, a, gold) {
+    // Ein Lichtband aus Glasscheiben, die nach außen wandern. gold: mit goldenem Rand, spitz: auch innen spitz, wenn es frei beginnt
+    function band(x, y, w, von, bis, breit, farben, a, gold, spitz) {
       if (bis - von < 6) return;
       cx.save(); cx.translate(x, y); cx.rotate(w); cx.globalAlpha = a;
-      const spitze = Math.min(breit * 1.6, (bis - von) * 0.4), ende = bis - spitze, L = 44, form = d => { cx.beginPath(); cx.moveTo(von, -breit - d); cx.lineTo(ende, -breit - d); cx.lineTo(bis + d * 1.6, 0); cx.lineTo(ende, breit + d); cx.lineTo(von, breit + d); cx.fill(); };
+      const spitze = Math.min(breit * 1.6, (bis - von) * 0.4), ende = bis - spitze, L = 44, form = d => { cx.beginPath(); cx.moveTo(von, -breit - d); cx.lineTo(ende, -breit - d); cx.lineTo(bis + d * 1.6, 0); cx.lineTo(ende, breit + d); cx.lineTo(von, breit + d); if (spitz) cx.lineTo(von - spitze - d * 1.6, 0); cx.fill(); };
       if (gold) { cx.fillStyle = BLEI; form(6.5); cx.fillStyle = '#ffcf45'; form(4.4); }
       cx.fillStyle = BLEI; form(2.2);
       for (let s = (uhr * 170) % (2 * L) - 2 * L + von, i = 0; s < ende; s += L, i++) { const l = Math.max(von, s + 1.2), r = Math.min(ende, s + L - 1.2); if (r > l) { cx.fillStyle = farben[i % 2]; cx.fillRect(l, -breit, r - l, breit * 2); } }
-      cx.fillStyle = farben[0]; cx.beginPath(); cx.moveTo(ende + 1, -breit); cx.lineTo(bis, 0); cx.lineTo(ende + 1, breit); cx.fill();
+      cx.fillStyle = farben[0]; cx.beginPath(); cx.moveTo(ende + 1, -breit); cx.lineTo(bis, 0); cx.lineTo(ende + 1, breit); cx.fill(); if (spitz) { cx.beginPath(); cx.moveTo(von, -breit); cx.lineTo(von - spitze, 0); cx.lineTo(von, breit); cx.fill(); }
       cx.globalAlpha = a * 0.75; cx.fillStyle = '#fffbe6'; cx.fillRect(von, -breit * 0.26, ende - von, breit * 0.52);
       cx.restore();
     }
@@ -184,7 +186,7 @@
       strahl(S, p, w, M) { band(M.x, M.y, p.w, 4, Wi.STRAHL * 0.7 * beginnen(p, 10), w.radius, LASER, 0.92 * auftauchen(p, 6)); },
       rad(S, p, w, M) {   // geht auf, dreht sich und verblasst
         const q = auftauchen(p, 2) * beginnen(p, 4), g = winkel(p, M.a), sonne = w.form === 'mittagssonne' && !p.klein; if (sonne) flach(sonnenbild(), M.x, M.y, w.radius * (0.7 + 0.3 * beginnen(p, 4)), -g * 0.5, 0.72 * q);
-        for (let i = 0; i < w.anzahl; i++) band(M.x, M.y, g + i / w.anzahl * VOLL, p.klein ? 4 : 30, w.radius * (sonne ? 0.8 : 1), sonne ? 7 : 9, sonne ? MITTAG : SONNE, 0.9 * q);
+        for (let i = 0; i < w.anzahl; i++) band(M.x, M.y, g + i / w.anzahl * VOLL, p.klein ? 4 : sonne ? 78 : 30, w.radius * (sonne ? 0.8 : 1), sonne ? 7 : 9, sonne ? MITTAG : SONNE, 0.9 * q, false, sonne);
       },
       muster(S, p, w, M) {   // Kaleidoskop: Die Scherben fügen sich von innen nach außen und klappen am Ende wieder zu
         const g = winkel(p, M.a); for (const [a, d, r, k] of Wi.scherben(p, w, g)) { const q = grenze((p.dauer - p.rest) * 6 - k * 0.6) * grenze(p.rest * 5 - (2 - k) * 0.4); if (q <= 0) continue; cx.globalAlpha = 0.66 * q; const s = r / 100 * 1.12; stDreh(raute(GEDAEMPFT[p.nummer]), M.x + Math.cos(a) * d, M.y + Math.sin(a) * d, a, s, s * (0.2 + 0.8 * q)); }
