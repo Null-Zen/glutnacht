@@ -56,7 +56,10 @@
 
   // Steht ein Strudel dieses Zaubers, zielt er dort hinein
   function ziele(S, id, n, radius, weite) { const l = gedraenge(S, n, radius, weite), o = offenerStrudel(S, id); if (o && l.length) l[0] = o; return l; }
-  // Verteilt einen Einsatz gleichmäßig ringsum. Der nächste beginnt ein Stück weiter im Uhrzeigersinn
+  // Würfe folgen der Uhr: Der erste geht nach oben, jeder weitere zwei Stunden weiter, also immer auf 12, 2, 4, 6, 8 und 10. Es zählen die Würfe,
+  // nicht die Zeit, darum ändert kein Talent die Stellen. Ab vier zugleich ist es eine Stunde, sonst liefe das Muster scheinbar rückwärts
+  const wuerfe = (S, w, id, fn) => { const a = (S.folge[id] || 0) * (w.anzahl > 3 ? 1 : 2) * KREIS / 12 - KREIS / 4; for (let i = 0; i < w.anzahl; i++) fn(a + i / w.anzahl * KREIS, i); };
+  // Verteilt einen Einsatz gleichmäßig ringsum, für alles, was dann um sie kreist. Der nächste beginnt ein Stück weiter im Uhrzeigersinn
   const ringsum = (S, w, fn) => { for (let i = 0; i < w.anzahl; i++) fn(zeiger(S, UMLAUF.wurf) + i / w.anzahl * KREIS, i); };
   // Vor ihr und hinter ihr, weitere gleichmäßig dazwischen
   // Zwei Wogen rollen in voller Breite auseinander. Ab drei beginnen sie schmal und gehen so schnell auf, dass sie als Ring um die
@@ -87,12 +90,12 @@
     },
     feuerwalze(S, w, id, ev) {
       if (!nahe(S, 430)) return false;
-      ringsum(S, w, r => { dazu(S, 'walze', id, { hin: r, vx: Math.cos(r) * 145, vy: Math.sin(r) * 145, rest: w.dauer, dauer: w.dauer, t: 0.2 }); });
+      wuerfe(S, w, id, r => { dazu(S, 'walze', id, { hin: r, vx: Math.cos(r) * 145, vy: Math.sin(r) * 145, rest: w.dauer, dauer: w.dauer, t: 0.2 }); });
       ev.push({ a: 'wurf', element: 'feuer' }); return true;
     },
     feuersturm(S, w, id, ev) {
       if (!nahe(S, 480)) return false;
-      ringsum(S, w, (r, i) => { dazu(S, 'wirbel', id, { hin: r, seite: i % 2 ? -1 : 1, vx: 0, vy: 0, rest: w.dauer, dauer: w.dauer, t: 0.2 }); });
+      wuerfe(S, w, id, (r, i) => { dazu(S, 'wirbel', id, { hin: r, seite: i % 2 ? -1 : 1, vx: 0, vy: 0, rest: w.dauer, dauer: w.dauer, t: 0.2 }); });
       ev.push({ a: 'wurf', element: 'feuer' }); return true;
     },
     flammenkreis(S, w, id, ev) {
@@ -216,7 +219,7 @@
     },
     mondsichel(S, w, id, ev) {
       if (!nahe(S, 380)) return false;
-      ringsum(S, w, r => { dazu(S, 'sichel', id, { vx: Math.cos(r) * 400, vy: Math.sin(r) * 400, rest: 3, zurueck: false, traf: [] }); });
+      wuerfe(S, w, id, r => { dazu(S, 'sichel', id, { vx: Math.cos(r) * 400, vy: Math.sin(r) * 400, rest: 3, zurueck: false, traf: [] }); });
       ev.push({ a: 'hieb' }); return true;
     },
     doppelmond(S, w, id, ev) {

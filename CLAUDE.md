@@ -79,8 +79,10 @@
   - Umlauf (vom Nutzer): Ähnliche Zauber, deren begrenzte Schadensflächen sich um die Zauberin drehen, drehen sich vergleichbar schnell. Das macht
     es leichter, sich richtig hinzustellen. Andere Themen dürfen ein anderes Tempo haben, wenn es zu ihnen passt. Eine Runde dauert: Strahlen der
     Sonnenuhr 6,8 bis 4,4 Sekunden, Räder aus Licht und der Flammenkreis 3,7 (`RAD`), kreisende Klingen 3 (`SCHNITT`), die Gewitterwolke 7,4.
-    Würfe (Feuerwalze, Mondsichel und ihre Evolutionen) drehen ihre Richtung in 10 Sekunden einmal herum: Hier zählt der Winkel zum nächsten Wurf, er soll klein bleiben.
     Bei jedem neuen oder geänderten Zauber die Umlaufzeit im laufenden Spiel nachmessen.
+  - Vorhersehbar (vom Nutzer): Bei Zaubern mit fester Bahn lässt sich einschätzen, wohin der nächste Einsatz geht, auch mit Talenten. Darum hängt die Richtung
+    eines Wurfs an der Zahl der Würfe, nie an der Zeit, und rückt immer zur nächsten Stelle im Uhrzeigersinn. Feuerwalze, Feuersturm, Mondsichel und
+    Mondsplitter gehen je Wurf zwei Stunden weiter, immer auf 12, 2, 4, 6, 8 und 10. Ab vier zugleich ist es eine Stunde. Mit jeder Anzahl und jedem Tempo prüfen.
   - Klinge: Geisterklinge nah, Mondsichel fern. Einen Kranz um sie hat nur die Klingenmühle, der Klingensturm schießt geradeaus.
 - **Entdecken:** Eine Evolution gilt als entdeckt, sobald man sie einmal gewählt hat. Man braucht das nicht, um sie wieder zu bekommen, es
   füllt das Zauberbuch und bringt einmal Gold. Unentdeckte liegen etwas öfter auf den Karten. Lager und Pause verraten sie nicht. Im Lager

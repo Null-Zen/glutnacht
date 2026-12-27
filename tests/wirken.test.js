@@ -134,6 +134,15 @@ test('Was sich um sie dreht, braucht je Thema gleich lang für eine Runde: Räde
     const s = feld(form, { rang, gegner: [[90, 0]] }), S = s.nacht, vor = new Map(); let n = 0; lauf(s, 6, () => { for (const p of S.wirkungen) if (p.art === art) { if (vor.has(p)) { n++; assert.ok(Math.abs(2 * Math.PI / Math.abs(p.w - vor.get(p)) / 30 - soll) < 0.01, form); } vor.set(p, p.w); } }); assert.ok(n > 60, form);
   }
 });
+test('Würfe folgen der Uhr: jeder zwei Stunden weiter, immer dieselben sechs Stellen, gleich mit welchem Talent', () => {
+  const winkel = p => p.hin != null ? p.hin : Math.atan2(p.vy, p.vx);
+  for (const [form, art] of [['feuerwalze', 'walze'], ['feuersturm', 'wirbel'], ['mondsichel', 'sichel'], ['mondsplitter', 'sichel']]) for (const talente of [{}, { zaubertempo: 3 }, { geschosse: 1 }, { zaubertempo: 5, geschosse: 1 }]) for (const linse of [undefined, 'zwillingslinse']) for (const rang of Zb.FORMEN[form].von ? [4, 8] : [1, 4]) {
+    const s = feld(form, { rang, talente, linse, gegner: [[90, 0]] }), S = s.nacht, n = werte(s).anzahl, da = new Set(), wuerfe = [];
+    lauf(s, 24, () => { const neu = S.wirkungen.filter(p => p.art === art && !p.splitter && !p.klein && !da.has(p)); neu.forEach(p => da.add(p)); if (neu.length) wuerfe.push(neu.map(winkel)); });
+    const was = `${form} ${rang} ${JSON.stringify(talente)} ${linse}`; assert.ok(wuerfe.length > 6, was);
+    wuerfe.forEach((l, k) => { assert.equal(l.length, n, was); const h = l[0] / Math.PI * 6 + 3, soll = k * (n > 3 ? 1 : 2); assert.ok(Math.abs(Math.sin((h - soll) * Math.PI / 12)) < 1e-6, `${was}: Wurf ${k} auf ${h} statt ${soll}`); });
+  }
+});
 test('Flutwelle: schwemmt Gegner fort', () => { const s = feld('flutwelle', { gegner: [[90, 0, leicht]] }); lauf(s, 1.5); assert.ok(s.nacht.gegner[0].x > 200, 'weit weg: ' + s.nacht.gegner[0].x); });
 test('Sonnenuhr: Der Strahl steht still, geht mit ihr und springt bei jedem Schlag eine Stunde weiter, ohne einen auszulassen', () => {
   for (const [form, sprung] of [['sonnenuhr', 1], ['prisma', 1], ['leuchtfeuer', 2]]) {
@@ -152,7 +161,7 @@ test('Sonnenrad: leuchtet auf, trifft rundum und macht Pause', () => {
 });
 test('Geisterklinge und Mondsichel: Der Hieb trifft im Bogen und stößt zurück, die Sichel trifft hin und zurück', () => {
   let s = feld('geisterklinge', { rang: 1, gegner: [[70, 0, leicht], [-90, 0]] }); lauf(s, 0.6); assert.ok(weh(s.nacht.gegner[0]) > 0 && s.nacht.gegner[0].x > 80); assert.equal(weh(s.nacht.gegner[1]), 0, 'nicht hinter ihr');
-  s = feld('mondsichel', { rang: 1, gegner: [[120, 0]] }); werte(s).takt = 1e3; const n = lauf(s, 3).filter(e => e.a === 'schaden').length; assert.equal(n, 2); assert.equal(s.nacht.wirkungen.length, 0, 'wieder gefangen');
+  s = feld('mondsichel', { rang: 1, gegner: [[0, -120]] }); werte(s).takt = 1e3; const n = lauf(s, 3).filter(e => e.a === 'schaden').length; assert.equal(n, 2); assert.equal(s.nacht.wirkungen.length, 0, 'wieder gefangen');
 });
 
 // ---------- Evolutionen ----------
