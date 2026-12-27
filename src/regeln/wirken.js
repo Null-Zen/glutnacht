@@ -9,8 +9,8 @@
   // BAHN: Abstand der Wolken, UMLAUF: Tempo des Zeigers in Bogenmaß je Sekunde
   const BAHN = 185, UMLAUF = { wolke: 0.85, wurf: 0.63 };
   // Alle Strahlen der Sonnenuhr stehen immer genau auf einer der zwölf Stunden, die erste ist oben. S.folge zählt die Einsätze. Sie rückt je Einsatz
-  // eine Stunde weiter, das Leuchtfeuer zwei: eine Runde auf den geraden Stunden, die nächste auf den ungeraden
-  const stunde = (S, w, id) => { const n = S.folge[id] || 0; return (w.laden ? n * 2 + Math.floor(n / 6) % 2 : n) * KREIS / 12 - KREIS / 4; };
+  // eine Stunde weiter, das Leuchtfeuer zwei: jede Runde auf 12, 2, 4, 6, 8 und 10
+  const stunde = (S, w, id) => (S.folge[id] || 0) * (w.laden ? 2 : 1) * KREIS / 12 - KREIS / 4;
   const vorn = S => Math.atan2(S.ly, S.lx), zeiger = (S, tempo) => S.zeit * DT * tempo;
   const FAECHER = 2.6;   // so breit streuen die Mondsplitter, von der Zauberin fort
   const ZANGE = 185, WOGE = 235, SPLITTER = 330;          // so weit draußen beginnen die Wogen der Sturmflut, Tempo von Wogen und Eissplittern
