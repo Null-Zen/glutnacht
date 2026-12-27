@@ -72,6 +72,7 @@
   - Blitz: Der Kettenblitz trifft sofort einzelne, die Gewitterwolke hält Abstand. Das Polarlicht zieht als Vorhang übers Feld.
   - Wasser: Weihwasser macht Boden gefährlich, die Flutwelle schafft Platz. Eis und Wasser sind auch im Aussehen klar getrennt.
   - Licht: Die Sonnenuhr reicht weit und rückt Schlag auf Schlag weiter, das Sonnenrad ist nah und dreht sich. Beide gehen an und aus.
+    Die Strahlen der Sonnenuhr und ihrer Evolutionen stehen immer genau auf einer der zwölf Stunden, auch mit Talenten.
   - Klinge: Geisterklinge nah, Mondsichel fern. Einen Kranz um sie hat nur die Klingenmühle, der Klingensturm schießt geradeaus.
 - **Entdecken:** Eine Evolution gilt als entdeckt, sobald man sie einmal gewählt hat. Man braucht das nicht, um sie wieder zu bekommen, es
   füllt das Zauberbuch und bringt einmal Gold. Unentdeckte liegen etwas öfter auf den Karten. Lager und Pause verraten sie nicht. Im Lager

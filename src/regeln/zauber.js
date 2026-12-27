@@ -198,7 +198,7 @@
     },
     leuchtfeuer: {
       name: 'Leuchtfeuer', von: 'sonnenuhr', art: 'bahn', text: 'Lädt sich auf und entfesselt einen gewaltigen Strahl, der in großen Sprüngen weiterrückt. Wen er blendet, der bleibt stehen.',
-      werte: evolution({ schaden: 105, takt: 1.5, anzahl: 1, radius: 36, dauer: 0.6, laden: 0.35, starr: 0.8 }, { schaden: 36 }, { radius: 8 }, { takt: -0.25 }, { schaden: 74 }),
+      werte: evolution({ schaden: 76, takt: 0.9, anzahl: 1, radius: 36, dauer: 0.45, laden: 0.25, starr: 0.6 }, { schaden: 28 }, { radius: 8 }, { takt: -0.15 }, { schaden: 56 }),
       zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Strahlen', w.anzahl], ['Breite', f0(w.radius * 2)], ['Blendet', s(w.starr)], ['Leuchtet', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     mittagssonne: {

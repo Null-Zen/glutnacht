@@ -122,9 +122,13 @@ test('Zwei Wogen rollen in voller Breite los, ab drei gehen sie als geschlossene
 });
 test('Flutwelle: schwemmt Gegner fort', () => { const s = feld('flutwelle', { gegner: [[90, 0, leicht]] }); lauf(s, 1.5); assert.ok(s.nacht.gegner[0].x > 200, 'weit weg: ' + s.nacht.gegner[0].x); });
 test('Sonnenuhr: Der Strahl steht still, geht mit ihr und springt bei jedem Schlag eine Stunde weiter, ohne einen auszulassen', () => {
-  for (const [form, sprung] of [['sonnenuhr', 1], ['prisma', 1], ['leuchtfeuer', 2.5]]) {
+  for (const [form, sprung] of [['sonnenuhr', 1], ['prisma', 1], ['leuchtfeuer', 2]]) {
     const s = feld(form, { rang: form === 'sonnenuhr' ? 1 : 4, gegner: [[90, 0]] }), S = s.nacht, l = []; for (let i = 0; i < 300; i++) { N.schritt(s, { x: 0, y: i % 60 < 30 ? 1 : -1 }); for (const p of S.wirkungen) { if (p.art !== 'zeiger') continue; let a = l.find(q => q.p === p); if (!a) l.push(a = { p, w: p.w }); assert.equal(p.w, a.w, 'dreht sich nicht'); assert.ok(fern(p, S.x, S.y) < 8, 'geht mit'); } }
-    assert.ok(l.length >= 5, form + ' ' + l.length); for (let i = 1; i < l.length; i++) assert.ok(Math.abs(l[i].w - l[i - 1].w - sprung * Math.PI / 6) < 1e-9, form);
+    assert.ok(l.length >= 5, form + ' ' + l.length); for (let i = 1; i < l.length; i++) assert.ok(Math.abs(l[i].w - l[i - 1].w - (form === 'leuchtfeuer' ? [2, 2, 2, 2, 2, 3, 2, 2, 2, 2, 2, 1][(i - 1) % 12] : sprung) * Math.PI / 6) < 1e-9, form + ' ' + i);
+  }
+  for (const [form, rang] of [['sonnenuhr', 1], ['sonnenuhr', 4], ['prisma', 8], ['leuchtfeuer', 4], ['leuchtfeuer', 8]]) for (const geschosse of [0, 1]) {   // immer dieselben zwölf Stellen, auch mit Talent
+    const s = feld(form, { rang, gegner: [[90, 0]] }), da = new Set(); Object.assign(s.nacht.W, { geschosse }); lauf(s, 16, () => { for (const p of s.nacht.wirkungen) if (p.art === 'zeiger') { const h = p.w / Math.PI * 6; assert.ok(Math.abs(h - Math.round(h)) < 1e-6, form + ' steht auf ' + h); da.add(((Math.round(h) % 12) + 12) % 12); } });
+    assert.equal(da.size, 12, form + ' kommt an jede Stunde');
   }
   const p = feld('sonnenuhr', { rang: 1, gegner: [[90, 0], [0, 390], [-300, 0], [0, -390], [60, 104]] }); lauf(p, 8); assert.ok(p.nacht.gegner.every(e => weh(e) > 0), 'einmal ganz herum');
   const q = feld('sonnenuhr', { rang: 4, gegner: [[0, -80], [0, 80]] }); lauf(q, 0.6); assert.ok(q.nacht.gegner.every(e => weh(e) > 0), 'auf Rang 4 zeigt ein zweiter nach hinten');
