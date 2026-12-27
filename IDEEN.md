@@ -7,7 +7,9 @@ Besprochen, aber noch nicht gebaut.
     der „Sonnenuhr“: ein einfarbiger Strahl, der wie ein Sekundenzeiger um sie tickt, vor dem nächsten Tick aus- und dann wieder
     einblendet. Prisma ist die Evolution und tickt ähnlich. Regenbogen ist ihm optisch zu viel.
   - Vom Nutzer: Sonnenuhr und ihre Evolutionen gehen an und aus und reichen weit. Sonnenrad und seine sind dauerhaft und reichen nicht so weit.
-  - Vorschlag: Leuchtfeuer wechselt zur Sonnenuhr und tickt, Kaleidoskop wechselt zum Sonnenrad und wird ein nahes, dauerhaftes Muster,
+  - Vom Nutzer, danach: Doch nichts ganz dauerhaft. Auch das Sonnenrad und seine Evolutionen klingen an und ab, damit kürzere Abklingzeit
+    wirkt. Der Strahl der Sonnenuhr schießt wie ein Laser aus der Zauberin, das Sonnenrad blendet sich ein und aus.
+  - Vorschlag: Leuchtfeuer wechselt zur Sonnenuhr und tickt, Kaleidoskop wechselt zum Sonnenrad und wird ein nahes Muster,
     das alle paar Sekunden umspringt. Regenbogen entfällt.
 - **Nach dem Neubau (12 Zauber, 24 Evolutionen, ein Linsenplatz) beobachten:**
   - Wird es mit sechs Zaubern zugleich zu voll auf dem Bild? Dann bleibt es bei fünf Plätzen (`PLAETZE` in `src/regeln/zauber.js`).
