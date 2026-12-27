@@ -19,6 +19,8 @@ Besprochen, aber noch nicht gebaut.
     rechts, Donnerschritt abwechselnd auf beiden Diagonalen, mit vier Schlägen in alle Ecken. Eine dritte Woge wechselt zwischen den freien Seiten.
     Polarlicht bleibt lenkbar, als einziger Zauber.
   - Stufe 2, nur wenn das Kombinieren Spaß macht: Mondsichel oben und unten statt im Uhrzeigersinn. Die übrigen wandern weiter und schließen Lücken.
+- **Verbannen (vom Nutzer, 27.12.2026, noch nicht freigegeben):** In der Nacht eine Karte verbannen, sie kommt bis zum Morgen nicht wieder. Vorschlag: einmal je
+  Nacht, nur neue Zauber beim Aufstieg und Linsen in Truhen, nie Evolutionen. Sofort liegt eine andere Karte da. Mehr davon höchstens über ein Talent.
 - **Mehr Linsen:** Acht sind genug. Neue nur, wenn sie anders wirken als die vorhandenen, und nur durch Taten, nie für Gold.
   - Beispiel Elementlinse: Sie verstärkt, was das Element tut. Feuer brennt länger und springt über, Frost hält länger fest.
 - **Dritte Stufe ab Mitternacht (offen):** Die alten Vollendungen sind im Neubau aufgegangen, ihre besten Bilder sind jetzt Evolutionen. Ob
