@@ -21,6 +21,12 @@ Besprochen, aber noch nicht gebaut.
   Beim Bauen die Gegner dort neu einstellen, sie stammen noch aus der Zeit vor dem Neubau.
 - **Nacht mit 20 Minuten:** Seit dem 27.12.2026 dauert sie 15 statt 11. 20 erst, wenn es mehr zu holen gibt, denn die Zauber sind vorher
   ausgereift. Gemessen mit der Test-KI: Mehr Leben der Gegner trennt Anfänger von Fortgeschrittenen, mehr Schaden nicht.
+- **Evolutionen später in der Nacht (vom Nutzer, 27.12.2026, für später):** Zum Testen ist es gut, dass sie früh kommen, auf Dauer kommen sie
+  zu früh. Gesucht ist eine Lösung, die zum Thema passt. Wer im Endgame alles ausreizt, darf weiterhin schnell fertig sein.
+  - Stand mit der Test-KI: erste Evolution nach etwa 2,7 von 15 Minuten, die zweite nach 4,5, die dritte nach 7,6, die vierte nach 12.
+  - Vorschlag: Einem zerbrochenen Fenster fehlen Scherben, und die tragen die Anführer. Erst mit genug Scherben erwacht der Wächter. Braucht
+    das erste Fenster drei, kommt die erste Evolution etwa in Minute 6. Wer stark ist, könnte Anführer später selbst früher rufen.
+  - Haken: Zwischen Minute 2 und 6 braucht es dann andere Höhepunkte, und die Gegner in dieser Zeit müssen ohne Evolution zu schaffen sein.
 - **Zauber nach und nach freischalten (vom Nutzer, 27.12.2026, für später):** Zum Testen sind im Zwielicht alle da. Später gibt es im ersten
   Level nur einen Teil der Zauber und Evolutionen, die übrigen kommen mit den nächsten Leveln, vier Level sollten rechnerisch aufgehen. Jede
   Stufe braucht einen Mix aus verschiedenen Mechaniken.
