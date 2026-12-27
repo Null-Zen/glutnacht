@@ -56,9 +56,9 @@
   // Verteilt einen Einsatz gleichmäßig ringsum. Der nächste beginnt ein Stück weiter im Uhrzeigersinn
   const ringsum = (S, w, fn) => { for (let i = 0; i < w.anzahl; i++) fn(zeiger(S, UMLAUF.wurf) + i / w.anzahl * KREIS, i); };
   // Vor ihr und hinter ihr, weitere gleichmäßig dazwischen
-  // Eine Woge beginnt schmal und geht auf, je weiter sie rollt. keil: um wie viel je Schritt Weg. Mehrere schließen sich
-  // zum Ring um die Zauberin, ohne dass ihre Enden übereinander liegen
-  const SCHMAL = 26, keil = n => Math.min(1.2, Math.tan(Math.PI / Math.max(2.01, n))), breite = (p, w) => p.keil ? Math.min(w.radius, Math.max(SCHMAL, (p.dauer - p.rest) * WOGE * p.keil)) : w.radius;
+  // Zwei Wogen rollen in voller Breite auseinander. Ab drei beginnen sie schmal und gehen so schnell auf, dass sie als Ring um die
+  // Zauberin geschlossen bleiben, ohne dass ihre Enden übereinander liegen. keil: um wie viel sie je Schritt Weg wachsen, 0: gar nicht. SCHMAL: so breit, als wären sie schon so weit gerollt
+  const SCHMAL = 20, keil = n => n > 2 ? Math.tan(Math.PI / n) : 0, breite = (p, w) => p.keil ? Math.min(w.radius, Math.max(SCHMAL, (p.dauer - p.rest) * WOGE) * p.keil) : w.radius;
   const nachVorn = (S, w, fn) => { for (let i = 0; i < w.anzahl; i++) fn(vorn(S) + i / w.anzahl * KREIS, i); };
   // Steht noch etwas vom letzten Einsatz, kommt das neue in die Lücken
   const luecke = (S, art, n) => S.wirkungen.some(p => p.art === art && p.ab != null && !p.klein && p.rest > 0.3) ? KREIS / 2 / n : 0;
