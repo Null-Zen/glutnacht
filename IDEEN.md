@@ -22,7 +22,8 @@ Besprochen, aber noch nicht gebaut.
 - **Länge der Nacht (Frage des Nutzers vom 27.12.2026, noch nicht freigegeben):** 11 Minuten sind ihm zu kurz und hektisch, 15 oder 20 stehen zur
   Wahl. Von ihm: Wer noch keine Evolutionen und Talente hat, darf weiterhin recht schnell scheitern, das verstärkt das Gefühl, besser zu werden.
   - Vorschlag: erst 15. Die ersten 4 Minuten bleiben, danach steigt alles langsamer an, Fenster und Anführer rücken weiter auseinander.
-  - Haken: Lässt man den Anstieg nur flacher werden, kommen auch Neulinge weiter. Der Schaden der Gegner müsste das ausgleichen.
+  - Gemessen mit der Test-KI, je 24 Nächte zu 15 Minuten: Wird der Anstieg nur flacher, gewinnt sie auch ohne Talente 13. Haben die Gegner ab
+    Minute 4 dazu die Hälfte mehr Leben, sind es ohne Talente 7 und mit vielen Talenten 16. Mehr Schaden der Gegner trennt die beiden nicht.
   - 20 Minuten erst, wenn es mehr zu holen gibt, denn die Zauber sind vorher ausgereift.
 - **Zauber nach und nach freischalten (vom Nutzer, 27.12.2026, für später):** Zum Testen sind im Zwielicht alle da. Später gibt es im ersten
   Level nur einen Teil der Zauber und Evolutionen, die übrigen kommen mit den nächsten Leveln, vier Level sollten rechnerisch aufgehen. Jede
@@ -31,6 +32,11 @@ Besprochen, aber noch nicht gebaut.
     Elemente mit vier Evolutionen. Das geht genau auf: 6, 8, 10, 12.
   - Haken: Sechs Zauber auf sechs Plätze wären jede Nacht dieselben. Darum im ersten Level nur vier Plätze, der fünfte und der sechste kämen
     mit den nächsten Leveln.
+  - Dazu vom Nutzer, zur Diskussion: auch oder stattdessen die Talente über die Level freischalten, oder wie hoch man sie ausbauen kann.
+  - Vorschlag dazu: Bei den Zaubern die Breite freischalten, bei den Talenten nur die Höhe, zum Beispiel Rang 3, 4, 5 und im vierten Level
+    besondere Talente. Alle siebzehn bleiben von Anfang an da, nur Volle Hände und der zweite Rang der Wiederkehr kämen später.
+  - Haken: Der Endgegner muss mit der jeweiligen Höchstgrenze zu schaffen sein, sonst sammelt man Gold ohne Nutzen. Wer schon höher gekauft
+    hat, bekommt das Gold zurück.
 - **Was ein neues Level ausmacht:** Nicht nur mehr Leben und Schaden der Gegner, sondern je Level eigene
   Dinge:
   - Eigene Gegner und ein eigener Endgegner.
