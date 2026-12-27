@@ -5,12 +5,14 @@
 const fs = require('fs'), zlib = require('zlib'), { execFileSync } = require('child_process');
 const PROJEKT = 'Null-Zen/glutnacht';
 
+const alteFassung = n => { const m = /^v1\.0\.(\d+)$/.exec(n.f || ''); return m && +m[1] <= 62; };
 // Alle Nächte aus einem Text. Doppelt gesendete zählen einmal, Unlesbares wird übergangen
 function auspacken(text) {
   const da = new Map();
   for (const [, art, daten] of String(text).matchAll(/glutnacht-([01]):([\w-]+)/g)) try {
     const roh = Buffer.from(daten, 'base64url'), l = JSON.parse(art === '1' ? zlib.inflateRawSync(roh, { maxOutputLength: 5e6 }) : roh);
     for (const n of l) if (n && [1, 2].includes(n.art) && n.id && Array.isArray(n.z) && Array.isArray(n.k) && Array.isArray(n.h) && Array.isArray(n.e) && Array.isArray(n.trank)) {
+      if (alteFassung(n)) Object.assign(n, JSON.parse(JSON.stringify(n).replace(/\bprisma\b/g, 'sonnenuhr')));   // so hieß der Startzauber bis v1.0.62
       if (n.art === 1) n.linse = Object.fromEntries(Object.entries(n.linsen || {}).map(([id, x]) => [id, [].concat(x).join('+')]));   // bis zum Neubau trug ein Zauber zwei Linsen
       da.set(n.id, n);
     }

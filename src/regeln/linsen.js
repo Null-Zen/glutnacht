@@ -11,10 +11,10 @@
 
   // Wo der Sog der Strudellinse wirkt, richtet sich danach, wie der Zauber seinen Ort findet. Wenige Gestalten weichen ab
   //   ziel: vor dem Einsatz am Ziel, voraus: auf seiner Bahn, ringsum: um die Zauberin, traegt: was sich bewegt, nimmt ihn mit
-  const SOG = { sucht: 'ziel', bahn: 'traegt', rund: 'ringsum' }, ABWEICHEND = { gewitterwolke: 'traegt', donnerschritt: 'voraus', klingensturm: 'ringsum' };
+  const SOG = { sucht: 'ziel', bahn: 'traegt', rund: 'ringsum' }, ABWEICHEND = { gewitterwolke: 'traegt', donnerschritt: 'voraus', sonnenuhr: 'voraus', prisma: 'voraus', leuchtfeuer: 'voraus', polarlicht: 'ringsum' };
   const sogart = form => ABWEICHEND[form] || SOG[Zb.FORMEN[form].art];
   // Wer Gegner auf Abstand hält, braucht ein größeres Pentagramm, sonst stünde keiner darin
-  const HAELT_FERN = { eisfestung: 'wallkreis', klingensturm: 'radius', klingenmuehle: 'radius' };
+  const HAELT_FERN = { eisfestung: 'wallkreis', klingenmuehle: 'radius' };
   // Wie weit eine Gestalt rund um die Zauberin reicht
   const reichweite = w => w.schichten ? 170 : w.kreis || w.radius;
 
@@ -67,9 +67,9 @@
 
   // ---------- Takt ----------
   const tempo = (S, w) => w.wagnis ? 1 + w.wagnis * (1 - S.leben / S.W.leben) : 1;
-  // Die Zeit bis zum nächsten Einsatz. S.nach zählt Einsätze, die sofort folgen, S.folge die Einsätze für die Zwillingslinse
+  // Die Zeit bis zum nächsten Einsatz. S.nach zählt Einsätze, die sofort folgen, S.folge alle bisherigen, auch für die Sonnenuhr und die Muster des Kaleidoskops
   function pause(S, w, id) {
-    if (w.zwilling) { S.folge[id] = ((S.folge[id] || 0) + 1) % 3; if (S.folge[id] === 2) return 0.25; }
+    S.folge[id] = (S.folge[id] || 0) + 1; if (w.zwilling && S.folge[id] % 3 === 2) return 0.25;
     if (S.nach[id] > 0) { S.nach[id]--; return 0.3; }
     return w.takt;
   }
@@ -106,7 +106,8 @@
     const k = 'linse:' + id; if (!w.strudel || w.sog === 'traegt' || S.takt[k] > 0) return;
     const auf = mehr => { S.takt[k] = w.strudeltakt; G.Wirken.dazu(S, 'strudel', id, Object.assign({ rest: w.strudeldauer, dauer: w.strudeldauer }, mehr)); ev.push({ a: 'strudel' }); };
     if (w.sog === 'ringsum') { const r = reichweite(w); if (naechste(S, 1, r + 100).length) auf({ r: r + 100, nah: Math.min(130, r * 0.6), folgt: true }); return; }
-    if (w.sog === 'voraus') { const x = S.x + S.lx * 170, y = S.y + S.ly * 170; let da = false; imKreis(x, y, w.strudelkreis, () => da = true); if (da) auf({ x, y, r: w.strudelkreis }); return; }
+    // voraus: dorthin, wohin er gleich zielt
+    if (w.sog === 'voraus') { const r = id === 'sonnenuhr' ? G.Wirken.stunde(S, w, id) : Math.atan2(S.ly, S.lx), x = S.x + Math.cos(r) * 170, y = S.y + Math.sin(r) * 170; let da = false; imKreis(x, y, w.strudelkreis, () => da = true); if (da) auf({ x, y, r: w.strudelkreis }); return; }
     const hieb = w.form === 'geisterklinge', o = w.form === 'donnerkeil' ? zuSehen(S, 620).reduce((a, e) => !a || e.leben > a.leben ? e : a, null) : gedraenge(S, 1, w.strudelkreis, hieb ? w.radius + 80 : 340)[0]; if (!o) return;
     const q = hieb ? Math.min(1, w.radius * 0.7 / (laenge(o.x - S.x, o.y - S.y) || 1)) : 1;   // die Klinge muss ihn erreichen
     auf({ x: S.x + (o.x - S.x) * q, y: S.y + (o.y - S.y) * q, r: w.strudelkreis });
@@ -123,7 +124,7 @@
     geisterklinge: { text: 'schlägt er rundum zu.', los(S, w, id, x, y, a) { for (const k of [0, 1]) mini(S, 'hieb', id, x, y, 0.22, { w: a + k * Math.PI, seite: k ? -1 : 1, warte: k * 0.1, los: false }); } },
     feuerwalze: { text: 'rollt er als zwei kleine Walzen weiter.', los(S, w, id, x, y, a, d) { for (const k of [-0.5, 0.5]) mini(S, 'walze', id, x, y, 1.6 * d, { vx: Math.cos(a + k) * 145, vy: Math.sin(a + k) * 145, t: 0.2 }); } },
     flutwelle: { text: 'rollt er als kleine Woge los.', los(S, w, id, x, y, a, d) { mini(S, 'flut', id, x, y, d, { vx: Math.cos(a) * 235, vy: Math.sin(a) * 235, traf: [] }); } },
-    prisma: { text: 'zerspringt er in farbige Strahlen.', los(S, w, id, x, y, a, d) { for (const k of [-1, 0, 1]) mini(S, 'strahl', id, x, y, 0.7 * d, { w: a + k * 0.5, ton: (k + 1) * 2 }); } },
+    sonnenuhr: { text: 'vergeht er in drei Sonnenstrahlen.', los(S, w, id, x, y, a, d) { for (const k of [-1, 0, 1]) mini(S, 'strahl', id, x, y, 0.5 * d, { w: a + k * 0.5 }); } },
     mondsichel: { text: 'wirft er eine kleine Sichel, die zu dir zurückkehrt.', los(S, w, id, x, y, a) { mini(S, 'sichel', id, x, y, 3, { vx: Math.cos(a) * 340, vy: Math.sin(a) * 340, t: 0.4, zurueck: false, traf: [] }); } },
     frostwelle: { text: 'löst er eine kleine Frostwelle aus.', los(S, w, id, x, y, a, d, e, ev) { mini(S, 'welle', id, x, y, 1, { r: 0 }); ev.push({ a: 'welle' }); } },
     eispanzer: { text: 'zerspringt er in Splitter.', los(S, w, id, x, y) { G.Wirken.splittern(S, id, x, y, 6, { rest: 0.4, durch: 2, klein: true }); } },

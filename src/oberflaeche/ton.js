@@ -56,6 +56,7 @@
     quelle: [0.4, () => { [523, 659, 784].forEach((f, i) => klang(f, 0.5, 0.05, 'sine', f * 1.01, i * 0.07)); zischen(0.5, 0.05, 900, 500); }],
     flut: [0.3, () => { zischen(0.7, 0.13, 420, 1300); klang(110, 0.5, 0.08, 'sine', 70); }],
     strahl: [0.8, () => { streichen(659.3, 1.35, 0.025); streichen(987.8, 1.35, 0.0175, 0.05); streichen(1318.5, 1.35, 0.011, 0.1); hauch(3400, 0.9, 0.009); }],
+    tick: [0.12, e => { klang(e.tack ? 1175 : 1568, 0.07, 0.035, 'triangle', e.tack ? 988 : 1319); zischen(0.14, 0.03, 5200, 2600); }],
     bann: [0.25, () => { klang(82, 0.45, 0.2, 'sine', 41); [392, 466, 587].forEach(f => klang(f, 0.35, 0.035, 'triangle', f * 0.98)); zischen(0.3, 0.09, 700, 3200); }],
     strudel: [0.4, () => { zischen(0.9, 0.06, 1500, 380); klang(196, 0.8, 0.035, 'sine', 110); }],
     seele: [0.18, () => { hauch(1500, 0.5, 0.02); klang(740, 0.4, 0.018, 'sine', 988); }],
@@ -78,15 +79,15 @@
     tot: [1, () => [392, 330, 262, 196].forEach((f, i) => klang(f, 0.6, 0.14, 'triangle', f * 0.94, i * 0.22))],
     tippen: [0.04, () => klang(620, 0.05, 0.06, 'sine', 480)], nein: [0.1, () => klang(180, 0.12, 0.1, 'square', 140)]
   };
-  function spielen(n) {
+  function spielen(n, e) {
     if (!an || !ac || ac.state !== 'running' || !TOENE[n]) return;
     const t = ac.currentTime; if (t - (zuletzt[n] || -9) < TOENE[n][0]) return;
-    zuletzt[n] = t; try { TOENE[n][1](); } catch (e) { /* Ton ist entbehrlich */ }
+    zuletzt[n] = t; try { TOENE[n][1](e || {}); } catch (e) { /* Ton ist entbehrlich */ }
   }
   const NACH = { platz: 'schrein', bruch: 'zerspringt', zusammen: 'flut', splittert: 'scherben', kette: 'blitz', sog: 'schrein', anfuehrer: 'ansage', waechter: 'ansage', wiederkehr: 'schrein' };
   function ereignis(e) {
     if (e.a === 'ende') return spielen(e.sieg ? 'sieg' : 'tot');
-    spielen(NACH[e.a] || e.a);
+    spielen(NACH[e.a] || e.a, e);
   }
   G.Ton = { NAMEN: Object.keys(TOENE), wecken, spielen, ereignis, schalten(x) { an = x; if (!x && ac) ac.suspend().catch(() => {}); else if (x) wecken(); } };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

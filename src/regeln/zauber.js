@@ -36,7 +36,7 @@
   //   brand: Anteil des Schadens, der nachbrennt, starr und langsam: Sekunden, weihe: Sekunden, stoss: wie weit zurück,
   //   sprung: Chance auf einen Funkenüberschlag, frost: So lange er erstarrt ist, zerspringt er beim Sterben
   // zeilen(w) beschreibt sie für die Oberfläche
-  const FARBWIRKUNG = { feuer: ['brand', 0.45], eis: ['langsam', 2], blitz: ['sprung', 0.33], wasser: ['weihe', 2] };   // was eine Farbe des Regenbogens dazugibt
+  const FARBWIRKUNG = { feuer: ['brand', 0.45], eis: ['langsam', 2], blitz: ['sprung', 0.33], wasser: ['weihe', 2] };   // was eine Farbe des Prismas dazugibt
   const faerben = (w, element, d) => { const [k, n] = FARBWIRKUNG[element]; w[k] = (w[k] || 0) + n * (k === 'sprung' ? 1 : d || 1); return w; };
   const ZAUBER = {
     // ---------- Suchen sich Gegner ----------
@@ -71,10 +71,10 @@
       werte: zauber({ schaden: 26, takt: 2.5, anzahl: 2, radius: 74, dauer: 1.1, weihe: 1.5 }, { schaden: 15 }, { radius: 14, dauer: 0.2 }, { anzahl: 1 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Wogen', w.anzahl], ['Breite', f0(w.radius * 2)], ['Rollt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
-    prisma: {
-      name: 'Prisma', element: 'licht', art: 'bahn', text: 'Ein Strahl bricht sich in Farben und wandert langsam um dich wie das Licht eines Leuchtturms.',
-      werte: zauber({ schaden: 8, takt: 5.2, anzahl: 3, radius: 10, dauer: 4.2 }, { schaden: 4 }, { takt: -0.7 }, { anzahl: 1 }),
-      zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Farben', w.anzahl], ['Breite', f0(w.radius * 2)], ['Leuchtet', s(w.dauer)], ['Alle', s(w.takt)]]
+    sonnenuhr: {
+      name: 'Sonnenuhr', element: 'licht', art: 'bahn', text: 'Ein Strahl schießt weit aus dir heraus und rückt Schlag auf Schlag weiter wie ein Sekundenzeiger.',
+      werte: zauber({ schaden: 13, takt: 0.6, anzahl: 1, radius: 12, dauer: 0.36 }, { schaden: 7 }, { takt: -0.12 }, { anzahl: 1 }),
+      zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Zeiger', w.anzahl], ['Breite', f0(w.radius * 2)], ['Leuchtet', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     mondsichel: {
       name: 'Mondsichel', element: 'klinge', art: 'bahn', text: 'Sicheln wirbeln hinaus und kehren zurück. Sie treffen auf beiden Wegen.',
@@ -98,8 +98,8 @@
       zeilen: w => [['Schaden je 0,3 s', f0(w.schaden)], ['Wolken', w.anzahl], ['Ziele', w.ziele], ['Umkreis', f0(w.radius)], ['Bleibt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     sonnenrad: {
-      name: 'Sonnenrad', element: 'licht', art: 'rund', text: 'Strahlen drehen sich um dich wie die Speichen eines runden Fensters.',
-      werte: zauber({ schaden: 9, takt: 4.4, anzahl: 3, radius: 156, dauer: 3 }, { schaden: 7 }, { radius: 26, dauer: 0.4 }, { anzahl: 1 }),
+      name: 'Sonnenrad', element: 'licht', art: 'rund', text: 'Strahlen leuchten auf, drehen sich um dich wie die Speichen eines runden Fensters und verblassen wieder.',
+      werte: zauber({ schaden: 11, takt: 5, anzahl: 3, radius: 156, dauer: 3 }, { schaden: 9 }, { radius: 26 }, { anzahl: 1 }),
       zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Strahlen', w.anzahl], ['Umkreis', f0(w.radius)], ['Dreht sich', s(w.dauer)], ['Alle', s(w.takt)]]
     }
   };
@@ -123,8 +123,8 @@
       zeilen: w => [['Schaden je 0,3 s', f0(w.schaden)], ['Wirbel', w.anzahl], ['Größe', f0(w.radius)], ['Tobt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     flammenkreis: {
-      name: 'Flammenkreis', von: 'feuerwalze', art: 'bahn', text: 'Die Walzen kreisen um dich und brennen einen Ring in den Boden.',
-      werte: evolution({ schaden: 40, takt: 3.8, anzahl: 3, radius: 46, dauer: 3.3, brand: 0.3, kreis: 142 }, { schaden: 16 }, { dauer: 0.5 }, { anzahl: 1 }, { schaden: 28, radius: 6 }),
+      name: 'Flammenkreis', von: 'feuerwalze', art: 'bahn', text: 'Die Walzen brennen einen Ring in den Boden. Er bleibt, wo du ihn legst, und wer dir folgt, muss hindurch.',
+      werte: evolution({ schaden: 40, takt: 3.8, anzahl: 3, radius: 46, dauer: 3.8, brand: 0.3, kreis: 142 }, { schaden: 16 }, { dauer: 0.5 }, { anzahl: 1 }, { schaden: 28, radius: 6 }),
       zeilen: w => [['Schaden je 0,3 s', f0(w.schaden)], ['Walzen', w.anzahl], ['Ring', f0(w.kreis)], ['Kreist', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     // ---------- Eis ----------
@@ -160,9 +160,9 @@
       zeilen: w => [['Schaden', f0(w.schaden)], ['Spuren', w.anzahl], ['Schläge je Spur', w.schritte], ['Umkreis', f0(w.radius)], ['Alle', s(w.takt)]]
     },
     polarlicht: {
-      name: 'Polarlicht', von: 'gewitterwolke', art: 'rund', text: 'Farbige Bänder wogen um dich, treffen alles in weitem Umkreis und machen es langsam.',
-      werte: evolution({ schaden: 28, takt: 4.4, anzahl: 1, radius: 256, dauer: 4.4, langsam: 1.6 }, { schaden: 9 }, { radius: 24 }, { schaden: 13 }, { schaden: 20 }),
-      zeilen: w => [['Schaden je 0,5 s', f0(w.schaden)], ['Lichter', w.anzahl], ['Umkreis', f0(w.radius)], ['Leuchtet', s(w.dauer)], ['Alle', s(w.takt)]]
+      name: 'Polarlicht', von: 'gewitterwolke', art: 'bahn', text: 'Ein breiter Vorhang aus Licht zieht von hinten über dich hinweg übers Feld. Wen er streift, den bremst er lange.',
+      werte: evolution({ schaden: 60, takt: 4.4, anzahl: 1, radius: 250, dauer: 5, langsam: 2.6 }, { schaden: 20 }, { radius: 30 }, { takt: -0.6 }, { schaden: 60 }),
+      zeilen: w => [['Schaden je 0,3 s', f0(w.schaden)], ['Vorhänge', w.anzahl], ['Breite', f0(w.radius * 2)], ['Bremst', s(w.langsam)], ['Zieht', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     sturmauge: {
       name: 'Auge des Sturms', von: 'gewitterwolke', art: 'rund', text: 'Um dich ist es still, ringsum tobt ein Kreis aus schwarzen Wolken. Wer hindurch will, wird vom Blitz getroffen.',
@@ -191,31 +191,31 @@
       zeilen: w => [['Schaden', f0(w.schaden)], ['Beim Zusammenschlagen', f0(w.schaden * w.zange)], ['Paare', w.anzahl], ['Breite', f0(w.radius * 2)], ['Alle', s(w.takt)]]
     },
     // ---------- Licht ----------
-    regenbogen: {
-      name: 'Regenbogen', von: 'prisma', art: 'bahn', text: 'Ein breiter Bogen, in dem jede Farbe anders wirkt: Rot brennt, Blau bremst, Violett springt über, Grün weiht.',
-      werte: evolution({ schaden: 33, takt: 4.8, anzahl: 6, radius: 12, dauer: 4.4, bunt: 1 }, { schaden: 12 }, { anzahl: 1 }, { takt: -0.6 }, { schaden: 24, anzahl: 1 }),
+    prisma: {
+      name: 'Prisma', von: 'sonnenuhr', art: 'bahn', text: 'Der Strahl bricht sich in Farben: Rot brennt, Blau bremst, Violett springt über, Grün weiht, Gold trifft doppelt.',
+      werte: evolution({ schaden: 46, takt: 0.8, anzahl: 3, radius: 13, dauer: 0.5, bunt: 1 }, { schaden: 16 }, { anzahl: 1 }, { takt: -0.12 }, { schaden: 30, anzahl: 1 }),
       zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Farben', w.anzahl], ['Breite', f0(w.radius * 2)], ['Leuchtet', s(w.dauer)], ['Alle', s(w.takt)]]
     },
-    kaleidoskop: {
-      name: 'Kaleidoskop', von: 'prisma', art: 'bahn', text: 'Jede Farbe bricht sich unterwegs noch einmal. Ein Netz aus Licht wandert um dich.',
-      werte: evolution({ schaden: 40, takt: 4.8, anzahl: 4, radius: 13, dauer: 4.4, zweig: 0.85 }, { schaden: 15 }, { anzahl: 1 }, { takt: -0.6 }, { schaden: 30, radius: 2 }),
-      zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Farben', w.anzahl], ['Zweige', w.anzahl * 2], ['Breite', f0(w.radius * 2)], ['Leuchtet', s(w.dauer)], ['Alle', s(w.takt)]]
+    leuchtfeuer: {
+      name: 'Leuchtfeuer', von: 'sonnenuhr', art: 'bahn', text: 'Lädt sich auf und entfesselt einen gewaltigen Strahl, der in großen Sprüngen weiterrückt. Wen er blendet, der bleibt stehen.',
+      werte: evolution({ schaden: 105, takt: 1.5, anzahl: 1, radius: 36, dauer: 0.6, laden: 0.35, starr: 0.8 }, { schaden: 36 }, { radius: 8 }, { takt: -0.25 }, { schaden: 74 }),
+      zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Strahlen', w.anzahl], ['Breite', f0(w.radius * 2)], ['Blendet', s(w.starr)], ['Leuchtet', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     mittagssonne: {
-      name: 'Mittagssonne', von: 'sonnenrad', art: 'rund', text: 'Du stehst im Herzen einer Sonne. Zwischen ihren Strahlen flirrt die Luft und versengt jeden.',
-      werte: evolution({ schaden: 28, takt: 4.6, anzahl: 6, radius: 212, dauer: 3.6, scheibe: 0.9 }, { schaden: 11 }, { dauer: 0.6 }, { anzahl: 1, radius: 16 }, { schaden: 23 }),
-      zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Strahlen', w.anzahl], ['Umkreis', f0(w.radius)], ['Dreht sich', s(w.dauer)], ['Alle', s(w.takt)]]
+      name: 'Mittagssonne', von: 'sonnenrad', art: 'rund', text: 'Eine Sonne geht um dich auf und versengt jeden, der dir nahe kommt. Dann geht sie unter, bis zum nächsten Mal.',
+      werte: evolution({ schaden: 34, takt: 5, anzahl: 6, radius: 196, dauer: 3.2, scheibe: 0.9 }, { schaden: 13 }, { takt: -0.6 }, { anzahl: 1, radius: 14 }, { schaden: 27 }),
+      zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Strahlen', w.anzahl], ['Umkreis', f0(w.radius)], ['Scheint', s(w.dauer)], ['Alle', s(w.takt)]]
     },
-    leuchtfeuer: {
-      name: 'Leuchtfeuer', von: 'sonnenrad', art: 'rund', text: 'Ein einziger gewaltiger Strahl fegt um dich herum. Wen er blendet, der bleibt stehen.',
-      werte: evolution({ schaden: 72, takt: 4.6, anzahl: 1, radius: 380, dauer: 3.8, breit: 34, starr: 0.6 }, { schaden: 25 }, { breit: 7 }, { dauer: 0.6 }, { schaden: 50 }),
-      zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Strahlen', w.anzahl], ['Breite', f0(w.breit * 2)], ['Reichweite', f0(w.radius)], ['Blendet', s(w.starr)], ['Dreht sich', s(w.dauer)], ['Alle', s(w.takt)]]
+    kaleidoskop: {
+      name: 'Kaleidoskop', von: 'sonnenrad', art: 'rund', text: 'Bunte Scherben fügen sich um dich zu einem Muster, bei jedem Mal zu einem anderen. Wo eine liegt, schneidet sie tief.',
+      werte: evolution({ schaden: 88, takt: 4.6, anzahl: 6, radius: 214, dauer: 3.2 }, { schaden: 32 }, { takt: -0.6 }, { anzahl: 1 }, { schaden: 66 }),
+      zeilen: w => [['Schaden je 0,3 s', f0(w.schaden)], ['Scherben', w.anzahl * 3], ['Umkreis', f0(w.radius)], ['Leuchtet', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     // ---------- Klinge ----------
     klingensturm: {
-      name: 'Klingensturm', von: 'geisterklinge', art: 'sucht', text: 'Ein Kranz aus Schwertern rast um dich. Zum Schluss fliegen sie los und jagen, was noch steht.',
-      werte: evolution({ schaden: 58, takt: 4.2, anzahl: 6, radius: 124, dauer: 3, stoss: 10, ausfall: 3 }, { schaden: 22 }, { anzahl: 1 }, { radius: 16 }, { schaden: 38, anzahl: 1 }),
-      zeilen: w => [['Schaden', f0(w.schaden)], ['Schwerter', w.anzahl], ['Zum Schluss', f0(w.schaden * w.ausfall)], ['Kreis', f0(w.radius)], ['Kreist', s(w.dauer)], ['Alle', s(w.takt)]]
+      name: 'Klingensturm', von: 'geisterklinge', art: 'sucht', text: 'Fächer aus Schwertern schießen auf den Nächsten zu und geradeaus weiter, durch alle Reihen dahinter.',
+      werte: evolution({ schaden: 60, takt: 0.8, anzahl: 5, radius: 24, dauer: 0.95, stoss: 10 }, { schaden: 22 }, { anzahl: 1 }, { takt: -0.1 }, { schaden: 40, anzahl: 1 }),
+      zeilen: w => [['Schaden', f0(w.schaden)], ['Schwerter', w.anzahl], ['Größe', f0(w.radius)], ['Fliegt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     klingenmuehle: {
       name: 'Klingenmühle', von: 'geisterklinge', art: 'rund', text: 'Zwei Kränze aus Schwertern drehen sich gegeneinander, ein enger und ein weiter. Dazwischen bleibt nichts heil.',

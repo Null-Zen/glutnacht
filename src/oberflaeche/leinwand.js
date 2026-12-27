@@ -100,9 +100,9 @@
     nimm('glut1', backen(Gr.klein('glut'), 19, 19, '#ff7a1c')); nimm('glut2', backen(Gr.klein('glut'), 25, 25, '#ff7a1c')); nimm('glut3', backen(Gr.klein('glut'), 33, 33, '#ffb52e', 10));
     [30, 41, 54].forEach((g, i) => nimm('glutrot' + (i + 1), backen(Gr.klein('glutrot'), g, g, '#ff5a70', 9 + i * 4)));   // Sammelsteine: klein, halb, voll
     nimm('gold', backen(Gr.klein('gold'), 34, 34, '#ffe08a', 7)); nimm('trank', backen(Gr.klein('trank'), 31, 31, '#ff3b57', 6)); nimm('sog', backen(Gr.klein('sog'), 31, 31, '#2fd6a0'));
-    nimm('dornfeind', backen(Gr.klein('dornfeind'), 54, 54, '#ff3b7a', 6)); nimm('stern', backen(Gr.klein('stern'), 40, 40, '#ff8a2b', 14));
-    // Zauber: Name des Bildes, Größe im Feld, Schein
-    for (const [n, k, licht, rand] of [['ball', 1, '#ff8a2b', 10], ['flamme', 0.8, '#ff7a1c', 5], ['walze', 1, '#ff7a1c', 12], ['scherbe', 1, '#5fd0ff', 6], ['wolke', 1, '#6d4fd0', 10], ['flasche', 0.9, '#2fd6b0', 6], ['becken', 1], ['flut', 1, '#2fd6b0', 8], ['schwert', 1, '#8fb0ff', 7], ['sichel', 1, '#b9c9ee', 9], ['geist', 1.1], ['vogel', 1.02, '#ff8a2b', 9], ['zapfen', 1, '#5fd0ff', 6]]) nimm(n, backen(Gr.wirkung(n), Gr.WIRKUNG[n][0] * k, Gr.WIRKUNG[n][1] * k, licht, rand));
+    nimm('dornfeind', backen(Gr.klein('dornfeind'), 54, 54, '#ff3b7a', 6)); nimm('stern', backen(Gr.klein('stern'), 40, 40));
+    // Zauber: Name des Bildes, Größe im Feld. Sie leuchten nie über ihren Rand hinaus
+    for (const [n, k] of [['ball', 1], ['flamme', 0.8], ['walze', 1], ['scherbe', 1], ['wolke', 1], ['flasche', 0.9], ['becken', 1], ['flut', 1], ['schwert', 1], ['sichel', 1], ['geist', 1.1], ['vogel', 1.02], ['zapfen', 1]]) nimm(n, backen(Gr.wirkung(n), Gr.WIRKUNG[n][0] * k, Gr.WIRKUNG[n][1] * k));
     for (const o in Gr.ORTE) { const g = o === 'truhe' || o === 'schrein' ? 1.35 : 0.9; nimm(o, backen(Gr.ort(o), (Gr.ORTE[o][0] + 8) * g, (Gr.ORTE[o][1] + 8) * g, o === 'truhe' ? '#ffcf45' : o === 'schrein' ? '#7de0ff' : null)); }
     for (const f in FENSTERLICHT) for (const g of [0, 1]) nimm('fenster_' + f + g, backen(Gr.ruinenfenster(f, g), Gr.RUINE[0] * 1.7, Gr.RUINE[1] * 1.7, FENSTERLICHT[f], g ? 16 : 9));
     for (const f of ['truhe', 'schrein', 'engel']) nimm('rand_' + f, backen(Gr.randzeichen(f), 44, 44)); for (const f in FENSTERLICHT) nimm('rand_' + f, backen(Gr.randzeichen('fenster', FENSTERLICHT[f]), 48, 48));
@@ -174,7 +174,7 @@
     const s = vorrat('blitz' + d + '/' + L + '/' + form, L + 2 * rand, 2 * (streu + rand), x => {
       const n = Math.max(2, Math.round(L / 22)), hoehe = k => (k % 2 ? 1 : -1) * (0.4 + 0.6 * ((k * 0.618 + form * 0.37) % 1)) * streu;
       const zug = (f, w, alpha) => { x.globalAlpha = alpha; x.strokeStyle = f; x.lineWidth = w; x.beginPath(); for (let k = 0; k <= n; k++) x.lineTo(-L / 2 + L * k / n, k && k < n ? hoehe(k) : 0); x.stroke(); };
-      zug('#7d55d6', d * 4, 0.45); zug(BLEI, d * 2.3, 1); zug('#b9a0ff', d * 1.45, 1); zug('#fff6c9', d * 0.6, 1);
+      zug(BLEI, d * 2.3, 1); zug('#b9a0ff', d * 1.45, 1); zug('#fff6c9', d * 0.6, 1);
     });
     stDreh(s, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(dy, dx), l / L, um);
   }
@@ -348,7 +348,6 @@
     verteilen(230, 70, r => r < 0.12 ? 'schutt' : r < 0.2 ? 'saeule' : r < 0.27 ? 'umgestuerzt' : r < 0.34 && 'mauer');
     const mitte = { x: X, y: Y, a };
     Zauberbild.jetzt(cx, B, uhr); Zauberbild.malen(Zauberbild.UNTEN, S, mitte, da);
-    if (S.panzer) leuchten(B.eisschein, X, Y, 84, 0.4 + 0.08 * Math.sin(uhr * 3));
     // Fenster, Glut und Münzen liegen unter allen Figuren, ebenso der Schein von Truhen, Schreinen und Sammelsteinen. Die Dinge selbst malt schaetze()
     const muenzen = [], seltene = [], schaetzeDa = S.orte.filter(o => o.art !== 'fenster' && da(o.x, o.y, 130) && !(fall && o.x === fall.x && o.y === fall.y));   // die Truhe des Wächters erst, wenn er zersprungen ist
     for (const o of S.orte) if (o.art === 'fenster' && da(o.x, o.y, 330)) {   // glimmt zerbrochen und strahlt, wenn es wieder ganz ist

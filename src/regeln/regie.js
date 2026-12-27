@@ -49,7 +49,7 @@
   // Zerbrochene Glasfenster: vier je Nacht. Nähert sich die Zauberin mit einem reifen Zauber, erwacht der Wächter. Fällt er, entwickelt sich einer ihrer
   // Zauber, welcher, wählt sie. von, bis: Entfernung, weck: so nah erwacht der Wächter, waechter: wer in welchem
   // Fenster steckt, leben: um so viel zäher als ein Anführer zur selben Zeit, fern: so weit zurückgelassen leuchtet es anderswo in ihrer Nähe wieder auf
-  const FENSTER = { von: 1250, bis: 1650, fern: 2600, weck: 320, waechter: ['gargoyle', 'vampir', 'daemon', 'gargoyle'], leben: [0.8, 1, 0.9, 0.75] };
+  const FENSTER = { von: 1250, bis: 1650, fern: 2600, weck: 320, waechter: ['gargoyle', 'vampir', 'daemon', 'gargoyle'], leben: [0.8, 0.75, 0.9, 0.75] };
 
   // ---------- Gegner ----------
   function gegnerNeu(S, art, x, y, eigenart) {

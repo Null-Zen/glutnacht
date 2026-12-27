@@ -1,7 +1,7 @@
 // Spielstand: ein JSON-Objekt { version, profil, nacht, optionen }. Lesen, prüfen, umwandeln.
 (function (G) {
   'use strict';
-  const VERSION = 18;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 19;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 4;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const NEUANFANG = 12;      // Stände aus älteren Versionen beginnen von vorn, nur ihre Einstellungen bleiben
   const UMBAU = 17;          // seitdem gibt es zwölf Zauber. Wer von davor kommt, erfährt es einmal
@@ -18,7 +18,15 @@
       for (const [alt, evo] of [['sternenfall', 'sternenfall'], ['donnerkeil', 'donnerkeil'], ['scherbenfrost', 'scherbenfrost'], ['gnadenquell', 'gral'], ['klingenkranz', 'klingenmuehle']]) if (wege[alt] === true) P.entdeckt[evo] = true;
       return s;
     },
-    17: s => { const l = objekt(s.nacht) && s.nacht.orte; for (const o of Array.isArray(l) ? l : []) if (objekt(o)) delete o.rest; return s; }   // Wächter kehren nicht mehr zurück, ihr Fenster merkt sich keine Wunden
+    17: s => { const l = objekt(s.nacht) && s.nacht.orte; for (const o of Array.isArray(l) ? l : []) if (objekt(o)) delete o.rest; return s; },   // Wächter kehren nicht mehr zurück, ihr Fenster merkt sich keine Wunden
+    18: s => {   // Die Lichtzauber sind neu geordnet: Man beginnt mit der Sonnenuhr, das Prisma ist ihre Evolution. Leuchtfeuer und Kaleidoskop haben den Zauber getauscht, der Regenbogen entfällt
+      const P = objekt(s.profil) ? s.profil : {}, E = objekt(P.entdeckt) ? P.entdeckt : {}; if (E.regenbogen === true) E.prisma = true; delete E.regenbogen; if (P.beginn === 'prisma') P.beginn = 'sonnenuhr';
+      if (!objekt(s.nacht)) return s;
+      // Eine laufende Nacht behält Rang, Linse und Platz in der Auswahl. Was gerade im Feld wirkt, vergeht, der nächste Einsatz kommt sofort
+      const neu = { prisma: 'sonnenuhr', regenbogen: 'prisma', kaleidoskop: 'leuchtfeuer', leuchtfeuer: 'kaleidoskop' }; s.nacht.wirkungen = [];
+      s.nacht = JSON.parse(JSON.stringify(s.nacht).replace(/\b(prisma|regenbogen|kaleidoskop|leuchtfeuer)\b/g, n => neu[n])); if (objekt(s.nacht.evo)) for (const e of Object.values(s.nacht.evo)) E[e] = true;
+      return s;
+    }
   };
 
   const optionen = () => ({ ton: true, zahlen: true, akku: false });
@@ -56,7 +64,7 @@
     if (n < 1 || n > Zauber.PLAETZE.hoechst || !alle(S.raenge, (id, r) => kennt(ZAUBER, id) && Number.isInteger(r) && r >= 1 && r <= Zauber.HOECHSTRANG)) return null;
     if (!alle(S.evo, (id, e) => wach(id) && evo(e) && EVOLUTIONEN[e].von === id) || !alle(S.linse, (id, l) => wach(id) && kennt(Linsen.LINSEN, l))) return null;
     const takte = Object.keys(ZAUBER).flatMap(id => [id, 'linse:' + id]).concat('panzer');
-    if (!alle(S.takt, (id, t) => takte.includes(id) && Number.isFinite(t)) || !['seelen', 'folge', 'nach'].every(k => alle(S[k], (id, n) => kennt(ZAUBER, id) && Number.isInteger(n) && Math.abs(n) < 1000))) return null;
+    if (!alle(S.takt, (id, t) => takte.includes(id) && Number.isFinite(t)) || !['seelen', 'folge', 'nach'].every(k => alle(S[k], (id, n) => kennt(ZAUBER, id) && Number.isInteger(n) && Math.abs(n) < 1e6))) return null;
     // Was im Feld ist
     for (const k of ['gegner', 'feind', 'funde', 'orte', 'wirkungen', 'entdeckt']) if (!Array.isArray(S[k])) return null;
     // Riesige Orte oder Umkreise ließen die Suche nach Nachbarn nie enden

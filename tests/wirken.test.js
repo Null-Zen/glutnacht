@@ -97,10 +97,16 @@ test('Eispanzer: fängt einen Treffer ganz ab, zerspringt in Splitter und wächs
   }
 });
 test('Flutwelle: schwemmt Gegner fort', () => { const s = feld('flutwelle', { gegner: [[90, 0, leicht]] }); lauf(s, 1.5); assert.ok(s.nacht.gegner[0].x > 200, 'weit weg: ' + s.nacht.gegner[0].x); });
-test('Prisma und Sonnenrad: durchdringen alles, das Prisma wandert wie ein Leuchtturm um sie herum', () => {
-  const p = feld('prisma', { gegner: [[90, 0], [-300, 40], [0, 380], [0, -380]] }); lauf(p, 11); const w = p.nacht.gegner.map(weh); assert.ok(w.every(n => n > 0), w.join());
-  const q = feld('prisma', { gegner: [[200, 0]] }); let vorher = 0; lauf(q, 4, S => { const l = S.wirkungen.filter(p => p.art === 'prisma'); assert.ok(l.length < 2); if (l[0]) { assert.ok(l[0].w > vorher && l[0].w - vorher < 0.5 || !vorher); vorher = l[0].w; } }); assert.ok(vorher > 2);
-  const t = feld('sonnenrad', { gegner: ringsum }); lauf(t, 3); assert.ok(t.nacht.gegner.every(e => weh(e) > 0), 'rundum');
+test('Sonnenuhr: Der Strahl steht still, geht mit ihr und springt bei jedem Schlag eine Stunde weiter, ohne einen auszulassen', () => {
+  for (const [form, sprung] of [['sonnenuhr', 1], ['prisma', 1], ['leuchtfeuer', 2.5]]) {
+    const s = feld(form, { rang: form === 'sonnenuhr' ? 1 : 4, gegner: [[90, 0]] }), S = s.nacht, l = []; for (let i = 0; i < 300; i++) { N.schritt(s, { x: 0, y: i % 60 < 30 ? 1 : -1 }); for (const p of S.wirkungen) { if (p.art !== 'zeiger') continue; let a = l.find(q => q.p === p); if (!a) l.push(a = { p, w: p.w }); assert.equal(p.w, a.w, 'dreht sich nicht'); assert.ok(fern(p, S.x, S.y) < 8, 'geht mit'); } }
+    assert.ok(l.length >= 5, form + ' ' + l.length); for (let i = 1; i < l.length; i++) assert.ok(Math.abs(l[i].w - l[i - 1].w - sprung * Math.PI / 6) < 1e-9, form);
+  }
+  const p = feld('sonnenuhr', { rang: 1, gegner: [[90, 0], [0, 390], [-300, 0], [0, -390], [60, 104]] }); lauf(p, 8); assert.ok(p.nacht.gegner.every(e => weh(e) > 0), 'einmal ganz herum');
+  const q = feld('sonnenuhr', { rang: 4, gegner: [[0, -80], [0, 80]] }); lauf(q, 0.6); assert.ok(q.nacht.gegner.every(e => weh(e) > 0), 'auf Rang 4 zeigt ein zweiter nach hinten');
+});
+test('Sonnenrad: leuchtet auf, trifft rundum und macht Pause', () => {
+  const s = feld('sonnenrad', { rang: 1, gegner: ringsum }); let an = 0; lauf(s, 20, S => { an += S.wirkungen.some(p => p.art === 'rad') / 600; }); assert.ok(s.nacht.gegner.every(e => weh(e) > 0)); assert.ok(an > 0.5 && an < 0.7, 'leuchtet nicht dauernd: ' + an);
 });
 test('Geisterklinge und Mondsichel: Der Hieb trifft im Bogen und stößt zurück, die Sichel trifft hin und zurück', () => {
   let s = feld('geisterklinge', { rang: 1, gegner: [[70, 0, leicht], [-90, 0]] }); lauf(s, 0.6); assert.ok(weh(s.nacht.gegner[0]) > 0 && s.nacht.gegner[0].x > 80); assert.equal(weh(s.nacht.gegner[1]), 0, 'nicht hinter ihr');
@@ -108,11 +114,12 @@ test('Geisterklinge und Mondsichel: Der Hieb trifft im Bogen und stößt zurück
 });
 
 // ---------- Evolutionen ----------
-test('Aus Feuer: Vögel aus jeder Explosion, ein riesiger letzter Stern, Wirbel, die Glut werfen, Walzen im festen Kreis', () => {
+test('Aus Feuer: Vögel aus jeder Explosion, ein riesiger letzter Stern, Wirbel, die Glut werfen, ein Ring aus Walzen, der liegen bleibt', () => {
   assert.ok(zaehlen('phoenixschwarm', 3, p => p.art === 'jaeger' && p.bild === 'vogel').n >= 2);
   const st = zaehlen('sternenfall', 1.8, p => p.art === 'stern').ev.filter(e => e.a === 'einschlag'); assert.equal(st.filter(e => e.gross).length, 1); assert.ok(st.find(e => e.gross).r > st.find(e => !e.gross).r * 1.5);
   assert.ok(zaehlen('feuersturm', 2.5, p => p.art === 'funke').n >= 2);
-  const { S, s } = zaehlen('flammenkreis', 1.2, p => p.art === 'walze'), w = werte(s), l = S.wirkungen.filter(p => p.art === 'walze'); assert.equal(l.length, w.anzahl); S.x += 200; N.schritt(s, ruhe); for (const p of l) assert.ok(Math.abs(fern(p, S.x, S.y) - w.kreis) < 1, 'auch nach dem Weglaufen');
+  const { S, s } = zaehlen('flammenkreis', 1.2, p => p.art === 'walze'), w = werte(s), l = S.wirkungen.filter(p => p.art === 'walze'); assert.equal(l.length, w.anzahl); S.x += 200; N.schritt(s, ruhe); for (const p of l) { assert.deepEqual([p.mx, p.my], [0, 0]); assert.ok(Math.abs(fern(p, 0, 0) - w.kreis) < 1, 'bleibt, wo er gelegt wurde'); }
+  const f = feld('sternenfall', { gegner: ringsum }); lauf(f, 6, Q => assert.ok(!Q.wirkungen.some(p => p.art === 'feld'), 'nur die Walzen lassen den Boden brennen'));
 });
 test('Aus Eis: Erstarrte zerspringen, das Eis birst überall zugleich, Splitter prallen zurück, ein Wall hält auf', () => {
   const zerspringt = eis => { const s = feld('scherbenfrost', { gegner: [[200, 0], [230, 0]] }), S = s.nacht; S.takt.frostwelle = 1e4; S.gegner[0].eis = eis; S.gegner[0].leben = 0; const n = S.gegner[1]; return [lauf(s, 1).some(e => e.a === 'scherben'), weh(n) > 0]; }; assert.deepEqual(zerspringt(0.3), [true, true]); assert.deepEqual(zerspringt(0), [false, false]);
@@ -120,10 +127,10 @@ test('Aus Eis: Erstarrte zerspringen, das Eis birst überall zugleich, Splitter 
   assert.ok(zaehlen('spiegelsaal', 2, p => p.art === 'splitter' && p.zurueck).n > 0); assert.equal(zaehlen('eispanzer', 2, p => p.art === 'splitter' && p.zurueck).n, 0);
   const s = feld('eisfestung', { gegner: [[15, 0, leicht], [230, 0, leicht]] }), S = s.nacht; lauf(s, 0.8); const wall = S.wirkungen.find(p => p.art === 'wall'), [a, e] = S.gegner; assert.ok(wall); assert.ok(fern(a, 0, 0) > wall.r, 'hinausgeschleudert'); let starr = 0; e.starr = 0; lauf(s, 0.5, () => { e.x = wall.r; e.y = 0; starr = Math.max(starr, e.starr); }); assert.ok(starr > 0.3); lauf(s, 8, Q => assert.ok(Q.wirkungen.filter(p => p.art === 'wall' && p.rest > 0.3).length <= 1, 'nur ein Wall'));
 });
-test('Aus Blitz: Der Keil sucht den Stärksten, Schritte gehen immer weiter hinaus, das Polarlicht trifft alle, das Auge nur seinen Kreis', () => {
+test('Aus Blitz: Der Keil sucht den Stärksten, Schritte gehen immer weiter hinaus, das Polarlicht zieht über alle hinweg, das Auge trifft nur seinen Kreis', () => {
   let s = feld('donnerkeil', { gegner: [[60, 0, { leben: 1000 }], [260, 0], [-260, 0, { leben: 500 }]] }); werte(s).anzahl = 1; lauf(s, 0.6); assert.ok(weh(s.nacht.gegner[1]) >= 100); assert.equal(s.nacht.gegner[0].leben, 1000);
   const q = feld('donnerschritt', { gegner: [[150, 0]] }), w = werte(q); w.anzahl = 1; const d = lauf(q, 1.2).filter(e => e.a === 'donner').map(e => Math.hypot(e.x, e.y)); assert.equal(d.length, w.schritte); for (let i = 1; i < d.length; i++) assert.ok(d[i] > d[i - 1]); assert.ok(d[d.length - 1] > d[0] * 4);
-  s = feld('polarlicht', { gegner: ringsum }); lauf(s, 1.6); assert.ok(s.nacht.gegner.every(e => weh(e) > 0 && e.lang > 0), 'trifft alle und bremst sie');
+  s = feld('polarlicht', { gegner: [[-170, 0], [0, 200], [170, 0], [170, -330]] }); const da = s.nacht.gegner, wann = da.map(() => 0); let alleLang = false; lauf(s, 4.2, S => { da.forEach((e, i) => { if (weh(e) > 0 && !wann[i]) wann[i] = S.zeit; }); alleLang = alleLang || da.slice(0, 3).every(e => e.lang > 0); }); assert.ok(0 < wann[0] && wann[0] < wann[1] && wann[1] < wann[2], 'zieht von hinten nach vorn: ' + wann); assert.equal(wann[3], 0, 'nicht breiter als gezeigt'); assert.ok(alleLang, 'bremst lange');
   s = feld('sturmauge', { gegner: [[20, 0]] }); const { kreis } = werte(s); s.nacht.gegner[0].x = 20; Object.assign(N.gegnerNeu(s.nacht, 'gargoyle', kreis, 0), { leben: 1e6, voll: 1e6, v: 0, s: 0 }); lauf(s, 3); assert.equal(weh(s.nacht.gegner[0]), 0, 'im Auge ist es still'); assert.ok(weh(s.nacht.gegner[1]) > 0);
 });
 test('Aus Wasser: Der Gral heilt und geht mit, Geysire hinterlassen Weihwasser, der Gletscher friert ein, die Zange schlägt zusammen', () => {
@@ -132,14 +139,15 @@ test('Aus Wasser: Der Gral heilt und geht mit, Geysire hinterlassen Weihwasser, 
   const e = feld('gletscher', { gegner: [[90, 0]] }); let starr = 0, eis = false; lauf(e, 1.2, S => { starr = Math.max(starr, S.gegner[0].starr); eis = eis || S.wirkungen.some(p => p.art === 'feld' && p.kalt); }); assert.ok(starr > 0.8); assert.ok(eis);
   const f = feld('sturmflut', { gegner: [[157, 110, leicht], [157, -110, leicht], [157, 0, leicht]] }); let nah = 1e3; assert.ok(lauf(f, 2, S => { nah = Math.min(nah, Math.abs(S.gegner[0].y - S.gegner[1].y)); }).some(e => e.a === 'zusammen')); assert.ok(nah < 120, 'zusammengeschoben: ' + nah);
 });
-test('Aus Licht: Jede Farbe des Regenbogens wirkt anders, Zweige reichen weiter, die Sonne versengt alle, ein einziger Strahl blendet', () => {
-  const r = feld('regenbogen', { rang: 8, gegner: [[60, 0], ...Array.from({ length: 40 }, (_, i) => [Math.cos(i / 6.4) * 240, Math.sin(i / 6.4) * 240])] }); let brand = 0, lang = 0, weihe = 0; lauf(r, 3, S => { for (const e of S.gegner) { if (e.brand) brand = 1; if (e.lang) lang = 1; if (e.weihe) weihe = 1; } }); assert.deepEqual([brand, lang, weihe], [1, 1, 1]);
-  const rund = n => Array.from({ length: 24 }, (_, i) => [Math.cos(i / 3.82) * n, Math.sin(i / 3.82) * n, leicht]).concat([[-60, 0]]), getroffen = form => { const s = feld(form, { gegner: rund(460) }); lauf(s, 4); return s.nacht.gegner.filter(e => weh(e) > 0).length; }; assert.ok(getroffen('kaleidoskop') > getroffen('prisma'));
+test('Aus Licht: Jede Farbe des Prismas wirkt anders, das Leuchtfeuer lädt und blendet, die Sonne versengt alle, das Kaleidoskop wechselt sein Muster', () => {
+  const bogen = Array.from({ length: 40 }, (_, i) => [Math.cos(i / 6.4) * 240, Math.sin(i / 6.4) * 240]), r = feld('prisma', { rang: 8, gegner: bogen }); let brand = 0, lang = 0, weihe = 0; lauf(r, 3, S => { for (const e of S.gegner) { if (e.brand) brand = 1; if (e.lang) lang = 1; if (e.weihe) weihe = 1; } }); assert.deepEqual([brand, lang, weihe], [1, 1, 1]);
+  const einmal = form => { const s = feld(form, { gegner: bogen }); lauf(s, 0.6); return s.nacht.gegner.filter(e => weh(e) > 0).length; }; assert.ok(einmal('prisma') > einmal('sonnenuhr'), 'fächert sich auf');
+  const s = feld('leuchtfeuer', { gegner: [[0, -260, leicht], [30, -380, leicht]] }), S = s.nacht; let starr = 0; lauf(s, 0.5); assert.ok(S.wirkungen.some(p => p.art === 'zeiger')); assert.equal(weh(S.gegner[0]), 0, 'lädt noch'); lauf(s, 0.6, () => { starr = Math.max(starr, S.gegner[0].starr); }); assert.ok(starr > 0); assert.ok(weh(S.gegner[1]) > 0, 'reicht weit');
   const m = feld('mittagssonne', { gegner: ringsum }); lauf(m, 1.1); assert.ok(m.nacht.gegner.every(e => weh(e) > 0), 'alle zugleich');
-  const s = feld('leuchtfeuer', { gegner: [[260, 0, leicht], [-260, 0, leicht]] }), S = s.nacht; S.gegner[0].x = 100; let starr = 0; lauf(s, 4.4, () => { starr = Math.max(starr, S.gegner[0].starr); }); assert.ok(starr > 0); assert.ok(weh(S.gegner[1]) > 0, 'reicht weit');
+  const k = feld('kaleidoskop', { gegner: ringsum }), muster = new Set(); lauf(k, 20, Q => { for (const p of Q.wirkungen) if (p.art === 'muster') { muster.add(p.nummer); assert.equal(Wi.scherben(p, Q.W.zauber.sonnenrad, p.w).length, Q.W.zauber.sonnenrad.anzahl * 3); } }); assert.equal(muster.size, Wi.MUSTER.length); assert.ok(k.nacht.gegner.some(e => weh(e) > 0));
 });
-test('Aus Klinge: Schwerter jagen zum Schluss los, zwei Kränze drehen gegeneinander, Monde ziehen hinaus, jede Sichel zerspringt einmal', () => {
-  const k = zaehlen('klingensturm', 5, p => p.art === 'jaeger' && p.bild === 'schwert'); assert.equal(k.n, werte(k.s).anzahl);
+test('Aus Klinge: Schwerter fliegen geradeaus durch alle Reihen, zwei Kränze drehen gegeneinander, Monde ziehen hinaus, jede Sichel zerspringt einmal', () => {
+  const k = feld('klingensturm', { gegner: [[90, 0], [180, 0], [270, 0], [-150, 0]] }), hinten = k.nacht.gegner[3], bahn = new Map(); let salve = 0; lauf(k, 2.2, S => { const l = S.wirkungen.filter(p => p.art === 'schwert'); salve = Math.max(salve, l.length); for (const p of l) { if (!bahn.has(p)) bahn.set(p, [p.vx, p.vy]); assert.deepEqual([p.vx, p.vy], bahn.get(p), 'ändert nie die Richtung'); } }); assert.ok(salve >= werte(k).anzahl); assert.ok(k.nacht.gegner.every(e => weh(e) > 0 === (e !== hinten)), 'alle Reihen dahinter, nicht die auf der anderen Seite');
   const z = zaehlen('klingenmuehle', 1, p => p.art === 'kranz'); assert.equal(z.n, 2); assert.deepEqual(z.S.wirkungen.map(p => p.sinn).sort(), [-1, 1]); assert.notEqual(z.S.wirkungen[0].teil, z.S.wirkungen[1].teil);
   const s = feld('doppelmond', { gegner: [[60, 0]] }); let weit = 0; lauf(s, 2.8, S => { for (const p of S.wirkungen) weit = Math.max(weit, Math.hypot(p.x, p.y)); }); assert.ok(weit > 250);
   const m = feld('mondsplitter', { gegner: [[120, 0]] }), w = werte(m); let n = 0; w.takt = 1e3; const ev = lauf(m, 1.6, S => { n = Math.max(n, S.wirkungen.filter(p => p.splitter).length); }); assert.equal(n, w.splitter * w.anzahl); assert.equal(ev.filter(e => e.a === 'splittert').length, w.anzahl);
@@ -149,7 +157,7 @@ test('Aus Klinge: Schwerter jagen zum Schluss los, zwei Kränze drehen gegeneina
 test('Bannlinse: Das Pentagramm flammt auf, wo der Zauber trifft, und schleudert alle von der Zauberin fort', () => {
   for (const form of ALLE) {
     const rund = Zb.FORMEN[form].art === 'rund', s = feld(form, { linse: 'bannlinse', gegner: haufen(rund && form !== 'gewitterwolke' && form !== 'sturmauge' ? 60 : 110).concat([[185, 0], [0, 185], [-185, 0], [0, -185]].map(([x, y]) => [x, y, leicht])) }), ev = lauf(s, 9), b = ev.filter(e => e.a === 'bann'); assert.ok(b.length >= 1 && b.length <= 2, form + ': höchstens alle vier Sekunden, ' + b.length);
-    if (form !== 'gewitterwolke' && form !== 'geisterklinge' && form !== 'klingensturm') assert.ok(rund ? Math.hypot(b[0].x, b[0].y) < 5 : Math.hypot(b[0].x, b[0].y) > 40, `${form}: ${Math.hypot(b[0].x, b[0].y)}`);
+    if (!['gewitterwolke', 'geisterklinge', 'polarlicht'].includes(form)) assert.ok(rund ? Math.hypot(b[0].x, b[0].y) < 5 : Math.hypot(b[0].x, b[0].y) > 40, `${form}: ${Math.hypot(b[0].x, b[0].y)}`);
   }
   // Ohne Treffer kein Pentagramm, auch nicht, wenn keiner mehr steht. Es trägt das Element
   const leer = feld('feuerball', { linse: 'bannlinse' }); assert.ok(!lauf(leer, 6).some(e => e.a === 'bann')); const tot = feld('feuerball', { linse: 'bannlinse', gegner: haufen(150).map(g => [g[0], g[1], { leben: 1, voll: 1 }]) }); assert.ok(!lauf(tot, 6).some(e => e.a === 'bann'), 'niemand steht mehr');

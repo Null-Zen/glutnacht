@@ -32,7 +32,7 @@ test('Versionen 12 bis 16: Gold, Talente und Zählungen bleiben. Was es von den 
     const alt = { version: v, profil: { zufall: 7, gold: 321, talente: { leben: 2, geschosse: 1 }, wege: { sternenfall: true, prisma: true, klingenkranz: true, gnadenquell: true, mondsichel: true }, beginn: 'lichtstrahl', grad: 1, freierGrad: 1, bilanz: { naechte: 9, siege: 1, besiegt: 5000, laengste: 400 } }, nacht: { v: 3, gegner: [{ elite: 'zaeh' }], raenge: { lichtstrahl: 3 } }, optionen: { ton: false, zahlen: true, akku: true } };
     const { stand, meldung, von } = Stand.lesen(JSON.stringify(alt), 1), P = stand.profil; assert.equal(meldung, 'umbau'); assert.equal(von, v); assert.equal(stand.version, Stand.VERSION); assert.equal(stand.nacht, null);
     assert.deepEqual([P.gold, P.talente, P.grad, P.beginn, P.bilanz.naechte, P.bilanz.waechter, P.bilanz.steine], [321, { leben: 2, geschosse: 1 }, 1, '', 9, 0, 0]); assert.deepEqual(P.entdeckt, { sternenfall: true, klingenmuehle: true, gral: true }); assert.ok(!('wege' in P)); assert.deepEqual(stand.optionen, { ton: false, zahlen: true, akku: true });
-    assert.equal(Stand.lesen(Stand.schreiben(stand), 1).meldung, '', 'der Hinweis kommt nur einmal'); N.neu(stand, 3, 'prisma'); assert.deepEqual(stand.nacht.raenge, { prisma: 1 });
+    assert.equal(Stand.lesen(Stand.schreiben(stand), 1).meldung, '', 'der Hinweis kommt nur einmal'); N.neu(stand, 3, 'sonnenuhr'); assert.deepEqual(stand.nacht.raenge, { sonnenuhr: 1 });
   }
   for (const p of [null, 5, {}, { wege: 3 }, { wege: { sternenfall: 'x' } }]) assert.deepEqual(Stand.lesen(JSON.stringify({ version: 16, profil: p }), 1).stand.profil.entdeckt, {});
 });
@@ -40,6 +40,14 @@ test('Version 17: Die angefangene Nacht geht weiter, Fenster merken sich keine W
   const s = Stand.neu(4); N.neu(s, 1, 'feuerball'); const o = { art: 'fenster', x: 900, y: 0, segen: '', nr: 0, element: 'eis', birgt: '', waechter: 0, ganz: false, nah: false }; s.nacht.orte = [{ ...o, rest: 0.4 }]; s.version = 17;
   const { stand, meldung } = Stand.lesen(Stand.schreiben(s), 1); assert.equal(meldung, ''); assert.deepEqual(stand.nacht.orte, [o]);
   for (const nacht of [null, 5, {}, { orte: 3 }, { orte: [null] }]) assert.equal(Stand.lesen(JSON.stringify({ version: 17, profil: {}, nacht }), 1).stand.version, Stand.VERSION);
+});
+test('Version 18: Die Lichtzauber heißen neu, eine angefangene Nacht geht mit Rang, Linse und Schaden weiter', () => {
+  const s = Stand.neu(4); N.neu(s, 1, 'sonnenuhr'); s.version = 18; Object.assign(s.profil, { gold: 50, beginn: 'prisma', entdeckt: { regenbogen: true, kaleidoskop: true, sternenfall: true } });
+  Object.assign(s.nacht, { raenge: { prisma: 6, sonnenrad: 5, feuerball: 2 }, evo: { prisma: 'kaleidoskop', sonnenrad: 'leuchtfeuer' }, linse: { prisma: 'streulinse' }, takt: { prisma: 1, 'linse:prisma': 2 }, schadenNach: { prisma: 99, sonnenrad: 5 }, wirkungen: [{ art: 'prisma', id: 'prisma', x: 0, y: 0, rest: 1, t: 0, warte: 0 }], entdeckt: ['kaleidoskop'], phase: 'karten', aus: 'aufstieg', offen: 1, wahl: ['prisma', 'sonnenrad', '*gold'] });
+  const { stand, meldung } = Stand.lesen(Stand.schreiben(s), 1), S = stand.nacht; assert.equal(meldung, ''); assert.deepEqual([stand.profil.gold, stand.profil.beginn], [50, 'sonnenuhr']); assert.deepEqual(stand.profil.entdeckt, { prisma: true, kaleidoskop: true, sternenfall: true, leuchtfeuer: true });
+  assert.deepEqual([S.raenge, S.evo, S.linse, S.wahl, S.wirkungen, S.schadenNach], [{ sonnenuhr: 6, sonnenrad: 5, feuerball: 2 }, { sonnenuhr: 'leuchtfeuer', sonnenrad: 'kaleidoskop' }, { sonnenuhr: 'streulinse' }, ['sonnenuhr', 'sonnenrad', '*gold'], [], { sonnenuhr: 99, sonnenrad: 5 }]); N.waehlen(stand, 0); for (let i = 0; i < 90; i++) N.schritt(stand, { x: 1, y: 0 });
+  const b = Stand.neu(4); N.neu(b, 1, 'sonnenuhr'); b.version = 18; Object.assign(b.nacht, { raenge: { prisma: 4 }, evo: { prisma: 'regenbogen' }, takt: {} }); const B = Stand.lesen(Stand.schreiben(b), 1); assert.equal(B.meldung, ''); assert.deepEqual(B.stand.nacht.evo, { sonnenuhr: 'prisma' });
+  for (const kaputt of [{ nacht: null }, { nacht: 5 }, { nacht: { evo: 3 } }, { profil: { entdeckt: 5 } }, { profil: null, nacht: {} }]) assert.equal(Stand.lesen(JSON.stringify(Object.assign({ version: 18, profil: {} }, kaputt)), 1).stand.version, Stand.VERSION);
 });
 test('Eine unpassende Nacht wird verworfen, der Rest bleibt', () => {
   const schlaeft = Zb.LISTE.find(id => !kopie().nacht.raenge[id]), kaputt = {
@@ -58,8 +66,8 @@ test('Eine unpassende Nacht wird verworfen, der Rest bleibt', () => {
 });
 
 test('Unsinnige Talente, Evolutionen und Zahlen fliegen raus', () => {
-  const o = kopie(); o.nacht = null; Object.assign(o.profil, { gold: -5, grad: 7, freierGrad: 1, beginn: 'toString', talente: { leben: 99, wiederkehr: 5, gibtsnicht: 3, schaden: -1 }, entdeckt: { regenbogen: true, doppelmond: 1, fremd: true, prisma: true }, rucksack: [1] });
-  const P = Stand.lesen(JSON.stringify(o), 1).stand.profil; assert.deepEqual(P.talente, { leben: 5, wiederkehr: 2 }); assert.deepEqual(P.entdeckt, { regenbogen: true }); assert.equal(P.gold, 0); assert.equal(P.grad, 1); assert.equal(P.beginn, ''); assert.ok(!('rucksack' in P));
+  const o = kopie(); o.nacht = null; Object.assign(o.profil, { gold: -5, grad: 7, freierGrad: 1, beginn: 'toString', talente: { leben: 99, wiederkehr: 5, gibtsnicht: 3, schaden: -1 }, entdeckt: { kaleidoskop: true, doppelmond: 1, fremd: true, sonnenuhr: true, regenbogen: true }, rucksack: [1] });
+  const P = Stand.lesen(JSON.stringify(o), 1).stand.profil; assert.deepEqual(P.talente, { leben: 5, wiederkehr: 2 }); assert.deepEqual(P.entdeckt, { kaleidoskop: true }); assert.equal(P.gold, 0); assert.equal(P.grad, 1); assert.equal(P.beginn, ''); assert.ok(!('rucksack' in P));
 });
 
 test('Karten und Truhen überstehen das Speichern', () => {

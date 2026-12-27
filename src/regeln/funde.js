@@ -19,7 +19,7 @@
   // drei Größen und ist voll einen ganzen Aufstieg wert. Erst dann beginnt der nächste. Ein neuer entsteht nur, wenn sich genug angesammelt hat.
   // liegen: Sekunden, hoechst: so viele Steine zugleich, geburt: so viel eines Aufstiegs braucht ein neuer, mindest aber so viel Glut,
   // nah: so weit weg von ihr entsteht er mindestens, rand: höchstens, fern: so weit zurückgelassen rückt er nach, menge: begrenzt den Spielstand
-  const GLUT = { liegen: 12, hoechst: 2, geburt: 0.25, mindest: 40, nah: 240, rand: [290, 540], fern: 1000, menge: 600 };
+  const GLUT = { liegen: 25, hoechst: 2, geburt: 0.35, mindest: 40, nah: 240, rand: [290, 540], fern: 1000, menge: 600 };
   const fund = (S, art, x, y, n) => { const f = { art, x, y, ax: x, ay: y, zu: 0, n: n || 0 }; if (art === 'glut') f.seit = S.zeit; S.funde.push(f); return f; };
   const steine = S => S.funde.filter(f => f.rot && !f.zu);
   // Zu diesem Stein fliegt gerade, was liegen bleibt

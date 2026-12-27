@@ -7,7 +7,7 @@
   // SICHT: halbe Breite und Höhe des sichtbaren Feldes. BREITE: so viele Welteinheiten zeigt der Bildschirm nebeneinander
   const BREITE = 690, SICHT_X = 352, SICHT_Y = 705;
   const VOLLTREFFER = 2, WEIHE = 0.7, LANGSAM = 0.55;      // Faktoren: Schaden, wie hart Geweihte zuschlagen, Tempo Ausgekühlter
-  const SPRUNG = { weite: 130, starr: 0.2, hoechst: 8 };   // Violett im Regenbogen: so weit springt der Funke, höchstens so viele je Zeitschritt
+  const SPRUNG = { weite: 130, starr: 0.2, hoechst: 8 };   // Violett im Prisma: so weit springt der Funke, höchstens so viele je Zeitschritt
   const BRAND = { takt: 15, teil: 0.45, weite: 80, nachbarn: 2 };   // alle 15 Schritte verbrennt knapp die Hälfte des Rests, beim Tod springt er auf Nachbarn über
 
   // ---------- Raster für schnelle Nachbarsuche (abgeleitet, wird nie gespeichert) ----------
