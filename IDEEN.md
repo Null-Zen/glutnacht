@@ -18,7 +18,11 @@ Besprochen, aber noch nicht gebaut.
   - Vorschlag, Stufe 1: Flutwelle links und rechts, Tsunami oben und unten (seine Wogen reichen seitlich über das Bild hinaus), Sturmflut als Zange links und
     rechts, Donnerschritt abwechselnd auf beiden Diagonalen, mit vier Schlägen in alle Ecken. Eine dritte Woge wechselt zwischen den freien Seiten.
     Polarlicht bleibt lenkbar, als einziger Zauber.
+  - Plan des Nutzers: Erst entdeckt er alle Evolutionen im jetzigen Spiel, dann vergleichen wir es mit fest waagerechten, senkrechten und diagonalen
+    Angriffen. Ein oder zwei Ausnahmen bleiben lenkbar, wo es am besten passt.
   - Stufe 2, nur wenn das Kombinieren Spaß macht: Mondsichel oben und unten statt im Uhrzeigersinn. Die übrigen wandern weiter und schließen Lücken.
+- **Talente freispielen durch Wege (vom Nutzer, 27.12.2026, für später):** Talente werden freigespielt, und zwar so, dass die Zauberin dafür größere
+  Strecken durch das Level läuft.
 - **Verbannen (vom Nutzer, 27.12.2026, noch nicht freigegeben):** In der Nacht eine Karte verbannen, sie kommt bis zum Morgen nicht wieder. Vorschlag: einmal je
   Nacht, nur neue Zauber beim Aufstieg und Linsen in Truhen, nie Evolutionen. Sofort liegt eine andere Karte da. Mehr davon höchstens über ein Talent.
 - **Mehr Linsen:** Acht sind genug. Neue nur, wenn sie anders wirken als die vorhandenen, und nur durch Taten, nie für Gold.
