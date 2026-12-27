@@ -109,6 +109,7 @@ Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen
   `src/oberflaeche/leinwand.js`), statt sie in jedem Bild als Linien zu zeichnen.
   Der Boden ist mittelhell, kühl und ruhig (weiche Fugen, kaum Moos, blasse Trümmer), damit sich die dunklen Umrisse der Gegner davon abheben.
   Flächen und alles Große liegen unter Gegnern und Zauberin, auch Wolken, Geysire, Sicheln und die Eisfestung. Darüber nur Kleines, das fliegt, schmale Klingen, Blitze und Dornen der Gegner.
+  Um die Zauberin bleibt Platz für die Hüllen des Eispanzers: Was rund um sie entsteht, beginnt außerhalb davon oder ist dort noch unsichtbar.
   Reihenfolge im Feld von unten nach oben: Boden, Eisfestung, Fenster, Glut und Münzen, Flächen, gewöhnliche Gegner, dann Truhen, Schreine,
   Tränke, Sog und Sammelsteine (ihr Schein bleibt unten), Anführer und Wächter, Endgegner, Zauberin, Geschosse, Zahlen, Dornen der Gegner. Gegner tragen im Spiel keine Namen, sie sprechen für sich.
 - **Vorbilder:** Nur Mechanik übernehmen. Alle Namen, Texte und Grafiken sind eigene, auch die

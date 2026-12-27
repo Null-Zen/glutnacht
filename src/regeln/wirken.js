@@ -16,7 +16,7 @@
   const VORHANG = { ab: 250, tempo: 115, tief: 62 };      // Polarlicht: so weit hinter ihr beginnt es, Tempo, halbe Tiefe
   const SCHWERT = { tempo: 520, faecher: 0.17 };          // Klingensturm: Tempo, Winkel zwischen zwei Schwertern
   // Kaleidoskop: je Muster drei Kränze aus Scherben, [Abstand, um wie viel versetzt], gemessen am Umkreis und an der Lücke. SCHERBE: Größe einer jeden
-  const MUSTER = [[[0.3, 0], [0.58, 0.5], [0.86, 0]], [[0.4, 0.5], [0.62, 0], [0.86, 0.5]], [[0.3, 0], [0.58, 0.25], [0.86, 0.5]], [[0.46, 0], [0.86, 0.18], [0.86, -0.18]]], SCHERBE = 0.14;
+  const MUSTER = [[[0.43, 0], [0.65, 0.5], [0.86, 0]], [[0.45, 0.5], [0.66, 0], [0.86, 0.5]], [[0.43, 0], [0.65, 0.25], [0.86, 0.5]], [[0.46, 0], [0.86, 0.18], [0.86, -0.18]]], SCHERBE = 0.14;
   const MONDE = { innen: 92, aussen: 330 };               // Doppelmond: von hier bis hier ziehen die Monde. Innen gerade so weit, dass sie die Zauberin nicht verdecken
   const ANSAUGEN = 0.45;                                  // so lange zieht ein Strudel, bevor der Zauber hineinschlägt
   const PULS = 5, KLINGE = 27, SPALT = 0.4;               // Strahlen und Klingen treffen alle 5 Schritte, KLINGE: halbe Länge der kreisenden Schwerter, SPALT: so lange brodelt ein Geysir
@@ -43,8 +43,9 @@
   // mal: Teil des Zauberschadens, kalt: Eis statt Feuer
   const feldLegen = (S, id, x, y, r, dauer, mal, kalt, klein) => dazu(S, 'feld', id, { x, y, r, rest: dauer, dauer, mal, kalt: !!kalt, klein: !!klein });
   // Was sich bewegt, zieht eine Spur aus Feldern hinter sich her. Steht es fast, kommt keines dazu
-  function spur(S, p, r, dauer, mal, kalt) {
-    if (p.sx != null && laenge(p.x - p.sx, p.y - p.sy) < r * 0.9) return;
+  // abstand: so weit liegen die Flächen auseinander
+  function spur(S, p, r, dauer, mal, kalt, abstand) {
+    if (p.sx != null && laenge(p.x - p.sx, p.y - p.sy) < (abstand || r * 0.9)) return;
     p.sx = p.x; p.sy = p.y; feldLegen(S, p.id, p.x, p.y, r, dauer, mal, kalt, p.klein);
   }
   // Eissplitter nach allen Seiten, vom selben Winkel an, damit sie ein Muster bilden
@@ -55,6 +56,9 @@
   // Verteilt einen Einsatz gleichmäßig ringsum. Der nächste beginnt ein Stück weiter im Uhrzeigersinn
   const ringsum = (S, w, fn) => { for (let i = 0; i < w.anzahl; i++) fn(zeiger(S, UMLAUF.wurf) + i / w.anzahl * KREIS, i); };
   // Vor ihr und hinter ihr, weitere gleichmäßig dazwischen
+  // Eine Woge beginnt schmal und geht auf, je weiter sie rollt. keil: um wie viel je Schritt Weg. Mehrere schließen sich
+  // zum Ring um die Zauberin, ohne dass ihre Enden übereinander liegen
+  const SCHMAL = 26, keil = n => Math.min(1.2, Math.tan(Math.PI / Math.max(2.01, n))), breite = (p, w) => p.keil ? Math.min(w.radius, Math.max(SCHMAL, (p.dauer - p.rest) * WOGE * p.keil)) : w.radius;
   const nachVorn = (S, w, fn) => { for (let i = 0; i < w.anzahl; i++) fn(vorn(S) + i / w.anzahl * KREIS, i); };
   // Steht noch etwas vom letzten Einsatz, kommt das neue in die Lücken
   const luecke = (S, art, n) => S.wirkungen.some(p => p.art === art && p.ab != null && !p.klein && p.rest > 0.3) ? KREIS / 2 / n : 0;
@@ -164,7 +168,7 @@
     },
     flutwelle(S, w, id, ev) {
       if (!nahe(S, 420)) return false;
-      nachVorn(S, w, r => { dazu(S, 'flut', id, { vx: Math.cos(r) * WOGE, vy: Math.sin(r) * WOGE, rest: w.dauer, dauer: w.dauer, traf: [] }); });
+      nachVorn(S, w, r => { dazu(S, 'flut', id, { vx: Math.cos(r) * WOGE, vy: Math.sin(r) * WOGE, rest: w.dauer, dauer: w.dauer, traf: [], keil: keil(w.anzahl) }); });
       ev.push({ a: 'flut' }); return true;
     },
     sturmflut(S, w, id, ev) {   // je zwei laufen quer zu ihrem Weg aufeinander zu, nie auf die Zauberin
@@ -336,14 +340,14 @@
     },
     flut(S, p, w, ev) {
       p.x += p.vx * DT; p.y += p.vy * DT; tragen(S, p, w);
-      const v = laenge(p.vx, p.vy), c = p.vx / v, n = p.vy / v;
-      imKreis(p.x, p.y, w.radius + 10, e => {
+      const v = laenge(p.vx, p.vy), c = p.vx / v, n = p.vy / v, b = breite(p, w);
+      imKreis(p.x, p.y, b + 10, e => {
         const dx = e.x - p.x, dy = e.y - p.y, l = dx * c + dy * n;
-        if (l < -14 || l > 20 + e.r || Math.abs(dy * c - dx * n) > w.radius + e.r) return;
+        if (l < -14 || l > 20 + e.r || Math.abs(dy * c - dx * n) > b + e.r) return;
         if (!p.traf.includes(e.nr)) { p.traf.push(e.nr); treffen(S, e, p.id, w, ev); }
         if (e.art !== 'engel') { const k = v * DT * (e.elite ? 0.2 : e.art === 'gargoyle' ? 0.55 : 0.95); e.x += c * k; e.y += n * k; }
       });
-      if (w.eis) spur(S, p, w.radius * 0.8, w.eis, 0.1, true);
+      if (w.eis) spur(S, p, b * 0.8, w.eis, 0.13, true, w.radius);
       if (p.rest > 0) return;
       einschlag(S, w, p.id, p.x, p.y, p.traf.length);
       if (p.schluss) { flaeche(S, p.x, p.y, w.radius * 1.1, p.id, w, ev, { mal: w.zange }); ev.push({ a: 'zusammen', x: p.x, y: p.y, r: w.radius * 1.1 }); }
@@ -456,5 +460,5 @@
     if (S.quellt) S.leben = Math.min(S.W.leben, S.leben + S.quellt * DT);
   }
 
-  G.Wirken = { EINSATZ, LAUF, BAHN, KRISTALL, STRAHL, SPALT, SPLITTER, NEU, VORHANG, MUSTER, stunde, dazu, kette, jaeger, splittern, werteVon, faecher, scherben, zaubern, laufen, abfangen, zerspringen };
+  G.Wirken = { EINSATZ, LAUF, BAHN, KRISTALL, STRAHL, SPALT, SPLITTER, NEU, VORHANG, MUSTER, stunde, dazu, breite, kette, jaeger, splittern, werteVon, faecher, scherben, zaubern, laufen, abfangen, zerspringen };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

@@ -113,6 +113,8 @@
     // Scherbe des Kaleidoskops, Umkreis 100
     const raute = f => vorrat('raute_k' + f, 212, 212, x => { const um = [[98, 0], [0, 70], [-98, 0], [0, -70]]; x.lineJoin = 'round'; vieleck(x, um); x.fillStyle = f; x.fill(); vieleck(x, [[98, 0], [-98, 0], [0, -70]]); x.fillStyle = '#ffffff40'; x.fill(); x.strokeStyle = BLEI; x.lineWidth = 7; vieleck(x, um); x.stroke(); }), GEDAEMPFT = ['#bd9440', '#5c82c2', '#8c72bd', '#3d9c80'];   // jedes Muster hat nur eine Farbe
 
+    const huelle = i => 37 + i * 8;   // Umkreis der i-ten Schicht des Eispanzers
+
     // ---------- Am Boden ----------
     const UNTEN = {
       feld(S, p, w, M, da) {
@@ -243,10 +245,10 @@
       },
       flut(S, p, w, M, da) {
         const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a); if (!da(x, y, w.radius)) return;
-        const a = auftauchen(p, 5), s = w.radius / 98, g = richtung(p), c = Math.cos(g), n = Math.sin(g), evo = w.form !== 'flutwelle' && !p.klein;
-        const bild = w.eis ? B.flut_e : B.flut; if (evo) { cx.globalAlpha = 0.6 * a; stDreh(bild, x - c * 14, y - n * 14, g, 1.05, s * 0.94); }
-        cx.globalAlpha = 0.94 * a; stDreh(bild, x, y, g, (evo ? 1.2 : 1) + 0.08 * Math.sin(uhr * 14), s);
-        if (evo && w.eis) for (let i = -4; i <= 4; i++) { const d = i / 4.4 * w.radius, v = 12 - i * i * 1.1, k = 1.15 - Math.abs(i) * 0.08 + 0.12 * ((i * i * 0.618) % 1); cx.globalAlpha = a; stDreh(B.zapfen, x - n * d + c * v, y + c * d + n * v, g + 1.571 + i * 0.07, k, k * 1.15); }   // Eiszacken auf dem Kamm
+        const a = auftauchen(p, 5) * beginnen(p, 9), B0 = Wi.breite(p, w), s = B0 / 98, dick = 0.55 + 0.45 * B0 / w.radius, g = richtung(p), c = Math.cos(g), n = Math.sin(g), evo = w.form !== 'flutwelle' && !p.klein;
+        const bild = w.eis ? B.flut_e : B.flut; if (evo) { cx.globalAlpha = 0.6 * a; stDreh(bild, x - c * 14 * dick, y - n * 14 * dick, g, 1.05 * dick, s * 0.94); }
+        cx.globalAlpha = 0.94 * a; stDreh(bild, x, y, g, dick * ((evo ? 1.2 : 1) + 0.08 * Math.sin(uhr * 14)), s);
+        if (evo && w.eis) for (let i = -4; i <= 4; i++) { const d = i / 4.4 * B0, v = (12 - i * i * 1.1) * dick, k = dick * (1.15 - Math.abs(i) * 0.08 + 0.12 * ((i * i * 0.618) % 1)); cx.globalAlpha = a; stDreh(B.zapfen, x - n * d + c * v, y + c * d + n * v, g + 1.571 + i * 0.07, k, k * 1.15); }   // Eiszacken auf dem Kamm
       },
       auge(S, p, w, M) {   // zwei Kränze schwarzer Wolken, die gegeneinander ziehen
         const q = auftauchen(p, 3) * beginnen(p, 4); for (const [r, n, v, k] of [[w.kreis + w.radius * 0.42, 9, 0.5, 0.86], [w.kreis - w.radius * 0.34, 7, -0.7, 0.7]]) for (let i = 0; i < n; i++) { const a = i / n * VOLL + uhr * v; cx.globalAlpha = 0.8 * q; stDreh(B.wolke_d, M.x + Math.cos(a) * r, M.y + Math.sin(a) * r, 0, k * (1 + w.radius / 700), k * (1 + w.radius / 700)); }
@@ -281,7 +283,9 @@
       scherbe(S, p, w, M, da) { const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a); if (da(x, y, 20)) stDreh(B.scherbe, x, y, richtung(p), 1.05, 1.05); },
       splitter(S, p, w, M, da) {
         const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), evo = !p.klein && w.form !== 'eispanzer', k = w.radius / 11 * (p.klein ? 0.9 : evo ? 1.4 : 1); if (!da(x, y, 30)) return;
-        cx.globalAlpha = auftauchen(p, 8); stDreh(B.scherbe, x, y, richtung(p), k, k);
+        // Sichtbar erst außerhalb der Hüllen, die den Panzer zeigen: Von dort brechen sie hervor, und dort enden sie auf dem Rückweg
+        const frei = p.klein ? 1 : grenze((Math.hypot(x - M.x, y - M.y) - huelle(w.schichten - 1) - 9 * k - 8) / 10); if (!frei) return;
+        cx.globalAlpha = frei * auftauchen(p, 8); stDreh(B.scherbe, x, y, richtung(p), k, k);
       },
       flasche(S, p, w, M) { const q = 1 - p.rest / p.dauer; stDreh(B.flasche, zw(p, 'x', M.a), zw(p, 'y', M.a) - Math.sin(Math.PI * Math.min(1, q)) * 58, q * 9, 1, 1); },
       zeiger(S, p, w, M) {   // der Kristall des Prismas
@@ -341,6 +345,6 @@
         splitterring(S.x, S.y, 260, SPLITTER[e.element], 1, 46); splittern(S.x, S.y, SPLITTER[e.element].concat('#ffcf45'), 40, 330, 10); beben(7);
       }
     };
-    return { jetzt, malen, GRUND, UNTEN, BODEN, OBEN, EREIGNIS, SCHEIN };
+    return { jetzt, malen, huelle, GRUND, UNTEN, BODEN, OBEN, EREIGNIS, SCHEIN };
   };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

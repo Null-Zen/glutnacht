@@ -96,6 +96,14 @@ test('Eispanzer: fängt einen Treffer ganz ab, zerspringt in Splitter und wächs
     S.panzer = 0; S.schon = 0; S.takt.panzer = 3; Object.assign(e, { x: S.x + 15, y: S.y, hieb: 0, starr: 0 }); lauf(s, 0.05); assert.ok(S.leben < S.W.leben, 'ohne Schicht trifft es');
   }
 });
+test('Wogen beginnen schmal, gehen auf und legen ihre Enden nicht übereinander, auch wenn mehrere sie umringen', () => {
+  for (const form of ['flutwelle', 'gletscher']) for (const n of [2, 3, 4, 5]) {
+    const s = feld(form, { gegner: [[80, 0]] }), S = s.nacht, w = werte(s); w.anzahl = n; let l = []; for (let i = 0; i < 90 && !l.length; i++) { N.schritt(s, ruhe); l = S.wirkungen.filter(p => p.art === 'flut'); }
+    w.takt = 1e3; assert.equal(l.length, n); const x = S.x, y = S.y; assert.ok(Wi.breite(l[0], w) < w.radius * 0.4); let vor = 0;
+    while (S.wirkungen.includes(l[0])) { const b = Wi.breite(l[0], w), d = Math.hypot(l[0].x - x, l[0].y - y); assert.ok(b >= vor); vor = b; if (n > 2 && b > 40) assert.ok(b <= d * Math.tan(Math.PI / n) + 1, `${form} ${n}: ${b} bei ${d}`); N.schritt(s, ruhe); }
+    assert.equal(vor, w.radius);
+  }
+});
 test('Flutwelle: schwemmt Gegner fort', () => { const s = feld('flutwelle', { gegner: [[90, 0, leicht]] }); lauf(s, 1.5); assert.ok(s.nacht.gegner[0].x > 200, 'weit weg: ' + s.nacht.gegner[0].x); });
 test('Sonnenuhr: Der Strahl steht still, geht mit ihr und springt bei jedem Schlag eine Stunde weiter, ohne einen auszulassen', () => {
   for (const [form, sprung] of [['sonnenuhr', 1], ['prisma', 1], ['leuchtfeuer', 2.5]]) {

@@ -448,7 +448,7 @@
     if (S.schon > 0 && !abgang) cx.globalAlpha = 0.55;   // durchscheinend, solange nichts sie verletzt
     stDreh(schmerz > 0.6 || (abgang && !abgang.sieg) ? B.zauberin_w : s, x, y + dy, w, S.blick, 1); cx.globalAlpha = 1;
     for (let i = 0; i < S.panzer; i++) {   // je Schicht eine Hülle aus Eisscheiben
-      const R = 37 + i * 8, d = uhr * (i % 2 ? -0.35 : 0.35), p = q => [x + Math.cos(q) * R, y + Math.sin(q) * R * 1.12];
+      const R = Zauberbild.huelle(i), d = uhr * (i % 2 ? -0.35 : 0.35), p = q => [x + Math.cos(q) * R, y + Math.sin(q) * R * 1.12];
       cx.lineJoin = 'round'; cx.beginPath(); for (let k = 0; k <= 7; k++) cx.lineTo(...p(d + k / 7 * 6.283)); cx.closePath();
       cx.globalAlpha = 0.13; cx.fillStyle = '#a9e8ff'; cx.fill(); cx.globalAlpha = 0.85; cx.strokeStyle = BLEI; cx.lineWidth = 5.5; cx.stroke(); cx.strokeStyle = S.evo.eispanzer ? '#ffcf45' : i % 2 ? '#6cc9f5' : '#d9f7ff'; cx.lineWidth = 2.6; cx.stroke(); cx.globalAlpha = 1;
     }
