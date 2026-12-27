@@ -36,7 +36,8 @@ Besprochen, aber noch nicht gebaut.
     Hieb. Haken: Der Nutzer hat die Geisterklinge früher oft genommen, und beide Evolutionen müssten neu dazu passen.
   - Ideen für die Evolutionen: ein Koloss, dessen Schritte den Boden erschüttern, und eine Schar kleiner Golems.
   - Beim Bauen: Er geht ruhig und bleibt in ihrer Nähe, springt nie hin und her. Nicht grau, sonst sieht er aus wie die Steinfiguren der Gegner.
-  - Weitere ähnliche Paare: Klingenmühle und Doppelmond (Klingen kreisen), Heiliger Gral und Mittagssonne (Zone um die Zauberin).
+  - Kein Tauschgrund: Klingenmühle und Doppelmond haben verschiedene Aufgaben. Die Mühle hält den Nahbereich frei, die Monde fegen von innen
+    nach außen übers Feld. Ähnlicher sind Heiliger Gral und Mittagssonne (Zone um die Zauberin), aber nur der Gral heilt.
 - **Evolutionen später in der Nacht (vom Nutzer, 27.12.2026, für später):** Zum Testen ist es gut, dass sie früh kommen, auf Dauer kommen sie
   zu früh. Gesucht ist eine Lösung, die zum Thema passt. Wer im Endgame alles ausreizt, darf weiterhin schnell fertig sein.
   - Stand mit der Test-KI: erste Evolution nach etwa 2,7 von 15 Minuten, die zweite nach 4,5, die dritte nach 7,6, die vierte nach 12.
