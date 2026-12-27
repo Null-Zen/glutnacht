@@ -22,6 +22,15 @@
 - **Drei Arten zu wirken**, je vier Zauber (`art`): „Sucht Gegner“ nur mit kleinen Wirkungen, „Feste Bahn“ und „Rund um dich“. Große
   Wirkungen springen nie hin und her, das verwirrt. Sie folgen festen Bahnen, egal wo Gegner stehen (`vorn` und `zeiger` in
   `src/regeln/wirken.js`). Höchstens gut ein Drittel der Gestalten sucht. Ein Test prüft das für jede einzelne.
+- **Zeiten eines Zaubers (vom Nutzer):** Jeder hat bis zu vier, jede mit einer einzigen Quelle.
+  - Cooldown (`takt`, auf der Karte „Alle“): von Einsatz zu Einsatz. Er läuft immer ab dem Einsatz, egal wie lange der noch wirkt. Flinke Finger verkürzt ihn.
+  - Intervall (`warte`): Abstand innerhalb einer Salve. Er ist fest, kein Talent ändert ihn.
+  - Dauer (`dauer`): wie lange ein Einsatz wirkt. Langer Atem verlängert sie. Kürzer als der Cooldown: Der Zauber macht Pause. Gleich lang: Er ist ohne
+    Pause da, so Gewitterwolke, Auge des Sturms, Klingenmühle und Flammenkreis, ihre Grundwerte sind darum genau gleich. Länger: Einsätze überlappen.
+  - Trefferabstand (`SPERRE` in `src/regeln/zauber.js`, auf der Karte „Schaden je“): Wer eine Fläche berührt, wird sofort getroffen, danach ist er so lange sicher.
+    Jeder Gegner und jeder Einsatz zählt für sich, nie setzt etwas alle zugleich zurück. Kein Talent ändert ihn.
+  - Was überlappt, muss man sehen: Der neue Einsatz kreist mitten in der größten Lücke (`luecke`). Gibt es keine Lücken wie beim Auge des Sturms, sieht man
+    einen Kranz und doppelt so viele Blitze. Nie liegt etwas unsichtbar aufeinander.
 - **Regeln für neue Zauber (vom Nutzer):** Sie wirken auch, wenn man nicht perfekt steht. Das ist nicht eng gemeint: Wer sich schlecht
   stellt, darf mit manchen Zaubern ins Leere treffen. Nur darf ein Zauber nicht erst bei genau der richtigen Stellung nützen. Sie wirken
   auch gegen Bosse. Die Suche folgt einer klaren Aussage in einem Satz, zum Beispiel „der stärkste Gegner“, ohne Ausnahmen und Vorrang. Um

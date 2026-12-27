@@ -134,6 +134,31 @@ test('Was sich um sie dreht, braucht je Thema gleich lang für eine Runde: Räde
     const s = feld(form, { rang, gegner: [[90, 0]] }), S = s.nacht, vor = new Map(); let n = 0; lauf(s, 6, () => { for (const p of S.wirkungen) if (p.art === art) { if (vor.has(p)) { n++; assert.ok(Math.abs(2 * Math.PI / Math.abs(p.w - vor.get(p)) / 30 - soll) < 0.01, form); } vor.set(p, p.w); } }); assert.ok(n > 60, form);
   }
 });
+// Alle Einsätze einer Art, die gerade wirken, je Einsatz der Platz in der Runde (ab). Beim Auge des Sturms gibt es keinen
+const einsaetze = (S, art) => [...new Map(S.wirkungen.filter(p => p.art === art && !p.klein).map(p => [p.rest.toFixed(3), p])).values()], KREISEND = { gewitterwolke: 'wolke', sturmauge: 'auge', klingenmuehle: 'kranz', flammenkreis: 'walze' };
+test('Cooldown und Dauer: Vier Zauber dauern ohne Talente genau so lange wie ihr Cooldown und sind ohne Pause und ohne Überlappung da', () => {
+  for (const [form, art] of Object.entries(KREISEND)) {
+    const s = feld(form, { gegner: ringsum.concat([[150, 0], [-150, 0]]) }), w = werte(s); assert.equal(w.dauer, w.takt, form); let n = 0, je = []; lauf(s, 1); lauf(s, 30, S => { n++; je.push(einsaetze(S, art).length); });
+    assert.equal(je.filter(x => x === 0).length, 0, form + ' macht Pause'); assert.ok(je.filter(x => x > 1).length < n * 0.02, form + ' überlappt');
+  }
+});
+test('Langer Atem lässt sie überlappen: Der neue Einsatz steht genau in der Mitte der Lücken, auch nach vielen Einsätzen und mit jeder Linse, die das Tempo ändert', () => {
+  for (const [form, art] of Object.entries(KREISEND)) for (const talente of [{ dauer: 5 }, { dauer: 5, zaubertempo: 5 }, { dauer: 5, zaubertempo: 5, geschosse: 1 }]) {
+    const s = feld(form, { talente, gegner: ringsum.concat([[150, 0], [-150, 0]]) }), je = Math.PI * 2 / werte(s).anzahl; let doppelt = 0;
+    lauf(s, 40, S => { const l = einsaetze(S, art).filter(p => p.rest > 0.4); if (l.length < 2) return; doppelt++; assert.equal(l.length, 2, form); if (art === 'auge') return; const d = (((l[1].ab - l[0].ab) % je) + je) % je; assert.ok(Math.abs(d - je / 2) < 1e-6, `${form}: ${d} von ${je}`); });
+    assert.ok(doppelt > 200, `${form} ${JSON.stringify(talente)}: ${doppelt}`);
+  }
+  // Drei zugleich: Der dritte nimmt die nächstgrößte Lücke, nie den Platz eines anderen
+  const s = feld('klingenmuehle', { linse: 'wagnislinse', talente: { dauer: 5, zaubertempo: 5 }, gegner: ringsum }); let drei = 0; lauf(s, 30, S => { S.leben = 1; const l = einsaetze(S, 'kranz').filter(p => p.rest > 0.4).map(p => p.ab); if (l.length > 2) drei++; assert.equal(new Set(l.map(a => a.toFixed(4))).size, l.length); }); assert.ok(drei > 50, 'drei: ' + drei);
+});
+test('Trefferabstand: Wer hineinkommt, wird sofort getroffen, danach zählt für jeden Gegner und jeden Einsatz eine eigene Sperre', () => {
+  const s = feld('weihwasser', { rang: 1 }), S = s.nacht, p = Wi.dazu(S, 'becken', 'weihwasser', { x: 0, y: 200, rest: 1e3, dauer: 1e3 }); S.takt.weihwasser = 1e5; const setze = (e, drin) => { e.x = drin ? 0 : 400; e.y = 200; }, [a, b] = [0, 1].map(() => Object.assign(N.gegnerNeu(S, 'gargoyle', 400, 200), { leben: 1e6, voll: 1e6, v: 0, s: 0, t: -1e4 }));
+  const treffer = e => { const l = []; let vor = e.leben; return { l, sieh: i => { if (e.leben < vor) l.push(i); vor = e.leben; } }; }, A = treffer(a), B = treffer(b), n = Zb.SPERRE.becken;
+  for (let i = 0; i < 80; i++) { setze(a, i >= 5 && (i < 8 || i > 9)); setze(b, i >= 9); N.schritt(s, ruhe); A.sieh(i); B.sieh(i); }   // a läuft kurz hinaus und kommt vor Ablauf der Sperre zurück
+  assert.deepEqual(A.l, [0, 1, 2, 3, 4, 5].map(k => 5 + k * n).filter(i => i < 80)); assert.deepEqual(B.l, [0, 1, 2, 3, 4, 5].map(k => 9 + k * n).filter(i => i < 80), 'eigene Uhr');
+  // Ein zweites Becken an derselben Stelle trifft ihn gleich noch einmal
+  Wi.dazu(S, 'becken', 'weihwasser', { x: 0, y: 200, rest: 1e3, dauer: 1e3 }); p.bis[a.nr] = S.zeit + 100; const vor = a.leben; N.schritt(s, ruhe); assert.ok(a.leben < vor, 'der zweite Einsatz sperrt für sich');
+});
 test('Würfe folgen der Uhr: jeder zwei Stunden weiter, immer dieselben sechs Stellen, gleich mit welchem Talent', () => {
   const winkel = p => p.hin != null ? p.hin : Math.atan2(p.vy, p.vx);
   for (const [form, art] of [['feuerwalze', 'walze'], ['feuersturm', 'wirbel'], ['mondsichel', 'sichel'], ['mondsplitter', 'sichel']]) for (const talente of [{}, { zaubertempo: 3 }, { geschosse: 1 }, { zaubertempo: 5, geschosse: 1 }]) for (const linse of [undefined, 'zwillingslinse']) for (const rang of Zb.FORMEN[form].von ? [4, 8] : [1, 4]) {

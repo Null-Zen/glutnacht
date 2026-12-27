@@ -187,7 +187,7 @@
       },
       strahl(S, p, w, M) { band(M.x, M.y, p.w, 4, Wi.STRAHL * 0.7 * beginnen(p, 10), w.radius, LASER, 0.92 * auftauchen(p, 6)); },
       rad(S, p, w, M) {   // geht auf, dreht sich und verblasst
-        const q = auftauchen(p, 2) * beginnen(p, 4), g = winkel(p, M.a), sonne = w.form === 'mittagssonne' && !p.klein; if (sonne) flach(sonnenbild(), M.x, M.y, w.radius * (0.7 + 0.3 * beginnen(p, 4)), -g * 0.5, 0.72 * q);
+        const q = auftauchen(p, 2) * beginnen(p, 4), g = winkel(p, M.a), sonne = w.form === 'mittagssonne' && !p.klein; if (sonne && gleiche(S, p)[0] === p) flach(sonnenbild(), M.x, M.y, w.radius * (0.7 + 0.3 * beginnen(p, 4)), -g * 0.5, 0.72 * q);
         for (let i = 0; i < w.anzahl; i++) band(M.x, M.y, g + i / w.anzahl * VOLL, p.klein ? 4 : sonne ? 78 : 30, w.radius * (sonne ? 0.8 : 1), sonne ? 7 : 9, sonne ? MITTAG : SONNE, 0.9 * q, false, sonne);
       },
       muster(S, p, w, M) {   // Kaleidoskop: Die Scherben fügen sich von innen nach außen und klappen am Ende wieder zu
@@ -219,6 +219,18 @@
     const GRUND = { wall(S, p, w, M, da) { if (da(p.x, p.y, p.r)) zapfen(p); } };
     // Wie weit ein Hieb gerade ausgeholt hat: [Fortschritt, von, bis, Drehsinn]
     const schwung = (p, M) => { const q = Math.max(0, Math.min(1, 1 - (p.rest + N.DT * (1 - M.a)) / p.dauer)), von = -1.3 * p.seite; return [q, von, von + 2.6 * (1 - (1 - q) ** 2) * p.seite, p.seite < 0]; };
+
+    // Was so lange dauert wie sein Cooldown, soll ohne Flackern dableiben: Folgt der nächste Einsatz an derselben Stelle, blendet das alte nicht aus und
+    // das neue nicht ein. zuletzt: wann eine Wirkung dieser Art zu sehen war, jetzt und im Bild davor, nahtlos: welche an eine frühere anschließen
+    const zuletzt = {}, nahtlos = new WeakMap(), gleiche = (S, p) => S.wirkungen.filter(o => o.art === p.art && o.id === p.id && !o.klein && !(o.warte > 0));
+    function dabei(S, p, ein, aus) {
+      if (p.klein) return beginnen(p, ein) * auftauchen(p, aus);
+      const z = zuletzt[p.art] || (zuletzt[p.art] = [-9, -9]); if (z[0] !== uhr) { z[1] = z[0]; z[0] = uhr; }
+      if (!nahtlos.has(p)) nahtlos.set(p, Math.abs(uhr - z[1]) < 0.12 && !gleiche(S, p).some(o => o.rest < p.rest - 0.01 && o.rest > 0.3));
+      return (nahtlos.get(p) ? 1 : beginnen(p, ein)) * (S.takt[p.id] < p.rest + 0.07 ? 1 : auftauchen(p, aus));
+    }
+    // Was ein ganzer Kranz ist, sähe man doppelt nicht. Darum malt nur der erste, so kräftig wie der kräftigste
+    const nurEiner = (S, p, ein, aus) => { const l = gleiche(S, p), q = Math.max(...l.map(o => dabei(S, o, ein, aus))); return p.klein || l[0] === p ? q : 0; };
 
     // ---------- Rollt oder streicht über den Boden ----------
     const BODEN = {
@@ -263,11 +275,11 @@
     const HOCH = {
       wolke(S, p, w, M, da) {
         const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a) - 46 + Math.sin(uhr * 2 + (p.ab || 0)) * 3; if (!da(x, y, 90)) return;
-        const q = 0.8 * auftauchen(p) * beginnen(p, 4), s = (p.klein ? 0.3 : 0.75) + w.radius / 420;
+        const q = 0.8 * dabei(S, p, 4), s = (p.klein ? 0.3 : 0.75) + w.radius / 420;
         cx.globalAlpha = q; stDreh(B.wolke, x, y, 0, s, s);
       },
-      auge(S, p, w, M) {   // zwei Kränze schwarzer Wolken, die gegeneinander ziehen. Durchscheinend, damit man nahe Gegner darunter sieht
-        const q = auftauchen(p, 3) * beginnen(p, 4); for (const [r, n, v, k] of [[w.kreis + w.radius * 0.42, 9, 0.5, 0.86], [w.kreis - w.radius * 0.34, 7, -0.7, 0.7]]) for (let i = 0; i < n; i++) { const a = i / n * VOLL + uhr * v; cx.globalAlpha = 0.6 * q; stDreh(B.wolke_d, M.x + Math.cos(a) * r, M.y + Math.sin(a) * r, 0, k * (1 + w.radius / 700), k * (1 + w.radius / 700)); }
+      auge(S, p, w, M) {   // zwei Kränze schwarzer Wolken, die gegeneinander ziehen. Durchscheinend, damit man nahe Gegner darunter sieht. Wirkt es doppelt, sieht man doppelt so viele Blitze
+        const q = nurEiner(S, p, 4, 3); if (q) for (const [r, n, v, k] of [[w.kreis + w.radius * 0.42, 9, 0.5, 0.86], [w.kreis - w.radius * 0.34, 7, -0.7, 0.7]]) for (let i = 0; i < n; i++) { const a = i / n * VOLL + uhr * v; cx.globalAlpha = 0.6 * q; stDreh(B.wolke_d, M.x + Math.cos(a) * r, M.y + Math.sin(a) * r, 0, k * (1 + w.radius / 700), k * (1 + w.radius / 700)); }
       }
     };
 
@@ -307,7 +319,7 @@
         cx.globalAlpha = 1 - q ** 4; cx.rotate(bis); const s = R / 88; stDreh(B.schwert, R - 32 * s, 0, 1.571, s, s); cx.restore();
       },
       kranz(S, p, w, M) {
-        const g = winkel(p, M.a), q = auftauchen(p, 4) * beginnen(p, 5), r = w.radius * p.teil, s = p.teil < 1 ? B.schwert_g : B.schwert;
+        const g = winkel(p, M.a), q = dabei(S, p, 5, 4), r = w.radius * p.teil, s = p.teil < 1 ? B.schwert_g : B.schwert;
         for (let i = 0; i < w.anzahl; i++) { const b = g + i / w.anzahl * VOLL; cx.globalAlpha = q; stDreh(s, M.x + Math.cos(b) * r, M.y + Math.sin(b) * r, b + (p.sinn > 0 ? 3.1416 : 0), 1.7, 1.3); }
       }
     };

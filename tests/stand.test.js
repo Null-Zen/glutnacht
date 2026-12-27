@@ -55,6 +55,11 @@ test('Version 19: Der Gletscher heißt Tsunami, eine angefangene Nacht und das E
   const { stand, meldung } = Stand.lesen(Stand.schreiben(s), 1), S = stand.nacht; assert.equal(meldung, ''); assert.deepEqual(stand.profil.entdeckt, { tsunami: true, gral: true }); assert.deepEqual([S.evo, S.entdeckt], [{ flutwelle: 'tsunami' }, ['tsunami']]); assert.equal(S.wirkungen[0].nass, true); assert.ok(!('kalt' in S.wirkungen[0])); for (let i = 0; i < 90; i++) N.schritt(stand, { x: 1, y: 0 });
   for (const kaputt of [{ nacht: null }, { nacht: 5 }, { nacht: { wirkungen: [null, 3] } }, { profil: { entdeckt: 5 } }, { profil: null, nacht: {} }]) assert.equal(Stand.lesen(JSON.stringify(Object.assign({ version: 19, profil: {} }, kaputt)), 1).stand.version, Stand.VERSION);
 });
+test('Version 21: Wirkungen kannten noch keine Sperre je Gegner, eine angefangene Nacht läuft weiter. Unsinnige Sperren verwerfen sie', () => {
+  const alt = bis => { const s = Stand.neu(4); N.neu(s, 1, 'weihwasser'); s.version = 21; const p = { art: 'becken', id: 'weihwasser', x: 0, y: 0, ax: 0, ay: 0, rest: 2, dauer: 2, t: 0.1, warte: 0 }; if (bis !== undefined) p.bis = bis; s.nacht.wirkungen = [p]; return Stand.lesen(Stand.schreiben(s), 1); };
+  const { stand, meldung } = alt(); assert.equal(meldung, ''); assert.equal(stand.version, Stand.VERSION); Object.assign(N.gegnerNeu(stand.nacht, 'gargoyle', 0, 0), { v: 0 }); N.schritt(stand, { x: 0, y: 0 }); assert.equal(Object.keys(stand.nacht.wirkungen[0].bis).length, 1); assert.equal(alt({ 7: 30 }).meldung, '');
+  for (const bis of [null, 5, [], { 7: 'x' }, { 7: null }]) assert.equal(alt(bis).meldung, 'nacht', JSON.stringify(bis));
+});
 test('Eine unpassende Nacht wird verworfen, der Rest bleibt', () => {
   const schlaeft = Zb.LISTE.find(id => !kopie().nacht.raenge[id]), kaputt = {
     fassung: n => { n.v = 0; }, gegner: n => { n.gegner[0].art = 'gibtsnicht'; }, gegnerwert: n => { delete n.gegner[0].brand; }, ort: n => { n.x = null; }, schonfrist: n => { n.schon = 'x'; }, panzer: n => { delete n.panzer; },

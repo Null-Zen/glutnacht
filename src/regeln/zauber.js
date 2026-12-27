@@ -28,6 +28,10 @@
     raenge.slice(0, Math.max(0, r - ab)).forEach(z => { for (const k in z) w[k] += z[k]; });
     return w;
   };
+  // Trefferabstand in Schritten: Wer eine Fläche berührt, wird sofort getroffen. Danach ist er für diesen einen Einsatz so lange sicher, jeder Gegner für
+  // sich, auch wenn er kurz hinausläuft. Wolken blitzen statt dessen im Takt, und was fliegt, trifft jeden einmal. je: so steht es auf der Karte
+  const SPERRE = { walze: 11, wirbel: 10, feld: 15, wall: 14, polar: 10, becken: 14, strahl: 5, zeiger: 5, rad: 7, scheibe: 15, muster: 11, kranz: 7, mond: 10 };
+  const je = art => 'Schaden je ' + f1(SPERRE[art] / 30) + ' s';
   const zauber = (...l) => wachsen(1, ...l), evolution = (...l) => wachsen(REIF, ...l);
   // Umlauf von Sonnenuhr, Prisma und Leuchtfeuer: stunden: so viele rückt ein Schlag weiter, takt: ganze Spielschritte je Stunde (30 sind eine Sekunde).
   // Alle drei teilen sich einen Zeitplan, der alle zwei Ränge gleich viel schneller wird: 17, 15, 13, 11 Schritte je Stunde, also 6,8, 6, 5,2 und 4,4 Sekunden je Runde
@@ -56,7 +60,7 @@
     weihwasser: {
       name: 'Weihwasser', element: 'wasser', art: 'sucht', text: 'Fläschchen zerbrechen dort, wo Gegner dicht stehen. Wer hineinläuft, verätzt sich.',
       werte: zauber({ schaden: 7, takt: 2.1, anzahl: 1, radius: 54, dauer: 3, weihe: 1.5 }, { anzahl: 1 }, { schaden: 4, radius: 5 }, { anzahl: 1 }),
-      zeilen: w => [['Schaden je 0,4 s', f0(w.schaden)], ['Fläschchen', w.anzahl], ['Umkreis', f0(w.radius)], ['Bleibt', s(w.dauer)], ['Alle', s(w.takt)]]
+      zeilen: w => [[je('becken'), f0(w.schaden)], ['Fläschchen', w.anzahl], ['Umkreis', f0(w.radius)], ['Bleibt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     geisterklinge: {
       name: 'Geisterklinge', element: 'klinge', art: 'sucht', text: 'Ein beschworenes Schwert schlägt im weiten Bogen nach dem Nächsten.',
@@ -67,7 +71,7 @@
     feuerwalze: {
       name: 'Feuerwalze', element: 'feuer', art: 'bahn', text: 'Rollt durch alles hindurch und lässt den Boden brennen. Jede rollt ein Stück weiter im Uhrzeigersinn als die letzte.',
       werte: zauber({ schaden: 12, takt: 2.4, anzahl: 1, radius: 40, dauer: 2.4, brand: 0.3 }, { schaden: 7 }, { radius: 6, dauer: 0.4 }, { anzahl: 1 }),
-      zeilen: w => [['Schaden je 0,3 s', f0(w.schaden)], ['Walzen', w.anzahl], ['Größe', f0(w.radius)], ['Rollt', s(w.dauer)], ['Alle', s(w.takt)]]
+      zeilen: w => [[je('walze'), f0(w.schaden)], ['Walzen', w.anzahl], ['Größe', f0(w.radius)], ['Rollt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     flutwelle: {
       name: 'Flutwelle', element: 'wasser', art: 'bahn', text: 'Breite Wogen rollen los, vor dir und hinter dir, und schwemmen Gegner fort.',
@@ -103,7 +107,7 @@
     sonnenrad: {
       name: 'Sonnenrad', element: 'licht', art: 'rund', text: 'Strahlen leuchten auf, drehen sich um dich wie die Speichen eines runden Fensters und verblassen wieder.',
       werte: zauber({ schaden: 11, takt: 5, anzahl: 3, radius: 156, dauer: 3 }, { schaden: 9 }, { radius: 26 }, { anzahl: 1 }),
-      zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Strahlen', w.anzahl], ['Umkreis', f0(w.radius)], ['Dreht sich', s(w.dauer)], ['Alle', s(w.takt)]]
+      zeilen: w => [[je('rad'), f0(w.schaden)], ['Strahlen', w.anzahl], ['Umkreis', f0(w.radius)], ['Dreht sich', s(w.dauer)], ['Alle', s(w.takt)]]
     }
   };
 
@@ -123,12 +127,12 @@
     feuersturm: {
       name: 'Feuersturm', von: 'feuerwalze', art: 'bahn', text: 'Die Walze richtet sich auf zu einem Wirbel aus Feuer. Er schlängelt sich weit hinaus und wirft Glut nach beiden Seiten.',
       werte: evolution({ schaden: 42, takt: 2.8, anzahl: 2, radius: 66, dauer: 3.2, brand: 0.3 }, { schaden: 15 }, { radius: 8, dauer: 0.3 }, { anzahl: 1 }, { schaden: 26 }),
-      zeilen: w => [['Schaden je 0,3 s', f0(w.schaden)], ['Wirbel', w.anzahl], ['Größe', f0(w.radius)], ['Tobt', s(w.dauer)], ['Alle', s(w.takt)]]
+      zeilen: w => [[je('wirbel'), f0(w.schaden)], ['Wirbel', w.anzahl], ['Größe', f0(w.radius)], ['Tobt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     flammenkreis: {
       name: 'Flammenkreis', von: 'feuerwalze', art: 'bahn', text: 'Die Walzen brennen einen Ring in den Boden. Er bleibt, wo du ihn legst, und wer dir folgt, muss hindurch.',
       werte: evolution({ schaden: 40, takt: 3.8, anzahl: 3, radius: 46, dauer: 3.8, brand: 0.3, kreis: 142 }, { schaden: 16 }, { dauer: 0.5 }, { anzahl: 1 }, { schaden: 28, radius: 6 }),
-      zeilen: w => [['Schaden je 0,3 s', f0(w.schaden)], ['Walzen', w.anzahl], ['Ring', f0(w.kreis)], ['Kreist', s(w.dauer)], ['Alle', s(w.takt)]]
+      zeilen: w => [[je('walze'), f0(w.schaden)], ['Walzen', w.anzahl], ['Ring', f0(w.kreis)], ['Kreist', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     // ---------- Eis ----------
     scherbenfrost: {
@@ -165,11 +169,11 @@
     polarlicht: {
       name: 'Polarlicht', von: 'gewitterwolke', art: 'bahn', text: 'Ein breiter Vorhang aus Licht zieht von hinten über dich hinweg übers Feld. Wen er streift, den bremst er lange.',
       werte: evolution({ schaden: 60, takt: 4.4, anzahl: 1, radius: 250, dauer: 5, langsam: 2.6 }, { schaden: 20 }, { radius: 30 }, { takt: -0.6 }, { schaden: 60 }),
-      zeilen: w => [['Schaden je 0,3 s', f0(w.schaden)], ['Vorhänge', w.anzahl], ['Breite', f0(w.radius * 2)], ['Bremst', s(w.langsam)], ['Zieht', s(w.dauer)], ['Alle', s(w.takt)]]
+      zeilen: w => [[je('polar'), f0(w.schaden)], ['Vorhänge', w.anzahl], ['Breite', f0(w.radius * 2)], ['Bremst', s(w.langsam)], ['Zieht', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     sturmauge: {
       name: 'Auge des Sturms', von: 'gewitterwolke', art: 'rund', text: 'Um dich ist es still, ringsum tobt ein Kreis aus schwarzen Wolken. Wer hindurch will, wird vom Blitz getroffen.',
-      werte: evolution({ schaden: 62, takt: 4.6, anzahl: 6, radius: 74, dauer: 4.2, kreis: 172, starr: 0.35 }, { anzahl: 3 }, { schaden: 34 }, { radius: 14, anzahl: 2 }, { schaden: 74, anzahl: 2 }),
+      werte: evolution({ schaden: 57, takt: 4.6, anzahl: 6, radius: 74, dauer: 4.6, kreis: 172, starr: 0.35 }, { anzahl: 3 }, { schaden: 34 }, { radius: 14, anzahl: 2 }, { schaden: 74, anzahl: 2 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Blitze je 0,3 s', w.anzahl], ['Breite', f0(w.radius * 2)], ['Tobt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     // ---------- Wasser ----------
@@ -207,12 +211,12 @@
     mittagssonne: {
       name: 'Mittagssonne', von: 'sonnenrad', art: 'rund', text: 'Eine Sonne geht um dich auf und versengt jeden, der dir nahe kommt. Dann geht sie unter, bis zum nächsten Mal.',
       werte: evolution({ schaden: 34, takt: 5, anzahl: 6, radius: 196, dauer: 3.2, scheibe: 0.9 }, { schaden: 13 }, { takt: -0.6 }, { anzahl: 1, radius: 14 }, { schaden: 27 }),
-      zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Strahlen', w.anzahl], ['Umkreis', f0(w.radius)], ['Scheint', s(w.dauer)], ['Alle', s(w.takt)]]
+      zeilen: w => [[je('rad'), f0(w.schaden)], ['Strahlen', w.anzahl], ['Umkreis', f0(w.radius)], ['Scheint', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     kaleidoskop: {
       name: 'Kaleidoskop', von: 'sonnenrad', art: 'rund', text: 'Scherben aus farbigem Glas fügen sich um dich zu einem Muster, bei jedem Mal zu einem anderen. Wo eine liegt, schneidet sie tief.',
-      werte: evolution({ schaden: 118, takt: 4.6, anzahl: 3, radius: 200, dauer: 3.2 }, { schaden: 40 }, { anzahl: 1 }, { takt: -0.6 }, { schaden: 62, anzahl: 1 }),
-      zeilen: w => [['Schaden je 0,3 s', f0(w.schaden)], ['Scherben', w.anzahl * 3], ['Umkreis', f0(w.radius)], ['Leuchtet', s(w.dauer)], ['Alle', s(w.takt)]]
+      werte: evolution({ schaden: 110, takt: 4.6, anzahl: 3, radius: 200, dauer: 3.2 }, { schaden: 40 }, { anzahl: 1 }, { takt: -0.6 }, { schaden: 62, anzahl: 1 }),
+      zeilen: w => [[je('muster'), f0(w.schaden)], ['Scherben', w.anzahl * 3], ['Umkreis', f0(w.radius)], ['Leuchtet', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     // ---------- Klinge ----------
     klingensturm: {
@@ -222,13 +226,13 @@
     },
     klingenmuehle: {
       name: 'Klingenmühle', von: 'geisterklinge', art: 'rund', text: 'Zwei Kränze aus Schwertern drehen sich gegeneinander, ein enger und ein weiter. Dazwischen bleibt nichts heil.',
-      werte: evolution({ schaden: 52, takt: 4.6, anzahl: 4, radius: 142, dauer: 4.2, stoss: 8, innen: 0.55 }, { schaden: 19 }, { anzahl: 1 }, { dauer: 0.4, radius: 12 }, { schaden: 40 }),
-      zeilen: w => [['Schaden', f0(w.schaden)], ['Schwerter', w.anzahl * 2], ['Kreis', f0(w.radius)], ['Mahlt', s(w.dauer)], ['Alle', s(w.takt)]]
+      werte: evolution({ schaden: 52, takt: 4.6, anzahl: 4, radius: 142, dauer: 4.6, stoss: 8, innen: 0.55 }, { schaden: 19 }, { anzahl: 1 }, { schaden: 8, radius: 14 }, { schaden: 40 }),
+      zeilen: w => [[je('kranz'), f0(w.schaden)], ['Schwerter', w.anzahl * 2], ['Kreis', f0(w.radius)], ['Mahlt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     doppelmond: {
       name: 'Doppelmond', von: 'mondsichel', art: 'bahn', text: 'Riesige Monde ziehen in immer weiteren Bahnen um dich.',
-      werte: evolution({ schaden: 70, takt: 2.2, anzahl: 2, radius: 54, dauer: 2.6, stoss: 10 }, { schaden: 24 }, { anzahl: 1 }, { takt: -0.35 }, { schaden: 44 }),
-      zeilen: w => [['Schaden', f0(w.schaden)], ['Monde', w.anzahl], ['Größe', f0(w.radius)], ['Alle', s(w.takt)]]
+      werte: evolution({ schaden: 82, takt: 2.2, anzahl: 2, radius: 54, dauer: 2.6, stoss: 10 }, { schaden: 24 }, { anzahl: 1 }, { takt: -0.35 }, { schaden: 44 }),
+      zeilen: w => [[je('mond'), f0(w.schaden)], ['Monde', w.anzahl], ['Größe', f0(w.radius)], ['Alle', s(w.takt)]]
     },
     mondsplitter: {
       name: 'Mondsplitter', von: 'mondsichel', art: 'bahn', text: 'Am fernsten Punkt zerspringt jede Sichel. Ihre Splitter fliegen als Fächer weiter nach außen.',
@@ -254,5 +258,5 @@
     return w;
   }
 
-  G.Zauber = { ELEMENTE, ARTEN, ZAUBER, LISTE, EVOLUTIONEN, EVOLISTE, FORMEN, REIF, HOECHSTRANG, PLAETZE, grenze, grundzauber, faerben, werte, f0, f1, s };
+  G.Zauber = { SPERRE, ELEMENTE, ARTEN, ZAUBER, LISTE, EVOLUTIONEN, EVOLISTE, FORMEN, REIF, HOECHSTRANG, PLAETZE, grenze, grundzauber, faerben, werte, f0, f1, s };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

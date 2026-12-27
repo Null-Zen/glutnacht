@@ -1,7 +1,7 @@
 // Spielstand: ein JSON-Objekt { version, profil, nacht, optionen, regler }. Lesen, prüfen, umwandeln.
 (function (G) {
   'use strict';
-  const VERSION = 21;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 22;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 4;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const NEUANFANG = 12;      // Stände aus älteren Versionen beginnen von vorn, nur ihre Einstellungen bleiben
   const UMBAU = 17;          // seitdem gibt es zwölf Zauber. Wer von davor kommt, erfährt es einmal
@@ -32,7 +32,8 @@
       if (objekt(s.nacht)) { s.nacht = JSON.parse(JSON.stringify(s.nacht).replace(/\bgletscher\b/g, 'tsunami')); for (const p of Array.isArray(s.nacht.wirkungen) ? s.nacht.wirkungen : []) if (objekt(p) && p.art === 'feld') { p.nass = p.kalt === true; delete p.kalt; } }
       return s;
     },
-    20: s => s   // neu sind nur die Regler zum Testen, fehlen sie, gilt überall der Standard
+    20: s => s,   // neu sind nur die Regler zum Testen, fehlen sie, gilt überall der Standard
+    21: s => s   // neu ist nur, dass sich Wirkungen je Gegner merken, bis wann er gesperrt ist (bis). Fehlt es, ist keiner gesperrt
   };
 
   const optionen = () => ({ ton: true, zahlen: true, akku: false });
@@ -78,7 +79,7 @@
     if (!klein(S.x) || !klein(S.y)) return null;
     for (const k of ['gegner', 'feind', 'funde', 'orte', 'wirkungen']) if (S[k].length > 2000 || !S[k].every(e => objekt(e) && Number.isFinite(e.x) && Number.isFinite(e.y) && gross(e.r) && Object.values(e).every(n => typeof n !== 'number' || klein(n)))) return null;
     if (!S.gegner.every(e => kennt(N.ARTEN, e.art) && ['leben', 'voll', 'r', 'v', 's', 'starr', 'lang', 'weihe', 'brand'].every(k => Number.isFinite(e[k])))) return null;
-    if (!S.wirkungen.every(p => kennt(G.Wirken.LAUF, p.art) && wach(p.id) && ['rest', 't', 'warte'].every(k => Number.isFinite(p[k])))) return null;
+    if (!S.wirkungen.every(p => kennt(G.Wirken.LAUF, p.art) && wach(p.id) && ['rest', 't', 'warte'].every(k => Number.isFinite(p[k])) && (p.bis === undefined || (objekt(p.bis) && alle(p.bis, (_, n) => Number.isFinite(n)))))) return null;
     if (!S.feind.every(p => N.quelleLesen(p.von) && Number.isFinite(p.s)) || (S.letzter !== '' && !N.quelleLesen(S.letzter))) return null;
     if (!S.funde.every(f => N.FUNDARTEN.includes(f.art) && Number.isFinite(f.n) && (f.art !== 'glut' || Number.isFinite(f.seit)) && (f.rot === undefined || (f.rot === true && f.art === 'glut' && [1, 2, 3].includes(f.groesse))))) return null;
     if (!S.orte.every(o => o.art === 'truhe' || (o.art === 'schrein' && kennt(N.SEGEN, o.segen)) || (o.art === 'fenster' && kennt(Zauber.ELEMENTE, o.element) && (o.birgt === '' || o.birgt === 'truhe' || evo(o.birgt)) && ['nr', 'waechter'].every(k => Number.isFinite(o[k]))))) return null;

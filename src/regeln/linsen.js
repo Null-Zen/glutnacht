@@ -121,7 +121,7 @@
   const GEIST = {
     feuerball: { text: 'explodiert er.', los(S, w, id, x, y) { mini(S, 'ball', id, x, y, 0.05, { zx: x, zy: y }); } },
     kettenblitz: { text: 'springen von ihm Blitze weiter.', los(S, w, id, x, y, a, d, e, ev) { G.Wirken.kette(S, w, id, e, [[x, y]], ev); } },
-    weihwasser: { text: 'zerfließt er zu Weihwasser.', los(S, w, id, x, y, a, d) { mini(S, 'becken', id, x, y, 1.6 * d, { t: 0.4 }); } },
+    weihwasser: { text: 'zerfließt er zu Weihwasser.', los(S, w, id, x, y, a, d) { mini(S, 'becken', id, x, y, 1.6 * d); } },
     geisterklinge: { text: 'schlägt er rundum zu.', los(S, w, id, x, y, a) { for (const k of [0, 1]) mini(S, 'hieb', id, x, y, 0.22, { w: a + k * Math.PI, seite: k ? -1 : 1, warte: k * 0.1, los: false }); } },
     feuerwalze: { text: 'rollt er als zwei kleine Walzen weiter.', los(S, w, id, x, y, a, d) { for (const k of [-0.5, 0.5]) mini(S, 'walze', id, x, y, 1.6 * d, { vx: Math.cos(a + k) * 145, vy: Math.sin(a + k) * 145, t: 0.2 }); } },
     flutwelle: { text: 'rollt er als kleine Woge los.', los(S, w, id, x, y, a, d) { mini(S, 'flut', id, x, y, d, { vx: Math.cos(a) * 235, vy: Math.sin(a) * 235, traf: [] }); } },

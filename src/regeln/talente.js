@@ -7,6 +7,7 @@
   const zahl = (x, n) => x.toFixed(n).replace('.', ',').replace(/,0$/, '');
   const plus = x => '+' + zahl(Math.round(x * 10) / 10, 1), prozent = x => Math.round(x * 100) + '\u00a0%', pz = x => '+' + prozent(x);
   const mal = x => '×' + zahl(x, 1), sekunden = x => '+' + zahl(x, 2) + '\u00a0s', weniger = x => '−' + prozent(x);
+  const kuerzer = x => weniger(x / (1 + x));   // Wer um x öfter zaubert, wartet um so viel kürzer
   // was: Beschriftung, stat: Wert der Zauberin in Heldin.werte, je: Zuwachs je Rang. Ein Talent kann mehrere Werte stärken
   const T = (gruppe, name, ...werte) => ({ gruppe, name, werte: werte.map(([was, stat, je, form]) => ({ was, stat, je, form: form || pz })), preise: PREISE });
   const kostet = (t, preise) => Object.assign(t, { preise });
@@ -19,7 +20,7 @@
     schonfrist: T('leben', 'Schutzschleier', ['Schonfrist', 'schonfrist', 0.05, sekunden]),
     wiederkehr: kostet(T('leben', 'Wiederkehr', ['Aufstehen mit', 'wiederkehr', 0.5, x => prozent(x) + ' Leben']), [800, 2400]),
     schaden: T('zauber', 'Zauberkraft', ['Schaden', 'schaden', 0.05]),
-    zaubertempo: T('zauber', 'Flinke Finger', ['Zaubertempo', 'zaubertempo', 0.04]),
+    zaubertempo: T('zauber', 'Flinke Finger', ['Cooldown', 'zaubertempo', 0.04, kuerzer]),
     weite: T('zauber', 'Weiter Kreis', ['Umkreis und Breite', 'weite', 0.05]),
     dauer: T('zauber', 'Langer Atem', ['Wirkungsdauer', 'dauer', 0.06]),
     geschosse: kostet(T('zauber', 'Volle Hände', ['Anzahl bei jedem Zauber', 'geschosse', 1, plus]), [3000]),
