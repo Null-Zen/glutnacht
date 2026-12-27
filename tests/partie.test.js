@@ -70,7 +70,9 @@ test('Fenster: hinlaufen, Wächter wecken und besiegen, Evolution wählen, der Z
     await p.waitForSelector('.aus-fenster .karte.evo'); assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht.zeit), halt[1]); assert.equal(await p.locator('.karte.evo').count(), 2); assert.match(await p.textContent('#fenster'), /Evolution.*Feuerball entwickelt sich.*aus Feuerball.*Neu/s);
     await finger.hoch(); assert.equal(await lesen(() => Glutnacht.App.A.fenster), 'karten', 'Loslassen wählt nichts');
     await p.waitForTimeout(400); await tippen('.karte:has-text("Sternenfall")'); assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht.W.zauber.feuerball.form), 'sternenfall'); assert.match(await p.textContent('#ansage'), /Sternenfall/); assert.ok(await lesen(() => JSON.parse(localStorage.getItem('glutnacht.stand')).profil.entdeckt.sternenfall), 'gleich gesichert');
-    await p.waitForSelector('.aus-aufstieg .karte'); await p.waitForTimeout(400); await tippen('[data-tat="karte:0"]'); assert.equal(await lesen(() => Glutnacht.App.A.fenster), null); await p.waitForTimeout(900);
+    // Solange die Rosette blüht, steht die Nacht still, erst danach kommt der Aufstieg
+    const blueht = () => lesen(() => { const A = Glutnacht.App.A; return [!!A.fund, A.fenster, A.stand.nacht.zeit]; }), an = await blueht(); assert.deepEqual(an.slice(0, 2), [true, null]); await p.waitForTimeout(500); assert.deepEqual(await blueht(), an);
+    await p.waitForSelector('.aus-aufstieg .karte'); assert.equal((await blueht())[2], an[2]); await p.waitForTimeout(400); await tippen('[data-tat="karte:0"]'); assert.equal(await lesen(() => Glutnacht.App.A.fenster), null); await p.waitForTimeout(900);
     await tippen('[data-tat=pause]'); await tippen('[data-tat="unter:zauber"]'); assert.match(await p.textContent('.plaetze'), /Sternenfall.*Rang \d\/8/s); await lesen(() => Glutnacht.App.TATEN.aufgeben()); assert.match(await p.textContent('.voll.ende'), /Entdeckt: Sternenfall/); assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });

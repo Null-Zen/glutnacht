@@ -55,22 +55,22 @@
   function boden() {
     const k = px * zoom, c = leer(KACHEL * k, KACHEL * k), x = c.getContext('2d'), HOEHEN = [84, 70, 92, 66, 88, 74, 80, 72, 90, 64];   // zusammen KACHEL
     let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    const STEIN = ['#192030', '#1d2536', '#161c2a', '#20283a', '#1b2331', '#1f2532'], MOOS = ['#17272a', '#1a2b2b'];
-    x.setTransform(k, 0, 0, k, 0, 0); x.lineJoin = 'round'; x.lineCap = 'round'; x.fillStyle = '#080a10'; x.fillRect(0, 0, KACHEL, KACHEL);
+    const STEIN = ['#323c53', '#353f57', '#303a50', '#37415a', '#333d55', '#343e56'], MOOS = ['#313d50', '#33404f'];
+    x.setTransform(k, 0, 0, k, 0, 0); x.lineJoin = 'round'; x.lineCap = 'round'; x.fillStyle = '#242c3f'; x.fillRect(0, 0, KACHEL, KACHEL);
     let y = 0;
     for (const h of HOEHEN) {
       const n = 6 + Math.floor(r() * 3), teile = []; let summe = 0;
       for (let i = 0; i < n; i++) { teile.push(0.7 + r()); summe += teile[i]; }
       let X = r() * KACHEL;
       for (const t of teile) {
-        const w = t / summe * KACHEL, e = () => 2 + r() * 5, l = r(), farbe = l < 0.07 ? '#0d1119' : l < 0.2 ? MOOS[Math.floor(r() * 2)] : STEIN[Math.floor(r() * STEIN.length)];
+        const w = t / summe * KACHEL, e = () => 2 + r() * 5, l = r(), farbe = l < 0.07 ? '#2a3348' : l < 0.2 ? MOOS[Math.floor(r() * 2)] : STEIN[Math.floor(r() * STEIN.length)];
         const p = [[X + e(), y + e()], [X + w - e(), y + e()], [X + w - e(), y + h - e()], [X + e(), y + h - e()]], riss = l > 0.72, q = 0.3 + r() * 0.4, o = 0.3 + r() * 0.4;
         for (const d of [0, -KACHEL]) {
           const weg = v => { x.beginPath(); v.forEach((a, i) => i ? x.lineTo(a[0] + d, a[1]) : x.moveTo(a[0] + d, a[1])); };
           weg(p); x.closePath(); x.fillStyle = farbe; x.fill();
           if (l < 0.07) continue;
           x.strokeStyle = 'rgba(150,170,215,0.07)'; x.lineWidth = 1.6; weg([p[3], p[0], p[1]]); x.stroke();
-          if (riss) { x.strokeStyle = '#0a0d15'; x.lineWidth = 1.8; weg([[X + w * q, p[0][1]], [X + w * (q + 0.08), y + h * o], [X + w * o, y + h * (o + 0.2)], [X + w * (o + 0.05), p[2][1]]]); x.stroke(); }
+          if (riss) { x.strokeStyle = '#262e42'; x.lineWidth = 1.8; weg([[X + w * q, p[0][1]], [X + w * (q + 0.08), y + h * o], [X + w * o, y + h * (o + 0.2)], [X + w * (o + 0.05), p[2][1]]]); x.stroke(); }
         }
         X += w; if (X >= KACHEL) X -= KACHEL;
       }
@@ -82,7 +82,7 @@
     const q = 0.25, c = leer(breit * q, hoch * q), x = c.getContext('2d');
     x.scale(q, q); x.translate(breit / 2, hoch * MITTE); x.scale(breit * 0.78, hoch * 0.56);
     const g = x.createRadialGradient(0, 0, 0.45, 0, 0, 1);
-    g.addColorStop(0, '#05060b00'); g.addColorStop(1, '#05060bcc');
+    g.addColorStop(0, '#05060b00'); g.addColorStop(1, '#05060b80');
     x.fillStyle = g; x.fillRect(-2, -2, 4, 4);
     x.setTransform(q, 0, 0, q, 0, 0);
     const o = x.createLinearGradient(0, 0, 0, 150); o.addColorStop(0, '#07080dd8'); o.addColorStop(1, '#07080d00');
@@ -341,13 +341,13 @@
     const verteilen = (Z, rand, was) => {
       for (let i = Math.floor((X - hb - rand) / Z) - 1; i * Z < X + hb + rand; i++) for (let j = Math.floor((Y - ho - rand) / Z) - 1; j * Z < Y + hu + rand; j++) {
         const n = was(streu(i, j)), x = (i + 0.2 + 0.6 * streu(j, i + 99)) * Z, y = (j + 0.2 + 0.6 * streu(i + 7, j)) * Z;
-        if (n && da(x, y, rand)) st(B[n], x, y);
+        if (n && da(x, y, rand)) { cx.globalAlpha = 0.45; st(B[n], x, y); cx.globalAlpha = 1; }
       }
     };
     verteilen(940, 130, r => r < 0.55 && 'rosette');
     verteilen(230, 70, r => r < 0.12 ? 'schutt' : r < 0.2 ? 'saeule' : r < 0.27 ? 'umgestuerzt' : r < 0.34 && 'mauer');
     const mitte = { x: X, y: Y, a };
-    Zauberbild.jetzt(cx, B, uhr); Zauberbild.malen(Zauberbild.UNTEN, S, mitte, da);
+    Zauberbild.jetzt(cx, B, uhr); Zauberbild.malen(Zauberbild.GRUND, S, mitte, da); Zauberbild.malen(Zauberbild.UNTEN, S, mitte, da);
     // Fenster, Glut und Münzen liegen unter allen Figuren, ebenso der Schein von Truhen, Schreinen und Sammelsteinen. Die Dinge selbst malt schaetze()
     const muenzen = [], seltene = [], schaetzeDa = S.orte.filter(o => o.art !== 'fenster' && da(o.x, o.y, 130) && !(fall && o.x === fall.x && o.y === fall.y));   // die Truhe des Wächters erst, wenn er zersprungen ist
     for (const o of S.orte) if (o.art === 'fenster' && da(o.x, o.y, 330)) {   // glimmt zerbrochen und strahlt, wenn es wieder ganz ist

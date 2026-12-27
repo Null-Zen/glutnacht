@@ -228,8 +228,8 @@
       zeilen: w => [['Schaden', f0(w.schaden)], ['Monde', w.anzahl], ['Größe', f0(w.radius)], ['Alle', s(w.takt)]]
     },
     mondsplitter: {
-      name: 'Mondsplitter', von: 'mondsichel', art: 'bahn', text: 'Am fernsten Punkt zerspringt jede Sichel. Ihre Splitter wirbeln auseinander und kehren mit ihr zurück.',
-      werte: evolution({ schaden: 66, takt: 1.5, anzahl: 2, radius: 38, stoss: 10, splitter: 5, weit: 0.5 }, { schaden: 24 }, { splitter: 2 }, { anzahl: 1 }, { schaden: 40 }),
+      name: 'Mondsplitter', von: 'mondsichel', art: 'bahn', text: 'Am fernsten Punkt zerspringt jede Sichel. Ihre Splitter fliegen als Fächer weiter nach außen.',
+      werte: evolution({ schaden: 100, takt: 1.5, anzahl: 2, radius: 38, stoss: 10, splitter: 5, weit: 0.7 }, { schaden: 36 }, { splitter: 2 }, { anzahl: 1 }, { schaden: 60 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Sicheln', w.anzahl], ['Splitter je Sichel', w.splitter], ['Größe', f0(w.radius)], ['Alle', s(w.takt)]]
     }
   };

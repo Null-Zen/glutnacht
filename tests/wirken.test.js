@@ -151,6 +151,8 @@ test('Aus Klinge: Schwerter fliegen geradeaus durch alle Reihen, zwei Kränze dr
   const z = zaehlen('klingenmuehle', 1, p => p.art === 'kranz'); assert.equal(z.n, 2); assert.deepEqual(z.S.wirkungen.map(p => p.sinn).sort(), [-1, 1]); assert.notEqual(z.S.wirkungen[0].teil, z.S.wirkungen[1].teil);
   const s = feld('doppelmond', { gegner: [[60, 0]] }); let weit = 0; lauf(s, 2.8, S => { for (const p of S.wirkungen) weit = Math.max(weit, Math.hypot(p.x, p.y)); }); assert.ok(weit > 250);
   const m = feld('mondsplitter', { gegner: [[120, 0]] }), w = werte(m); let n = 0; w.takt = 1e3; const ev = lauf(m, 1.6, S => { n = Math.max(n, S.wirkungen.filter(p => p.splitter).length); }); assert.equal(n, w.splitter * w.anzahl); assert.equal(ev.filter(e => e.a === 'splittert').length, w.anzahl);
+  // Die Sichel zerspringt ganz, und kein Splitter kommt zurück
+  const f = feld('mondsplitter', { gegner: [[120, 0]] }), weg = new Map(); werte(f).takt = 1e3; let zurueck = 0; lauf(f, 3, S => { for (const p of S.wirkungen) { const d = Math.hypot(p.x - S.x, p.y - S.y); if (d < (weg.get(p) || 0) - 1e-6) zurueck++; weg.set(p, d); } }); assert.equal(zurueck, 0); assert.ok(weg.size > w.splitter); assert.equal(f.nacht.wirkungen.length, 0);
 });
 
 // ---------- Linsen ----------

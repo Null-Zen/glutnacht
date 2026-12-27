@@ -48,7 +48,7 @@
   - Anführer mit Truhe in Minute 1, 3, 6, 9 und 12.
   - Einkreisung in Minute 2,6, 8 und 13,3: ein dichter Kreis aus Gargoyles, der sich langsam zuzieht. Sie lassen sich als einzige Gegner nicht
     beiseiteschieben, man schlägt sich eine Lücke. Ist die Zauberin draußen oder der Kreis eng, löst er sich auf.
-  - Solange ein Wächter zerspringt, steht das Spiel still. Die Verwandlung wirft alle ringsum zurück und schützt die Zauberin kurz.
+  - Solange ein Wächter zerspringt und solange nach der Wahl einer Evolution die Rosette blüht, steht das Spiel still. Die Verwandlung wirft alle ringsum zurück und schützt die Zauberin kurz.
 - **Zauber schlicht halten (Vorgabe):** Gezeigt wird nur, was wirkt: die Schadenszone und das, woraus der Schaden kommt (Wolke, Schwert,
   Kristall). Außerhalb der Schadenszone kein Schein, kein Nachleuchten, kein Abdunkeln des Bodens und keine Hilfslinien an den Grenzen.
   Ein- und Ausblenden ist erlaubt.
@@ -105,11 +105,11 @@ Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen
   Actions; schlagen sie fehl, wird weder veröffentlicht noch ein Release erzeugt.
 - **Grafiken** als SVG im Code, keine Bilder aus fremden Quellen. Stil: Buntglas wie in
   alten Kirchenfenstern, also leuchtende Farbflächen mit kräftigen dunklen Konturen (Bleiruten)
-  auf fast schwarzem Grund. Kleine Figuren bestehen aus wenigen großen Flächen, der Boden bleibt
-  dunkel und ruhig. Gemalt wird aus Bildern, die einmal aus dem SVG entstehen; häufige Effekte ebenso (`vorrat` in
+  auf dunklem Grund. Kleine Figuren bestehen aus wenigen großen Flächen. Gemalt wird aus Bildern, die einmal aus dem SVG entstehen; häufige Effekte ebenso (`vorrat` in
   `src/oberflaeche/leinwand.js`), statt sie in jedem Bild als Linien zu zeichnen.
-  Flächen liegen immer unter Gegnern und Zauberin, darüber nur, was fliegt, schmale Klingen, Blitze und Dornen der Gegner.
-  Reihenfolge im Feld von unten nach oben: Boden, Fenster, Glut und Münzen, Flächen, gewöhnliche Gegner, dann Truhen, Schreine,
+  Der Boden ist mittelhell, kühl und ruhig (weiche Fugen, kaum Moos, blasse Trümmer), damit sich die dunklen Umrisse der Gegner davon abheben.
+  Flächen und alles Große liegen unter Gegnern und Zauberin, auch Wolken, Geysire, Sicheln und die Eisfestung. Darüber nur Kleines, das fliegt, schmale Klingen, Blitze und Dornen der Gegner.
+  Reihenfolge im Feld von unten nach oben: Boden, Eisfestung, Fenster, Glut und Münzen, Flächen, gewöhnliche Gegner, dann Truhen, Schreine,
   Tränke, Sog und Sammelsteine (ihr Schein bleibt unten), Anführer und Wächter, Endgegner, Zauberin, Geschosse, Zahlen, Dornen der Gegner. Gegner tragen im Spiel keine Namen, sie sprechen für sich.
 - **Vorbilder:** Nur Mechanik übernehmen. Alle Namen, Texte und Grafiken sind eigene, auch die
   Regeltexte; der Grafikstil imitiert kein Original.

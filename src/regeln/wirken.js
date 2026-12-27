@@ -11,6 +11,7 @@
   // Die Sonnenuhr rückt bei jedem Einsatz weiter: eine Stunde, das Leuchtfeuer zweieinhalb. S.folge zählt die Einsätze. Sie beginnt oben, um zwölf
   const stunde = (S, w, id) => (S.folge[id] || 0) * (w.laden ? 2.5 : 1) * KREIS / 12 - KREIS / 4;
   const vorn = S => Math.atan2(S.ly, S.lx), zeiger = (S, tempo) => S.zeit * DT * tempo;
+  const FAECHER = 2.6;   // so breit streuen die Mondsplitter, von der Zauberin fort
   const ZANGE = 185, WOGE = 235, SPLITTER = 330;          // so weit draußen beginnen die Wogen der Sturmflut, Tempo von Wogen und Eissplittern
   const VORHANG = { ab: 250, tempo: 115, tief: 62 };      // Polarlicht: so weit hinter ihr beginnt es, Tempo, halbe Tiefe
   const SCHWERT = { tempo: 520, faecher: 0.17 };          // Klingensturm: Tempo, Winkel zwischen zwei Schwertern
@@ -382,16 +383,17 @@
     },
     schwert(S, p, w, ev) { const n = p.traf.length; flug(S, p, w.radius, w, ev); if (p.traf.length > n) einschlag(S, w, p.id, p.x, p.y, p.traf.length); },   // Klingensturm: geradeaus durch alle
     sichel(S, p, w, ev) {
+      if (p.splitter) { flug(S, p, w.radius * 0.62, w, ev, { x: p.x, y: p.y, mal: 0.62 }); return; }   // Splitter fliegen geradeaus fort und vergehen
       if (!p.zurueck) {
         p.vx *= 0.955; p.vy *= 0.955; tragen(S, p, w);
         if (p.t > 0.8) {
           p.zurueck = true; einschlag(S, w, p.id, p.x, p.y, p.traf.length); p.traf = [];
-          if (w.splitter && !p.splitter && !p.klein) { const a = zu(S, p); for (let k = 0; k < w.splitter; k++) { const r = a + k / w.splitter * KREIS; dazu(S, 'sichel', p.id, { x: p.x, y: p.y, vx: Math.cos(r) * 340, vy: Math.sin(r) * 340, rest: 3, t: 0.8 - w.weit, zurueck: false, traf: [], splitter: true }); } ev.push({ a: 'splittert', x: p.x, y: p.y }); }
+          if (w.splitter && !p.klein) { const a = zu(S, p); p.rest = 0; for (let k = 0; k < w.splitter; k++) { const r = a + (k / (w.splitter - 1) - 0.5) * FAECHER; dazu(S, 'sichel', p.id, { x: p.x, y: p.y, vx: Math.cos(r) * 380, vy: Math.sin(r) * 380, rest: w.weit, dauer: w.weit, traf: [], splitter: true }); } ev.push({ a: 'splittert', x: p.x, y: p.y }); }
         }
       } else {
         const dx = S.x - p.x, dy = S.y - p.y, d = laenge(dx, dy) || 1, v = Math.min(430, 90 + (p.t - 0.8) * 620); p.vx = dx / d * v; p.vy = dy / d * v; if (d < 26) p.rest = 0;
       }
-      flug(S, p, w.radius * (p.splitter ? 0.62 : 1), w, ev, { x: p.x, y: p.y, mal: p.splitter ? 0.5 : 1 });
+      flug(S, p, w.radius, w, ev, { x: p.x, y: p.y });
     },
     mond(S, p, w, ev) {
       p.r += (MONDE.aussen - MONDE.innen) / p.dauer * DT; p.w += (3.6 - p.r / 200) * DT; if (p.t > 1) { p.t = 0; einschlag(S, w, p.id, p.x, p.y, p.traf.length); p.traf = []; }

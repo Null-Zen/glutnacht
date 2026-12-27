@@ -87,6 +87,11 @@
   function pausieren() { if (A.ansicht === 'nacht' && !A.fenster && !abgang && !A.fund && A.stand.nacht) { A.fenster = 'pause'; A.unter = ''; stickAus(); zeigen(); speichern(); } }
 
   let gefallen = 0;   // Sekunden, seit der Wächter am Fenster besiegt ist. So lange steht alles still, dann erscheinen die Karten
+  const BLUETE = 1.5;   // auch nach der Wahl einer Evolution steht alles still, bis die Rosette verblüht ist
+  function bluehen(dt) {
+    L.malen(A.stand, 1, dt); A.fund.rest -= dt;
+    if (A.fund.rest <= 0) { A.fund = null; letzte = performance.now(); if (A.stand.nacht.phase === 'karten') oeffnen('karten'); }
+  }
   function fallen(dt) {
     const vor = gefallen, nach = gefallen += dt, bei = (t, ton) => { if (vor < t && nach >= t) T.spielen(ton); };
     bei(L.FALL.bruch, 'zerspringt'); bei(L.FALL.ganz, 'fenster'); L.malen(A.stand, 1, dt);
@@ -123,7 +128,7 @@
       const S = A.stand.nacht;
       if (abgang) { L.malen(A.stand, 1, dt); abgang -= dt; if (abgang <= 0) { abgang = 0; oeffnen('ende'); } return; }
       if (!A.fenster) ansageAltern(dt);
-      if (A.fund && !A.fenster) { fallen(dt); return; }
+      if (A.fund && !A.fenster) { if (A.fund.a === 'entwickelt') bluehen(dt); else fallen(dt); return; }
       if (!A.fenster && quer.matches) pausieren();
       if (!A.fenster) {
         rest += dt * A.tempo; let n = Math.floor(rest / N.DT); rest -= n * N.DT;
@@ -215,8 +220,10 @@
       const id = S.wahl[+i], neu = G.Zauber.EVOLUTIONEN[id], { wahl, aus } = S; if (!N.waehlen(A.stand, +i)) return;
       if (A.protokoll) Pr.karte(A.protokoll, A.stand, aus, wahl, +i);
       T.spielen(neu ? 'verwandlung' : 'karte');
-      if (neu) { ansagen(neu.name, 'gross'); L.ereignis({ a: 'entwickelt', element: neu.element }, S, A.stand.optionen); }
-      if (S.phase === 'karten') oeffnen('karten'); else { A.fenster = null; letzte = performance.now(); zeigen(); }
+      if (neu) {
+        const e = A.fund = { a: 'entwickelt', element: neu.element, dauer: BLUETE, rest: BLUETE };
+        ansagen(neu.name, 'gross'); L.ereignis(e, S, A.stand.optionen); stickAus(); A.fenster = null; zeigen();
+      } else if (S.phase === 'karten') oeffnen('karten'); else { A.fenster = null; letzte = performance.now(); zeigen(); }
       speichern();
     },
     mischen() { const { wahl, aus } = A.stand.nacht || {}; if (N.mischen(A.stand)) { if (A.protokoll) Pr.karte(A.protokoll, A.stand, aus, wahl, -1); T.spielen('schrein'); oeffnen('karten'); speichern(); } },

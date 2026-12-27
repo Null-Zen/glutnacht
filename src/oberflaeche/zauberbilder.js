@@ -154,7 +154,6 @@
         for (let i = 0; i < 9; i++) { const a = i / 9 * VOLL + p.x; cx.moveTo(p.x, p.y); for (let k = 1; k <= 5; k++) { const r = p.r * q * k / 5, b = a + (k % 2 ? 0.13 : -0.13); cx.lineTo(p.x + Math.cos(b) * r, p.y + Math.sin(b) * r); } }
         cx.stroke();
       },
-      wall(S, p, w, M, da) { if (!da(p.x, p.y, p.r)) return; zapfen(p, -1); },
       polar(S, p, w, M, da) {   // ein Vorhang aus Licht, quer zu seiner Bahn, in Falten. Er steht auf seiner Schadenszone und füllt sie ganz
         const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a); if (!da(x, y, w.radius + 80)) return;
         const q = auftauchen(p, 1.6) * beginnen(p, 2), F = ['#7dffcf', '#5fc9ff', '#9a7dff', '#f58ad0'], T = Wi.VORHANG.tief, R = w.radius, n = 44, tief = 2 * T / F.length;
@@ -205,17 +204,32 @@
       if (w.sog !== 'traegt' || p.klein || p.zurueck || !SOG.includes(p.art)) return;
       const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), r = w.radius + 75 * (1 + S.W.weite); if (da(x, y, r)) flach(strudelbild(elementVon(p)), x, y, r, uhr * 3.5, 0.34 * auftauchen(p, 4));
     }
-    // Der Wall steht auf dem Boden: Was hinter der Mitte ist (-1), liegt unter den Figuren, was davor ist (1), über ihnen
-    function zapfen(p, seite) {
+    // Der Wall steht auf dem Boden, unter allen Figuren und unter allem, was über ihn fliegt. Von hinten nach vorn gemalt
+    function zapfen(p) {
       const n = Math.round(p.r / 4.6), hoch = beginnen(p, 5) * auftauchen(p, 3);
-      for (let i = 0; i < n; i++) { const a = i / n * VOLL, s = Math.sin(a); if ((s < 0) !== (seite < 0)) continue; const turm = i % 5 === 0, g = turm ? 2 : 1 + 0.4 * ((i * 0.618) % 1), y = p.y + s * (p.r + (turm ? 0 : i % 2 ? 7 : -5)); cx.globalAlpha = 0.92; stDreh(B.zapfen, p.x + Math.cos(a) * p.r, y - (turm ? 34 : 18) * hoch, ((i * 7) % 5 - 2) * 0.07, g, g * hoch || 0.01); }
+      for (const [i, a, s] of Array.from({ length: n }, (_, i) => [i, i / n * VOLL, Math.sin(i / n * VOLL)]).sort((p, q) => p[2] - q[2])) { const turm = i % 5 === 0, g = turm ? 2 : 1 + 0.4 * ((i * 0.618) % 1), y = p.y + s * (p.r + (turm ? 0 : i % 2 ? 7 : -5)); cx.globalAlpha = 0.92; stDreh(B.zapfen, p.x + Math.cos(a) * p.r, y - (turm ? 34 : 18) * hoch, ((i * 7) % 5 - 2) * 0.07, g, g * hoch || 0.01); }
       cx.globalAlpha = 1;
     }
+    const GRUND = { wall(S, p, w, M, da) { if (da(p.x, p.y, p.r)) zapfen(p); } };
     // Wie weit ein Hieb gerade ausgeholt hat: [Fortschritt, von, bis, Drehsinn]
     const schwung = (p, M) => { const q = Math.max(0, Math.min(1, 1 - (p.rest + N.DT * (1 - M.a)) / p.dauer)), von = -1.3 * p.seite; return [q, von, von + 2.6 * (1 - (1 - q) ** 2) * p.seite, p.seite < 0]; };
 
     // ---------- Rollt oder streicht über den Boden ----------
     const BODEN = {
+      wolke(S, p, w, M, da) {
+        const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a) - 46 + Math.sin(uhr * 2 + (p.ab || 0)) * 3; if (!da(x, y, 90)) return;
+        const q = 0.9 * auftauchen(p) * beginnen(p, 4), s = (p.klein ? 0.3 : 0.75) + w.radius / 420;
+        cx.globalAlpha = q; stDreh(B.wolke, x, y, 0, s, s);
+      },
+      geysir(S, p, w, M, da) {   // die Säule schießt empor und fällt in sich zusammen
+        if (!p.los || !da(p.x, p.y, 200)) return;
+        const q = grenze((p.t - Wi.SPALT) / 0.6), h = Math.sin(Math.PI * Math.min(1, 0.18 + q * 0.82)) * (0.75 + w.radius / 260), b = (0.55 + w.radius / 200) * (1 - q * 0.35), s = saeule();
+        cx.globalAlpha = 0.9 * (1 - q ** 4); stDreh(s, p.x, p.y - 125 * h, 0, b, h);
+      },
+      sichel(S, p, w, M, da) {
+        const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), evo = !p.klein && w.form !== 'mondsichel', s = w.radius * 2 / 64 * (p.splitter ? 0.62 : evo ? 1.15 : 1), b = evo && !p.splitter ? B.sichel_g : B.sichel; if (!da(x, y, 60)) return;
+        if (p.splitter) cx.globalAlpha = auftauchen(p, 6); stDreh(b, x, y, uhr * 17, s, s);
+      },
       walze(S, p, w, M, da) {
         const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), q = auftauchen(p), s = w.radius * 2 / 114;
         if (!da(x, y, w.radius)) return; cx.globalAlpha = q; stDreh(B.walze, x, y, uhr * 7 * (p.vx < 0 ? -1 : 1), s, s);
@@ -249,7 +263,6 @@
 
     // ---------- Über den Figuren ----------
     const OBEN = {
-      wall(S, p, w, M, da) { if (da(p.x, p.y, p.r)) zapfen(p, 1); },
       jaeger(S, p, w, M, da) {
         const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), f = elementVon(p); if (!da(x, y, 40)) return;
         const q = auftauchen(p, 4) * (p.t < 0.3 && p.traf.length === 0 ? 0.4 + p.t * 2 : 1), v = 1 + 0.06 * Math.sin(uhr * 9 + p.y * 0.05);
@@ -270,18 +283,7 @@
         const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), evo = !p.klein && w.form !== 'eispanzer', k = w.radius / 11 * (p.klein ? 0.9 : evo ? 1.4 : 1); if (!da(x, y, 30)) return;
         cx.globalAlpha = auftauchen(p, 8); stDreh(B.scherbe, x, y, richtung(p), k, k);
       },
-      wolke(S, p, w, M, da) {
-        const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a) - 46 + Math.sin(uhr * 2 + (p.ab || 0)) * 3; if (!da(x, y, 90)) return;
-        const q = 0.9 * auftauchen(p) * beginnen(p, 4), s = (p.klein ? 0.3 : 0.75) + w.radius / 420;
-        // Über der Zauberin wird sie durchscheinend, damit man sie nie aus den Augen verliert
-        const zx = S.ax + (S.x - S.ax) * M.a, zy = S.ay + (S.y - S.ay) * M.a, d = Math.hypot((x - zx) / (B.wolke.w * s / 2 + 16), (y - zy) / (B.wolke.h * s / 2 + 32)); cx.globalAlpha = q * (0.28 + 0.72 * grenze((d - 0.65) / 0.45)); stDreh(B.wolke, x, y, 0, s, s);
-      },
       flasche(S, p, w, M) { const q = 1 - p.rest / p.dauer; stDreh(B.flasche, zw(p, 'x', M.a), zw(p, 'y', M.a) - Math.sin(Math.PI * Math.min(1, q)) * 58, q * 9, 1, 1); },
-      geysir(S, p, w, M, da) {   // die Säule schießt empor und fällt in sich zusammen
-        if (!p.los || !da(p.x, p.y, 200)) return;
-        const q = grenze((p.t - Wi.SPALT) / 0.6), h = Math.sin(Math.PI * Math.min(1, 0.18 + q * 0.82)) * (0.75 + w.radius / 260), b = (0.55 + w.radius / 200) * (1 - q * 0.35), s = saeule();
-        cx.globalAlpha = 0.9 * (1 - q ** 4); stDreh(s, p.x, p.y - 125 * h, 0, b, h);
-      },
       zeiger(S, p, w, M) {   // der Kristall des Prismas
         if (!w.bunt) return; const q = Math.min(1, p.rest / 0.22); cx.save(); cx.translate(M.x + Math.cos(p.w) * Wi.KRISTALL, M.y + Math.sin(p.w) * Wi.KRISTALL); cx.rotate(p.w); cx.scale(1.7, 1.7); cx.globalAlpha = q; cx.lineJoin = 'round'; cx.lineWidth = 2.6; cx.strokeStyle = BLEI;
         for (const [f, a] of [['#f4f8ff', [[-11, 0], [9, -14], [4, 0]]], ['#a9bbdc', [[-11, 0], [4, 0], [9, 14]]]]) { vieleck(cx, a); cx.fillStyle = f; cx.fill(); cx.stroke(); }
@@ -295,10 +297,6 @@
       kranz(S, p, w, M) {
         const g = winkel(p, M.a), q = auftauchen(p, 4) * beginnen(p, 5), r = w.radius * p.teil, s = p.teil < 1 ? B.schwert_g : B.schwert;
         for (let i = 0; i < w.anzahl; i++) { const b = g + i / w.anzahl * VOLL; cx.globalAlpha = q; stDreh(s, M.x + Math.cos(b) * r, M.y + Math.sin(b) * r, b + (p.sinn > 0 ? 3.1416 : 0), 1.7, 1.3); }
-      },
-      sichel(S, p, w, M, da) {
-        const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), evo = !p.klein && w.form !== 'mondsichel', s = w.radius * 2 / 64 * (p.splitter ? 0.62 : evo ? 1.15 : 1), b = evo && !p.splitter ? B.sichel_g : B.sichel; if (!da(x, y, 60)) return;
-        stDreh(b, x, y, uhr * 17, s, s);
       }
     };
 
@@ -339,10 +337,10 @@
       },
       funkenflug(e) { for (const [x, y] of e.zu) dazu(0.24, p => { cx.globalAlpha = 1 - p * 0.6; FL(e.x + (x - e.x) * p, e.y + (y - e.y) * p - Math.sin(p * 3.14) * 16, 0, 0.7, 0.7); }); },
       entwickelt(e, S) {   // eine Rosette blüht unter ihr auf
-        const r = rosette(e.element), schein = B[SCHEIN[e.element]]; dazu(1.5, q => { const k = 1 - (1 - q) ** 3; leuchten(schein, S.x, S.y, 330 * k, 1 - q); flach(r, S.x, S.y, 60 + 230 * k, q * 1.4, q < 0.55 ? 0.9 : 0.9 * (1 - (q - 0.55) / 0.45)); }, true);
+        const r = rosette(e.element), schein = B[SCHEIN[e.element]]; dazu(e.dauer, q => { const k = 1 - (1 - q) ** 3; leuchten(schein, S.x, S.y, 330 * k, 1 - q); flach(r, S.x, S.y, 60 + 230 * k, q * 1.4, q < 0.55 ? 0.9 : 0.9 * (1 - (q - 0.55) / 0.45)); }, true);
         splitterring(S.x, S.y, 260, SPLITTER[e.element], 1, 46); splittern(S.x, S.y, SPLITTER[e.element].concat('#ffcf45'), 40, 330, 10); beben(7);
       }
     };
-    return { jetzt, malen, UNTEN, BODEN, OBEN, EREIGNIS, SCHEIN };
+    return { jetzt, malen, GRUND, UNTEN, BODEN, OBEN, EREIGNIS, SCHEIN };
   };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});
