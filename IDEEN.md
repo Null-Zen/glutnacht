@@ -24,12 +24,19 @@ Besprochen, aber noch nicht gebaut.
 - **Reihenfolge (vom Nutzer, 27.12.2026):** Erst Zauber und Evolutionen mit unterschiedlichen Mechaniken, die Spieler und Gegner zu
   verschiedenen Stellungen bewegen, dann alles abstimmen und an der Progression arbeiten.
 - **Neue Mechaniken für Evolutionen (noch nicht freigegeben):** Startzauber, Elemente, Heiliger Gral und Spiegelsaal bleiben.
-  - Blitzableiter statt Donnerschritt (der Nutzer vergleicht gerade): Hinter der Zauberin schlägt eine Stange in den Boden, zwischen beiden
+  - Blitzableiter statt Donnerschritt (der Nutzer sieht sich erst Donnerschritt und Donnerkeil im Spiel an): Hinter der Zauberin schlägt eine Stange in den Boden, zwischen beiden
     spannt sich ein Blitz und trifft jeden, der ihn berührt. Voll ausgebaut stehen zwei Stangen.
   - Noch ohne Platz: ein Weihkessel, der an langer Kette vor ihr pendelt, und ein Spiegelbild aus Eis, das ihr verzögert nachläuft und
     dieselben Splitter wirft.
   - Verworfen: den Feuerring selbst laufen (zu viel Konzentration auf einen langen Vorgang), eine Figur, die Gegner anlockt (wirkt nicht auf
     Bosse), eine Quelle, in der man stehen muss, um zu heilen, und Schwerter, die beim Anhalten losschießen.
+- **Golem als Startzauber (vom Nutzer, 27.12.2026, falls ein zu ähnlicher Zauber herausfällt):** Ein Golem aus einem Element oder aus Eisen
+  jagt selbstständig Gegner, Art „sucht“. Tauschkandidaten von sich aus melden, wenn ein Tausch dem Spiel hilft.
+  - Bester Kandidat: Geisterklinge. Eisen passt zum Element Klinge, die Zahl der suchenden Zauber bleibt gleich, und seine Faust ersetzt den
+    Hieb. Haken: Der Nutzer hat die Geisterklinge früher oft genommen, und beide Evolutionen müssten neu dazu passen.
+  - Ideen für die Evolutionen: ein Koloss, dessen Schritte den Boden erschüttern, und eine Schar kleiner Golems.
+  - Beim Bauen: Er geht ruhig und bleibt in ihrer Nähe, springt nie hin und her. Nicht grau, sonst sieht er aus wie die Steinfiguren der Gegner.
+  - Weitere ähnliche Paare: Klingenmühle und Doppelmond (Klingen kreisen), Heiliger Gral und Mittagssonne (Zone um die Zauberin).
 - **Evolutionen später in der Nacht (vom Nutzer, 27.12.2026, für später):** Zum Testen ist es gut, dass sie früh kommen, auf Dauer kommen sie
   zu früh. Gesucht ist eine Lösung, die zum Thema passt. Wer im Endgame alles ausreizt, darf weiterhin schnell fertig sein.
   - Stand mit der Test-KI: erste Evolution nach etwa 2,7 von 15 Minuten, die zweite nach 4,5, die dritte nach 7,6, die vierte nach 12.
