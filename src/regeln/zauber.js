@@ -207,8 +207,8 @@
       zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Strahlen', w.anzahl], ['Umkreis', f0(w.radius)], ['Scheint', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     kaleidoskop: {
-      name: 'Kaleidoskop', von: 'sonnenrad', art: 'rund', text: 'Bunte Scherben fügen sich um dich zu einem Muster, bei jedem Mal zu einem anderen. Wo eine liegt, schneidet sie tief.',
-      werte: evolution({ schaden: 88, takt: 4.6, anzahl: 6, radius: 214, dauer: 3.2 }, { schaden: 32 }, { takt: -0.6 }, { anzahl: 1 }, { schaden: 66 }),
+      name: 'Kaleidoskop', von: 'sonnenrad', art: 'rund', text: 'Scherben aus farbigem Glas fügen sich um dich zu einem Muster, bei jedem Mal zu einem anderen. Wo eine liegt, schneidet sie tief.',
+      werte: evolution({ schaden: 118, takt: 4.6, anzahl: 3, radius: 200, dauer: 3.2 }, { schaden: 40 }, { anzahl: 1 }, { takt: -0.6 }, { schaden: 62, anzahl: 1 }),
       zeilen: w => [['Schaden je 0,3 s', f0(w.schaden)], ['Scherben', w.anzahl * 3], ['Umkreis', f0(w.radius)], ['Leuchtet', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     // ---------- Klinge ----------

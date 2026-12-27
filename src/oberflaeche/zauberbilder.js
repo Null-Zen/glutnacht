@@ -101,7 +101,7 @@
       cx.restore();
     }
     // Scherbe des Kaleidoskops, Umkreis 100
-    const raute = f => vorrat('raute_k' + f, 212, 212, x => { vieleck(x, [[98, 0], [0, 78], [-98, 0], [0, -78]]); x.fillStyle = f; x.fill(); vieleck(x, [[98, 0], [0, 78], [0, 0]]); x.fillStyle = '#00000038'; x.fill(); vieleck(x, [[-98, 0], [0, -78], [0, 0]]); x.fillStyle = '#ffffff70'; x.fill(); x.strokeStyle = BLEI; x.lineWidth = 9; vieleck(x, [[98, 0], [0, 78], [-98, 0], [0, -78]]); x.stroke(); x.lineWidth = 5; x.beginPath(); x.moveTo(-98, 0); x.lineTo(98, 0); x.moveTo(0, -78); x.lineTo(0, 78); x.stroke(); });
+    const raute = f => vorrat('raute_k' + f, 212, 212, x => { const um = [[98, 0], [0, 70], [-98, 0], [0, -70]]; x.lineJoin = 'round'; vieleck(x, um); x.fillStyle = f; x.fill(); vieleck(x, [[98, 0], [-98, 0], [0, -70]]); x.fillStyle = '#ffffff40'; x.fill(); x.strokeStyle = BLEI; x.lineWidth = 7; vieleck(x, um); x.stroke(); }), GEDAEMPFT = ['#bd9440', '#5c82c2', '#8c72bd', '#3d9c80'];   // jedes Muster hat nur eine Farbe
 
     // ---------- Am Boden ----------
     const UNTEN = {
@@ -176,7 +176,7 @@
         for (let i = 0; i < w.anzahl; i++) band(M.x, M.y, g + i / w.anzahl * VOLL, p.klein ? 4 : 30, w.radius * (sonne ? 0.8 : 1), sonne ? 7 : 9, sonne ? MITTAG : SONNE, 0.9 * q);
       },
       muster(S, p, w, M) {   // Kaleidoskop: Die Scherben fügen sich von innen nach außen und klappen am Ende wieder zu
-        const g = winkel(p, M.a); for (const [a, d, r, k] of Wi.scherben(p, w, g)) { const q = grenze((p.dauer - p.rest) * 6 - k * 0.6) * grenze(p.rest * 5 - (2 - k) * 0.4); if (q <= 0) continue; cx.globalAlpha = 0.9 * q; const s = r / 100 * 1.12; stDreh(raute(PRISMA[(k * 2 + p.nummer) % 5]), M.x + Math.cos(a) * d, M.y + Math.sin(a) * d, a, s, s * (0.2 + 0.8 * q)); }
+        const g = winkel(p, M.a); for (const [a, d, r, k] of Wi.scherben(p, w, g)) { const q = grenze((p.dauer - p.rest) * 6 - k * 0.6) * grenze(p.rest * 5 - (2 - k) * 0.4); if (q <= 0) continue; cx.globalAlpha = 0.66 * q; const s = r / 100 * 1.12; stDreh(raute(GEDAEMPFT[p.nummer]), M.x + Math.cos(a) * d, M.y + Math.sin(a) * d, a, s, s * (0.2 + 0.8 * q)); }
       },
       zeiger(S, p, w, M) {   // Laser der Sonnenuhr: schießt hinaus, steht kurz und erlischt
         const t = p.dauer - p.rest - (1 - M.a) * N.DT, laden = w.laden || 0, q = Math.min(1, p.rest / Math.min(0.22, w.dauer * 0.5));
@@ -319,8 +319,8 @@
       einschlag(e) { dazu(e.gross ? 0.42 : 0.3, q => flach(knall(e.gross ? 1 : 0), e.x, e.y, e.r * (0.5 + 0.5 * Math.min(1, q * 4)), e.x, 0.95 * (1 - q * q)), true); },
       bann(e) { const b = drudenfuss(elementVon(e)); dazu(0.3, q => flach(b, e.x, e.y, e.r, 0, 1 - q), true); },
       bruch(e) { dazu(0.4, q => { flach(schollen(), e.x, e.y, e.r, e.x, 0.8 * (1 - q)); for (let i = 0; i < 24; i++) { const a = i / 24 * VOLL + e.x, r = e.r * (0.2 + (i % 4) * 0.2 + 0.14 * q); cx.globalAlpha = 1 - q * q; stDreh(B.scherbe, e.x + Math.cos(a) * r, e.y + Math.sin(a) * r, a + q * 2, 1.7, 1.7); } }, true); },
-      zusammen(e) {   // zwei Wogen schlagen zusammen: Eine Wand aus Wasser schießt empor
-        const s = saeule(); dazu(0.5, q => { const h = Math.sin(Math.PI * Math.min(1, 0.2 + q * 0.8)); cx.globalAlpha = 0.85 * (1 - q ** 3); for (const [d, k] of [[-0.42, 0.62], [0.42, 0.62], [0, 0.95]]) stDreh(s, e.x + d * e.r, e.y - 125 * h * k, 0, 0.9 * k, h * k || 0.01); });
+      zusammen(e) {   // zwei Wogen schlagen zusammen: Tropfen spritzen flach auseinander, so weit der Schlag trifft
+        dazu(0.32, q => { const k = 1 - (1 - q) ** 2; cx.globalAlpha = 0.95 * (1 - q * q); kreis(e.x, e.y, e.r * (0.3 + 0.64 * k), ['#d9fff6', '#7df0d6', '#2bc4a6'], 22, 1.2, q); kreis(e.x, e.y, e.r * (0.12 + 0.45 * k), ['#7df0d6', '#d9fff6', '#1fae94'], 13, 1, q); cx.globalAlpha = 1; }, true);
       },
       funkenflug(e) { for (const [x, y] of e.zu) dazu(0.24, p => { cx.globalAlpha = 1 - p * 0.6; FL(e.x + (x - e.x) * p, e.y + (y - e.y) * p - Math.sin(p * 3.14) * 16, 0, 0.7, 0.7); }); },
       entwickelt(e, S) {   // eine Rosette blüht unter ihr auf
