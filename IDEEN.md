@@ -60,9 +60,7 @@ Besprochen, aber noch nicht gebaut.
   Dinge:
   - Eigene Gegner und ein eigener Endgegner.
   - Eine eigene Regel, zum Beispiel enge Gänge oder ein Boden, der stellenweise brennt.
-- **Regler für durchscheinende Zauber (Vorschlag, notiert am 27.12.2026, noch nicht freigegeben):** In den Einstellungen blasst man die eigenen Zauber
-  ab, falls es auf dem Bild zu voll wird. Brotato und Soulstone Survivors haben so etwas. Angriffe der Gegner, Funde und die Zauberin
-  bleiben immer voll sichtbar. Er ersetzt keine Übersicht: Auch ohne ihn muss jeder Zauber lesbar sein.
+- **Verworfen (27.12.2026):** ein Regler, der die eigenen Zauber durchscheinend macht. Jeder Zauber muss ohne ihn lesbar sein.
 - **Freiwillige Erschwernisse:** Vor der Nacht wählbar, dafür mehr Lohn. Zum Beispiel „Anführer kommen zu
   zweit“ oder „keine Heilung“.
 - **Grundsatz für Gold:** Es kauft die Grundlage, nie das Beste, und Goldsammeln wird nie zur
