@@ -24,6 +24,8 @@
   `src/regeln/wirken.js`). Höchstens gut ein Drittel der Gestalten sucht. Ein Test prüft das für jede einzelne.
 - **Zeiten eines Zaubers (vom Nutzer):** Jeder hat bis zu vier, jede mit einer einzigen Quelle.
   - Cooldown (`takt`, auf der Karte „Alle“): von Einsatz zu Einsatz. Er läuft immer ab dem Einsatz, egal wie lange der noch wirkt. Flinke Finger verkürzt ihn.
+    Ruhiger Anfang (vom Nutzer): Auf Rang 1 sind Startzauber deutlich langsamer als am Ende und treffen dafür härter. Die Ränge 2 bis 4 holen Tempo
+    zurück. So spürt man, dass Tempo verdient ist. Schmale Zauber (Sonnenuhr, Mondsichel) brauchen dafür mehr Fläche, denn am Anfang tötet jeder Treffer ohnehin.
     Zauber ruhen nie (vom Nutzer): Sie wirken im Cooldown weiter, auch wenn kein Gegner da ist, das macht den Reiz solcher Spiele aus. Nur die Art
     „Sucht Gegner“ ist ausgenommen, sie wartet auf ein Ziel in Reichweite. Für den Strudel der Strudellinse gilt dasselbe wie für seinen Zauber.
   - Intervall (`warte`): Abstand innerhalb einer Salve. Er ist fest, kein Talent ändert ihn.
@@ -87,11 +89,13 @@
   - Licht: Die Sonnenuhr reicht weit und rückt Schlag auf Schlag weiter, das Sonnenrad ist nah und dreht sich. Beide gehen an und aus.
     Die Strahlen der Sonnenuhr und ihrer Evolutionen stehen immer genau auf einer der zwölf Stunden, auch mit Talenten.
     Das Leuchtfeuer nimmt jede Runde dieselben sechs: 12, 2, 4, 6, 8 und 10 (vom Nutzer).
-    Alle drei teilen sich einen Zeitplan (vom Nutzer): Eine Runde dauert 6,8 Sekunden, ab Rang 3 6, ab Rang 5 5,2 und ab Rang 7 4,4. Die Evolutionen beginnen so
+    Alle drei teilen sich einen Zeitplan (vom Nutzer): Eine Runde dauert 12 Sekunden, ab Rang 3 10,8, ab Rang 5 9,6 und ab Rang 7 8,4. Schneller kommt man
+    mit dem Hinstellen nicht hinterher (vom Nutzer, vorher 6,8 bis 4,4). Die Evolutionen beginnen so
     schnell, wie die Sonnenuhr aufhört, und Talente und Linsen treffen alle gleich. Neue Werte immer als ganze Spielschritte je Stunde (`jeStunde`).
   - Umlauf (vom Nutzer): Ähnliche Zauber, deren begrenzte Schadensflächen sich um die Zauberin drehen, drehen sich vergleichbar schnell. Das macht
     es leichter, sich richtig hinzustellen. Andere Themen dürfen ein anderes Tempo haben, wenn es zu ihnen passt. Eine Runde dauert: Strahlen der
-    Sonnenuhr 6,8 bis 4,4 Sekunden, Räder aus Licht und der Flammenkreis 3,7 (`RAD`), kreisende Klingen 3 (`SCHNITT`), die Gewitterwolke 7,4.
+    Sonnenuhr 12 bis 8,4 Sekunden, Räder aus Licht und der Flammenkreis 5 (`RAD`), kreisende Klingen 4 (`SCHNITT`), die Gewitterwolke 9.
+    Langsamer als 4 Sekunden bekommen die Klingen zu große Lücken.
     Bei jedem neuen oder geänderten Zauber die Umlaufzeit im laufenden Spiel nachmessen.
   - Vorhersehbar (vom Nutzer): Bei Zaubern mit fester Bahn lässt sich einschätzen, wohin der nächste Einsatz geht, auch mit Talenten. Darum hängt die Richtung
     eines Wurfs an der Zahl der Würfe, nie an der Zeit, und rückt immer zur nächsten Stelle im Uhrzeigersinn. Feuerwalze, Feuersturm, Mondsichel und

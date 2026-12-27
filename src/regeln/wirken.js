@@ -7,7 +7,7 @@
   const KREIS = Math.PI * 2, STRAHL = 430, KRISTALL = 110;   // so weit reicht ein Lichtstrahl, etwa bis zum Bildrand, und so weit draußen steht der Kristall des Prismas
   // Feste Bahnen: dorthin, wohin die Zauberin läuft (vorn), oder einem Zeiger nach, der im Uhrzeigersinn um sie wandert.
   // BAHN: Abstand der Wolken, UMLAUF: Tempo des Zeigers in Bogenmaß je Sekunde
-  const BAHN = 185, UMLAUF = { wolke: 0.85, wurf: 0.63 };
+  const BAHN = 185, UMLAUF = { wolke: KREIS / 9, wurf: 0.63 };
   // Alle Strahlen der Sonnenuhr stehen immer genau auf einer der zwölf Stunden, die erste ist oben. S.folge zählt die Einsätze. Sie rückt je Einsatz
   // eine Stunde weiter, das Leuchtfeuer zwei: jede Runde auf 12, 2, 4, 6, 8 und 10
   const stunde = (S, w, id) => (S.folge[id] || 0) * (w.stunden || 1) * KREIS / 12 - KREIS / 4;
@@ -19,8 +19,8 @@
   // Kaleidoskop: je Muster drei Kränze aus Scherben, [Abstand, um wie viel versetzt], gemessen am Umkreis und an der Lücke. SCHERBE: Größe einer jeden
   const MUSTER = [[[0.43, 0], [0.65, 0.5], [0.86, 0]], [[0.45, 0.5], [0.66, 0], [0.86, 0.5]], [[0.43, 0], [0.65, 0.25], [0.86, 0.5]], [[0.46, 0], [0.86, 0.18], [0.86, -0.18]]], SCHERBE = 0.14;
   const MONDE = { innen: 92, aussen: 330 };               // Doppelmond: von hier bis hier ziehen die Monde. Innen gerade so weit, dass sie die Zauberin nicht verdecken
-  // Umlauf: Räder aus Licht drehen sich ruhig (RAD, 3,7 Sekunden je Runde), Klingen etwas schneller, alle gleich (SCHNITT, 3 Sekunden je Runde)
-  const RAD = 1.7, SCHNITT = KREIS / 3, ROLLT = 235;      // ROLLT: Tempo der Walzen im Flammenkreis
+  // Umlauf: Räder aus Licht drehen sich ruhig (RAD, 5 Sekunden je Runde), Klingen etwas schneller, alle gleich (SCHNITT, 4 Sekunden je Runde)
+  const RAD = KREIS / 5, SCHNITT = KREIS / 4, ROLLT = 178;   // ROLLT: Tempo der Walzen im Flammenkreis, auch 5 Sekunden je Runde
   const ANSAUGEN = 0.45;                                  // so lange zieht ein Strudel, bevor der Zauber hineinschlägt
   const PULS = 5, KLINGE = 27, SPALT = 0.4;               // Ein Strahl der Sonnenuhr trifft alle 5 Schritte, KLINGE: halbe Länge der kreisenden Schwerter, SPALT: so lange brodelt ein Geysir
   const VOLL = 140;                                       // sind so viele Wirkungen im Feld, zerspringt keiner mehr
@@ -54,7 +54,10 @@
   const feldLegen = (S, id, x, y, r, dauer, mal, nass, klein) => dazu(S, 'feld', id, { x, y, r, rest: dauer, dauer, mal, nass: !!nass, klein: !!klein });
   // Was sich bewegt, zieht eine Spur aus Feldern hinter sich her. Steht es fast, kommt keines dazu
   // abstand: so weit liegen die Flächen auseinander
+  // Ist das Feld übervoll, etwa wenn die Glutlinse nach einem Sog viele Einsätze auf einmal entfesselt, legt niemand noch mehr Boden darüber
+  const UEBERVOLL = 300;
   function spur(S, p, r, dauer, mal, nass, abstand) {
+    if (S.wirkungen.length > UEBERVOLL) return;
     if (p.sx != null && laenge(p.x - p.sx, p.y - p.sy) < (abstand || r * 0.9)) return;
     p.sx = p.x; p.sy = p.y; feldLegen(S, p.id, p.x, p.y, r, dauer, mal, nass, p.klein);
   }
@@ -241,7 +244,7 @@
   }
   const zumZiel = p => { const k = Math.min(1, DT / (p.rest + DT)); p.x += (p.zx - p.x) * k; p.y += (p.zy - p.y) * k; };
   const FARBTON = ['feuer', 'eis', 'blitz', 'wasser', 'licht'];   // Farben des Prismas der Reihe nach
-  const faecher = (p, w, i) => p.w + (i - (w.anzahl - 1) / 2) * Math.min(0.24, 1.6 / w.anzahl);   // Richtung des i-ten gebrochenen Strahls
+  const faecher = (p, w, i) => p.w + (i - (w.anzahl - 1) / 2) * Math.min(0.3, 1.6 / w.anzahl);   // Richtung des i-ten gebrochenen Strahls
   // Scherben des Kaleidoskops, wie sie gerade liegen: [Winkel, Abstand, Umkreis, in welchem Kranz]. Das Muster dreht sich langsam
   const scherben = (p, w, dreh) => MUSTER[p.nummer].flatMap(([r, v], k) => Array.from({ length: w.anzahl }, (_, i) => [dreh + (i + v) / w.anzahl * KREIS, r * w.radius, w.radius * SCHERBE * (0.7 + 0.35 * r), k]));
 

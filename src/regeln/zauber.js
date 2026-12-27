@@ -34,7 +34,7 @@
   const je = art => 'Schaden je ' + f1(SPERRE[art] / 30) + ' s';
   const zauber = (...l) => wachsen(1, ...l), evolution = (...l) => wachsen(REIF, ...l);
   // Umlauf von Sonnenuhr, Prisma und Leuchtfeuer: stunden: so viele rückt ein Schlag weiter, takt: ganze Spielschritte je Stunde (30 sind eine Sekunde).
-  // Alle drei teilen sich einen Zeitplan, der alle zwei Ränge gleich viel schneller wird: 17, 15, 13, 11 Schritte je Stunde, also 6,8, 6, 5,2 und 4,4 Sekunden je Runde
+  // Alle drei teilen sich einen Zeitplan, der alle zwei Ränge gleich viel schneller wird: 30, 27, 24, 21 Schritte je Stunde, also 12, 10,8, 9,6 und 8,4 Sekunden je Runde
   const jeStunde = (schritte, stunden) => schritte * stunden / 30, runde = w => ['Eine Runde', s(w.takt * 12 / w.stunden)];
 
   // Alle teilen sich dieselben Werte, damit Talente und Linsen überall gleich gelten:
@@ -49,54 +49,54 @@
     // ---------- Suchen sich Gegner ----------
     feuerball: {
       name: 'Feuerball', element: 'feuer', art: 'sucht', text: 'Fliegt ins dichteste Gedränge und explodiert dort.',
-      werte: zauber({ schaden: 17, takt: 1.65, anzahl: 1, radius: 60, brand: 0.35 }, { schaden: 9 }, { radius: 12 }, { anzahl: 1 }),
+      werte: zauber({ schaden: 22, takt: 2.2, anzahl: 1, radius: 60, brand: 0.35 }, { schaden: 7, takt: -0.2 }, { radius: 12, takt: -0.2 }, { anzahl: 1 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Feuerbälle', w.anzahl], ['Umkreis', f0(w.radius)], ['Alle', s(w.takt)]]
     },
     kettenblitz: {
       name: 'Kettenblitz', element: 'blitz', art: 'sucht', text: 'Schlägt in einen Gegner ein und springt von ihm auf andere über.',
-      werte: zauber({ schaden: 15, takt: 1, anzahl: 1, radius: 130, spruenge: 3, starr: 0.2 }, { spruenge: 2 }, { schaden: 10 }, { anzahl: 1 }),
+      werte: zauber({ schaden: 20, takt: 1.35, anzahl: 1, radius: 130, spruenge: 3, starr: 0.2 }, { spruenge: 2, takt: -0.1 }, { schaden: 8, takt: -0.15 }, { anzahl: 1 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Blitze', w.anzahl], ['Sprünge', w.spruenge], ['Alle', s(w.takt)]]
     },
     weihwasser: {
       name: 'Weihwasser', element: 'wasser', art: 'sucht', text: 'Fläschchen zerbrechen dort, wo Gegner dicht stehen. Wer hineinläuft, verätzt sich.',
-      werte: zauber({ schaden: 7, takt: 2.1, anzahl: 1, radius: 54, dauer: 3, weihe: 1.5 }, { anzahl: 1 }, { schaden: 4, radius: 5 }, { anzahl: 1 }),
+      werte: zauber({ schaden: 8, takt: 2.8, anzahl: 1, radius: 54, dauer: 3.4, weihe: 1.5 }, { anzahl: 1, takt: -0.2 }, { schaden: 3, radius: 5, takt: -0.2 }, { anzahl: 1 }),
       zeilen: w => [[je('becken'), f0(w.schaden)], ['Fläschchen', w.anzahl], ['Umkreis', f0(w.radius)], ['Bleibt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     geisterklinge: {
       name: 'Geisterklinge', element: 'klinge', art: 'sucht', text: 'Ein beschworenes Schwert schlägt im weiten Bogen nach dem Nächsten.',
-      werte: zauber({ schaden: 40, takt: 0.95, anzahl: 1, radius: 124, stoss: 18 }, { schaden: 26 }, { radius: 18 }, { anzahl: 1 }),
+      werte: zauber({ schaden: 54, takt: 1.3, anzahl: 1, radius: 124, stoss: 18 }, { schaden: 20, takt: -0.1 }, { radius: 18, takt: -0.15 }, { anzahl: 1 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Hiebe', w.anzahl], ['Reichweite', f0(w.radius)], ['Alle', s(w.takt)]]
     },
     // ---------- Folgen festen Bahnen ----------
     feuerwalze: {
       name: 'Feuerwalze', element: 'feuer', art: 'bahn', text: 'Rollt durch alles hindurch und lässt den Boden brennen. Jede rollt ein Stück weiter im Uhrzeigersinn als die letzte.',
-      werte: zauber({ schaden: 12, takt: 2.4, anzahl: 1, radius: 40, dauer: 2.4, brand: 0.3 }, { schaden: 7 }, { radius: 6, dauer: 0.4 }, { anzahl: 1 }),
+      werte: zauber({ schaden: 16, takt: 3.2, anzahl: 1, radius: 40, dauer: 2.4, brand: 0.3 }, { schaden: 5, takt: -0.3 }, { radius: 6, dauer: 0.4, takt: -0.3 }, { anzahl: 1 }),
       zeilen: w => [[je('walze'), f0(w.schaden)], ['Walzen', w.anzahl], ['Größe', f0(w.radius)], ['Rollt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     flutwelle: {
       name: 'Flutwelle', element: 'wasser', art: 'bahn', text: 'Breite Wogen rollen los, vor dir und hinter dir, und schwemmen Gegner fort.',
-      werte: zauber({ schaden: 26, takt: 2.5, anzahl: 2, radius: 74, dauer: 1.1, weihe: 1.5 }, { schaden: 15 }, { radius: 14, dauer: 0.2 }, { anzahl: 1 }),
+      werte: zauber({ schaden: 34, takt: 3.3, anzahl: 2, radius: 74, dauer: 1.1, weihe: 1.5 }, { schaden: 12, takt: -0.3 }, { radius: 14, dauer: 0.2, takt: -0.3 }, { anzahl: 1 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Wogen', w.anzahl], ['Breite', f0(w.radius * 2)], ['Rollt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     sonnenuhr: {
       name: 'Sonnenuhr', element: 'licht', art: 'bahn', text: 'Ein Strahl schießt weit aus dir heraus und rückt Schlag auf Schlag weiter wie ein Sekundenzeiger.',
-      werte: zauber({ schaden: 13, takt: jeStunde(17, 1), stunden: 1, anzahl: 1, radius: 12, dauer: 0.36 }, { schaden: 7 }, { takt: -jeStunde(2, 1) }, { anzahl: 1 }),
+      werte: zauber({ schaden: 16, takt: jeStunde(30, 1), stunden: 1, anzahl: 1, radius: 18, dauer: 0.7 }, { schaden: 4 }, { takt: -jeStunde(3, 1) }, { anzahl: 1 }),
       zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Zeiger', w.anzahl], ['Breite', f0(w.radius * 2)], ['Leuchtet', s(w.dauer)], runde(w)]
     },
     mondsichel: {
       name: 'Mondsichel', element: 'klinge', art: 'bahn', text: 'Sicheln wirbeln hinaus und kehren zurück. Sie treffen auf beiden Wegen.',
-      werte: zauber({ schaden: 32, takt: 1.5, anzahl: 1, radius: 34, stoss: 8 }, { schaden: 20 }, { anzahl: 1 }, { takt: -0.25, radius: 5 }),
+      werte: zauber({ schaden: 42, takt: 1.9, anzahl: 1, radius: 43, stoss: 8 }, { schaden: 12, takt: -0.1 }, { anzahl: 1, takt: -0.1 }, { takt: -0.2, radius: 4 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Sicheln', w.anzahl], ['Größe', f0(w.radius)], ['Alle', s(w.takt)]]
     },
     // ---------- Bleiben rund um sie ----------
     frostwelle: {
       name: 'Frostwelle', element: 'eis', art: 'rund', text: 'Eine Welle aus Kälte läuft von dir aus. Alles in der Nähe erstarrt, und Dornen zerspringen.',
-      werte: zauber({ schaden: 22, takt: 2.2, anzahl: 1, radius: 146, starr: 0.6, langsam: 1.6 }, { radius: 26 }, { schaden: 24 }, { anzahl: 1 }),
+      werte: zauber({ schaden: 29, takt: 2.9, anzahl: 1, radius: 146, starr: 0.7, langsam: 2 }, { radius: 26, takt: -0.2 }, { schaden: 22, takt: -0.3 }, { anzahl: 1 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Wellen', w.anzahl], ['Umkreis', f0(w.radius)], ['Erstarrt', s(w.starr)], ['Alle', s(w.takt)]]
     },
     eispanzer: {
       name: 'Eispanzer', element: 'eis', art: 'rund', text: 'Fängt einen Treffer ab und zerspringt. Hält er, sprengt er im selben Takt Splitter nach allen Seiten.',
-      werte: zauber({ schaden: 23, takt: 2.4, anzahl: 8, radius: 11, dauer: 0.75, schichten: 1, starr: 0.35, langsam: 1.6 }, { schaden: 13 }, { anzahl: 4 }, { schichten: 1 }),
+      werte: zauber({ schaden: 32, takt: 3, anzahl: 8, radius: 13, dauer: 0.75, schichten: 1, starr: 0.35, langsam: 1.6 }, { schaden: 9, takt: -0.2 }, { anzahl: 4, takt: -0.2 }, { schichten: 1 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Schichten', w.schichten], ['Splitter', w.anzahl], ['Erstarrt', s(w.starr)], ['Alle', s(w.takt)]]
     },
     gewitterwolke: {
@@ -200,12 +200,12 @@
     // ---------- Licht ----------
     prisma: {
       name: 'Prisma', von: 'sonnenuhr', art: 'bahn', text: 'Der Strahl bricht sich in Farben: Rot brennt, Blau bremst, Violett springt über, Grün weiht, Gold trifft doppelt.',
-      werte: evolution({ schaden: 33, takt: jeStunde(15, 1), stunden: 1, anzahl: 3, radius: 13, dauer: 0.36, bunt: 1 }, { schaden: 9, takt: -jeStunde(2, 1) }, { anzahl: 1 }, { takt: -jeStunde(2, 1) }, { schaden: 16, anzahl: 1 }),
+      werte: evolution({ schaden: 43, takt: jeStunde(27, 1), stunden: 1, anzahl: 3, radius: 18, dauer: 0.6, bunt: 1 }, { schaden: 12, takt: -jeStunde(3, 1) }, { anzahl: 1 }, { takt: -jeStunde(3, 1) }, { schaden: 14, anzahl: 1 }),
       zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Farben', w.anzahl], ['Breite', f0(w.radius * 2)], ['Leuchtet', s(w.dauer)], runde(w)]
     },
     leuchtfeuer: {
       name: 'Leuchtfeuer', von: 'sonnenuhr', art: 'bahn', text: 'Lädt sich auf und entfesselt einen gewaltigen Strahl, der in großen Sprüngen weiterrückt. Wen er blendet, der bleibt stehen.',
-      werte: evolution({ schaden: 76, takt: jeStunde(15, 2), stunden: 2, anzahl: 1, radius: 36, dauer: 0.45, laden: 0.25, starr: 0.6 }, { schaden: 28, takt: -jeStunde(2, 2) }, { radius: 8 }, { takt: -jeStunde(2, 2) }, { schaden: 56 }),
+      werte: evolution({ schaden: 95, takt: jeStunde(27, 2), stunden: 2, anzahl: 1, radius: 36, dauer: 0.75, laden: 0.4, starr: 0.6 }, { schaden: 37, takt: -jeStunde(3, 2) }, { radius: 8 }, { takt: -jeStunde(3, 2) }, { schaden: 78 }),
       zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Strahlen', w.anzahl], ['Breite', f0(w.radius * 2)], ['Blendet', s(w.starr)], ['Leuchtet', s(w.dauer)], runde(w)]
     },
     mittagssonne: {
@@ -231,7 +231,7 @@
     },
     doppelmond: {
       name: 'Doppelmond', von: 'mondsichel', art: 'bahn', text: 'Riesige Monde ziehen in immer weiteren Bahnen um dich.',
-      werte: evolution({ schaden: 82, takt: 2.2, anzahl: 2, radius: 54, dauer: 2.6, stoss: 10 }, { schaden: 24 }, { anzahl: 1 }, { takt: -0.35 }, { schaden: 44 }),
+      werte: evolution({ schaden: 97, takt: 2.9, anzahl: 2, radius: 57, dauer: 3.4, stoss: 10 }, { schaden: 28 }, { anzahl: 1 }, { takt: -0.4 }, { schaden: 52 }),
       zeilen: w => [[je('mond'), f0(w.schaden)], ['Monde', w.anzahl], ['Größe', f0(w.radius)], ['Alle', s(w.takt)]]
     },
     mondsplitter: {
