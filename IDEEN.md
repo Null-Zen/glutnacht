@@ -13,6 +13,8 @@ Besprochen, aber noch nicht gebaut.
 - **Stufen 1 bis 5 und 6 bis 10 (gebaut 28.12.2026) beobachten:**
   - Kommt der Nutzer auf drei Evolutionen je Nacht? Die Test-KI schafft es in 33 von 36 Nächten, die dritte im Schnitt nach 6,7 Minuten. Seine Nächte
     davor endeten oft nach 5 bis 7 Minuten.
+  - Die Test-KI gewinnt inzwischen 40 bis 45 von 96 ersten Nächten, gedacht war etwa jede vierte. Der Schwierigkeitstest liegt damit an seiner Grenze (6 von 12).
+    Beim nächsten Abstimmen ausgleichen.
   - Ist das Leuchtfeuer auf Stufe 10 zu stark? Dort kommt das zweite Paar Lichtkegel dazu, das verdoppelt ihn fast.
 - **Gezielte Wellen (vom Nutzer, 27.12.2026, für später):** Bisher folgt die Menge allgemeinen Regeln (`VERLAUF`, `haeufig`), fest geplant sind nur
   Schwärme, Einkreisungen, Anführer, Fenster und Endgegner (`REGIE`). Denkbar sind eigene Wellen zu bestimmten Zeiten, zum Beispiel ein Gefolge, wenn ein Anführer kommt.

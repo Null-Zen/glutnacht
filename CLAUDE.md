@@ -120,13 +120,13 @@
     Die Sonnenuhr schießt Salven kleiner Sonnen, keine Strahlen, sonst ist sie ihren Evolutionen zu ähnlich (vom Nutzer). Eine Salve beginnt genau auf ihrer Stunde,
     jede Sonne fliegt 6 Grad weiter im Uhrzeigersinn und bis zum Bildrand. Die Dauer bestimmt, wie viele Sonnen eine Salve hat (`SALVE` je Sekunde), ein Rest geht
     in die nächste über. Auf Stufe 1 ist es eine einzige Sonne, auf Stufe 5 sind es zweimal fünf (vom Nutzer). Eine Sonne erlischt am ersten Gegner, ab Stufe 3 durchschlägt sie einen, ab Stufe 5 zwei (`durch`).
-    Die Strahlen von Prisma und Leuchtfeuer stehen immer genau auf einer der zwölf Stunden, auch mit Talenten, und reichen bis zum Bildrand.
-    Das Leuchtfeuer nimmt jede Runde dieselben sechs: 12, 2, 4, 6, 8 und 10 (vom Nutzer).
+    Sie bleibt auf den zwölf Stunden: Fünf Sonnen zu 6 Grad füllen genau den Weg bis zur nächsten Stunde, bei größeren Sprüngen blieben Lücken.
+    Auch die Strahlen des Prismas stehen immer genau auf einer der zwölf Stunden, auch mit Talenten, und reichen bis zum Bildrand.
     Es ist ein Leuchtturm (vom Nutzer): von Anfang an zwei Lichtkegel einander gegenüber, die pulsieren. Mehr Kegel gibt es wenn möglich nur im
-    Doppelpack, `anzahl` zählt deshalb Paare. Das zweite und dritte Paar stehen zwei Stunden daneben, erst das vierte nimmt ungerade Stunden.
+    Doppelpack, `anzahl` zählt deshalb Paare. Zwei Kegel springen um 45 Grad, vier wechseln zwischen + und ×, sechs springen um 30 Grad in die Lücken (vom Nutzer).
     Die Kegel reichen bis zum Bildrand, und ihr Schaden ist überall genau so breit wie ihr Bild (`kegel`).
     Nur ganz innen trifft er schon unsichtbar: Die Linsen stehen außerhalb der Hüllen des Eispanzers (vom Nutzer), auch bei drei Schichten.
-    Alle drei teilen sich einen Zeitplan (vom Nutzer): Eine Runde dauert 12 Sekunden, ab Stufe 2 10,8, ab Stufe 7 9,6 und ab Stufe 9 8,4. Schneller kommt man
+    Alle drei teilen sich einen Zeitplan (vom Nutzer): Eine Runde dauert 12 Sekunden, ab Stufe 2 10,8, ab Stufe 7 9,6 und ab Stufe 9 8,4. Das Leuchtfeuer schlägt alle zwei Stunden. Schneller kommt man
     mit dem Hinstellen nicht hinterher (vom Nutzer, vorher 6,8 bis 4,4). Die Evolutionen beginnen so
     schnell, wie die Sonnenuhr aufhört, und Talente und Linsen treffen alle gleich. Neue Werte immer als ganze Spielschritte je Stunde (`jeStunde`).
   - Umlauf (vom Nutzer): Ähnliche Zauber, deren begrenzte Schadensflächen sich um die Zauberin drehen, drehen sich vergleichbar schnell. Das macht
@@ -135,8 +135,9 @@
     Langsamer als 4 Sekunden bekommen die Klingen zu große Lücken.
     Bei jedem neuen oder geänderten Zauber die Umlaufzeit im laufenden Spiel nachmessen.
   - Vorhersehbar (vom Nutzer): Bei Zaubern mit fester Bahn lässt sich einschätzen, wohin der nächste Einsatz geht, auch mit Talenten. Darum hängt die Richtung
-    eines Wurfs an der Zahl der Würfe (`S.folge`), nie an der Zeit, und rückt immer zur nächsten Stelle im Uhrzeigersinn. Feuerwalze, Feuersturm, Mondsichel und
-    Mondsplitter gehen je Wurf zwei Stunden weiter, immer auf 12, 2, 4, 6, 8 und 10. Ab vier zugleich ist es eine Stunde. Mit jeder Anzahl und jedem Tempo prüfen.
+    eines Wurfs an der Zahl der Würfe (`S.folge`), nie an der Zeit, und rückt immer zur nächsten Stelle im Uhrzeigersinn. Für Feuerwalze, Feuersturm, Mondsichel,
+    Mondsplitter und Leuchtfeuer gilt eine Regel (`sprung`, vom Nutzer, statt früher 12, 2, 4, 6, 8 und 10 Uhr): Was zugleich losgeht, steht gleichmäßig ringsum, der nächste
+    Einsatz springt in die Mitte der Lücken. Eines allein oder zwei gegenüber gehen in Schritten von 45 Grad, sonst kämen sie nie in die Schrägen. Mit jeder Anzahl und jedem Tempo prüfen.
     Die Splitter des Eispanzers und seiner Evolutionen drehen sich gar nicht (vom Nutzer): immer dieselben Richtungen, der erste nach oben. Auf Stufe 1 sind es oben, rechts, unten und links.
     Im Spiegelsaal laufen sie mit der Zauberin mit, wie die Spiegel (vom Nutzer). Jedes Muster des Kaleidoskops beginnt in derselben Stellung und ist nicht durchscheinend (vom Nutzer).
   - Klinge: Geisterklinge nah, Mondsichel fern. Die Geisterklinge hat ohne Talent höchstens zwei Klingen (vom Nutzer). Dafür wachsen ihr Bogen
