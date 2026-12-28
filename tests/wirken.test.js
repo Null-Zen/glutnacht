@@ -234,6 +234,11 @@ test('Sonnenrad und Mittagssonne: Ohne Talente eine klare Pause, mit vollen gar 
     const kurz = Math.min(...pausen), was = `${form} ${rang} ${zaubertempo} ${dauer}: ${[...pausen]}`; assert.ok(kurz > 3, was); if (zaubertempo + dauer === 0) assert.ok(kurz > 30, was); if (zaubertempo + dauer === 10) assert.equal(pausen.size, 0, was);
   }
 });
+test('Geisterklinge: Eine Klinge deckt vorn ein Drittel, zwei ab Stufe 2 auch den Rücken, auf Stufe 5 schließen sie den Kreis und treffen jeden genau einmal', () => {
+  const rundum = Array.from({ length: 24 }, (_, i) => [Math.cos(i * Math.PI / 12 + 0.05) * 95, Math.sin(i * Math.PI / 12 + 0.05) * 95]);
+  const treffer = rang => { const s = feld('geisterklinge', { rang, gegner: [[60, 0], ...rundum] }), S = s.nacht; S.W.krit = 0; S.W.zauber.geisterklinge.stoss = 0; const je = werte(s).schaden; S.takt.geisterklinge = 0; lauf(s, 0.9); return S.gegner.slice(1).map(e => Math.round(weh(e) / je)); };
+  const zahl = [1, 2, 3, 5].map(r => treffer(r).filter(n => n > 0).length); assert.deepEqual(zahl, [8, 16, 20, 24]); assert.ok(treffer(5).every(n => n === 1), 'jeden einmal: ' + treffer(5));
+});
 test('Geisterklinge und Mondsichel: Der Hieb trifft im Bogen und stößt zurück, die Sichel trifft hin und zurück', () => {
   let s = feld('geisterklinge', { rang: 1, gegner: [[70, 0, leicht], [-90, 0]] }); lauf(s, 0.6); assert.ok(weh(s.nacht.gegner[0]) > 0 && s.nacht.gegner[0].x > 80); assert.equal(weh(s.nacht.gegner[1]), 0, 'nicht hinter ihr');
   s = feld('mondsichel', { rang: 1, gegner: [[0, -120]] }); werte(s).takt = 1e3; const n = lauf(s, 3).filter(e => e.a === 'schaden').length; assert.equal(n, 2); assert.equal(s.nacht.wirkungen.length, 0, 'wieder gefangen');

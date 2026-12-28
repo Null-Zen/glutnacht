@@ -20,6 +20,7 @@
   const FAECHER = 2.6;   // so breit streuen die Mondsplitter, von der Zauberin fort
   const ZANGE = 185, WOGE = 235, SPLITTER = 330;          // so weit draußen beginnen die Wogen der Sturmflut, Tempo von Wogen und Eissplittern
   const VORHANG = { ab: 250, tempo: 115, tief: 62 };      // Polarlicht: so weit hinter ihr beginnt es, Tempo, halbe Tiefe
+  const SCHWUNG = 20;                                     // Geisterklinge: so viele Grad schwingt sie je Schritt, ein weiterer Bogen dauert also länger
   const SCHWERT = { tempo: 520, faecher: 0.17 };          // Klingensturm: Tempo, Winkel zwischen zwei Schwertern
   // Kaleidoskop: je Muster drei Kränze aus Scherben, [Abstand, um wie viel versetzt], gemessen am Umkreis und an der Lücke. SCHERBE: Größe einer jeden
   const MUSTER = [[[0.43, 0], [0.65, 0.5], [0.86, 0]], [[0.45, 0.5], [0.66, 0], [0.86, 0.5]], [[0.43, 0], [0.65, 0.25], [0.86, 0.5]], [[0.46, 0], [0.86, 0.18], [0.86, -0.18]]], SCHERBE = 0.14;
@@ -216,9 +217,10 @@
       ev.push({ a: 'strahl' });
     },
     // ---------- Klinge ----------
-    geisterklinge(S, w, id) {
+    geisterklinge(S, w, id) {   // Die erste nach dem Nächsten, die zweite nach hinten, beide im Uhrzeigersinn. Auf Stufe 5 schließt sich der Kreis
       const z = offenerStrudel(S, id) || naechste(S, 1, w.radius + 12)[0]; if (!z) return false;
-      for (let i = 0; i < w.anzahl; i++) dazu(S, 'hieb', id, { w: zu(S, z) + [0, Math.PI, Math.PI / 2, -Math.PI / 2][i % 4], seite: i % 2 ? -1 : 1, warte: i * 0.13, rest: 0.22, dauer: 0.22, los: false });
+      const n = Math.round(w.bogen / SCHWUNG), dauer = n * DT;
+      for (let i = 0; i < w.anzahl; i++) dazu(S, 'hieb', id, { w: zu(S, z) + [0, Math.PI, Math.PI / 2, -Math.PI / 2][i % 4], seite: 1, warte: i * Math.ceil(n / 2) * DT, rest: dauer, dauer, los: false });
     },
     klingensturm(S, w, id, ev) {
       const z = offenerStrudel(S, id) || naechste(S, 1, 420)[0]; if (!z) return false;
@@ -411,7 +413,7 @@
     hieb(S, p, w, ev) {
       mitgehen(S, p); if (p.los) return;
       p.los = true; ev.push({ a: 'hieb' });
-      let n = 0, x = 0, y = 0; imKreis(p.x, p.y, w.radius, e => { if (Math.abs(drehen(p.w, zu(p, e))) < 1.25 || laenge(e.x - p.x, e.y - p.y) < 28) { n++; x += e.x; y += e.y; treffen(S, e, p.id, w, ev); } });
+      let n = 0, x = 0, y = 0; imKreis(p.x, p.y, w.radius, e => { if (Math.abs(drehen(p.w, zu(p, e))) <= w.bogen * Math.PI / 360 + 1e-6 || laenge(e.x - p.x, e.y - p.y) < 28) { n++; x += e.x; y += e.y; treffen(S, e, p.id, w, ev); } });
       if (n) einschlag(S, w, p.id, x / n, y / n, n);
     },
     kranz(S, p, w, ev) {   // teil: wie weit draußen er kreist, gemessen am Umkreis

@@ -134,7 +134,7 @@
   };
   // Die Werte, mit denen ein Geist wirkt: der Grundzauber, kleiner, aber so stark, wie es zur Stufe passt
   function geistwerte(id, rang, W) {
-    const w = Zb.werte(id, Math.min(rang, Zb.REIF), W, null); w.schaden *= 0.8 * Math.pow(1.24, Math.max(0, rang - Zb.REIF)); w.radius *= 0.6;
+    const w = Zb.werte(id, Math.min(rang, Zb.REIF), W, null); w.schaden *= 0.8 * Math.pow(1.24, Math.max(0, rang - Zb.REIF)); w.radius *= 0.6; if (w.bogen) w.bogen = 180;
     for (const [k, t] of [['anzahl', 2], ['ziele', 3], ['spruenge', 2]]) if (w[k]) w[k] = Math.ceil(w[k] / t);
     return w;
   }

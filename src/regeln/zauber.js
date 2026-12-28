@@ -66,9 +66,9 @@
       zeilen: w => [[je('becken'), f0(w.schaden)], ['Fläschchen', w.anzahl], ['Umkreis', f0(w.radius)], ['Bleibt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     geisterklinge: {
-      name: 'Geisterklinge', element: 'klinge', art: 'sucht', text: 'Ein beschworenes Schwert schlägt im weiten Bogen nach dem Nächsten.',
-      werte: zauber({ schaden: 54, takt: 1.3, anzahl: 1, radius: 124, stoss: 18 }, { schaden: 20, takt: -0.1 }, { radius: 18, takt: -0.15 }, { anzahl: 1 }, { schaden: 24, radius: 8 }),
-      zeilen: w => [['Schaden', f0(w.schaden)], ['Hiebe', w.anzahl], ['Reichweite', f0(w.radius)], ['Alle', s(w.takt)]]
+      name: 'Geisterklinge', element: 'klinge', art: 'sucht', text: 'Ein beschworenes Schwert schlägt im Bogen nach dem Nächsten, ein zweites deckt dir den Rücken. Reif schließen sie den Kreis.',
+      werte: zauber({ schaden: 54, takt: 1.3, anzahl: 1, radius: 106, bogen: 120, stoss: 18 }, { anzahl: 1, takt: -0.1 }, { radius: 26, bogen: 30 }, { schaden: 20, radius: 10, takt: -0.1 }, { schaden: 24, radius: 8, bogen: 30 }),
+      zeilen: w => [['Schaden', f0(w.schaden)], ['Klingen', w.anzahl], ['Reichweite', f0(w.radius)], ['Bogen je Klinge', f0(w.bogen) + '°'], ['Alle', s(w.takt)]]
     },
     // ---------- Folgen festen Bahnen ----------
     feuerwalze: {
@@ -100,7 +100,7 @@
     eispanzer: {
       name: 'Eispanzer', element: 'eis', art: 'rund', text: 'Fängt einen Treffer ab und zerspringt. Hält er, sprengt er im selben Takt Splitter nach allen Seiten.',
       werte: zauber({ schaden: 41, takt: 3, anzahl: 4, radius: 13, dauer: 0.75, schichten: 1, starr: 0.35, langsam: 1.6 }, { anzahl: 4, takt: -0.2 }, { anzahl: 4, takt: -0.2 }, { schichten: 1 }, { schaden: 14, anzahl: 2 }),
-      zeilen: w => [['Schaden', f0(w.schaden)], ['Schichten', w.schichten], ['Splitter', w.anzahl], ['Erstarrt', s(w.starr)], ['Alle', s(w.takt)]]
+      zeilen: w => [['Schaden', f0(w.schaden)], ['Schilde', w.schichten], ['Splitter', w.anzahl], ['Erstarrt', s(w.starr)], ['Alle', s(w.takt)]]
     },
     gewitterwolke: {
       name: 'Gewitterwolke', element: 'blitz', art: 'rund', text: 'Eine Wolke zieht in weitem Kreis um dich und lässt Blitze regnen.',
@@ -151,12 +151,12 @@
     spiegelsaal: {
       name: 'Spiegelsaal', von: 'eispanzer', art: 'rund', text: 'Ein Kreis aus Spiegeln umgibt dich. An ihnen prallen Splitter ab und treffen noch einmal, und Dornen fliegen zurück.',
       werte: evolution({ schaden: 110, takt: 1.9, anzahl: 14, radius: 14, dauer: 1.15, schichten: 2, starr: 0.4, langsam: 1.6, spiegel: 1 }, { schaden: 34 }, { schaden: 20, schichten: 1 }, { anzahl: 6 }, { schaden: 80 }),
-      zeilen: w => [['Schaden', f0(w.schaden)], ['Schichten', w.schichten], ['Splitter', w.anzahl], ['Erstarrt', s(w.starr)], ['Alle', s(w.takt)]]
+      zeilen: w => [['Schaden', f0(w.schaden)], ['Schilde', w.schichten], ['Splitter', w.anzahl], ['Erstarrt', s(w.starr)], ['Alle', s(w.takt)]]
     },
     eisfestung: {
       name: 'Eisfestung', von: 'eispanzer', art: 'rund', text: 'Mit den Splittern schießt ringsum ein Wall aus dem Boden. Wer hindurch will, friert darin fest.',
       werte: evolution({ schaden: 46, takt: 2.6, anzahl: 12, radius: 13, dauer: 0.75, schichten: 2, starr: 0.6, langsam: 2, wall: 2.4, wallkreis: 150 }, { schaden: 14 }, { schaden: 8, schichten: 1 }, { wall: 0.6, anzahl: 4 }, { schaden: 36 }),
-      zeilen: w => [['Schaden', f0(w.schaden)], ['Schichten', w.schichten], ['Splitter', w.anzahl], ['Wall steht', s(w.wall)], ['Alle', s(w.takt)]]
+      zeilen: w => [['Schaden', f0(w.schaden)], ['Schilde', w.schichten], ['Splitter', w.anzahl], ['Wall steht', s(w.wall)], ['Alle', s(w.takt)]]
     },
     // ---------- Blitz ----------
     donnerkeil: {

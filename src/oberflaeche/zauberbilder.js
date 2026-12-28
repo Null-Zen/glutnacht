@@ -235,7 +235,9 @@
     }
     const GRUND = { wall(S, p, w, M, da) { if (da(p.x, p.y, p.r)) zapfen(p); } };
     // Wie weit ein Hieb gerade ausgeholt hat: [Fortschritt, von, bis, Drehsinn]
-    const schwung = (p, M) => { const q = Math.max(0, Math.min(1, 1 - (p.rest + N.DT * (1 - M.a)) / p.dauer)), von = -1.3 * p.seite; return [q, von, von + 2.6 * (1 - (1 - q) ** 2) * p.seite, p.seite < 0]; };
+    // Wo der Griff der Geisterklinge beginnt: außerhalb der Schilde des Eispanzers
+    const griff = (S, p, R) => Math.max(R * 0.3, S.panzer > 0 && !p.klein ? huelle(S.panzer - 1) * 1.12 + 5 : 0);
+    const schwung = (p, M, w) => { const q = Math.max(0, Math.min(1, 1 - (p.rest + N.DT * (1 - M.a)) / p.dauer)), b = w.bogen * Math.PI / 180, von = -b / 2 * p.seite; return [q, von, von + b * (1 - (1 - q) ** 2) * p.seite, p.seite < 0]; };
 
     // Was so lange dauert wie sein Cooldown, soll ohne Flackern dableiben: Folgt der nächste Einsatz an derselben Stelle, blendet das alte nicht aus und
     // das neue nicht ein. zuletzt: wann eine Wirkung dieser Art zu sehen war, jetzt und im Bild davor, nahtlos: welche an eine frühere anschließen
@@ -282,8 +284,8 @@
         const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a); if (da(x, y, w.radius)) flach(vollmond(p.gold), x, y, w.radius, uhr * 0.9, auftauchen(p) * beginnen(p, 5));
       },
       hieb(S, p, w, M) {   // die überstrichene Fläche. Die Klinge selbst liegt oben
-        const [q, von, bis, um] = schwung(p, M), R = w.radius; cx.save(); cx.translate(M.x, M.y); cx.rotate(p.w);
-        cx.beginPath(); cx.arc(0, 0, R, von, bis, um); cx.arc(0, 0, R * 0.52, bis, von + (bis - von) * 0.25, !um); cx.closePath();
+        const [q, von, bis, um] = schwung(p, M, w), R = w.radius; cx.save(); cx.translate(M.x, M.y); cx.rotate(p.w);
+        cx.beginPath(); cx.arc(0, 0, R, von, bis, um); cx.arc(0, 0, Math.max(R * 0.52, griff(S, p, R)), bis, von + (bis - von) * 0.25, !um); cx.closePath();
         cx.globalAlpha = 0.6 * (1 - q * q); cx.fillStyle = '#c4d4f5'; cx.fill(); cx.strokeStyle = BLEI; cx.lineWidth = 3; cx.lineJoin = 'round'; cx.stroke(); cx.restore();
       }
     };
@@ -336,8 +338,8 @@
       },
       schwert(S, p, w, M, da) { const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), s = w.radius / 19; if (da(x, y, 50)) { cx.globalAlpha = auftauchen(p, 6) * beginnen(p, 12); stDreh(B.schwert, x, y, richtung(p) + 1.571, s, s); } },
       hieb(S, p, w, M) {
-        const [q, von, bis, um] = schwung(p, M), R = w.radius; cx.save(); cx.translate(M.x, M.y); cx.rotate(p.w);
-        cx.globalAlpha = 1 - q ** 4; cx.rotate(bis); const s = R / 88; stDreh(B.schwert, R - 32 * s, 0, 1.571, s, s); cx.restore();
+        const [q, von, bis, um] = schwung(p, M, w), R = w.radius; cx.save(); cx.translate(M.x, M.y); cx.rotate(p.w);
+        cx.globalAlpha = 1 - q ** 4; cx.rotate(bis); const s = (R - griff(S, p, R)) / 62; stDreh(B.schwert, R - 32 * s, 0, 1.571, s, s); cx.restore();
       },
       kranz(S, p, w, M) {
         const g = winkel(p, M.a), q = dabei(S, p, 5, 4), r = w.radius * p.teil, s = p.teil < 1 ? B.schwert_g : B.schwert;
