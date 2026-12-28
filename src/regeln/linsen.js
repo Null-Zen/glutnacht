@@ -1,6 +1,6 @@
 // Linsen: Der Zauber bestimmt Element, Form und Bahn, die Linse, was dazu geschieht. Jeder Zauber fasst genau eine, sie gilt nur diese Nacht.
 // Nur Talente ändern den Angriff selbst (Anzahl, Schaden, Größe, Dauer, Cooldown). Eine Linse hängt am Angriff und bewirkt etwas anderes.
-// Die Mechaniken sind getrennt: Pentagramm, Sog, Geister, Aufladen und Wagnis gibt es nur hier, nie bei einem Zauber.
+// Die Mechaniken sind getrennt: Pentagramm, Sog, Geister, Explosion, Siegel, Aufladen und Wagnis gibt es nur hier, nie bei einem Zauber.
 // Manche ändern nur Werte (aendern). Andere greifen beim Wirken ein, wirken.js und nacht.js rufen dafür die Funktionen unten auf.
 (function (G) {
   'use strict';
@@ -8,6 +8,9 @@
   const KREIS = Math.PI * 2, prozent = x => Math.round(x * 100) + '\u00a0%';
   // Pentagramm und Strudel haben eigenen Schaden. Er wächst mit der Stufe so schnell wie die Zauber selbst
   const eigen = (r, W, grund) => grund * Math.pow(1.285, r - 1) * (1 + W.schaden);
+  // Die Explosion ist überall gleich stark. Wer sonst nur wenige zugleich trifft, gewönne damit zu viel, bei ihm fällt sie schwächer aus
+  const BERST = { kettenblitz: 0.3, gewitterwolke: 0.55, eispanzer: 0.5, eisfestung: 0.7, sonnenrad: 0.75, sonnenuhr: 0.6, spiegelsaal: 0.7 };
+  const SIEGEL = 5, AUFBRUCH = 0.6;   // so viele Siegel trägt ein Gegner, bis sie aufbrechen, und so viel von ihrem Schaden trifft ihn dann noch einmal
   const HOECHSTENS = { geister: 8, jaeger: 28 };   // so viele Geister der Seelenlinse und so viele Jäger insgesamt fliegen zugleich
 
   // Wo der Sog der Strudellinse wirkt, richtet sich danach, wie der Zauber seinen Ort findet. Wenige Gestalten weichen ab
@@ -38,6 +41,18 @@
       aendern(w, r, W) { w.seelentakt = 0.9 / (1 + W.zaubertempo); },
       zeilen: w => [['Höchstens alle', s(w.seelentakt)]]
     },
+    berstlinse: {
+      name: 'Berstlinse', text: 'Wen der Zauber besiegt, der zerspringt wie ein Fenster und verletzt alle ringsum.',
+      bei: () => 'Immer wieder zerspringt ein Besiegter wie ein Fenster und verletzt alle ringsum.',
+      aendern(w, r, W, form) { w.berst = eigen(r, W, 23) * (BERST[form] || 1); w.berstkreis = 86 * (1 + W.weite); w.bersttakt = 1; },
+      zeilen: w => [['Schaden', f0(w.berst)], ['Umkreis', f0(w.berstkreis)], ['Höchstens alle', s(w.bersttakt)]]
+    },
+    siegellinse: {
+      name: 'Siegellinse', text: 'Jeder Treffer brennt dem Gegner ein Siegel ein. Das fünfte lässt alle aufbrechen. Stark gegen Anführer und Wächter.',
+      bei: () => `Jeder Treffer brennt dem Gegner ein Siegel ein. Das ${['', '', '', 'dritte', 'vierte', 'fünfte', 'sechste'][SIEGEL]} lässt alle aufbrechen und trifft ihn schwer.`,
+      aendern(w) { w.siegel = AUFBRUCH; },
+      zeilen: w => [['Siegel', SIEGEL], ['Aufbruch', prozent(w.siegel) + ' ihres Schadens']]
+    },
     glutlinse: {
       name: 'Glutlinse', text: 'Glut lädt den Zauber auf. Ein roter Stein entfesselt ihn gleich dreimal.', bei: () => 'Jede Glut, die du aufhebst, lädt ihn auf. Ein roter Stein entfesselt ihn gleich dreimal.',
       aendern(w) { w.lade = 0.07; },
@@ -65,10 +80,10 @@
   function aufgesammelt(S, rot) {
     for (const id in S.W.zauber) { const w = S.W.zauber[id]; if (!w.lade || S.takt[id] == null) continue; if (rot) { S.nach[id] = (S.nach[id] || 0) + 2; S.takt[id] = 0; } else S.takt[id] -= w.takt * w.lade; }
   }
-  // Pentagramm und Strudel haben ihren eigenen Takt, S.seelen zählt die Schritte bis zum nächsten Geist
+  // Pentagramm, Strudel und Explosion haben ihren eigenen Takt, S.seelen zählt die Schritte bis zum nächsten Geist
   function nebenher(S, w, id) {
     if (S.seelen[id] > 0) S.seelen[id]--;
-    if (w.bann || w.strudel) { const k = 'linse:' + id; S.takt[k] = Math.max(-2, (S.takt[k] == null ? 1.5 : S.takt[k]) - DT); }
+    if (w.bann || w.strudel || w.berst) { const k = 'linse:' + id; S.takt[k] = Math.max(-2, (S.takt[k] == null ? 1.5 : S.takt[k]) - DT); }
   }
 
   // ---------- Bannlinse ----------
@@ -132,8 +147,29 @@
   }
   function geistWirkt(S, id, z, ev) { const w = S.W.geist[id]; if (w) GEIST[id].los(S, w, id, z.x, z.y, Math.atan2(z.y - S.y, z.x - S.x), 1 + S.W.dauer, z, ev); }
 
+  // ---------- Berstlinse ----------
+  // Ist der Takt um, zerspringt der Nächste, den der Zauber besiegt, wenn jemand nahe genug steht. Wer so stirbt, zerspringt nicht auch noch
+  function bersten(S, e) {
+    const id = e.von, w = S.W.zauber[id], k = 'linse:' + id; if (!w || !w.berst || e.geborsten || S.takt[k] > 0) return;
+    let da = 0; imKreis(e.x, e.y, w.berstkreis, g => { if (g.leben > 0) da++; }); if (!da) return;
+    S.takt[k] = w.bersttakt; G.Wirken.dazu(S, 'berst', id, { x: e.x, y: e.y, r: w.berstkreis, rest: 0.1, dauer: 0.1 });
+  }
+
+  // ---------- Siegellinse ----------
+  // e.siegel: je Zauber, wie viele Siegel der Gegner trägt und wie viel Schaden darin steckt
+  function siegeln(S, e, menge, w, id, ev) {
+    if (e.leben <= 0) return;
+    const l = e.siegel || (e.siegel = {}), a = l[id] || (l[id] = [0, 0]); a[0]++; a[1] += menge; if (a[0] < SIEGEL) return;
+    delete l[id]; ev.push({ a: 'siegel', x: e.x, y: e.y, r: e.r, id }); F.schaden(S, e, a[1] * w.siegel / (S.segen.wut ? 1.5 : 1), id, ev, { nach: true });
+  }
+
   // ---------- Was sie ins Feld setzen ----------
   const LAUF = {
+    berst(S, p, w, ev) {   // glüht kurz auf, dann fliegen die Scherben
+      if (p.rest > 0) return;
+      imKreis(p.x, p.y, p.r, e => { if (e.leben <= 0) return; F.schaden(S, e, w.berst || 0, p.id, ev, { wirkt: w, x: p.x, y: p.y }); if (e.leben <= 0) e.geborsten = true; });
+      ev.push({ a: 'berst', x: p.x, y: p.y, r: p.r, id: p.id });
+    },
     bann(S, p, w, ev) {   // zeichnet sich erst in den Boden und bricht dann aus
       if (p.folgt) { p.x = S.x; p.y = S.y; }
       if (p.rest > 0) return;
@@ -147,5 +183,5 @@
     }
   };
 
-  G.Linsen = { LINSEN, LISTE, LAUF, GEIST, HOECHSTENS, offen, sogart, reichweite, tempo, pause, aufgesammelt, nebenher, einschlag, offenerStrudel, tragen, strudeln, geistwerte, beseelen, geistWirkt };
+  G.Linsen = { LINSEN, LISTE, LAUF, GEIST, HOECHSTENS, SIEGEL, offen, sogart, reichweite, tempo, pause, aufgesammelt, nebenher, einschlag, offenerStrudel, tragen, strudeln, geistwerte, beseelen, geistWirkt, bersten, siegeln };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

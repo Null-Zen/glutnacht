@@ -41,6 +41,31 @@
         vieleck(x, l); x.fillStyle = SPLITTER[f][(i + k) % 3]; x.fill(); x.lineWidth = 3.4 - k * 0.35; x.stroke();
       }
     });
+    // Berstlinse: ein Fenster, das von der Mitte aus in Scherben springt. Der äußere Rand ist der Umkreis, in dem es verletzt
+    const berstbild = f => vorrat('berst' + f, 212, 212, x => {
+      x.globalAlpha = 0.22; x.fillStyle = FENSTERLICHT[f]; x.beginPath(); x.arc(0, 0, 98, 0, VOLL); x.fill(); x.globalAlpha = 1; x.strokeStyle = BLEI;
+      const rand = (i, k) => { const a = (i + (k % 2) * 0.5 + 0.18 * Math.sin(i * 7 + k * 3)) / 11 * VOLL, r = [0, 26, 60, 99][k]; return [Math.cos(a) * r, Math.sin(a) * r]; };
+      for (let k = 1; k < 4; k++) for (let i = 0; i < 11; i++) {   // je Ring elf Scherben, nach außen größer und mit Lücken dazwischen
+        const l = k === 1 ? [[0, 0], rand(i, 1), rand(i + 1, 1)] : k === 2 ? [rand(i, 1), rand(i + 1, 1), rand(i, 2)] : [rand(i, 2), rand(i, 3), rand(i + 1, 3)], m = l.reduce((s, p) => [s[0] + p[0] / 3, s[1] + p[1] / 3], [0, 0]);
+        vieleck(x, l.map(p => [m[0] + (p[0] - m[0]) * 0.86, m[1] + (p[1] - m[1]) * 0.86])); x.fillStyle = k === 1 ? '#fff8e0' : SPLITTER[f][(i + k) % SPLITTER[f].length]; x.fill(); x.lineWidth = 2.6; x.stroke();
+      }
+      x.strokeStyle = FENSTERLICHT[f]; x.lineWidth = 2.5; x.beginPath(); x.arc(0, 0, 98, 0, VOLL); x.stroke();
+    });
+    // Siegellinse: Fünf Glasstücke im Kreis, dem Gegner auf den Leib gebrannt. n davon leuchten
+    const siegelbild = (f, n) => vorrat('siegel' + f + n, 40, 40, x => {
+      const N = Ln.SIEGEL, ort = (a, r) => { const w = a / N * VOLL - 1.5708; return [Math.cos(w) * r, Math.sin(w) * r]; };
+      x.globalAlpha = 0.55; x.fillStyle = BLEI; x.beginPath(); x.arc(0, 0, 17, 0, VOLL); x.fill(); x.globalAlpha = 1;
+      for (let i = 0; i < N; i++) {
+        vieleck(x, [ort(i - 0.42, 15), ort(i, 17.5), ort(i + 0.42, 15), ort(i + 0.36, 6), ort(i - 0.36, 6)]); x.fillStyle = i < n ? FENSTERLICHT[f] : '#2b2740'; x.fill(); x.strokeStyle = BLEI; x.lineWidth = 2; x.stroke();
+        if (i < n) { const [a, b] = ort(i, 11.5); x.fillStyle = '#fff8e0'; x.beginPath(); x.arc(a, b, 2.2, 0, VOLL); x.fill(); }
+      }
+    });
+    const siegelgroesse = e => e.elite || e.art === 'engel' ? Math.max(0.85, e.r / 26) : Math.max(0.42, e.r / 36);
+    // x, y: Mitte der Figur. Trägt er Siegel mehrerer Zauber, sieht man die, von denen am meisten da sind
+    function siegel(e, x, y) {
+      let id = '', n = 0; for (const k in e.siegel) if (e.siegel[k][0] > n) { id = k; n = e.siegel[k][0]; } if (!n) return;
+      const g = siegelgroesse(e); stDreh(siegelbild(G.Zauber.ZAUBER[id].element, n), x, y, 0, g, g);
+    }
     // Rosette, die bei einer Evolution unter der Zauberin aufblüht
     const rosette = f => vorrat('rosette' + f, 212, 212, x => { scheiben(x, 66, 98, 24, SPLITTER[f].concat('#ffcf45'), 0, 3.4); blaetter(x, 30, 72, 12, SPLITTER[f], 0.13, 0.95); scheiben(x, 12, 32, 12, GOLD, 0, 2.6); goldrand(x, 99); });
     // glühendes Glas unter den Flammen: unregelmäßige Scherben, damit eine Spur nicht wie eine Kette aus Rädern aussieht
@@ -379,6 +404,14 @@
       dornbruch(e) { splittern(e.x, e.y, SPLITTER.eis, 5, 150, 6); },   // ein Dorn zerspringt am Eis
       einschlag(e) { dazu(e.gross ? 0.42 : 0.3, q => flach(knall(e.gross ? 1 : 0), e.x, e.y, e.r * (0.5 + 0.5 * Math.min(1, q * 4)), e.x, 0.95 * (1 - q * q)), true); },
       bann(e) { const b = drudenfuss(elementVon(e)); dazu(0.3, q => flach(b, e.x, e.y, e.r, 0, 1 - q), true); },
+      berst(e) {
+        const f = elementVon(e), b = berstbild(f); dazu(0.34, q => flach(b, e.x, e.y, e.r * (0.45 + 0.55 * Math.min(1, q * 3.2)), e.x, 0.9 * (1 - q * q)), true);
+        splittern(e.x, e.y, SPLITTER[f], 7, e.r * 2.6, 7);
+      },
+      siegel(e) {   // die fünf Siegel springen auseinander
+        const f = elementVon(e), b = siegelbild(f, Ln.SIEGEL), g = siegelgroesse(e); dazu(0.32, q => { const s = g * (1 + 1.5 * (1 - (1 - q) ** 2)); cx.globalAlpha = 1 - q * q; stDreh(b, e.x, e.y, q * 0.5, s, s); });
+        splittern(e.x, e.y, SPLITTER[f], 5, 170, 7);
+      },
       bruch(e) { dazu(0.4, q => { flach(schollen(), e.x, e.y, e.r, e.x, 0.8 * (1 - q)); for (let i = 0; i < 24; i++) { const a = i / 24 * VOLL + e.x, r = e.r * (0.2 + (i % 4) * 0.2 + 0.14 * q); cx.globalAlpha = 1 - q * q; stDreh(B.scherbe, e.x + Math.cos(a) * r, e.y + Math.sin(a) * r, a + q * 2, 1.7, 1.7); } }, true); },
       zusammen(e) {   // zwei Wogen schlagen zusammen: Tropfen spritzen flach auseinander, so weit der Schlag trifft
         dazu(0.32, q => { const k = 1 - (1 - q) ** 2; cx.globalAlpha = 0.95 * (1 - q * q); kreis(e.x, e.y, e.r * (0.3 + 0.64 * k), ['#d9fff6', '#7df0d6', '#2bc4a6'], 22, 1.2, q); kreis(e.x, e.y, e.r * (0.12 + 0.45 * k), ['#7df0d6', '#d9fff6', '#1fae94'], 13, 1, q); cx.globalAlpha = 1; }, true);
@@ -389,6 +422,6 @@
         splitterring(S.x, S.y, 260, SPLITTER[e.element], 1, 46); splittern(S.x, S.y, SPLITTER[e.element].concat('#ffcf45'), 40, 330, 10); beben(7);
       }
     };
-    return { jetzt, malen, huelle, GRUND, UNTEN, BODEN, HOCH, OBEN, EREIGNIS, SCHEIN };
+    return { jetzt, malen, huelle, siegel, GRUND, UNTEN, BODEN, HOCH, OBEN, EREIGNIS, SCHEIN };
   };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

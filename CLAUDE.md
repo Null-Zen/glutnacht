@@ -46,15 +46,17 @@
   das, was er nicht trifft, kümmert sich ein anderer Zauber. Kein langer Vorgang, der die ganze Aufmerksamkeit braucht. Heilung ist
   erlaubt, Abprallen nur, wenn es zum Thema passt.
 - **Linsen und Zauber sind getrennt:** Der Zauber bestimmt Element, Ort und Schaden. Die Linse (`src/regeln/linsen.js`) bestimmt, was
-  dazu geschieht: Bann schleudert fort, Strudel zieht heran, Seelen wirken ihn am Gegner noch einmal, Glut antwortet
-  aufs Sammeln, Wagnis auf wenig Leben. Kein Zauber und keine Evolution tut, was eine Linse tut.
+  dazu geschieht: Bann schleudert fort, Strudel zieht heran, Seelen wirken ihn am Gegner noch einmal, Berst lässt Besiegte
+  zerspringen, Siegel sammeln Treffer an einem Gegner und brechen auf, Glut antwortet aufs Sammeln, Wagnis auf wenig Leben. Kein Zauber und keine Evolution tut, was eine Linse tut.
   Eine Linse wirkt nie neben dem Zauber her, sie greift in seinen Ablauf ein. `bei` sagt auf der Karte, was sie in dieser Gestalt tut.
 - **Nur Talente ändern den Angriff selbst (vom Nutzer):** Anzahl, Schaden, Größe, Dauer und Cooldown kommen nie aus einer Linse. Linsen sind zusätzliche
   Effekte. Sie hängen am Angriff, bewirken aber etwas ganz anderes. Darum gibt es keine Sammel-, Streu- und Zwillingslinse mehr. Ein Test prüft es.
   Grenzfall, noch offen: Glut- und Wagnislinse lassen ihren Zauber je nach Spielweise öfter wirken.
-- **Ein Linsenplatz je Zauber**, nur für diese Nacht. Jede der fünf passt in jeden Zauber, eine neue ersetzt die alte. Entwickelt er sich,
+- **Ein Linsenplatz je Zauber**, nur für diese Nacht. Jede der sieben passt in jeden Zauber, eine neue ersetzt die alte. Entwickelt er sich,
   bleibt sie darin. In der Testphase liegen alle von Anfang an in Truhen (vom Nutzer). Später verdient man sich manche durch Taten (`ab`), nie für Gold.
 - **Keine Linse darf zur Pflichtwahl werden (vom Nutzer).** Bei jeder neuen oder geänderten Linse über alle Zauber und Stufen vergleichen.
+  Die Berstlinse zündet höchstens einmal je Sekunde, und eine Explosion löst keine weitere aus (vom Nutzer). Wo ein Zauber sonst nur wenige zugleich trifft, ist sie
+  schwächer (`BERST`). Die Siegellinse ist ihr Gegenstück: stark gegen einen, wenig gegen viele.
 - **Stufen (vom Nutzer):** Ein Zauber geht von Stufe 1 bis 5, dann ist er reif. Seine Evolution beginnt auf Stufe 6 und geht bis 10 (`REIF`, `HOECHSTRANG`).
   Im Spiel heißt es Stufe, im Code `rang` und `raenge`, denn `stufe` ist dort die Zahl der Aufstiege. Nur Talente haben auch im Spiel Ränge.
   Keine Evolution darf auf Stufe 6 schwächer sein als ihr Zauber auf Stufe 5, ein Test prüft das.

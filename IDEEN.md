@@ -31,12 +31,10 @@ Besprochen, aber noch nicht gebaut.
   Nacht, nur neue Zauber beim Aufstieg und Linsen in Truhen, nie Evolutionen. Sofort liegt eine andere Karte da. Mehr davon höchstens über ein Talent.
 - **Neue Linsen (vom Nutzer, 28.12.2026):** Sammel-, Streu- und Zwillingslinse sind fort, dafür kommen ein paar neue. Es sind zusätzliche Effekte, die am Angriff
   hängen und etwas ganz anderes bewirken. Den Angriff selbst ändern nur Talente. In der Testphase liegen alle gleich in Truhen, Herausforderungen kommen später.
-  - Detonationslinse (Idee des Nutzers, noch nicht freigegeben): Wen der Zauber mit dieser Linse besiegt, der explodiert und verletzt alle in der Nähe. Ein Versuch
-    zeigte: Ungebremst ist sie die stärkste von allen. Vorschlag: höchstens etwa eine Explosion je Sekunde, und eine Explosion löst keine weitere aus.
+  Gebaut sind Berstlinse (Idee des Nutzers) und Siegellinse. Beobachten: Nimmt man eine davon immer oder nie?
   - Elementlinse (Idee des Nutzers, offen): mehr Schaden für ein Element. Haken: Schaden ändern nur Talente, und Zauber stärken sich nie gegenseitig. Andere
     Fassung: Sie verstärkt, was das Element tut. Feuer brennt länger und springt über, Frost hält länger fest. Dem Licht fehlt dafür noch eine eigene Wirkung.
   Weitere Vorschläge, noch nicht freigegeben:
-  - Siegellinse, gegen Bosse: Jeder Treffer brennt ein Siegel ein. Sind genug beisammen, brechen sie auf und treffen schwer.
   - Bekehrungslinse, gegen Mengen: Manche Getroffene kämpfen für ein paar Sekunden auf der eigenen Seite und zerfallen dann zu Licht.
   - Fadenlinse: Verbindet Getroffene mit Lichtfäden. Was einen trifft, spüren die anderen zum Teil mit.
   - Erntelinse: Besiegte lassen manchmal eine Glut fallen, die von selbst zur Zauberin fliegt. Braucht eine Obergrenze, sonst wird sie zur Pflichtwahl.

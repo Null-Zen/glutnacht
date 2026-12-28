@@ -110,6 +110,7 @@
     ev.push({ a: 'schaden', x: e.x, y: e.y - e.r, n: Math.max(1, Math.round(menge)), k: krit, farbe });
     const w = m.wirkt || werte;
     if (w && !m.nach) wirken(S, e, menge, w, von, ev, m);
+    if (werte && werte.siegel && !m.nach) G.Linsen.siegeln(S, e, menge, werte, von, ev);
   }
   // Was ein Treffer außer Schaden anrichtet
   function wirken(S, e, menge, w, von, ev, m) {

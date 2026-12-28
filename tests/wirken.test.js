@@ -334,6 +334,27 @@ test('Seelenlinse: Immer wieder steigt ein Besiegter auf und wirkt den Zauber be
   // Nur alle Sekunde einer, auch wenn viele fallen
   const v = feld('kettenblitz', { linse: 'seelenlinse', gegner: [[200, 0]] }); let n = 0; for (let i = 0; i < 150; i++) { Object.assign(N.gegnerNeu(v.nacht, 'daemon', 120, 0), { leben: 0, von: 'kettenblitz' }); n += N.schritt(v, ruhe).filter(e => e.a === 'seele').length; v.nacht.erf = 0; assert.ok(v.nacht.wirkungen.filter(p => p.wirkt).length <= Ln.HOECHSTENS.geister); } assert.ok(n >= 5 && n <= 6, String(n));
 });
+test('Berstlinse: Wen der Zauber besiegt, der zerspringt und verletzt alle ringsum, höchstens einer je Sekunde und nie der Nächste durch ihn', () => {
+  for (const form of ALLE) {
+    const id = Zb.grundzauber(form), s = feld(form, { linse: 'berstlinse', gegner: [[400, 0, { leben: 0, von: id }], [440, 0], [440, 40, { leben: 1 }], [470, 40], [600, 0]] }), S = s.nacht, w = werte(s); S.takt[id] = 1e4; S.takt['linse:' + id] = 0; S.panzer = 0;
+    S.wirkungen = []; const weite = w.berstkreis; assert.ok(weite > 80 && weite < 95); const ev = lauf(s, 0.9), b = ev.filter(e => e.a === 'berst'); assert.equal(b.length, 1, form + ': nur einer'); assert.equal(b[0].x, 400);
+    assert.ok(Math.abs(weh(S.gegner[0]) - w.berst) < w.berst * 0.6 + 1, form + ' trifft'); assert.equal(weh(S.gegner[S.gegner.length - 1]), 0, form + ': so weit reicht es nicht'); assert.ok(!S.gegner.some(e => e.x === 440 && e.y === 40), form + ': der Schwache fällt, zerspringt aber nicht'); assert.equal(Object.keys(S.schadenNach).join(), id);
+  }
+  // Auch wenn ständig welche fallen: eine je Sekunde. Fremde Tote und Tote ohne Nachbarn zählen nicht
+  const oft = (von, x, linse = 'berstlinse') => { const v = feld('kettenblitz', { linse, gegner: [[200, 0]] }); v.nacht.takt.kettenblitz = 1e4; let n = 0; for (let i = 0; i < 300; i++) { Object.assign(N.gegnerNeu(v.nacht, 'daemon', x, 0), { leben: 0, von }); n += N.schritt(v, ruhe).filter(e => e.a === 'berst').length; v.nacht.erf = 0; } return n; };
+  const n = oft('kettenblitz', 150); assert.ok(n >= 8 && n <= 10, String(n)); assert.equal(oft('vergeltung', 150), 0); assert.equal(oft('kettenblitz', 400), 0, 'niemand steht daneben'); assert.equal(oft('kettenblitz', 150, null), 0);
+  const feuer = feld('feuerball', { linse: 'berstlinse', gegner: [[400, 0, { leben: 0, von: 'feuerball' }], [440, 0]] }); feuer.nacht.takt['linse:feuerball'] = 0; feuer.nacht.takt.feuerball = 1e4; lauf(feuer, 0.3); assert.ok(feuer.nacht.gegner[0].brand > 0, 'trägt das Element');
+});
+test('Siegellinse: Jeder fünfte Treffer lässt die Siegel aufbrechen und wiederholt einen Teil ihres Schadens', () => {
+  const s = feld('kettenblitz', { rang: 1, linse: 'siegellinse', gegner: [[100, 0]] }), S = s.nacht, w = werte(s), e = S.gegner[0]; S.takt.kettenblitz = 1e4;
+  const schlag = () => { const ev = []; F.treffen(S, e, 'kettenblitz', w, ev); return ev; };
+  for (let i = 1; i < Ln.SIEGEL; i++) { const ev = schlag(); assert.ok(!ev.some(x => x.a === 'siegel')); assert.equal(e.siegel.kettenblitz[0], i); } const vorher = weh(e), ev = schlag(), treffer = weh(e) - vorher;
+  assert.equal(ev.filter(x => x.a === 'siegel').length, 1); assert.ok(Math.abs(weh(e) - 5 * w.schaden * 1.6) < 1e-6, String(weh(e))); assert.ok(treffer > w.schaden * 3.9); assert.deepEqual(e.siegel, {}, 'danach von vorn');
+  // Wut verdoppelt sich dabei nicht
+  const z = feld('kettenblitz', { rang: 1, linse: 'siegellinse', gegner: [[100, 0]] }); z.nacht.segen.wut = 9; for (let i = 0; i < 5; i++) F.treffen(z.nacht, z.nacht.gegner[0], 'kettenblitz', werte(z), []); assert.ok(Math.abs(weh(z.nacht.gegner[0]) - 5 * w.schaden * 1.6 * 1.5) < 1e-6, String(weh(z.nacht.gegner[0])));
+  // Jeder Zauber zählt seine eigenen Siegel, in jeder Gestalt brechen sie auf, auch am Endgegner
+  for (const form of ALLE) { const q = feld(form, { linse: 'siegellinse', gegner: [[60, 0], [0, 60], [-60, 0], [0, -60], [150, 0], [0, -150], [185, 0], [0, 185]].map(([x, y]) => [x, y, { art: 'engel', r: 36 }]) }), alt = G.KI.gegner.engel; G.KI.gegner.engel = () => [0, 0]; try { assert.ok(lauf(q, 25).some(x => x.a === 'siegel'), form); } finally { G.KI.gegner.engel = alt; } }
+});
 test('Die Wagnislinse wirkt öfter, je weniger Leben da ist', () => {
   const hiebe = (linse, teil) => { const q = feld('geisterklinge', { rang: 1, linse, gegner: [[60, 0]] }); return lauf(q, 20, Q => { Q.leben = Q.W.leben * teil; Q.gegner[0].x = 60; }).filter(e => e.a === 'hieb').length; }, ohne = hiebe(null, 1);
   assert.equal(hiebe(null, 0.1), ohne); const w = [1, 0.5, 0.05].map(t => hiebe('wagnislinse', t) / ohne); assert.ok(Math.abs(w[0] - 1) < 0.06 && Math.abs(w[1] - 1.6) < 0.12 && w[2] > 1.95, w.join());

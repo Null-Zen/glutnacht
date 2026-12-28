@@ -210,6 +210,8 @@
     bannlinse: () => linse(24, 24, 21, '#ff8a6a', '#c21f45', '#8a1745') + drudenfuss(24, 24, 14, '#ffe08a', 2.4),
     strudellinse: () => linse(24, 24, 21, '#5fd0ff', '#2457c9', '#1a3d8f') + glas(wirbel(24, 24, 14.5, 3, ['#f2fdff', '#8fe4ff', '#c9b8ff']), 2.6, 1),
     seelenlinse: () => linse(24, 24, 21, '#8a6bff', '#5a45d0', '#3d2f95') + geist(24, 24, 0.86),
+    berstlinse: () => linse(24, 24, 21, '#ffe08a', '#f0a92c', '#c9681a') + glas([['#fff8e0', '24,24 21,10 28,11'], ['#ffb52e', '24,24 34,13 37,19'], ['#fff8e0', '24,24 38,26 35,32'], ['#ff7a1c', '24,24 28,38 22,37'], ['#fff8e0', '24,24 15,36 11,31'], ['#ff7a1c', '24,24 10,23 13,16']], 2.6, 1),
+    siegellinse: () => linse(24, 24, 21, '#5fe0b4', '#1fae94', '#0f6e62') + glas([0, 1, 2, 3, 4].map(i => { const p = (a, r) => { const w = (a / 5 - 0.25) * 2 * Math.PI; return (24 + Math.cos(w) * r).toFixed(1) + ',' + (24 + Math.sin(w) * r).toFixed(1); }; return [i % 2 ? '#fff3b8' : '#ffcf45', [p(i - 0.4, 14), p(i, 15.5), p(i + 0.4, 14), p(i + 0.36, 7.5), p(i - 0.36, 7.5)].join(' ')]; }), 2.6, 1),
     glutlinse: () => linse(24, 24, 21, '#ff8a6a', '#e8480f', '#8a240b') + glas(flamme(24, 25, 0.92, '#fff3b8', '#ffb52e', '#ff6a1f'), 3.2, 1.2),
     wagnislinse: () => linse(24, 24, 21, '#5a2338', '#3a1426', '#2a0d1c') + '<g transform="translate(9.6 10) scale(.6)">' + herz('#ff8a9c', '#ff3b57', '#c21f45', '#8a1745') + '</g><path d="M25 13L20 22L27 25L22 35" fill="none" stroke="' + BLEI + '" stroke-width="5" stroke-linejoin="round"/><path d="M25 13L20 22L27 25L22 35" fill="none" stroke="#ffe08a" stroke-width="2" stroke-linejoin="round"/>',
     '*zauber': () => herz('#ffb52e', '#ff8a2b', '#ff5a1a', '#c92f10'),
