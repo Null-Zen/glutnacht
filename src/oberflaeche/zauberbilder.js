@@ -148,8 +148,15 @@
     const SONNE = ['#ffd978', '#f5b02e'], MITTAG = ['#ffb52e', '#f07a1f'], LASER = ['#fff6c9', '#ffe97a'], drehung = p => p.aw == null ? 0 : p.w - p.aw, winkel = (p, a) => p.w - drehung(p) * (1 - a);
     // Lichtkegel des Leuchtfeuers, so breit wie sein Schaden: innen weiß, außen bernstein, und Ringe aus hellem Glas laufen darin nach außen.
     // auf: wie weit er offen ist, blitz: wie weiß er gerade aufflammt
-    // LAMPE: so weit draußen beginnt der Kegel im Bild, außerhalb aller Hüllen des Eispanzers und des Lebensbalkens. Weh tut er schon von ihr an
-    const LAMPE = 86;
+    // LAMPE: so weit draußen beginnt der Kegel im Bild, außerhalb der Hüllen des Eispanzers und des Lebensbalkens. Weh tut er schon von ihr an
+    let LAMPE = 70;
+    // Der Platz der Zauberin: So weit um sie herum bleibt das Bild anderer Zauber frei. Ohne Hüllen beginnen Strahlen dicht bei ihr, mit Hüllen oder der Rüstung der
+    // Vergeltungslinse außerhalb davon. Kommt oder geht eine Hülle, gleitet er, damit nichts springt. Auf den Schaden hat das keinen Einfluss
+    const huellen = S => S.panzer > 0 ? huelle(S.panzer - 1) * 1.12 : 33, platzVon = S => huellen(S) + (Ln.inNot(S) ? 24 : 11);
+    let platz = 44, vorhin = 0;
+    function platzNeu(S) { const dt = Math.max(0, Math.min(0.1, uhr - vorhin)); vorhin = uhr; platz += (platzVon(S) - platz) * Math.min(1, dt * 14); LAMPE = Math.max(70, platz + 18); }
+    // Ihre Fläche mit allen Hüllen, die Explosionen über den Gegnern aussparen
+    const flaeche = (S, x, y) => { const h = S.panzer > 0 ? huelle(S.panzer - 1) + 3 : 0; cx.ellipse(x, y, Math.max(25, h), Math.max(36, h * 1.12), 0, 0, VOLL); };
     function lichtkegel(x, y, r, w, auf, a, weiss) {
       const bis = Wi.bisZumRand(r) + 60, h = d => Wi.kegel(w, d) * auf, keil = (t, d) => vieleck(cx, [[LAMPE, -h(LAMPE) * t - d], [bis, -h(bis) * t - d], [bis, h(bis) * t + d], [LAMPE, h(LAMPE) * t + d]]);
       cx.save(); cx.translate(x, y); cx.rotate(r); cx.globalAlpha = a;
@@ -237,9 +244,9 @@
         const x = p.folgt ? M.x : p.x, y = p.folgt ? M.y : p.y; if (!da(x, y, p.r)) return;
         const q = auftauchen(p, 4) * beginnen(p, 5), f = elementVon(p); flach(strudelbild(f), x, y, p.r * (0.7 + 0.3 * q), uhr * 5, (p.folgt ? 0.32 : 0.75) * q);
       },
-      rad(S, p, w, M) {   // geht auf, dreht sich und verblasst, außer das nächste schließt direkt an. Zu sehen ist es erst außerhalb der Hüllen des Eispanzers
+      rad(S, p, w, M) {   // geht auf, dreht sich und verblasst, außer das nächste schließt direkt an. Zu sehen ist es erst außerhalb des Platzes der Zauberin
         const q = dabei(S, p, 4, 2), g = winkel(p, M.a), sonne = w.form === 'mittagssonne' && !p.klein; if (sonne && gleiche(S, p)[0] === p) flach(sonnenbild(), M.x, M.y, w.radius * (0.7 + 0.3 * (nahtlos.get(p) ? 1 : beginnen(p, 4))), -g * 0.5, 0.72 * nurEiner(S, p, 4, 2));
-        for (let i = 0; i < w.anzahl; i++) band(M.x, M.y, g + i / w.anzahl * VOLL, p.klein ? 4 : sonne ? 78 : 82, w.radius * (sonne ? 0.8 : 1), sonne ? 7 : 9, sonne ? MITTAG : SONNE, 0.9 * q, false, !p.klein);
+        for (let i = 0; i < w.anzahl; i++) band(M.x, M.y, g + i / w.anzahl * VOLL, p.klein ? 4 : platz + 13, w.radius * (sonne ? 0.8 : 1), sonne ? 7 : 9, sonne ? MITTAG : SONNE, 0.9 * q, false, !p.klein);
       },
       muster(S, p, w, M) {   // Kaleidoskop: Die Scherben fügen sich von innen nach außen und klappen am Ende wieder zu
         const g = winkel(p, M.a); for (const [a, d, r, k] of Wi.scherben(p, w, g)) { const q = grenze((p.dauer - p.rest) * 6 - k * 0.6) * grenze(p.rest * 5 - (2 - k) * 0.4); if (q <= 0) continue; cx.globalAlpha = q; const s = r / 100 * 1.12; stDreh(raute(SCHERBENFARBE[p.nummer]), M.x + Math.cos(a) * d, M.y + Math.sin(a) * d, a, s, s * (0.2 + 0.8 * q)); }
@@ -250,7 +257,7 @@
           const k = grenze(t / laden), auf = t < laden ? 0.04 + 0.16 * k * k : Math.min(grenze(0.2 + (t - laden) * 9), 0.55 + 0.45 * q);
           lichtkegel(M.x, M.y, p.w, w, auf, t < laden ? 0.3 + 0.5 * k : q, grenze(1 - (t - laden) * 7) * (t < laden ? 0 : 1)); lampe(M.x, M.y, p.w, t < laden ? k * k : 1, Math.min(k * 3, q)); return;
         }
-        const weit = grenze(t * 12 + 0.25), K = Wi.KRISTALL, x = M.x + Math.cos(p.w) * K, y = M.y + Math.sin(p.w) * K; band(M.x, M.y, p.w, 70, K, w.radius * 0.7, LASER, q);
+        const weit = grenze(t * 12 + 0.25), K = Wi.KRISTALL, x = M.x + Math.cos(p.w) * K, y = M.y + Math.sin(p.w) * K; band(M.x, M.y, p.w, platz, K, w.radius * 0.7, LASER, q);
         for (let i = 0; i < w.anzahl; i++) { const f = PRISMA[i % 5]; band(x, y, Wi.faecher(p, w, i), 16, (Wi.bisZumRand(Wi.faecher(p, w, i)) - K + 40) * weit, w.radius * 0.8, [f, f], 0.92 * q); }
       }
     };
@@ -351,6 +358,7 @@
       ball(S, p, w, M, da) {
         const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a); if (!da(x, y, 60)) return;
         const g = Math.atan2(p.zy - p.y, p.zx - p.x), h = Math.sin(Math.PI * (1 - p.rest / p.dauer)) * 26, evo = w.vogel && !p.klein;
+        if (evo) cx.globalAlpha = grenze((Math.hypot(x - M.x, y - M.y) - 20) / 24);   // der große Vogel wird erst neben der Zauberin sichtbar, sonst verdeckt er sie
         if (evo) stDreh(B.vogel, x, y - h, g, 1.25, 1.05 + 0.25 * Math.sin(uhr * 18)); else stDreh(B.ball, x, y - h, uhr * 9, 1, 1);
       },
       stern(S, p, w) {
@@ -372,7 +380,7 @@
         cx.restore();
       },
       sonne(S, p, w, M, da) {   // außerhalb der Hüllen des Eispanzers geht jede auf, rollt über den Himmel und zieht hinaus
-        const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), k = w.radius * 1.15 / 100, frei = p.klein ? auftauchen(p, 6) : grenze((Math.hypot(x - M.x, y - M.y) - 62 - k * 100) / 12); if (!frei || !da(x, y, 40)) return;
+        const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), k = w.radius * 1.15 / 100, frei = p.klein ? auftauchen(p, 6) : grenze((Math.hypot(x - M.x, y - M.y) - platz + 4 - k * 100) / 12); if (!frei || !da(x, y, 40)) return;
         cx.globalAlpha = frei; stDreh(kleinesonne(Math.min(4, p.nummer)), x, y, uhr * 4 + p.nummer, k, k);
       },
       schwert(S, p, w, M, da) { const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), s = w.radius / 19; if (da(x, y, 50)) { cx.globalAlpha = auftauchen(p, 6) * beginnen(p, 12); stDreh(B.schwert, x, y, richtung(p) + 1.571, s, s); } },
@@ -395,6 +403,7 @@
       }
     };
     function malen(ebene, S, M, da) {
+      if (ebene === UNTEN) platzNeu(S);
       if (ebene === UNTEN && Ln.inNot(S)) ruesten(S, M.x, M.y, 1.2 * Math.sin(uhr * 7), 0.95);   // die Rüstung der Vergeltungslinse, solange sie wirkt
       if (ebene === UNTEN) for (const id in S.W.zauber) { const w = S.W.zauber[id]; if (STETS[w.form]) STETS[w.form](S, w, M); }
       for (const p of S.wirkungen) {
@@ -417,7 +426,9 @@
         dazu(0.28, q => { cx.globalAlpha = 1 - q; blitzen(p); }); dazu(0.36, q => flach(blitzstern(), e.x, e.y, e.r * (0.7 + 0.3 * Math.min(1, q * 4)), e.x, 1 - q * q), true);
       },
       dornbruch(e) { splittern(e.x, e.y, SPLITTER.eis, 5, 150, 6); },   // ein Dorn zerspringt am Eis
-      einschlag(e) { dazu(e.gross ? 0.42 : 0.3, q => flach(knall(e.gross ? 1 : 0), e.x, e.y, e.r * (0.5 + 0.5 * Math.min(1, q * 4)), e.x, 0.95 * (1 - q * q)), true); },
+      einschlag(e) {   // Die Explosion liegt am Boden und blitzt kurz durchscheinend über den Gegnern auf, sonst sähe man sie im Gedränge nicht
+        const auf = (a, ebene) => dazu(e.gross ? 0.42 : 0.3, q => flach(knall(e.gross ? 1 : 0), e.x, e.y, e.r * (0.5 + 0.5 * Math.min(1, q * 4)), e.x, a * (1 - q * q)), ebene); auf(0.95, true); auf(0.6, 'mitte');
+      },
       bann(e) { const b = drudenfuss(elementVon(e)); dazu(0.3, q => flach(b, e.x, e.y, e.r, 0, 1 - q), true); },
       berst(e) {
         const f = elementVon(e), b = berstbild(f); dazu(0.34, q => flach(b, e.x, e.y, e.r * (0.45 + 0.55 * Math.min(1, q * 3.2)), e.x, 0.9 * (1 - q * q)), true);
@@ -440,6 +451,6 @@
         splitterring(S.x, S.y, 260, SPLITTER[e.element], 1, 46); splittern(S.x, S.y, SPLITTER[e.element].concat('#ffcf45'), 40, 330, 10); beben(7);
       }
     };
-    return { jetzt, malen, huelle, siegel, GRUND, UNTEN, BODEN, HOCH, OBEN, EREIGNIS, SCHEIN };
+    return { jetzt, malen, huelle, platzVon, flaeche, siegel, GRUND, UNTEN, BODEN, HOCH, OBEN, EREIGNIS, SCHEIN };
   };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

@@ -135,8 +135,8 @@
   // ---------- Ereignisse werden zu kurzen Effekten ----------
   const zufall = (a, b) => a + Math.random() * (b - a);
   // boden: liegt unter den Figuren. Für alles, was eine Fläche füllt
-  const dazu = (dauer, malen, boden) => { if (fx.length < 180) fx.push({ t: 0, dauer, malen, boden: !!boden }); };
-  const effekte = (boden, dt) => { for (const f of fx) { if (!!f.boden !== boden) continue; f.t += dt; const p = f.t / f.dauer; if (p >= 1) continue; if (f.zahl) zahlen++; cx.globalAlpha = 1; f.malen(p); } cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; };
+  const dazu = (dauer, malen, boden) => { if (fx.length < 180) fx.push({ t: 0, dauer, malen, boden: boden || false }); };
+  const effekte = (boden, dt) => { for (const f of fx) { if (f.boden !== boden) continue; f.t += dt; const p = f.t / f.dauer; if (p >= 1) continue; if (f.zahl) zahlen++; cx.globalAlpha = 1; f.malen(p); } cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; };
   function splittern(x, y, farben, n, tempo, gr) {
     for (let i = 0; i < n && scherben.length < 260; i++) {
       const w = zufall(0, 6.283), v = zufall(0.35, 1) * tempo;
@@ -413,6 +413,8 @@
     });
     if (abgang && !abgang.sieg) abgangVor(X, Y, hb, ho, hu);
     if (fall && !abgang) { fallBild(X, Y, hb, ho, hu, dt); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
+    // Explosionen blitzen über den Gegnern auf, die Fläche der Zauberin bleibt frei
+    if (fx.some(f => f.boden === 'mitte')) { cx.save(); cx.beginPath(); cx.rect(X - hb - 40, Y - ho - 40, 2 * hb + 80, ho + hu + 80); Zauberbild.flaeche(S, X, Y); cx.clip('evenodd'); effekte('mitte', dt); cx.restore(); }
     if (!abgang || !abgang.bruch) zauberin(S, X, Y);   // immer obenauf, damit sie im Gedränge sichtbar bleibt
     Zauberbild.malen(Zauberbild.OBEN, S, mitte, da);
     // Scherben und Effekte

@@ -104,8 +104,10 @@
   anderen nahen Zaubern im Gedränge, und ungefragt nachbessern. Die Fragen dabei: Erkennt man die Zauberin und die Gegner dicht bei ihr?
   Ist die Mitte ruhig genug? Hebt er sich von den anderen ab? Stimmen der Rand und die Regeln oben?
 - **Überschneidungen nahe an der Zauberin prüfen (Vorgabe):** Zu jedem neuen oder geänderten Zauberbild gehört ein Bild zusammen mit einem
-  Eiszauber bei voller Schichtzahl. Bis 70 Einheiten um sie herum gehört der Platz ihr, dem Lebensbalken und den Hüllen des Eispanzers
-  (`huelle`). Teile anderer Zauber wie Linsen, Klingen, Kristalle, Sonnen oder die Strahlen des Sonnenrads stehen außerhalb und liegen auf keinem davon. Der Schaden darf dort
+  Eiszauber bei voller Schichtzahl und eines ohne Hüllen. Der Platz um sie herum gehört ihr, dem Lebensbalken und den Hüllen des Eispanzers. Wie groß er ist, richtet sich
+  nach dem, was gerade da ist (vom Nutzer, `platzVon`): Ohne Hüllen beginnen Strahlen dicht bei ihr, damit man sie ganz sieht, mit Hüllen oder der Rüstung der Vergeltungslinse
+  knapp außerhalb davon. Kommt oder geht eine Hülle, gleitet der Abstand. Das betrifft nur das Bild, nie die Trefferzone. Sie selbst steht immer für sich auf ihrer Fläche (vom Nutzer),
+  Dauerhaftes unter ihr bleibt durchscheinend. Was in den Regeln einen festen Abstand hat (Monde, Kaleidoskop, Kristall), hält 70 Einheiten. Teile anderer Zauber wie Linsen, Klingen, Kristalle, Sonnen oder die Strahlen des Sonnenrads stehen außerhalb und liegen auf keinem davon. Der Schaden darf dort
   unsichtbar schon weiter innen beginnen, siehe oben. Auch mit mehr Anzahl durch Volle Hände prüfen.
 - **Zauber unterscheidbar halten (Vorgabe):** Jeder Zauber und jede Evolution fördert eine eigene Spielweise oder Stellung. Die beiden Zauber
   eines Elements haben getrennte Mechaniken:
@@ -125,7 +127,7 @@
     Es ist ein Leuchtturm (vom Nutzer): von Anfang an zwei Lichtkegel einander gegenüber, die pulsieren. Mehr Kegel gibt es wenn möglich nur im
     Doppelpack, `anzahl` zählt deshalb Paare. Zwei Kegel springen um 45 Grad, vier wechseln zwischen + und ×, sechs springen um 30 Grad in die Lücken (vom Nutzer).
     Die Kegel reichen bis zum Bildrand, und ihr Schaden ist überall genau so breit wie ihr Bild (`kegel`).
-    Nur ganz innen trifft er schon unsichtbar: Die Linsen stehen außerhalb der Hüllen des Eispanzers (vom Nutzer), auch bei drei Schichten.
+    Nur ganz innen trifft er schon unsichtbar: Die Linsen stehen außerhalb der Hüllen des Eispanzers (vom Nutzer), auch bei drei Schichten, und des Lebensbalkens.
     Alle drei teilen sich einen Zeitplan (vom Nutzer): Eine Runde dauert 12 Sekunden, ab Stufe 2 10,8, ab Stufe 7 9,6 und ab Stufe 9 8,4. Das Leuchtfeuer schlägt alle zwei Stunden. Schneller kommt man
     mit dem Hinstellen nicht hinterher (vom Nutzer, vorher 6,8 bis 4,4). Die Evolutionen beginnen so
     schnell, wie die Sonnenuhr aufhört, und Talente und Linsen treffen alle gleich. Neue Werte immer als ganze Spielschritte je Stunde (`jeStunde`).
@@ -211,9 +213,10 @@ Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen
   `src/oberflaeche/leinwand.js`), statt sie in jedem Bild als Linien zu zeichnen.
   Der Boden ist mittelhell, kühl und ruhig (weiche Fugen, kaum Moos, blasse Trümmer), damit sich die dunklen Umrisse der Gegner davon abheben.
   Flächen und alles Große liegen unter Gegnern und Zauberin, auch Geysire, Sicheln und die Eisfestung. Ausnahme (vom Nutzer): Wolken schweben über allen Gegnern und Funden, leicht durchscheinend, damit nahe Gegner erkennbar bleiben. Darüber nur Kleines, das fliegt, schmale Klingen, Blitze und Dornen der Gegner.
+  Zweite Ausnahme (vom Nutzer): Ganz kurze Explosionen (`einschlag`: Feuerball, Phönixschwarm, Sternenfall) liegen am Boden und blitzen zugleich höchstens eine halbe Sekunde durchscheinend über den Gegnern auf, sonst sähe man sie im Gedränge nicht. Die Fläche der Zauberin sparen sie aus.
   Um die Zauberin bleibt Platz für die Hüllen des Eispanzers: Was rund um sie entsteht, beginnt außerhalb davon oder ist dort noch unsichtbar.
   Reihenfolge im Feld von unten nach oben: Boden, Eisfestung, Fenster, Glut und Münzen, Flächen, gewöhnliche Gegner, dann Truhen, Schreine,
-  Tränke, Sog und Sammelsteine (ihr Schein bleibt unten), Anführer und Wächter, Endgegner, Wolken, rote Warnungen vor Sprüngen, Zauberin, Geschosse, Zahlen, Dornen der Gegner. Gegner tragen im Spiel keine Namen, sie sprechen für sich.
+  Tränke, Sog und Sammelsteine (ihr Schein bleibt unten), Anführer und Wächter, Endgegner, Wolken, rote Warnungen vor Sprüngen, Aufblitzen der Explosionen, Zauberin, Geschosse, Zahlen, Dornen der Gegner. Gegner tragen im Spiel keine Namen, sie sprechen für sich.
 - **Vorbilder:** Nur Mechanik übernehmen. Alle Namen, Texte und Grafiken sind eigene, auch die
   Regeltexte; der Grafikstil imitiert kein Original.
 - **Sprache** in Spiel und Doku: Deutsch. Auch Bezeichner im Code sind deutsch.

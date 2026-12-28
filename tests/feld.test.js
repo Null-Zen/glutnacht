@@ -90,3 +90,21 @@ test('Die rote Spur zeigt genau, wohin ein Anführer springt, auch wenn er ausge
     assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });
+
+test('Platz der Zauberin: Er wächst mit den Hüllen, die gerade da sind. Explosionen blitzen über den Gegnern auf und sparen sie aus', { timeout: 40000 }, async () => {
+  const s = await starten();
+  try {
+    const l = await s.lesen(() => {
+      const G = Glutnacht, L = G.Leinwand, st = G.Stand.neu(3); G.Nacht.neu(st, 4, 'feuerball'); const S = st.nacht, c = document.querySelector('canvas'); S.zeit = 9000;
+      const bild = (knall, panzer) => { L.leeren(); S.orte = []; S.funde = []; S.gegner = []; S.feind = []; S.wirkungen = []; S.panzer = panzer; S.schon = 0;
+        for (const x of [45, 100]) Object.assign(G.Nacht.gegnerNeu(S, 'daemon', x, 0), { x, y: 0, ax: x, ay: 0, seit: 0 });
+        L.malen(st, 1, 0); if (knall) L.ereignis({ a: 'einschlag', x: 40, y: 0, r: 120 }, S, {}); L.malen(st, 1, 0.05);
+        const k = c.width / G.Nacht.BREITE, Y = Math.round(L.MITTE * c.height); return [0, 45, 100].map(x => [...c.getContext('2d').getImageData(Math.round(c.width / 2 + x * k) - 3, Y - 3, 6, 6).data]); };
+      const weit = panzer => { S.zeit = 9000; const ohne = bild(false, panzer), mit = bild(true, panzer); return ohne.map((a, i) => a.reduce((q, v, j) => q + Math.abs(v - mit[i][j]), 0) / a.length); };
+      const platz = [0, 1, 2, 3].map(panzer => { S.panzer = panzer; return [G.Zauberbilder(new Proxy({}, { get: () => () => {} })).platzVon(S), panzer]; });
+      return { frei: weit(0), platz: platz.map(p => p[0]) };
+    });
+    assert.ok(l.frei[2] > 18 && l.frei[1] > 18, 'über den Gegnern zu sehen: ' + l.frei); assert.ok(l.frei[0] < 8, 'sie selbst bleibt frei: ' + l.frei);
+    assert.ok(l.platz[0] < 50, 'ohne Hüllen dicht bei ihr: ' + l.platz); for (let i = 1; i < 4; i++) { assert.ok(l.platz[i] > l.platz[i - 1]); assert.ok(l.platz[i] > (37 + (i - 1) * 8) * 1.12 + 6, 'außerhalb der Hüllen: ' + l.platz); } assert.deepEqual(s.fehler, []);
+  } finally { await s.ende(); }
+});
