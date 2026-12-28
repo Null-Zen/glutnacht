@@ -58,7 +58,10 @@ Besprochen, aber noch nicht gebaut.
   - Feuerball, Weihwasser, Geysire und Sternenfall suchen bisher das dichteste Gedränge.
   - Feuervögel und Geister lassen aus, wen schon ein anderer jagt.
   - Der Donnerkeil nimmt schon den Stärksten, bei Gleichstand den Ältesten.
-  - Danach neu abstimmen. Offen: Wohin gehen mehrere Geschosse eines Einsatzes? Vorschlag: auf den Nächsten, den Zweitnächsten und so weiter.
+  - Aufteilung (vom Nutzer als Basis bestätigt): Feuerball, Weihwasser und Geysire nehmen den Nächsten, der Sternenfall den Stärksten. Mehrere Geschosse eines Einsatzes
+    gehen der Reihe nach auf den Nächsten, den Zweitnächsten und so weiter.
+  - Von dieser Basis darf man im Einzelfall abweichen oder einen Angriff anders bauen, zum Beispiel die Geysire auf eine feste Bahn legen (vom Nutzer).
+  - Danach neu abstimmen. Seit 1.0.99 hält die Test-KI im Schnitt 6,0 statt 5,5 Minuten durch, das dabei mit ausgleichen.
 - **Stufen angleichen (für die Abstimmung, noch nicht freigegeben):** Der Aufbau 6 bis 10 bleibt. Verworfen: Evolutionen, die am Fenster fertig sind und danach
   nur noch Schaden bekommen, denn dann fielen gerade die Stufen weg, auf denen man etwas sieht.
   - Stufe 10 bringt noch bei zwölf Evolutionen nur Schaden: Feuersturm, Eisbruch, Spiegelsaal, Eisfestung, Donnerkeil, Polarlicht, Heiliger Gral, Tsunami,
