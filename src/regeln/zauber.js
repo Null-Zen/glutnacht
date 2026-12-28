@@ -234,7 +234,7 @@
     },
     doppelmond: {
       name: 'Doppelmond', von: 'mondsichel', art: 'bahn', text: 'Riesige Monde ziehen in immer weiteren Bahnen um dich.',
-      werte: evolution({ schaden: 116, takt: 2.9, anzahl: 2, radius: 57, dauer: 3.4, stoss: 10 }, { schaden: 24 }, { anzahl: 1 }, { schaden: 10, takt: -0.4 }, { schaden: 37 }),
+      werte: evolution({ schaden: 121, takt: 2.9, anzahl: 2, radius: 57, dauer: 3.4, stoss: 10 }, { schaden: 24 }, { anzahl: 1 }, { schaden: 10, takt: -0.4 }, { schaden: 37 }),
       zeilen: w => [[je('mond'), f0(w.schaden)], ['Monde', w.anzahl], ['Größe', f0(w.radius)], ['Alle', s(w.takt)]]
     },
     mondsplitter: {

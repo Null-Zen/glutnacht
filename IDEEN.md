@@ -29,8 +29,16 @@ Besprochen, aber noch nicht gebaut.
   Strecken durch das Level läuft.
 - **Verbannen (vom Nutzer, 27.12.2026, noch nicht freigegeben):** In der Nacht eine Karte verbannen, sie kommt bis zum Morgen nicht wieder. Vorschlag: einmal je
   Nacht, nur neue Zauber beim Aufstieg und Linsen in Truhen, nie Evolutionen. Sofort liegt eine andere Karte da. Mehr davon höchstens über ein Talent.
-- **Mehr Linsen:** Acht sind genug. Neue nur, wenn sie anders wirken als die vorhandenen, und nur durch Taten, nie für Gold.
-  - Beispiel Elementlinse: Sie verstärkt, was das Element tut. Feuer brennt länger und springt über, Frost hält länger fest.
+- **Neue Linsen (vom Nutzer, 28.12.2026):** Sammel-, Streu- und Zwillingslinse sind fort, dafür kommen ein paar neue. Es sind zusätzliche Effekte, die am Angriff
+  hängen und etwas ganz anderes bewirken. Den Angriff selbst ändern nur Talente. In der Testphase liegen alle gleich in Truhen, Herausforderungen kommen später.
+  - Detonationslinse (Idee des Nutzers, noch nicht freigegeben): Wen der Zauber mit dieser Linse besiegt, der explodiert und verletzt alle in der Nähe. Ein Versuch
+    zeigte: Ungebremst ist sie die stärkste von allen. Vorschlag: höchstens etwa eine Explosion je Sekunde, und eine Explosion löst keine weitere aus.
+  Weitere Vorschläge, noch nicht freigegeben:
+  - Siegellinse, gegen Bosse: Jeder Treffer brennt ein Siegel ein. Sind genug beisammen, brechen sie auf und treffen schwer.
+  - Bekehrungslinse, gegen Mengen: Manche Getroffene kämpfen für ein paar Sekunden auf der eigenen Seite und zerfallen dann zu Licht.
+  - Fadenlinse: Verbindet Getroffene mit Lichtfäden. Was einen trifft, spüren die anderen zum Teil mit.
+  - Erntelinse: Besiegte lassen manchmal eine Glut fallen, die von selbst zur Zauberin fliegt. Braucht eine Obergrenze, sonst wird sie zur Pflichtwahl.
+- **Volle Hände freispielen (vom Nutzer, 28.12.2026, vielleicht später):** Bis dahin kann man das Talent sofort kaufen.
 - **Dritte Stufe ab Mitternacht (offen):** Die alten Vollendungen sind im Neubau aufgegangen, ihre besten Bilder sind jetzt Evolutionen. Ob
   Mitternacht eine Stufe über den Evolutionen braucht, zum Beispiel Stufe 11 bis 15 mit eigenem Aussehen, entscheidet sich, wenn sich
   Zwielicht gut spielt. Fest steht: Nie hängt sie an einer Linse, und sie gilt nach denselben Regeln wie die Evolutionen.

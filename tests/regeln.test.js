@@ -11,7 +11,7 @@ test('Zufall ist wiederholbar und gleichmäßig', () => {
 });
 
 test('Zwölf Zauber aus sechs Elementen, jeder mit zwei eigenen Evolutionen. Nur ein Drittel sucht sich Gegner', () => {
-  assert.equal(Zb.LISTE.length, 12); assert.equal(Zb.EVOLISTE.length, 24); assert.equal(Ln.LISTE.length, 8);
+  assert.equal(Zb.LISTE.length, 12); assert.equal(Zb.EVOLISTE.length, 24); assert.equal(Ln.LISTE.length, 5);
   for (const e in Zb.ELEMENTE) assert.equal(Zb.LISTE.filter(id => Zb.ZAUBER[id].element === e).length, 2, e);
   for (const id of Zb.LISTE) { assert.equal(Zb.ZAUBER[id].evolutionen.length, 2); for (const e of Zb.ZAUBER[id].evolutionen) { assert.equal(Zb.EVOLUTIONEN[e].von, id); assert.equal(Zb.EVOLUTIONEN[e].element, Zb.ZAUBER[id].element); assert.equal(Zb.grundzauber(e), id); } }
   for (const l of [Zb.LISTE, Zb.EVOLISTE]) for (const a in Zb.ARTEN) { const n = l.filter(id => Zb.FORMEN[id].art === a).length / l.length; assert.ok(n >= 0.2 && n <= (a === 'sucht' ? 0.34 : 0.5), `${a}: ${n}`); }
@@ -59,15 +59,18 @@ test('Talente gelten für jede Gestalt gleich: Schaden, Tempo, Weite, Dauer, Anz
   }
 });
 
-test('Linsen: Jede passt in jede Gestalt und ändert dort etwas. Zwei verdient man sich durch Taten', () => {
+test('Nur Talente ändern den Angriff selbst: Keine Linse rührt an Anzahl, Schaden, Größe, Dauer oder Cooldown', () => {
+  for (const form in Zb.FORMEN) for (const l of Ln.LISTE) for (const r of spanne(form)) { const a = Zb.werte(form, r, ohne()), b = Zb.werte(form, r, ohne(), l); for (const k in a) assert.deepEqual(b[k], a[k], `${l} in ${form}: ${k}`); }
+});
+test('Linsen: Jede passt in jede Gestalt und bringt dort etwas dazu', () => {
   for (const form in Zb.FORMEN) for (const l of Ln.LISTE) {
     assert.ok(Ln.LINSEN[l].bei(form).length > 15); for (const r of spanne(form)) {
       const a = Zb.werte(form, r, ohne()), b = Zb.werte(form, r, ohne(), l); endlich(b); assert.notDeepEqual(a, b, l + ' in ' + form); assert.ok(b.anzahl >= 1 && b.anzahl <= 32, `${form} mit ${l}: ${b.anzahl}`); if (Ln.LINSEN[l].zeilen) assert.ok(Ln.LINSEN[l].zeilen(b).every(z => !/NaN|undefined/.test(z.join())), l);
-      if (l === 'sammellinse') { assert.ok(b.schaden > a.schaden * 1.4 && b.anzahl <= a.anzahl, form); } if (l === 'streulinse') assert.ok(b.anzahl > a.anzahl && b.schaden < a.schaden && b.schaden * b.anzahl > a.schaden * a.anzahl * 1.2, form);
     }
   }
-  const P = H.neu(1), zu = Ln.LISTE.filter(l => Ln.LINSEN[l].ab); assert.deepEqual(zu, ['glutlinse', 'wagnislinse']); assert.equal(Ln.offen(P).length, 6);
-  for (const l of zu) { const [was, n, text] = Ln.LINSEN[l].ab; assert.ok(text.includes(String(n))); P.bilanz[was] = n - 1; assert.ok(!Ln.offen(P).includes(l)); P.bilanz[was]++; assert.ok(Ln.offen(P).includes(l)); }
+  // In der Testphase sind alle offen. Eine Linse mit ab bleibt zu, bis die Tat getan ist
+  const P = H.neu(1); assert.deepEqual(Ln.LISTE, ['bannlinse', 'strudellinse', 'seelenlinse', 'glutlinse', 'wagnislinse']); assert.deepEqual(Ln.offen(P), Ln.LISTE);
+  Ln.LINSEN.glutlinse.ab = ['steine', 40, 'Hebe 40 rote Steine auf']; try { P.bilanz.steine = 39; assert.ok(!Ln.offen(P).includes('glutlinse')); P.bilanz.steine++; assert.ok(Ln.offen(P).includes('glutlinse')); } finally { delete Ln.LINSEN.glutlinse.ab; }
 });
 
 test('Flinke Finger nennt den Cooldown so, wie er wirklich kürzer wird', () => {

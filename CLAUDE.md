@@ -31,7 +31,6 @@
   - Geschwindigkeit ist keine dieser Zeiten (vom Nutzer): Wie schnell Schüsse und andere Objekte fliegen, ändert kein Talent und keine Linse, denn das kann einem
     Zauber auch schaden. Man stimmt es je Zauber nur ab, wo es etwas bringt. Der Cooldown darf aber bestimmen, wie schnell ein Zauber reihum geht. Ein Test misst es.
     Ausnahme bisher: Die Monde des Doppelmonds ziehen mit Langem Atem langsamer nach außen, sonst verließen sie das Bild.
-  - Zusatzschuss (vom Nutzer): Ein Einsatz für sich. Er ändert den Cooldown nicht. Wer reihum geht, schießt ihn an dieselbe Stelle wie den davor (`S.schlag`).
   - Intervall (`warte`): Abstand innerhalb einer Salve. Er ist fest, kein Talent ändert ihn.
   - Dauer (`dauer`): wie lange ein Einsatz wirkt. Langer Atem verlängert sie. Kürzer als der Cooldown: Der Zauber macht Pause. Gleich lang: Er ist ohne
     Pause da, so Gewitterwolke, Auge des Sturms, Klingenmühle und Flammenkreis, ihre Grundwerte sind darum genau gleich. Länger: Einsätze überlappen.
@@ -40,18 +39,22 @@
   - Trefferabstand (`SPERRE` in `src/regeln/zauber.js`, auf der Karte „Schaden je“): Wer eine Fläche berührt, wird sofort getroffen, danach ist er so lange sicher.
     Jeder Gegner und jeder Einsatz zählt für sich, nie setzt etwas alle zugleich zurück. Kein Talent ändert ihn.
   - Was überlappt, muss man sehen: Der neue Einsatz kreist mitten in der größten Lücke (`luecke`). Gibt es keine Lücken wie beim Auge des Sturms, sieht man
-    einen Kranz und doppelt so viele Blitze. Nie liegt etwas unsichtbar aufeinander.
+    einen Kranz und doppelt so viele Blitze. Das gilt auch für die Monde des Doppelmonds. Nie liegt etwas unsichtbar aufeinander.
 - **Regeln für neue Zauber (vom Nutzer):** Sie wirken auch, wenn man nicht perfekt steht. Das ist nicht eng gemeint: Wer sich schlecht
   stellt, darf mit manchen Zaubern ins Leere treffen. Nur darf ein Zauber nicht erst bei genau der richtigen Stellung nützen. Sie wirken
   auch gegen Bosse. Die Suche folgt einer klaren Aussage in einem Satz, zum Beispiel „der stärkste Gegner“, ohne Ausnahmen und Vorrang. Um
   das, was er nicht trifft, kümmert sich ein anderer Zauber. Kein langer Vorgang, der die ganze Aufmerksamkeit braucht. Heilung ist
   erlaubt, Abprallen nur, wenn es zum Thema passt.
 - **Linsen und Zauber sind getrennt:** Der Zauber bestimmt Element, Ort und Schaden. Die Linse (`src/regeln/linsen.js`) bestimmt, was
-  dazu geschieht: Bann schleudert fort, Strudel zieht heran, Seelen wirken ihn am Gegner noch einmal, Zwilling verdoppelt, Glut antwortet
-  aufs Sammeln, Wagnis auf wenig Leben, Sammel und Streu verändern Kraft und Zahl. Kein Zauber und keine Evolution tut, was eine Linse tut.
+  dazu geschieht: Bann schleudert fort, Strudel zieht heran, Seelen wirken ihn am Gegner noch einmal, Glut antwortet
+  aufs Sammeln, Wagnis auf wenig Leben. Kein Zauber und keine Evolution tut, was eine Linse tut.
   Eine Linse wirkt nie neben dem Zauber her, sie greift in seinen Ablauf ein. `bei` sagt auf der Karte, was sie in dieser Gestalt tut.
-- **Ein Linsenplatz je Zauber**, nur für diese Nacht. Jede der acht passt in jeden Zauber, eine neue ersetzt die alte. Entwickelt er sich,
-  bleibt sie darin. Sechs gibt es von Anfang an. Glut- und Wagnislinse verdient man sich durch Taten (`ab`), nie für Gold.
+- **Nur Talente ändern den Angriff selbst (vom Nutzer):** Anzahl, Schaden, Größe, Dauer und Cooldown kommen nie aus einer Linse. Linsen sind zusätzliche
+  Effekte. Sie hängen am Angriff, bewirken aber etwas ganz anderes. Darum gibt es keine Sammel-, Streu- und Zwillingslinse mehr. Ein Test prüft es.
+  Grenzfall, noch offen: Glut- und Wagnislinse lassen ihren Zauber je nach Spielweise öfter wirken.
+- **Ein Linsenplatz je Zauber**, nur für diese Nacht. Jede der fünf passt in jeden Zauber, eine neue ersetzt die alte. Entwickelt er sich,
+  bleibt sie darin. In der Testphase liegen alle von Anfang an in Truhen (vom Nutzer). Später verdient man sich manche durch Taten (`ab`), nie für Gold.
+- **Keine Linse darf zur Pflichtwahl werden (vom Nutzer).** Bei jeder neuen oder geänderten Linse über alle Zauber und Stufen vergleichen.
 - **Stufen (vom Nutzer):** Ein Zauber geht von Stufe 1 bis 5, dann ist er reif. Seine Evolution beginnt auf Stufe 6 und geht bis 10 (`REIF`, `HOECHSTRANG`).
   Im Spiel heißt es Stufe, im Code `rang` und `raenge`, denn `stufe` ist dort die Zahl der Aufstiege. Nur Talente haben auch im Spiel Ränge.
   Keine Evolution darf auf Stufe 6 schwächer sein als ihr Zauber auf Stufe 5, ein Test prüft das.
@@ -88,7 +91,7 @@
 - **Überschneidungen nahe an der Zauberin prüfen (Vorgabe):** Zu jedem neuen oder geänderten Zauberbild gehört ein Bild zusammen mit einem
   Eiszauber bei voller Schichtzahl. Bis 70 Einheiten um sie herum gehört der Platz ihr, dem Lebensbalken und den Hüllen des Eispanzers
   (`huelle`). Teile anderer Zauber wie Linsen, Klingen, Kristalle, Sonnen oder die Strahlen des Sonnenrads stehen außerhalb und liegen auf keinem davon. Der Schaden darf dort
-  unsichtbar schon weiter innen beginnen, siehe oben. Auch mit mehr Anzahl durch Talente und Linsen prüfen.
+  unsichtbar schon weiter innen beginnen, siehe oben. Auch mit mehr Anzahl durch Volle Hände prüfen.
 - **Zauber unterscheidbar halten (Vorgabe):** Jeder Zauber und jede Evolution fördert eine eigene Spielweise oder Stellung. Die beiden Zauber
   eines Elements haben getrennte Mechaniken:
   - Feuer: Der Feuerball sucht das Gedränge, nur die Feuerwalze lässt den Boden brennen. Der Flammenkreis bleibt liegen, wo er gelegt wird.
@@ -117,9 +120,9 @@
     Langsamer als 4 Sekunden bekommen die Klingen zu große Lücken.
     Bei jedem neuen oder geänderten Zauber die Umlaufzeit im laufenden Spiel nachmessen.
   - Vorhersehbar (vom Nutzer): Bei Zaubern mit fester Bahn lässt sich einschätzen, wohin der nächste Einsatz geht, auch mit Talenten. Darum hängt die Richtung
-    eines Wurfs an der Zahl der Würfe ohne Zusatzschüsse, nie an der Zeit, und rückt immer zur nächsten Stelle im Uhrzeigersinn. Feuerwalze, Feuersturm, Mondsichel und
+    eines Wurfs an der Zahl der Würfe (`S.folge`), nie an der Zeit, und rückt immer zur nächsten Stelle im Uhrzeigersinn. Feuerwalze, Feuersturm, Mondsichel und
     Mondsplitter gehen je Wurf zwei Stunden weiter, immer auf 12, 2, 4, 6, 8 und 10. Ab vier zugleich ist es eine Stunde. Mit jeder Anzahl und jedem Tempo prüfen.
-  - Klinge: Geisterklinge nah, Mondsichel fern. Die Geisterklinge hat ohne Talent und Linse höchstens zwei Klingen (vom Nutzer). Dafür wachsen ihr Bogen
+  - Klinge: Geisterklinge nah, Mondsichel fern. Die Geisterklinge hat ohne Talent höchstens zwei Klingen (vom Nutzer). Dafür wachsen ihr Bogen
     (`bogen` in Grad), ihre Größe und mit dem Bogen die Dauer des Schwungs, bis beide auf Stufe 5 zusammen den ganzen Kreis abdecken.
     Einen Kranz um sie hat nur die Klingenmühle, der Klingensturm schießt geradeaus.
 - **Entdecken:** Eine Evolution gilt als entdeckt, sobald man sie einmal gewählt hat. Man braucht das nicht, um sie wieder zu bekommen, es

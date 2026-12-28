@@ -1,5 +1,6 @@
-// Linsen: Der Zauber bestimmt Element, Form und Bahn, die Linse, wie er sich spielt. Jeder Zauber fasst genau eine, sie gilt nur diese Nacht.
-// Die Mechaniken sind getrennt: Bündeln, Fächern, Verdoppeln, Pentagramm, Sog, Geister, Aufladen und Wagnis gibt es nur hier, nie bei einem Zauber.
+// Linsen: Der Zauber bestimmt Element, Form und Bahn, die Linse, was dazu geschieht. Jeder Zauber fasst genau eine, sie gilt nur diese Nacht.
+// Nur Talente ändern den Angriff selbst (Anzahl, Schaden, Größe, Dauer, Cooldown). Eine Linse hängt am Angriff und bewirkt etwas anderes.
+// Die Mechaniken sind getrennt: Pentagramm, Sog, Geister, Aufladen und Wagnis gibt es nur hier, nie bei einem Zauber.
 // Manche ändern nur Werte (aendern). Andere greifen beim Wirken ein, wirken.js und nacht.js rufen dafür die Funktionen unten auf.
 (function (G) {
   'use strict';
@@ -19,17 +20,6 @@
   const reichweite = w => w.schichten ? 170 : w.kreis || w.radius;
 
   const LINSEN = {
-    sammellinse: {
-      name: 'Sammellinse', text: 'Bündelt: halb so viele, dafür größer und viel stärker.', bei: () => 'Halb so viele auf einmal, dafür größer und viel stärker.',
-      aendern(w) { const n = w.anzahl; w.anzahl = Math.ceil(n / 2); w.schaden *= 1.45 * n / w.anzahl; w.radius *= 1.2; }
-    },
-    streulinse: {
-      name: 'Streulinse', text: 'Fächert auf: mehr auf einmal, jedes etwas schwächer.', bei: () => 'Mehr auf einmal, jedes etwas schwächer.',
-      aendern(w) { const n = w.anzahl; w.anzahl = n + Math.max(1, Math.round(n / 2)); w.schaden *= n === 1 ? 0.75 : 0.95; }
-    },
-    zwillingslinse: {
-      name: 'Zwillingslinse', text: 'Jeder zweite Einsatz wirkt gleich noch einmal.', bei: () => 'Jeder zweite Einsatz wirkt gleich noch einmal.', aendern(w) { w.zwilling = 1; }
-    },
     bannlinse: {
       name: 'Bannlinse', text: 'Ein Pentagramm flammt auf, wo der Zauber trifft. Es verletzt alle darin und wirft sie zurück.',
       bei: form => ({ sucht: 'Wo er trifft,', bahn: 'Mitten auf seiner Bahn', rund: 'Unter dir' })[Zb.FORMEN[form].art] + ' flammt immer wieder ein Pentagramm auf. Es verletzt alle darin und wirft sie zurück.',
@@ -39,7 +29,7 @@
     strudellinse: {
       name: 'Strudellinse', text: 'Ein Sog zieht Gegner dort zusammen, wo der Zauber wirkt.',
       bei: form => ({ ziel: 'Vor dem Einsatz reißt ein Strudel auf und zieht Gegner zusammen. Dann schlägt er mitten hinein.', voraus: 'Auf seiner Bahn reißt ein Strudel auf und zieht Gegner hinein.', traegt: 'Was über das Feld zieht, reißt Gegner an sich und nimmt sie mit.', ringsum: 'Ein großer Strudel zieht Gegner von weit her in seine Reichweite, aber nie bis zu dir.' })[sogart(form)],
-      aendern(w, r, W, form) { w.sog = sogart(form); w.strudel = eigen(r, W, 3); w.strudelkreis = 120 * (1 + W.weite); w.strudeldauer = 1.6 * (1 + W.dauer); w.strudeltakt = 5 / (1 + W.zaubertempo); if (w.sog === 'traegt') w.schaden *= 1.12; },
+      aendern(w, r, W, form) { w.sog = sogart(form); w.strudel = eigen(r, W, 3); w.strudelkreis = 120 * (1 + W.weite); w.strudeldauer = 1.6 * (1 + W.dauer); w.strudeltakt = 5 / (1 + W.zaubertempo); },
       zeilen: w => w.sog === 'traegt' ? [['Sog', f0(w.radius + 75)]] : [['Schaden je 0,4 s', f0(w.strudel)], ['Umkreis', f0(w.sog === 'ringsum' ? reichweite(w) + 100 : w.strudelkreis)], ['Alle', s(w.strudeltakt)]]
     },
     seelenlinse: {
@@ -50,32 +40,26 @@
     },
     glutlinse: {
       name: 'Glutlinse', text: 'Glut lädt den Zauber auf. Ein roter Stein entfesselt ihn gleich dreimal.', bei: () => 'Jede Glut, die du aufhebst, lädt ihn auf. Ein roter Stein entfesselt ihn gleich dreimal.',
-      ab: ['steine', 40, 'Hebe 40 rote Steine auf'],
-      aendern(w) { w.lade = 0.07; w.schaden *= 1.08; },
+      aendern(w) { w.lade = 0.07; },
       zeilen: w => [['Je Glut', prozent(w.lade)]]
     },
     wagnislinse: {
       name: 'Wagnislinse', text: 'Je weniger Leben du hast, desto öfter wirkt der Zauber.', bei: () => 'Je weniger Leben du hast, desto öfter wirkt er: bei der Hälfte 60 % öfter, kurz vor dem Ende doppelt so oft.',
-      ab: ['waechter', 10, 'Besiege 10 Wächter'],
-      aendern(w) { w.wagnis = 1.2; w.schaden *= 1.08; },
+      aendern(w) { w.wagnis = 1.2; },
       zeilen: () => [['Bei halbem Leben', '+60\u00a0%']]
     }
   };
   const LISTE = Object.keys(LINSEN); for (const id of LISTE) LINSEN[id].id = id;
-  // Zwei Linsen verdient man sich durch Taten, nie durch Gold. ab: [Zähler in der Bilanz, wie viel, was zu tun ist]
+  // Linsen kann man sich durch Taten verdienen lassen, nie durch Gold. ab: [Zähler in der Bilanz, wie viel, was zu tun ist]. In der Testphase trägt keine ein ab
   const offen = P => LISTE.filter(l => !LINSEN[l].ab || P.bilanz[LINSEN[l].ab[0]] >= LINSEN[l].ab[1]);
 
   // ---------- Takt ----------
   const tempo = (S, w) => w.wagnis ? 1 + w.wagnis * (1 - S.leben / S.W.leben) : 1;
-  // Die Zeit bis zum nächsten Einsatz. S.nach zählt Einsätze, die sofort folgen, S.folge alle bisherigen, auch für die Muster des Kaleidoskops
-  // S.schlag: an welcher Stelle seiner Runde ein Zauber ist, der reihum geht. Der Zusatzschuss der Zwillingslinse ist ein Einsatz für sich: Er geht an dieselbe
-  // Stelle wie der davor und ändert den Cooldown nicht. Beim Leuchtfeuer, das zwei Stunden springt, folgt alles in doppeltem Abstand
-  const ZWILLING = 0.25;
+  // Die Zeit bis zum nächsten Einsatz. S.nach zählt Einsätze, die sofort folgen, S.folge alle bisherigen: Daran hängt, wohin der nächste geht
   function pause(S, w, id) {
-    const mal = w.stunden || 1; S.folge[id] = (S.folge[id] || 0) + 1; if (w.zwilling && S.folge[id] % 3 === 2) return ZWILLING * mal;
-    S.schlag[id] = (S.schlag[id] || 0) + 1;
-    if (S.nach[id] > 0) { S.nach[id]--; return 0.3 * mal; }
-    return w.takt - (w.zwilling && S.folge[id] % 3 === 0 ? ZWILLING * mal : 0);
+    S.folge[id] = (S.folge[id] || 0) + 1;
+    if (S.nach[id] > 0) { S.nach[id]--; return 0.3; }
+    return w.takt;
   }
   // Glutlinse: rot: ob es ein Sammelstein war
   function aufgesammelt(S, rot) {

@@ -161,7 +161,6 @@
   };
 
   // ---------- Zauber, 48 × 48 ----------
-  const pfeil = (x, y, w, f) => drehen(w, x, y, glas([[f, `${x + 7},${y} ${x - 5},${y - 4.5} ${x - 2},${y} ${x - 5},${y + 4.5}`]], 2.6, 1));
   const linse = (x, y, r, a, b, c) => glas(kranz(x, y, r * 0.7, r, 10, ['#ffcf45', '#d98a1b', '#ffe08a'], 0.2).concat([[a, `M${x - r * 0.7} ${y}A${r * 0.7} ${r * 0.7} 0 0 1 ${x + r * 0.7} ${y}Z`], [b, `M${x - r * 0.7} ${y}A${r * 0.7} ${r * 0.7} 0 0 0 ${x} ${y + r * 0.7}L${x} ${y}Z`], [c, `M${x} ${y + r * 0.7}A${r * 0.7} ${r * 0.7} 0 0 0 ${x + r * 0.7} ${y}L${x} ${y}Z`]]), 4, 1.4) + `<path d="M${x - r * 0.42} ${y - r * 0.2}q${r * 0.1} ${-r * 0.24} ${r * 0.36} ${-r * 0.26}" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>`;
   const ZEICHEN = {
     // Feuer
@@ -211,9 +210,6 @@
     bannlinse: () => linse(24, 24, 21, '#ff8a6a', '#c21f45', '#8a1745') + drudenfuss(24, 24, 14, '#ffe08a', 2.4),
     strudellinse: () => linse(24, 24, 21, '#5fd0ff', '#2457c9', '#1a3d8f') + glas(wirbel(24, 24, 14.5, 3, ['#f2fdff', '#8fe4ff', '#c9b8ff']), 2.6, 1),
     seelenlinse: () => linse(24, 24, 21, '#8a6bff', '#5a45d0', '#3d2f95') + geist(24, 24, 0.86),
-    sammellinse: () => linse(24, 24, 13, '#fff6c9', '#ffd84a', '#f0a92c') + pfeil(8, 8, 45, '#ffcf45') + pfeil(40, 8, 135, '#ffcf45') + pfeil(8, 40, -45, '#ffcf45') + pfeil(40, 40, -135, '#ffcf45'),
-    streulinse: () => linse(24, 24, 13, '#c9fff0', '#5fe3b0', '#2fae83') + pfeil(8, 8, -135, '#7dffcf') + pfeil(40, 8, -45, '#7dffcf') + pfeil(8, 40, 135, '#7dffcf') + pfeil(40, 40, 45, '#7dffcf'),
-    zwillingslinse: () => linse(17, 18, 14, '#ffc2cf', '#ff7a8c', '#d81e52') + linse(31, 31, 14, '#ffc2cf', '#ff7a8c', '#d81e52'),
     glutlinse: () => linse(24, 24, 21, '#ff8a6a', '#e8480f', '#8a240b') + glas(flamme(24, 25, 0.92, '#fff3b8', '#ffb52e', '#ff6a1f'), 3.2, 1.2),
     wagnislinse: () => linse(24, 24, 21, '#5a2338', '#3a1426', '#2a0d1c') + '<g transform="translate(9.6 10) scale(.6)">' + herz('#ff8a9c', '#ff3b57', '#c21f45', '#8a1745') + '</g><path d="M25 13L20 22L27 25L22 35" fill="none" stroke="' + BLEI + '" stroke-width="5" stroke-linejoin="round"/><path d="M25 13L20 22L27 25L22 35" fill="none" stroke="#ffe08a" stroke-width="2" stroke-linejoin="round"/>',
     '*zauber': () => herz('#ffb52e', '#ff8a2b', '#ff5a1a', '#c92f10'),

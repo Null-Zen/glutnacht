@@ -9,7 +9,7 @@ test('Jede Gestalt lässt sich zeichnen, auch mit allen Wirkungen im Feld', { ti
     await tippen('[data-tat=fortsetzen]');
     const aus = await lesen(() => {
       const { Nacht: N, Zauber: Z, Leinwand: L, App } = Glutnacht, A = App.A, S = A.stand.nacht, aus = {}; A.fenster = 'pause';   // hier läuft die Zeit nur im Test
-      for (const [k, form] of Object.keys(Z.FORMEN).entries()) for (const linse of [['bannlinse', 'strudellinse', 'seelenlinse'][k % 3], 'streulinse']) {
+      for (const [k, form] of Object.keys(Z.FORMEN).entries()) for (const linse of [['bannlinse', 'strudellinse', 'seelenlinse'][k % 3], 'glutlinse']) {
         const F = Z.FORMEN[form], id = Z.grundzauber(form), arten = new Set();
         Object.assign(S, { raenge: { [id]: F.von ? 7 : 5 }, evo: F.von ? { [id]: form } : {}, linse: { [id]: linse }, seelen: {}, nach: {}, takt: {}, folge: {}, wirkungen: [], gegner: [], schadenNach: {}, phase: 'lauf', panzer: 0, schon: 0 }); Object.assign(S.regie, { naechste: 1e4, i: 99, schrein: 1e4 }); N.werteNeu(A.stand);
         for (let i = 0; i < 16; i++) Object.assign(N.gegnerNeu(S, 'daemon', S.x + Math.cos(i) * (60 + i * 12), S.y + Math.sin(i) * (60 + i * 12)), { leben: 1e6, voll: 1e6, v: 30, s: 1 });

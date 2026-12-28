@@ -6,11 +6,11 @@
   const Z = G.Zufall, F = G.Feld, L = G.Linsen, { DT, SICHT_X, SICHT_Y, laenge, imKreis, naechste, nachbarn, gedraenge, zuSehen, stossen, treffen } = F, { einschlag, tragen, offenerStrudel } = L;
   const KREIS = Math.PI * 2, KRISTALL = 110;   // so weit draußen steht der Kristall des Prismas
   // Feste Bahnen: dorthin, wohin die Zauberin läuft (vorn), oder einem Zeiger nach, der im Uhrzeigersinn um sie wandert.
-  // BAHN: Abstand der Wolken, UMLAUF: Tempo des Zeigers in Bogenmaß je Sekunde
-  const BAHN = 185, UMLAUF = { wolke: KREIS / 9, wurf: 0.63 };
-  // Alle Salven der Sonnenuhr beginnen genau auf einer der zwölf Stunden, die Strahlen ihrer Evolutionen stehen darauf. Die erste ist oben. S.schlag zählt die Stellen. Sie rückt je Einsatz
+  // BAHN: Abstand der Wolken, UMLAUF: ihr Tempo in Bogenmaß je Sekunde
+  const BAHN = 185, UMLAUF = KREIS / 9;
+  // Alle Salven der Sonnenuhr beginnen genau auf einer der zwölf Stunden, die Strahlen ihrer Evolutionen stehen darauf. Die erste ist oben. S.folge zählt die Einsätze. Sie rückt je Einsatz
   // eine Stunde weiter, das Leuchtfeuer zwei: jede Runde auf 12, 2, 4, 6, 8 und 10
-  const stunde = (S, w, id) => (S.schlag[id] || 0) * (w.stunden || 1) * KREIS / 12 - KREIS / 4;
+  const stunde = (S, w, id) => (S.folge[id] || 0) * (w.stunden || 1) * KREIS / 12 - KREIS / 4;
   // Leuchtfeuer, ein Leuchtturm: Strahlen gibt es nur im Paar, einander gegenüber. Weitere Paare stehen zwei Stunden daneben, so bleibt es bei
   // denselben sechs Stellen. Erst ab dem vierten Paar kommen die Stunden dazwischen dazu. Seine Kegel reichen bis zum Bildrand
   const paar = i => (i % 3) * KREIS / 6 + Math.floor(i / 3) * KREIS / 12;
@@ -75,9 +75,7 @@
   function ziele(S, id, n, radius, weite) { const l = gedraenge(S, n, radius, weite), o = offenerStrudel(S, id); if (o && l.length) l[0] = o; return l; }
   // Würfe folgen der Uhr: Der erste geht nach oben, jeder weitere zwei Stunden weiter, also immer auf 12, 2, 4, 6, 8 und 10. Es zählen die Würfe,
   // nicht die Zeit, darum ändert kein Talent die Stellen. Ab vier zugleich ist es eine Stunde, sonst liefe das Muster scheinbar rückwärts
-  const wuerfe = (S, w, id, fn) => { const a = (S.schlag[id] || 0) * (w.anzahl > 3 ? 1 : 2) * KREIS / 12 - KREIS / 4; for (let i = 0; i < w.anzahl; i++) fn(a + i / w.anzahl * KREIS, i); };
-  // Verteilt einen Einsatz gleichmäßig ringsum, für alles, was dann um sie kreist. Der nächste beginnt ein Stück weiter im Uhrzeigersinn
-  const ringsum = (S, w, fn) => { for (let i = 0; i < w.anzahl; i++) fn(zeiger(S, UMLAUF.wurf) + i / w.anzahl * KREIS, i); };
+  const wuerfe = (S, w, id, fn) => { const a = (S.folge[id] || 0) * (w.anzahl > 3 ? 1 : 2) * KREIS / 12 - KREIS / 4; for (let i = 0; i < w.anzahl; i++) fn(a + i / w.anzahl * KREIS, i); };
   // Vor ihr und hinter ihr, weitere gleichmäßig dazwischen
   // Zwei Wogen rollen in voller Breite auseinander. Ab drei beginnen sie schmal und gehen so schnell auf, dass sie als Ring um die
   // Zauberin geschlossen bleiben, ohne dass ihre Enden übereinander liegen. keil: um wie viel sie je Schritt Weg wachsen, 0: gar nicht. SCHMAL: so breit, als wären sie schon so weit gerollt
@@ -182,7 +180,7 @@
       orte.forEach((e, i) => { const d = Z.zwischen(S, 0, 14), a = Z.zwischen(S, 0, KREIS); dazu(S, 'geysir', id, { x: e.x + Math.cos(a) * d, y: e.y + Math.sin(a) * d, rest: SPALT + 0.6, dauer: SPALT + 0.6, warte: i * 0.12, los: false }); });
     },
     flutwelle(S, w, id, ev) {   // Eine einzelne Woge rollt abwechselnd vor ihr und hinter ihr los, sonst träfe sie auf der Flucht nie
-      const dreh = w.anzahl === 1 && (S.schlag[id] || 0) % 2 ? Math.PI : 0;
+      const dreh = w.anzahl === 1 && (S.folge[id] || 0) % 2 ? Math.PI : 0;
       nachVorn(S, w, a => { const r = a + dreh; dazu(S, 'flut', id, { vx: Math.cos(r) * WOGE, vy: Math.sin(r) * WOGE, rest: w.dauer, dauer: w.dauer, traf: [], keil: keil(w.anzahl) }); });
       ev.push({ a: 'flut' });
     },
@@ -207,7 +205,7 @@
     },
     sonnenrad(S, w, id, ev) {   // Fehlt durch Talente nur noch ein Augenblick bis zum nächsten Einsatz, bleibt es so lange stehen, sonst sähe man es flackern
       // Jeder Einsatz beginnt acht Stunden nach dem letzten, etwa dort, wo der aufgehört hat. So deckt auch ein einzelner Strahl nach und nach alles ab
-      const da = S.wirkungen.some(p => p.art === 'rad' && !p.klein && p.rest > 0), ab = da ? luecke(S, 'rad', w.anzahl) : ((S.schlag[id] || 0) * 2 / 3 - 0.25) * KREIS - zeiger(S, RAD);
+      const da = S.wirkungen.some(p => p.art === 'rad' && !p.klein && p.rest > 0), ab = da ? luecke(S, 'rad', w.anzahl) : ((S.folge[id] || 0) * 2 / 3 - 0.25) * KREIS - zeiger(S, RAD);
       const fehlt = w.takt - w.dauer, bleibt = fehlt >= 0 && fehlt < 0.13 ? w.takt + DT : w.dauer;
       dazu(S, 'rad', id, { ab, w: zeiger(S, RAD) + ab, sinn: 1, rest: bleibt, dauer: bleibt });
       ev.push({ a: 'strahl' });
@@ -236,7 +234,7 @@
       ev.push({ a: 'hieb' });
     },
     doppelmond(S, w, id, ev) {
-      ringsum(S, w, (r, i) => { dazu(S, 'mond', id, { w: r, r: MONDE.innen, gold: i % 2 === 1, rest: w.dauer, dauer: w.dauer }); });
+      const ab = luecke(S, 'mond', w.anzahl); for (let i = 0; i < w.anzahl; i++) dazu(S, 'mond', id, { ab, w: zeiger(S, SCHNITT) + ab + i / w.anzahl * KREIS, r: MONDE.innen, gold: i % 2 === 1, rest: w.dauer, dauer: w.dauer });
       ev.push({ a: 'hieb' });
     }
   };
@@ -245,7 +243,7 @@
     ['leuchtfeuer', 'prisma'], ['mittagssonne', 'sonnenrad'], ['mondsplitter', 'mondsichel']]) EINSATZ[evo] = EINSATZ[id];
 
   // Eine Wolke zieht in festem Abstand um die Zauberin. ab: ihr Vorsprung vor dem Zeiger, neu: steht eben erst da
-  function kreisen(S, p, neu) { const w = zeiger(S, UMLAUF.wolke) + p.ab; p.x = S.x + Math.cos(w) * BAHN; p.y = S.y + Math.sin(w) * BAHN; if (neu) { p.ax = p.x; p.ay = p.y; } }
+  function kreisen(S, p, neu) { const w = zeiger(S, UMLAUF) + p.ab; p.x = S.x + Math.cos(w) * BAHN; p.y = S.y + Math.sin(w) * BAHN; if (neu) { p.ax = p.x; p.ay = p.y; } }
   // Trifft alle auf einer Strecke ab (x, y) in Richtung r. Die Strecke ist 2 × breit, breit darf sich mit der Entfernung ändern
   function aufStrecke(S, x, y, r, lang, breit, fn) {
     const c = Math.cos(r), n = Math.sin(r), halb = typeof breit === 'function' ? breit : () => breit;

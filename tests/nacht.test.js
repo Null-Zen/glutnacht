@@ -15,8 +15,8 @@ const offenesFenster = () => ({ art: 'fenster', x: 200, y: 0, segen: '', nr: 0, 
 const mitFenster = (seed, raenge) => { const s = stille(seed, 'feuerball'), S = setzen(s, { raenge: raenge || { feuerball: 5 }, zeit: 3600 }); S.regie.i = N.REGIE.findIndex(r => r[1] === 'fenster'); S.regie.fenster = 0; N.schritt(s, still); S.regie.i = 99; return [s, S, S.orte.find(o => o.art === 'fenster')]; };
 
 test('Dieselbe Nacht läuft zweimal gleich, auch mit Speichern und Laden mittendrin', () => {
-  const baue = [{ raenge: { feuerball: 3, eispanzer: 7, kettenblitz: 2, geisterklinge: 7 }, evo: { eispanzer: 'eisfestung', geisterklinge: 'klingensturm' }, linse: { geisterklinge: 'zwillingslinse', feuerball: 'glutlinse' } },
-    { raenge: { flutwelle: 8, sonnenuhr: 7, gewitterwolke: 7, feuerball: 6, mondsichel: 8 }, evo: { flutwelle: 'sturmflut', sonnenuhr: 'prisma', gewitterwolke: 'polarlicht', feuerball: 'phoenixschwarm', mondsichel: 'mondsplitter' }, linse: { sonnenuhr: 'streulinse', feuerball: 'strudellinse', flutwelle: 'seelenlinse', mondsichel: 'wagnislinse' }, anfuehrer: 2 }];
+  const baue = [{ raenge: { feuerball: 3, eispanzer: 7, kettenblitz: 2, geisterklinge: 7 }, evo: { eispanzer: 'eisfestung', geisterklinge: 'klingensturm' }, linse: { geisterklinge: 'bannlinse', feuerball: 'glutlinse' } },
+    { raenge: { flutwelle: 8, sonnenuhr: 7, gewitterwolke: 7, feuerball: 6, mondsichel: 8 }, evo: { flutwelle: 'sturmflut', sonnenuhr: 'prisma', gewitterwolke: 'polarlicht', feuerball: 'phoenixschwarm', mondsichel: 'mondsplitter' }, linse: { sonnenuhr: 'bannlinse', feuerball: 'strudellinse', flutwelle: 'seelenlinse', mondsichel: 'wagnislinse' }, anfuehrer: 2 }];
   baue.forEach((bau, n) => {
     const lauf = speichern => {
       let s = nacht(3 + n, Object.keys(bau.raenge)[0]); setzen(s, JSON.parse(JSON.stringify(bau))); const weg = zufallslauf(4);
@@ -72,13 +72,13 @@ test('Glückskind: manchmal eine vierte Karte, die beim Mischen bleibt, und manc
 
 test('Truhe: Sie bietet nur Linsen, drei verschiedene, am ehesten für Zauber ohne Linse. Eine neue ersetzt die alte', () => {
   const s = stille(8, 'feuerball'), S = s.nacht, legen = () => { S.truhen = 1; N.truheLegenKarten(s); return S.wahl.slice(); }, lesen = w => w.filter(k => k[0] !== '*').map(N.karteLesen);
-  for (let i = 0; i < 200; i++) { const l = lesen(legen()); assert.equal(new Set(l.map(k => k.id)).size, 3); assert.ok(l.every(k => k.art === 'linse' && k.von === 'feuerball')); assert.ok(l.every(k => !G.Linsen.LINSEN[k.id].ab), 'verschlossene liegen nie darin'); }
+  for (let i = 0; i < 200; i++) { const l = lesen(legen()); assert.equal(new Set(l.map(k => k.id)).size, 3); assert.ok(l.every(k => k.art === 'linse' && k.von === 'feuerball')); }
   setzen(s, { raenge: { feuerball: 4, frostwelle: 2, sonnenuhr: 1 }, linse: { feuerball: 'bannlinse' } }); for (let i = 0; i < 200; i++) { const l = lesen(legen()); assert.equal(new Set(l.map(k => k.von)).size, 3, 'jede für einen anderen Zauber'); assert.ok(!S.wahl.includes('bannlinse:feuerball'), 'nie dieselbe'); }
   { const q = stille(8, 'feuerball'), vier = ['feuerball', 'frostwelle', 'sonnenuhr', 'mondsichel', 'eispanzer', 'sonnenrad']; setzen(q, { raenge: Object.fromEntries(vier.map(id => [id, 2])), linse: Object.fromEntries(vier.slice(1).map(id => [id, 'bannlinse'])) }); let frei = 0; for (let i = 0; i < 200; i++) { N.truheLegenKarten(q); frei += q.nacht.wahl.some(k => k.endsWith(':feuerball')); } assert.ok(frei > 150, 'meist auch für den einen ohne Linse: ' + frei); }
   legen(); S.wahl = ['strudellinse:feuerball']; N.waehlen(s, 0); assert.deepEqual(S.linse, { feuerball: 'strudellinse' }, 'ersetzt'); assert.equal(S.W.zauber.feuerball.bann, undefined); assert.ok(S.W.zauber.feuerball.strudel > 0);
   setzen(s, { linse: { feuerball: 'bannlinse', frostwelle: 'bannlinse', sonnenuhr: 'bannlinse' } }); for (let i = 0; i < 50; i++) assert.equal(legen().filter(k => k[0] === '*').length, 1, 'haben alle eine, liegt eine Gabe dabei');
-  // Durch Taten verdient, liegen auch die letzten beiden darin
-  setzen(s, { linse: {} }); s.profil.bilanz.steine = 1e3; s.profil.bilanz.waechter = 1e3; const da = new Set(); for (let i = 0; i < 300; i++) lesen(legen()).forEach(k => da.add(k.id)); assert.deepEqual([...da].sort(), G.Linsen.LISTE.slice().sort());
+  // Verschlossene liegen nie darin, offene alle
+  setzen(s, { linse: {} }); G.Linsen.LINSEN.glutlinse.ab = ['steine', 40, '']; try { for (let i = 0; i < 100; i++) assert.ok(lesen(legen()).every(k => k.id !== 'glutlinse')); } finally { delete G.Linsen.LINSEN.glutlinse.ab; } const da = new Set(); for (let i = 0; i < 300; i++) lesen(legen()).forEach(k => da.add(k.id)); assert.deepEqual([...da].sort(), G.Linsen.LISTE.slice().sort());
 });
 
 test('Die Vorschau zeigt genau, was die Karte bringt', () => {

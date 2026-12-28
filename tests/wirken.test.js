@@ -35,6 +35,7 @@ test('Keine Linse ist wirkungslos, in keiner Gestalt', () => {
   const ablauf = (form, linse) => { const s = feld(form, { linse, gegner: [[15, 0], ...ringsum, [0, 118], [0, 200], [300, 10], [190, 0]] }), S = s.nacht; let kalt = 0, weg = 0; const orte = S.gegner.map(e => [e.x, e.y]);
     lauf(s, 14, Q => {   // niemand weicht zurück, immer wieder fällt ein Schwacher, und ab und zu gibt es Glut
       Q.leben = Q.W.leben / 2; Q.erf = 0; Q.gegner.slice(0, orte.length).forEach((e, i) => { weg += Math.hypot(e.x - orte[i][0], e.y - orte[i][1]); [e.x, e.y] = orte[i]; if (e.lang > 0) kalt++; }); Q.funde = Q.funde.filter(f => f.art === 'glut');
+      if (Q.zeit % 45 === 0) Q.funde.push({ art: 'glut', x: 5, y: 0, ax: 5, ay: 0, zu: 1, n: 1, seit: 0 });
       if (Q.zeit % 20 === 0) Object.assign(N.gegnerNeu(Q, 'daemon', 50, 50), { v: 0, s: 0, leben: 1 });
     });
     return S.gegner.slice(0, orte.length).map(weh).join() + kalt + ' ' + weg.toFixed(3); }, tot = [];
@@ -135,29 +136,7 @@ test('Sonnenuhr, Prisma und Leuchtfeuer teilen sich einen Zeitplan, und Boni tre
   };
   [12, 10.8, 10.8, 10.8, 10.8].forEach((soll, i) => assert.ok(Math.abs(runde('sonnenuhr', i + 1, 0) - soll) < 0.02, 'Sonnenuhr Stufe ' + (i + 1) + ' ' + runde('sonnenuhr', i + 1, 0)));
   for (const evo of ['prisma', 'leuchtfeuer']) [10.8, 9.6, 9.6, 8.4, 8.4].forEach((soll, i) => assert.ok(Math.abs(runde(evo, i + 6, 0) - soll) < 0.02, `${evo} Stufe ${i + 6} ${runde(evo, i + 6, 0)}`));
-  for (const linse of [undefined, 'zwillingslinse', 'wagnislinse']) for (const tempo of [0, 0.04, 0.12, 0.2, 0.35]) { const a = runde('sonnenuhr', 5, tempo, linse); for (const evo of ['prisma', 'leuchtfeuer']) { const b = runde(evo, 6, tempo, linse); assert.ok(Math.abs(a - b) < 0.04, `${evo} ${linse} ${tempo}: ${a} ${b}`); } if (!linse) assert.ok(Math.abs(a - 10.8 / (1 + tempo)) < 0.03, `${tempo}: ${a}`); }
-});
-// Zeitpunkt und Richtung jedes Einsatzes. Ein Gegner steht immer da, damit auch wirkt, wer Gegner sucht
-const schuesse = (form, linse, sek, zaubertempo = 0, rang) => {
-  const s = feld(form, { rang, linse, gegner: [[90, 0]] }), S = s.nacht, id = Zb.grundzauber(form), l = [], da = new Set(); S.W.zauber[id] = Zb.werte(form, S.raenge[id], Object.assign({}, S.W, { zaubertempo }), linse); S.gegner[0].starr = 1e9;
-  for (let i = 0, f = 0; i < sek * 30; i++) {
-    S.leben = S.W.leben; S.panzer = 0; Object.assign(S.gegner[0], { x: S.x + 90, y: S.y }); N.schritt(s, ruhe); const p = S.wirkungen.find(p => !da.has(p)); S.wirkungen.forEach(p => da.add(p)); if ((S.folge[id] || 0) === f) continue;
-    f = S.folge[id]; const a = !p ? null : p.vx || p.vy ? Math.atan2(p.vy, p.vx) : p.hin != null ? p.hin : p.w; l.push([i, a == null ? null : ((Math.round((a + Math.PI / 2) / Math.PI * 600) / 100) % 12 + 12) % 12]);
-  }
-  return l;
-};
-test('Zwillingslinse: Der Zusatzschuss ist ein Einsatz für sich. Er ändert bei keinem Zauber den Cooldown', () => {
-  for (const form of ALLE) for (const tempo of [0, 0.2]) {
-    const ohne = schuesse(form, undefined, 14, tempo).map(x => x[0]), mit = schuesse(form, 'zwillingslinse', 14, tempo).map(x => x[0]), echt = mit.filter((_, i) => i % 3 !== 2);
-    echt.forEach((t, i) => assert.ok(ohne[i] === undefined || Math.abs(t - ohne[i]) <= 1, `${form} ${tempo}: Einsatz ${i} bei ${t} statt ${ohne[i]}`)); assert.ok(Math.abs(echt.length - ohne.length) <= 1, form); assert.ok(mit.length > echt.length, form);
-    for (let i = 2; i < mit.length; i += 3) assert.ok(Math.abs(mit[i] - mit[i - 1] - (form === 'leuchtfeuer' ? 15 : 7.5)) < 1, form);
-  }
-});
-test('Zwillingslinse: Wer reihum geht, schießt zweimal in dieselbe Richtung und lässt keine Stelle aus', () => {
-  for (const [form, rang] of [['sonnenuhr', 1], ['sonnenuhr', 5], ['prisma', 6], ['leuchtfeuer', 10], ['feuerwalze', 1], ['feuerwalze', 5], ['feuersturm', 6], ['mondsichel', 1], ['mondsichel', 5], ['mondsplitter', 6], ['flutwelle', 1]]) for (const tempo of [0, 0.2]) {
-    const sek = 24, ohne = schuesse(form, undefined, sek, tempo, rang).map(x => x[1]), mit = schuesse(form, 'zwillingslinse', sek, tempo, rang).map(x => x[1]), nah = (a, b) => Math.min(Math.abs(a - b), 12 - Math.abs(a - b)) < 0.03;
-    for (let i = 2; i < mit.length; i += 3) assert.ok(nah(mit[i], mit[i - 1]), `${form} ${rang}: ${mit[i - 1]} ${mit[i]}`); mit.filter((_, i) => i % 3 !== 2).forEach((r, i) => assert.ok(ohne[i] === undefined || nah(r, ohne[i]), `${form} ${rang}: Einsatz ${i}`)); assert.ok(mit.length > 6);
-  }
+  for (const linse of [undefined, 'wagnislinse']) for (const tempo of [0, 0.04, 0.12, 0.2, 0.35]) { const a = runde('sonnenuhr', 5, tempo, linse); for (const evo of ['prisma', 'leuchtfeuer']) { const b = runde(evo, 6, tempo, linse); assert.ok(Math.abs(a - b) < 0.04, `${evo} ${linse} ${tempo}: ${a} ${b}`); } if (!linse) assert.ok(Math.abs(a - 10.8 / (1 + tempo)) < 0.03, `${tempo}: ${a}`); }
 });
 test('Wie schnell etwas fliegt, ändert kein Talent und keine Linse', () => {
   const voll = { zaubertempo: 0.2, weite: 0.25, dauer: 0.3, geschosse: 1, schaden: 0.25 }, tempo = (form, mehr, linse) => {   // das Tempo, mit dem jede Art losfliegt
@@ -176,6 +155,13 @@ test('Was sich um sie dreht, braucht je Thema gleich lang für eine Runde: Räde
 });
 // Alle Einsätze einer Art, die gerade wirken, je Einsatz der Platz in der Runde (ab). Beim Auge des Sturms gibt es keinen
 const einsaetze = (S, art) => [...new Map(S.wirkungen.filter(p => p.art === art && !p.klein).map(p => [p.rest.toFixed(3), p])).values()], KREISEND = { gewitterwolke: 'wolke', sturmauge: 'auge', klingenmuehle: 'kranz', flammenkreis: 'walze' };
+test('Doppelmond: Die neuen Monde kommen mitten in die Lücken der vorigen, mit jedem Talent, und nie liegen zwei aufeinander', () => {
+  for (const talente of [{}, { dauer: 5 }, { dauer: 5, zaubertempo: 5 }, { geschosse: 1 }]) for (const rang of [6, 10]) {
+    const s = feld('doppelmond', { rang, talente, gegner: [[90, 0]] }), n = werte(s).anzahl, je = Math.PI * 2 / n; let zwei = 0;
+    lauf(s, 30, S => { const l = S.wirkungen.filter(p => p.art === 'mond' && !p.klein && p.rest > 0), ab = [...new Set(l.map(p => p.ab))]; if (ab.length === 2) { zwei++; const d = (((ab[1] - ab[0]) % je) + je) % je; assert.ok(Math.abs(d - je / 2) < 1e-6, `${rang} ${JSON.stringify(talente)}: ${d} von ${je}`); } });
+    assert.ok(zwei > 60, `${rang} ${JSON.stringify(talente)}: ${zwei}`);
+  }
+});
 test('Cooldown und Dauer: Vier Zauber dauern ohne Talente genau so lange wie ihr Cooldown und sind ohne Pause und ohne Überlappung da', () => {
   for (const [form, art] of Object.entries(KREISEND)) {
     const s = feld(form, { gegner: ringsum.concat([[150, 0], [-150, 0]]) }), w = werte(s); assert.equal(w.dauer, w.takt, form); let n = 0, je = []; lauf(s, 1); lauf(s, 30, S => { n++; je.push(einsaetze(S, art).length); });
@@ -199,20 +185,20 @@ test('Trefferabstand: Wer hineinkommt, wird sofort getroffen, danach zählt für
   // Ein zweites Becken an derselben Stelle trifft ihn gleich noch einmal
   Wi.dazu(S, 'becken', 'weihwasser', { x: 0, y: 200, rest: 1e3, dauer: 1e3 }); p.bis[a.nr] = S.zeit + 100; const vor = a.leben; N.schritt(s, ruhe); assert.ok(a.leben < vor, 'der zweite Einsatz sperrt für sich');
 });
-test('Würfe folgen der Uhr: jeder zwei Stunden weiter, immer dieselben sechs Stellen, gleich mit welchem Talent. Nur der Zusatzschuss bleibt, wo der davor war', () => {
+test('Würfe folgen der Uhr: jeder zwei Stunden weiter, immer dieselben sechs Stellen, gleich mit welchem Talent', () => {
   const winkel = p => p.hin != null ? p.hin : Math.atan2(p.vy, p.vx);
-  for (const [form, art] of [['feuerwalze', 'walze'], ['feuersturm', 'wirbel'], ['mondsichel', 'sichel'], ['mondsplitter', 'sichel']]) for (const talente of [{}, { zaubertempo: 3 }, { geschosse: 1 }, { zaubertempo: 5, geschosse: 1 }]) for (const linse of [undefined, 'zwillingslinse']) for (const rang of Zb.FORMEN[form].von ? [4, 8] : [1, 4]) {
-    const s = feld(form, { rang, talente, linse, gegner: [[90, 0]] }), S = s.nacht, n = werte(s).anzahl, da = new Set(), wuerfe = [];
+  for (const [form, art] of [['feuerwalze', 'walze'], ['feuersturm', 'wirbel'], ['mondsichel', 'sichel'], ['mondsplitter', 'sichel']]) for (const talente of [{}, { zaubertempo: 3 }, { geschosse: 1 }, { zaubertempo: 5, geschosse: 1 }]) for (const rang of Zb.FORMEN[form].von ? [4, 8] : [1, 4]) {
+    const s = feld(form, { rang, talente, gegner: [[90, 0]] }), S = s.nacht, n = werte(s).anzahl, da = new Set(), wuerfe = [];
     lauf(s, 24, () => { const neu = S.wirkungen.filter(p => p.art === art && !p.splitter && !p.klein && !da.has(p)); neu.forEach(p => da.add(p)); if (neu.length) wuerfe.push(neu.map(winkel)); });
-    const was = `${form} ${rang} ${JSON.stringify(talente)} ${linse}`; assert.ok(wuerfe.length > 6, was);
-    wuerfe.forEach((l, k) => { assert.equal(l.length, n, was); const h = l[0] / Math.PI * 6 + 3, soll = (linse ? k - Math.floor((k + 1) / 3) : k) * (n > 3 ? 1 : 2); assert.ok(Math.abs(Math.sin((h - soll) * Math.PI / 12)) < 1e-6, `${was}: Wurf ${k} auf ${h} statt ${soll}`); });
+    const was = `${form} ${rang} ${JSON.stringify(talente)}`; assert.ok(wuerfe.length > 6, was);
+    wuerfe.forEach((l, k) => { assert.equal(l.length, n, was); const h = l[0] / Math.PI * 6 + 3, soll = k * (n > 3 ? 1 : 2); assert.ok(Math.abs(Math.sin((h - soll) * Math.PI / 12)) < 1e-6, `${was}: Wurf ${k} auf ${h} statt ${soll}`); });
   }
 });
 test('Leuchtfeuer: Wie an einem Leuchtturm stehen sich immer zwei Lichtkegel gegenüber. Jedes weitere Paar steht zwei Stunden daneben, und sie reichen bis zum Bildrand', () => {
-  for (const [geschosse, linse] of [[0], [1], [2], [0, 'streulinse'], [1, 'streulinse'], [1, 'zwillingslinse'], [1, 'sammellinse']]) {
-    const s = feld('leuchtfeuer', { linse, gegner: [[90, 0]] }), S = s.nacht; Object.assign(S.W, { geschosse }); S.W.zauber.sonnenuhr = Zb.werte('leuchtfeuer', 6, S.W, linse); const n = S.W.zauber.sonnenuhr.anzahl; let l = [];
+  for (const geschosse of [0, 1, 2, 3]) {
+    const s = feld('leuchtfeuer', { gegner: [[90, 0]] }), S = s.nacht; Object.assign(S.W, { geschosse }); S.W.zauber.sonnenuhr = Zb.werte('leuchtfeuer', 6, S.W); const n = S.W.zauber.sonnenuhr.anzahl; let l = [];
     for (let i = 0; i < 90 && !l.length; i++) { N.schritt(s, ruhe); l = S.wirkungen.filter(p => p.art === 'zeiger'); } const h = l.map(p => ((Math.round(p.w / Math.PI * 6) + 3) % 12 + 12) % 12).sort((a, b) => a - b);
-    assert.equal(l.length, n * 2, `${linse} ${geschosse}: immer paarweise`); assert.equal(new Set(h).size, h.length, 'keine zwei übereinander'); assert.ok(h.every(x => h.includes((x + 6) % 12)), 'je zwei gegenüber: ' + h); if (n <= 3) assert.ok(h.every(x => x % 2 === 0), 'nur gerade Stunden: ' + h);
+    assert.equal(l.length, n * 2, `${geschosse}: immer paarweise`); assert.equal(new Set(h).size, h.length, 'keine zwei übereinander'); assert.ok(h.every(x => h.includes((x + 6) % 12)), 'je zwei gegenüber: ' + h); if (n <= 3) assert.ok(h.every(x => x % 2 === 0), 'nur gerade Stunden: ' + h);
   }
   const s = feld('leuchtfeuer', { gegner: [[0, -690], [0, 690], [0, -90], [60, -90], [60, -690]] }), S = s.nacht; lauf(s, 1.2); const [oben, unten, nah, daneben, aussen] = S.gegner.map(e => weh(e) > 0);
   assert.deepEqual([oben, unten, nah, daneben, aussen], [true, true, true, false, true], 'bis zum Rand, innen schmal und außen breit');
@@ -238,9 +224,9 @@ test('Prisma und Leuchtfeuer: Der Strahl steht still, geht mit ihr und springt b
 const salven = (s, sek) => { const S = s.nacht, l = [], da = new Set(); lauf(s, sek, () => { const neu = S.wirkungen.filter(p => p.art === 'sonne' && !da.has(p)); if (neu.length) l.push(neu.map(p => { da.add(p); return { p, r: Math.atan2(p.vy, p.vx) / Math.PI * 6, warte: p.warte }; })); }); return l; };
 const rest12 = x => ((x % 12) + 12) % 12, gleich12 = (a, b) => { const d = rest12(a - b); return Math.min(d, 12 - d) < 1e-6; };
 test('Sonnenuhr: Jede Salve beginnt auf der nächsten Stunde, jede Sonne fliegt etwas weiter im Uhrzeigersinn, weitere Salven stehen gleichmäßig ringsum', () => {
-  for (const [rang, soll, geschosse, linse] of [[1, 1, 0], [2, 1, 0], [3, 2, 0], [4, 4, 0], [5, 5, 0], [5, 5, 1], [5, 5, 0, 'streulinse'], [5, 5, 0, 'zwillingslinse']]) {
-    const s = feld('sonnenuhr', { rang, linse, gegner: [[2000, 0]] }); s.nacht.W.zauber.sonnenuhr = Zb.werte('sonnenuhr', rang, Object.assign({}, s.nacht.W, { geschosse }), linse); const n = s.nacht.W.zauber.sonnenuhr.anzahl, l = salven(s, 13), je = l[0].length / n; assert.ok(l.length >= 12 && je === soll, `${rang} ${linse}: ${l.length} ${je}`);
-    l.slice(0, 12).forEach((e, i) => { const stelle = linse === 'zwillingslinse' ? i - Math.floor((i + 1) / 3) : i; assert.ok(gleich12(e[0].r - l[0][0].r, stelle), 'Schlag ' + i); assert.ok(gleich12(e[0].r * 1, Math.round(e[0].r)), 'genau auf der Stunde'); for (let k = 0; k < n; k++) for (let j = 0; j < je; j++) { const p = e[k * je + j]; assert.ok(gleich12(p.r, e[0].r + 12 * k / n + j / 5), `Salve ${k} Sonne ${j}`); assert.equal(p.p.nummer, j); } });
+  for (const [rang, soll, geschosse] of [[1, 1, 0], [2, 1, 0], [3, 2, 0], [4, 4, 0], [5, 5, 0], [5, 5, 1], [5, 5, 2]]) {
+    const s = feld('sonnenuhr', { rang, gegner: [[2000, 0]] }); s.nacht.W.zauber.sonnenuhr = Zb.werte('sonnenuhr', rang, Object.assign({}, s.nacht.W, { geschosse })); const n = s.nacht.W.zauber.sonnenuhr.anzahl, l = salven(s, 13), je = l[0].length / n; assert.ok(l.length >= 12 && je === soll, `${rang} ${geschosse}: ${l.length} ${je}`);
+    l.slice(0, 12).forEach((e, i) => { assert.ok(gleich12(e[0].r - l[0][0].r, i), 'Schlag ' + i); assert.ok(gleich12(e[0].r * 1, Math.round(e[0].r)), 'genau auf der Stunde'); for (let k = 0; k < n; k++) for (let j = 0; j < je; j++) { const p = e[k * je + j]; assert.ok(gleich12(p.r, e[0].r + 12 * k / n + j / 5), `Salve ${k} Sonne ${j}`); assert.equal(p.p.nummer, j); } });
   }
   const s = feld('sonnenuhr', { rang: 5, gegner: [[2000, 0]] }), l = salven(s, 1)[0]; assert.deepEqual(l.slice(0, 5).map(x => Math.round(x.warte * 10)), [0, 1, 2, 3, 4], 'eine nach der anderen');
 });
@@ -348,8 +334,8 @@ test('Seelenlinse: Immer wieder steigt ein Besiegter auf und wirkt den Zauber be
   // Nur alle Sekunde einer, auch wenn viele fallen
   const v = feld('kettenblitz', { linse: 'seelenlinse', gegner: [[200, 0]] }); let n = 0; for (let i = 0; i < 150; i++) { Object.assign(N.gegnerNeu(v.nacht, 'daemon', 120, 0), { leben: 0, von: 'kettenblitz' }); n += N.schritt(v, ruhe).filter(e => e.a === 'seele').length; v.nacht.erf = 0; assert.ok(v.nacht.wirkungen.filter(p => p.wirkt).length <= Ln.HOECHSTENS.geister); } assert.ok(n >= 5 && n <= 6, String(n));
 });
-test('Zwillingslinse wirkt jedes zweite Mal doppelt, die Wagnislinse öfter, je weniger Leben da ist', () => {
-  const hiebe = (linse, teil) => { const q = feld('geisterklinge', { rang: 1, linse, gegner: [[60, 0]] }); return lauf(q, 20, Q => { Q.leben = Q.W.leben * teil; Q.gegner[0].x = 60; }).filter(e => e.a === 'hieb').length; }, ohne = hiebe(null, 1), f = hiebe('zwillingslinse', 1) / ohne; assert.ok(f > 1.25 && f < 1.5, 'zwei Einsätze werden zu dreien, abzüglich der kurzen Pause: ' + f);
+test('Die Wagnislinse wirkt öfter, je weniger Leben da ist', () => {
+  const hiebe = (linse, teil) => { const q = feld('geisterklinge', { rang: 1, linse, gegner: [[60, 0]] }); return lauf(q, 20, Q => { Q.leben = Q.W.leben * teil; Q.gegner[0].x = 60; }).filter(e => e.a === 'hieb').length; }, ohne = hiebe(null, 1);
   assert.equal(hiebe(null, 0.1), ohne); const w = [1, 0.5, 0.05].map(t => hiebe('wagnislinse', t) / ohne); assert.ok(Math.abs(w[0] - 1) < 0.06 && Math.abs(w[1] - 1.6) < 0.12 && w[2] > 1.95, w.join());
 });
 test('Glutlinse: Jede Glut verkürzt das Warten, ein roter Stein entfesselt drei Einsätze', () => {
