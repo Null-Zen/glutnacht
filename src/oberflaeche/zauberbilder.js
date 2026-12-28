@@ -105,13 +105,23 @@
       cx.restore();
     }
     const SONNE = ['#ffd978', '#f5b02e'], MITTAG = ['#ffb52e', '#f07a1f'], LASER = ['#fff6c9', '#ffe97a'], drehung = p => p.aw == null ? 0 : p.w - p.aw, winkel = (p, a) => p.w - drehung(p) * (1 - a);
-    // Der gewaltige Strahl des Leuchtfeuers: Pfeile aus Glas jagen hinaus, innen weiß, außen golden
-    function lichtstoss(x, y, w, bis, breit, a) {
-      cx.save(); cx.translate(x, y); cx.rotate(w); cx.globalAlpha = a; const von = 24, L = 58, keil = breit * 0.7, um = d => { cx.beginPath(); cx.moveTo(von + keil * 0.6, -breit - d); cx.lineTo(bis - keil, -breit - d); cx.lineTo(bis + d, 0); cx.lineTo(bis - keil, breit + d); cx.lineTo(von + keil * 0.6, breit + d); cx.lineTo(von - d, 0); cx.closePath(); };
-      um(4); cx.fillStyle = BLEI; cx.fill(); um(0); cx.clip(); cx.fillStyle = BLEI; cx.fillRect(von, -breit, bis, breit * 2);
-      for (let s = (uhr * 520) % (2 * L) - 2 * L + von, i = 0; s < bis + keil; s += L, i++) for (const [h, f] of [[1, ['#f28a1f', '#ffb52e']], [0.66, ['#ffcf45', '#ffe08a']], [0.3, ['#fffbe6', '#ffffff']]]) {
-        const r = breit * h - (h < 1 ? 1 : 0), k = keil * h; if (h < 1) { cx.fillStyle = BLEI; vieleck(cx, [[s, -r - 1.6], [s + L, -r - 1.6], [s + L + k, 0], [s + L, r + 1.6], [s, r + 1.6], [s + k, 0]]); cx.fill(); } cx.fillStyle = f[i & 1]; vieleck(cx, [[s + 1.4, -r], [s + L - 1.4, -r], [s + L - 1.4 + k, 0], [s + L - 1.4, r], [s + 1.4, r], [s + 1.4 + k, 0]]); cx.fill();
-      }
+    // Lichtkegel des Leuchtfeuers, so breit wie sein Schaden: innen weiß, außen bernstein, und Ringe aus hellem Glas laufen darin nach außen.
+    // auf: wie weit er offen ist, blitz: wie weiß er gerade aufflammt
+    const LAMPE = 56;
+    function lichtkegel(x, y, r, w, auf, a, weiss) {
+      const bis = Wi.bisZumRand(r) + 60, h = d => Wi.kegel(w, d) * auf, keil = (t, d) => vieleck(cx, [[LAMPE, -h(LAMPE) * t - d], [bis, -h(bis) * t - d], [bis, h(bis) * t + d], [LAMPE, h(LAMPE) * t + d]]);
+      cx.save(); cx.translate(x, y); cx.rotate(r); cx.globalAlpha = a;
+      for (const [t, f] of [[1, '#ee9626'], [0.68, '#ffcb3d'], [0.3, '#fffbe6']]) { keil(t, 2); cx.fillStyle = BLEI; cx.fill(); keil(t, 0); cx.fillStyle = f; cx.fill(); }
+      keil(1, 0); cx.clip(); const G = 1.3, lauf = uhr * 4.5 % 2, bogen = d => { cx.moveTo(d, -h(d)); cx.quadraticCurveTo(d + h(d) * 0.7, 0, d, h(d)); };
+      for (let k = -2; k < 11; k += 2) { const d = LAMPE * G ** (k + lauf), e = d * G; if (e < LAMPE) continue; cx.beginPath(); bogen(d); cx.lineTo(e, h(e)); cx.quadraticCurveTo(e + h(e) * 0.7, 0, e, -h(e)); cx.closePath(); cx.fillStyle = '#fff6c98c'; cx.fill(); cx.beginPath(); bogen(d); bogen(e); cx.strokeStyle = BLEI; cx.lineWidth = 2; cx.stroke(); }
+      if (weiss > 0) { cx.globalAlpha = a * weiss * 0.7; keil(1, 0); cx.fillStyle = '#fffbe6'; cx.fill(); }
+      cx.restore();
+    }
+    // Die Linse vor der Lampe, aus geschliffenen Scheiben in Gold gefasst. Sie glüht auf, bevor der Kegel aufblitzt. hell: 0 bis 1
+    function lampe(x, y, r, hell, a) {
+      cx.save(); cx.translate(x, y); cx.rotate(r); cx.lineJoin = 'round'; const teil = (u, v, r0, r1) => { cx.beginPath(); cx.arc(0, 0, r1, u, v); cx.arc(0, 0, r0, v, u, true); cx.closePath(); };
+      cx.globalAlpha = a; teil(-0.56, 0.56, LAMPE - 14, LAMPE + 3); cx.strokeStyle = BLEI; cx.lineWidth = 7; cx.stroke(); cx.strokeStyle = '#ffcf45'; cx.lineWidth = 3.4; cx.stroke();
+      for (const [u, v, f] of [[-0.56, -0.36, '#b8651a'], [-0.36, -0.16, '#e08a22'], [-0.16, 0.16, '#ffcf45'], [0.16, 0.36, '#e08a22'], [0.36, 0.56, '#b8651a']]) { teil(u, v, LAMPE - 14, LAMPE + 3); cx.globalAlpha = a; cx.fillStyle = f; cx.fill(); cx.globalAlpha = a * hell * 0.85; cx.fillStyle = '#fffbe6'; cx.fill(); cx.globalAlpha = a; cx.strokeStyle = BLEI; cx.lineWidth = 2; cx.stroke(); }
       cx.restore();
     }
     // Scherbe des Kaleidoskops, Umkreis 100
@@ -195,9 +205,11 @@
       },
       zeiger(S, p, w, M) {   // Laser der Sonnenuhr: schießt hinaus, steht kurz und erlischt
         const t = p.dauer - p.rest - (1 - M.a) * N.DT, laden = w.laden || 0, q = Math.min(1, p.rest / Math.min(0.22, w.dauer * 0.5));
-        if (t < laden) { const k = t / laden; band(M.x, M.y, p.w, 26, Wi.STRAHL, w.radius * (0.05 + 0.22 * k * k), SONNE, 0.25 + 0.6 * k); return; }   // das Leuchtfeuer lädt sich auf
-        const weit = grenze((t - laden) * 12 + 0.25);
-        if (laden) { lichtstoss(M.x, M.y, p.w, Wi.STRAHL * Math.max(0.5, weit), w.radius * (0.5 + 0.5 * q), q); return; }
+        if (w.turm) {   // Leuchtfeuer: Ein Puls schwillt an, blitzt auf und schließt sich wieder
+          const k = grenze(t / laden), auf = t < laden ? 0.04 + 0.16 * k * k : Math.min(grenze(0.2 + (t - laden) * 9), 0.55 + 0.45 * q);
+          lichtkegel(M.x, M.y, p.w, w, auf, t < laden ? 0.3 + 0.5 * k : q, grenze(1 - (t - laden) * 7) * (t < laden ? 0 : 1)); lampe(M.x, M.y, p.w, t < laden ? k * k : 1, Math.min(k * 3, q)); return;
+        }
+        const weit = grenze(t * 12 + 0.25);
         if (!w.bunt) { band(M.x, M.y, p.w, 24, Wi.STRAHL * weit, w.radius * 0.85, LASER, q); return; }
         const K = Wi.KRISTALL, x = M.x + Math.cos(p.w) * K, y = M.y + Math.sin(p.w) * K; band(M.x, M.y, p.w, 24, K, w.radius * 0.7, LASER, q);
         for (let i = 0; i < w.anzahl; i++) { const f = PRISMA[i % 5]; band(x, y, Wi.faecher(p, w, i), 16, (Wi.STRAHL - K) * weit, w.radius * 0.8, [f, f], 0.92 * q); }

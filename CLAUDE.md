@@ -91,6 +91,9 @@
   - Licht: Die Sonnenuhr reicht weit und rückt Schlag auf Schlag weiter, das Sonnenrad ist nah und dreht sich. Beide gehen an und aus.
     Die Strahlen der Sonnenuhr und ihrer Evolutionen stehen immer genau auf einer der zwölf Stunden, auch mit Talenten.
     Das Leuchtfeuer nimmt jede Runde dieselben sechs: 12, 2, 4, 6, 8 und 10 (vom Nutzer).
+    Es ist ein Leuchtturm (vom Nutzer): von Anfang an zwei Lichtkegel einander gegenüber, die pulsieren. Mehr Kegel gibt es wenn möglich nur im
+    Doppelpack, `anzahl` zählt deshalb Paare. Das zweite und dritte Paar stehen zwei Stunden daneben, erst das vierte nimmt ungerade Stunden.
+    Die Kegel reichen bis zum Bildrand, und ihr Schaden ist überall genau so breit wie ihr Bild (`kegel`).
     Alle drei teilen sich einen Zeitplan (vom Nutzer): Eine Runde dauert 12 Sekunden, ab Rang 3 10,8, ab Rang 5 9,6 und ab Rang 7 8,4. Schneller kommt man
     mit dem Hinstellen nicht hinterher (vom Nutzer, vorher 6,8 bis 4,4). Die Evolutionen beginnen so
     schnell, wie die Sonnenuhr aufhört, und Talente und Linsen treffen alle gleich. Neue Werte immer als ganze Spielschritte je Stunde (`jeStunde`).

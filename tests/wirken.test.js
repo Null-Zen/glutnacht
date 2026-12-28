@@ -177,13 +177,23 @@ test('Würfe folgen der Uhr: jeder zwei Stunden weiter, immer dieselben sechs St
     wuerfe.forEach((l, k) => { assert.equal(l.length, n, was); const h = l[0] / Math.PI * 6 + 3, soll = k * (n > 3 ? 1 : 2); assert.ok(Math.abs(Math.sin((h - soll) * Math.PI / 12)) < 1e-6, `${was}: Wurf ${k} auf ${h} statt ${soll}`); });
   }
 });
+test('Leuchtfeuer: Wie an einem Leuchtturm stehen sich immer zwei Lichtkegel gegenüber. Jedes weitere Paar steht zwei Stunden daneben, und sie reichen bis zum Bildrand', () => {
+  for (const [geschosse, linse] of [[0], [1], [2], [0, 'streulinse'], [1, 'streulinse'], [1, 'zwillingslinse'], [1, 'sammellinse']]) {
+    const s = feld('leuchtfeuer', { linse, gegner: [[90, 0]] }), S = s.nacht; Object.assign(S.W, { geschosse }); S.W.zauber.sonnenuhr = Zb.werte('leuchtfeuer', 4, S.W, linse); const n = S.W.zauber.sonnenuhr.anzahl; let l = [];
+    for (let i = 0; i < 90 && !l.length; i++) { N.schritt(s, ruhe); l = S.wirkungen.filter(p => p.art === 'zeiger'); } const h = l.map(p => ((Math.round(p.w / Math.PI * 6) + 3) % 12 + 12) % 12).sort((a, b) => a - b);
+    assert.equal(l.length, n * 2, `${linse} ${geschosse}: immer paarweise`); assert.equal(new Set(h).size, h.length, 'keine zwei übereinander'); assert.ok(h.every(x => h.includes((x + 6) % 12)), 'je zwei gegenüber: ' + h); if (n <= 3) assert.ok(h.every(x => x % 2 === 0), 'nur gerade Stunden: ' + h);
+  }
+  const s = feld('leuchtfeuer', { gegner: [[0, -690], [0, 690], [0, -90], [60, -90], [60, -690]] }), S = s.nacht; lauf(s, 1.2); const [oben, unten, nah, daneben, aussen] = S.gegner.map(e => weh(e) > 0);
+  assert.deepEqual([oben, unten, nah, daneben, aussen], [true, true, true, false, true], 'bis zum Rand, innen schmal und außen breit');
+});
 test('Flutwelle: schwemmt Gegner fort', () => { const s = feld('flutwelle', { gegner: [[90, 0, leicht]] }); lauf(s, 1.5); assert.ok(s.nacht.gegner[0].x > 200, 'weit weg: ' + s.nacht.gegner[0].x); });
 test('Sonnenuhr: Der Strahl steht still, geht mit ihr und springt bei jedem Schlag eine Stunde weiter, ohne einen auszulassen', () => {
   for (const [form, sprung] of [['sonnenuhr', 1], ['prisma', 1], ['leuchtfeuer', 2]]) {
     const s = feld(form, { rang: form === 'sonnenuhr' ? 1 : 4, gegner: [[90, 0]] }), S = s.nacht, l = []; for (let i = 0; i < 300; i++) { N.schritt(s, { x: 0, y: i % 60 < 30 ? 1 : -1 }); for (const p of S.wirkungen) { if (p.art !== 'zeiger') continue; let a = l.find(q => q.p === p); if (!a) l.push(a = { p, w: p.w }); assert.equal(p.w, a.w, 'dreht sich nicht'); assert.ok(fern(p, S.x, S.y) < 8, 'geht mit'); } }
+    if (form === 'leuchtfeuer') { for (let i = 0; i + 1 < l.length; i += 2) assert.ok(Math.abs(l[i + 1].w - l[i].w - Math.PI) < 1e-9, 'jeder Kegel hat ein Gegenüber'); l.splice(0, l.length, ...l.filter((_, i) => i % 2 === 0)); }
     assert.ok(l.length >= 5, form + ' ' + l.length); for (let i = 1; i < l.length; i++) assert.ok(Math.abs(l[i].w - l[i - 1].w - sprung * Math.PI / 6) < 1e-9, form + ' ' + i);
   }
-  for (const [form, rang] of [['sonnenuhr', 1], ['sonnenuhr', 4], ['prisma', 8], ['leuchtfeuer', 4], ['leuchtfeuer', 8]]) for (const geschosse of [0, 1]) {   // immer dieselben zwölf Stellen, auch mit Talent
+  for (const [form, rang] of [['sonnenuhr', 1], ['sonnenuhr', 4], ['prisma', 8], ['leuchtfeuer', 4], ['leuchtfeuer', 8]]) for (const geschosse of form === 'leuchtfeuer' ? [0, 1, 2] : [0, 1]) {   // immer dieselben zwölf Stellen, auch mit Talent
     const s = feld(form, { rang, gegner: [[90, 0]] }), da = new Set(); Object.assign(s.nacht.W, { geschosse }); lauf(s, 16, () => { for (const p of s.nacht.wirkungen) if (p.art === 'zeiger') { const h = p.w / Math.PI * 6; assert.ok(Math.abs(h - Math.round(h)) < 1e-6, form + ' steht auf ' + h); da.add(((Math.round(h) % 12) + 12) % 12); } });
     assert.deepEqual([...da].sort((a, b) => a - b), form === 'leuchtfeuer' ? [1, 3, 5, 7, 9, 11] : [...Array(12).keys()], form + ': das Leuchtfeuer auf 12, 2, 4, 6, 8, 10, die anderen auf jeder Stunde');
   }

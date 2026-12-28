@@ -204,9 +204,9 @@
       zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Farben', w.anzahl], ['Breite', f0(w.radius * 2)], ['Leuchtet', s(w.dauer)], runde(w)]
     },
     leuchtfeuer: {
-      name: 'Leuchtfeuer', von: 'sonnenuhr', art: 'bahn', text: 'Lädt sich auf und entfesselt einen gewaltigen Strahl, der in großen Sprüngen weiterrückt. Wen er blendet, der bleibt stehen.',
-      werte: evolution({ schaden: 95, takt: jeStunde(27, 2), stunden: 2, anzahl: 1, radius: 36, dauer: 0.75, laden: 0.4, starr: 0.6 }, { schaden: 37, takt: -jeStunde(3, 2) }, { radius: 8 }, { takt: -jeStunde(3, 2) }, { schaden: 78 }),
-      zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Strahlen', w.anzahl], ['Breite', f0(w.radius * 2)], ['Blendet', s(w.starr)], ['Leuchtet', s(w.dauer)], runde(w)]
+      name: 'Leuchtfeuer', von: 'sonnenuhr', art: 'bahn', text: 'Zwei Lichtkegel blitzen auf wie an einem Leuchtturm und rücken in großen Sprüngen weiter. Wen sie blenden, der bleibt stehen.',
+      werte: evolution({ schaden: 56, takt: jeStunde(27, 2), stunden: 2, anzahl: 1, radius: 46, dauer: 0.75, laden: 0.4, starr: 0.6, turm: 1 }, { schaden: 16, takt: -jeStunde(3, 2) }, { radius: 10 }, { takt: -jeStunde(3, 2) }, { schaden: 42 }),
+      zeilen: w => [['Schaden je 0,2 s', f0(w.schaden)], ['Lichtkegel', w.anzahl * 2], ['Breite außen', f0(w.radius * 2)], ['Blendet', s(w.starr)], ['Leuchtet', s(w.dauer)], runde(w)]
     },
     mittagssonne: {
       name: 'Mittagssonne', von: 'sonnenrad', art: 'rund', text: 'Eine Sonne geht um dich auf und versengt jeden, der dir nahe kommt. Dann geht sie unter, bis zum nächsten Mal.',
