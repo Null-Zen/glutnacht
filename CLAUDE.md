@@ -27,6 +27,8 @@
     Feuervögel und Geister nehmen den Nächsten, den noch kein anderer jagt.
   - Das dichteste Gedränge (`gedraenge`): Feuerball, Weihwasser, Geysire, Sternenfall. Sein riesiger Stern trifft das größte.
   - Der Stärkste: Donnerkeil.
+  - Ziel für den nächsten Umbau (vom Nutzer): so wenige Sonderregeln wie möglich. Wer sucht, nimmt den nächsten oder den stärksten Gegner, je nach Fähigkeit. Bei Gleichstand
+    trifft es den ältesten, das ist nie Zufall. Das dichteste Gedränge und die Zusätze oben fallen dann weg, siehe `IDEEN.md`.
   - Zufall bleibt nur, ob ein Treffer ein Volltreffer ist und ob das Violett des Prismas überspringt.
 - **Zeiten eines Zaubers (vom Nutzer):** Jeder hat bis zu vier, jede mit einer einzigen Quelle.
   - Cooldown (`takt`, auf der Karte „Alle“): von Einsatz zu Einsatz. Er läuft immer ab dem Einsatz, egal wie lange der noch wirkt. Flinke Finger verkürzt ihn.

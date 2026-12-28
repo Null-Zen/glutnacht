@@ -53,6 +53,12 @@ Besprochen, aber noch nicht gebaut.
   nächsten Level. Schlüssel gibt es nie für Gold. Mitternacht und Schwarznacht werden dafür eigene Level statt nur
   schwererer Nächte. Das kommt erst, wenn Zwielicht sich gut spielt. Bis dahin bleiben beide, wie sie sind.
   Beim Bauen die Gegner dort neu einstellen, sie stammen noch aus der Zeit vor dem Neubau.
+- **Suche vereinfachen (vom Nutzer, für den nächsten Umbau vorgemerkt):** So wenige Sonderregeln wie möglich. Suchende Zauber nehmen nur noch den nächsten oder den stärksten
+  Gegner, je nach Fähigkeit, bei Gleichstand den ältesten. Das betrifft:
+  - Feuerball, Weihwasser, Geysire und Sternenfall suchen bisher das dichteste Gedränge.
+  - Feuervögel und Geister lassen aus, wen schon ein anderer jagt.
+  - Der Donnerkeil nimmt schon den Stärksten, bei Gleichstand den Ältesten.
+  - Danach neu abstimmen. Offen: Wohin gehen mehrere Geschosse eines Einsatzes? Vorschlag: auf den Nächsten, den Zweitnächsten und so weiter.
 - **Stufen angleichen (für die Abstimmung, noch nicht freigegeben):** Der Aufbau 6 bis 10 bleibt. Verworfen: Evolutionen, die am Fenster fertig sind und danach
   nur noch Schaden bekommen, denn dann fielen gerade die Stufen weg, auf denen man etwas sieht.
   - Stufe 10 bringt noch bei zwölf Evolutionen nur Schaden: Feuersturm, Eisbruch, Spiegelsaal, Eisfestung, Donnerkeil, Polarlicht, Heiliger Gral, Tsunami,
