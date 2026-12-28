@@ -34,7 +34,6 @@
       // Zerbrochene Fenster: hinlaufen, solange es ihr gut geht und nichts Besseres nahe liegt. Der Wächter kommt dann von selbst
       else if (sucht.fenster && !o.ganz && !o.waechter && Nacht.fensterOffen(S) && !S.endgegner && S.leben > S.W.leben * 0.4) naeher(o, 60 + d / 1e4);
     }
-    if (S.leben < S.W.leben) for (const p of S.wirkungen) if (p.art === 'ruhe' && (p.an || S.leben < S.W.leben * 0.8)) { const d = laenge(p.x - S.x, p.y - S.y); if (d < p.r * 0.6) { ziel = null; best = -1; } else naeher(p, d / 8); }   // verletzt geht sie in den Heilkreis und bleibt
     if (ziel) {
       const dx = ziel.x - S.x, dy = ziel.y - S.y, d = laenge(dx, dy) || 1, k = druck > 1.6 ? 0.25 : 0.9;
       x += dx / d * k; y += dy / d * k;

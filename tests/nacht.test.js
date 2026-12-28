@@ -16,7 +16,7 @@ const mitFenster = (seed, raenge) => { const s = stille(seed, 'feuerball'), S = 
 
 test('Dieselbe Nacht läuft zweimal gleich, auch mit Speichern und Laden mittendrin', () => {
   const baue = [{ raenge: { feuerball: 3, eispanzer: 7, kettenblitz: 2, geisterklinge: 7 }, evo: { eispanzer: 'eisfestung', geisterklinge: 'klingensturm' }, linse: { geisterklinge: 'bannlinse', feuerball: 'glutlinse' } },
-    { raenge: { flutwelle: 8, sonnenuhr: 7, gewitterwolke: 7, feuerball: 6, mondsichel: 8 }, evo: { flutwelle: 'sturmflut', sonnenuhr: 'prisma', gewitterwolke: 'polarlicht', feuerball: 'phoenixschwarm', mondsichel: 'mondsplitter' }, linse: { sonnenuhr: 'bannlinse', feuerball: 'strudellinse', flutwelle: 'seelenlinse', mondsichel: 'wagnislinse' }, anfuehrer: 2 }];
+    { raenge: { flutwelle: 8, sonnenuhr: 7, gewitterwolke: 7, feuerball: 6, mondsichel: 8 }, evo: { flutwelle: 'sturmflut', sonnenuhr: 'prisma', gewitterwolke: 'polarlicht', feuerball: 'phoenixschwarm', mondsichel: 'mondsplitter' }, linse: { sonnenuhr: 'bannlinse', feuerball: 'strudellinse', flutwelle: 'seelenlinse', mondsichel: 'vergeltungslinse' }, anfuehrer: 2 }];
   baue.forEach((bau, n) => {
     const lauf = speichern => {
       let s = nacht(3 + n, Object.keys(bau.raenge)[0]); setzen(s, JSON.parse(JSON.stringify(bau))); const weg = zufallslauf(4);
@@ -83,7 +83,7 @@ test('Truhe: Sie bietet nur Linsen, drei verschiedene, am ehesten für Zauber oh
 
 test('Die Vorschau zeigt genau, was die Karte bringt', () => {
   const s = stille(8, 'geisterklinge'), S = setzen(s, { raenge: { geisterklinge: 3, feuerball: 1 }, anfuehrer: 2 });
-  for (const id of ['geisterklinge', 'weihwasser', 'klingensturm', 'seelenlinse:geisterklinge', 'geisterklinge', 'wagnislinse:geisterklinge']) {
+  for (const id of ['geisterklinge', 'weihwasser', 'klingensturm', 'seelenlinse:geisterklinge', 'geisterklinge', 'vergeltungslinse:geisterklinge']) {
     const v = N.vorschau(s, id), k = N.karteLesen(id), von = k.von; assert.equal(!!v.vorher, !!S.raenge[von]); S.offen = 1; S.phase = 'karten'; S.aus = k.art === 'evo' ? 'fenster' : 'aufstieg'; if (k.art === 'evo') S.orte = [offenesFenster()]; S.wahl = [id]; N.waehlen(s, 0); assert.deepEqual(S.W.zauber[von], v.nachher, id); assert.equal(N.form(S, von), v.form); assert.equal(S.raenge[von], v.rang); S.offen = 0; S.phase = 'lauf';
   }
   assert.equal(S.raenge.weihwasser, 2);

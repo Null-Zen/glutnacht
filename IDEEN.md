@@ -31,20 +31,13 @@ Besprochen, aber noch nicht gebaut.
   Nacht, nur neue Zauber beim Aufstieg und Linsen in Truhen, nie Evolutionen. Sofort liegt eine andere Karte da. Mehr davon höchstens über ein Talent.
 - **Neue Linsen (vom Nutzer, 28.12.2026):** Sammel-, Streu- und Zwillingslinse sind fort, dafür kommen ein paar neue. Es sind zusätzliche Effekte, die am Angriff
   hängen und etwas ganz anderes bewirken. Den Angriff selbst ändern nur Talente. In der Testphase liegen alle gleich in Truhen, Herausforderungen kommen später.
-  Gebaut sind Berst- und Ruhelinse (Ideen des Nutzers) und die Siegellinse. Beobachten: Nimmt man eine davon immer oder nie?
+  Gebaut sind Berst- und Vergeltungslinse (Ideen des Nutzers), Siegellinse und die neue Glutlinse. Beobachten: Nimmt man eine davon immer oder nie? Wird die Vergeltungslinse
+  zur Pflichtwahl, hält ihre Rüstung etwas weniger ab. Die Ruhelinse (ein Heilkreis) hat der Nutzer wieder gestrichen, ebenso Gegner, die in der Not fliehen.
   Ganze Nächte ohne Eis, in jedem Zauber dieselbe Linse, Test-KI mit einer Viertelsekunde Reaktionszeit (Stand 28.12.2026): ohne Linse 5,7 Minuten, Strudel 5,8,
-  Siegel 5,9, Ruhe 5,8 (eine einzelne 6,2), Seelen 6,2, Berst 6,5, Bann 6,8, Wagnis 8,1, Glut 8,9. Glut- und Wagnislinse stechen heraus, denn sie lassen den Zauber selbst öfter wirken.
+  Siegel 5,9, Seelen 6,2, Berst 6,5, Bann 6,8, Glut 7,1, Vergeltung 7,2. Eine einzelne: Siegel 6,0, Glut 6,1, Berst 6,2, Vergeltung 6,6 (sie übersteht 82 statt 60 % der Notlagen).
+  Was sie dem Schaden ihres Zaubers in ganzen Nächten hinzufügt (mittlere Nacht): Berst 17 %, Glut 30 %, Bann 39 %. Bei Zaubern, die lange auf Stufe 1 bis 3 bleiben, ist es viel mehr.
   - Elementlinse (Idee des Nutzers, offen): mehr Schaden für ein Element. Haken: Schaden ändern nur Talente, und Zauber stärken sich nie gegenseitig. Andere
     Fassung: Sie verstärkt, was das Element tut. Feuer brennt länger und springt über, Frost hält länger fest. Dem Licht fehlt dafür noch eine eigene Wirkung.
-  - Glutlinse neu und Vergeltungslinse statt Wagnislinse (Entwurf vom 28.12.2026, noch nicht freigegeben, an einer Kopie gemessen, ganze Nächte wie oben):
-    - Glutlinse: Aufgehobene Glut steckt als Funke im Zauber, höchstens zwölf, ein roter Stein füllt ihn ganz. Trifft er, springen alle Funken von dort in seinem Element auf
-      Gegner ringsum, höchstens einmal je Sekunde. Schaden je Funke 7, wächst mit der Stufe (`eigen`). In jedem Zauber 6,6 Minuten, eine einzelne 6,2.
-    - Vergeltungslinse statt der Wagnislinse (Idee des Nutzers: Sie hilft nicht dauernd, sondern stärkt in der Not, mit Rüstung und Schaden). Entwurf: Unter der Hälfte des Lebens trägt die
-      Zauberin eine Rüstung aus rotem Glas, alles trifft sie nur halb so hart. Auch ein Treffer, der sie unter die Hälfte drückt, zählt ab dort nur halb. Jeder eingesteckte Treffer kommt mit
-      dem nächsten Treffer des Zaubers als rote Welle um sie zurück (Umkreis 150, Schaden 60, wächst mit der Stufe), je Treffer nur eine, auch mit mehreren dieser Linsen.
-      Eine einzelne: 6,6 Minuten, und 81 statt 60 % der Notlagen werden 20 Sekunden überstanden. In jedem Zauber 7,4 Minuten. Statt der Welle doppelter Schaden des Zaubers: einzeln gleich
-      gut, in jedem Zauber aber 9,1 Minuten, und den Angriff selbst ändern nur Talente.
-      Vom Nutzer abgelehnt: Gegner fliehen in der Not. Verworfen: Verwundete erlöschen, je länger die Zauberin nichts trifft, denn das hilft vor allem, wenn es ohnehin gut läuft.
   Weitere Vorschläge, noch nicht freigegeben:
   - Bekehrungslinse, gegen Mengen: Manche Getroffene kämpfen für ein paar Sekunden auf der eigenen Seite und zerfallen dann zu Licht.
   - Fadenlinse: Verbindet Getroffene mit Lichtfäden. Was einen trifft, spüren die anderen zum Teil mit.

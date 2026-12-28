@@ -51,16 +51,15 @@
       }
       x.strokeStyle = FENSTERLICHT[f]; x.lineWidth = 2.5; x.beginPath(); x.arc(0, 0, 98, 0, VOLL); x.stroke();
     });
-    // Ruhelinse: ein rosa Fenster im Boden. Es wartet, und wenn sie eintritt, leuchtet es auf. Von den zwölf Scheiben außen brennen noch n: So sieht
-    // man, wie lange er heilt. n < 0: Er wartet. Dann schwebt ein Herz darüber, über der Menge, damit man ihn im Gedränge findet
-    const ruhebild = n => vorrat('ruhe' + n, 212, 212, x => {
-      const wach = n >= 0; x.globalAlpha = wach ? 0.5 : 0.28; x.fillStyle = wach ? '#fff1dc' : '#ff8fa8'; x.beginPath(); x.arc(0, 0, 97, 0, VOLL); x.fill(); x.globalAlpha = 1;
-      for (let i = 0; i < 12; i++) {
-        const a = (i + 0.06) / 12 * VOLL - 1.5708, b = (i + 0.94) / 12 * VOLL - 1.5708, hell = wach && i >= 12 - n; x.beginPath(); x.arc(0, 0, 98, a, b); x.arc(0, 0, 76, b, a, true); x.closePath();
-        x.globalAlpha = wach && !hell ? 0.5 : 1; x.fillStyle = hell ? (i % 2 ? '#fff6e6' : '#ffc2cf') : wach ? '#5b4a60' : i % 2 ? '#e2547a' : '#ff8fa8'; x.fill(); x.strokeStyle = BLEI; x.lineWidth = 4; x.stroke();
-      }
+    // Vergeltungslinse: Acht rote Glasstücke liegen als Rüstung um sie. Die Welle ist ein Ring aus roten Zacken
+    const panzerstueck = i => vorrat('ruestung' + i, 40, 30, x => {
+      const l = [[-13, 7], [0, 9], [13, 7], [11, -5], [0, -9], [-11, -5]]; vieleck(x, l); x.fillStyle = i ? '#c21f45' : '#ff3b57'; x.fill(); vieleck(x, [[-13, 7], [0, 9], [0, -9], [-11, -5]]); x.fillStyle = '#ffffff38'; x.fill(); vieleck(x, l); x.strokeStyle = BLEI; x.lineWidth = 2.6; x.stroke();
     });
-    const herzbild = () => vorrat('herz', 40, 40, x => { for (const s of [-1, 1]) for (const [f, l] of [[s < 0 ? '#ffe3ea' : '#ffc2cf', [[0, -6], [s * 5, -14], [s * 13, -13], [s * 17, -4]]], [s < 0 ? '#ff8fa8' : '#e2547a', [[0, -6], [s * 17, -4], [s * 12, 5], [0, 16]]]]) { vieleck(x, l); x.fillStyle = f; x.fill(); x.strokeStyle = BLEI; x.lineWidth = 2.6; x.stroke(); } });
+    // Sie liegt immer außen um die Hüllen des Eispanzers, sonst ginge sie darunter unter. weit: wie weit sie gerade aufspringt
+    const ruesten = (S, x, y, weit, a) => { const r = (S.panzer ? huelle(S.panzer - 1) + 12 : 36) + weit; cx.globalAlpha = a; for (let i = 0; i < 8; i++) { const w = i / 8 * VOLL + uhr * 0.5; stDreh(panzerstueck(i % 2), x + Math.cos(w) * r, y + Math.sin(w) * r, w + 1.571, 0.95, 0.95); } cx.globalAlpha = 1; };
+    const vergeltungsbild = () => vorrat('vergeltung', 212, 212, x => { blaetter(x, 70, 99, 18, ['#ff3b57', '#c21f45', '#ff8a9c'], 0, 0.8); x.globalAlpha = 0.85; scheiben(x, 58, 72, 18, ['#8a1745', '#c21f45', '#ff5a70'], 0.17, 3); });
+    // Glutlinse: ein kleiner Glasrhombus in der Farbe des Elements
+    const funkebild = f => vorrat('glutfunke' + f, 30, 30, x => { vieleck(x, [[0, -13], [8, 0], [0, 13], [-8, 0]]); x.fillStyle = FENSTERLICHT[f]; x.fill(); vieleck(x, [[0, -13], [8, 0], [0, 0]]); x.fillStyle = '#fff8e0'; x.fill(); vieleck(x, [[0, -13], [8, 0], [0, 13], [-8, 0]]); x.strokeStyle = BLEI; x.lineWidth = 2.4; x.stroke(); });
     // Siegellinse: Fünf Glasstücke im Kreis, dem Gegner auf den Leib gebrannt. n davon leuchten
     const siegelbild = (f, n) => vorrat('siegel' + f + n, 40, 40, x => {
       const N = Ln.SIEGEL, ort = (a, r) => { const w = a / N * VOLL - 1.5708; return [Math.cos(w) * r, Math.sin(w) * r]; };
@@ -234,11 +233,6 @@
         const x = p.folgt ? M.x : p.x, y = p.folgt ? M.y : p.y; if (!da(x, y, p.r)) return;
         const q = 1 - Math.max(0, p.rest / p.dauer), f = elementVon(p); flach(drudenfuss(f), x, y, p.r * (0.55 + 0.45 * Math.sqrt(q)), (1 - q) * 0.9, 0.25 + 0.6 * q);
       },
-      ruhe(S, p, w, M, da) {
-        if (!da(p.x, p.y, p.r)) return; const q = Math.min(1, p.rest * 3), n = p.an ? Math.ceil(p.rest / p.dauer * 12) : -1;
-        flach(ruhebild(n), p.x, p.y, p.r * (p.an ? 1 : 0.96 + 0.04 * Math.sin(uhr * 4)), 0, (p.an ? 0.95 : 0.85) * Math.min(q, p.an ? 1 : p.t * 4));
-        if (p.an && Math.hypot(p.x - S.x, p.y - S.y) <= p.r) for (let i = 0; i < 6; i++) { const k = (uhr * 0.9 + i * 0.37) % 1, a = i * 2.4; cx.globalAlpha = q * (1 - k); cx.fillStyle = '#ffd0da'; cx.beginPath(); cx.arc(M.x + Math.cos(a) * 24, M.y + 14 + Math.sin(a) * 9 - k * 44, 3.4 - 1.6 * k, 0, VOLL); cx.fill(); }   // sie heilt: Lichter steigen auf
-      },
       strudel(S, p, w, M, da) {
         const x = p.folgt ? M.x : p.x, y = p.folgt ? M.y : p.y; if (!da(x, y, p.r)) return;
         const q = auftauchen(p, 4) * beginnen(p, 5), f = elementVon(p); flach(strudelbild(f), x, y, p.r * (0.7 + 0.3 * q), uhr * 5, (p.folgt ? 0.32 : 0.75) * q);
@@ -344,8 +338,10 @@
 
     // ---------- Über den Figuren ----------
     const OBEN = {
-      ruhe(S, p, w, M, da) {   // das Herz über dem wartenden Kreis
-        if (p.an || !da(p.x, p.y, 40)) return; const k = 1.25 + 0.12 * Math.sin(uhr * 6); cx.globalAlpha = Math.min(1, p.rest * 3, p.t * 4); stDreh(herzbild(), p.x, p.y - 6 + 3 * Math.sin(uhr * 3), 0, k, k);
+      glutfunke(S, p, w, M, da) {
+        if (!da(p.x, p.y, 40)) return; const f = G.Zauber.ZAUBER[p.id].element, dx = p.x - p.ax, dy = p.y - p.ay, a = Math.atan2(dy, dx), l = Math.min(34, 8 + Math.hypot(dx, dy) * 1.6);
+        cx.globalAlpha = 0.85; cx.lineCap = 'round'; for (const [c, d] of [[FENSTERLICHT[f], 5], ['#fff8e0', 1.8]]) { cx.strokeStyle = c; cx.lineWidth = d; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(p.x - Math.cos(a) * l, p.y - Math.sin(a) * l); cx.stroke(); }
+        cx.globalAlpha = 1; stDreh(funkebild(f), p.x, p.y, a + 1.571, 0.9, 0.9);
       },
       jaeger(S, p, w, M, da) {
         const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), f = elementVon(p); if (!da(x, y, 40)) return;
@@ -399,6 +395,7 @@
       }
     };
     function malen(ebene, S, M, da) {
+      if (ebene === UNTEN && Ln.inNot(S)) ruesten(S, M.x, M.y, 1.2 * Math.sin(uhr * 7), 0.95);   // die Rüstung der Vergeltungslinse, solange sie wirkt
       if (ebene === UNTEN) for (const id in S.W.zauber) { const w = S.W.zauber[id]; if (STETS[w.form]) STETS[w.form](S, w, M); }
       for (const p of S.wirkungen) {
         const w = p.warte > 0 ? null : Wi.werteVon(S, p); if (!w) continue; const m = p.fest ? { x: p.x, y: p.y, a: M.a } : M;
@@ -430,7 +427,9 @@
         const f = elementVon(e), b = siegelbild(f, Ln.SIEGEL), g = siegelgroesse(e); dazu(0.32, q => { const s = g * (1 + 1.5 * (1 - (1 - q) ** 2)); cx.globalAlpha = 1 - q * q; stDreh(b, e.x, e.y, q * 0.5, s, s); });
         splittern(e.x, e.y, SPLITTER[f], 5, 170, 7);
       },
-      ruhe(e) { const b = ruhebild(12); dazu(0.45, q => flach(b, e.x, e.y, e.r * (1 + 0.35 * q), 0, 0.7 * (1 - q)), true); },
+      glutfunke(e) { splittern(e.x, e.y, SPLITTER[elementVon(e)], 3, 120, 5); },
+      gepanzert(e, S) { dazu(0.3, q => ruesten(S, S.x, S.y, 16 * q, 0.9 * (1 - q)), true); },   // die Rüstung hält etwas ab
+      vergolten(e) { const b = vergeltungsbild(); dazu(0.45, q => flach(b, e.x, e.y, e.r * (0.25 + 0.75 * Math.min(1, q * 2.6)), q * 0.4, 0.95 * (1 - q * q)), true); splitterring(e.x, e.y, e.r * 1.15, ['#ff3b57', '#c21f45', '#ff8a9c'], 0.45, 16); },
       bruch(e) { dazu(0.4, q => { flach(schollen(), e.x, e.y, e.r, e.x, 0.8 * (1 - q)); for (let i = 0; i < 24; i++) { const a = i / 24 * VOLL + e.x, r = e.r * (0.2 + (i % 4) * 0.2 + 0.14 * q); cx.globalAlpha = 1 - q * q; stDreh(B.scherbe, e.x + Math.cos(a) * r, e.y + Math.sin(a) * r, a + q * 2, 1.7, 1.7); } }, true); },
       zusammen(e) {   // zwei Wogen schlagen zusammen: Tropfen spritzen flach auseinander, so weit der Schlag trifft
         dazu(0.32, q => { const k = 1 - (1 - q) ** 2; cx.globalAlpha = 0.95 * (1 - q * q); kreis(e.x, e.y, e.r * (0.3 + 0.64 * k), ['#d9fff6', '#7df0d6', '#2bc4a6'], 22, 1.2, q); kreis(e.x, e.y, e.r * (0.12 + 0.45 * k), ['#7df0d6', '#d9fff6', '#1fae94'], 13, 1, q); cx.globalAlpha = 1; }, true);

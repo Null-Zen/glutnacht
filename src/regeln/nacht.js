@@ -21,7 +21,7 @@
       x: 0, y: 0, ax: 0, ay: 0, lx: 1, ly: 0, blick: 1, geht: false,
       leben: 1, schon: 0, lang: 0, wiederkehr: false, segen: {},
       // Zauber: raenge nennt die wachen mit ihrem Rang, evo ihre Evolution, linse die Linse in ihnen. folge zählt ihre Einsätze
-      raenge: { [beginn]: 1 }, evo: {}, linse: {}, takt: {}, folge: {}, nach: {}, seelen: {}, panzer: 0, quellt: 0, wirkungen: [],
+      raenge: { [beginn]: 1 }, evo: {}, linse: {}, takt: {}, folge: {}, ladung: {}, seelen: {}, panzer: 0, quellt: 0, wirkungen: [],
       // Aufstieg: offen und truhen zählen Auswahlen, die noch ausstehen. aus: woher die Karten in wahl stammen
       stufe: 1, erf: 0, offen: 0, truhen: 0, wahl: null, aus: '', mischen: 0, entdeckt: [],
       gegner: [], feind: [], funde: [], orte: [],
@@ -52,7 +52,7 @@
   function verletzen(S, menge, von, e, ev) {
     if (S.phase !== 'lauf' || S.schon > 0) return;
     const W = S.W;
-    // Vergeltung trifft den Angreifer und alle, die sie gerade berühren
+    // Dornenhaut: Ihre Dornen (vergeltung) treffen den Angreifer und alle, die sie gerade berühren
     if (e && W.vergeltung) {
       const mehr = { nach: true };
       schaden(S, e, menge * W.vergeltung, 'vergeltung', ev, mehr); imKreis(S.x, S.y, 15, g => { if (g !== e) schaden(S, g, menge * W.vergeltung, 'vergeltung', ev, mehr); });
@@ -60,7 +60,7 @@
     }
     S.schon = SCHONFRIST + W.schonfrist;
     if (Wirken.abfangen(S, ev)) return;
-    menge *= (1 - W.schutz) * (S.segen.schutz ? 0.5 : 1);
+    menge = Linsen.ruestung(S, menge * (1 - W.schutz) * (S.segen.schutz ? 0.5 : 1), ev);
     S.leben -= menge;
     const l = S.erlitten[von] = S.erlitten[von] || { n: 0, summe: 0, max: 0 };
     l.n++; l.summe += menge; l.max = Math.max(l.max, menge); S.letzter = von;

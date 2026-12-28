@@ -32,13 +32,13 @@ test('Jede Linse läuft in jeder Gestalt sauber und nach JSON und zurück gleich
 });
 
 test('Keine Linse ist wirkungslos, in keiner Gestalt', () => {
-  const ablauf = (form, linse) => { const s = feld(form, { linse, gegner: [[15, 0], ...ringsum, [0, 118], [0, 200], [300, 10], [190, 0]] }), S = s.nacht; let kalt = 0, weg = 0, ruhe = 0; const orte = S.gegner.map(e => [e.x, e.y]);
-    lauf(s, 14, Q => {   // niemand weicht zurück, immer wieder fällt ein Schwacher, und ab und zu gibt es Glut
-      Q.leben = Q.W.leben / 2; Q.erf = 0; Q.gegner.slice(0, orte.length).forEach((e, i) => { weg += Math.hypot(e.x - orte[i][0], e.y - orte[i][1]); [e.x, e.y] = orte[i]; if (e.lang > 0) kalt++; }); if (Q.wirkungen.some(p => p.art === 'ruhe')) ruhe++; Q.funde = Q.funde.filter(f => f.art === 'glut');
+  const ablauf = (form, linse) => { const s = feld(form, { linse, gegner: [[15, 0], ...ringsum, [0, 118], [0, 200], [300, 10], [190, 0]] }), S = s.nacht; let kalt = 0, weg = 0; const orte = S.gegner.map(e => [e.x, e.y]);
+    lauf(s, 14, (Q, ev) => {   // niemand weicht zurück, immer wieder fällt ein Schwacher, ab und zu gibt es Glut, und ab und zu steckt sie unter halbem Leben etwas ein
+      Q.leben = Q.W.leben * 0.4; if (Q.zeit % 60 === 0) Ln.ruestung(Q, 5, ev); Q.erf = 0; Q.gegner.slice(0, orte.length).forEach((e, i) => { weg += Math.hypot(e.x - orte[i][0], e.y - orte[i][1]); [e.x, e.y] = orte[i]; if (e.lang > 0) kalt++; }); Q.funde = Q.funde.filter(f => f.art === 'glut');
       if (Q.zeit % 45 === 0) Q.funde.push({ art: 'glut', x: 5, y: 0, ax: 5, ay: 0, zu: 1, n: 1, seit: 0 });
       if (Q.zeit % 20 === 0) Object.assign(N.gegnerNeu(Q, 'daemon', 50, 50), { v: 0, s: 0, leben: 1 });
     });
-    return S.gegner.slice(0, orte.length).map(weh).join() + kalt + ' ' + ruhe + ' ' + weg.toFixed(3); }, tot = [];
+    return S.gegner.slice(0, orte.length).map(weh).join() + kalt + ' ' + weg.toFixed(3); }, tot = [];
   for (const form of ALLE) { const ohne = ablauf(form); for (const l of Ln.LISTE) if (ablauf(form, l) === ohne) tot.push(form + ' ' + l); } assert.deepEqual(tot, []);
 });
 
@@ -136,7 +136,7 @@ test('Sonnenuhr, Prisma und Leuchtfeuer teilen sich einen Zeitplan, und Boni tre
   };
   [12, 10.8, 10.8, 10.8, 10.8].forEach((soll, i) => assert.ok(Math.abs(runde('sonnenuhr', i + 1, 0) - soll) < 0.02, 'Sonnenuhr Stufe ' + (i + 1) + ' ' + runde('sonnenuhr', i + 1, 0)));
   for (const evo of ['prisma', 'leuchtfeuer']) [10.8, 9.6, 9.6, 8.4, 8.4].forEach((soll, i) => assert.ok(Math.abs(runde(evo, i + 6, 0) - soll) < 0.02, `${evo} Stufe ${i + 6} ${runde(evo, i + 6, 0)}`));
-  for (const linse of [undefined, 'wagnislinse']) for (const tempo of [0, 0.04, 0.12, 0.2, 0.35]) { const a = runde('sonnenuhr', 5, tempo, linse); for (const evo of ['prisma', 'leuchtfeuer']) { const b = runde(evo, 6, tempo, linse); assert.ok(Math.abs(a - b) < 0.04, `${evo} ${linse} ${tempo}: ${a} ${b}`); } if (!linse) assert.ok(Math.abs(a - 10.8 / (1 + tempo)) < 0.03, `${tempo}: ${a}`); }
+  for (const linse of [undefined, 'glutlinse', 'vergeltungslinse']) for (const tempo of [0, 0.04, 0.12, 0.2, 0.35]) { const a = runde('sonnenuhr', 5, tempo, linse); for (const evo of ['prisma', 'leuchtfeuer']) { const b = runde(evo, 6, tempo, linse); assert.ok(Math.abs(a - b) < 0.04, `${evo} ${linse} ${tempo}: ${a} ${b}`); } if (!linse) assert.ok(Math.abs(a - 10.8 / (1 + tempo)) < 0.03, `${tempo}: ${a}`); }
 });
 test('Wie schnell etwas fliegt, ändert kein Talent und keine Linse', () => {
   const voll = { zaubertempo: 0.2, weite: 0.25, dauer: 0.3, geschosse: 1, schaden: 0.25 }, tempo = (form, mehr, linse) => {   // das Tempo, mit dem jede Art losfliegt
@@ -168,14 +168,14 @@ test('Cooldown und Dauer: Vier Zauber dauern ohne Talente genau so lange wie ihr
     assert.equal(je.filter(x => x === 0).length, 0, form + ' macht Pause'); assert.ok(je.filter(x => x > 1).length < n * 0.02, form + ' überlappt');
   }
 });
-test('Langer Atem lässt sie überlappen: Der neue Einsatz steht genau in der Mitte der Lücken, auch nach vielen Einsätzen und mit jeder Linse, die das Tempo ändert', () => {
+test('Langer Atem lässt sie überlappen: Der neue Einsatz steht genau in der Mitte der Lücken, auch nach vielen Einsätzen', () => {
   for (const [form, art] of Object.entries(KREISEND)) for (const talente of [{ dauer: 5 }, { dauer: 5, zaubertempo: 5 }, { dauer: 5, zaubertempo: 5, geschosse: 1 }]) {
     const s = feld(form, { talente, gegner: ringsum.concat([[150, 0], [-150, 0]]) }), je = Math.PI * 2 / werte(s).anzahl; let doppelt = 0;
     lauf(s, 40, S => { const l = einsaetze(S, art).filter(p => p.rest > 0.4); if (l.length < 2) return; doppelt++; assert.equal(l.length, 2, form); if (art === 'auge') return; const d = (((l[1].ab - l[0].ab) % je) + je) % je; assert.ok(Math.abs(d - je / 2) < 1e-6, `${form}: ${d} von ${je}`); });
     assert.ok(doppelt > 200, `${form} ${JSON.stringify(talente)}: ${doppelt}`);
   }
   // Drei zugleich: Der dritte nimmt die nächstgrößte Lücke, nie den Platz eines anderen
-  const s = feld('klingenmuehle', { linse: 'wagnislinse', talente: { dauer: 5, zaubertempo: 5 }, gegner: ringsum }); let drei = 0; lauf(s, 30, S => { S.leben = 1; const l = einsaetze(S, 'kranz').filter(p => p.rest > 0.4).map(p => p.ab); if (l.length > 2) drei++; assert.equal(new Set(l.map(a => a.toFixed(4))).size, l.length); }); assert.ok(drei > 50, 'drei: ' + drei);
+  const s = feld('klingenmuehle', { talente: { dauer: 5, zaubertempo: 5 }, gegner: ringsum }); let drei = 0; const id = Zb.grundzauber('klingenmuehle'); s.nacht.W.zauber[id].takt /= 1.6; lauf(s, 30, S => { const l = einsaetze(S, 'kranz').filter(p => p.rest > 0.4).map(p => p.ab); if (l.length > 2) drei++; assert.equal(new Set(l.map(a => a.toFixed(4))).size, l.length); }); assert.ok(drei > 50, 'drei: ' + drei);
 });
 test('Trefferabstand: Wer hineinkommt, wird sofort getroffen, danach zählt für jeden Gegner und jeden Einsatz eine eigene Sperre', () => {
   const s = feld('weihwasser', { rang: 1 }), S = s.nacht, p = Wi.dazu(S, 'becken', 'weihwasser', { x: 0, y: 200, rest: 1e3, dauer: 1e3 }); S.takt.weihwasser = 1e5; const setze = (e, drin) => { e.x = drin ? 0 : 400; e.y = 200; }, [a, b] = [0, 1].map(() => Object.assign(N.gegnerNeu(S, 'gargoyle', 400, 200), { leben: 1e6, voll: 1e6, v: 0, s: 0, t: -1e4 }));
@@ -357,28 +357,38 @@ test('Siegellinse: Jeder fünfte Treffer lässt die Siegel aufbrechen und wieder
   // Jeder Zauber zählt seine eigenen Siegel, in jeder Gestalt brechen sie auf, auch am Endgegner
   for (const form of ALLE) { const q = feld(form, { linse: 'siegellinse', gegner: [[60, 0], [0, 60], [-60, 0], [0, -60], [150, 0], [0, -150], [185, 0], [0, 185]].map(([x, y]) => [x, y, { art: 'engel', r: 36 }]) }), alt = G.KI.gegner.engel; G.KI.gegner.engel = () => [0, 0]; try { assert.ok(lauf(q, 25).some(x => x.a === 'siegel'), form); } finally { G.KI.gegner.engel = alt; } }
 });
-test('Ruhelinse: Ist sie verletzt, wartet dort, wo der Zauber trifft, ein Kreis. Erst wenn sie eintritt, läuft seine Zeit, und er heilt', () => {
-  const da = S => S.wirkungen.filter(p => p.art === 'ruhe'), um = [[60, 0], [0, 60], [-60, 0], [0, -60], [150, 0], [0, 150], [-150, 0], [0, -150], [260, 0], [0, -330]];
+test('Glutlinse: Aufgehobene Glut steckt als Funke im Zauber. Trifft er, springen alle auf Gegner ringsum, höchstens einmal je Sekunde', () => {
+  const heben = (s, rot) => { s.nacht.funde.push(Object.assign({ art: 'glut', x: s.nacht.x, y: s.nacht.y, ax: 0, ay: 0, zu: 1, n: 0, seit: 0 }, rot ? { rot: true, groesse: 1 } : {})); };
+  // Jeder Stein ein Funke, höchstens zwölf, ein roter füllt ihn ganz. Ohne Treffer bleiben sie darin
+  const s = feld('feuerball', { linse: 'glutlinse' }), S = s.nacht, voll = Ln.FUNKEN.zahl; assert.equal(voll, 12);
+  heben(s); heben(s); N.schritt(s, ruhe); assert.equal(S.ladung.feuerball, 2); for (let i = 0; i < 20; i++) heben(s); N.schritt(s, ruhe); assert.equal(S.ladung.feuerball, voll); lauf(s, 4); assert.equal(S.ladung.feuerball, voll, 'ohne Treffer springt keiner');
+  S.ladung.feuerball = 0; heben(s, true); N.schritt(s, ruhe); assert.equal(S.ladung.feuerball, voll); const ohne = feld('feuerball'); heben(ohne, true); N.schritt(ohne, ruhe); assert.deepEqual(ohne.nacht.ladung, {});
   for (const form of ALLE) {
-    const heil = feld(form, { linse: 'ruhelinse', gegner: um }); lauf(heil, 6, Q => { Q.leben = Q.W.leben; assert.equal(da(Q).length, 0, form + ': unverletzt kein Kreis'); });
-    const s = feld(form, { linse: 'ruhelinse', gegner: um }); let n = 0, weit = 0; lauf(s, 9, Q => { Q.leben = 50; const l = da(Q); n = Math.max(n, l.length); for (const p of l) weit = Math.max(weit, Math.hypot(p.x, p.y)); }); assert.equal(n, 1, form); assert.ok(weit <= Ln.RUHE.weg + 1e-6, form + ' ' + weit);
+    const id = Zb.grundzauber(form), um = ringsum.concat([[150, 0], [0, 150], [-150, 0], [0, -150], [110, 0], [185, 0]]), a = feld(form, { linse: 'glutlinse', gegner: um }), A = a.nacht, w = werte(a); A.ladung[id] = voll; const ev = lauf(a, 9), n = ev.filter(e => e.a === 'glutfunke').length;
+    assert.ok(n > 0 && n <= voll, `${form}: ${n}`); assert.equal(A.ladung[id], 0, form + ' ist leer'); assert.equal(Object.keys(A.schadenNach).join(), id);
+    // Der Zauber selbst wirkt genau so oft wie ohne Linse
+    const b = feld(form, { linse: 'glutlinse', gegner: um }), c = feld(form, { gegner: um }); lauf(b, 9, Q => { Q.ladung[id] = voll; Q.erf = 0; }); lauf(c, 9); assert.equal(b.nacht.folge[id], c.nacht.folge[id], form); assert.ok(w.funkentakt >= 1);
   }
-  // Er wartet, ohne zu heilen. Betreten heilt er genau seine Zeit lang, und nur, solange sie darin steht
-  const neu = x => { const s = feld('feuerball', { linse: 'ruhelinse', gegner: [[x, 0]] }), S = s.nacht; S.W.regen = 0; S.leben = 40; for (let i = 0; i < 200 && !da(S).length; i++) N.schritt(s, ruhe); assert.equal(da(S).length, 1); S.W.zauber.feuerball.ruhetakt = 1e4; S.takt['linse:feuerball'] = 1e4; return [s, S, da(S)[0], S.W.zauber.feuerball]; };
-  { const [s, S, p, w] = neu(110); lauf(s, 4); assert.equal(S.leben, 40, 'wartet nur'); assert.ok(!p.an); S.x = p.x; S.y = p.y; const ev = lauf(s, w.ruhedauer + 2); assert.equal(ev.filter(e => e.a === 'ruhe').length, 1); assert.ok(Math.abs(S.leben - 40 - w.ruhe * w.ruhedauer) < 0.3, String(S.leben)); assert.equal(da(S).length, 0); }
-  { const [s, S, p, w] = neu(110); S.x = p.x; S.y = p.y; lauf(s, 1); const jetzt = S.leben; assert.ok(Math.abs(jetzt - 40 - w.ruhe) < 0.3); S.x += p.r + 20; lauf(s, 2); assert.ok(S.leben - jetzt < 0.01, 'draußen nicht'); S.x = p.x; lauf(s, 1); assert.ok(S.leben > jetzt + w.ruhe * 0.9, 'die Zeit läuft weiter, der Rest zählt noch'); }
-  { const [s, S] = neu(110); lauf(s, Ln.RUHE.wartet + 0.2); assert.equal(da(S).length, 0, 'vergeht unbetreten'); assert.equal(S.leben, 40); }
-  // Auch zwei Ruhelinsen legen nur einen Kreis hin, und nie heilt er über das volle Leben hinaus
-  const z = feld('feuerball', { linse: 'ruhelinse', gegner: um }), Z0 = z.nacht; Z0.raenge.mondsichel = 5; Z0.linse.mondsichel = 'ruhelinse'; N.werteNeu(z); Z0.leben = 99; lauf(z, 20, Q => { assert.ok(da(Q).length <= 1); assert.ok(Q.leben <= Q.W.leben); });
+  // Die Funken gehen an verschiedene Gegner, tragen das Element und kosten jeden genau ihren Schaden
+  const f = feld('feuerball', { rang: 1, linse: 'glutlinse', gegner: [[200, 0], [260, 60], [260, -60], [300, 0], [900, 0]] }), F0 = f.nacht; F0.takt.feuerball = 1e4; N.schritt(f, ruhe); F0.takt['linse:feuerball'] = 0; F0.ladung.feuerball = 4; Ln.einschlag(F0, werte(f), 'feuerball', 200, 0, 1); let ev = lauf(f, 1);
+  assert.equal(ev.filter(e => e.a === 'glutfunke').length, 4); for (const e of F0.gegner.slice(0, 4)) assert.ok(weh(e) >= werte(f).funke * 0.99 && e.brand > 0, String(weh(e))); assert.equal(weh(F0.gegner[4]), 0, 'so weit springt keiner');
+  // Auch mit immer neuer Glut nur einmal je Sekunde
+  const oft = feld('klingenmuehle', { linse: 'glutlinse', gegner: ringsum }), id = Zb.grundzauber('klingenmuehle'); let los = 0; lauf(oft, 10, Q => { if (!Q.ladung[id]) { los++; Q.ladung[id] = voll; } }); assert.ok(los >= 8 && los <= 11, String(los));
 });
-test('Die Wagnislinse wirkt öfter, je weniger Leben da ist', () => {
-  const hiebe = (linse, teil) => { const q = feld('geisterklinge', { rang: 1, linse, gegner: [[60, 0]] }); return lauf(q, 20, Q => { Q.leben = Q.W.leben * teil; Q.gegner[0].x = 60; }).filter(e => e.a === 'hieb').length; }, ohne = hiebe(null, 1);
-  assert.equal(hiebe(null, 0.1), ohne); const w = [1, 0.5, 0.05].map(t => hiebe('wagnislinse', t) / ohne); assert.ok(Math.abs(w[0] - 1) < 0.06 && Math.abs(w[1] - 1.6) < 0.12 && w[2] > 1.95, w.join());
-});
-test('Glutlinse: Jede Glut verkürzt das Warten, ein roter Stein entfesselt drei Einsätze', () => {
-  const nach = (linse, funde) => { const s = feld('sonnenrad', { linse, gegner: [[60, 0]] }), S = s.nacht; S.takt.sonnenrad = 3; S.funde = funde.map(([n, groesse]) => Object.assign({ art: 'glut', x: 5, y: 0, ax: 5, ay: 0, zu: 1, n, seit: 0 }, groesse ? { rot: true, groesse } : {})); S.stufe = 200; N.schritt(s, ruhe); return [s, S]; };
-  assert.ok(Math.abs(nach(null, [[1], [1]])[1].takt.sonnenrad - 3) < 0.1); const [, S] = nach('glutlinse', [[1], [1]]); assert.ok(S.takt.sonnenrad < 3 - 2 * 0.06 * S.W.zauber.sonnenrad.takt, String(S.takt.sonnenrad));
-  const [s] = nach('glutlinse', [[50, 1]]); assert.equal(lauf(s, 1.5).filter(e => e.a === 'strahl').length, 3); assert.equal(lauf(s, 1).filter(e => e.a === 'strahl').length, 0, 'danach wieder im Takt');
+test('Vergeltungslinse: Unter halbem Leben trifft sie alles nur halb so hart, und jeder eingesteckte Treffer wird zu genau einer Welle', () => {
+  const treffer = (linse, leben, s = 30, mehr = {}) => { const q = feld('feuerball', { linse, gegner: [[0, 0, { s }]], ...mehr }), Q = q.nacht; Q.schon = 0; Q.panzer = 0; Q.W.regen = 0; Q.leben = leben; Q.takt.feuerball = 1e4; const ev = N.schritt(q, ruhe); return { q, Q, ev, weg: leben - Q.leben }; }, nah = (a, b, was) => assert.ok(Math.abs(a - b) < 1e-6, `${was}: ${a} ${b}`);
+  nah(treffer(null, 40, 10).weg, 10, 'ohne Linse'); nah(treffer('vergeltungslinse', 40, 10).weg, 5, 'halb'); nah(treffer('vergeltungslinse', 100).weg, 30, 'darüber ganz'); nah(treffer('vergeltungslinse', 60).weg, 20, 'zehn ganz, zwanzig halb'); nah(treffer('vergeltungslinse', 50, 10).weg, 5, 'genau auf der Hälfte');
+  assert.ok(!treffer('vergeltungslinse', 100).Q.ladung.feuerball, 'über der Hälfte lädt nichts'); assert.equal(treffer('vergeltungslinse', 40).Q.ladung.feuerball, 1); assert.equal(treffer('vergeltungslinse', 40).ev.filter(e => e.a === 'gepanzert').length, 1);
+  for (const form of ALLE) {
+    const id = Zb.grundzauber(form), um = ringsum.concat([[150, 0], [0, 150], [-150, 0], [0, -150], [110, 0], [185, 0]]), s = feld(form, { linse: 'vergeltungslinse', gegner: um }), S = s.nacht; S.leben = 40; assert.equal(lauf(s, 4, Q => { Q.leben = 40; }).filter(e => e.a === 'vergolten').length, 0, form + ': ohne Treffer keine');
+    Ln.ruestung(S, 5, []); Ln.ruestung(S, 5, []); const ev = lauf(s, 9), l = ev.filter(e => e.a === 'vergolten'); assert.equal(l.length, 1, form); assert.ok(Math.hypot(l[0].x - S.x, l[0].y - S.y) < 1 && l[0].r >= 150, form); assert.equal(Object.keys(S.schadenNach).join(), id); assert.equal(S.ladung[id], 0);
+    const o = feld(form, { gegner: um }); lauf(o, 13); assert.equal(S.folge[id], o.nacht.folge[id], form + ' wirkt genau so oft');
+  }
+  // Zwei dieser Linsen: dieselbe Rüstung, und zusammen eine Welle
+  const s = feld('feuerball', { linse: 'vergeltungslinse', gegner: ringsum }), S = s.nacht; S.raenge.mondsichel = 5; S.linse.mondsichel = 'vergeltungslinse'; N.werteNeu(s); S.leben = 40; nah(Ln.ruestung(S, 10, []), 5, 'nur einmal'); assert.deepEqual([S.ladung.feuerball, S.ladung.mondsichel], [1, 1]); assert.equal(lauf(s, 6).filter(e => e.a === 'vergolten').length, 1);
+  // Die Welle trifft ringsum, was nah ist, und nur einmal. Setzt man eine andere Linse ein, ist nichts mehr offen
+  const w = feld('feuerball', { rang: 1, linse: 'vergeltungslinse', gegner: [[100, 0], [-100, 0], [0, 400]] }), W = w.nacht; W.takt.feuerball = 1e4; W.leben = 40; Ln.ruestung(W, 5, []); Ln.einschlag(W, werte(w), 'feuerball', 300, 0, 1); lauf(w, 1); assert.deepEqual(W.gegner.map(e => Math.round(weh(e))), [60, 60, 0]);
+  Ln.ruestung(W, 5, []); Object.assign(W, { phase: 'karten', aus: 'truhe', truhen: 1, wahl: ['glutlinse:feuerball'] }); assert.ok(N.waehlen(w, 0)); assert.equal(W.ladung.feuerball, 0);
 });
 test('Die Karte sagt für jede Gestalt, was die Linse dort tut', () => { for (const l of Ln.LISTE) for (const f of ALLE) { const t = Ln.LINSEN[l].bei(f); assert.ok(t.length > 25 && t.length < 150 && !/undefined/.test(t), `${l} ${f}: ${t}`); } });
 
@@ -388,9 +398,9 @@ const leistung = (form, rang, minute, linse) => { let sum = 0; for (const seed o
 test('Keine Evolution ist ein Rückschritt: Schon auf Stufe 6 leistet sie im Gedränge mehr als ihr Zauber auf Stufe 5', () => {
   const schwach = []; for (const id of Zb.LISTE) { const vor = leistung(id, Zb.REIF, 6); for (const e of Zb.ZAUBER[id].evolutionen) { const f = leistung(e, Zb.REIF + 1, 6) / vor; if (process.env.ZEIGEN) console.log(e, f.toFixed(2)); if (!(f > 1.1)) schwach.push(`${e} ${f.toFixed(2)}`); } } assert.deepEqual(schwach, []);
 });
-test('Glutlinse nach einem Sog: Viele Einsätze auf einmal füllen das Feld nicht mit Spuren, und danach brennt der Boden wieder', () => {
+test('Viele Einsätze auf einmal füllen das Feld nicht mit Spuren, und danach brennt der Boden wieder', () => {
   for (const form of ['flammenkreis', 'feuersturm', 'tsunami']) {
-    const s = feld(form, { rang: 10, linse: 'glutlinse', gegner: ringsum }), S = s.nacht, id = Zb.grundzauber(form); let hoch = 0;
+    const s = feld(form, { rang: 10, gegner: ringsum }), S = s.nacht, id = Zb.grundzauber(form); let hoch = 0;
     lauf(s, 6, () => { S.takt[id] = Math.min(S.takt[id], 0); hoch = Math.max(hoch, S.wirkungen.filter(p => p.art === 'feld').length); }); assert.ok(hoch > 40 && hoch <= 301, form + ' ' + hoch);
     S.wirkungen = []; S.takt[id] = 0; let neu = 0; lauf(s, 3, () => { neu = Math.max(neu, S.wirkungen.filter(p => p.art === 'feld').length); }); assert.ok(neu > 0, form + ' legt wieder Spuren');
   }

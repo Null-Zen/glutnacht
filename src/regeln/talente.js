@@ -15,7 +15,7 @@
   const TALENTE = {
     leben: T('leben', 'Lebenskraft', ['Leben', 'leben', 10, plus]),
     regen: T('leben', 'Genesung', ['Leben je Sekunde', 'regen', 0.2, plus]),
-    ruestung: T('leben', 'Dornenhaut', ['Erlittener Schaden', 'schutz', 0.04, weniger], ['Vergeltung', 'vergeltung', 1, mal]),
+    ruestung: T('leben', 'Dornenhaut', ['Erlittener Schaden', 'schutz', 0.04, weniger], ['Dornen', 'vergeltung', 1, mal]),
     tempo: T('leben', 'Leichtfuß', ['Lauftempo', 'tempo', 0.03]),
     schonfrist: T('leben', 'Schutzschleier', ['Schonfrist', 'schonfrist', 0.05, sekunden]),
     wiederkehr: kostet(T('leben', 'Wiederkehr', ['Aufstehen mit', 'wiederkehr', 0.5, x => prozent(x) + ' Leben']), [800, 2400]),

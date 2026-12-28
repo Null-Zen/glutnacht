@@ -1,6 +1,6 @@
 // Linsen: Der Zauber bestimmt Element, Form und Bahn, die Linse, was dazu geschieht. Jeder Zauber fasst genau eine, sie gilt nur diese Nacht.
 // Nur Talente ändern den Angriff selbst (Anzahl, Schaden, Größe, Dauer, Cooldown). Eine Linse hängt am Angriff und bewirkt etwas anderes.
-// Die Mechaniken sind getrennt: Pentagramm, Sog, Geister, Explosion, Siegel, Heilkreis, Aufladen und Wagnis gibt es nur hier, nie bei einem Zauber.
+// Die Mechaniken sind getrennt: Pentagramm, Sog, Geister, Explosion, Siegel, Funken und Vergeltung gibt es nur hier, nie bei einem Zauber.
 // Manche ändern nur Werte (aendern). Andere greifen beim Wirken ein, wirken.js und nacht.js rufen dafür die Funktionen unten auf.
 (function (G) {
   'use strict';
@@ -10,9 +10,12 @@
   const eigen = (r, W, grund) => grund * Math.pow(1.285, r - 1) * (1 + W.schaden);
   // Kettenblitz und Sonnenuhr treffen anfangs nur einen oder zwei. Dort wäre das Pentagramm die Pflichtwahl, darum hat es bis Stufe 3 nur halb so viel Schaden, reif den vollen
   const BANN_JUNG = ['kettenblitz', 'sonnenuhr'];
-  // Die Explosion ist überall gleich stark. Wer sonst nur wenige zugleich trifft, gewönne damit zu viel, bei ihm fällt sie schwächer aus
-  const BERST = { kettenblitz: 0.3, gewitterwolke: 0.55, eispanzer: 0.5, eisfestung: 0.7, sonnenrad: 0.75, sonnenuhr: 0.6, spiegelsaal: 0.7 };
+  // Explosion und Funken sind überall gleich stark. Wer sonst nur wenige zugleich trifft, gewönne damit zu viel, bei ihm fallen sie schwächer aus
+  const WENIGE = { kettenblitz: 0.3, gewitterwolke: 0.55, eispanzer: 0.5, eisfestung: 0.7, sonnenrad: 0.75, sonnenuhr: 0.6, spiegelsaal: 0.7 };
   const SIEGEL = 5, AUFBRUCH = 0.6;   // so viele Siegel trägt ein Gegner, bis sie aufbrechen, und so viel von ihrem Schaden trifft ihn dann noch einmal
+  // Glutlinse: so viele Funken fasst ein Zauber, so weit springen sie von dort, wo er trifft
+  const FUNKEN = { zahl: 12, weit: 220 };
+  const NOT = { unter: 0.5, ruestung: 0.5 };   // Vergeltungslinse: unter diesem Teil des Lebens trägt sie die Rüstung, so viel hält die ab
   const HOECHSTENS = { geister: 8, jaeger: 28 };   // so viele Geister der Seelenlinse und so viele Jäger insgesamt fliegen zugleich
 
   // Wo der Sog der Strudellinse wirkt, richtet sich danach, wie der Zauber seinen Ort findet. Wenige Gestalten weichen ab
@@ -46,7 +49,7 @@
     berstlinse: {
       name: 'Berstlinse', text: 'Wen der Zauber besiegt, der zerspringt wie ein Fenster und verletzt alle ringsum.',
       bei: () => 'Immer wieder zerspringt ein Besiegter wie ein Fenster und verletzt alle ringsum.',
-      aendern(w, r, W, form) { w.berst = eigen(r, W, 23) * (BERST[form] || 1); w.berstkreis = 86 * (1 + W.weite); w.bersttakt = 1; },
+      aendern(w, r, W, form) { w.berst = eigen(r, W, 23) * (WENIGE[form] || 1); w.berstkreis = 86 * (1 + W.weite); w.bersttakt = 1; },
       zeilen: w => [['Schaden', f0(w.berst)], ['Umkreis', f0(w.berstkreis)], ['Höchstens alle', s(w.bersttakt)]]
     },
     siegellinse: {
@@ -55,21 +58,17 @@
       aendern(w) { w.siegel = AUFBRUCH; },
       zeilen: w => [['Siegel', SIEGEL], ['Aufbruch', prozent(w.siegel) + ' ihres Schadens']]
     },
-    ruhelinse: {
-      name: 'Ruhelinse', text: 'Bist du verletzt, wartet dort, wo der Zauber trifft, ein Kreis auf dich. Trittst du hinein, heilt er dich ein paar Sekunden.',
-      bei: () => 'Bist du verletzt, wartet dort, wo er trifft, ein Kreis auf dich. Trittst du hinein, beginnt er zu heilen, solange du darin bleibst.',
-      aendern(w, r, W) { w.ruhe = 5; w.ruhekreis = 64 * (1 + W.weite); w.ruhedauer = 5 * (1 + W.dauer); w.ruhetakt = 10 / (1 + W.zaubertempo); },
-      zeilen: w => [['Heilt', f0(w.ruhe * w.ruhedauer)], ['In', s(w.ruhedauer)], ['Alle', s(w.ruhetakt)]]
-    },
     glutlinse: {
-      name: 'Glutlinse', text: 'Glut lädt den Zauber auf. Ein roter Stein entfesselt ihn gleich dreimal.', bei: () => 'Jede Glut, die du aufhebst, lädt ihn auf. Ein roter Stein entfesselt ihn gleich dreimal.',
-      aendern(w) { w.lade = 0.07; },
-      zeilen: w => [['Je Glut', prozent(w.lade)]]
+      name: 'Glutlinse', text: 'Glut, die du aufhebst, steckt als Funke im Zauber. Trifft er, springen alle Funken auf Gegner ringsum. Ein roter Stein füllt ihn ganz.',
+      bei: () => 'Glut, die du aufhebst, steckt als Funke in ihm. Trifft er, springen alle auf Gegner ringsum. Ein roter Stein füllt ihn ganz.',
+      aendern(w, r, W, form) { w.funke = eigen(r, W, 20) * (WENIGE[form] || 1); w.funkentakt = 1; },
+      zeilen: w => [['Schaden je Funke', f0(w.funke)], ['Funken', 'bis ' + FUNKEN.zahl], ['Höchstens alle', s(w.funkentakt)]]
     },
-    wagnislinse: {
-      name: 'Wagnislinse', text: 'Je weniger Leben du hast, desto öfter wirkt der Zauber.', bei: () => 'Je weniger Leben du hast, desto öfter wirkt er: bei der Hälfte 60 % öfter, kurz vor dem Ende doppelt so oft.',
-      aendern(w) { w.wagnis = 1.2; },
-      zeilen: () => [['Bei halbem Leben', '+60\u00a0%']]
+    vergeltungslinse: {
+      name: 'Vergeltungslinse', text: 'Hast du weniger als die Hälfte deines Lebens, trifft dich alles nur halb so hart. Steckst du dann etwas ein, löst der Zauber eine Welle um dich aus.',
+      bei: () => 'Unter halbem Leben trifft dich alles nur halb so hart. Steckst du etwas ein, löst sein nächster Treffer eine Welle um dich aus.',
+      aendern(w, r, W) { w.vergilt = eigen(r, W, 60); w.vergiltkreis = 150 * (1 + W.weite); },
+      zeilen: w => [['Schaden', f0(w.vergilt)], ['Umkreis', f0(w.vergiltkreis)]]
     }
   };
   const LISTE = Object.keys(LINSEN); for (const id of LISTE) LINSEN[id].id = id;
@@ -77,28 +76,19 @@
   const offen = P => LISTE.filter(l => !LINSEN[l].ab || P.bilanz[LINSEN[l].ab[0]] >= LINSEN[l].ab[1]);
 
   // ---------- Takt ----------
-  const tempo = (S, w) => w.wagnis ? 1 + w.wagnis * (1 - S.leben / S.W.leben) : 1;
-  // Die Zeit bis zum nächsten Einsatz. S.nach zählt Einsätze, die sofort folgen, S.folge alle bisherigen: Daran hängt, wohin der nächste geht
-  function pause(S, w, id) {
-    S.folge[id] = (S.folge[id] || 0) + 1;
-    if (S.nach[id] > 0) { S.nach[id]--; return 0.3; }
-    return w.takt;
-  }
-  // Glutlinse: rot: ob es ein Sammelstein war
-  function aufgesammelt(S, rot) {
-    for (const id in S.W.zauber) { const w = S.W.zauber[id]; if (!w.lade || S.takt[id] == null) continue; if (rot) { S.nach[id] = (S.nach[id] || 0) + 2; S.takt[id] = 0; } else S.takt[id] -= w.takt * w.lade; }
-  }
-  // Pentagramm, Strudel, Explosion und Heilkreis haben ihren eigenen Takt, S.seelen zählt die Schritte bis zum nächsten Geist
+  // Die Zeit bis zum nächsten Einsatz. S.folge zählt alle bisherigen: Daran hängt, wohin der nächste geht
+  function pause(S, w, id) { S.folge[id] = (S.folge[id] || 0) + 1; return w.takt; }
+  // Pentagramm, Strudel, Explosion und Funken haben ihren eigenen Takt, S.seelen zählt die Schritte bis zum nächsten Geist
   function nebenher(S, w, id) {
     if (S.seelen[id] > 0) S.seelen[id]--;
-    if (w.bann || w.strudel || w.berst || w.ruhe) { const k = 'linse:' + id; S.takt[k] = Math.max(-2, (S.takt[k] == null ? 1.5 : S.takt[k]) - DT); }
+    if (w.bann || w.strudel || w.berst || w.funke) { const k = 'linse:' + id; S.takt[k] = Math.max(-2, (S.takt[k] == null ? 1.5 : S.takt[k]) - DT); }
   }
 
   // ---------- Bannlinse ----------
   // Trifft der Zauber, flammt dort ein Pentagramm auf, wenn sein Takt um ist. Es wartet kurz auf ein Gedränge und zählt nur, wer nach
   // dem Treffer noch steht, damit es nicht ins Leere geht. n: wie viele er gerade trifft. Rund um die Zauberin geht es mit ihr
   function einschlag(S, w, id, x, y, n, mit) {
-    const k = 'linse:' + id; if (w.ruhe && n) ruhen(S, w, id, x, y, mit); if (!w.bann || !n || S.takt[k] == null || S.takt[k] > 0) return;
+    const k = 'linse:' + id; if (n && w.funke) funken(S, w, id, x, y); if (n && w.vergilt) vergelten(S, id, w); if (!w.bann || !n || S.takt[k] == null || S.takt[k] > 0) return;
     let da = 0; imKreis(x, y, w.bannkreis * 0.95, () => { da++; }); if (!da || (da < 4 && S.takt[k] > -1)) return;
     S.takt[k] = w.banntakt; G.Wirken.dazu(S, 'bann', id, { x, y, r: w.bannkreis, rest: 0.5, dauer: 0.5, folgt: !!mit });
   }
@@ -171,26 +161,38 @@
     delete l[id]; ev.push({ a: 'siegel', x: e.x, y: e.y, r: e.r, id }); F.schaden(S, e, a[1] * w.siegel / (S.segen.wut ? 1.5 : 1), id, ev, { nach: true });
   }
 
-  // ---------- Ruhelinse ----------
-  // Ist sie verletzt und der Takt um, wartet ein Kreis, wo der Zauber trifft: rund um die Zauberin bei einem der Getroffenen, nie weiter als weg.
-  // Er wartet höchstens ein paar Sekunden. Erst wenn sie hineintritt, läuft seine Zeit (an). Es liegt immer nur einer da, auch mit mehreren
-  // Ruhelinsen, dann kommt der nächste nur eher. mit: der Zauber geht mit ihr
-  const RUHE = { weg: 120, wartet: 10 };
-  function ruhen(S, w, id, x, y, mit) {
-    const k = 'linse:' + id; if (S.leben >= S.W.leben || S.takt[k] > 0 || S.wirkungen.some(p => p.art === 'ruhe')) return;
-    if (mit) { const l = []; imKreis(S.x, S.y, Math.min(RUHE.weg, reichweite(w)), e => { l.push(e); }); if (l.length) { const e = Z.waehle(S, l); x = e.x; y = e.y; } }
-    const d = laenge(x - S.x, y - S.y), q = d > RUHE.weg ? RUHE.weg / d : 1; x = S.x + (x - S.x) * q; y = S.y + (y - S.y) * q;
-    S.takt[k] = w.ruhetakt; G.Wirken.dazu(S, 'ruhe', id, { x, y, r: w.ruhekreis, rest: RUHE.wartet, dauer: RUHE.wartet });
+  // ---------- Glutlinse ----------
+  // S.ladung: je Zauber, wie viele Funken in ihm stecken. Bei der Vergeltungslinse: ob noch ein eingesteckter Treffer offen ist
+  // rot: ob es ein Sammelstein war
+  function aufgesammelt(S, rot) { for (const id in S.W.zauber) if (S.W.zauber[id].funke) S.ladung[id] = rot ? FUNKEN.zahl : Math.min(FUNKEN.zahl, (S.ladung[id] || 0) + 1); }
+  // Trifft der Zauber, springen alle Funken von dort los, jeder auf einen anderen. Sind es mehr Funken als Gegner, bekommt mancher mehrere
+  function funken(S, w, id, x, y) {
+    const k = 'linse:' + id, n = S.ladung[id] || 0; if (!n || S.takt[k] > 0) return;
+    const l = nachbarn(x, y, FUNKEN.weit, n, []); if (!l.length) return; S.takt[k] = w.funkentakt; S.ladung[id] = 0;
+    for (let i = 0; i < n; i++) { const e = l[i % l.length], rest = 0.12 + laenge(e.x - x, e.y - y) / 700 + i * 0.012; G.Wirken.dazu(S, 'glutfunke', id, { x, y, vonx: x, vony: y, nr: e.nr, zx: e.x, zy: e.y, rest, dauer: rest, bogen: 18 + i % 3 * 10 }); }
   }
-  const darin = (S, p) => laenge(p.x - S.x, p.y - S.y) <= p.r;
-  // Was sie gerade je Sekunde heilt
-  const erholung = S => { const p = S.wirkungen.find(p => p.art === 'ruhe' && p.an && darin(S, p)), w = p && S.W.zauber[p.id]; return w && w.ruhe || 0; };
+
+  // ---------- Vergeltungslinse ----------
+  const vergeltend = S => Object.keys(S.W.zauber).filter(id => S.W.zauber[id].vergilt), inNot = S => S.leben < S.W.leben * NOT.unter && vergeltend(S).length > 0;
+  // Was von einem Treffer durchkommt. Nur was unter die Hälfte ihres Lebens geht, hält die Rüstung ab. Es gibt sie nur einmal, egal wie viele Vergeltungslinsen da sind
+  function ruestung(S, menge, ev) {
+    const frei = Math.max(0, S.leben - S.W.leben * NOT.unter), l = vergeltend(S); if (!l.length || menge <= frei) return menge;
+    for (const id of l) S.ladung[id] = 1; ev.push({ a: 'gepanzert', x: S.x, y: S.y }); return frei + (menge - frei) * (1 - NOT.ruestung);
+  }
+  // Der erste Zauber, der danach trifft, gibt es zurück. Ein eingesteckter Treffer ist genau eine Welle
+  function vergelten(S, id, w) { if (!S.ladung[id]) return; for (const i of vergeltend(S)) S.ladung[i] = 0; G.Wirken.dazu(S, 'vergeltung', id, { r: w.vergiltkreis, rest: 0.05, dauer: 0.05 }); }
 
   // ---------- Was sie ins Feld setzen ----------
   const LAUF = {
-    ruhe(S, p, w, ev) {   // liegt nur da und wartet, siehe erholung
-      if (p.an || p.rest <= 0 || !w.ruhe || S.leben >= S.W.leben || !darin(S, p)) return;
-      p.an = true; p.rest = p.dauer = w.ruhedauer; ev.push({ a: 'ruhe', x: p.x, y: p.y, r: p.r, id: p.id });
+    glutfunke(S, p, w, ev) {   // springt im Bogen auf seinen Gegner. Fällt der vorher, verglüht er dort
+      const e = S.gegner.find(g => g.nr === p.nr), q = 1 - Math.max(0, p.rest) / p.dauer; if (e) { p.zx = e.x; p.zy = e.y; }
+      p.x = p.vonx + (p.zx - p.vonx) * q; p.y = p.vony + (p.zy - p.vony) * q - Math.sin(q * Math.PI) * p.bogen;
+      if (p.rest > 0 || !e || e.leben <= 0 || !w.funke) return;
+      F.schaden(S, e, w.funke, p.id, ev, { wirkt: Object.assign({}, w, { stoss: 0 }) }); ev.push({ a: 'glutfunke', x: e.x, y: e.y, id: p.id });
+    },
+    vergeltung(S, p, w, ev) {
+      p.x = S.x; p.y = S.y; if (p.rest > 0) return;
+      ev.push({ a: 'vergolten', x: p.x, y: p.y, r: p.r }); imKreis(p.x, p.y, p.r, e => { F.schaden(S, e, w.vergilt || 0, p.id, ev, { nach: true, farbe: 'vergeltung' }); });
     },
     berst(S, p, w, ev) {   // glüht kurz auf, dann fliegen die Scherben
       if (p.rest > 0) return;
@@ -210,5 +212,5 @@
     }
   };
 
-  G.Linsen = { LINSEN, LISTE, LAUF, GEIST, HOECHSTENS, SIEGEL, offen, sogart, reichweite, tempo, pause, aufgesammelt, nebenher, einschlag, offenerStrudel, tragen, strudeln, geistwerte, beseelen, geistWirkt, bersten, siegeln, RUHE, erholung };
+  G.Linsen = { LINSEN, LISTE, LAUF, GEIST, HOECHSTENS, SIEGEL, FUNKEN, NOT, offen, sogart, reichweite, pause, aufgesammelt, nebenher, einschlag, offenerStrudel, tragen, strudeln, geistwerte, beseelen, geistWirkt, bersten, siegeln, ruestung, inNot };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

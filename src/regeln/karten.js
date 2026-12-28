@@ -92,7 +92,7 @@
     if (k.art === 'evo') {   // räumt auf, was die alte Gestalt noch im Feld hat
       S.wirkungen = S.wirkungen.filter(p => p.id !== k.von); S.takt[k.von] = 0.3; S.folge[k.von] = 0; amFenster(S).birgt = id; verwandelt(S);
       if (!P.entdeckt[id]) { P.entdeckt[id] = true; S.entdeckt.push(id); S.gold += Funde.lohn(S, Funde.GOLD.entdeckt); }
-    } else if (S.aus === 'truhe') S.truhen--; else S.offen--;
+    } else if (S.aus === 'truhe') { S.truhen--; if (k.art === 'linse') S.ladung[k.von] = 0; } else S.offen--;   // die alte Linse nimmt ihre Funken mit
     G.Nacht.werteNeu(stand); weiter(stand);
     return true;
   }

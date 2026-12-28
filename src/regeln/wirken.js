@@ -61,7 +61,7 @@
   const feldLegen = (S, id, x, y, r, dauer, mal, nass, klein) => dazu(S, 'feld', id, { x, y, r, rest: dauer, dauer, mal, nass: !!nass, klein: !!klein });
   // Was sich bewegt, zieht eine Spur aus Feldern hinter sich her. Steht es fast, kommt keines dazu
   // abstand: so weit liegen die Flächen auseinander
-  // Ist das Feld übervoll, etwa wenn die Glutlinse nach einem Sog viele Einsätze auf einmal entfesselt, legt niemand noch mehr Boden darüber
+  // Ist das Feld übervoll, legt niemand noch mehr Boden darüber
   const UEBERVOLL = 300;
   function spur(S, p, r, dauer, mal, nass, abstand) {
     if (S.wirkungen.length > UEBERVOLL) return;
@@ -455,7 +455,7 @@
   function zaubern(S, ev) {
     for (const id in S.W.zauber) {
       const w = S.W.zauber[id]; L.nebenher(S, w, id); if (w.schichten) wachsen(S, w, ev);
-      S.takt[id] = (S.takt[id] == null ? 0.4 : S.takt[id]) - DT * L.tempo(S, w); if (S.takt[id] <= ANSAUGEN) L.strudeln(S, w, id, ev);
+      S.takt[id] = (S.takt[id] == null ? 0.4 : S.takt[id]) - DT; if (S.takt[id] <= ANSAUGEN) L.strudeln(S, w, id, ev);
       // Der Cooldown läuft immer ab dem Einsatz, egal wie lange der noch wirkt und ob ein Gegner da ist. Was der letzte Schritt zu viel war, zählt schon für den nächsten: So stimmt
       // die Zeit auf der Karte auch mit krummen Werten durch Talente, und was so lange dauert wie sein Cooldown, ist ohne Pause da
       if (S.takt[id] <= 1e-9) { const rest = Math.min(0, Math.max(S.takt[id], -DT)); S.takt[id] = EINSATZ[w.form](S, w, id, ev) === false ? 0.15 : L.pause(S, w, id) + rest; }
@@ -465,7 +465,7 @@
   const NEU = 5.5;
   function wachsen(S, w, ev) {
     S.panzer = Math.min(S.panzer, w.schichten); if (S.panzer >= w.schichten) { S.takt.panzer = NEU; return; }
-    S.takt.panzer = (S.takt.panzer == null ? 0.5 : S.takt.panzer) - DT * (1 + S.W.zaubertempo) * L.tempo(S, w); if (S.takt.panzer <= 0) { S.panzer++; S.takt.panzer = NEU; ev.push({ a: 'panzer' }); }
+    S.takt.panzer = (S.takt.panzer == null ? 0.5 : S.takt.panzer) - DT * (1 + S.W.zaubertempo); if (S.takt.panzer <= 0) { S.panzer++; S.takt.panzer = NEU; ev.push({ a: 'panzer' }); }
   }
   // Fängt einen Treffer ab, wenn eine Schicht da ist. Dabei bricht der Zauber sofort hervor
   function abfangen(S, ev) {
@@ -493,7 +493,7 @@
     }
     S.wirkungen = S.wirkungen.filter(p => p.rest > 0);
     spiegeln(S, ev);
-    const heilt = S.quellt + L.erholung(S); if (heilt) S.leben = Math.min(S.W.leben, S.leben + heilt * DT);
+    if (S.quellt) S.leben = Math.min(S.W.leben, S.leben + S.quellt * DT);
   }
 
   G.Wirken = { EINSATZ, LAUF, BAHN, KRISTALL, SONNE, SPALT, SPLITTER, NEU, VORHANG, MUSTER, stunde, sonne, bisZumRand, kegel, dazu, breite, kette, jaeger, splittern, spiegel, SPIEGEL, werteVon, faecher, scherben, zaubern, laufen, abfangen, zerspringen };
