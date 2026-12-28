@@ -33,6 +33,8 @@ Besprochen, aber noch nicht gebaut.
   hängen und etwas ganz anderes bewirken. Den Angriff selbst ändern nur Talente. In der Testphase liegen alle gleich in Truhen, Herausforderungen kommen später.
   - Detonationslinse (Idee des Nutzers, noch nicht freigegeben): Wen der Zauber mit dieser Linse besiegt, der explodiert und verletzt alle in der Nähe. Ein Versuch
     zeigte: Ungebremst ist sie die stärkste von allen. Vorschlag: höchstens etwa eine Explosion je Sekunde, und eine Explosion löst keine weitere aus.
+  - Elementlinse (Idee des Nutzers, offen): mehr Schaden für ein Element. Haken: Schaden ändern nur Talente, und Zauber stärken sich nie gegenseitig. Andere
+    Fassung: Sie verstärkt, was das Element tut. Feuer brennt länger und springt über, Frost hält länger fest. Dem Licht fehlt dafür noch eine eigene Wirkung.
   Weitere Vorschläge, noch nicht freigegeben:
   - Siegellinse, gegen Bosse: Jeder Treffer brennt ein Siegel ein. Sind genug beisammen, brechen sie auf und treffen schwer.
   - Bekehrungslinse, gegen Mengen: Manche Getroffene kämpfen für ein paar Sekunden auf der eigenen Seite und zerfallen dann zu Licht.
