@@ -8,9 +8,10 @@
   // Feste Bahnen: dorthin, wohin die Zauberin läuft (vorn), oder einem Zeiger nach, der im Uhrzeigersinn um sie wandert.
   // BAHN: Abstand der Wolken, UMLAUF: Tempo des Zeigers in Bogenmaß je Sekunde
   const BAHN = 185, UMLAUF = { wolke: KREIS / 9, wurf: 0.63 };
-  // Alle Salven der Sonnenuhr beginnen genau auf einer der zwölf Stunden, die Strahlen ihrer Evolutionen stehen darauf. Die erste ist oben. S.folge zählt die Einsätze. Sie rückt je Einsatz
-  // eine Stunde weiter, das Leuchtfeuer zwei: jede Runde auf 12, 2, 4, 6, 8 und 10
-  const stunde = (S, w, id) => (S.folge[id] || 0) * (w.stunden || 1) * KREIS / 12 - KREIS / 4;
+  // Alle Salven der Sonnenuhr beginnen genau auf einer der zwölf Stunden, die Strahlen ihrer Evolutionen stehen darauf. Die erste ist oben. Der Zeiger (S.uhr)
+  // rückt immer gleich schnell weiter, auch mit Talenten und Linsen: je Schlag eine Stunde, beim Leuchtfeuer zwei, jede Runde auf 12, 2, 4, 6, 8 und 10.
+  // Was die Zwillingslinse gleich noch einmal wirkt, geht in dieselbe Stunde wie der Einsatz davor
+  const stunde = (S, w, id) => Math.floor(S.uhr - (L.gleichNochmal(S, w, id) ? L.ZWILLING * w.stunden / w.uhr : 0) + 1e-6) * w.stunden * KREIS / 12 - KREIS / 4;
   // Leuchtfeuer, ein Leuchtturm: Strahlen gibt es nur im Paar, einander gegenüber. Weitere Paare stehen zwei Stunden daneben, so bleibt es bei
   // denselben sechs Stellen. Erst ab dem vierten Paar kommen die Stunden dazwischen dazu. Seine Kegel reichen bis zum Bildrand
   const paar = i => (i % 3) * KREIS / 6 + Math.floor(i / 3) * KREIS / 12;
@@ -25,8 +26,8 @@
   // Kaleidoskop: je Muster drei Kränze aus Scherben, [Abstand, um wie viel versetzt], gemessen am Umkreis und an der Lücke. SCHERBE: Größe einer jeden
   const MUSTER = [[[0.43, 0], [0.65, 0.5], [0.86, 0]], [[0.45, 0.5], [0.66, 0], [0.86, 0.5]], [[0.43, 0], [0.65, 0.25], [0.86, 0.5]], [[0.46, 0], [0.86, 0.18], [0.86, -0.18]]], SCHERBE = 0.14;
   const MONDE = { innen: 92, aussen: 330 };               // Doppelmond: von hier bis hier ziehen die Monde. Innen gerade so weit, dass sie die Zauberin nicht verdecken
-  // Umlauf: Räder aus Licht drehen sich ruhig (RAD, 5 Sekunden je Runde), Klingen etwas schneller, alle gleich (SCHNITT, 4 Sekunden je Runde)
-  const RAD = KREIS / 5, SCHNITT = KREIS / 4, ROLLT = 178;   // ROLLT: Tempo der Walzen im Flammenkreis, auch 5 Sekunden je Runde
+  // Umlauf: Räder aus Licht und die Walzen im Flammenkreis drehen sich ruhig (RAD, 5 Sekunden je Runde), Klingen etwas schneller, alle gleich (SCHNITT, 4 Sekunden je Runde)
+  const RAD = KREIS / 5, SCHNITT = KREIS / 4;
   const ANSAUGEN = 0.45;                                  // so lange zieht ein Strudel, bevor der Zauber hineinschlägt
   const SONNE = { tempo: 360, faecher: KREIS / 60 };      // Sonnenuhr: Tempo einer Sonne, um so viel weiter fliegt jede als die vor ihr
   const PULS = 5, KLINGE = 27, SPALT = 0.4;               // Ein Strahl von Prisma und Leuchtfeuer trifft alle 5 Schritte, KLINGE: halbe Länge der kreisenden Schwerter, SPALT: so lange brodelt ein Geysir
@@ -120,7 +121,7 @@
       ev.push({ a: 'wurf', element: 'feuer' });
     },
     flammenkreis(S, w, id, ev) {
-      const ab = luecke(S, 'walze', w.anzahl); for (let i = 0; i < w.anzahl; i++) dazu(S, 'walze', id, { mx: S.x, my: S.y, ab, w: zeiger(S, ROLLT / w.kreis) + ab + i / w.anzahl * KREIS, rest: w.dauer, dauer: w.dauer });   // der Ring bleibt um diese Stelle
+      const ab = luecke(S, 'walze', w.anzahl); for (let i = 0; i < w.anzahl; i++) dazu(S, 'walze', id, { mx: S.x, my: S.y, ab, w: zeiger(S, RAD) + ab + i / w.anzahl * KREIS, rest: w.dauer, dauer: w.dauer });   // der Ring bleibt um diese Stelle
       ev.push({ a: 'wurf', element: 'feuer' });
     },
     // ---------- Eis ----------
@@ -298,7 +299,7 @@
       const r = w.radius * (p.gross ? 1.6 : 1); einschlag(S, w, p.id, p.x, p.y, flaeche(S, p.x, p.y, r, p.id, w, ev, p.gross ? { mal: w.gross } : null)); ev.push({ a: 'einschlag', x: p.x, y: p.y, r, gross: !!p.gross });
     },
     walze(S, p, w, ev) {
-      if (p.w != null) { p.w += ROLLT / w.kreis * DT; const r = w.kreis * Math.min(1, (p.dauer - p.rest) / 0.4); p.x = p.mx + Math.cos(p.w) * r; p.y = p.my + Math.sin(p.w) * r; } else { p.x += p.vx * DT; p.y += p.vy * DT; }
+      if (p.w != null) { p.w += RAD * DT; const r = w.kreis * Math.min(1, (p.dauer - p.rest) / 0.4); p.x = p.mx + Math.cos(p.w) * r; p.y = p.my + Math.sin(p.w) * r; } else { p.x += p.vx * DT; p.y += p.vy * DT; }
       tragen(S, p, w); einschlag(S, w, p.id, p.x, p.y, zone(S, p.x, p.y, w.radius, p, w, ev));
       if (p.t < 0.3) return; p.t = 0; spur(S, p, w.radius * 0.8, 1.8 * (1 + S.W.dauer), 0.21);
     },
@@ -456,7 +457,7 @@
 
   function zaubern(S, ev) {
     for (const id in S.W.zauber) {
-      const w = S.W.zauber[id]; L.nebenher(S, w, id); if (w.schichten) wachsen(S, w, ev);
+      const w = S.W.zauber[id]; L.nebenher(S, w, id); if (w.uhr && S.folge[id]) S.uhr += DT / w.uhr; if (w.schichten) wachsen(S, w, ev);
       S.takt[id] = (S.takt[id] == null ? 0.4 : S.takt[id]) - DT * L.tempo(S, w); if (S.takt[id] <= ANSAUGEN) L.strudeln(S, w, id, ev);
       // Der Cooldown läuft immer ab dem Einsatz, egal wie lange der noch wirkt und ob ein Gegner da ist. Was der letzte Schritt zu viel war, zählt schon für den nächsten: So stimmt
       // die Zeit auf der Karte auch mit krummen Werten durch Talente, und was so lange dauert wie sein Cooldown, ist ohne Pause da

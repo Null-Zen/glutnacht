@@ -1,7 +1,7 @@
 // Spielstand: ein JSON-Objekt { version, profil, nacht, optionen, regler }. Lesen, prüfen, umwandeln.
 (function (G) {
   'use strict';
-  const VERSION = 23;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 24;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 4;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const NEUANFANG = 12;      // Stände aus älteren Versionen beginnen von vorn, nur ihre Einstellungen bleiben
   const UMBAU = 17;          // seitdem gibt es zwölf Zauber. Wer von davor kommt, erfährt es einmal
@@ -40,7 +40,8 @@
       if (Array.isArray(S.wirkungen)) S.wirkungen = S.wirkungen.filter(p => objekt(p) && p.art !== 'strahl' && (p.art !== 'zeiger' || E[p.id]));
       if (objekt(S.regie)) S.regie.i = { 8: 7, 11: 10, 12: 10 }[S.regie.i] || S.regie.i;   // das dritte und vierte Fenster kommen früher als bisher. Fehlt noch eines, geht es im Ablauf ein Stück zurück, damit es kommt
       return s;
-    }
+    },
+    23: s => { const S = s.nacht; if (objekt(S)) S.uhr = objekt(S.folge) && Number.isInteger(S.folge.sonnenuhr) ? S.folge.sonnenuhr : 0; return s; }   // Der Zeiger der Sonnenuhr hat seine eigene Zeit, vorher zählte er die Einsätze
   };
 
   const optionen = () => ({ ton: true, zahlen: true, akku: false });
@@ -68,7 +69,7 @@
   function nachtPruefen(S) {
     const N = G.Nacht, { ZAUBER, EVOLUTIONEN } = Zauber, evo = e => kennt(EVOLUTIONEN, e), alle = (o, fn) => Object.entries(o).every(([k, x]) => fn(k, x)), wach = id => kennt(S.raenge, id);
     if (!objekt(S) || S.v !== NACHTVERSION) return null;
-    for (const k of ['zufall', 'nr', 'zeit', 'grad', 'x', 'y', 'leben', 'schon', 'lang', 'panzer', 'stufe', 'erf', 'offen', 'truhen', 'mischen', 'endgegner', 'besiegt', 'anfuehrer', 'waechter', 'steine', 'gold']) if (!Number.isFinite(S[k])) return null;
+    for (const k of ['zufall', 'nr', 'zeit', 'grad', 'x', 'y', 'leben', 'schon', 'lang', 'panzer', 'uhr', 'stufe', 'erf', 'offen', 'truhen', 'mischen', 'endgegner', 'besiegt', 'anfuehrer', 'waechter', 'steine', 'gold']) if (!Number.isFinite(S[k])) return null;
     // Unsinnig große Zähler ließen das Spiel endlos nachrechnen
     if (Math.abs(S.erf) > 1e6 || S.stufe < 1 || S.stufe > 1000 || S.offen < 0 || S.offen > 100 || S.truhen < 0 || S.truhen > 100 || S.zeit < 0 || S.zeit > N.SCHRITTE * 86400) return null;
     if (!Heldin.GRADE[S.grad] || !['lauf', 'karten', 'ende'].includes(S.phase)) return null;

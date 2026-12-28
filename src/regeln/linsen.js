@@ -67,10 +67,13 @@
 
   // ---------- Takt ----------
   const tempo = (S, w) => w.wagnis ? 1 + w.wagnis * (1 - S.leben / S.W.leben) : 1;
-  // Die Zeit bis zum nächsten Einsatz. S.nach zählt Einsätze, die sofort folgen, S.folge alle bisherigen, auch für die Sonnenuhr und die Muster des Kaleidoskops
-  // Springt das Leuchtfeuer zwei Stunden weiter, wartet er auch hier doppelt so lange. So brauchen Sonnenuhr, Prisma und Leuchtfeuer mit jeder Linse gleich lang für eine Runde
+  // Die Zeit bis zum nächsten Einsatz. S.nach zählt Einsätze, die sofort folgen, S.folge alle bisherigen, auch für die Muster des Kaleidoskops.
+  // Das Leuchtfeuer springt zwei Stunden weiter, darum wartet es auch hier doppelt so lange. Bei allem, was einem Zeiger folgt, geht der doppelte Einsatz
+  // von der nächsten Pause ab, sonst käme es aus dem Takt der Uhr
+  const ZWILLING = 0.25, gleichNochmal = (S, w, id) => !!w.zwilling && S.folge[id] % 3 === 2;
   function pause(S, w, id) {
-    const mal = w.stunden || 1; S.folge[id] = (S.folge[id] || 0) + 1; if (w.zwilling && S.folge[id] % 3 === 2) return 0.25 * mal;
+    const mal = w.stunden || 1; S.folge[id] = (S.folge[id] || 0) + 1; if (gleichNochmal(S, w, id)) return ZWILLING * mal;
+    if (w.zwilling && w.uhr && S.folge[id] % 3 === 0) return w.takt - ZWILLING * mal;
     if (S.nach[id] > 0) { S.nach[id]--; return 0.3 * mal; }
     return w.takt;
   }
@@ -160,5 +163,5 @@
     }
   };
 
-  G.Linsen = { LINSEN, LISTE, LAUF, GEIST, HOECHSTENS, offen, sogart, reichweite, tempo, pause, aufgesammelt, nebenher, einschlag, offenerStrudel, tragen, strudeln, geistwerte, beseelen, geistWirkt };
+  G.Linsen = { LINSEN, LISTE, LAUF, GEIST, HOECHSTENS, offen, sogart, reichweite, tempo, pause, ZWILLING, gleichNochmal, aufgesammelt, nebenher, einschlag, offenerStrudel, tragen, strudeln, geistwerte, beseelen, geistWirkt };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});
