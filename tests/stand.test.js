@@ -109,6 +109,12 @@ test('Eine unpassende Nacht wird verworfen, der Rest bleibt', () => {
   for (const k in kaputt) { const o = kopie(); kaputt[k](o.nacht); const r = Stand.lesen(JSON.stringify(o), 1); assert.equal(r.meldung, 'nacht', k); assert.equal(r.stand.nacht, null); assert.equal(r.stand.profil.gold, 77); assert.deepEqual(r.stand.profil.entdeckt, { donnerkeil: true }); }
 });
 
+test('Version 28: Die violetten Treffer des Prismas werden jetzt gezählt, eine angefangene Nacht geht weiter', () => {
+  const s = Stand.neu(4), S = N.neu(s, 1, 'sonnenuhr'); s.version = 28; delete S.violett; Object.assign(S, { raenge: { sonnenuhr: 8 }, evo: { sonnenuhr: 'prisma' } });
+  const r = Stand.lesen(Stand.schreiben(s), 1); assert.equal(r.meldung, ''); assert.equal(r.stand.version, Stand.VERSION); assert.equal(r.stand.nacht.violett, 0); for (let i = 0; i < 90; i++) N.schritt(r.stand, { x: 1, y: 0 }); assert.ok(Number.isInteger(r.stand.nacht.violett));
+  for (const x of ['3', -1, 1.5, null]) { const t = JSON.parse(Stand.schreiben(r.stand)); t.nacht.violett = x; assert.equal(Stand.lesen(JSON.stringify(t), 1).stand.nacht, null, String(x)); }
+  for (const kaputt of [{ nacht: null }, { nacht: 5 }, { nacht: {} }, { profil: null, nacht: {} }]) assert.equal(Stand.lesen(JSON.stringify(Object.assign({ version: 28, profil: {} }, kaputt)), 1).stand.version, Stand.VERSION);
+});
 test('Version 26 wird übernommen, und Siegel überstehen das Speichern, auch mit sehr viel Schaden', () => {
   const s = Stand.neu(4), S = N.neu(s, 1, 'feuerball'); s.version = 26; N.gegnerNeu(S, 'gargoyle', 90, 0); S.linse = { feuerball: 'siegellinse' }; const lesen = () => { const r = Stand.lesen(Stand.schreiben(s), 1); assert.equal(r.meldung, ''); assert.equal(r.stand.version, Stand.VERSION); return r.stand.nacht; };
   assert.equal(lesen().gegner[0].siegel, undefined); S.gegner[0].siegel = {}; assert.deepEqual(lesen().gegner[0].siegel, {}); S.gegner[0].siegel = { feuerball: [4, 250000.5] }; assert.deepEqual(lesen().gegner[0].siegel, { feuerball: [4, 250000.5] });

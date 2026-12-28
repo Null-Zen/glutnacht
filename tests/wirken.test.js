@@ -81,8 +81,12 @@ test('Große Wirkungen folgen festen Bahnen oder bleiben bei ihr: Wo die Gegner 
 });
 test('Kein Zufall: Wohin ein Zauber geht und wen er trifft, hängt nie vom Glück ab', () => {
   const ablauf = (form, linse, zufall) => { const s = feld(form, { linse, gegner: ringsum.concat(haufen(), [[-150, 60, leicht], [-170, 80, leicht], [90, -150, leicht], [0, 210, leicht], [50, 50, { leben: 1 }], [-40, 90, { leben: 1 }], [140, 20, { leben: 1 }]]) }), S = s.nacht, l = []; S.zufall = zufall;
-    lauf(s, 9, Q => { l.push(Q.wirkungen.map(p => [p.art, p.x.toFixed(2), p.y.toFixed(2), p.w == null ? '' : p.w.toFixed(3)].join(' ')).join()); if (form !== 'prisma') l.push(Q.gegner.map(e => e.leben.toFixed(1)).join()); }); return l; };   // Violett springt nur manchmal über
+    lauf(s, 9, Q => { l.push(Q.wirkungen.map(p => [p.art, p.x.toFixed(2), p.y.toFixed(2), p.w == null ? '' : p.w.toFixed(3)].join(' ')).join()); l.push(Q.gegner.map(e => e.leben.toFixed(1)).join()); }); return l; };
   for (const form of ALLE) for (const linse of [undefined, 'seelenlinse']) { const a = ablauf(form, linse, 1), b = ablauf(form, linse, 987654321), i = a.findIndex((x, k) => x !== b[k]); assert.equal(i, -1, `${form} ${linse || ''}: anders ab Schritt ${i >> 1}`); }
+});
+test('Prisma: Jeder dritte Treffer in Violett springt mit vollem Schaden auf den nächsten Nachbarn über', () => {
+  const s = feld('prisma', { gegner: [[100, 0], [150, 0], [100, 300]] }), S = s.nacht, w = Object.assign({}, werte(s)); S.takt.sonnenuhr = 1e4; delete w.stoss; const v = Zb.faerben(Object.assign({}, w), 'blitz', 1), uebers = [];
+  for (let i = 1; i <= 12; i++) { const vor = weh(S.gegner[1]), ev = []; F.rastern(S); F.treffen(S, S.gegner[0], 'sonnenuhr', w, ev, { wirkt: v }); if (ev.some(e => e.a === 'zack')) { uebers.push(i); assert.ok(Math.abs(weh(S.gegner[1]) - vor - w.schaden) < 1e-6); } } assert.deepEqual(uebers, [3, 6, 9, 12]); assert.equal(weh(S.gegner[2]), 0);
 });
 test('Klare Suche: Blitze treffen die Nächsten, der riesige Stern das größte Gedränge, jeder Feuervogel jagt einen anderen', () => {
   const k = feld('kettenblitz', { gegner: [[150, 0], [0, 90], [-120, 0], [200, 60]] }), wege = lauf(k, 0.5).filter(e => e.a === 'kette').map(e => e.weg[1].map(Math.round).join()); assert.deepEqual(wege, ['0,90', '-120,0']);

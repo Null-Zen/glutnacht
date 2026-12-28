@@ -120,8 +120,8 @@
     if (w.langsam) bremsen(e, w.langsam);
     if (w.frost) e.eis = Math.max(e.eis, w.starr * (e.elite ? 0.35 : 1));   // so lange zerspringt, wer stirbt
     if (w.stoss) stossen(e, m.x == null ? S.x : m.x, m.y == null ? S.y : m.y, w.stoss);
-    if (w.sprung && spruenge < SPRUNG.hoechst && Z.chance(S, w.sprung)) {
-      const z = nachbarn(e.x, e.y, SPRUNG.weite, 1, [e.nr])[0];
+    if (w.sprung && ++S.violett >= w.sprung && spruenge < SPRUNG.hoechst) {   // S.violett zählt die Treffer seit dem letzten Funken
+      S.violett = 0; const z = nachbarn(e.x, e.y, SPRUNG.weite, 1, [e.nr])[0];
       if (z) { spruenge++; ev.push({ a: 'zack', x: e.x, y: e.y, zx: z.x, zy: z.y }); schaden(S, z, menge, von, ev, { nach: true, farbe: 'blitz' }); erstarren(z, SPRUNG.starr); }
     }
   }

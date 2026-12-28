@@ -44,9 +44,9 @@
   //   schaden, takt: Sekunden bis zum nächsten Einsatz, anzahl: wie viele je Einsatz, radius: Umkreis oder Breite, dauer: Sekunden
   // Wirkungen auf Getroffene:
   //   brand: Anteil des Schadens, der nachbrennt, starr und langsam: Sekunden, weihe: Sekunden, stoss: wie weit zurück,
-  //   sprung: Chance auf einen Funkenüberschlag, frost: So lange er erstarrt ist, zerspringt er beim Sterben
+  //   sprung: jeder wievielte Treffer als Funke auf den nächsten Nachbarn überspringt, frost: So lange er erstarrt ist, zerspringt er beim Sterben
   // zeilen(w) beschreibt sie für die Oberfläche
-  const FARBWIRKUNG = { feuer: ['brand', 0.45], eis: ['langsam', 2], blitz: ['sprung', 0.33], wasser: ['weihe', 2] };   // was eine Farbe des Prismas dazugibt
+  const FARBWIRKUNG = { feuer: ['brand', 0.45], eis: ['langsam', 2], blitz: ['sprung', 3], wasser: ['weihe', 2] };   // was eine Farbe des Prismas dazugibt
   const faerben = (w, element, d) => { const [k, n] = FARBWIRKUNG[element]; w[k] = (w[k] || 0) + n * (k === 'sprung' ? 1 : d || 1); return w; };
   const ZAUBER = {
     // ---------- Suchen sich Gegner ----------

@@ -1,7 +1,7 @@
 // Spielstand: ein JSON-Objekt { version, profil, nacht, optionen, regler }. Lesen, prüfen, umwandeln.
 (function (G) {
   'use strict';
-  const VERSION = 28;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 29;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 4;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const NEUANFANG = 12;      // Stände aus älteren Versionen beginnen von vorn, nur ihre Einstellungen bleiben
   const UMBAU = 17;          // seitdem gibt es zwölf Zauber. Wer von davor kommt, erfährt es einmal
@@ -56,7 +56,8 @@
       if (Array.isArray(S.wahl)) { const war = S.wahl.length; S.wahl = S.wahl.filter(k => !fort(k)).map(neu); if (war && !S.wahl.length) S.wahl = ['*gold']; }
       if (Array.isArray(S.wirkungen)) S.wirkungen = S.wirkungen.filter(p => !objekt(p) || p.art !== 'ruhe');
       return s;
-    }
+    },
+    28: s => { if (objekt(s.nacht)) s.nacht.violett = 0; return s; }   // Im Prisma springt jeder dritte violette Treffer über, vorher war es Zufall. violett zählt sie
   };
 
   const optionen = () => ({ ton: true, zahlen: true, akku: false });
@@ -93,6 +94,7 @@
     const n = Object.keys(S.raenge).length;
     if (n < 1 || n > Zauber.PLAETZE.hoechst || !alle(S.raenge, (id, r) => kennt(ZAUBER, id) && Number.isInteger(r) && r >= (S.evo[id] ? Zauber.REIF + 1 : 1) && r <= Zauber.grenze(S.evo[id]))) return null;
     if (!alle(S.evo, (id, e) => wach(id) && evo(e) && EVOLUTIONEN[e].von === id) || !alle(S.linse, (id, l) => wach(id) && kennt(Linsen.LINSEN, l))) return null;
+    if (!Number.isInteger(S.violett) || S.violett < 0 || S.violett > 1e6) return null;
     const takte = Object.keys(ZAUBER).flatMap(id => [id, 'linse:' + id]).concat('panzer');
     if (!alle(S.takt, (id, t) => takte.includes(id) && Number.isFinite(t)) || !['seelen', 'folge', 'ladung'].every(k => alle(S[k], (id, n) => kennt(ZAUBER, id) && Number.isInteger(n) && Math.abs(n) < 1e6))) return null;
     // Was im Feld ist

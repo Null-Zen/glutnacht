@@ -29,7 +29,7 @@
   - Der Stärkste: Donnerkeil.
   - Ziel für den nächsten Umbau (vom Nutzer): so wenige Sonderregeln wie möglich. Wer sucht, nimmt den nächsten oder den stärksten Gegner, je nach Fähigkeit. Bei Gleichstand
     trifft es den ältesten, das ist nie Zufall. Das dichteste Gedränge und die Zusätze oben fallen dann weg, siehe `IDEEN.md`.
-  - Zufall bleibt nur, ob ein Treffer ein Volltreffer ist und ob das Violett des Prismas überspringt.
+  - Zufall bleibt nur, ob ein Treffer ein Volltreffer ist. Beim Prisma springt jeder dritte Treffer in Violett über (`S.violett`), vorher waren es 33 %.
 - **Zeiten eines Zaubers (vom Nutzer):** Jeder hat bis zu vier, jede mit einer einzigen Quelle.
   - Cooldown (`takt`, auf der Karte „Alle“): von Einsatz zu Einsatz. Er läuft immer ab dem Einsatz, egal wie lange der noch wirkt. Flinke Finger verkürzt ihn.
     Ruhiger Anfang (vom Nutzer): Auf Stufe 1 sind Startzauber deutlich langsamer als am Ende und treffen dafür härter. Die Stufen 2 bis 5 holen Tempo
