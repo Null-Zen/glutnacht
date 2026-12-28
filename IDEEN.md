@@ -10,8 +10,10 @@ Besprochen, aber noch nicht gebaut.
   - Schutz abstimmen (Test-KI ab Minute 5, drei feste Zauber und ein vierter, höchstens 6 Minuten, Stand 27.12.2026): ohne vierten 1,2 Minuten,
     Heiliger Gral 2,0, Frostwelle 2,7, Eisbruch und Eispanzer 3,1, Tsunami 5,2, Scherbenfrost 5,6, Spiegelsaal 5,9, Eisfestung 6,0 ohne einen
     Kratzer. Die Eisfestung ist wohl zu stark, der Gral als zweiter Weg zum Überleben zu schwach, und der Tsunami schützt fast wie Eis.
-- **Stufen 1 bis 5 und 6 bis 10 (vom Nutzer, 28.12.2026, wartet auf sein OK):** Alle Werte, Glut, Fensterzeiten und die Zauberübersicht oben
-  stehen in `entwuerfe/stufenplan.md`.
+- **Stufen 1 bis 5 und 6 bis 10 (gebaut 28.12.2026) beobachten:**
+  - Kommt der Nutzer auf drei Evolutionen je Nacht? Die Test-KI schafft es in 33 von 36 Nächten, die dritte im Schnitt nach 6,7 Minuten. Seine Nächte
+    davor endeten oft nach 5 bis 7 Minuten.
+  - Ist das Leuchtfeuer auf Stufe 10 zu stark? Dort kommt das zweite Paar Lichtkegel dazu, das verdoppelt ihn fast.
 - **Gezielte Wellen (vom Nutzer, 27.12.2026, für später):** Bisher folgt die Menge allgemeinen Regeln (`VERLAUF`, `haeufig`), fest geplant sind nur
   Schwärme, Einkreisungen, Anführer, Fenster und Endgegner (`REGIE`). Denkbar sind eigene Wellen zu bestimmten Zeiten, zum Beispiel ein Gefolge, wenn ein Anführer kommt.
 - **Feste Richtungen (vom Nutzer, 27.12.2026, Option, falls sich Zauber als zu stark erweisen):** Flutwelle, Tsunami, Sturmflut, Donnerschritt und Polarlicht
@@ -30,7 +32,7 @@ Besprochen, aber noch nicht gebaut.
 - **Mehr Linsen:** Acht sind genug. Neue nur, wenn sie anders wirken als die vorhandenen, und nur durch Taten, nie für Gold.
   - Beispiel Elementlinse: Sie verstärkt, was das Element tut. Feuer brennt länger und springt über, Frost hält länger fest.
 - **Dritte Stufe ab Mitternacht (offen):** Die alten Vollendungen sind im Neubau aufgegangen, ihre besten Bilder sind jetzt Evolutionen. Ob
-  Mitternacht eine Stufe über den Evolutionen braucht, zum Beispiel Rang 9 bis 12 mit eigenem Aussehen, entscheidet sich, wenn sich
+  Mitternacht eine Stufe über den Evolutionen braucht, zum Beispiel Stufe 11 bis 15 mit eigenem Aussehen, entscheidet sich, wenn sich
   Zwielicht gut spielt. Fest steht: Nie hängt sie an einer Linse, und sie gilt nach denselben Regeln wie die Evolutionen.
 - **Kampf im Fenster (gewünscht):** Man geht in das zerbrochene Fenster hinein und kämpft dort gegen einen Boss, nicht zu lang
   und nicht zu kurz. Er benutzt selbst die Evolution, die man bei ihm gewinnt. Seine Angriffe
@@ -39,6 +41,17 @@ Besprochen, aber noch nicht gebaut.
   nächsten Level. Schlüssel gibt es nie für Gold. Mitternacht und Schwarznacht werden dafür eigene Level statt nur
   schwererer Nächte. Das kommt erst, wenn Zwielicht sich gut spielt. Bis dahin bleiben beide, wie sie sind.
   Beim Bauen die Gegner dort neu einstellen, sie stammen noch aus der Zeit vor dem Neubau.
+- **Progression für 20 Minuten (vom Nutzer, 28.12.2026, nur überlegt, noch nicht freigegeben):** 15 Minuten sind ihm mit sechs Zaubern zu hektisch. Gefragt
+  war, wie viele Evolutionen im regulären Spiel mit gut ausgebauten Talenten die normale Obergrenze sind. Mit allen Talenten darf es schneller gehen,
+  dann kommen besondere Herausforderungen dazu.
+  - Stand der Testfassung (Test-KI): 28 bis 30 Aufstiege nach 8 Minuten, vier Evolutionen nach 9,7 Minuten, mit 60 % und mit allen Talenten gleich.
+    Danach ist fast alles auf Stufe 10. Begrenzt wird die Zahl von den vier Fenstern, nicht von den Talenten.
+  - Vorschlag: vier Evolutionen als normale Obergrenze, drei im Schnitt. Dafür reichen 36 Aufstiege in 20 Minuten (zwei Zauber auf 10, zwei auf 8, zwei auf 4).
+    Alle sechs auf Stufe 10 brauchen 50, das ist das Ziel mit allen Talenten, etwa in Minute 16.
+  - Ablauf: bis Minute 6 Aufbau mit vier Plätzen, Fenster in Minute 6, 9, 12 und 15, der fünfte Platz um Minute 7, der sechste um Minute 11. Nach jedem
+    Fenster erst etwa eine Minute Übermacht, dann zieht die Menge an. Ab Minute 17 nichts Neues mehr, nur noch das Finale, in Minute 20 der Endgegner.
+  - Das fünfte und das sechste Fenster kommen nicht nach der Uhr, sondern als Lohn einer angenommenen Herausforderung.
+  - Haken: Leben und Menge der Gegner müssen auf 20 Minuten gestreckt werden, und vor Minute 6 braucht es andere Höhepunkte.
 - **Nacht mit 20 Minuten:** Seit dem 27.12.2026 dauert sie 15 statt 11. 20 erst, wenn es mehr zu holen gibt, denn die Zauber sind vorher
   ausgereift. Gemessen mit der Test-KI: Mehr Leben der Gegner trennt Anfänger von Fortgeschrittenen, mehr Schaden nicht.
 - **Reihenfolge (vom Nutzer, 27.12.2026):** Erst Zauber und Evolutionen mit unterschiedlichen Mechaniken, die Spieler und Gegner zu

@@ -44,7 +44,8 @@ function bericht(l, voll) {
   for (const n of l) {
     const s = n.erl, letzte = n.h.slice(-4).map(h => `${min(h[0])} ${h[1]} -${h[2]}`).join(' | '), sch = n.e.filter(e => e[1] === 'schrein da').length, geholt = n.e.filter(e => e[1] === 'schrein').length;
     aus.push(`Nacht ${n.nr} (${n.f}), Grad ${n.grad}, ${n.aus} nach ${min(n.t)}${n.ab ? ', Protokoll erst ab ' + min(n.ab) : ''}: Stufe ${n.stufe}, besiegt ${n.besiegt}, Anführer ${n.anf}, Gold ${n.gold}, läuft ${n.geht}%`);
-    aus.push('  Zauber:   ' + Object.keys(n.rang).map(id => `${n.form[id]} R${n.rang[id]}${n.linse[id] ? ' [' + n.linse[id] + ']' : ''} ${n.scha[id] || 0} (${jeSekunde(n)[id]}/s)`).join(', '));
+    // Bis v1.0.87 gingen Zauber von 1 bis 4 und Evolutionen von 4 bis 8, seitdem von 1 bis 5 und von 6 bis 10
+    aus.push(`  Zauber${/^v1\.0\.\d+$/.test(n.f) && +n.f.slice(5) < 88 ? ' (alte Stufen)' : ''}: ` + Object.keys(n.rang).map(id => `${n.form[id]} R${n.rang[id]}${n.linse[id] ? ' [' + n.linse[id] + ']' : ''} ${n.scha[id] || 0} (${jeSekunde(n)[id]}/s)`).join(', '));
     if (n.regler) aus.push('  UMGESTELLT: ' + Regler.text(n.regler).join(', '));
     const wann = n.e.filter(e => e[1] === 'regler'); if (wann.length) aus.push('  In der Nacht umgestellt: ' + wann.map(e => min(e[0]) + ' ' + e[2]).join(', '));
     const evo = n.k.filter(k => k[1] === 'f' && k[3] >= 0); if (evo.length) aus.push('  Evolutionen: ' + evo.map(k => min(k[0]) + ' ' + k[2][k[3]]).join(', '));

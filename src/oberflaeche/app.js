@@ -62,12 +62,12 @@
   function anzeige() {
     const S = A.stand.nacht; if (!S) return;
     setzen('h-erf', Math.min(1, S.erf / N.bedarf(S.stufe)).toFixed(3), 'breite');
-    setzen('h-stufe', 'Stufe ' + S.stufe); setzen('h-besiegt', M.zahl(S.besiegt) + ' besiegt'); setzen('h-zeit', M.zeit(S.zeit / N.SCHRITTE)); setzen('h-gold', M.zahl(S.gold));
+    setzen('h-stufe', String(S.stufe)); setzen('h-zauber', M.leiste(S), 'html'); setzen('h-zeit', M.zeit(S.zeit / N.SCHRITTE)); setzen('h-gold', M.zahl(S.gold));
     const k = S.endgegner && S.gegner.find(e => e.nr === S.endgegner);
     setzen('h-gegner', !k, 'weg'); if (k) setzen('h-gegnerleben', Math.max(0, k.leben / k.voll).toFixed(3), 'breite');
     setzen('h-segen', Object.keys(S.segen).map(s => `<span>${N.SEGEN[s].text} <b>${Math.ceil(S.segen[s])}</b></span>`).join(''), 'html');
     // Die Zeichen am Rand bleiben unter der Anzeige. Gemessen wird nur, wenn sich ihre Höhe ändert
-    const lage = Object.keys(S.segen).length + (k ? 'e' : ''); if (lage !== hudLage) { L.frei(Math.max(...[...$('anzeige').querySelectorAll('.links, .rechts button, #h-gegner, #h-segen')].map(e => e.getBoundingClientRect().bottom)) - $('spiel').getBoundingClientRect().top, !hudLage); hudLage = lage; }
+    const lage = Object.keys(S.segen).length + (k ? 'e' : ''); if (lage !== hudLage) { L.frei(Math.max(...[...$('anzeige').querySelectorAll('#h-zauber, .rechts button, #h-gegner, #h-segen')].map(e => e.getBoundingClientRect().bottom)) - $('spiel').getBoundingClientRect().top, !hudLage); hudLage = lage; }
   }
 
   // ---------- Nacht ----------
@@ -155,7 +155,7 @@
     else if (e.a === 'endgegner') ansagen('Der Himmel reißt auf', 'gross');
     else if (e.a === 'waechter') ansagen('Der Wächter erwacht', 'gefahr');
     else if (e.a === 'fensterfrei') { A.fund = e; gefallen = 0; stickAus(); anzeige(); speichern(); }
-    else if (e.a === 'fensterwartet') ansagen(`Es wartet auf einen Zauber mit Rang ${G.Zauber.REIF}`);
+    else if (e.a === 'fensterwartet') ansagen(`Es wartet auf einen Zauber auf Stufe ${G.Zauber.REIF}`);
     else if (e.a === 'platz') ansagen(e.n >= G.Zauber.PLAETZE.hoechst ? 'Noch ein Platz für einen Zauber' : 'Ein neuer Platz für einen Zauber');
     else if (e.a === 'schrein') ansagen(N.SEGEN[e.segen].name + ': ' + N.SEGEN[e.segen].text);
     else if (e.a === 'wiederkehr') ansagen('Du stehst wieder auf');

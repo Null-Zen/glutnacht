@@ -12,7 +12,8 @@
   const FUNDARTEN = ['glut', 'gold', 'trank', 'sog'];
   const FUNDE = { gold: 0.0125, trank: 0.0055, sog: 0.001 };   // Chance je besiegtem Gegner
   const ERSTES = 40;         // der wievielte Gegner sicher Gold fallen lässt, damit keine Nacht leer ausgeht
-  const bedarf = stufe => Math.round(5 + 6 * (stufe - 1) + 1.3 * (stufe - 1) * (stufe - 1));
+  // So viel Glut braucht der nächste Aufstieg. Die Zauber gehen bis Stufe 10, darum sind es 28 % weniger als zu der Zeit, als sie bis 8 gingen
+  const bedarf = stufe => Math.round((5 + 6 * (stufe - 1) + 1.3 * (stufe - 1) * (stufe - 1)) * 0.72);
 
   // ---------- Glut ----------
   // Was liegen bleibt, geht nie verloren und füllt nie den Boden: Nach einer Weile fliegt es zu einem roten Stein in einiger Entfernung. Der wächst in

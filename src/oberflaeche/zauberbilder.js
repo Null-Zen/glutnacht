@@ -53,6 +53,13 @@
     // Nimmt einem Bild die Mitte, damit man die Zauberin und nahe Gegner erkennt: innen bleibt nur ein Hauch, ab r1 ist es voll da
     const lichten = (x, r0, r1, weg) => { const g = x.createRadialGradient(0, 0, r0, 0, 0, r1); g.addColorStop(0, 'rgba(0,0,0,' + weg + ')'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.globalAlpha = 1; x.globalCompositeOperation = 'destination-out'; x.fillStyle = g; x.fillRect(-r1, -r1, r1 * 2, r1 * 2); x.globalCompositeOperation = 'source-over'; };
     const gralbild = () => vorrat('gral', 216, 216, x => { x.globalAlpha = 0.8; scheiben(x, 70, 96, 20, ['#14917b', '#0f7a68', '#1fae94'], 0, 3); scheiben(x, 36, 70, 12, ['#1fae94', '#2bc4a6'], 0.26, 3); scheiben(x, 12, 36, 8, ['#2bc4a6', '#7df0d6'], 0, 2.4); lichten(x, 16, 58, 0.7); x.globalAlpha = 0.6; blaetter(x, 17, 47, 8, ['#f0b94a', '#ffdf8a'], 0, 0.55); x.globalAlpha = 1; goldrand(x, 98); });
+    // Geschoss der Sonnenuhr: eine kleine Sonne wie auf alten Uhren, gerade und geschwungene Strahlen im Wechsel. n: Farbe, von Morgengold bis Abendrot
+    const TAGESLAUF = [['#fffbe6', '#ffe98a', '#ffd23f'], ['#fff3b8', '#ffd23f', '#ffb52e'], ['#ffe98a', '#ffb52e', '#ff9226'], ['#ffd98a', '#ff9226', '#f26a1b'], ['#ffc08a', '#f26a1b', '#d63c1a']];
+    const kleinesonne = n => vorrat('kleinesonne' + n, 216, 216, x => {
+      const [hell, mitte, rand] = TAGESLAUF[n]; x.lineJoin = 'round'; x.strokeStyle = BLEI; x.lineWidth = 9;
+      for (let i = 0; i < 12; i++) { x.save(); x.rotate(i / 12 * VOLL); x.beginPath(); if (i % 2) { x.moveTo(44, -13); x.lineTo(84, 0); x.lineTo(44, 13); } else { x.moveTo(42, -17); x.bezierCurveTo(62, -24, 70, 4, 101, -10); x.bezierCurveTo(84, 14, 66, 22, 42, 15); } x.closePath(); x.stroke(); x.fillStyle = i % 2 ? mitte : rand; x.fill(); x.restore(); }
+      x.lineWidth = 8; x.beginPath(); x.arc(0, 0, 50, 0, VOLL); x.fillStyle = mitte; x.fill(); x.stroke(); x.beginPath(); x.arc(0, 0, 32, 0, VOLL); x.fillStyle = hell; x.fill(); x.lineWidth = 5; x.stroke();
+    });
     const sonnenbild = () => vorrat('sonne', 216, 216, x => { blaetter(x, 70, 99, 24, ['#ffe08a', '#ff9a2b', '#ffcf45', '#f07a1f'], 0, 0.86); x.globalAlpha = 0.72; scheiben(x, 50, 74, 24, ['#d9581f', '#f07a1f', '#ffb52e'], 0, 3); scheiben(x, 30, 50, 14, ['#ffb52e', '#ffcf45', '#f0a92c'], 0.1, 3); scheiben(x, 12, 30, 10, ['#ffe08a', '#ffd84a'], 0, 2.6); lichten(x, 22, 68, 0.78); });
     // Was der Tsunami stehen lässt: flaches Wasser ohne Bleiruten, damit die Flächen ineinanderlaufen, mit ein paar Kräuselungen
     const lache = () => vorrat('lache', 216, 216, x => { const g = x.createRadialGradient(0, 0, 0, 0, 0, 98); g.addColorStop(0, '#118797'); g.addColorStop(0.8, '#0d6577'); g.addColorStop(1, '#0d657766'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, 98, 0, VOLL); x.fill(); x.strokeStyle = '#a6f7e6'; x.lineCap = 'round'; x.lineWidth = 3.6; for (const [r, a, l] of [[74, 0.4, 0.6], [42, 1.9, 0.9], [66, 3.1, 0.7], [30, 4.6, 0.9], [80, 5.1, 0.45]]) { x.beginPath(); x.arc(0, 0, r, a, a + l); x.stroke(); } });
@@ -196,24 +203,21 @@
         const x = p.folgt ? M.x : p.x, y = p.folgt ? M.y : p.y; if (!da(x, y, p.r)) return;
         const q = auftauchen(p, 4) * beginnen(p, 5), f = elementVon(p); flach(strudelbild(f), x, y, p.r * (0.7 + 0.3 * q), uhr * 5, (p.folgt ? 0.32 : 0.75) * q);
       },
-      strahl(S, p, w, M) { band(M.x, M.y, p.w, 4, Wi.STRAHL * 0.7 * beginnen(p, 10), w.radius, LASER, 0.92 * auftauchen(p, 6)); },
-      rad(S, p, w, M) {   // geht auf, dreht sich und verblasst, außer das nächste schließt direkt an
+      rad(S, p, w, M) {   // geht auf, dreht sich und verblasst, außer das nächste schließt direkt an. Zu sehen ist es erst außerhalb der Hüllen des Eispanzers
         const q = dabei(S, p, 4, 2), g = winkel(p, M.a), sonne = w.form === 'mittagssonne' && !p.klein; if (sonne && gleiche(S, p)[0] === p) flach(sonnenbild(), M.x, M.y, w.radius * (0.7 + 0.3 * (nahtlos.get(p) ? 1 : beginnen(p, 4))), -g * 0.5, 0.72 * nurEiner(S, p, 4, 2));
-        for (let i = 0; i < w.anzahl; i++) band(M.x, M.y, g + i / w.anzahl * VOLL, p.klein ? 4 : sonne ? 78 : 30, w.radius * (sonne ? 0.8 : 1), sonne ? 7 : 9, sonne ? MITTAG : SONNE, 0.9 * q, false, sonne);
+        for (let i = 0; i < w.anzahl; i++) band(M.x, M.y, g + i / w.anzahl * VOLL, p.klein ? 4 : sonne ? 78 : 82, w.radius * (sonne ? 0.8 : 1), sonne ? 7 : 9, sonne ? MITTAG : SONNE, 0.9 * q, false, !p.klein);
       },
       muster(S, p, w, M) {   // Kaleidoskop: Die Scherben fügen sich von innen nach außen und klappen am Ende wieder zu
         const g = winkel(p, M.a); for (const [a, d, r, k] of Wi.scherben(p, w, g)) { const q = grenze((p.dauer - p.rest) * 6 - k * 0.6) * grenze(p.rest * 5 - (2 - k) * 0.4); if (q <= 0) continue; cx.globalAlpha = 0.66 * q; const s = r / 100 * 1.12; stDreh(raute(GEDAEMPFT[p.nummer]), M.x + Math.cos(a) * d, M.y + Math.sin(a) * d, a, s, s * (0.2 + 0.8 * q)); }
       },
-      zeiger(S, p, w, M) {   // Laser der Sonnenuhr: schießt hinaus, steht kurz und erlischt
+      zeiger(S, p, w, M) {   // Prisma und Leuchtfeuer: schießt hinaus, steht kurz und erlischt
         const t = p.dauer - p.rest - (1 - M.a) * N.DT, laden = w.laden || 0, q = Math.min(1, p.rest / Math.min(0.22, w.dauer * 0.5));
         if (w.turm) {   // Leuchtfeuer: Ein Puls schwillt an, blitzt auf und schließt sich wieder
           const k = grenze(t / laden), auf = t < laden ? 0.04 + 0.16 * k * k : Math.min(grenze(0.2 + (t - laden) * 9), 0.55 + 0.45 * q);
           lichtkegel(M.x, M.y, p.w, w, auf, t < laden ? 0.3 + 0.5 * k : q, grenze(1 - (t - laden) * 7) * (t < laden ? 0 : 1)); lampe(M.x, M.y, p.w, t < laden ? k * k : 1, Math.min(k * 3, q)); return;
         }
-        const weit = grenze(t * 12 + 0.25);
-        if (!w.bunt) { band(M.x, M.y, p.w, 24, Wi.STRAHL * weit, w.radius * 0.85, LASER, q); return; }
-        const K = Wi.KRISTALL, x = M.x + Math.cos(p.w) * K, y = M.y + Math.sin(p.w) * K; band(M.x, M.y, p.w, 24, K, w.radius * 0.7, LASER, q);
-        for (let i = 0; i < w.anzahl; i++) { const f = PRISMA[i % 5]; band(x, y, Wi.faecher(p, w, i), 16, (Wi.STRAHL - K) * weit, w.radius * 0.8, [f, f], 0.92 * q); }
+        const weit = grenze(t * 12 + 0.25), K = Wi.KRISTALL, x = M.x + Math.cos(p.w) * K, y = M.y + Math.sin(p.w) * K; band(M.x, M.y, p.w, 70, K, w.radius * 0.7, LASER, q);
+        for (let i = 0; i < w.anzahl; i++) { const f = PRISMA[i % 5]; band(x, y, Wi.faecher(p, w, i), 16, (Wi.bisZumRand(Wi.faecher(p, w, i)) - K + 40) * weit, w.radius * 0.8, [f, f], 0.92 * q); }
       }
     };
 
@@ -322,9 +326,13 @@
       },
       flasche(S, p, w, M) { const q = 1 - p.rest / p.dauer; stDreh(B.flasche, zw(p, 'x', M.a), zw(p, 'y', M.a) - Math.sin(Math.PI * Math.min(1, q)) * 58, q * 9, 1, 1); },
       zeiger(S, p, w, M) {   // der Kristall des Prismas
-        if (!w.bunt) return; const q = Math.min(1, p.rest / 0.22); cx.save(); cx.translate(M.x + Math.cos(p.w) * Wi.KRISTALL, M.y + Math.sin(p.w) * Wi.KRISTALL); cx.rotate(p.w); cx.scale(1.7, 1.7); cx.globalAlpha = q; cx.lineJoin = 'round'; cx.lineWidth = 2.6; cx.strokeStyle = BLEI;
+        if (w.turm) return; const q = Math.min(1, p.rest / 0.22); cx.save(); cx.translate(M.x + Math.cos(p.w) * Wi.KRISTALL, M.y + Math.sin(p.w) * Wi.KRISTALL); cx.rotate(p.w); cx.scale(1.7, 1.7); cx.globalAlpha = q; cx.lineJoin = 'round'; cx.lineWidth = 2.6; cx.strokeStyle = BLEI;
         for (const [f, a] of [['#f4f8ff', [[-11, 0], [9, -14], [4, 0]]], ['#a9bbdc', [[-11, 0], [4, 0], [9, 14]]]]) { vieleck(cx, a); cx.fillStyle = f; cx.fill(); cx.stroke(); }
         cx.restore();
+      },
+      sonne(S, p, w, M, da) {   // außerhalb der Hüllen des Eispanzers geht jede auf, rollt über den Himmel und zieht hinaus
+        const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), k = w.radius * 1.4 / 100, frei = p.klein ? auftauchen(p, 6) : grenze((Math.hypot(x - M.x, y - M.y) - 62 - k * 100) / 12); if (!frei || !da(x, y, 40)) return;
+        cx.globalAlpha = frei; stDreh(kleinesonne(Math.min(4, p.nummer)), x, y, uhr * 4 + p.nummer, k, k);
       },
       schwert(S, p, w, M, da) { const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), s = w.radius / 19; if (da(x, y, 50)) { cx.globalAlpha = auftauchen(p, 6) * beginnen(p, 12); stDreh(B.schwert, x, y, richtung(p) + 1.571, s, s); } },
       hieb(S, p, w, M) {

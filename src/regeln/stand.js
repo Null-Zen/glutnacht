@@ -1,7 +1,7 @@
 // Spielstand: ein JSON-Objekt { version, profil, nacht, optionen, regler }. Lesen, prüfen, umwandeln.
 (function (G) {
   'use strict';
-  const VERSION = 22;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 23;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 4;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const NEUANFANG = 12;      // Stände aus älteren Versionen beginnen von vorn, nur ihre Einstellungen bleiben
   const UMBAU = 17;          // seitdem gibt es zwölf Zauber. Wer von davor kommt, erfährt es einmal
@@ -33,7 +33,14 @@
       return s;
     },
     20: s => s,   // neu sind nur die Regler zum Testen, fehlen sie, gilt überall der Standard
-    21: s => s   // neu ist nur, dass sich Wirkungen je Gegner merken, bis wann er gesperrt ist (bis). Fehlt es, ist keiner gesperrt
+    21: s => s,   // neu ist nur, dass sich Wirkungen je Gegner merken, bis wann er gesperrt ist (bis). Fehlt es, ist keiner gesperrt
+    22: s => {   // Zauber gehen von Stufe 1 bis 5 statt 1 bis 4, Evolutionen von 6 bis 10 statt 4 bis 8. Wer reif war, bleibt reif. Die Strahlen der Sonnenuhr sind jetzt kleine Sonnen
+      const S = s.nacht; if (!objekt(S)) return s; const R = objekt(S.raenge) ? S.raenge : {}, E = objekt(S.evo) ? S.evo : {};
+      for (const id in R) if (Number.isInteger(R[id])) R[id] += E[id] ? 2 : R[id] >= 4 ? 1 : 0;
+      if (Array.isArray(S.wirkungen)) S.wirkungen = S.wirkungen.filter(p => objekt(p) && p.art !== 'strahl' && (p.art !== 'zeiger' || E[p.id]));
+      if (objekt(S.regie)) S.regie.i = { 8: 7, 11: 10, 12: 10 }[S.regie.i] || S.regie.i;   // das dritte und vierte Fenster kommen früher als bisher. Fehlt noch eines, geht es im Ablauf ein Stück zurück, damit es kommt
+      return s;
+    }
   };
 
   const optionen = () => ({ ton: true, zahlen: true, akku: false });
@@ -66,9 +73,9 @@
     if (Math.abs(S.erf) > 1e6 || S.stufe < 1 || S.stufe > 1000 || S.offen < 0 || S.offen > 100 || S.truhen < 0 || S.truhen > 100 || S.zeit < 0 || S.zeit > N.SCHRITTE * 86400) return null;
     if (!Heldin.GRADE[S.grad] || !['lauf', 'karten', 'ende'].includes(S.phase)) return null;
     for (const k of ['raenge', 'evo', 'linse', 'takt', 'folge', 'nach', 'seelen', 'segen', 'regie', 'schadenNach', 'erlitten']) if (!objekt(S[k])) return null;
-    // Zauber: höchstens so viele wach, wie Platz ist. Evolution und Linse müssen zu ihnen passen
+    // Zauber: höchstens so viele wach, wie Platz ist. Stufe, Evolution und Linse müssen zu ihnen passen
     const n = Object.keys(S.raenge).length;
-    if (n < 1 || n > Zauber.PLAETZE.hoechst || !alle(S.raenge, (id, r) => kennt(ZAUBER, id) && Number.isInteger(r) && r >= 1 && r <= Zauber.HOECHSTRANG)) return null;
+    if (n < 1 || n > Zauber.PLAETZE.hoechst || !alle(S.raenge, (id, r) => kennt(ZAUBER, id) && Number.isInteger(r) && r >= (S.evo[id] ? Zauber.REIF + 1 : 1) && r <= Zauber.grenze(S.evo[id]))) return null;
     if (!alle(S.evo, (id, e) => wach(id) && evo(e) && EVOLUTIONEN[e].von === id) || !alle(S.linse, (id, l) => wach(id) && kennt(Linsen.LINSEN, l))) return null;
     const takte = Object.keys(ZAUBER).flatMap(id => [id, 'linse:' + id]).concat('panzer');
     if (!alle(S.takt, (id, t) => takte.includes(id) && Number.isFinite(t)) || !['seelen', 'folge', 'nach'].every(k => alle(S[k], (id, n) => kennt(ZAUBER, id) && Number.isInteger(n) && Math.abs(n) < 1e6))) return null;

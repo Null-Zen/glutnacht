@@ -5,7 +5,7 @@ const { Stand, Nacht: N, Zauber: Zb, Zufall: Z } = G;
 // Ein Stand mitten in einer belebten Nacht
 function voll() {
   const s = Stand.neu(4), P = s.profil; P.gold = 77; P.talente = { leben: 2 }; P.entdeckt.donnerkeil = true;
-  const S = N.neu(s, 5, 'kettenblitz'); Object.assign(S, { raenge: { kettenblitz: 3, frostwelle: 4, feuerball: 5 }, evo: { frostwelle: 'scherbenfrost', feuerball: 'sternenfall' }, linse: { feuerball: 'strudellinse', kettenblitz: 'zwillingslinse' } }); S.zeit = 30 * 60 * 3; S.regie.i = 3; N.werteNeu(s);
+  const S = N.neu(s, 5, 'kettenblitz'); Object.assign(S, { raenge: { kettenblitz: 3, frostwelle: 6, feuerball: 7 }, evo: { frostwelle: 'scherbenfrost', feuerball: 'sternenfall' }, linse: { feuerball: 'strudellinse', kettenblitz: 'zwillingslinse' } }); S.zeit = 30 * 60 * 3; S.regie.i = 3; N.werteNeu(s);
   const w = zufallslauf(3); for (let i = 0; i < 2500; i++) { if (S.phase === 'karten') N.waehlen(s, 0); else { N.schritt(s, w()); S.leben = Math.max(50, S.leben); } }
   return s;
 }
@@ -41,11 +41,11 @@ test('Version 17: Die angefangene Nacht geht weiter, Fenster merken sich keine W
   const { stand, meldung } = Stand.lesen(Stand.schreiben(s), 1); assert.equal(meldung, ''); assert.deepEqual(stand.nacht.orte, [o]);
   for (const nacht of [null, 5, {}, { orte: 3 }, { orte: [null] }]) assert.equal(Stand.lesen(JSON.stringify({ version: 17, profil: {}, nacht }), 1).stand.version, Stand.VERSION);
 });
-test('Version 18: Die Lichtzauber heißen neu, eine angefangene Nacht geht mit Rang, Linse und Schaden weiter', () => {
+test('Version 18: Die Lichtzauber heißen neu, eine angefangene Nacht geht mit Stufe, Linse und Schaden weiter', () => {
   const s = Stand.neu(4); N.neu(s, 1, 'sonnenuhr'); s.version = 18; Object.assign(s.profil, { gold: 50, beginn: 'prisma', entdeckt: { regenbogen: true, kaleidoskop: true, sternenfall: true } });
   Object.assign(s.nacht, { raenge: { prisma: 6, sonnenrad: 5, feuerball: 2 }, evo: { prisma: 'kaleidoskop', sonnenrad: 'leuchtfeuer' }, linse: { prisma: 'streulinse' }, takt: { prisma: 1, 'linse:prisma': 2 }, schadenNach: { prisma: 99, sonnenrad: 5 }, wirkungen: [{ art: 'prisma', id: 'prisma', x: 0, y: 0, rest: 1, t: 0, warte: 0 }], entdeckt: ['kaleidoskop'], phase: 'karten', aus: 'aufstieg', offen: 1, wahl: ['prisma', 'sonnenrad', '*gold'] });
   const { stand, meldung } = Stand.lesen(Stand.schreiben(s), 1), S = stand.nacht; assert.equal(meldung, ''); assert.deepEqual([stand.profil.gold, stand.profil.beginn], [50, 'sonnenuhr']); assert.deepEqual(stand.profil.entdeckt, { prisma: true, kaleidoskop: true, sternenfall: true, leuchtfeuer: true });
-  assert.deepEqual([S.raenge, S.evo, S.linse, S.wahl, S.wirkungen, S.schadenNach], [{ sonnenuhr: 6, sonnenrad: 5, feuerball: 2 }, { sonnenuhr: 'leuchtfeuer', sonnenrad: 'kaleidoskop' }, { sonnenuhr: 'streulinse' }, ['sonnenuhr', 'sonnenrad', '*gold'], [], { sonnenuhr: 99, sonnenrad: 5 }]); N.waehlen(stand, 0); for (let i = 0; i < 90; i++) N.schritt(stand, { x: 1, y: 0 });
+  assert.deepEqual([S.raenge, S.evo, S.linse, S.wahl, S.wirkungen, S.schadenNach], [{ sonnenuhr: 8, sonnenrad: 7, feuerball: 2 }, { sonnenuhr: 'leuchtfeuer', sonnenrad: 'kaleidoskop' }, { sonnenuhr: 'streulinse' }, ['sonnenuhr', 'sonnenrad', '*gold'], [], { sonnenuhr: 99, sonnenrad: 5 }]); N.waehlen(stand, 0); for (let i = 0; i < 90; i++) N.schritt(stand, { x: 1, y: 0 });
   const b = Stand.neu(4); N.neu(b, 1, 'sonnenuhr'); b.version = 18; Object.assign(b.nacht, { raenge: { prisma: 4 }, evo: { prisma: 'regenbogen' }, takt: {} }); const B = Stand.lesen(Stand.schreiben(b), 1); assert.equal(B.meldung, ''); assert.deepEqual(B.stand.nacht.evo, { sonnenuhr: 'prisma' });
   for (const kaputt of [{ nacht: null }, { nacht: 5 }, { nacht: { evo: 3 } }, { profil: { entdeckt: 5 } }, { profil: null, nacht: {} }]) assert.equal(Stand.lesen(JSON.stringify(Object.assign({ version: 18, profil: {} }, kaputt)), 1).stand.version, Stand.VERSION);
 });
@@ -60,13 +60,22 @@ test('Version 21: Wirkungen kannten noch keine Sperre je Gegner, eine angefangen
   const { stand, meldung } = alt(); assert.equal(meldung, ''); assert.equal(stand.version, Stand.VERSION); Object.assign(N.gegnerNeu(stand.nacht, 'gargoyle', 0, 0), { v: 0 }); N.schritt(stand, { x: 0, y: 0 }); assert.equal(Object.keys(stand.nacht.wirkungen[0].bis).length, 1); assert.equal(alt({ 7: 30 }).meldung, '');
   for (const bis of [null, 5, [], { 7: 'x' }, { 7: null }]) assert.equal(alt(bis).meldung, 'nacht', JSON.stringify(bis));
 });
+test('Version 22: Zauber gehen jetzt bis Stufe 5 und Evolutionen bis 10. Eine angefangene Nacht behält, was reif war, und kein Fenster fällt aus', () => {
+  const alt = mehr => { const s = Stand.neu(4); N.neu(s, 1, 'sonnenuhr'); s.version = 22; Object.assign(s.nacht, { raenge: { sonnenuhr: 4, feuerball: 3, flutwelle: 4, eispanzer: 8 }, evo: { flutwelle: 'tsunami', eispanzer: 'spiegelsaal' }, takt: {} }, mehr); return Stand.lesen(Stand.schreiben(s), 1); };
+  const w = (art, id) => ({ art, id, x: 0, y: 0, w: 0, rest: 1, dauer: 1, t: 0, warte: 0 }), { stand, meldung } = alt({ wirkungen: [w('zeiger', 'sonnenuhr'), w('strahl', 'sonnenuhr'), w('ball', 'feuerball')] }), S = stand.nacht; assert.equal(meldung, '');
+  assert.deepEqual(S.raenge, { sonnenuhr: 5, feuerball: 3, flutwelle: 6, eispanzer: 10 }); assert.deepEqual(S.wirkungen.map(p => p.art), ['ball']); for (let i = 0; i < 300; i++) { S.leben = S.W.leben; N.schritt(stand, { x: 1, y: 0 }); if (S.phase === 'karten') N.waehlen(stand, 0); }
+  // Der Platz im Ablauf: Was in der alten Fassung schon vorbei war, kommt nicht noch einmal, was noch fehlte, kommt noch
+  const ALT = [[1, 'a'], [1.5, 's'], [2, 'f'], [2.6, 'k'], [3, 'a'], [4, 'f'], [5, 's'], [6, 'a'], [7, 'f'], [8, 'k'], [9, 'a'], [9.7, 's'], [10, 'f'], [12, 'a'], [13.3, 'k']], fenster = l => l.filter(r => r[1] === 'f' || r[1] === 'fenster').length;
+  for (let i = 0; i <= ALT.length; i++) { const zeit = i ? ALT[i - 1][0] * 1800 + 60 : 60, n = alt({ zeit, regie: Object.assign({}, N.neu(Stand.neu(4), 1, 'sonnenuhr').regie, { i }) }), neu = n.stand.nacht.regie.i; assert.equal(n.meldung, ''); assert.equal(fenster(ALT.slice(i)), fenster(N.REGIE.slice(neu)), 'nach ' + i); }
+  for (const kaputt of [{ nacht: null }, { nacht: 5 }, { nacht: { raenge: 3, evo: null, wirkungen: [null] } }, { profil: null, nacht: {} }]) assert.equal(Stand.lesen(JSON.stringify(Object.assign({ version: 22, profil: {} }, kaputt)), 1).stand.version, Stand.VERSION);
+});
 test('Eine unpassende Nacht wird verworfen, der Rest bleibt', () => {
   const schlaeft = Zb.LISTE.find(id => !kopie().nacht.raenge[id]), kaputt = {
     fassung: n => { n.v = 0; }, gegner: n => { n.gegner[0].art = 'gibtsnicht'; }, gegnerwert: n => { delete n.gegner[0].brand; }, ort: n => { n.x = null; }, schonfrist: n => { n.schon = 'x'; }, panzer: n => { delete n.panzer; },
     weit: n => { n.x = 1e99; }, weiterGegner: n => { n.gegner[0].y = -1e30; }, riesig: n => { n.wirkungen = [{ art: 'feld', id: 'feuerball', x: 0, y: 0, r: 1e9, rest: 1, t: 0, warte: 0 }]; },
     letzter: n => { n.letzter = 'toString::nah'; }, erlitten: n => { n.erlitten = { 'daemon::nah': { n: 1 } }; }, quelle: n => { n.erlitten = { fremd: { n: 1, summe: 1, max: 1 } }; }, dorn: n => { n.feind = [{ x: 0, y: 0, von: 'x' }]; },
     erfahrung: n => { n.erf = 1e99; }, zeit: n => { n.zeit = 1e99; }, welle: n => { n.regie.naechste = -1e99; }, regie: n => { delete n.regie; }, offen: n => { n.offen = 1e9; }, truhen: n => { n.truhen = 1e9; },
-    keinRang: n => { n.raenge = {}; }, fremderZauber: n => { n.raenge.funken = 1; }, hoherRang: n => { n.raenge.feuerball = 9; }, krummerRang: n => { n.raenge.feuerball = 1.5; }, zuViele: n => { Object.assign(n.raenge, Object.fromEntries(Zb.LISTE.map(id => [id, 1]))); },
+    keinRang: n => { n.raenge = {}; }, fremderZauber: n => { n.raenge.funken = 1; }, hoherRang: n => { n.raenge.kettenblitz = Zb.REIF + 1; }, evoZuTief: n => { const id = Object.keys(n.evo)[0]; n.raenge[id] = Zb.REIF; }, evoZuHoch: n => { const id = Object.keys(n.evo)[0]; n.raenge[id] = Zb.HOECHSTRANG + 1; }, krummerRang: n => { n.raenge.feuerball = 1.5; }, zuViele: n => { Object.assign(n.raenge, Object.fromEntries(Zb.LISTE.map(id => [id, 1]))); },
     falscheEvo: n => { n.evo.kettenblitz = 'sternenfall'; }, evoGeerbt: n => { n.evo = { kettenblitz: 'toString' }; }, evoSchlaeft: n => { n.evo[schlaeft] = Zb.ZAUBER[schlaeft].evolutionen[0]; }, zauberAlsEvo: n => { n.evo.frostwelle = 'eispanzer'; },
     fremdeLinse: n => { n.linse.feuerball = 'sprunglinse'; }, zweiLinsen: n => { n.linse.feuerball = ['sammellinse', 'strudellinse']; }, linseSchlaeft: n => { n.linse[schlaeft] = 'bannlinse'; }, alteFassung: n => { n.v = 3; }, seelen: n => { n.seelen = { feuerball: 'x' }; }, fremderTakt: n => { n.takt['bann:toString'] = 1; },
     wirkung: n => { n.wirkungen = [null]; }, fremdeWirkung: n => { n.wirkungen = [{ art: 'toString', id: 'feuerball', x: 0, y: 0, rest: 1, t: 0, warte: 0 }]; }, wirkungSchlaeft: n => { n.wirkungen = [{ art: 'ball', id: schlaeft, x: 0, y: 0, rest: 1, t: 0, warte: 0 }]; },

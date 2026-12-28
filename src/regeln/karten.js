@@ -1,6 +1,6 @@
 // Was die Zauberin in der Nacht wählt. Drei Quellen, jede gibt etwas anderes:
-//   Aufstieg: weckt einen Zauber oder gibt ihm einen Rang     Truhe: setzt eine Linse in einen Zauber     Fenster: entwickelt einen reifen Zauber
-// Mögliche Karten in S.wahl: feuerball: wecken oder Rang     sternenfall: Evolution     bannlinse:feuerball: Linse     *heilung, *gold, *sog: Gaben
+//   Aufstieg: weckt einen Zauber oder hebt ihn eine Stufe     Truhe: setzt eine Linse in einen Zauber     Fenster: entwickelt einen reifen Zauber
+// Mögliche Karten in S.wahl: feuerball: wecken oder Stufe     sternenfall: Evolution     bannlinse:feuerball: Linse     *heilung, *gold, *sog: Gaben
 (function (G) {
   'use strict';
   const Z = G.Zufall, F = G.Feld, { Zauber, Linsen, Regie, Funde } = G, { ZAUBER, LISTE, EVOLUTIONEN, PLAETZE } = Zauber;
@@ -67,10 +67,10 @@
   }
 
   // ---------- Wählen ----------
-  // Ränge, Evolutionen und Linsen, wie sie nach Wahl der Karte wären
+  // Stufen, Evolutionen und Linsen, wie sie nach Wahl der Karte wären. Das Fenster hebt den Zauber zugleich auf die erste Stufe seiner Evolution
   function mitKarte(S, id) {
     const k = karteLesen(id), n = {}; for (const f of ['raenge', 'evo', 'linse']) n[f] = Object.assign({}, S[f]);
-    if (k.art === 'rang') n.raenge[id] = n.raenge[id] ? n.raenge[id] + 1 : beginnrang(S); else if (k.art === 'evo') n.evo[k.von] = id; else if (k.art === 'linse') n.linse[k.von] = k.id;
+    if (k.art === 'rang') n.raenge[id] = n.raenge[id] ? n.raenge[id] + 1 : beginnrang(S); else if (k.art === 'evo') { n.evo[k.von] = id; n.raenge[k.von] = Zauber.REIF + 1; } else if (k.art === 'linse') n.linse[k.von] = k.id;
     return n;
   }
   // Für die Oberfläche: Werte des Zaubers vor und nach der Wahl. vorher ist null, wenn er noch schläft

@@ -1,14 +1,14 @@
 // Was die Zauber tun. EINSATZ: eine Gestalt wird gewirkt und setzt Wirkungen ins Feld. LAUF: was eine Wirkung je Zeitschritt tut.
 // Alle Wirkungen stehen in S.wirkungen: { art, id: Grundzauber, x, y, rest: Sekunden, warte: Sekunden bis zum Beginn … }.
-// Schaden und Umkreis lesen sie immer frisch aus S.W, ein neuer Rang gilt also sofort. Was nur Linsen tun, steht in linsen.js.
+// Schaden und Umkreis lesen sie immer frisch aus S.W, eine neue Stufe gilt also sofort. Was nur Linsen tun, steht in linsen.js.
 (function (G) {
   'use strict';
   const Z = G.Zufall, F = G.Feld, L = G.Linsen, { DT, SICHT_X, SICHT_Y, laenge, imKreis, naechste, nachbarn, gedraenge, zuSehen, stossen, treffen } = F, { einschlag, tragen, offenerStrudel } = L;
-  const KREIS = Math.PI * 2, STRAHL = 430, KRISTALL = 110;   // so weit reicht ein Lichtstrahl, etwa bis zum Bildrand, und so weit draußen steht der Kristall des Prismas
+  const KREIS = Math.PI * 2, KRISTALL = 110;   // so weit draußen steht der Kristall des Prismas
   // Feste Bahnen: dorthin, wohin die Zauberin läuft (vorn), oder einem Zeiger nach, der im Uhrzeigersinn um sie wandert.
   // BAHN: Abstand der Wolken, UMLAUF: Tempo des Zeigers in Bogenmaß je Sekunde
   const BAHN = 185, UMLAUF = { wolke: KREIS / 9, wurf: 0.63 };
-  // Alle Strahlen der Sonnenuhr stehen immer genau auf einer der zwölf Stunden, die erste ist oben. S.folge zählt die Einsätze. Sie rückt je Einsatz
+  // Alle Salven der Sonnenuhr beginnen genau auf einer der zwölf Stunden, die Strahlen ihrer Evolutionen stehen darauf. Die erste ist oben. S.folge zählt die Einsätze. Sie rückt je Einsatz
   // eine Stunde weiter, das Leuchtfeuer zwei: jede Runde auf 12, 2, 4, 6, 8 und 10
   const stunde = (S, w, id) => (S.folge[id] || 0) * (w.stunden || 1) * KREIS / 12 - KREIS / 4;
   // Leuchtfeuer, ein Leuchtturm: Strahlen gibt es nur im Paar, einander gegenüber. Weitere Paare stehen zwei Stunden daneben, so bleibt es bei
@@ -27,7 +27,8 @@
   // Umlauf: Räder aus Licht drehen sich ruhig (RAD, 5 Sekunden je Runde), Klingen etwas schneller, alle gleich (SCHNITT, 4 Sekunden je Runde)
   const RAD = KREIS / 5, SCHNITT = KREIS / 4, ROLLT = 178;   // ROLLT: Tempo der Walzen im Flammenkreis, auch 5 Sekunden je Runde
   const ANSAUGEN = 0.45;                                  // so lange zieht ein Strudel, bevor der Zauber hineinschlägt
-  const PULS = 5, KLINGE = 27, SPALT = 0.4;               // Ein Strahl der Sonnenuhr trifft alle 5 Schritte, KLINGE: halbe Länge der kreisenden Schwerter, SPALT: so lange brodelt ein Geysir
+  const SONNE = { tempo: 360, faecher: KREIS / 60 };      // Sonnenuhr: Tempo einer Sonne, um so viel weiter fliegt jede als die vor ihr
+  const PULS = 5, KLINGE = 27, SPALT = 0.4;               // Ein Strahl von Prisma und Leuchtfeuer trifft alle 5 Schritte, KLINGE: halbe Länge der kreisenden Schwerter, SPALT: so lange brodelt ein Geysir
   const VOLL = 140;                                       // sind so viele Wirkungen im Feld, zerspringt keiner mehr
 
   const dazu = (S, art, id, mehr) => {
@@ -191,9 +192,16 @@
       ev.push({ a: 'flut' });
     },
     // ---------- Licht ----------
-    sonnenuhr(S, w, id, ev) {   // jeder Einsatz ist ein Schlag der Uhr
-      const n = w.bunt ? 1 : w.turm ? w.anzahl * 2 : w.anzahl, laden = w.laden || 0; for (let i = 0; i < n; i++) dazu(S, 'zeiger', id, { w: stunde(S, w, id) + (w.turm ? paar(i >> 1) + (i & 1) * Math.PI : i / n * KREIS), t: PULS * DT - laden, rest: w.dauer + laden, dauer: w.dauer + laden });
-      ev.push({ a: w.laden ? 'strahl' : 'tick', tack: (S.folge[id] || 0) % 2 });
+    // Jeder Einsatz ist ein Schlag der Uhr: Von der Stunde an schießen Sonnen hinaus, jede etwas weiter im Uhrzeigersinn. Weitere Salven verteilen sich
+    // ringsum, die zweite genau gegenüber. Die Dauer bestimmt, wie viele es sind. Ein Rest geht in die nächste Salve über, so zählt jedes bisschen
+    sonnenuhr(S, w, id, ev) {
+      const f = S.folge[id] || 0, je = w.dauer * G.Zauber.SALVE + 1e-9, n = Math.floor(je * (f + 1)) - Math.floor(je * f);
+      for (let i = 0; i < w.anzahl; i++) for (let k = 0; k < n; k++) dazu(S, 'sonne', id, Object.assign({ rest: 3, dauer: 3, mit: true, warte: k / G.Zauber.SALVE }, sonne(stunde(S, w, id) + i / w.anzahl * KREIS + k * SONNE.faecher, k, w)));
+      ev.push({ a: 'tick', tack: f % 2 });
+    },
+    prisma(S, w, id, ev) {
+      const n = w.turm ? w.anzahl * 2 : 1, laden = w.laden || 0; for (let i = 0; i < n; i++) dazu(S, 'zeiger', id, { w: stunde(S, w, id) + (w.turm ? paar(i >> 1) + (i & 1) * Math.PI : 0), t: PULS * DT - laden, rest: w.dauer + laden, dauer: w.dauer + laden });
+      ev.push({ a: w.turm ? 'strahl' : 'tick', tack: (S.folge[id] || 0) % 2 });
     },
     sonnenrad(S, w, id, ev) {   // Fehlt durch Talente nur noch ein Augenblick bis zum nächsten Einsatz, bleibt es so lange stehen, sonst sähe man es flackern
       const ab = luecke(S, 'rad', w.anzahl), fehlt = w.takt - w.dauer, bleibt = fehlt >= 0 && fehlt < 0.13 ? w.takt + DT : w.dauer;
@@ -229,7 +237,7 @@
   };
   // Diese Evolutionen wirken wie ihr Zauber, der Unterschied zeigt sich erst im Feld
   for (const [evo, id] of [['phoenixschwarm', 'feuerball'], ['scherbenfrost', 'frostwelle'], ['eisbruch', 'frostwelle'], ['spiegelsaal', 'eispanzer'], ['eisfestung', 'eispanzer'], ['tsunami', 'flutwelle'],
-    ['prisma', 'sonnenuhr'], ['leuchtfeuer', 'sonnenuhr'], ['mittagssonne', 'sonnenrad'], ['mondsplitter', 'mondsichel']]) EINSATZ[evo] = EINSATZ[id];
+    ['leuchtfeuer', 'prisma'], ['mittagssonne', 'sonnenrad'], ['mondsplitter', 'mondsichel']]) EINSATZ[evo] = EINSATZ[id];
 
   // Eine Wolke zieht in festem Abstand um die Zauberin. ab: ihr Vorsprung vor dem Zeiger, neu: steht eben erst da
   function kreisen(S, p, neu) { const w = zeiger(S, UMLAUF.wolke) + p.ab; p.x = S.x + Math.cos(w) * BAHN; p.y = S.y + Math.sin(w) * BAHN; if (neu) { p.ax = p.x; p.ay = p.y; } }
@@ -247,6 +255,8 @@
     p.x += p.vx * DT; p.y += p.vy * DT;
     imKreis(p.x, p.y, r, e => { if (p.traf.includes(e.nr)) return false; p.traf.push(e.nr); treffen(S, e, p.id, w, ev, mehr); return p.durch != null && --p.durch <= 0 ? (p.rest = 0, true) : false; });
   }
+  // Was eine Sonne der Sonnenuhr mitbekommt. nummer: die wievielte ihrer Salve, e: aus wem sie kommt, den trifft sie nicht
+  const sonne = (r, nummer, w, e) => ({ vx: Math.cos(r) * SONNE.tempo, vy: Math.sin(r) * SONNE.tempo, traf: e ? [e.nr] : [], durch: w.durch + 1, nummer });
   const zumZiel = p => { const k = Math.min(1, DT / (p.rest + DT)); p.x += (p.zx - p.x) * k; p.y += (p.zy - p.y) * k; };
   const FARBTON = ['feuer', 'eis', 'blitz', 'wasser', 'licht'];   // Farben des Prismas der Reihe nach
   const faecher = (p, w, i) => p.w + (i - (w.anzahl - 1) / 2) * Math.min(0.3, 1.6 / w.anzahl);   // Richtung des i-ten gebrochenen Strahls
@@ -371,19 +381,22 @@
       if (p.schluss) { flaeche(S, p.x, p.y, w.radius * 1.1, p.id, w, ev, { mal: w.zange }); ev.push({ a: 'zusammen', x: p.x, y: p.y, r: w.radius * 1.1 }); }
     },
     // ---------- Licht ----------
-    strahl(S, p, w, ev) { aufStrecke(S, p.x, p.y, p.w, STRAHL * 0.7, w.radius, e => { if (frei(S, p, e)) treffen(S, e, p.id, w, ev); }); },   // nur ein Geist schickt ihn los
+    sonne(S, p, w, ev) {   // fliegt bis zum Bildrand oder bis sie genug Gegner durchschlagen hat
+      const n = p.traf.length; flug(S, p, w.radius, w, ev); if (p.traf.length > n) einschlag(S, w, p.id, p.x, p.y, p.traf.length);
+      if (!p.klein && (Math.abs(p.x - S.x) > SICHT_X + 20 || Math.abs(p.y - S.y) > SICHT_Y + 45)) p.rest = 0;
+    },
     rad(S, p, w, ev) {
       mitgehen(S, p); p.w += RAD * p.sinn * DT;
       let n = 0; for (let i = 0; i < w.anzahl; i++) aufStrecke(S, p.x, p.y, p.w + i / w.anzahl * KREIS, w.radius, 10, e => { if (frei(S, p, e)) { n++; treffen(S, e, p.id, w, ev); } }); einschlag(S, w, p.id, p.x, p.y, n, !p.fest);
       if (w.scheibe) zone(S, p.x, p.y, w.radius, p, w, ev, { mal: w.scheibe, farbe: 'feuer' }, 'scheibe');
     },
-    zeiger(S, p, w, ev) {   // ein Schlag der Sonnenuhr: Der Strahl steht kurz, dann erlischt er. Das Leuchtfeuer lädt sich vorher auf
+    zeiger(S, p, w, ev) {   // Prisma und Leuchtfeuer: Der Strahl steht kurz, dann erlischt er. Das Leuchtfeuer lädt sich vorher auf
       p.x = S.x; p.y = S.y; if (p.t < PULS * DT - 1e-9) return;
       let n = 0; const je = (x, y, r, lang, breit, mehr) => aufStrecke(S, x, y, r, lang, breit, e => { if (frei(S, p, e)) { n++; treffen(S, e, p.id, w, ev, mehr); } });
-      if (w.turm) je(S.x, S.y, p.w, bisZumRand(p.w), l => kegel(w, l)); else je(S.x, S.y, p.w, w.bunt ? KRISTALL : STRAHL, w.radius);
-      if (w.bunt) for (let i = 0; i < w.anzahl; i++) {   // Prisma: Am Kristall bricht er sich, jede Farbe wirkt anders
+      if (w.turm) je(S.x, S.y, p.w, bisZumRand(p.w), l => kegel(w, l)); else je(S.x, S.y, p.w, KRISTALL, w.radius);
+      if (w.bunt) for (let i = 0; i < w.anzahl; i++) {   // Prisma: Am Kristall bricht er sich, jede Farbe wirkt anders und reicht bis zum Bildrand
         const farbe = FARBTON[i % 5], mehr = farbe === 'licht' ? { mal: 2 } : { farbe, wirkt: G.Zauber.faerben(Object.assign({}, w), farbe, 1 + S.W.dauer) };
-        je(S.x + Math.cos(p.w) * KRISTALL, S.y + Math.sin(p.w) * KRISTALL, faecher(p, w, i), STRAHL - KRISTALL, w.radius, mehr);
+        je(S.x + Math.cos(p.w) * KRISTALL, S.y + Math.sin(p.w) * KRISTALL, faecher(p, w, i), bisZumRand(faecher(p, w, i)) - KRISTALL, w.radius, mehr);
       }
       einschlag(S, w, p.id, S.x + Math.cos(p.w) * 150, S.y + Math.sin(p.w) * 150, n);
     },
@@ -480,5 +493,5 @@
     if (S.quellt) S.leben = Math.min(S.W.leben, S.leben + S.quellt * DT);
   }
 
-  G.Wirken = { EINSATZ, LAUF, BAHN, KRISTALL, STRAHL, SPALT, SPLITTER, NEU, VORHANG, MUSTER, stunde, bisZumRand, kegel, dazu, breite, kette, jaeger, splittern, spiegel, SPIEGEL, werteVon, faecher, scherben, zaubern, laufen, abfangen, zerspringen };
+  G.Wirken = { EINSATZ, LAUF, BAHN, KRISTALL, SONNE, SPALT, SPLITTER, NEU, VORHANG, MUSTER, stunde, sonne, bisZumRand, kegel, dazu, breite, kette, jaeger, splittern, spiegel, SPIEGEL, werteVon, faecher, scherben, zaubern, laufen, abfangen, zerspringen };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

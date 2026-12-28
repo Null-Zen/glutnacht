@@ -5,8 +5,8 @@
   'use strict';
   const Z = G.Zufall, F = G.Feld, Zb = G.Zauber, { DT, laenge, imKreis, nachbarn, gedraenge, zuSehen, stossen } = F, { f0, s } = Zb;
   const KREIS = Math.PI * 2, prozent = x => Math.round(x * 100) + '\u00a0%';
-  // Pentagramm und Strudel haben eigenen Schaden. Er wächst mit dem Rang so schnell wie die Zauber selbst
-  const eigen = (r, W, grund) => grund * Math.pow(1.38, r - 1) * (1 + W.schaden);
+  // Pentagramm und Strudel haben eigenen Schaden. Er wächst mit der Stufe so schnell wie die Zauber selbst
+  const eigen = (r, W, grund) => grund * Math.pow(1.285, r - 1) * (1 + W.schaden);
   const HOECHSTENS = { geister: 8, jaeger: 28 };   // so viele Geister der Seelenlinse und so viele Jäger insgesamt fliegen zugleich
 
   // Wo der Sog der Strudellinse wirkt, richtet sich danach, wie der Zauber seinen Ort findet. Wenige Gestalten weichen ab
@@ -68,7 +68,7 @@
   // ---------- Takt ----------
   const tempo = (S, w) => w.wagnis ? 1 + w.wagnis * (1 - S.leben / S.W.leben) : 1;
   // Die Zeit bis zum nächsten Einsatz. S.nach zählt Einsätze, die sofort folgen, S.folge alle bisherigen, auch für die Sonnenuhr und die Muster des Kaleidoskops
-  // Springt ein Strahl zwei Stunden weiter, wartet er auch hier doppelt so lange. So brauchen Sonnenuhr, Prisma und Leuchtfeuer mit jeder Linse gleich lang für eine Runde
+  // Springt das Leuchtfeuer zwei Stunden weiter, wartet er auch hier doppelt so lange. So brauchen Sonnenuhr, Prisma und Leuchtfeuer mit jeder Linse gleich lang für eine Runde
   function pause(S, w, id) {
     const mal = w.stunden || 1; S.folge[id] = (S.folge[id] || 0) + 1; if (w.zwilling && S.folge[id] % 3 === 2) return 0.25 * mal;
     if (S.nach[id] > 0) { S.nach[id]--; return 0.3 * mal; }
@@ -125,16 +125,16 @@
     geisterklinge: { text: 'schlägt er rundum zu.', los(S, w, id, x, y, a) { for (const k of [0, 1]) mini(S, 'hieb', id, x, y, 0.22, { w: a + k * Math.PI, seite: k ? -1 : 1, warte: k * 0.1, los: false }); } },
     feuerwalze: { text: 'rollt er als zwei kleine Walzen weiter.', los(S, w, id, x, y, a, d) { for (const k of [-0.5, 0.5]) mini(S, 'walze', id, x, y, 1.6 * d, { vx: Math.cos(a + k) * 145, vy: Math.sin(a + k) * 145, t: 0.2 }); } },
     flutwelle: { text: 'rollt er als kleine Woge los.', los(S, w, id, x, y, a, d) { mini(S, 'flut', id, x, y, d, { vx: Math.cos(a) * 235, vy: Math.sin(a) * 235, traf: [] }); } },
-    sonnenuhr: { text: 'vergeht er in drei Sonnenstrahlen.', los(S, w, id, x, y, a, d) { for (const k of [-1, 0, 1]) mini(S, 'strahl', id, x, y, 0.5 * d, { w: a + k * 0.5 }); } },
+    sonnenuhr: { text: 'vergeht er in drei kleinen Sonnen.', los(S, w, id, x, y, a, d, e) { for (const k of [-1, 0, 1]) mini(S, 'sonne', id, x, y, 0.8 * d, G.Wirken.sonne(a + k * 0.5, k + 1, w, e)); } },
     mondsichel: { text: 'wirft er eine kleine Sichel, die zu dir zurückkehrt.', los(S, w, id, x, y, a) { mini(S, 'sichel', id, x, y, 3, { vx: Math.cos(a) * 340, vy: Math.sin(a) * 340, t: 0.4, zurueck: false, traf: [] }); } },
     frostwelle: { text: 'löst er eine kleine Frostwelle aus.', los(S, w, id, x, y, a, d, e, ev) { mini(S, 'welle', id, x, y, 1, { r: 0 }); ev.push({ a: 'welle' }); } },
     eispanzer: { text: 'zerspringt er in Splitter.', los(S, w, id, x, y) { G.Wirken.splittern(S, id, x, y, 6, { rest: 0.4, durch: 2, klein: true }); } },
     gewitterwolke: { text: 'wird er zu einer kleinen Wolke.', los(S, w, id, x, y, a, d) { mini(S, 'wolke', id, x, y, 1.6 * d); } },
     sonnenrad: { text: 'wird er zu einem kleinen Sonnenrad.', los(S, w, id, x, y, a, d) { mini(S, 'rad', id, x, y, d, { w: a, sinn: 1 }); } }
   };
-  // Die Werte, mit denen ein Geist wirkt: der Grundzauber, kleiner, aber so stark, wie es zum Rang passt
+  // Die Werte, mit denen ein Geist wirkt: der Grundzauber, kleiner, aber so stark, wie es zur Stufe passt
   function geistwerte(id, rang, W) {
-    const w = Zb.werte(id, Math.min(rang, Zb.REIF), W, null); w.schaden *= 0.8 * Math.pow(1.3, Math.max(0, rang - Zb.REIF)); w.radius *= 0.6;
+    const w = Zb.werte(id, Math.min(rang, Zb.REIF), W, null); w.schaden *= 0.8 * Math.pow(1.24, Math.max(0, rang - Zb.REIF)); w.radius *= 0.6;
     for (const [k, t] of [['anzahl', 2], ['ziele', 3], ['spruenge', 2]]) if (w[k]) w[k] = Math.ceil(w[k] / t);
     return w;
   }

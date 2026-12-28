@@ -48,8 +48,8 @@
   const WAECHTER = { leben: 1, schaden: 1, tempo: 1 }, ALLE = { menge: 1, nachschub: 1, leben: 1, schaden: 1, tempo: 1 };   // nur zum Umstellen
   const VERGESSEN = 2 * BREITE;   // so weit weg verschwinden Schreine und ganze Fenster. Ein neuer Schrein verdrängt nie einen alten
   // Der Takt der Nacht: [Minute, was]. Anführer mit Truhe und Fenster wechseln sich ab, dazwischen Schwärme und Kreise. Nach Minute 4 liegt mehr Luft dazwischen
-  const REGIE = [[1, 'anfuehrer'], [1.5, 'schwarm'], [2, 'fenster'], [2.6, 'kreis'], [3, 'anfuehrer'], [4, 'fenster'], [5, 'schwarm'], [6, 'anfuehrer'],
-    [7, 'fenster'], [8, 'kreis'], [9, 'anfuehrer'], [9.7, 'schwarm'], [10, 'fenster'], [12, 'anfuehrer'], [13.3, 'kreis'], [DAUER / 60, 'endgegner']];
+  const REGIE = [[1, 'anfuehrer'], [1.5, 'schwarm'], [2, 'fenster'], [2.6, 'kreis'], [3, 'anfuehrer'], [4, 'fenster'], [5, 'schwarm'], [5.5, 'fenster'], [6, 'anfuehrer'],
+    [8, 'kreis'], [8.5, 'fenster'], [9, 'anfuehrer'], [9.7, 'schwarm'], [12, 'anfuehrer'], [13.3, 'kreis'], [DAUER / 60, 'endgegner']];
   // Einkreisung: Gargoyles stehen Schulter an Schulter im Kreis, der sich langsam zuzieht. Sie lassen sich nicht beiseiteschieben, die
   // Zauberin muss sich eine Lücke schlagen. Ist sie draußen oder der Kreis eng, löst er sich auf und jeder läuft wieder für sich.
   // von, bis: Umkreis am Anfang und am Ende, zu: wie schnell er schrumpft, tempo: wie schnell jeder auf seinen Platz rückt,
@@ -90,7 +90,7 @@
   const mischung = (W, m) => Object.keys(ARTEN).map(a => [a, W[a]]).filter(([, A]) => A.haeufig && A.oft && m >= A.ab).map(([a, A]) => [a, (A.haeufig[0] + m * A.haeufig[1]) * A.oft]);
 
   // ---------- Fenster ----------
-  // Ist ein Zauber auf Rang 4 und noch nicht entwickelt, ist er reif
+  // Ist ein Zauber auf Stufe 5 und noch nicht entwickelt, ist er reif
   const reif = S => Zauber.LISTE.filter(id => S.raenge[id] >= Zauber.REIF && !S.evo[id]);
   // Kann sich heute keiner mehr entwickeln, liegt hinter dem Wächter eine Truhe
   const fertig = S => !G.Karten.platzFrei(S) && Object.keys(S.raenge).every(id => S.evo[id]);

@@ -19,9 +19,9 @@ test('Zwölf Zauber aus sechs Elementen, jeder mit zwei eigenen Evolutionen. Nur
   const namen = [Zb.FORMEN, Ln.LINSEN, Ta.TALENTE].flatMap(l => Object.values(l).map(x => x.name)); assert.equal(new Set(namen).size, namen.length, 'jeder Name nur einmal'); for (const z of Object.values(Zb.FORMEN)) assert.ok(z.text.length > 20 && z.text.length < 140, z.id + ': ' + z.text.length);
 });
 
-// Grundzauber gehen von Rang 1 bis 4, alles, was aus ihnen wird, von 4 bis 8
-const spanne = form => Zb.FORMEN[form].von ? [Zb.REIF, Zb.HOECHSTRANG] : [1, Zb.REIF];
-test('Jeder Rang bringt sichtbar Neues, verschlechtert nichts und ist nicht immer nur Schaden', () => {
+// Zauber gehen von Stufe 1 bis 5, ihre Evolutionen von 6 bis 10
+const spanne = form => Zb.FORMEN[form].von ? [Zb.REIF + 1, Zb.HOECHSTRANG] : [1, Zb.REIF];
+test('Jede Stufe bringt sichtbar Neues, verschlechtert nichts und ist nicht immer nur Schaden', () => {
   for (const id in Zb.FORMEN) {
     const z = Zb.FORMEN[id], w = r => Zb.werte(id, r, ohne()), arten = new Set(), [von, bis] = spanne(id);
     for (let r = von; r <= bis; r++) { endlich(w(r)); assert.ok(z.zeilen(w(r)).every(([k, v]) => k && !/NaN|undefined/.test(String(v))), id); }

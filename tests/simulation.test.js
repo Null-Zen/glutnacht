@@ -1,4 +1,4 @@
-// Ganze Nächte in der Simulation: Nichts läuft aus dem Ruder, und jeder Rang und jede Linse hat eine Herkunft
+// Ganze Nächte in der Simulation: Nichts läuft aus dem Ruder, und jede Stufe und jede Linse hat eine Herkunft
 const test = require('node:test'), assert = require('node:assert/strict'), { isMainThread } = require('worker_threads');
 const { G, endlich } = require('./hilfe'), { verteilt, antworten } = require('./nebeneinander');
 const { Stand, KI, Nacht: N, Zauber: Zb, Linsen: Ln } = G;
@@ -14,8 +14,8 @@ function spielen(i) {
   KI.spieler.lager(stand, Zb.LISTE[i % 12]); const gold = P.gold, kannte = Object.keys(P.entdeckt), offen = Ln.offen(P); let k = 0;
   const S = KI.spieler.nacht(stand, i * 31 + 5, s => { if (++k % 400 === 0) { pruefen(s); for (const id in s.nacht.raenge) formen.add(N.form(s.nacht, id)); } });
   assert.equal(S.phase, 'ende', 'Nacht ' + i + ' endet'); assert.ok(S.ergebnis); assert.equal(P.gold, gold + S.gold); assert.equal(P.bilanz.naechte, 1);
-  // Jeder Rang stammt aus dem Aufstieg oder dem Beginn, wer spät erwacht, bringt welche mit. Evolutionen kommen nur von Wächtern, Linsen nur aus Truhen
-  const zahl = o => Object.keys(o).length, raenge = Object.values(S.raenge).reduce((a, b) => a + b, 0), spaet = [0, 1, 2].slice(0, 1 + N.plaetze(S) - Zb.PLAETZE.anfang).reduce((a, b) => a + b, 0) * 2; assert.ok(raenge <= S.stufe + spaet, `${raenge} Ränge bei Stufe ${S.stufe}`); for (const id in S.raenge) assert.ok(S.raenge[id] <= N.grenze(S, id)); assert.ok(zahl(S.raenge) <= N.plaetze(S));
+  // Jede Stufe stammt aus dem Aufstieg, dem Beginn oder einem Fenster, wer spät erwacht, bringt welche mit. Evolutionen kommen nur von Wächtern, Linsen nur aus Truhen
+  const zahl = o => Object.keys(o).length, raenge = Object.values(S.raenge).reduce((a, b) => a + b, 0), spaet = [0, 1, 2].slice(0, 1 + N.plaetze(S) - Zb.PLAETZE.anfang).reduce((a, b) => a + b, 0) * 2; assert.ok(raenge <= S.stufe + spaet + zahl(S.evo), `${raenge} Stufen nach ${S.stufe} Aufstiegen`); for (const id in S.raenge) assert.ok(S.raenge[id] <= N.grenze(S, id)); assert.ok(zahl(S.raenge) <= N.plaetze(S));
   assert.ok(zahl(S.evo) <= S.waechter); assert.ok(zahl(S.linse) <= (S.anfuehrer + 1) * (P.talente.glueck ? 2 : 1), 'mit Glück zwei Funde je Truhe'); assert.deepEqual(Object.keys(P.entdeckt).sort(), kannte.concat(S.entdeckt).sort()); if (!offen.includes('glutlinse')) assert.ok(!Object.values(S.linse).includes('glutlinse'));
   return [...formen];
 }
