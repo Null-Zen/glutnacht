@@ -39,9 +39,11 @@ Besprochen, aber noch nicht gebaut.
   - Glut- und Wagnislinse neu (Entwurf vom 28.12.2026, noch nicht freigegeben, an einer Kopie gemessen, ganze Nächte wie oben):
     - Glutlinse: Aufgehobene Glut steckt als Funke im Zauber, höchstens zwölf, ein roter Stein füllt ihn ganz. Trifft er, springen alle Funken von dort in seinem Element auf
       Gegner ringsum, höchstens einmal je Sekunde. Schaden je Funke 7, wächst mit der Stufe (`eigen`). In jedem Zauber 6,6 Minuten, eine einzelne 6,2.
-    - Wagnislinse: Wer wenig Leben übrig hat, trägt einen roten Riss und erlischt beim nächsten Treffer. Grenze 20 %, je Sekunde ohne Treffer 3 % mehr, höchstens 60 %, Anführer und
-      Wächter zwei Fünftel davon, der Endgegner nie. Wird sie getroffen, beginnt es von vorn, auch wenn das Eis es abfängt. In jedem Zauber 6,2 Minuten, eine einzelne 5,9.
-      Grund: In den aufgezeichneten Nächten hat der Nutzer fast immer über 80 % Leben, eine Linse für wenig Leben wirkt dann kaum.
+    - Wagnislinse (vom Nutzer: Sie soll nicht dauernd helfen, sondern in der Not merklich retten): Unter der Hälfte des Lebens flieht jeder, den der Zauber trifft, vier Sekunden
+      vor der Zauberin und kann sie so lange nicht verletzen. Danach erschrickt er drei Sekunden lang vor keinem Zauber. Anführer und Wächter fliehen halb so lange, der Endgegner nie.
+      Darüber ein rotes Ausrufezeichen. Eine einzelne: 6,3 Minuten, und 71 statt 60 % der Notlagen (unter halbem Leben) werden 20 Sekunden überstanden. In jedem Zauber 7,5 Minuten, das
+      ist eher zu viel. Ohne die drei Sekunden wären es 10. Verworfen: Eine große Flucht oder Auslöschung alle 20 Sekunden rettet seltener. Roter Riss (Verwundete erlöschen, je länger
+      sie nichts trifft) hilft vor allem, wenn es ohnehin gut läuft.
   Weitere Vorschläge, noch nicht freigegeben:
   - Bekehrungslinse, gegen Mengen: Manche Getroffene kämpfen für ein paar Sekunden auf der eigenen Seite und zerfallen dann zu Licht.
   - Fadenlinse: Verbindet Getroffene mit Lichtfäden. Was einen trifft, spüren die anderen zum Teil mit.
