@@ -34,6 +34,9 @@ Besprochen, aber noch nicht gebaut.
   Gebaut sind Berstlinse (Idee des Nutzers) und Siegellinse. Beobachten: Nimmt man eine davon immer oder nie?
   - Elementlinse (Idee des Nutzers, offen): mehr Schaden für ein Element. Haken: Schaden ändern nur Talente, und Zauber stärken sich nie gegenseitig. Andere
     Fassung: Sie verstärkt, was das Element tut. Feuer brennt länger und springt über, Frost hält länger fest. Dem Licht fehlt dafür noch eine eigene Wirkung.
+  - Ruhelinse (Idee des Nutzers, noch nicht freigegeben): kurz ein Schild, ein Kreis mit Heilung oder beides, für alle, die kein Eis nehmen wollen. Haken: Den Schild hat schon der Eispanzer, und Schutz ist
+    Sache des Eises. Heilung, die mitgeht, hat schon der Heilige Gral. Vorschlag: nur der Kreis. Trifft der Zauber, leuchtet ab und zu unter ihr ein Kreis auf und bleibt dort
+    liegen. Solange sie darin steht, heilt er. Mehrere Kreise zählen nicht zusammen, sonst wird sie zur Pflichtwahl.
   Weitere Vorschläge, noch nicht freigegeben:
   - Bekehrungslinse, gegen Mengen: Manche Getroffene kämpfen für ein paar Sekunden auf der eigenen Seite und zerfallen dann zu Licht.
   - Fadenlinse: Verbindet Getroffene mit Lichtfäden. Was einen trifft, spüren die anderen zum Teil mit.

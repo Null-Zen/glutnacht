@@ -312,7 +312,9 @@ test('Bannlinse: Das Pentagramm flammt auf, wo der Zauber trifft, und schleudert
   // Ohne Treffer kein Pentagramm, auch nicht, wenn keiner mehr steht. Es trägt das Element
   const leer = feld('feuerball', { linse: 'bannlinse' }); assert.ok(!lauf(leer, 6).some(e => e.a === 'bann')); const tot = feld('feuerball', { linse: 'bannlinse', gegner: haufen(150).map(g => [g[0], g[1], { leben: 1, voll: 1 }]) }); assert.ok(!lauf(tot, 6).some(e => e.a === 'bann'), 'niemand steht mehr');
   const f = feld('feuerball', { linse: 'bannlinse', gegner: haufen(200) }); let vorher = 0; lauf(f, 6, (Q, l) => { if (l.some(e => e.a === 'bann')) vorher = Q.gegner.map(e => e.x); }); assert.ok(f.nacht.gegner.every((e, i) => e.x > vorher[i] + 15), 'alle weiter weg'); assert.ok(f.nacht.gegner.some(e => e.brand > 0));
-  const je = rang => werte(feld('geisterklinge', { rang, linse: 'bannlinse' })).bann; assert.ok(je(5) > je(1) * 2, 'wächst mit der Stufe');
+  const je = (rang, form = 'geisterklinge') => werte(feld(form, { rang, linse: 'bannlinse' })).bann; assert.ok(je(5) > je(1) * 2, 'wächst mit der Stufe');
+  // Wer anfangs nur wenige trifft, hat bis zur Reife ein schwächeres. Es wächst trotzdem mit jeder Stufe, und die Evolution hat das volle
+  for (const form of ['kettenblitz', 'sonnenuhr']) { [0.5, 0.5, 0.5, 0.75, 1].forEach((teil, i) => assert.ok(Math.abs(je(i + 1, form) / je(i + 1) - teil) < 1e-9, form + ' ' + (i + 1))); for (let r = 2; r <= 5; r++) assert.ok(je(r, form) > je(r - 1, form)); for (const evo of Zb.ZAUBER[form].evolutionen) assert.equal(je(6, evo), je(6, 'klingensturm')); }
 });
 test('Strudellinse: Der Strudel reißt auf, wo der Zauber wirkt, oder der Zauber trägt ihn selbst', () => {
   const weit = [[150, 0, leicht], [150, 75, leicht], [150, -75, leicht], [215, 0, leicht], ...[[0, 190], [-190, 0], [0, -190]].map(([x, y]) => [x, y, Object.assign({}, leicht, { leben: 5e5 })])];
