@@ -8,9 +8,11 @@
 
   // Wie die Nacht schwerer wird. Zwischen den Zeilen steigt alles gleichmäßig an, danach gilt die letzte weiter
   // Ab Minute 4 wächst vor allem das Leben der Gegner: Wer stärker geworden ist, merkt es daran, und wer noch keine Talente hat, scheitert eher
+  // Die erste Minute ist ruhig: Zeit, sich hinzustellen und Glut zu sammeln. Bis Minute 2,5 wird es dann schnell voll
   //  Minute, Leben, Schaden, Tempo, höchstens zugleich, neue je Welle
   const VERLAUF = [
-    [0, 0.85, 0.3, 0.7, 14, 3.2],
+    [0, 0.85, 0.3, 0.7, 8, 1.6],
+    [1, 1.47, 0.54, 0.8, 26, 3],
     [2.5, 2.4, 0.9, 0.95, 98, 7.4],
     [4, 7.5, 1.3, 0.98, 141, 10],
     [5.5, 16.5, 1.6, 1, 170, 11.8],

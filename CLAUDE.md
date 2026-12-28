@@ -56,6 +56,8 @@
   Fenster geben Evolutionen. Beim Aufstieg weckt mindestens eine Karte etwas Neues, solange ein Platz frei ist, und eine stärkt einen der
   beiden Zauber, die am weitesten sind. In einer Truhe liegen drei verschiedene Linsen.
 - **Eine Nacht** dauert 15 Minuten, dann kommt der Endgegner (`REGIE` in `src/regeln/regie.js`). Nach Minute 4 wird der Anstieg ruhiger.
+  Die erste Minute ist ruhig (vom Nutzer): Höchstens 8 Gegner zu Beginn und 26 nach einer Minute, damit Zeit bleibt, sich hinzustellen und Glut zu sammeln.
+  Neue Zauber kommen dadurch von selbst etwas später. Ab Minute 2,5 ist es voll.
   Ohne Talente und Evolutionen darf man recht schnell scheitern, umso mehr spürt man, wie man Nacht für Nacht länger durchhält.
   - Zerbrochene Fenster in Minute 2, 4, 7 und 10. Mit einem reifen Zauber erwacht dort ein Wächter, jeder stärker als der letzte. Er
     verfolgt die Zauberin wie ein Anführer und kehrt nie zurück. Ist er besiegt, setzt sich das Fenster zusammen, und man wählt: beide

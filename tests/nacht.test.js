@@ -327,3 +327,8 @@ test('Protokoll: liest nur mit, stimmt mit der Nacht überein und kommt beim Aus
   for (const k of [null, 5, {}, { art: 2 }, Object.assign({}, f, { z: 3 })]) assert.equal(G.Protokoll.lesen(k, t), null);
   assert.match(G.Protokoll.kurz(n), /^Nacht 1, v1, Zwielicht, \d+\.\d\d min, /); assert.equal(G.Protokoll.ende(G.Protokoll.neu(t, 'y', 'v1'), t, null, 'Fehler: ' + 'x'.repeat(900)).fehler.length, 400);
 });
+test('Die erste Minute ist ruhig, danach wird es stetig voller und die Gegner stärker', () => {
+  const s = nacht(11), S = s.nacht, da = []; for (let i = 1; i <= 2700; i++) { S.leben = S.W.leben; S.erf = 0; S.takt.feuerball = S.takt[Object.keys(S.raenge)[0]] = 1e4; N.schritt(s, { x: 0, y: 0 }); if (i % 900 === 0) da.push(S.gegner.filter(e => !e.elite).length); }
+  assert.ok(da[0] <= 18, 'nach 30 Sekunden ' + da[0]); assert.ok(da[1] <= 27, 'nach einer Minute ' + da[1]); assert.ok(da[2] > da[1], 'nach 90 Sekunden ' + da[2]);
+  const V = G.Regie.VERLAUF; for (let i = 1; i < V.length; i++) { assert.ok(V[i][0] > V[i - 1][0]); for (let k = 1; k <= 5; k++) assert.ok(V[i][k] >= V[i - 1][k], 'Zeile ' + i + ' Spalte ' + k); }
+});
