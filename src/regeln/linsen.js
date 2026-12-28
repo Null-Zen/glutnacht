@@ -4,7 +4,7 @@
 // Manche ändern nur Werte (aendern). Andere greifen beim Wirken ein, wirken.js und nacht.js rufen dafür die Funktionen unten auf.
 (function (G) {
   'use strict';
-  const Z = G.Zufall, F = G.Feld, Zb = G.Zauber, { DT, laenge, imKreis, nachbarn, gedraenge, zuSehen, stossen } = F, { f0, s } = Zb;
+  const F = G.Feld, Zb = G.Zauber, { DT, laenge, imKreis, nachbarn, gedraenge, zuSehen, stossen } = F, { f0, s } = Zb;
   const KREIS = Math.PI * 2, prozent = x => Math.round(x * 100) + '\u00a0%';
   // Pentagramm und Strudel haben eigenen Schaden. Er wächst mit der Stufe so schnell wie die Zauber selbst
   const eigen = (r, W, grund) => grund * Math.pow(1.285, r - 1) * (1 + W.schaden);

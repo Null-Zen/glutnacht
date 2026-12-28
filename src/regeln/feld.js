@@ -76,14 +76,14 @@
     imKreis(x, y, weite, g => { if (!ohne.includes(g.nr)) l.push([(g.x - x) ** 2 + (g.y - y) ** 2, g]); });
     return l.sort((a, b) => a[0] - b[0]).slice(0, n).map(a => a[1]);
   }
-  // Die n dichtesten Stellen aus einigen Stichproben, mit Abstand zueinander
+  // Die n dichtesten Stellen, mit Abstand zueinander: dort, wo im Umkreis die meisten stehen, bei Gleichstand die nähere. Gibt es weniger als n, beginnt es von vorn
   function gedraenge(S, n, radius, weite) {
     const da = zuSehen(S, weite), l = [], orte = [];
     if (!da.length) return orte;
-    for (let i = 0; i < 6 + n * 3; i++) { const e = Z.waehle(S, da); let k = 0; imKreis(e.x, e.y, radius, () => { k++; }); l.push([k, e]); }
-    l.sort((a, b) => b[0] - a[0]);
-    for (const [, e] of l) if (orte.length < n && orte.every(o => laenge(o.x - e.x, o.y - e.y) > radius * 0.8)) orte.push(e);
-    while (orte.length < n) orte.push(Z.waehle(S, da));
+    for (const e of da) { let k = 0; imKreis(e.x, e.y, radius, () => { k++; }); l.push([k, laenge(e.x - S.x, e.y - S.y), e]); }
+    l.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+    for (const [, , e] of l) if (orte.length < n && orte.every(o => laenge(o.x - e.x, o.y - e.y) > radius * 0.8)) orte.push(e);
+    for (let i = 0; orte.length < n; i++) orte.push(orte[i]);
     return orte;
   }
 

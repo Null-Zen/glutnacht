@@ -167,7 +167,7 @@
       cx.restore();
     }
     // Scherbe des Kaleidoskops, Umkreis 100
-    const raute = f => vorrat('raute_k' + f, 212, 212, x => { const um = [[98, 0], [0, 70], [-98, 0], [0, -70]]; x.lineJoin = 'round'; vieleck(x, um); x.fillStyle = f; x.fill(); vieleck(x, [[98, 0], [-98, 0], [0, -70]]); x.fillStyle = '#ffffff40'; x.fill(); x.strokeStyle = BLEI; x.lineWidth = 7; vieleck(x, um); x.stroke(); }), GEDAEMPFT = ['#bd9440', '#5c82c2', '#8c72bd', '#3d9c80'];   // jedes Muster hat nur eine Farbe
+    const raute = f => vorrat('raute_k' + f, 212, 212, x => { const um = [[98, 0], [0, 70], [-98, 0], [0, -70]]; x.lineJoin = 'round'; vieleck(x, um); x.fillStyle = f; x.fill(); vieleck(x, [[98, 0], [-98, 0], [0, -70]]); x.fillStyle = '#ffffff40'; x.fill(); x.strokeStyle = BLEI; x.lineWidth = 7; vieleck(x, um); x.stroke(); }), SCHERBENFARBE = ['#f2b532', '#fff0c8', '#b17cf5', '#33bd8e'];   // jedes Muster hat nur eine Farbe. Blau gehört dem Eis
 
     const huelle = i => 37 + i * 8;   // Umkreis der i-ten Schicht des Eispanzers
 
@@ -242,7 +242,7 @@
         for (let i = 0; i < w.anzahl; i++) band(M.x, M.y, g + i / w.anzahl * VOLL, p.klein ? 4 : sonne ? 78 : 82, w.radius * (sonne ? 0.8 : 1), sonne ? 7 : 9, sonne ? MITTAG : SONNE, 0.9 * q, false, !p.klein);
       },
       muster(S, p, w, M) {   // Kaleidoskop: Die Scherben fügen sich von innen nach außen und klappen am Ende wieder zu
-        const g = winkel(p, M.a); for (const [a, d, r, k] of Wi.scherben(p, w, g)) { const q = grenze((p.dauer - p.rest) * 6 - k * 0.6) * grenze(p.rest * 5 - (2 - k) * 0.4); if (q <= 0) continue; cx.globalAlpha = 0.66 * q; const s = r / 100 * 1.12; stDreh(raute(GEDAEMPFT[p.nummer]), M.x + Math.cos(a) * d, M.y + Math.sin(a) * d, a, s, s * (0.2 + 0.8 * q)); }
+        const g = winkel(p, M.a); for (const [a, d, r, k] of Wi.scherben(p, w, g)) { const q = grenze((p.dauer - p.rest) * 6 - k * 0.6) * grenze(p.rest * 5 - (2 - k) * 0.4); if (q <= 0) continue; cx.globalAlpha = q; const s = r / 100 * 1.12; stDreh(raute(SCHERBENFARBE[p.nummer]), M.x + Math.cos(a) * d, M.y + Math.sin(a) * d, a, s, s * (0.2 + 0.8 * q)); }
       },
       zeiger(S, p, w, M) {   // Prisma und Leuchtfeuer: schießt hinaus, steht kurz und erlischt
         const t = p.dauer - p.rest - (1 - M.a) * N.DT, laden = w.laden || 0, q = Math.min(1, p.rest / Math.min(0.22, w.dauer * 0.5));

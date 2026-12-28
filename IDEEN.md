@@ -59,6 +59,8 @@ Besprochen, aber noch nicht gebaut.
     Sturmflut, Klingenmühle, Doppelmond, Mondsplitter. Sie brauchen dort etwas Eigenes, danach prüft ein Test die Regel.
   - Die Schritte sind sehr ungleich (Test-KI, Minute 7): je Stufe 6 bis 94 % mehr Schaden, von 6 bis 10 das 2- bis 3,8-Fache, am Fenster das 1- bis 8-Fache.
     Vorschlag: 15 bis 30 % je Stufe, Stufe 10 etwas mehr.
+  - Aus der Regelprüfung vom 28.12.2026, noch offen: Der Scherbenfrost tut fast dasselbe wie die Berstlinse (Besiegte zerspringen) und braucht eine eigene Wirkung,
+    die mehr mit Schutz zu tun hat. Langer Atem bewirkt bei Geisterklinge und Mondsichel nichts, erst bei ihren Evolutionen. Zu beidem erst Ideen zeigen.
   - Bei sieben von zwölf Zaubern kommt der zweite erst auf Stufe 4 dazu. Sonnenuhr, Sonnenrad, Flutwelle, Eispanzer und Geisterklinge wachsen schon ab
     Stufe 2 (erledigt).
     Das darf sich je Zauber unterscheiden, wo es passt auch bei den übrigen.

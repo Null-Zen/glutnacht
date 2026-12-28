@@ -56,7 +56,7 @@
       zeilen: w => [['Schaden', f0(w.schaden)], ['Feuerbälle', w.anzahl], ['Umkreis', f0(w.radius)], ['Alle', s(w.takt)]]
     },
     kettenblitz: {
-      name: 'Kettenblitz', element: 'blitz', art: 'sucht', text: 'Schlägt in einen Gegner ein und springt von ihm auf andere über.',
+      name: 'Kettenblitz', element: 'blitz', art: 'sucht', text: 'Schlägt in den nächsten Gegner ein und springt von ihm auf andere über.',
       werte: zauber({ schaden: 20, takt: 1.35, anzahl: 1, radius: 130, spruenge: 1, starr: 0.2 }, { spruenge: 2, takt: -0.1 }, { schaden: 14, spruenge: 3, takt: -0.15 }, { anzahl: 1 }, { schaden: 12, spruenge: 4 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Blitze', w.anzahl], ['Sprünge', w.spruenge], ['Alle', s(w.takt)]]
     },
@@ -103,7 +103,7 @@
       zeilen: w => [['Schaden', f0(w.schaden)], ['Schilde', w.schichten], ['Splitter', w.anzahl], ['Erstarrt', s(w.starr)], ['Alle', s(w.takt)]]
     },
     gewitterwolke: {
-      name: 'Gewitterwolke', element: 'blitz', art: 'rund', text: 'Eine Wolke zieht in weitem Kreis um dich und lässt Blitze regnen.',
+      name: 'Gewitterwolke', element: 'blitz', art: 'rund', text: 'Eine Wolke zieht in weitem Kreis um dich. Ihre Blitze treffen, wer dir unter ihr am nächsten ist.',
       werte: zauber({ schaden: 14, takt: 4.4, anzahl: 1, radius: 125, dauer: 4.4, ziele: 2, starr: 0.25 }, { ziele: 2 }, { schaden: 7, ziele: 2 }, { anzahl: 1 }, { schaden: 6, ziele: 2, radius: 15 }),
       zeilen: w => [['Schaden je 0,3 s', f0(w.schaden)], ['Wolken', w.anzahl], ['Ziele', w.ziele], ['Umkreis', f0(w.radius)], ['Bleibt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
@@ -118,8 +118,8 @@
   const EVOLUTIONEN = {
     // ---------- Feuer ----------
     sternenfall: {
-      name: 'Sternenfall', von: 'feuerball', art: 'sucht', text: 'Glühende Sterne regnen überall herab, wo Gegner sind. Der letzte jeder Salve ist riesig.',
-      werte: evolution({ schaden: 40, takt: 1.35, anzahl: 5, radius: 58, brand: 0.3, gross: 1.9 }, { schaden: 12 }, { anzahl: 1, radius: 6 }, { schaden: 6, takt: -0.25 }, { schaden: 28, anzahl: 2 }),
+      name: 'Sternenfall', von: 'feuerball', art: 'sucht', text: 'Glühende Sterne regnen dorthin, wo Gegner am dichtesten stehen. Der letzte ist riesig und trifft das größte Gedränge.',
+      werte: evolution({ schaden: 28, takt: 1.35, anzahl: 5, radius: 58, brand: 0.3, gross: 1.9 }, { schaden: 8 }, { anzahl: 1, radius: 6 }, { schaden: 4, takt: -0.25 }, { schaden: 15, anzahl: 2 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Sterne', w.anzahl], ['Umkreis', f0(w.radius)], ['Der letzte', f0(w.schaden * w.gross)], ['Alle', s(w.takt)]]
     },
     phoenixschwarm: {
@@ -150,12 +150,12 @@
     },
     spiegelsaal: {
       name: 'Spiegelsaal', von: 'eispanzer', art: 'rund', text: 'Ein Kreis aus Spiegeln umgibt dich. An ihnen prallen Splitter ab und treffen noch einmal, und Dornen fliegen zurück.',
-      werte: evolution({ schaden: 110, takt: 1.9, anzahl: 14, radius: 14, dauer: 1.15, schichten: 2, starr: 0.4, langsam: 1.6, spiegel: 1 }, { schaden: 34 }, { schaden: 20, schichten: 1 }, { anzahl: 6 }, { schaden: 80 }),
+      werte: evolution({ schaden: 146, takt: 1.9, anzahl: 14, radius: 14, dauer: 1.15, schichten: 2, starr: 0.4, langsam: 1.6, spiegel: 1 }, { schaden: 45 }, { schaden: 27, schichten: 1 }, { anzahl: 6 }, { schaden: 106 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Schilde', w.schichten], ['Splitter', w.anzahl], ['Erstarrt', s(w.starr)], ['Alle', s(w.takt)]]
     },
     eisfestung: {
       name: 'Eisfestung', von: 'eispanzer', art: 'rund', text: 'Mit den Splittern schießt ringsum ein Wall aus dem Boden. Wer hindurch will, friert darin fest.',
-      werte: evolution({ schaden: 46, takt: 2.6, anzahl: 12, radius: 13, dauer: 0.75, schichten: 2, starr: 0.6, langsam: 2, wall: 2.4, wallkreis: 150 }, { schaden: 14 }, { schaden: 8, schichten: 1 }, { wall: 0.6, anzahl: 4 }, { schaden: 36 }),
+      werte: evolution({ schaden: 46, takt: 2.6, anzahl: 12, radius: 13, dauer: 0.75, schichten: 2, starr: 0.6, langsam: 2, wall: 3, wallkreis: 150 }, { schaden: 14 }, { schaden: 8, schichten: 1 }, { anzahl: 4, starr: 0.2 }, { schaden: 36 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Schilde', w.schichten], ['Splitter', w.anzahl], ['Wall steht', s(w.wall)], ['Alle', s(w.takt)]]
     },
     // ---------- Blitz ----------
@@ -186,7 +186,7 @@
       zeilen: w => [['Schaden', f0(w.schaden)], ['Heilt je s', f1(w.heilung)], ['Umkreis', f0(w.radius)], ['Alle', s(w.takt)]]
     },
     geysire: {
-      name: 'Geysire', von: 'weihwasser', art: 'sucht', text: 'Unter Gegnern bricht der Boden auf. Heilige Quellen schießen empor und schleudern alle auseinander.',
+      name: 'Geysire', von: 'weihwasser', art: 'sucht', text: 'Wo Gegner am dichtesten stehen, bricht der Boden auf. Heilige Quellen schießen empor und schleudern alle auseinander.',
       werte: evolution({ schaden: 68, takt: 1.7, anzahl: 4, radius: 62, weihe: 2, stoss: 34, dauer: 1.8 }, { schaden: 20 }, { schaden: 6, anzahl: 1 }, { takt: -0.25 }, { schaden: 34, anzahl: 1 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Geysire', w.anzahl], ['Umkreis', f0(w.radius)], ['Pfütze bleibt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
@@ -234,7 +234,7 @@
     },
     doppelmond: {
       name: 'Doppelmond', von: 'mondsichel', art: 'bahn', text: 'Riesige Monde ziehen in immer weiteren Bahnen um dich.',
-      werte: evolution({ schaden: 121, takt: 2.9, anzahl: 2, radius: 57, dauer: 3.4, stoss: 10 }, { schaden: 24 }, { anzahl: 1 }, { schaden: 10, takt: -0.4 }, { schaden: 37 }),
+      werte: evolution({ schaden: 137, takt: 2.9, anzahl: 2, radius: 57, dauer: 3.4, stoss: 10 }, { schaden: 24 }, { anzahl: 1 }, { schaden: 12, takt: -0.4 }, { schaden: 40 }),
       zeilen: w => [[je('mond'), f0(w.schaden)], ['Monde', w.anzahl], ['Größe', f0(w.radius)], ['Alle', s(w.takt)]]
     },
     mondsplitter: {

@@ -19,9 +19,15 @@
   - Wasser: Weihwasser (Heiliger Gral, Geysire), Flutwelle (Tsunami, Sturmflut)
   - Licht: Sonnenuhr (Prisma, Leuchtfeuer), Sonnenrad (Mittagssonne, Kaleidoskop)
   - Klinge: Geisterklinge (Klingensturm, Klingenmühle), Mondsichel (Doppelmond, Mondsplitter)
-- **Drei Arten zu wirken**, je vier Zauber (`art`): „Sucht Gegner“ nur mit kleinen Wirkungen, „Feste Bahn“ und „Rund um dich“. Große
-  Wirkungen springen nie hin und her, das verwirrt. Sie folgen festen Bahnen, egal wo Gegner stehen (`vorn` und `zeiger` in
-  `src/regeln/wirken.js`). Höchstens gut ein Drittel der Gestalten sucht. Ein Test prüft das für jede einzelne.
+- **Drei Arten zu wirken**, je vier Zauber (`art`): „Sucht Gegner“, „Feste Bahn“ und „Rund um dich“. Höchstens gut ein Drittel
+  der Gestalten sucht, sonst wird es unwichtig, wo man steht. Die anderen folgen ihrer Bahn, egal wo Gegner stehen. Ein Test prüft das für jede einzelne.
+- **Kein Zufall (vom Nutzer):** Wohin ein Zauber geht und wen er trifft, ist nie Zufall. Entweder folgt er einem festen Ablauf und einer Bahn, oder er sucht Gegner
+  nach einer klaren Regel. Das ersetzt die frühere Regel, dass große Wirkungen nie springen dürfen. Ein Test prüft es für jede Gestalt. Die Regeln der Suche:
+  - Der Nächste: Geisterklinge, Klingensturm, Kettenblitz (der zweite Blitz trifft den Zweitnächsten), Blitze der Gewitterwolke und des Auges des Sturms (unter ihren Wolken).
+    Feuervögel und Geister nehmen den Nächsten, den noch kein anderer jagt.
+  - Das dichteste Gedränge (`gedraenge`): Feuerball, Weihwasser, Geysire, Sternenfall. Sein riesiger Stern trifft das größte.
+  - Der Stärkste: Donnerkeil.
+  - Zufall bleibt nur, ob ein Treffer ein Volltreffer ist und ob das Violett des Prismas überspringt.
 - **Zeiten eines Zaubers (vom Nutzer):** Jeder hat bis zu vier, jede mit einer einzigen Quelle.
   - Cooldown (`takt`, auf der Karte „Alle“): von Einsatz zu Einsatz. Er läuft immer ab dem Einsatz, egal wie lange der noch wirkt. Flinke Finger verkürzt ihn.
     Ruhiger Anfang (vom Nutzer): Auf Stufe 1 sind Startzauber deutlich langsamer als am Ende und treffen dafür härter. Die Stufen 2 bis 5 holen Tempo
@@ -33,7 +39,7 @@
     Ausnahme bisher: Die Monde des Doppelmonds ziehen mit Langem Atem langsamer nach außen, sonst verließen sie das Bild.
   - Intervall (`warte`): Abstand innerhalb einer Salve. Er ist fest, kein Talent ändert ihn.
   - Dauer (`dauer`): wie lange ein Einsatz wirkt. Langer Atem verlängert sie. Kürzer als der Cooldown: Der Zauber macht Pause. Gleich lang: Er ist ohne
-    Pause da, so Gewitterwolke, Auge des Sturms, Klingenmühle und Flammenkreis, ihre Grundwerte sind darum genau gleich. Länger: Einsätze überlappen.
+    Pause da, so Gewitterwolke, Auge des Sturms, Klingenmühle und Flammenkreis, ihre Grundwerte sind darum genau gleich. Der Wall der Eisfestung steht etwas länger als ihr Cooldown, damit der neue den alten ablöst. Länger: Einsätze überlappen.
     Bei Dauerangriffen ist eine Pause entweder gar nicht da oder deutlich, ohne Talente ab etwa einer Sekunde. Winzige sehen wie ein Fehler aus. Beim Sonnenrad und der
     Mittagssonne schließen Langer Atem und Flinke Finger sie nach und nach, voll ausgebaut (3,2 s Dauer, 5 s Cooldown) scheinen sie ohne Pause.
   - Trefferabstand (`SPERRE` in `src/regeln/zauber.js`, auf der Karte „Schaden je“): Wer eine Fläche berührt, wird sofort getroffen, danach ist er so lange sicher.
@@ -130,6 +136,7 @@
     eines Wurfs an der Zahl der Würfe (`S.folge`), nie an der Zeit, und rückt immer zur nächsten Stelle im Uhrzeigersinn. Feuerwalze, Feuersturm, Mondsichel und
     Mondsplitter gehen je Wurf zwei Stunden weiter, immer auf 12, 2, 4, 6, 8 und 10. Ab vier zugleich ist es eine Stunde. Mit jeder Anzahl und jedem Tempo prüfen.
     Die Splitter des Eispanzers und seiner Evolutionen drehen sich gar nicht (vom Nutzer): immer dieselben Richtungen, der erste nach oben. Auf Stufe 1 sind es oben, rechts, unten und links.
+    Im Spiegelsaal laufen sie mit der Zauberin mit, wie die Spiegel (vom Nutzer). Jedes Muster des Kaleidoskops beginnt in derselben Stellung und ist nicht durchscheinend (vom Nutzer).
   - Klinge: Geisterklinge nah, Mondsichel fern. Die Geisterklinge hat ohne Talent höchstens zwei Klingen (vom Nutzer). Dafür wachsen ihr Bogen
     (`bogen` in Grad), ihre Größe und mit dem Bogen die Dauer des Schwungs, bis beide auf Stufe 5 zusammen den ganzen Kreis abdecken.
     Einen Kranz um sie hat nur die Klingenmühle, der Klingensturm schießt geradeaus.

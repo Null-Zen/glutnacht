@@ -32,7 +32,7 @@ test('Jede Linse läuft in jeder Gestalt sauber und nach JSON und zurück gleich
 });
 
 test('Keine Linse ist wirkungslos, in keiner Gestalt', () => {
-  const ablauf = (form, linse) => { const s = feld(form, { linse, gegner: [[15, 0], ...ringsum, [0, 118], [0, 200], [300, 10], [190, 0]] }), S = s.nacht; let kalt = 0, weg = 0; const orte = S.gegner.map(e => [e.x, e.y]);
+  const ablauf = (form, linse) => { const s = feld(form, { linse, gegner: [[15, 0], ...ringsum, [0, 118], [0, 200], [300, 10], [190, 0], [110, 110]] }), S = s.nacht; let kalt = 0, weg = 0; const orte = S.gegner.map(e => [e.x, e.y]);
     lauf(s, 14, (Q, ev) => {   // niemand weicht zurück, immer wieder fällt ein Schwacher, ab und zu gibt es Glut, und ab und zu steckt sie unter halbem Leben etwas ein
       Q.leben = Q.W.leben * 0.4; if (Q.zeit % 60 === 0) Ln.ruestung(Q, 5, ev); Q.erf = 0; Q.gegner.slice(0, orte.length).forEach((e, i) => { weg += Math.hypot(e.x - orte[i][0], e.y - orte[i][1]); [e.x, e.y] = orte[i]; if (e.lang > 0) kalt++; }); Q.funde = Q.funde.filter(f => f.art === 'glut');
       if (Q.zeit % 45 === 0) Q.funde.push({ art: 'glut', x: 5, y: 0, ax: 5, ay: 0, zu: 1, n: 1, seit: 0 });
@@ -78,6 +78,31 @@ test('Große Wirkungen folgen festen Bahnen oder bleiben bei ihr: Wo die Gegner 
   }
   // Die Woge geht dorthin, wohin sie läuft, und nach hinten
   for (const form of ['flutwelle', 'tsunami']) for (const [x, y] of [[0, -1], [-1, 0]]) { const s = feld(form, { gegner: [[80, 0]] }), S = s.nacht; let l = []; for (let i = 0; i < 90 && !l.length; i++) { N.schritt(s, { x, y }); l = S.wirkungen.filter(p => p.art === 'flut'); } assert.ok(Math.cos(Math.atan2(l[0].vy, l[0].vx) - Math.atan2(y, x)) > 0.95, form); assert.ok(l.length >= 2); }
+});
+test('Kein Zufall: Wohin ein Zauber geht und wen er trifft, hängt nie vom Glück ab', () => {
+  const ablauf = (form, linse, zufall) => { const s = feld(form, { linse, gegner: ringsum.concat(haufen(), [[-150, 60, leicht], [-170, 80, leicht], [90, -150, leicht], [0, 210, leicht], [50, 50, { leben: 1 }], [-40, 90, { leben: 1 }], [140, 20, { leben: 1 }]]) }), S = s.nacht, l = []; S.zufall = zufall;
+    lauf(s, 9, Q => { l.push(Q.wirkungen.map(p => [p.art, p.x.toFixed(2), p.y.toFixed(2), p.w == null ? '' : p.w.toFixed(3)].join(' ')).join()); if (form !== 'prisma') l.push(Q.gegner.map(e => e.leben.toFixed(1)).join()); }); return l; };   // Violett springt nur manchmal über
+  for (const form of ALLE) for (const linse of [undefined, 'seelenlinse']) { const a = ablauf(form, linse, 1), b = ablauf(form, linse, 987654321), i = a.findIndex((x, k) => x !== b[k]); assert.equal(i, -1, `${form} ${linse || ''}: anders ab Schritt ${i >> 1}`); }
+});
+test('Klare Suche: Blitze treffen die Nächsten, der riesige Stern das größte Gedränge, jeder Feuervogel jagt einen anderen', () => {
+  const k = feld('kettenblitz', { gegner: [[150, 0], [0, 90], [-120, 0], [200, 60]] }), wege = lauf(k, 0.5).filter(e => e.a === 'kette').map(e => e.weg[1].map(Math.round).join()); assert.deepEqual(wege, ['0,90', '-120,0']);
+  const g = feld('sturmauge', { gegner: Array.from({ length: 12 }, (_, i) => [Math.cos(i * Math.PI / 6) * (120 + i * 10), Math.sin(i * Math.PI / 6) * (120 + i * 10)]) }), z = lauf(g, 0.6).filter(e => e.a === 'zack').map(e => Math.round(Math.hypot(e.zx, e.zy))); assert.equal(Math.max(...z), 120 + (werte(g).anzahl - 1) * 10);
+  const t = feld('sternenfall', { gegner: [[-100, 0], [0, 180], [30, 0]].concat(haufen()) }), stern = lauf(t, 1.6).filter(e => e.a === 'einschlag'), r = stern.find(e => e.gross); assert.ok(r.x > 100 && Math.abs(r.y) < 45, r.x + ' ' + r.y); assert.ok(new Set(stern.map(e => [e.x, e.y].map(Math.round).join())).size >= 4, 'jeder an eine andere Stelle');
+  const p = feld('phoenixschwarm', { rang: 10, gegner: haufen().concat(ringsum) }); let n = 0; lauf(p, 6, S => { const l = S.wirkungen.filter(q => q.art === 'jaeger' && q.ziel).map(q => q.ziel); n = Math.max(n, l.length); assert.equal(new Set(l).size, l.length, 'zwei jagen denselben'); }); assert.ok(n >= 3);
+});
+test('Spiegelsaal: Die Splitter laufen mit ihr mit und kehren genau an den Spiegeln um', () => {
+  for (const weg of [ruhe, { x: 1, y: 0 }, { x: -1, y: 1 }]) { const s = feld('spiegelsaal'), S = s.nacht; let n = 0; for (let i = 0; i < 200; i++) { N.schritt(s, weg); for (const p of S.wirkungen) if (p.art === 'splitter') { const d = Math.hypot(p.x - S.x, p.y - S.y); assert.ok(d < Wi.spiegel(S, werte(s)).r + 8, 'nie weiter als die Spiegel: ' + d); if (p.zurueck && p.t < p.dauer / 2 + 0.05) { n++; assert.ok(d > Wi.spiegel(S, werte(s)).r - 40, String(d)); } } } assert.ok(n > 20); }
+  const e = feld('eispanzer'), S = e.nacht; let p = null; for (let i = 0; i < 40 && !p; i++) { N.schritt(e, { x: 1, y: 0 }); p = S.wirkungen.find(q => q.art === 'splitter' && q.vx === 0 || q.art === 'splitter' && Math.abs(q.vx) < 1e-6); } const x = p.x; N.schritt(e, { x: 1, y: 0 }); assert.ok(Math.abs(p.x - x) < 1e-6, 'beim Eispanzer fliegen sie geradeaus fort');
+});
+test('Eisfestung: Der Wall steht ohne Pause, auf jeder Stufe', () => {
+  for (let rang = 6; rang <= 10; rang++) for (const talente of [{}, { zaubertempo: 5 }, { dauer: 5 }]) { const s = feld('eisfestung', { rang, talente }); let da = false; lauf(s, 20, S => { const l = S.wirkungen.filter(p => p.art === 'wall'); if (da) assert.ok(l.length >= 1, 'Stufe ' + rang); assert.ok(l.length <= 2); if (l.length) da = true; }); assert.ok(da); }
+});
+test('Doppelmond und Kaleidoskop lassen der Zauberin ihren Platz, und jedes Muster beginnt immer in derselben Stellung', () => {
+  for (const talente of [{}, { weite: 5, geschosse: 1 }]) for (const rang of [6, 10]) {
+    const m = feld('doppelmond', { rang, talente }); lauf(m, 8, S => { for (const p of S.wirkungen) if (p.art === 'mond') assert.ok(Math.hypot(p.x - S.x, p.y - S.y) - werte(m).radius >= 69.9, 'ein Mond liegt auf den Hüllen'); });
+    const k = feld('kaleidoskop', { rang, talente }), beginn = {}, da = new Set(); k.nacht.zeit = 77; lauf(k, 60, S => { for (const p of S.wirkungen) if (p.art === 'muster') { for (const [, d, r] of Wi.scherben(p, werte(k), p.w)) assert.ok(d - r >= 70, 'eine Scherbe liegt auf den Hüllen: ' + (d - r)); if (!da.has(p)) { da.add(p); (beginn[p.nummer] = beginn[p.nummer] || new Set()).add(p.w.toFixed(4)); } } });
+    assert.equal(Object.keys(beginn).length, Wi.MUSTER.length); assert.equal(new Set(Object.values(beginn).flatMap(x => [...x])).size, 1);
+  }
 });
 test('Nur wer Gegner sucht, wartet auf sie. Alle anderen wirken in ihrem Cooldown immer weiter', () => {
   for (const form of ALLE) for (const linse of [undefined, 'strudellinse', 'bannlinse', 'seelenlinse']) {
