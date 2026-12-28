@@ -331,7 +331,7 @@
         cx.restore();
       },
       sonne(S, p, w, M, da) {   // außerhalb der Hüllen des Eispanzers geht jede auf, rollt über den Himmel und zieht hinaus
-        const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), k = w.radius * 1.4 / 100, frei = p.klein ? auftauchen(p, 6) : grenze((Math.hypot(x - M.x, y - M.y) - 62 - k * 100) / 12); if (!frei || !da(x, y, 40)) return;
+        const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), k = w.radius * 1.15 / 100, frei = p.klein ? auftauchen(p, 6) : grenze((Math.hypot(x - M.x, y - M.y) - 62 - k * 100) / 12); if (!frei || !da(x, y, 40)) return;
         cx.globalAlpha = frei; stDreh(kleinesonne(Math.min(4, p.nummer)), x, y, uhr * 4 + p.nummer, k, k);
       },
       schwert(S, p, w, M, da) { const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), s = w.radius / 19; if (da(x, y, 50)) { cx.globalAlpha = auftauchen(p, 6) * beginnen(p, 12); stDreh(B.schwert, x, y, richtung(p) + 1.571, s, s); } },

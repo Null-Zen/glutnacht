@@ -35,6 +35,12 @@ test('Jede Stufe bringt sichtbar Neues, verschlechtert nichts und ist nicht imme
   }
 });
 
+test('Startzauber fangen klein an: auf Stufe 1 ein einziges Teil (der Eispanzer vier Splitter), auf Stufe 5 mindestens doppelt so viele', () => {
+  for (const id of Zb.LISTE) {
+    const [a, b] = [1, Zb.REIF].map(r => { const w = Zb.werte(id, r, ohne()); return Math.round(w.anzahl * (id === 'sonnenuhr' ? w.dauer * Zb.SALVE : 1)); });
+    assert.equal(a, id === 'eispanzer' ? 4 : 1, id); assert.ok(b >= a * 2, `${id}: ${a} → ${b}`);
+  }
+});
 test('Keine Synergien: Ein Zauber hängt nur von Rang, Linse und Talenten ab, nie von anderen Zaubern', () => {
   const { Nacht: N, Stand } = G, s = Stand.neu(1), S = N.neu(s, 1, 'feuerball'), allein = {};
   for (const id of Zb.LISTE) { S.raenge = { [id]: 5 }; N.werteNeu(s); allein[id] = JSON.stringify(S.W.zauber[id]); }

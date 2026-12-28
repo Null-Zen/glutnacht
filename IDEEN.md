@@ -47,10 +47,12 @@ Besprochen, aber noch nicht gebaut.
     Sturmflut, Klingenmühle, Doppelmond, Mondsplitter. Sie brauchen dort etwas Eigenes, danach prüft ein Test die Regel.
   - Die Schritte sind sehr ungleich (Test-KI, Minute 7): je Stufe 6 bis 94 % mehr Schaden, von 6 bis 10 das 2- bis 3,8-Fache, am Fenster das 1- bis 8-Fache.
     Vorschlag: 15 bis 30 % je Stufe, Stufe 10 etwas mehr.
-  - Bei elf von zwölf Zaubern kommt einer auf Stufe 4 dazu. Das darf sich je Zauber unterscheiden, wo es passt auch schon auf Stufe 2.
+  - Bei acht von zwölf Zaubern kommt der zweite erst auf Stufe 4 dazu. Sonnenuhr, Sonnenrad, Flutwelle und Eispanzer wachsen schon ab Stufe 2 (erledigt).
+    Das darf sich je Zauber unterscheiden, wo es passt auch bei den übrigen.
   - Einer mehr heißt nicht doppelter Schaden (vom Nutzer): Manchmal hilft er vor allem beim Hinstellen. Gemessen mit der Test-KI, Stufe 3 auf 4, Minute 3 und 7:
     Geisterklinge +38 und +20 %, Sonnenrad +36 und +31 %, Flutwelle +48 und +49 %, Feuerball +37 und +73 %, Mondsichel +62 und +79 %, Weihwasser
-    +52 und +89 %, Feuerwalze +66 und +87 %, Kettenblitz, Sonnenuhr und Gewitterwolke um +100 %, Frostwelle +89 und +224 % (Ausreißer, prüfen).
+    +52 und +89 %, Feuerwalze +66 und +87 %, Kettenblitz, Sonnenuhr und Gewitterwolke um +100 %, Frostwelle +89 und +224 % (Ausreißer, prüfen). Seitdem sind
+    die Stufen 1 bis 3 von sechs Zaubern neu, für Sonnenuhr und Sonnenrad gelten die Zahlen nicht mehr.
     Der Schaden zeigt nicht alles: Ein Hieb nach hinten schützt auch den Rücken. Bester Kandidat für Stufe 2 ist darum die Geisterklinge.
 - **Progression für 20 Minuten (vom Nutzer, 28.12.2026, nur überlegt, noch nicht freigegeben):** 15 Minuten sind ihm mit sechs Zaubern zu hektisch. Gefragt
   war, wie viele Evolutionen im regulären Spiel mit gut ausgebauten Talenten die normale Obergrenze sind. Mit allen Talenten darf es schneller gehen,

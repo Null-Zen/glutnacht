@@ -180,8 +180,9 @@
       const orte = ziele(S, id, w.anzahl, w.radius, 380); if (!orte.length) return false;
       orte.forEach((e, i) => { const d = Z.zwischen(S, 0, 14), a = Z.zwischen(S, 0, KREIS); dazu(S, 'geysir', id, { x: e.x + Math.cos(a) * d, y: e.y + Math.sin(a) * d, rest: SPALT + 0.6, dauer: SPALT + 0.6, warte: i * 0.12, los: false }); });
     },
-    flutwelle(S, w, id, ev) {
-      nachVorn(S, w, r => { dazu(S, 'flut', id, { vx: Math.cos(r) * WOGE, vy: Math.sin(r) * WOGE, rest: w.dauer, dauer: w.dauer, traf: [], keil: keil(w.anzahl) }); });
+    flutwelle(S, w, id, ev) {   // Eine einzelne Woge rollt abwechselnd vor ihr und hinter ihr los, sonst träfe sie auf der Flucht nie
+      const dreh = w.anzahl === 1 && (S.folge[id] || 0) % 2 ? Math.PI : 0;
+      nachVorn(S, w, a => { const r = a + dreh; dazu(S, 'flut', id, { vx: Math.cos(r) * WOGE, vy: Math.sin(r) * WOGE, rest: w.dauer, dauer: w.dauer, traf: [], keil: keil(w.anzahl) }); });
       ev.push({ a: 'flut' });
     },
     sturmflut(S, w, id, ev) {   // je zwei laufen quer zu ihrem Weg aufeinander zu, nie auf die Zauberin
@@ -204,7 +205,9 @@
       ev.push({ a: w.turm ? 'strahl' : 'tick', tack: (S.folge[id] || 0) % 2 });
     },
     sonnenrad(S, w, id, ev) {   // Fehlt durch Talente nur noch ein Augenblick bis zum nächsten Einsatz, bleibt es so lange stehen, sonst sähe man es flackern
-      const ab = luecke(S, 'rad', w.anzahl), fehlt = w.takt - w.dauer, bleibt = fehlt >= 0 && fehlt < 0.13 ? w.takt + DT : w.dauer;
+      // Jeder Einsatz beginnt acht Stunden nach dem letzten, etwa dort, wo der aufgehört hat. So deckt auch ein einzelner Strahl nach und nach alles ab
+      const da = S.wirkungen.some(p => p.art === 'rad' && !p.klein && p.rest > 0), ab = da ? luecke(S, 'rad', w.anzahl) : ((S.folge[id] || 0) * 2 / 3 - 0.25) * KREIS - zeiger(S, RAD);
+      const fehlt = w.takt - w.dauer, bleibt = fehlt >= 0 && fehlt < 0.13 ? w.takt + DT : w.dauer;
       dazu(S, 'rad', id, { ab, w: zeiger(S, RAD) + ab, sinn: 1, rest: bleibt, dauer: bleibt });
       ev.push({ a: 'strahl' });
     },

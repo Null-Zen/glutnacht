@@ -97,7 +97,7 @@
   - Licht: Die Sonnenuhr reicht weit und rückt Schlag auf Schlag weiter, das Sonnenrad ist nah und dreht sich. Beide gehen an und aus.
     Die Sonnenuhr schießt Salven kleiner Sonnen, keine Strahlen, sonst ist sie ihren Evolutionen zu ähnlich (vom Nutzer). Eine Salve beginnt genau auf ihrer Stunde,
     jede Sonne fliegt 6 Grad weiter im Uhrzeigersinn und bis zum Bildrand. Die Dauer bestimmt, wie viele Sonnen eine Salve hat (`SALVE` je Sekunde), ein Rest geht
-    in die nächste über. Eine Sonne erlischt am ersten Gegner, ab Stufe 3 durchschlägt sie einen, ab Stufe 5 zwei (`durch`).
+    in die nächste über. Auf Stufe 1 ist es eine einzige Sonne, auf Stufe 5 sind es zweimal fünf (vom Nutzer). Eine Sonne erlischt am ersten Gegner, ab Stufe 3 durchschlägt sie einen, ab Stufe 5 zwei (`durch`).
     Die Strahlen von Prisma und Leuchtfeuer stehen immer genau auf einer der zwölf Stunden, auch mit Talenten, und reichen bis zum Bildrand.
     Das Leuchtfeuer nimmt jede Runde dieselben sechs: 12, 2, 4, 6, 8 und 10 (vom Nutzer).
     Es ist ein Leuchtturm (vom Nutzer): von Anfang an zwei Lichtkegel einander gegenüber, die pulsieren. Mehr Kegel gibt es wenn möglich nur im
@@ -126,6 +126,9 @@
   - Nie zwei Stufen hintereinander, die nur den Schaden erhöhen. Eine einzelne ist in Ordnung.
   - Sichtbar ändert sich ein Zauber dort, wo es zum Thema oder zur Mechanik passt, nicht nach festem Plan. Das darf schon auf Stufe 2 sein, wie bei der
     Peitsche in Vampire Survivors, aus der da zwei werden.
+  - Stufe 1 zeigt so wenig wie möglich (vom Nutzer): eine Sonne, ein Strahl, eine Woge, eine Wolke mit wenigen Blitzen, vier Splitter, ein Kettenblitz für zwei Gegner. Bis Stufe 5 wächst
+    der Zauber sichtbar. Ausgleichen soll das zuerst der Schaden, die Fläche nur, wenn es nicht reicht. Was nur in eine Richtung wirkt, muss dabei von selbst
+    reihum gehen oder die Seite wechseln, sonst trifft es auf der Flucht nichts.
   - Stufe 10 ist das Ziel, auf das man hinarbeitet. Sie bringt nie nur Schaden.
 - Keine Stufe, keine Linse und kein Talent darf wirkungslos sein.
 - **Talente** sind das einzige, was dauerhaft stärker macht: passiv, für Gold, jedes für sich, jederzeit kostenlos
