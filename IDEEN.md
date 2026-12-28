@@ -36,14 +36,15 @@ Besprochen, aber noch nicht gebaut.
   Siegel 5,9, Ruhe 5,8 (eine einzelne 6,2), Seelen 6,2, Berst 6,5, Bann 6,8, Wagnis 8,1, Glut 8,9. Glut- und Wagnislinse stechen heraus, denn sie lassen den Zauber selbst öfter wirken.
   - Elementlinse (Idee des Nutzers, offen): mehr Schaden für ein Element. Haken: Schaden ändern nur Talente, und Zauber stärken sich nie gegenseitig. Andere
     Fassung: Sie verstärkt, was das Element tut. Feuer brennt länger und springt über, Frost hält länger fest. Dem Licht fehlt dafür noch eine eigene Wirkung.
-  - Glut- und Wagnislinse neu (Entwurf vom 28.12.2026, noch nicht freigegeben, an einer Kopie gemessen, ganze Nächte wie oben):
+  - Glutlinse neu und Vergeltungslinse statt Wagnislinse (Entwurf vom 28.12.2026, noch nicht freigegeben, an einer Kopie gemessen, ganze Nächte wie oben):
     - Glutlinse: Aufgehobene Glut steckt als Funke im Zauber, höchstens zwölf, ein roter Stein füllt ihn ganz. Trifft er, springen alle Funken von dort in seinem Element auf
       Gegner ringsum, höchstens einmal je Sekunde. Schaden je Funke 7, wächst mit der Stufe (`eigen`). In jedem Zauber 6,6 Minuten, eine einzelne 6,2.
-    - Wagnislinse (vom Nutzer: Sie soll nicht dauernd helfen, sondern in der Not merklich retten): Unter der Hälfte des Lebens flieht jeder, den der Zauber trifft, vier Sekunden
-      vor der Zauberin und kann sie so lange nicht verletzen. Danach erschrickt er drei Sekunden lang vor keinem Zauber. Anführer und Wächter fliehen halb so lange, der Endgegner nie.
-      Darüber ein rotes Ausrufezeichen. Eine einzelne: 6,3 Minuten, und 71 statt 60 % der Notlagen (unter halbem Leben) werden 20 Sekunden überstanden. In jedem Zauber 7,5 Minuten, das
-      ist eher zu viel. Ohne die drei Sekunden wären es 10. Verworfen: Eine große Flucht oder Auslöschung alle 20 Sekunden rettet seltener. Roter Riss (Verwundete erlöschen, je länger
-      sie nichts trifft) hilft vor allem, wenn es ohnehin gut läuft.
+    - Vergeltungslinse statt der Wagnislinse (Idee des Nutzers: Sie hilft nicht dauernd, sondern stärkt in der Not, mit Rüstung und Schaden). Entwurf: Unter der Hälfte des Lebens trägt die
+      Zauberin eine Rüstung aus rotem Glas, alles trifft sie nur halb so hart. Auch ein Treffer, der sie unter die Hälfte drückt, zählt ab dort nur halb. Jeder eingesteckte Treffer kommt mit
+      dem nächsten Treffer des Zaubers als rote Welle um sie zurück (Umkreis 150, Schaden 60, wächst mit der Stufe), je Treffer nur eine, auch mit mehreren dieser Linsen.
+      Eine einzelne: 6,6 Minuten, und 81 statt 60 % der Notlagen werden 20 Sekunden überstanden. In jedem Zauber 7,4 Minuten. Statt der Welle doppelter Schaden des Zaubers: einzeln gleich
+      gut, in jedem Zauber aber 9,1 Minuten, und den Angriff selbst ändern nur Talente.
+      Vom Nutzer abgelehnt: Gegner fliehen in der Not. Verworfen: Verwundete erlöschen, je länger die Zauberin nichts trifft, denn das hilft vor allem, wenn es ohnehin gut läuft.
   Weitere Vorschläge, noch nicht freigegeben:
   - Bekehrungslinse, gegen Mengen: Manche Getroffene kämpfen für ein paar Sekunden auf der eigenen Seite und zerfallen dann zu Licht.
   - Fadenlinse: Verbindet Getroffene mit Lichtfäden. Was einen trifft, spüren die anderen zum Teil mit.
