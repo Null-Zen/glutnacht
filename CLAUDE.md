@@ -79,6 +79,10 @@
 - **Zauberbilder selbst prüfen (Vorgabe):** Jedes neue oder geänderte Zauberbild vor dem Veröffentlichen ansehen, allein und zusammen mit
   anderen nahen Zaubern im Gedränge, und ungefragt nachbessern. Die Fragen dabei: Erkennt man die Zauberin und die Gegner dicht bei ihr?
   Ist die Mitte ruhig genug? Hebt er sich von den anderen ab? Stimmen der Rand und die Regeln oben?
+- **Überschneidungen nahe an der Zauberin prüfen (Vorgabe):** Zu jedem neuen oder geänderten Zauberbild gehört ein Bild zusammen mit einem
+  Eiszauber bei voller Schichtzahl. Bis 70 Einheiten um sie herum gehört der Platz ihr, dem Lebensbalken und den Hüllen des Eispanzers
+  (`huelle`). Teile anderer Zauber wie Linsen, Klingen oder Kristalle stehen außerhalb und liegen auf keinem davon. Der Schaden darf dort
+  unsichtbar schon weiter innen beginnen, siehe oben. Auch mit mehr Anzahl durch Talente und Linsen prüfen.
 - **Zauber unterscheidbar halten (Vorgabe):** Jeder Zauber und jede Evolution fördert eine eigene Spielweise oder Stellung. Die beiden Zauber
   eines Elements haben getrennte Mechaniken:
   - Feuer: Der Feuerball sucht das Gedränge, nur die Feuerwalze lässt den Boden brennen. Der Flammenkreis bleibt liegen, wo er gelegt wird.
@@ -94,6 +98,7 @@
     Es ist ein Leuchtturm (vom Nutzer): von Anfang an zwei Lichtkegel einander gegenüber, die pulsieren. Mehr Kegel gibt es wenn möglich nur im
     Doppelpack, `anzahl` zählt deshalb Paare. Das zweite und dritte Paar stehen zwei Stunden daneben, erst das vierte nimmt ungerade Stunden.
     Die Kegel reichen bis zum Bildrand, und ihr Schaden ist überall genau so breit wie ihr Bild (`kegel`).
+    Nur ganz innen trifft er schon unsichtbar: Die Linsen stehen außerhalb der Hüllen des Eispanzers (vom Nutzer), auch bei drei Schichten.
     Alle drei teilen sich einen Zeitplan (vom Nutzer): Eine Runde dauert 12 Sekunden, ab Rang 3 10,8, ab Rang 5 9,6 und ab Rang 7 8,4. Schneller kommt man
     mit dem Hinstellen nicht hinterher (vom Nutzer, vorher 6,8 bis 4,4). Die Evolutionen beginnen so
     schnell, wie die Sonnenuhr aufhört, und Talente und Linsen treffen alle gleich. Neue Werte immer als ganze Spielschritte je Stunde (`jeStunde`).

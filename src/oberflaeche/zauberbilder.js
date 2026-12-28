@@ -107,7 +107,8 @@
     const SONNE = ['#ffd978', '#f5b02e'], MITTAG = ['#ffb52e', '#f07a1f'], LASER = ['#fff6c9', '#ffe97a'], drehung = p => p.aw == null ? 0 : p.w - p.aw, winkel = (p, a) => p.w - drehung(p) * (1 - a);
     // Lichtkegel des Leuchtfeuers, so breit wie sein Schaden: innen weiß, außen bernstein, und Ringe aus hellem Glas laufen darin nach außen.
     // auf: wie weit er offen ist, blitz: wie weiß er gerade aufflammt
-    const LAMPE = 56;
+    // LAMPE: so weit draußen beginnt der Kegel im Bild, außerhalb aller Hüllen des Eispanzers und des Lebensbalkens. Weh tut er schon von ihr an
+    const LAMPE = 86;
     function lichtkegel(x, y, r, w, auf, a, weiss) {
       const bis = Wi.bisZumRand(r) + 60, h = d => Wi.kegel(w, d) * auf, keil = (t, d) => vieleck(cx, [[LAMPE, -h(LAMPE) * t - d], [bis, -h(bis) * t - d], [bis, h(bis) * t + d], [LAMPE, h(LAMPE) * t + d]]);
       cx.save(); cx.translate(x, y); cx.rotate(r); cx.globalAlpha = a;
@@ -120,8 +121,8 @@
     // Die Linse vor der Lampe, aus geschliffenen Scheiben in Gold gefasst. Sie glüht auf, bevor der Kegel aufblitzt. hell: 0 bis 1
     function lampe(x, y, r, hell, a) {
       cx.save(); cx.translate(x, y); cx.rotate(r); cx.lineJoin = 'round'; const teil = (u, v, r0, r1) => { cx.beginPath(); cx.arc(0, 0, r1, u, v); cx.arc(0, 0, r0, v, u, true); cx.closePath(); };
-      cx.globalAlpha = a; teil(-0.56, 0.56, LAMPE - 14, LAMPE + 3); cx.strokeStyle = BLEI; cx.lineWidth = 7; cx.stroke(); cx.strokeStyle = '#ffcf45'; cx.lineWidth = 3.4; cx.stroke();
-      for (const [u, v, f] of [[-0.56, -0.36, '#b8651a'], [-0.36, -0.16, '#e08a22'], [-0.16, 0.16, '#ffcf45'], [0.16, 0.36, '#e08a22'], [0.36, 0.56, '#b8651a']]) { teil(u, v, LAMPE - 14, LAMPE + 3); cx.globalAlpha = a; cx.fillStyle = f; cx.fill(); cx.globalAlpha = a * hell * 0.85; cx.fillStyle = '#fffbe6'; cx.fill(); cx.globalAlpha = a; cx.strokeStyle = BLEI; cx.lineWidth = 2; cx.stroke(); }
+      cx.globalAlpha = a; teil(-0.42, 0.42, LAMPE - 14, LAMPE + 3); cx.strokeStyle = BLEI; cx.lineWidth = 7; cx.stroke(); cx.strokeStyle = '#ffcf45'; cx.lineWidth = 3.4; cx.stroke();
+      for (const [u, v, f] of [[-0.42, -0.27, '#b8651a'], [-0.27, -0.12, '#e08a22'], [-0.12, 0.12, '#ffcf45'], [0.12, 0.27, '#e08a22'], [0.27, 0.42, '#b8651a']]) { teil(u, v, LAMPE - 14, LAMPE + 3); cx.globalAlpha = a; cx.fillStyle = f; cx.fill(); cx.globalAlpha = a * hell * 0.85; cx.fillStyle = '#fffbe6'; cx.fill(); cx.globalAlpha = a; cx.strokeStyle = BLEI; cx.lineWidth = 2; cx.stroke(); }
       cx.restore();
     }
     // Scherbe des Kaleidoskops, Umkreis 100
