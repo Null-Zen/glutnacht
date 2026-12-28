@@ -493,7 +493,7 @@
     }
     S.wirkungen = S.wirkungen.filter(p => p.rest > 0);
     spiegeln(S, ev);
-    if (S.quellt) S.leben = Math.min(S.W.leben, S.leben + S.quellt * DT);
+    const heilt = S.quellt + L.erholung(S); if (heilt) S.leben = Math.min(S.W.leben, S.leben + heilt * DT);
   }
 
   G.Wirken = { EINSATZ, LAUF, BAHN, KRISTALL, SONNE, SPALT, SPLITTER, NEU, VORHANG, MUSTER, stunde, sonne, bisZumRand, kegel, dazu, breite, kette, jaeger, splittern, spiegel, SPIEGEL, werteVon, faecher, scherben, zaubern, laufen, abfangen, zerspringen };

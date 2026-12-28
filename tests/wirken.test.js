@@ -32,13 +32,13 @@ test('Jede Linse läuft in jeder Gestalt sauber und nach JSON und zurück gleich
 });
 
 test('Keine Linse ist wirkungslos, in keiner Gestalt', () => {
-  const ablauf = (form, linse) => { const s = feld(form, { linse, gegner: [[15, 0], ...ringsum, [0, 118], [0, 200], [300, 10], [190, 0]] }), S = s.nacht; let kalt = 0, weg = 0; const orte = S.gegner.map(e => [e.x, e.y]);
+  const ablauf = (form, linse) => { const s = feld(form, { linse, gegner: [[15, 0], ...ringsum, [0, 118], [0, 200], [300, 10], [190, 0]] }), S = s.nacht; let kalt = 0, weg = 0, ruhe = 0; const orte = S.gegner.map(e => [e.x, e.y]);
     lauf(s, 14, Q => {   // niemand weicht zurück, immer wieder fällt ein Schwacher, und ab und zu gibt es Glut
-      Q.leben = Q.W.leben / 2; Q.erf = 0; Q.gegner.slice(0, orte.length).forEach((e, i) => { weg += Math.hypot(e.x - orte[i][0], e.y - orte[i][1]); [e.x, e.y] = orte[i]; if (e.lang > 0) kalt++; }); Q.funde = Q.funde.filter(f => f.art === 'glut');
+      Q.leben = Q.W.leben / 2; Q.erf = 0; Q.gegner.slice(0, orte.length).forEach((e, i) => { weg += Math.hypot(e.x - orte[i][0], e.y - orte[i][1]); [e.x, e.y] = orte[i]; if (e.lang > 0) kalt++; }); if (Q.wirkungen.some(p => p.art === 'ruhe')) ruhe++; Q.funde = Q.funde.filter(f => f.art === 'glut');
       if (Q.zeit % 45 === 0) Q.funde.push({ art: 'glut', x: 5, y: 0, ax: 5, ay: 0, zu: 1, n: 1, seit: 0 });
       if (Q.zeit % 20 === 0) Object.assign(N.gegnerNeu(Q, 'daemon', 50, 50), { v: 0, s: 0, leben: 1 });
     });
-    return S.gegner.slice(0, orte.length).map(weh).join() + kalt + ' ' + weg.toFixed(3); }, tot = [];
+    return S.gegner.slice(0, orte.length).map(weh).join() + kalt + ' ' + ruhe + ' ' + weg.toFixed(3); }, tot = [];
   for (const form of ALLE) { const ohne = ablauf(form); for (const l of Ln.LISTE) if (ablauf(form, l) === ohne) tot.push(form + ' ' + l); } assert.deepEqual(tot, []);
 });
 
@@ -356,6 +356,20 @@ test('Siegellinse: Jeder fünfte Treffer lässt die Siegel aufbrechen und wieder
   const z = feld('kettenblitz', { rang: 1, linse: 'siegellinse', gegner: [[100, 0]] }); z.nacht.segen.wut = 9; for (let i = 0; i < 5; i++) F.treffen(z.nacht, z.nacht.gegner[0], 'kettenblitz', werte(z), []); assert.ok(Math.abs(weh(z.nacht.gegner[0]) - 5 * w.schaden * 1.6 * 1.5) < 1e-6, String(weh(z.nacht.gegner[0])));
   // Jeder Zauber zählt seine eigenen Siegel, in jeder Gestalt brechen sie auf, auch am Endgegner
   for (const form of ALLE) { const q = feld(form, { linse: 'siegellinse', gegner: [[60, 0], [0, 60], [-60, 0], [0, -60], [150, 0], [0, -150], [185, 0], [0, 185]].map(([x, y]) => [x, y, { art: 'engel', r: 36 }]) }), alt = G.KI.gegner.engel; G.KI.gegner.engel = () => [0, 0]; try { assert.ok(lauf(q, 25).some(x => x.a === 'siegel'), form); } finally { G.KI.gegner.engel = alt; } }
+});
+test('Ruhelinse: Ist sie verletzt, wartet dort, wo der Zauber trifft, ein Kreis. Erst wenn sie eintritt, läuft seine Zeit, und er heilt', () => {
+  const da = S => S.wirkungen.filter(p => p.art === 'ruhe'), um = [[60, 0], [0, 60], [-60, 0], [0, -60], [150, 0], [0, 150], [-150, 0], [0, -150], [260, 0], [0, -330]];
+  for (const form of ALLE) {
+    const heil = feld(form, { linse: 'ruhelinse', gegner: um }); lauf(heil, 6, Q => { Q.leben = Q.W.leben; assert.equal(da(Q).length, 0, form + ': unverletzt kein Kreis'); });
+    const s = feld(form, { linse: 'ruhelinse', gegner: um }); let n = 0, weit = 0; lauf(s, 9, Q => { Q.leben = 50; const l = da(Q); n = Math.max(n, l.length); for (const p of l) weit = Math.max(weit, Math.hypot(p.x, p.y)); }); assert.equal(n, 1, form); assert.ok(weit <= Ln.RUHE.weg + 1e-6, form + ' ' + weit);
+  }
+  // Er wartet, ohne zu heilen. Betreten heilt er genau seine Zeit lang, und nur, solange sie darin steht
+  const neu = x => { const s = feld('feuerball', { linse: 'ruhelinse', gegner: [[x, 0]] }), S = s.nacht; S.W.regen = 0; S.leben = 40; for (let i = 0; i < 200 && !da(S).length; i++) N.schritt(s, ruhe); assert.equal(da(S).length, 1); S.W.zauber.feuerball.ruhetakt = 1e4; S.takt['linse:feuerball'] = 1e4; return [s, S, da(S)[0], S.W.zauber.feuerball]; };
+  { const [s, S, p, w] = neu(110); lauf(s, 4); assert.equal(S.leben, 40, 'wartet nur'); assert.ok(!p.an); S.x = p.x; S.y = p.y; const ev = lauf(s, w.ruhedauer + 2); assert.equal(ev.filter(e => e.a === 'ruhe').length, 1); assert.ok(Math.abs(S.leben - 40 - w.ruhe * w.ruhedauer) < 0.3, String(S.leben)); assert.equal(da(S).length, 0); }
+  { const [s, S, p, w] = neu(110); S.x = p.x; S.y = p.y; lauf(s, 1); const jetzt = S.leben; assert.ok(Math.abs(jetzt - 40 - w.ruhe) < 0.3); S.x += p.r + 20; lauf(s, 2); assert.ok(S.leben - jetzt < 0.01, 'draußen nicht'); S.x = p.x; lauf(s, 1); assert.ok(S.leben > jetzt + w.ruhe * 0.9, 'die Zeit läuft weiter, der Rest zählt noch'); }
+  { const [s, S] = neu(110); lauf(s, Ln.RUHE.wartet + 0.2); assert.equal(da(S).length, 0, 'vergeht unbetreten'); assert.equal(S.leben, 40); }
+  // Auch zwei Ruhelinsen legen nur einen Kreis hin, und nie heilt er über das volle Leben hinaus
+  const z = feld('feuerball', { linse: 'ruhelinse', gegner: um }), Z0 = z.nacht; Z0.raenge.mondsichel = 5; Z0.linse.mondsichel = 'ruhelinse'; N.werteNeu(z); Z0.leben = 99; lauf(z, 20, Q => { assert.ok(da(Q).length <= 1); assert.ok(Q.leben <= Q.W.leben); });
 });
 test('Die Wagnislinse wirkt öfter, je weniger Leben da ist', () => {
   const hiebe = (linse, teil) => { const q = feld('geisterklinge', { rang: 1, linse, gegner: [[60, 0]] }); return lauf(q, 20, Q => { Q.leben = Q.W.leben * teil; Q.gegner[0].x = 60; }).filter(e => e.a === 'hieb').length; }, ohne = hiebe(null, 1);

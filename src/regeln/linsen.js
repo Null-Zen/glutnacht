@@ -1,6 +1,6 @@
 // Linsen: Der Zauber bestimmt Element, Form und Bahn, die Linse, was dazu geschieht. Jeder Zauber fasst genau eine, sie gilt nur diese Nacht.
 // Nur Talente ändern den Angriff selbst (Anzahl, Schaden, Größe, Dauer, Cooldown). Eine Linse hängt am Angriff und bewirkt etwas anderes.
-// Die Mechaniken sind getrennt: Pentagramm, Sog, Geister, Explosion, Siegel, Aufladen und Wagnis gibt es nur hier, nie bei einem Zauber.
+// Die Mechaniken sind getrennt: Pentagramm, Sog, Geister, Explosion, Siegel, Heilkreis, Aufladen und Wagnis gibt es nur hier, nie bei einem Zauber.
 // Manche ändern nur Werte (aendern). Andere greifen beim Wirken ein, wirken.js und nacht.js rufen dafür die Funktionen unten auf.
 (function (G) {
   'use strict';
@@ -55,6 +55,12 @@
       aendern(w) { w.siegel = AUFBRUCH; },
       zeilen: w => [['Siegel', SIEGEL], ['Aufbruch', prozent(w.siegel) + ' ihres Schadens']]
     },
+    ruhelinse: {
+      name: 'Ruhelinse', text: 'Bist du verletzt, wartet dort, wo der Zauber trifft, ein Kreis auf dich. Trittst du hinein, heilt er dich ein paar Sekunden.',
+      bei: () => 'Bist du verletzt, wartet dort, wo er trifft, ein Kreis auf dich. Trittst du hinein, beginnt er zu heilen, solange du darin bleibst.',
+      aendern(w, r, W) { w.ruhe = 5; w.ruhekreis = 64 * (1 + W.weite); w.ruhedauer = 5 * (1 + W.dauer); w.ruhetakt = 10 / (1 + W.zaubertempo); },
+      zeilen: w => [['Heilt', f0(w.ruhe * w.ruhedauer)], ['In', s(w.ruhedauer)], ['Alle', s(w.ruhetakt)]]
+    },
     glutlinse: {
       name: 'Glutlinse', text: 'Glut lädt den Zauber auf. Ein roter Stein entfesselt ihn gleich dreimal.', bei: () => 'Jede Glut, die du aufhebst, lädt ihn auf. Ein roter Stein entfesselt ihn gleich dreimal.',
       aendern(w) { w.lade = 0.07; },
@@ -82,17 +88,17 @@
   function aufgesammelt(S, rot) {
     for (const id in S.W.zauber) { const w = S.W.zauber[id]; if (!w.lade || S.takt[id] == null) continue; if (rot) { S.nach[id] = (S.nach[id] || 0) + 2; S.takt[id] = 0; } else S.takt[id] -= w.takt * w.lade; }
   }
-  // Pentagramm, Strudel und Explosion haben ihren eigenen Takt, S.seelen zählt die Schritte bis zum nächsten Geist
+  // Pentagramm, Strudel, Explosion und Heilkreis haben ihren eigenen Takt, S.seelen zählt die Schritte bis zum nächsten Geist
   function nebenher(S, w, id) {
     if (S.seelen[id] > 0) S.seelen[id]--;
-    if (w.bann || w.strudel || w.berst) { const k = 'linse:' + id; S.takt[k] = Math.max(-2, (S.takt[k] == null ? 1.5 : S.takt[k]) - DT); }
+    if (w.bann || w.strudel || w.berst || w.ruhe) { const k = 'linse:' + id; S.takt[k] = Math.max(-2, (S.takt[k] == null ? 1.5 : S.takt[k]) - DT); }
   }
 
   // ---------- Bannlinse ----------
   // Trifft der Zauber, flammt dort ein Pentagramm auf, wenn sein Takt um ist. Es wartet kurz auf ein Gedränge und zählt nur, wer nach
   // dem Treffer noch steht, damit es nicht ins Leere geht. n: wie viele er gerade trifft. Rund um die Zauberin geht es mit ihr
   function einschlag(S, w, id, x, y, n, mit) {
-    const k = 'linse:' + id; if (!w.bann || !n || S.takt[k] == null || S.takt[k] > 0) return;
+    const k = 'linse:' + id; if (w.ruhe && n) ruhen(S, w, id, x, y, mit); if (!w.bann || !n || S.takt[k] == null || S.takt[k] > 0) return;
     let da = 0; imKreis(x, y, w.bannkreis * 0.95, () => { da++; }); if (!da || (da < 4 && S.takt[k] > -1)) return;
     S.takt[k] = w.banntakt; G.Wirken.dazu(S, 'bann', id, { x, y, r: w.bannkreis, rest: 0.5, dauer: 0.5, folgt: !!mit });
   }
@@ -165,8 +171,27 @@
     delete l[id]; ev.push({ a: 'siegel', x: e.x, y: e.y, r: e.r, id }); F.schaden(S, e, a[1] * w.siegel / (S.segen.wut ? 1.5 : 1), id, ev, { nach: true });
   }
 
+  // ---------- Ruhelinse ----------
+  // Ist sie verletzt und der Takt um, wartet ein Kreis, wo der Zauber trifft: rund um die Zauberin bei einem der Getroffenen, nie weiter als weg.
+  // Er wartet höchstens ein paar Sekunden. Erst wenn sie hineintritt, läuft seine Zeit (an). Es liegt immer nur einer da, auch mit mehreren
+  // Ruhelinsen, dann kommt der nächste nur eher. mit: der Zauber geht mit ihr
+  const RUHE = { weg: 120, wartet: 10 };
+  function ruhen(S, w, id, x, y, mit) {
+    const k = 'linse:' + id; if (S.leben >= S.W.leben || S.takt[k] > 0 || S.wirkungen.some(p => p.art === 'ruhe')) return;
+    if (mit) { const l = []; imKreis(S.x, S.y, Math.min(RUHE.weg, reichweite(w)), e => { l.push(e); }); if (l.length) { const e = Z.waehle(S, l); x = e.x; y = e.y; } }
+    const d = laenge(x - S.x, y - S.y), q = d > RUHE.weg ? RUHE.weg / d : 1; x = S.x + (x - S.x) * q; y = S.y + (y - S.y) * q;
+    S.takt[k] = w.ruhetakt; G.Wirken.dazu(S, 'ruhe', id, { x, y, r: w.ruhekreis, rest: RUHE.wartet, dauer: RUHE.wartet });
+  }
+  const darin = (S, p) => laenge(p.x - S.x, p.y - S.y) <= p.r;
+  // Was sie gerade je Sekunde heilt
+  const erholung = S => { const p = S.wirkungen.find(p => p.art === 'ruhe' && p.an && darin(S, p)), w = p && S.W.zauber[p.id]; return w && w.ruhe || 0; };
+
   // ---------- Was sie ins Feld setzen ----------
   const LAUF = {
+    ruhe(S, p, w, ev) {   // liegt nur da und wartet, siehe erholung
+      if (p.an || p.rest <= 0 || !w.ruhe || S.leben >= S.W.leben || !darin(S, p)) return;
+      p.an = true; p.rest = p.dauer = w.ruhedauer; ev.push({ a: 'ruhe', x: p.x, y: p.y, r: p.r, id: p.id });
+    },
     berst(S, p, w, ev) {   // glüht kurz auf, dann fliegen die Scherben
       if (p.rest > 0) return;
       imKreis(p.x, p.y, p.r, e => { if (e.leben <= 0) return; F.schaden(S, e, w.berst || 0, p.id, ev, { wirkt: w, x: p.x, y: p.y }); if (e.leben <= 0) e.geborsten = true; });
@@ -185,5 +210,5 @@
     }
   };
 
-  G.Linsen = { LINSEN, LISTE, LAUF, GEIST, HOECHSTENS, SIEGEL, offen, sogart, reichweite, tempo, pause, aufgesammelt, nebenher, einschlag, offenerStrudel, tragen, strudeln, geistwerte, beseelen, geistWirkt, bersten, siegeln };
+  G.Linsen = { LINSEN, LISTE, LAUF, GEIST, HOECHSTENS, SIEGEL, offen, sogart, reichweite, tempo, pause, aufgesammelt, nebenher, einschlag, offenerStrudel, tragen, strudeln, geistwerte, beseelen, geistWirkt, bersten, siegeln, RUHE, erholung };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

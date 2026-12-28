@@ -31,12 +31,11 @@ Besprochen, aber noch nicht gebaut.
   Nacht, nur neue Zauber beim Aufstieg und Linsen in Truhen, nie Evolutionen. Sofort liegt eine andere Karte da. Mehr davon höchstens über ein Talent.
 - **Neue Linsen (vom Nutzer, 28.12.2026):** Sammel-, Streu- und Zwillingslinse sind fort, dafür kommen ein paar neue. Es sind zusätzliche Effekte, die am Angriff
   hängen und etwas ganz anderes bewirken. Den Angriff selbst ändern nur Talente. In der Testphase liegen alle gleich in Truhen, Herausforderungen kommen später.
-  Gebaut sind Berstlinse (Idee des Nutzers) und Siegellinse. Beobachten: Nimmt man eine davon immer oder nie?
+  Gebaut sind Berst- und Ruhelinse (Ideen des Nutzers) und die Siegellinse. Beobachten: Nimmt man eine davon immer oder nie?
+  Ganze Nächte ohne Eis, in jedem Zauber dieselbe Linse, Test-KI mit einer Viertelsekunde Reaktionszeit (Stand 28.12.2026): ohne Linse 5,7 Minuten, Strudel 5,8,
+  Siegel 5,9, Ruhe 5,8 (eine einzelne 6,2), Seelen 6,2, Berst 6,5, Bann 6,8, Wagnis 8,1, Glut 8,9. Glut- und Wagnislinse stechen heraus, denn sie lassen den Zauber selbst öfter wirken.
   - Elementlinse (Idee des Nutzers, offen): mehr Schaden für ein Element. Haken: Schaden ändern nur Talente, und Zauber stärken sich nie gegenseitig. Andere
     Fassung: Sie verstärkt, was das Element tut. Feuer brennt länger und springt über, Frost hält länger fest. Dem Licht fehlt dafür noch eine eigene Wirkung.
-  - Ruhelinse (Idee des Nutzers, noch nicht freigegeben): kurz ein Schild, ein Kreis mit Heilung oder beides, für alle, die kein Eis nehmen wollen. Haken: Den Schild hat schon der Eispanzer, und Schutz ist
-    Sache des Eises. Heilung, die mitgeht, hat schon der Heilige Gral. Vorschlag: nur der Kreis. Trifft der Zauber, leuchtet ab und zu unter ihr ein Kreis auf und bleibt dort
-    liegen. Solange sie darin steht, heilt er. Mehrere Kreise zählen nicht zusammen, sonst wird sie zur Pflichtwahl.
   Weitere Vorschläge, noch nicht freigegeben:
   - Bekehrungslinse, gegen Mengen: Manche Getroffene kämpfen für ein paar Sekunden auf der eigenen Seite und zerfallen dann zu Licht.
   - Fadenlinse: Verbindet Getroffene mit Lichtfäden. Was einen trifft, spüren die anderen zum Teil mit.
