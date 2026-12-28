@@ -68,8 +68,8 @@
     if (p.sx != null && laenge(p.x - p.sx, p.y - p.sy) < (abstand || r * 0.9)) return;
     p.sx = p.x; p.sy = p.y; feldLegen(S, p.id, p.x, p.y, r, dauer, mal, nass, p.klein);
   }
-  // Eissplitter nach allen Seiten, vom selben Winkel an, damit sie ein Muster bilden
-  function splittern(S, id, x, y, n, mehr) { const a = zeiger(S, 0.4); for (let i = 0; i < n; i++) { const w = a + i / n * KREIS; dazu(S, 'splitter', id, Object.assign({ x, y, vx: Math.cos(w) * SPLITTER, vy: Math.sin(w) * SPLITTER, traf: [], mal: 1 }, mehr)); } }
+  // Eissplitter nach allen Seiten, immer in dieselben Richtungen, der erste nach oben: So weiß man vor jedem Einsatz, wo man stehen muss
+  function splittern(S, id, x, y, n, mehr) { for (let i = 0; i < n; i++) { const w = (i / n - 0.25) * KREIS; dazu(S, 'splitter', id, Object.assign({ x, y, vx: Math.cos(w) * SPLITTER, vy: Math.sin(w) * SPLITTER, traf: [], mal: 1 }, mehr)); } }
 
   // Steht ein Strudel dieses Zaubers, zielt er dort hinein
   function ziele(S, id, n, radius, weite) { const l = gedraenge(S, n, radius, weite), o = offenerStrudel(S, id); if (o && l.length) l[0] = o; return l; }

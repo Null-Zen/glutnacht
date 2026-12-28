@@ -129,6 +129,7 @@
   - Vorhersehbar (vom Nutzer): Bei Zaubern mit fester Bahn lässt sich einschätzen, wohin der nächste Einsatz geht, auch mit Talenten. Darum hängt die Richtung
     eines Wurfs an der Zahl der Würfe (`S.folge`), nie an der Zeit, und rückt immer zur nächsten Stelle im Uhrzeigersinn. Feuerwalze, Feuersturm, Mondsichel und
     Mondsplitter gehen je Wurf zwei Stunden weiter, immer auf 12, 2, 4, 6, 8 und 10. Ab vier zugleich ist es eine Stunde. Mit jeder Anzahl und jedem Tempo prüfen.
+    Die Splitter des Eispanzers und seiner Evolutionen drehen sich gar nicht (vom Nutzer): immer dieselben Richtungen, der erste nach oben. Auf Stufe 1 sind es oben, rechts, unten und links.
   - Klinge: Geisterklinge nah, Mondsichel fern. Die Geisterklinge hat ohne Talent höchstens zwei Klingen (vom Nutzer). Dafür wachsen ihr Bogen
     (`bogen` in Grad), ihre Größe und mit dem Bogen die Dauer des Schwungs, bis beide auf Stufe 5 zusammen den ganzen Kreis abdecken.
     Einen Kranz um sie hat nur die Klingenmühle, der Klingensturm schießt geradeaus.

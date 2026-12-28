@@ -71,6 +71,11 @@ test('Große Wirkungen folgen festen Bahnen oder bleiben bei ihr: Wo die Gegner 
   for (const form of ALLE) { if (Zb.FORMEN[form].art === 'sucht' || form === 'eispanzer') continue; const a = bahn(form, [[80, 0]]); assert.ok(a.length > (['spiegelsaal'].includes(form) ? -1 : 25), form + ' ' + a.length); assert.deepEqual(a, bahn(form, [[-60, 50], [30, -70], [90, 20]]), form); }
   // Splitter und Scherben fliegen im festen Muster los
   for (const form of ['eispanzer', 'spiegelsaal', 'eisfestung']) { const los = g => { const s = feld(form, { gegner: g }); let l = null; lauf(s, 1, S => { const p = S.wirkungen.filter(p => p.art === 'splitter'); if (!l && p.length) l = p.map(q => [Math.round(q.vx), Math.round(q.vy)]); }); return l; }; const a = los([[80, 0]]); assert.equal(a.length, werte(feld(form)).anzahl); assert.deepEqual(a, los([[-60, 50], [30, 150]]), form); }
+  // Splitter drehen sich nicht: Jeder Einsatz geht in dieselben Richtungen, auch wenn eine Hülle zerspringt. Auf Stufe 1 sind es oben, rechts, unten und links
+  for (const [form, raenge] of [['eispanzer', [1, 2, 3, 4, 5]], ['spiegelsaal', [6, 10]], ['eisfestung', [6, 10]]]) for (const rang of raenge) for (const talente of [{}, { geschosse: 1, zaubertempo: 3 }]) {
+    const s = feld(form, { rang, talente }), S = s.nacht, da = new Set(), l = []; const sieh = () => { const p = S.wirkungen.filter(p => p.art === 'splitter' && !da.has(p) && !p.zurueck); if (p.length) l.push(p.map(q => { da.add(q); return [Math.round(q.vx), Math.round(q.vy)].join(' '); }).join()); };
+    lauf(s, 14, sieh); S.panzer = 1; Wi.abfangen(S, []); sieh(); assert.ok(l.length >= 5, form + ' ' + l.length); assert.equal(new Set(l).size, 1, `${form} ${rang}`); assert.ok(l[0].startsWith('0 -330'), l[0]); if (rang === 1 && !talente.geschosse) assert.equal(l[0], '0 -330,330 0,0 330,-330 0');
+  }
   // Die Woge geht dorthin, wohin sie läuft, und nach hinten
   for (const form of ['flutwelle', 'tsunami']) for (const [x, y] of [[0, -1], [-1, 0]]) { const s = feld(form, { gegner: [[80, 0]] }), S = s.nacht; let l = []; for (let i = 0; i < 90 && !l.length; i++) { N.schritt(s, { x, y }); l = S.wirkungen.filter(p => p.art === 'flut'); } assert.ok(Math.cos(Math.atan2(l[0].vy, l[0].vx) - Math.atan2(y, x)) > 0.95, form); assert.ok(l.length >= 2); }
 });
