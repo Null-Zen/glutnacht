@@ -454,7 +454,7 @@
       cx.lineJoin = 'round'; cx.beginPath(); for (let k = 0; k <= 7; k++) cx.lineTo(...p(d + k / 7 * 6.283)); cx.closePath();
       cx.globalAlpha = 0.13; cx.fillStyle = '#a9e8ff'; cx.fill(); cx.globalAlpha = 0.85; cx.strokeStyle = BLEI; cx.lineWidth = 5.5; cx.stroke(); cx.strokeStyle = S.evo.eispanzer ? '#ffcf45' : i % 2 ? '#6cc9f5' : '#d9f7ff'; cx.lineWidth = 2.6; cx.stroke(); cx.globalAlpha = 1;
     }
-    const b = 46; cx.fillStyle = BLEI; cx.fillRect(x - b / 2 - 2, fuss + 5, b + 4, 10); cx.fillStyle = '#ff3b57'; cx.fillRect(x - b / 2, fuss + 7, b * Math.max(0, S.leben / S.W.leben), 6);
+    const b = 46; cx.fillStyle = BLEI; cx.fillRect(x - b / 2 - 2, fuss - 3, b + 4, 10); cx.fillStyle = '#ff3b57'; cx.fillRect(x - b / 2, fuss - 1, b * Math.max(0, S.leben / S.W.leben), 6);
   }
   // Pfeile am Rand zeigen auf schlafende Fenster, Schreine und den Endgegner, von allen Truhen aber nur auf die nächste
   function gezeigt(S) {
