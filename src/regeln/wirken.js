@@ -11,7 +11,7 @@
   // Alle Salven der Sonnenuhr beginnen genau auf einer der zwölf Stunden, die Strahlen des Prismas stehen darauf. Die erste ist oben. S.folge zählt die Einsätze,
   // jeder rückt eine Stunde weiter. Fünf Sonnen je Salve füllen genau den Weg bis zur nächsten Stunde
   const stunde = (S, id) => (S.folge[id] || 0) * KREIS / 12 - KREIS / 4;
-  // Alles andere, was reihum geht, springt: Was zugleich losgeht, steht gleichmäßig ringsum, der nächste Einsatz genau in den Lücken dazwischen. Eines allein oder zwei
+  // Das zweite Muster, der Sprung (welcher Zauber welches nimmt, steht in CLAUDE.md): Was zugleich losgeht, steht gleichmäßig ringsum, der nächste Einsatz genau in den Lücken dazwischen. Eines allein oder zwei
   // gegenüber gehen in Schritten von 45 Grad, sonst kämen sie nie in die Schrägen. Es zählen die Einsätze, nicht die Zeit, darum ändert kein Tempo die Stellen. n: wie viele zugleich
   const sprung = n => n > 2 ? KREIS / n / 2 : KREIS / 8, reihum = (S, id, n) => (S.folge[id] || 0) * sprung(n) - KREIS / 4;
   const wuerfe = (S, id, n, fn) => { const a = reihum(S, id, n); for (let i = 0; i < n; i++) fn(a + i / n * KREIS, i); };

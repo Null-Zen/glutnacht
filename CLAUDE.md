@@ -135,9 +135,14 @@
     Langsamer als 4 Sekunden bekommen die Klingen zu große Lücken.
     Bei jedem neuen oder geänderten Zauber die Umlaufzeit im laufenden Spiel nachmessen.
   - Vorhersehbar (vom Nutzer): Bei Zaubern mit fester Bahn lässt sich einschätzen, wohin der nächste Einsatz geht, auch mit Talenten. Darum hängt die Richtung
-    eines Wurfs an der Zahl der Würfe (`S.folge`), nie an der Zeit, und rückt immer zur nächsten Stelle im Uhrzeigersinn. Für Feuerwalze, Feuersturm, Mondsichel,
-    Mondsplitter und Leuchtfeuer gilt eine Regel (`sprung`, vom Nutzer, statt früher 12, 2, 4, 6, 8 und 10 Uhr): Was zugleich losgeht, steht gleichmäßig ringsum, der nächste
-    Einsatz springt in die Mitte der Lücken. Eines allein oder zwei gegenüber gehen in Schritten von 45 Grad, sonst kämen sie nie in die Schrägen. Mit jeder Anzahl und jedem Tempo prüfen.
+    eines Wurfs an der Zahl der Würfe (`S.folge`), nie an der Zeit, und rückt immer zur nächsten Stelle im Uhrzeigersinn. Dafür gibt es zwei Muster,
+    und bei jedem Zauber wird einzeln entschieden, welches passt (vom Nutzer). Keines ist die Vorgabe, die Wahl steht mit ihrem Grund hier:
+    - Uhrzeit (`stunde`): jeder Einsatz eine Stunde weiter, 30 Grad. Passt, wenn ein Zauber selbst streut oder den Kreis lückenlos nacheinander abgehen soll.
+      Sonnenuhr (ihre Salve füllt genau den Weg bis zur nächsten Stunde) und Prisma (ein einzelner schmaler Strahl, der wie ein Zeiger wandert).
+    - Sprung (`sprung`): Was zugleich losgeht, steht gleichmäßig ringsum, der nächste Einsatz springt in die Mitte der Lücken. Eines allein oder zwei gegenüber gehen in
+      Schritten von 45 Grad, sonst kämen sie nie in die Schrägen. Passt zu wenigen großen, breiten Wirkungen, die ein klares, symmetrisches Bild geben sollen.
+      Leuchtfeuer und Feuerwalze (vom Nutzer), dazu Feuersturm, Mondsichel und Mondsplitter.
+    Mit jeder Anzahl und jedem Tempo prüfen.
     Die Splitter des Eispanzers und seiner Evolutionen drehen sich gar nicht (vom Nutzer): immer dieselben Richtungen, der erste nach oben. Auf Stufe 1 sind es oben, rechts, unten und links.
     Im Spiegelsaal laufen sie mit der Zauberin mit, wie die Spiegel (vom Nutzer). Jedes Muster des Kaleidoskops beginnt in derselben Stellung und ist nicht durchscheinend (vom Nutzer).
   - Klinge: Geisterklinge nah, Mondsichel fern. Die Geisterklinge hat ohne Talent höchstens zwei Klingen (vom Nutzer). Dafür wachsen ihr Bogen
