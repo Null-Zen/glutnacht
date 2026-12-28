@@ -50,8 +50,7 @@
   bleibt sie darin. Sechs gibt es von Anfang an. Glut- und Wagnislinse verdient man sich durch Taten (`ab`), nie für Gold.
 - **Stufen (vom Nutzer):** Ein Zauber geht von Stufe 1 bis 5, dann ist er reif. Seine Evolution beginnt auf Stufe 6 und geht bis 10 (`REIF`, `HOECHSTRANG`).
   Im Spiel heißt es Stufe, im Code `rang` und `raenge`, denn `stufe` ist dort die Zahl der Aufstiege. Nur Talente haben auch im Spiel Ränge.
-  Muster: Stufe 2 macht stärker, 3 größer oder gibt eine Eigenart, auf 4 kommt einer dazu, 5 macht reif. 7 macht stärker, 8 und 9 bringen Größe, Zahl
-  oder Tempo, 10 krönt. Keine Evolution darf auf Stufe 6 schwächer sein als ihr Zauber auf Stufe 5, ein Test prüft das.
+  Keine Evolution darf auf Stufe 6 schwächer sein als ihr Zauber auf Stufe 5, ein Test prüft das.
 - **Plätze:** Vier am Anfang. Der zweite und der dritte besiegte Anführer öffnen je einen weiteren. Was erst dann erwacht, beginnt auf
   Stufe 2 oder 3.
 - **Drei Quellen, klar getrennt** (`src/regeln/karten.js`): Der Aufstieg weckt Zauber und hebt sie um eine Stufe. Truhen der Anführer geben Linsen.
@@ -123,7 +122,12 @@
 - **Rote Glut** (`GLUT` in `src/regeln/funde.js`): Glut, die 25 Sekunden liegen bleibt, fliegt als Funke zu einem roten Stein am Bildrand.
   Der Funkenzug zeigt, wo er liegt, einen Pfeil gibt es dafür nicht. Er liegt nie direkt neben der Zauberin, es wächst immer nur einer, und
   zwar in drei Größen. Voll ist er etwa einen Aufstieg wert. Lässt man ihn weit zurück, rückt er nach. Verloren geht nichts.
-- Jede Stufe bringt einem Zauber etwas Passendes, nicht nur Schaden. Keine Stufe, keine Linse und kein Talent darf wirkungslos sein.
+- **Was eine Stufe bringt (vom Nutzer):**
+  - Nie zwei Stufen hintereinander, die nur den Schaden erhöhen. Eine einzelne ist in Ordnung.
+  - Sichtbar ändert sich ein Zauber dort, wo es zum Thema oder zur Mechanik passt, nicht nach festem Plan. Das darf schon auf Stufe 2 sein, wie bei der
+    Peitsche in Vampire Survivors, aus der da zwei werden.
+  - Stufe 10 ist das Ziel, auf das man hinarbeitet. Sie bringt nie nur Schaden.
+- Keine Stufe, keine Linse und kein Talent darf wirkungslos sein.
 - **Talente** sind das einzige, was dauerhaft stärker macht: passiv, für Gold, jedes für sich, jederzeit kostenlos
   zurückzusetzen. In der Nacht geben Karten nur Zauber und Linsen.
 - **Schwierigkeit:** Leben und Schaden der Gegner steigen mit der Zeit. Die Kleinen im Schwarm schlagen mild zu, hart trifft,

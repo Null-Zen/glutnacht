@@ -41,6 +41,13 @@ Besprochen, aber noch nicht gebaut.
   nächsten Level. Schlüssel gibt es nie für Gold. Mitternacht und Schwarznacht werden dafür eigene Level statt nur
   schwererer Nächte. Das kommt erst, wenn Zwielicht sich gut spielt. Bis dahin bleiben beide, wie sie sind.
   Beim Bauen die Gegner dort neu einstellen, sie stammen noch aus der Zeit vor dem Neubau.
+- **Stufen angleichen (für die Abstimmung, noch nicht freigegeben):** Der Aufbau 6 bis 10 bleibt. Verworfen: Evolutionen, die am Fenster fertig sind und danach
+  nur noch Schaden bekommen, denn dann fielen gerade die Stufen weg, auf denen man etwas sieht.
+  - Stufe 10 bringt noch bei zwölf Evolutionen nur Schaden: Feuersturm, Eisbruch, Spiegelsaal, Eisfestung, Donnerkeil, Polarlicht, Heiliger Gral, Tsunami,
+    Sturmflut, Klingenmühle, Doppelmond, Mondsplitter. Sie brauchen dort etwas Eigenes, danach prüft ein Test die Regel.
+  - Die Schritte sind sehr ungleich (Test-KI, Minute 7): je Stufe 6 bis 94 % mehr Schaden, von 6 bis 10 das 2- bis 3,8-Fache, am Fenster das 1- bis 8-Fache.
+    Vorschlag: 15 bis 30 % je Stufe, Stufe 10 etwas mehr.
+  - Bei elf von zwölf Zaubern kommt der zweite auf Stufe 4 dazu. Das darf sich je Zauber unterscheiden, wo es passt auch schon auf Stufe 2.
 - **Progression für 20 Minuten (vom Nutzer, 28.12.2026, nur überlegt, noch nicht freigegeben):** 15 Minuten sind ihm mit sechs Zaubern zu hektisch. Gefragt
   war, wie viele Evolutionen im regulären Spiel mit gut ausgebauten Talenten die normale Obergrenze sind. Mit allen Talenten darf es schneller gehen,
   dann kommen besondere Herausforderungen dazu.
@@ -50,7 +57,7 @@ Besprochen, aber noch nicht gebaut.
     Alle sechs auf Stufe 10 brauchen 50, das ist das Ziel mit allen Talenten, etwa in Minute 16.
   - Ablauf: bis Minute 6 Aufbau mit vier Plätzen, Fenster in Minute 6, 9, 12 und 15, der fünfte Platz um Minute 7, der sechste um Minute 11. Nach jedem
     Fenster erst etwa eine Minute Übermacht, dann zieht die Menge an. Ab Minute 17 nichts Neues mehr, nur noch das Finale, in Minute 20 der Endgegner.
-  - Das fünfte und das sechste Fenster kommen nicht nach der Uhr, sondern als Lohn einer angenommenen Herausforderung.
+  - Das fünfte und das sechste Fenster kommen nicht nach der Uhr, sondern als Lohn einer besonderen Leistung. Das findet der Nutzer gut, welche es ist, ist offen.
   - Haken: Leben und Menge der Gegner müssen auf 20 Minuten gestreckt werden, und vor Minute 6 braucht es andere Höhepunkte.
 - **Nacht mit 20 Minuten:** Seit dem 27.12.2026 dauert sie 15 statt 11. 20 erst, wenn es mehr zu holen gibt, denn die Zauber sind vorher
   ausgereift. Gemessen mit der Test-KI: Mehr Leben der Gegner trennt Anfänger von Fortgeschrittenen, mehr Schaden nicht.
