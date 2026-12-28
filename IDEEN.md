@@ -10,6 +10,8 @@ Besprochen, aber noch nicht gebaut.
   - Schutz abstimmen (Test-KI ab Minute 5, drei feste Zauber und ein vierter, höchstens 6 Minuten, Stand 27.12.2026): ohne vierten 1,2 Minuten,
     Heiliger Gral 2,0, Frostwelle 2,7, Eisbruch und Eispanzer 3,1, Tsunami 5,2, Scherbenfrost 5,6, Spiegelsaal 5,9, Eisfestung 6,0 ohne einen
     Kratzer. Die Eisfestung ist wohl zu stark, der Gral als zweiter Weg zum Überleben zu schwach, und der Tsunami schützt fast wie Eis.
+- **Stufen 1 bis 5 und 6 bis 10 (vom Nutzer, 28.12.2026, wartet auf sein OK):** Alle Werte, Glut, Fensterzeiten und die Zauberübersicht oben
+  stehen in `entwuerfe/stufenplan.md`.
 - **Gezielte Wellen (vom Nutzer, 27.12.2026, für später):** Bisher folgt die Menge allgemeinen Regeln (`VERLAUF`, `haeufig`), fest geplant sind nur
   Schwärme, Einkreisungen, Anführer, Fenster und Endgegner (`REGIE`). Denkbar sind eigene Wellen zu bestimmten Zeiten, zum Beispiel ein Gefolge, wenn ein Anführer kommt.
 - **Feste Richtungen (vom Nutzer, 27.12.2026, Option, falls sich Zauber als zu stark erweisen):** Flutwelle, Tsunami, Sturmflut, Donnerschritt und Polarlicht
