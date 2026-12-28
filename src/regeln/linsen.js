@@ -67,15 +67,15 @@
 
   // ---------- Takt ----------
   const tempo = (S, w) => w.wagnis ? 1 + w.wagnis * (1 - S.leben / S.W.leben) : 1;
-  // Die Zeit bis zum nächsten Einsatz. S.nach zählt Einsätze, die sofort folgen, S.folge alle bisherigen, auch für die Muster des Kaleidoskops.
-  // Das Leuchtfeuer springt zwei Stunden weiter, darum wartet es auch hier doppelt so lange. Bei allem, was einem Zeiger folgt, geht der doppelte Einsatz
-  // von der nächsten Pause ab, sonst käme es aus dem Takt der Uhr
-  const ZWILLING = 0.25, gleichNochmal = (S, w, id) => !!w.zwilling && S.folge[id] % 3 === 2;
+  // Die Zeit bis zum nächsten Einsatz. S.nach zählt Einsätze, die sofort folgen, S.folge alle bisherigen, auch für die Muster des Kaleidoskops
+  // S.schlag: an welcher Stelle seiner Runde ein Zauber ist, der reihum geht. Der Zusatzschuss der Zwillingslinse ist ein Einsatz für sich: Er geht an dieselbe
+  // Stelle wie der davor und ändert den Cooldown nicht. Beim Leuchtfeuer, das zwei Stunden springt, folgt alles in doppeltem Abstand
+  const ZWILLING = 0.25;
   function pause(S, w, id) {
-    const mal = w.stunden || 1; S.folge[id] = (S.folge[id] || 0) + 1; if (gleichNochmal(S, w, id)) return ZWILLING * mal;
-    if (w.zwilling && w.uhr && S.folge[id] % 3 === 0) return w.takt - ZWILLING * mal;
+    const mal = w.stunden || 1; S.folge[id] = (S.folge[id] || 0) + 1; if (w.zwilling && S.folge[id] % 3 === 2) return ZWILLING * mal;
+    S.schlag[id] = (S.schlag[id] || 0) + 1;
     if (S.nach[id] > 0) { S.nach[id]--; return 0.3 * mal; }
-    return w.takt;
+    return w.takt - (w.zwilling && S.folge[id] % 3 === 0 ? ZWILLING * mal : 0);
   }
   // Glutlinse: rot: ob es ein Sammelstein war
   function aufgesammelt(S, rot) {
@@ -163,5 +163,5 @@
     }
   };
 
-  G.Linsen = { LINSEN, LISTE, LAUF, GEIST, HOECHSTENS, offen, sogart, reichweite, tempo, pause, ZWILLING, gleichNochmal, aufgesammelt, nebenher, einschlag, offenerStrudel, tragen, strudeln, geistwerte, beseelen, geistWirkt };
+  G.Linsen = { LINSEN, LISTE, LAUF, GEIST, HOECHSTENS, offen, sogart, reichweite, tempo, pause, aufgesammelt, nebenher, einschlag, offenerStrudel, tragen, strudeln, geistwerte, beseelen, geistWirkt };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

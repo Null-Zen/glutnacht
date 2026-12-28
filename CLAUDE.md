@@ -28,8 +28,10 @@
     zurück. So spürt man, dass Tempo verdient ist. Schmale Zauber (Mondsichel) brauchen dafür mehr Fläche, denn am Anfang tötet jeder Treffer ohnehin.
     Zauber ruhen nie (vom Nutzer): Sie wirken im Cooldown weiter, auch wenn kein Gegner da ist, das macht den Reiz solcher Spiele aus. Nur die Art
     „Sucht Gegner“ ist ausgenommen, sie wartet auf ein Ziel in Reichweite. Für den Strudel der Strudellinse gilt dasselbe wie für seinen Zauber.
-  - Geschwindigkeit ist keine dieser Zeiten (vom Nutzer): Wie schnell sich etwas bewegt, schwingt oder dreht, stimmt man je Zauber nur bei Bedarf ab, wo es einen
-    Mehrwert bringt. Nichts Wählbares hat Einfluss darauf, kein Talent und keine Linse, denn mehr Tempo kann einem Zauber auch schaden. Ein Test misst die Umläufe.
+  - Geschwindigkeit ist keine dieser Zeiten (vom Nutzer): Wie schnell Schüsse und andere Objekte fliegen, ändert kein Talent und keine Linse, denn das kann einem
+    Zauber auch schaden. Man stimmt es je Zauber nur ab, wo es etwas bringt. Der Cooldown darf aber bestimmen, wie schnell ein Zauber reihum geht. Ein Test misst es.
+    Ausnahme bisher: Die Monde des Doppelmonds ziehen mit Langem Atem langsamer nach außen, sonst verließen sie das Bild.
+  - Zusatzschuss (vom Nutzer): Ein Einsatz für sich. Er ändert den Cooldown nicht. Wer reihum geht, schießt ihn an dieselbe Stelle wie den davor (`S.schlag`).
   - Intervall (`warte`): Abstand innerhalb einer Salve. Er ist fest, kein Talent ändert ihn.
   - Dauer (`dauer`): wie lange ein Einsatz wirkt. Langer Atem verlängert sie. Kürzer als der Cooldown: Der Zauber macht Pause. Gleich lang: Er ist ohne
     Pause da, so Gewitterwolke, Auge des Sturms, Klingenmühle und Flammenkreis, ihre Grundwerte sind darum genau gleich. Länger: Einsätze überlappen.
@@ -108,15 +110,14 @@
     Nur ganz innen trifft er schon unsichtbar: Die Linsen stehen außerhalb der Hüllen des Eispanzers (vom Nutzer), auch bei drei Schichten.
     Alle drei teilen sich einen Zeitplan (vom Nutzer): Eine Runde dauert 12 Sekunden, ab Stufe 2 10,8, ab Stufe 7 9,6 und ab Stufe 9 8,4. Schneller kommt man
     mit dem Hinstellen nicht hinterher (vom Nutzer, vorher 6,8 bis 4,4). Die Evolutionen beginnen so
-    schnell, wie die Sonnenuhr aufhört. Kein Talent und keine Linse beschleunigt den Zeiger (`S.uhr`): Wer öfter zaubert, schießt öfter in dieselbe Stunde, und
-    die Zwillingslinse wiederholt genau den Einsatz davor. Neue Werte immer als ganze Spielschritte je Stunde (`jeStunde`).
+    schnell, wie die Sonnenuhr aufhört, und Talente und Linsen treffen alle gleich. Neue Werte immer als ganze Spielschritte je Stunde (`jeStunde`).
   - Umlauf (vom Nutzer): Ähnliche Zauber, deren begrenzte Schadensflächen sich um die Zauberin drehen, drehen sich vergleichbar schnell. Das macht
     es leichter, sich richtig hinzustellen. Andere Themen dürfen ein anderes Tempo haben, wenn es zu ihnen passt. Eine Runde dauert: Sonnenuhr und ihre
     Evolutionen 12 bis 8,4 Sekunden, Räder aus Licht und der Flammenkreis 5 (`RAD`), kreisende Klingen 4 (`SCHNITT`), die Gewitterwolke 9.
     Langsamer als 4 Sekunden bekommen die Klingen zu große Lücken.
     Bei jedem neuen oder geänderten Zauber die Umlaufzeit im laufenden Spiel nachmessen.
   - Vorhersehbar (vom Nutzer): Bei Zaubern mit fester Bahn lässt sich einschätzen, wohin der nächste Einsatz geht, auch mit Talenten. Darum hängt die Richtung
-    eines Wurfs an der Zahl der Würfe, nie an der Zeit (nur die Sonnenuhr und ihre Evolutionen folgen ihrem gleichmäßigen Zeiger), und rückt immer zur nächsten Stelle im Uhrzeigersinn. Feuerwalze, Feuersturm, Mondsichel und
+    eines Wurfs an der Zahl der Würfe ohne Zusatzschüsse, nie an der Zeit, und rückt immer zur nächsten Stelle im Uhrzeigersinn. Feuerwalze, Feuersturm, Mondsichel und
     Mondsplitter gehen je Wurf zwei Stunden weiter, immer auf 12, 2, 4, 6, 8 und 10. Ab vier zugleich ist es eine Stunde. Mit jeder Anzahl und jedem Tempo prüfen.
   - Klinge: Geisterklinge nah, Mondsichel fern. Die Geisterklinge hat ohne Talent und Linse höchstens zwei Klingen (vom Nutzer). Dafür wachsen ihr Bogen
     (`bogen` in Grad), ihre Größe und mit dem Bogen die Dauer des Schwungs, bis beide auf Stufe 5 zusammen den ganzen Kreis abdecken.

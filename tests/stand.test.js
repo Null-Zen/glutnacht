@@ -69,10 +69,12 @@ test('Version 22: Zauber gehen jetzt bis Stufe 5 und Evolutionen bis 10. Eine an
   for (let i = 0; i <= ALT.length; i++) { const zeit = i ? ALT[i - 1][0] * 1800 + 60 : 60, n = alt({ zeit, regie: Object.assign({}, N.neu(Stand.neu(4), 1, 'sonnenuhr').regie, { i }) }), neu = n.stand.nacht.regie.i; assert.equal(n.meldung, ''); assert.equal(fenster(ALT.slice(i)), fenster(N.REGIE.slice(neu)), 'nach ' + i); }
   for (const kaputt of [{ nacht: null }, { nacht: 5 }, { nacht: { raenge: 3, evo: null, wirkungen: [null] } }, { profil: null, nacht: {} }]) assert.equal(Stand.lesen(JSON.stringify(Object.assign({ version: 22, profil: {} }, kaputt)), 1).stand.version, Stand.VERSION);
 });
-test('Version 23: Der Zeiger der Sonnenuhr hat jetzt seine eigene Zeit. Eine angefangene Nacht macht dort weiter, wo er stand', () => {
-  const alt = (id, folge) => { const s = Stand.neu(4); N.neu(s, 1, id); s.version = 23; s.nacht.folge = folge; delete s.nacht.uhr; return Stand.lesen(Stand.schreiben(s), 1); };
-  for (const [id, folge, uhr] of [['sonnenuhr', { sonnenuhr: 7 }, 7], ['sonnenuhr', {}, 0], ['feuerball', { feuerball: 9 }, 0]]) { const { stand, meldung } = alt(id, folge); assert.equal(meldung, ''); assert.equal(stand.nacht.uhr, uhr); for (let i = 0; i < 60; i++) N.schritt(stand, { x: 1, y: 0 }); assert.ok(Number.isFinite(stand.nacht.uhr)); }
-  for (const kaputt of [{ nacht: null }, { nacht: 5 }, { nacht: { folge: 3 } }, { profil: null, nacht: {} }]) assert.equal(Stand.lesen(JSON.stringify(Object.assign({ version: 23, profil: {} }, kaputt)), 1).stand.version, Stand.VERSION);
+test('Version 23 und 24: Wo ein Zauber in seiner Runde steht, zählt jetzt schlag. Eine angefangene Nacht macht dort weiter', () => {
+  const alt = (version, mehr) => { const s = Stand.neu(4); N.neu(s, 1, 'sonnenuhr'); s.version = version; delete s.nacht.schlag; Object.assign(s.nacht, mehr); return Stand.lesen(Stand.schreiben(s), 1); };
+  for (const [version, mehr, soll] of [[23, { folge: { sonnenuhr: 7 } }, { sonnenuhr: 7 }], [23, { folge: {} }, {}], [24, { folge: { sonnenuhr: 9 }, uhr: 7.4 }, { sonnenuhr: 7 }], [24, { folge: {}, uhr: 0 }, {}]]) {
+    const { stand, meldung } = alt(version, mehr); assert.equal(meldung, ''); assert.equal(stand.version, Stand.VERSION); assert.deepEqual(stand.nacht.schlag, soll); assert.equal(stand.nacht.uhr, undefined); for (let i = 0; i < 60; i++) N.schritt(stand, { x: 1, y: 0 });
+  }
+  for (const version of [23, 24]) for (const kaputt of [{ nacht: null }, { nacht: 5 }, { nacht: { folge: 3 } }, { profil: null, nacht: {} }]) assert.equal(Stand.lesen(JSON.stringify(Object.assign({ version, profil: {} }, kaputt)), 1).stand.version, Stand.VERSION);
 });
 test('Eine unpassende Nacht wird verworfen, der Rest bleibt', () => {
   const schlaeft = Zb.LISTE.find(id => !kopie().nacht.raenge[id]), kaputt = {

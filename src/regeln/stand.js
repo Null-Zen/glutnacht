@@ -1,7 +1,7 @@
 // Spielstand: ein JSON-Objekt { version, profil, nacht, optionen, regler }. Lesen, prüfen, umwandeln.
 (function (G) {
   'use strict';
-  const VERSION = 24;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 25;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 4;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const NEUANFANG = 12;      // Stände aus älteren Versionen beginnen von vorn, nur ihre Einstellungen bleiben
   const UMBAU = 17;          // seitdem gibt es zwölf Zauber. Wer von davor kommt, erfährt es einmal
@@ -41,7 +41,11 @@
       if (objekt(S.regie)) S.regie.i = { 8: 7, 11: 10, 12: 10 }[S.regie.i] || S.regie.i;   // das dritte und vierte Fenster kommen früher als bisher. Fehlt noch eines, geht es im Ablauf ein Stück zurück, damit es kommt
       return s;
     },
-    23: s => { const S = s.nacht; if (objekt(S)) S.uhr = objekt(S.folge) && Number.isInteger(S.folge.sonnenuhr) ? S.folge.sonnenuhr : 0; return s; }   // Der Zeiger der Sonnenuhr hat seine eigene Zeit, vorher zählte er die Einsätze
+    23: s => s,   // Version 24 gab es nur kurz: Der Zeiger der Sonnenuhr hatte dort seine eigene Zeit (uhr)
+    24: s => {   // Wo ein Zauber in seiner Runde steht, zählt jetzt schlag. Vorher galt dafür folge, bei der Sonnenuhr zuletzt uhr
+      const S = s.nacht; if (!objekt(S)) return s; S.schlag = Object.assign({}, objekt(S.folge) ? S.folge : {}); if (Number.isFinite(S.uhr) && S.schlag.sonnenuhr) S.schlag.sonnenuhr = Math.floor(S.uhr); delete S.uhr;
+      return s;
+    }
   };
 
   const optionen = () => ({ ton: true, zahlen: true, akku: false });
@@ -69,17 +73,17 @@
   function nachtPruefen(S) {
     const N = G.Nacht, { ZAUBER, EVOLUTIONEN } = Zauber, evo = e => kennt(EVOLUTIONEN, e), alle = (o, fn) => Object.entries(o).every(([k, x]) => fn(k, x)), wach = id => kennt(S.raenge, id);
     if (!objekt(S) || S.v !== NACHTVERSION) return null;
-    for (const k of ['zufall', 'nr', 'zeit', 'grad', 'x', 'y', 'leben', 'schon', 'lang', 'panzer', 'uhr', 'stufe', 'erf', 'offen', 'truhen', 'mischen', 'endgegner', 'besiegt', 'anfuehrer', 'waechter', 'steine', 'gold']) if (!Number.isFinite(S[k])) return null;
+    for (const k of ['zufall', 'nr', 'zeit', 'grad', 'x', 'y', 'leben', 'schon', 'lang', 'panzer', 'stufe', 'erf', 'offen', 'truhen', 'mischen', 'endgegner', 'besiegt', 'anfuehrer', 'waechter', 'steine', 'gold']) if (!Number.isFinite(S[k])) return null;
     // Unsinnig große Zähler ließen das Spiel endlos nachrechnen
     if (Math.abs(S.erf) > 1e6 || S.stufe < 1 || S.stufe > 1000 || S.offen < 0 || S.offen > 100 || S.truhen < 0 || S.truhen > 100 || S.zeit < 0 || S.zeit > N.SCHRITTE * 86400) return null;
     if (!Heldin.GRADE[S.grad] || !['lauf', 'karten', 'ende'].includes(S.phase)) return null;
-    for (const k of ['raenge', 'evo', 'linse', 'takt', 'folge', 'nach', 'seelen', 'segen', 'regie', 'schadenNach', 'erlitten']) if (!objekt(S[k])) return null;
+    for (const k of ['raenge', 'evo', 'linse', 'takt', 'folge', 'schlag', 'nach', 'seelen', 'segen', 'regie', 'schadenNach', 'erlitten']) if (!objekt(S[k])) return null;
     // Zauber: höchstens so viele wach, wie Platz ist. Stufe, Evolution und Linse müssen zu ihnen passen
     const n = Object.keys(S.raenge).length;
     if (n < 1 || n > Zauber.PLAETZE.hoechst || !alle(S.raenge, (id, r) => kennt(ZAUBER, id) && Number.isInteger(r) && r >= (S.evo[id] ? Zauber.REIF + 1 : 1) && r <= Zauber.grenze(S.evo[id]))) return null;
     if (!alle(S.evo, (id, e) => wach(id) && evo(e) && EVOLUTIONEN[e].von === id) || !alle(S.linse, (id, l) => wach(id) && kennt(Linsen.LINSEN, l))) return null;
     const takte = Object.keys(ZAUBER).flatMap(id => [id, 'linse:' + id]).concat('panzer');
-    if (!alle(S.takt, (id, t) => takte.includes(id) && Number.isFinite(t)) || !['seelen', 'folge', 'nach'].every(k => alle(S[k], (id, n) => kennt(ZAUBER, id) && Number.isInteger(n) && Math.abs(n) < 1e6))) return null;
+    if (!alle(S.takt, (id, t) => takte.includes(id) && Number.isFinite(t)) || !['seelen', 'folge', 'schlag', 'nach'].every(k => alle(S[k], (id, n) => kennt(ZAUBER, id) && Number.isInteger(n) && Math.abs(n) < 1e6))) return null;
     // Was im Feld ist
     for (const k of ['gegner', 'feind', 'funde', 'orte', 'wirkungen', 'entdeckt']) if (!Array.isArray(S[k])) return null;
     // Riesige Orte oder Umkreise ließen die Suche nach Nachbarn nie enden

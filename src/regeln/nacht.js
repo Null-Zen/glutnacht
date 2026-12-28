@@ -20,8 +20,8 @@
       zufall: seed | 0, nr: 1, zeit: 0, grad: P.grad, phase: 'lauf',
       x: 0, y: 0, ax: 0, ay: 0, lx: 1, ly: 0, blick: 1, geht: false,
       leben: 1, schon: 0, lang: 0, wiederkehr: false, segen: {},
-      // Zauber: raenge nennt die wachen mit ihrem Rang, evo ihre Evolution, linse die Linse in ihnen. uhr: wie viele Schläge der Zeiger der Sonnenuhr schon gegangen ist
-      raenge: { [beginn]: 1 }, evo: {}, linse: {}, takt: {}, folge: {}, nach: {}, seelen: {}, panzer: 0, uhr: 0, quellt: 0, wirkungen: [],
+      // Zauber: raenge nennt die wachen mit ihrem Rang, evo ihre Evolution, linse die Linse in ihnen. folge zählt ihre Einsätze, schlag die Stellen in ihrer Runde
+      raenge: { [beginn]: 1 }, evo: {}, linse: {}, takt: {}, folge: {}, schlag: {}, nach: {}, seelen: {}, panzer: 0, quellt: 0, wirkungen: [],
       // Aufstieg: offen und truhen zählen Auswahlen, die noch ausstehen. aus: woher die Karten in wahl stammen
       stufe: 1, erf: 0, offen: 0, truhen: 0, wahl: null, aus: '', mischen: 0, entdeckt: [],
       gegner: [], feind: [], funde: [], orte: [],

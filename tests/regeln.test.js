@@ -28,7 +28,7 @@ test('Jede Stufe bringt sichtbar Neues, verschlechtert nichts und ist nicht imme
     assert.equal(Zb.grenze(von > 1), bis);
     for (let r = von; r < bis; r++) {
       const a = w(r), b = w(r + 1), neu = Object.keys(b).filter(k => typeof b[k] === 'number' && Math.abs(b[k] - a[k]) > 1e-9); assert.ok(neu.length, `${id} Rang ${r + 1}`);
-      for (const k of neu) { assert.ok(k === 'takt' || k === 'uhr' ? b[k] < a[k] && b[k] > 0.2 : b[k] > a[k], `${id} Rang ${r + 1}: ${k} ${a[k]} → ${b[k]}`); arten.add(k); }
+      for (const k of neu) { assert.ok(k === 'takt' ? b[k] < a[k] && b[k] > 0.2 : b[k] > a[k], `${id} Rang ${r + 1}: ${k} ${a[k]} → ${b[k]}`); arten.add(k); }
       const [za, zb] = [z.zeilen(a), z.zeilen(b)]; assert.ok(zb.some((x, i) => String(x[1]) !== String(za[i][1])), `${id} Rang ${r + 1}: Die Karte zeigt nichts Neues`);
     }
     assert.ok([...arten].some(k => k !== 'schaden'), id);
