@@ -36,6 +36,12 @@ Besprochen, aber noch nicht gebaut.
   Siegel 5,9, Ruhe 5,8 (eine einzelne 6,2), Seelen 6,2, Berst 6,5, Bann 6,8, Wagnis 8,1, Glut 8,9. Glut- und Wagnislinse stechen heraus, denn sie lassen den Zauber selbst öfter wirken.
   - Elementlinse (Idee des Nutzers, offen): mehr Schaden für ein Element. Haken: Schaden ändern nur Talente, und Zauber stärken sich nie gegenseitig. Andere
     Fassung: Sie verstärkt, was das Element tut. Feuer brennt länger und springt über, Frost hält länger fest. Dem Licht fehlt dafür noch eine eigene Wirkung.
+  - Glut- und Wagnislinse neu (Entwurf vom 28.12.2026, noch nicht freigegeben, an einer Kopie gemessen, ganze Nächte wie oben):
+    - Glutlinse: Aufgehobene Glut steckt als Funke im Zauber, höchstens zwölf, ein roter Stein füllt ihn ganz. Trifft er, springen alle Funken von dort in seinem Element auf
+      Gegner ringsum, höchstens einmal je Sekunde. Schaden je Funke 7, wächst mit der Stufe (`eigen`). In jedem Zauber 6,6 Minuten, eine einzelne 6,2.
+    - Wagnislinse: Wer wenig Leben übrig hat, trägt einen roten Riss und erlischt beim nächsten Treffer. Grenze 20 %, je Sekunde ohne Treffer 3 % mehr, höchstens 60 %, Anführer und
+      Wächter zwei Fünftel davon, der Endgegner nie. Wird sie getroffen, beginnt es von vorn, auch wenn das Eis es abfängt. In jedem Zauber 6,2 Minuten, eine einzelne 5,9.
+      Grund: In den aufgezeichneten Nächten hat der Nutzer fast immer über 80 % Leben, eine Linse für wenig Leben wirkt dann kaum.
   Weitere Vorschläge, noch nicht freigegeben:
   - Bekehrungslinse, gegen Mengen: Manche Getroffene kämpfen für ein paar Sekunden auf der eigenen Seite und zerfallen dann zu Licht.
   - Fadenlinse: Verbindet Getroffene mit Lichtfäden. Was einen trifft, spüren die anderen zum Teil mit.
