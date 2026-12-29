@@ -3,7 +3,7 @@
 // Mögliche Karten in S.wahl: feuerball: wecken oder Stufe     sternenfall: Evolution     bannlinse:feuerball: Linse     *heilung, *gold, *sog: Gaben
 (function (G) {
   'use strict';
-  const Z = G.Zufall, F = G.Feld, { Zauber, Linsen, Regie, Funde } = G, { ZAUBER, LISTE, EVOLUTIONEN, PLAETZE } = Zauber;
+  const Z = G.Zufall, F = G.Feld, { Zauber, Linsen, Regie, Funde, Heldin } = G, { ZAUBER, LISTE, EVOLUTIONEN, PLAETZE } = Zauber;
   const GABEN = ['*heilung', '*gold', '*sog'], AUS = ['aufstieg', 'truhe', 'fenster'];
   function karteLesen(id) {
     if (typeof id !== 'string') return null;
@@ -56,7 +56,7 @@
   }
   // Fenster: beide Evolutionen eines reifen Zaubers, dazu eine eines zweiten, wenn es einen gibt
   function fensterLegenKarten(stand, alt = []) {
-    const S = stand.nacht, reif = Regie.reif(S), wahl = [], neu = e => stand.profil.entdeckt[e] ? 1 : 2, l = reif.flatMap(id => ZAUBER[id].evolutionen);
+    const S = stand.nacht, reif = Regie.reif(S), wahl = [], neu = e => Heldin.kennt(stand, e) ? 1 : 2, l = reif.flatMap(id => ZAUBER[id].evolutionen);
     ziehen(S, l, wahl, alt, neu); const von = EVOLUTIONEN[wahl[0]].von, andere = l.filter(e => EVOLUTIONEN[e].von !== von); wahl.push(l.find(e => EVOLUTIONEN[e].von === von)); if (andere.length) ziehen(S, andere, wahl, alt, neu);
     auslegen(S, wahl, 'fenster', false);
   }

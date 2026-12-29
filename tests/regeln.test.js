@@ -11,7 +11,7 @@ test('Zufall ist wiederholbar und gleichmäßig', () => {
 });
 
 test('Zwölf Zauber aus sechs Elementen, jeder mit zwei eigenen Evolutionen. Nur ein Drittel sucht sich Gegner', () => {
-  assert.equal(Zb.LISTE.length, 12); assert.equal(Zb.EVOLISTE.length, 24); assert.equal(Ln.LISTE.length, 7);
+  assert.equal(Zb.LISTE.length, 12); assert.equal(Zb.EVOLISTE.length, 24); assert.equal(Ln.LISTE.length, 18);
   for (const e in Zb.ELEMENTE) assert.equal(Zb.LISTE.filter(id => Zb.ZAUBER[id].element === e).length, 2, e);
   for (const id of Zb.LISTE) { assert.equal(Zb.ZAUBER[id].evolutionen.length, 2); for (const e of Zb.ZAUBER[id].evolutionen) { assert.equal(Zb.EVOLUTIONEN[e].von, id); assert.equal(Zb.EVOLUTIONEN[e].element, Zb.ZAUBER[id].element); assert.equal(Zb.grundzauber(e), id); } }
   for (const l of [Zb.LISTE, Zb.EVOLISTE]) for (const a in Zb.ARTEN) { const n = l.filter(id => Zb.FORMEN[id].art === a).length / l.length; assert.ok(n >= 0.2 && n <= (a === 'sucht' ? 0.34 : 0.5), `${a}: ${n}`); }
@@ -69,7 +69,7 @@ test('Linsen: Jede passt in jede Gestalt und bringt dort etwas dazu', () => {
     }
   }
   // In der Testphase sind alle offen. Eine Linse mit ab bleibt zu, bis die Tat getan ist
-  const P = H.neu(1); assert.deepEqual(Ln.LISTE, ['bannlinse', 'strudellinse', 'seelenlinse', 'berstlinse', 'siegellinse', 'glutlinse', 'vergeltungslinse']); assert.deepEqual(Ln.offen(P), Ln.LISTE);
+  const P = H.neu(1); assert.deepEqual(Ln.LISTE, ['bannlinse', 'strudellinse', 'seelenlinse', 'berstlinse', 'siegellinse', 'glutlinse', 'vergeltungslinse', 'zeitlinse', 'querschlaegerlinse', 'jagdlinse', 'fadenlinse', 'schattenlinse', 'erntelinse', 'risslinse', 'rankenlinse', 'katalyselinse', 'essenzlinse', 'elementlinse']); assert.deepEqual(Ln.offen(P), Ln.LISTE);
   Ln.LINSEN.glutlinse.ab = ['steine', 40, 'Hebe 40 rote Steine auf']; try { P.bilanz.steine = 39; assert.ok(!Ln.offen(P).includes('glutlinse')); P.bilanz.steine++; assert.ok(Ln.offen(P).includes('glutlinse')); } finally { delete Ln.LINSEN.glutlinse.ab; }
 });
 
@@ -97,6 +97,11 @@ test('Jeder Wert der Zauberin wirkt irgendwo in den Regeln', () => {
   for (const k in ohne()) assert.match(code, new RegExp('\\bW\\.' + k + '\\b'), k);
 });
 
+test('Zum Testen: Talente gratis kosten nichts und bringen beim Zurücksetzen kein Gold, bezahlte schon. Alle Evolutionen zeigen ändert nichts am Entdecken', () => {
+  const P = H.neu(1); P.gold = 200; assert.ok(H.talentKaufen(P, 'leben')); const weg = 200 - P.gold; assert.ok(weg > 0); for (let i = 0; i < 9; i++) H.talentKaufen(P, 'leben', true); assert.ok(H.talentKaufen(P, 'wiederkehr', true)); assert.equal(P.gold, 200 - weg); assert.equal(P.talente.leben, Ta.TALENTE.leben.raenge || Ta.TALENTE.leben.preise.length); assert.ok(!H.talentKaufen(P, 'leben', true), 'voll ist voll');
+  assert.equal(H.talentWert(P), weg); assert.equal(H.talenteZurueck(P), weg); assert.deepEqual([P.gold, P.talente, P.geschenkt], [200, {}, 0]); assert.ok(!H.talentKaufen(H.neu(1), 'leben'), 'ohne den Schalter kostet es weiter');
+  const st = G.Stand.neu(1); st.profil.entdeckt.sternenfall = true; assert.deepEqual(['sternenfall', 'prisma'].map(e => !!H.kennt(st, e)), [true, false]); st.optionen.evolutionen = true; assert.ok(Zb.EVOLISTE.every(e => H.kennt(st, e))); assert.deepEqual(st.profil.entdeckt, { sternenfall: true }); st.optionen.evolutionen = false; assert.ok(!H.kennt(st, 'prisma'));
+});
 test('Talente zurücksetzen: alle auf einmal, das ganze Gold kommt wieder', () => {
   const P = H.neu(3), leer = JSON.stringify(H.werte(P)); P.gold = 100000; for (const id of Ta.LISTE) for (let r = 0; r < Ta.TALENTE[id].preise.length; r++) assert.ok(H.talentKaufen(P, id));
   const weg = 100000 - P.gold; assert.ok(weg > 0); assert.equal(H.talentWert(P), weg); assert.equal(H.talenteZurueck(P), weg); assert.equal(P.gold, 100000); assert.deepEqual(P.talente, {}); assert.equal(JSON.stringify(H.werte(P)), leer); assert.equal(H.talenteZurueck(P), 0); assert.equal(P.gold, 100000);

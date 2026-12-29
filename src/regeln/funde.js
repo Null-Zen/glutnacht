@@ -9,7 +9,7 @@
   };
   const SEGENSDAUER = 25;
   const GOLD = { truhe: [30, 50], gabe: 60, sieg: 200, entdeckt: 50 };
-  const FUNDARTEN = ['glut', 'gold', 'trank', 'sog'];
+  const FUNDARTEN = ['glut', 'gold', 'trank', 'sog', 'seele'];   // seele: nur mit der Erntelinse, von nennt ihren Zauber
   const FUNDE = { gold: 0.0125, trank: 0.0055, sog: 0.001 };   // Chance je besiegtem Gegner
   const ERSTES = 40;         // der wievielte Gegner sicher Gold fallen lässt, damit keine Nacht leer ausgeht
   // So viel Glut braucht der nächste Aufstieg. Die Zauber gehen bis Stufe 10, darum sind es 28 % weniger als zu der Zeit, als sie bis 8 gingen
@@ -81,7 +81,7 @@
     else if (r - FUNDE.sog * glueck < 0) fund(S, 'sog', e.x, e.y);
   }
 
-  const heranziehen = S => { for (const g of S.funde) if ((g.art === 'glut' || g.art === 'gold') && !g.zu) g.zu = 200; };
+  const heranziehen = S => { for (const g of S.funde) if ((g.art === 'glut' || g.art === 'gold' || g.art === 'seele') && !g.zu) g.zu = 200; };
   const heilen = (S, n) => { S.leben = Math.min(S.W.leben, S.leben + n); };
   // bild: der freie Teil des Bildes, siehe BILD
   function sammeln(S, ev, bild) {
@@ -100,6 +100,7 @@
       if (f.art === 'glut') { const n = f.n * (1 + W.erfahrung) * (S.segen.fuelle ? 2 : 1); S.erf += n; if (f.rot) S.steine++; Linsen.aufgesammelt(S); ev.push({ a: 'glut', rot: f.rot ? f.groesse : 0, n, x: S.x, y: S.y }); }
       else if (f.art === 'gold') { const n = lohn(S, f.n); S.gold += n; ev.push({ a: 'gold', n, x: S.x, y: S.y }); }
       else if (f.art === 'trank') { const n = W.leben * 0.25; heilen(S, n); ev.push({ a: 'trank', n: Math.round(n), x: S.x, y: S.y }); }
+      else if (f.art === 'seele') Linsen.geerntet(S, f, ev);
       else { heranziehen(S); ev.push({ a: 'sog' }); }
     }
     S.funde = S.funde.filter(f => !f.weg);

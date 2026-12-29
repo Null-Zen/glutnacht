@@ -98,19 +98,25 @@
     e.sx = dx / d * k; e.sy = dy / d * k;
   }
 
-  // von: Grundzauber oder „vergeltung“, w: Werte des Zaubers. mehr: { mal: Teil des Schadens, farbe: Element für die Anzeige, wirkt: andere Wirkungen, nach: löst nichts weiter aus, x, y: Mitte für den Rückstoß }
-  function treffen(S, e, von, w, ev, mehr) { const m = mehr || {}; schaden(S, e, w.schaden * (m.mal || 1), von, ev, m, w); }
+  // von: Grundzauber oder „vergeltung“, w: Werte des Zaubers. mehr: { mal: Teil des Schadens, farbe: Element für die Anzeige, wirkt: andere Wirkungen, nach: löst nichts weiter aus, x, y: Mitte für den Rückstoß,
+  // bringt: was es trotz nach anrichtet, faden: über einen Lichtfaden mitgefühlt, kein eigener Treffer mehr }
+  function treffen(S, e, von, w, ev, mehr) { const m = mehr || {}; schaden(S, e, w.schaden * (m.mal || 1) * G.Linsen.reife(S, von, w), von, ev, m, w); }
   function schaden(S, e, menge, von, ev, m, werte) {
     if (e.leben <= 0) return;
-    if (S.segen.wut) menge *= 1.5;
-    const krit = Z.chance(S, S.W.krit); if (krit) menge *= VOLLTREFFER;
-    S.schadenNach[von] = (S.schadenNach[von] || 0) + Math.min(menge, e.leben);
+    const L = G.Linsen, Z0 = G.Zauber.ZAUBER[von], farbe = m.farbe || (Z0 ? Z0.element : 'vergeltung'); let krit = false;
+    if (!m.faden) {
+      if (S.segen.wut) menge *= 1.5;
+      krit = Z.chance(S, S.W.krit); if (krit) menge *= VOLLTREFFER;
+      menge = L.haerter(S, e, menge, von, farbe, werte, m, ev);
+    }
+    const kommt = Math.min(menge, e.leben); S.schadenNach[von] = (S.schadenNach[von] || 0) + kommt;
     e.leben -= menge; e.wund = 3; if (e.leben <= 0) e.von = von;
-    const Zb = G.Zauber, farbe = m.farbe || (Zb.ZAUBER[von] ? Zb.ZAUBER[von].element : 'vergeltung');
-    ev.push({ a: 'schaden', x: e.x, y: e.y - e.r, n: Math.max(1, Math.round(menge)), k: krit, farbe });
-    const w = m.wirkt || werte;
-    if (w && !m.nach) wirken(S, e, menge, w, von, ev, m);
-    if (werte && werte.siegel && !m.nach) G.Linsen.siegeln(S, e, menge, werte, von, ev);
+    ev.push({ a: 'schaden', x: e.x, y: e.y - e.r, n: Math.max(1, Math.round(menge)), k: krit, farbe, leise: !!m.faden });
+    if (e.faden && !m.faden) L.mitfuehlen(S, e, kommt, ev);
+    const w = m.bringt || m.wirkt || werte;
+    if (w && (!m.nach || m.bringt)) wirken(S, e, menge, w, von, ev, m);
+    if (Z0) L.faerben(S, e, von, farbe, werte, m, ev);
+    if (werte && werte.siegel && !m.nach) L.siegeln(S, e, menge, werte, von, ev);
   }
   // Was ein Treffer außer Schaden anrichtet
   function wirken(S, e, menge, w, von, ev, m) {

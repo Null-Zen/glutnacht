@@ -37,6 +37,7 @@
     const S = stand.nacht, alt = S.W && S.W.leben, W = S.W = Heldin.werte(stand.profil);
     W.zauber = {}; W.geist = {}; W.gegner = G.Regler.werte(stand.regler);
     for (const id of LISTE) if (S.raenge[id]) { W.zauber[id] = Karten.zauberwerte(S, W, id); W.geist[id] = Linsen.geistwerte(id, S.raenge[id], W); }
+    W.farbig = Object.values(W.zauber).some(w => w.katalyse || w.essenz);   // nur dann färben Treffer die Gegner
     if (alt && W.leben > alt) S.leben += W.leben - alt;
     S.leben = Math.min(S.leben, W.leben); if (!S.raenge.eispanzer) S.panzer = 0;
   }
@@ -74,13 +75,15 @@
     const x = ring.x + Math.cos(e.ring) * ring.r - e.x, y = ring.y + Math.sin(e.ring) * ring.r - e.y, d = laenge(x, y), v = Math.min(RING.tempo, d / DT);
     return d < 0.01 ? [0, 0] : [x / d * v, y / d * v];
   }
+  // Geradewegs auf einen Schatten der Schattenlinse zu, bis er dicht davor steht
+  function herbei(e, p) { const dx = p.x - e.x, dy = p.y - e.y, d = laenge(dx, dy) || 1; return d < e.r + 14 ? [0, 0] : [dx / d * e.v, dy / d * e.v]; }
   function gegnerZiehen(S, ev) {
     const steht = e => !!S.regie.ring && e.ring !== undefined;   // gehört zu einem Kreis, der noch hält
     const mittel = {
       schiessen(e, w, v, mal) { if (S.feind.length < 24) S.feind.push({ x: e.x, y: e.y, ax: e.x, ay: e.y, vx: Math.cos(w) * v, vy: Math.sin(w) * v, s: kraft(e) * mal, rest: 5, von: quelle(e, 'dorn') }); },
       rufen(art, x, y) { gegnerNeu(S, art, x, y); }
     };
-    const n = S.gegner.length;
+    const n = S.gegner.length, bremst = Linsen.zonen(S), lockt = Linsen.lockt(S);
     let kalt = false, hieb = null, wucht = 0;
     for (let i = 0; i < n; i++) {
       const e = S.gegner[i];
@@ -97,10 +100,11 @@
       else if (!haelt(e)) {
         let f = 1;
         if (e.lang > 0) { e.lang -= DT; f = F.LANGSAM; }
-        const [vx, vy] = steht(e) ? einreihen(e, S.regie.ring) : G.KI.gegner[e.art](S, e, DT, mittel);
+        const zeit = bremst ? bremst(e) : 1, zu = lockt && !steht(e) ? lockt(e) : null; f *= zeit;   // in Blase und Rosenbusch vergeht für ihn weniger Zeit. zu: der Schatten, der ihn anlockt
+        const [vx, vy] = steht(e) ? einreihen(e, S.regie.ring) : zu ? herbei(e, zu) : G.KI.gegner[e.art](S, e, DT * zeit, mittel);
         e.x += vx * f * DT; e.y += vy * f * DT;
         // Dornige Anführer werfen nach sichtbarem Ausholen drei Dornen im Fächer auf die Zauberin. Fliegt schon genug, warten sie
-        if (e.elite === 'dornig') { const T = S.W.gegner.anfuehrer.dornen; e.tt += DT; if (e.tt > T && S.feind.length >= 4) e.tt = T - 1.5; if (e.tt > T) { e.tt = 0; if (d < 450) for (let k = -1; k < 2; k++) mittel.schiessen(e, Math.atan2(dy, dx) + k * 0.35, 125, 0.6); } }
+        if (e.elite === 'dornig') { const T = S.W.gegner.anfuehrer.dornen; e.tt += DT * zeit; if (e.tt > T && S.feind.length >= 4) e.tt = T - 1.5; if (e.tt > T) { e.tt = 0; if (d < 450) for (let k = -1; k < 2; k++) mittel.schiessen(e, Math.atan2(dy, dx) + k * 0.35, 125, 0.6); } }
         if (e.elite === 'eisig' && d < 138) kalt = true;
       }
       // Zu weit abgehängt: auf der anderen Seite wieder auftauchen, Anführer und Wächter ein Stück näher
@@ -126,9 +130,10 @@
     F.auseinander(S, n);
   }
   function feindeFliegen(S, ev) {
+    const bremst = Linsen.zonen(S);
     for (const p of S.feind) {
-      p.ax = p.x; p.ay = p.y;
-      p.x += p.vx * DT; p.y += p.vy * DT; p.rest -= DT;
+      p.ax = p.x; p.ay = p.y; const t = DT * (bremst ? bremst(p, true) : 1);
+      p.x += p.vx * t; p.y += p.vy * t; p.rest -= t;
       if ((p.x - S.x) ** 2 + (p.y - S.y) ** 2 < TREFFER ** 2) { p.rest = 0; verletzen(S, p.s, p.von, null, ev); }
     }
     S.feind = S.feind.filter(p => p.rest > 0);
@@ -159,7 +164,7 @@
   function gestorben(stand, e, ev) {
     const S = stand.nacht; S.besiegt++;
     ev.push({ a: 'tod', art: e.art, x: e.x, y: e.y, r: e.r, elite: !!e.elite, waechter: !!e.waechter });
-    F.ueberspringen(S, e, ev); Wirken.zerspringen(S, e, ev); Linsen.beseelen(S, e, ev); Linsen.bersten(S, e);
+    F.ueberspringen(S, e, ev); Wirken.zerspringen(S, e, ev); Linsen.gefallen(S, e, ev);
     if (e.art === 'engel') ende(stand, true, ev); else Funde.hinterlassen(S, e, ev);
   }
 

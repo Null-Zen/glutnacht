@@ -22,16 +22,16 @@ test('Leer, kaputt oder fremd ergibt einen neuen Stand', () => {
 test('Stände aus der Zeit vor den neuen Zaubern beginnen von vorn, nur die Einstellungen bleiben', () => {
   for (let v = 1; v < Stand.NEUANFANG; v++) {
     const alt = { version: v, profil: { gold: 900, stufe: 12, rucksack: [{ nr: 1 }], wege: { zunder: true }, talente: { leben: 3 } }, nacht: { karten: { funken: 3 }, gegner: [] }, optionen: { ton: false, zahlen: true, verwerten: 2 } };
-    const { stand, meldung, von } = Stand.lesen(JSON.stringify(alt), 1); assert.equal(meldung, 'neuanfang'); assert.equal(von, v); assert.deepEqual(stand.profil, G.Heldin.neu(1)); assert.equal(stand.nacht, null); assert.deepEqual(stand.optionen, { ton: false, zahlen: true, akku: false }); assert.equal(Stand.lesen(Stand.schreiben(stand), 1).meldung, '', 'der Hinweis kommt nur einmal');
+    const { stand, meldung, von } = Stand.lesen(JSON.stringify(alt), 1); assert.equal(meldung, 'neuanfang'); assert.equal(von, v); assert.deepEqual(stand.profil, G.Heldin.neu(1)); assert.equal(stand.nacht, null); assert.deepEqual(stand.optionen, { ton: false, zahlen: true, akku: false, evolutionen: false, gratis: false }); assert.equal(Stand.lesen(Stand.schreiben(stand), 1).meldung, '', 'der Hinweis kommt nur einmal');
   }
   for (let v = Stand.NEUANFANG; v < Stand.VERSION; v++) assert.equal(typeof Stand.UMWANDELN[v], 'function', 'Version ' + v);
 });
 
 test('Versionen 12 bis 16: Gold, Talente und Zählungen bleiben. Was es von den alten Wegen als Evolution noch gibt, bleibt entdeckt. Die angefangene Nacht ist vorbei', () => {
   for (let v = 12; v <= 16; v++) {
-    const alt = { version: v, profil: { zufall: 7, gold: 321, talente: { leben: 2, geschosse: 1 }, wege: { sternenfall: true, prisma: true, klingenkranz: true, gnadenquell: true, mondsichel: true }, beginn: 'lichtstrahl', grad: 1, freierGrad: 1, bilanz: { naechte: 9, siege: 1, besiegt: 5000, laengste: 400 } }, nacht: { v: 3, gegner: [{ elite: 'zaeh' }], raenge: { lichtstrahl: 3 } }, optionen: { ton: false, zahlen: true, akku: true } };
+    const alt = { version: v, profil: { zufall: 7, gold: 321, talente: { leben: 2, geschosse: 1 }, wege: { sternenfall: true, prisma: true, klingenkranz: true, gnadenquell: true, mondsichel: true }, beginn: 'lichtstrahl', grad: 1, freierGrad: 1, bilanz: { naechte: 9, siege: 1, besiegt: 5000, laengste: 400 } }, nacht: { v: 3, gegner: [{ elite: 'zaeh' }], raenge: { lichtstrahl: 3 } }, optionen: { ton: false, zahlen: true, akku: true, evolutionen: false, gratis: false } };
     const { stand, meldung, von } = Stand.lesen(JSON.stringify(alt), 1), P = stand.profil; assert.equal(meldung, 'umbau'); assert.equal(von, v); assert.equal(stand.version, Stand.VERSION); assert.equal(stand.nacht, null);
-    assert.deepEqual([P.gold, P.talente, P.grad, P.beginn, P.bilanz.naechte, P.bilanz.waechter, P.bilanz.steine], [321, { leben: 2, geschosse: 1 }, 1, '', 9, 0, 0]); assert.deepEqual(P.entdeckt, { sternenfall: true, klingenmuehle: true, gral: true }); assert.ok(!('wege' in P)); assert.deepEqual(stand.optionen, { ton: false, zahlen: true, akku: true });
+    assert.deepEqual([P.gold, P.talente, P.grad, P.beginn, P.bilanz.naechte, P.bilanz.waechter, P.bilanz.steine], [321, { leben: 2, geschosse: 1 }, 1, '', 9, 0, 0]); assert.deepEqual(P.entdeckt, { sternenfall: true, klingenmuehle: true, gral: true }); assert.ok(!('wege' in P)); assert.deepEqual(stand.optionen, { ton: false, zahlen: true, akku: true, evolutionen: false, gratis: false });
     assert.equal(Stand.lesen(Stand.schreiben(stand), 1).meldung, '', 'der Hinweis kommt nur einmal'); N.neu(stand, 3, 'sonnenuhr'); assert.deepEqual(stand.nacht.raenge, { sonnenuhr: 1 });
   }
   for (const p of [null, 5, {}, { wege: 3 }, { wege: { sternenfall: 'x' } }]) assert.deepEqual(Stand.lesen(JSON.stringify({ version: 16, profil: p }), 1).stand.profil.entdeckt, {});
@@ -163,4 +163,11 @@ test('3.000 zufällig beschädigte Stände: Laden stürzt nie ab, danach ist imm
     }
   }
   assert.ok(gescheitert < 30, 'gescheiterte Nächte: ' + gescheitert);
+});
+test('Version 33: Die Schalter zum Testen sind aus, nichts ist geschenkt. Was die elf neuen Linsen im Feld lassen, übersteht das Speichern, Unfug nicht', () => {
+  const s = Stand.neu(4), S = N.neu(s, 1, 'feuerball'); s.version = 33; delete s.optionen.gratis; delete s.optionen.evolutionen; delete s.profil.geschenkt; s.profil.talente.leben = 2; const lesen = () => { const r = Stand.lesen(Stand.schreiben(s), 1); assert.equal(r.meldung, ''); return r.stand; };
+  let a = lesen(); assert.equal(a.version, Stand.VERSION); assert.deepEqual([a.optionen.gratis, a.optionen.evolutionen, a.profil.geschenkt, a.profil.talente.leben], [false, false, 0, 2]); assert.ok(a.nacht);
+  s.version = Stand.VERSION; Object.assign(s.optionen, { gratis: true, evolutionen: true }); s.profil.geschenkt = 90; const e = N.gegnerNeu(S, 'gargoyle', 90, 0); Object.assign(e, { farben: { eis: 50 }, anfaellig: { feuer: 60 }, faden: 7 }); S.funde.push({ art: 'seele', x: 9, y: 0, ax: 9, ay: 0, zu: 0, n: 5, von: 'feuerball' }); S.linse.feuerball = 'erntelinse'; S.ladung.feuerball = 12;
+  a = lesen(); assert.deepEqual([a.optionen.gratis, a.optionen.evolutionen, a.profil.geschenkt, a.nacht.ladung.feuerball], [true, true, 90, 12]); assert.deepEqual([a.nacht.gegner[0].farben, a.nacht.gegner[0].anfaellig, a.nacht.gegner[0].faden, a.nacht.funde[0].von], [{ eis: 50 }, { feuer: 60 }, 7, 'feuerball']);
+  for (const [was, falsch] of [['farben', { quatsch: 5 }], ['farben', 5], ['anfaellig', { feuer: 'x' }], ['faden', 'x']]) { const gut = e[was]; e[was] = falsch; assert.equal(Stand.lesen(Stand.schreiben(s), 1).stand.nacht, null, was); e[was] = gut; } S.funde[0].von = 'quatsch'; assert.equal(Stand.lesen(Stand.schreiben(s), 1).stand.nacht, null);
 });

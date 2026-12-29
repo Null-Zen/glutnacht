@@ -75,6 +75,62 @@
       let id = '', n = 0; for (const k in e.siegel) if (e.siegel[k][0] > n) { id = k; n = e.siegel[k][0]; } if (!n) return;
       const g = siegelgroesse(e); stDreh(siegelbild(G.Zauber.ZAUBER[id].element, n), x, y, 0, g, g);
     }
+    // Zeitlinse: ein Zifferblatt aus dünnem Glas, zwölf Stunden am Rand. Die Zeiger malt blase
+    const zifferblatt = f => vorrat('zifferblatt' + f, 212, 212, x => {
+      x.globalAlpha = 0.2; x.fillStyle = FENSTERLICHT[f]; x.beginPath(); x.arc(0, 0, 97, 0, VOLL); x.fill(); x.globalAlpha = 0.9; scheiben(x, 90, 99, 48, SPLITTER[f].concat('#fff8e0'), 0, 2.2);
+      for (let i = 0; i < 12; i++) { x.save(); x.rotate(i / 12 * VOLL); const l = i % 3 ? 10 : 19; vieleck(x, [[86, -2.6], [86, 2.6], [86 - l, 1.6], [86 - l, -1.6]]); x.fillStyle = '#fff8e0'; x.strokeStyle = BLEI; x.lineWidth = 3; x.stroke(); x.fill(); x.restore(); }
+    });
+    const zeigerbild = (f, lang) => vorrat('uhrzeiger' + f + lang, 200, 30, x => { vieleck(x, [[-12, 0], [0, -5], [lang, 0], [0, 5]]); x.strokeStyle = BLEI; x.lineWidth = 5; x.stroke(); x.fillStyle = lang > 60 ? '#fff8e0' : FENSTERLICHT[f]; x.fill(); });
+    // Querschlägerlinse: eine Murmel aus Glas, darin windet sich ein buntes Band. Umkreis 100
+    const murmel = f => vorrat('murmel' + f, 216, 216, x => {
+      x.fillStyle = BLEI; x.beginPath(); x.arc(0, 0, 100, 0, VOLL); x.fill(); x.save(); x.beginPath(); x.arc(0, 0, 86, 0, VOLL); x.clip(); x.fillStyle = '#e8f6ff'; x.fillRect(-90, -90, 180, 180);
+      [FENSTERLICHT[f], '#ffffff', SPLITTER[f][2], '#ffcf45'].forEach((c, i) => { x.strokeStyle = c; x.lineWidth = 34; x.beginPath(); x.moveTo(-100, -70 + i * 38); x.bezierCurveTo(-30, -130 + i * 38, 30, 20 + i * 38, 100, -50 + i * 38); x.stroke(); });
+      x.restore(); x.fillStyle = '#ffffffd0'; x.beginPath(); x.ellipse(-34, -42, 24, 14, -0.7, 0, VOLL); x.fill();
+    });
+    // Jagdlinse: ein Stern aus Licht, und wie er am Ziel zerspringt
+    // Stern mit n Zacken, jede aus einer hellen und einer dunklen Hälfte
+    const zackenstern = (x, ri, ra, n, hell, dunkel, dreh) => { for (let i = 0; i < n; i++) { const a = i / n * VOLL + (dreh || 0), b = Math.PI / n, p = (r, w) => [Math.cos(w) * r, Math.sin(w) * r]; for (const [s, c] of [[-1, hell], [1, dunkel]]) { vieleck(x, [[0, 0], p(ri, a + s * b), p(ra, a)]); x.fillStyle = c; x.fill(); x.strokeStyle = BLEI; x.lineWidth = 3; x.stroke(); } } };
+    const lichtstern = f => vorrat('lichtstern' + f, 216, 216, x => { zackenstern(x, 42, 98, 4, FENSTERLICHT[f], SPLITTER[f][1], 0.785); zackenstern(x, 38, 99, 4, '#fffbe6', '#ffe08a'); x.beginPath(); x.arc(0, 0, 25, 0, VOLL); x.fillStyle = '#ffffff'; x.fill(); x.strokeStyle = BLEI; x.lineWidth = 5; x.stroke(); });
+    const sternbruch = f => vorrat('sternbruch' + f, 212, 212, x => { zackenstern(x, 60, 99, 8, FENSTERLICHT[f], SPLITTER[f][1], 0.393); zackenstern(x, 44, 90, 8, '#fffbe6', '#ffe08a'); x.beginPath(); x.arc(0, 0, 26, 0, VOLL); x.fillStyle = '#ffffff'; x.fill(); x.strokeStyle = BLEI; x.lineWidth = 3; x.stroke(); });
+    // Schattenlinse: die dunkle Gestalt des Besiegten mit einem Rand in der Farbe des Elements, und die Splitter, in die sie zerspringt
+    const schattenbild = (art, f) => { const s = B[art]; return vorrat('schatten' + art + f, s.w + 8, s.h + 8, x => {
+      for (const [farbe, d] of [[FENSTERLICHT[f], 2.6], ['#171028', 0]]) for (let i = 0; i < (d ? 12 : 1); i++) {
+        const c = document.createElement('canvas'); c.width = s.c.width; c.height = s.c.height; const y = c.getContext('2d'); y.drawImage(s.c, 0, 0); y.globalCompositeOperation = 'source-atop'; y.globalAlpha = d ? 1 : 0.86; y.fillStyle = farbe; y.fillRect(0, 0, c.width, c.height);
+        if (d) { for (let k = 0; k < 12; k++) x.drawImage(c, -s.w / 2 + Math.cos(k / 12 * VOLL) * d, -s.h / 2 + Math.sin(k / 12 * VOLL) * d, s.w, s.h); break; } x.drawImage(c, -s.w / 2, -s.h / 2, s.w, s.h);
+      }
+    }); };
+    const schattenbruch = f => vorrat('schattenbruch' + f, 212, 212, x => {   // dunkle Scherben, die nach außen fliegen, dazwischen Splitter in der Farbe des Elements
+      const stueck = (a, r, l, b, c) => { const p = (q, s) => [Math.cos(a) * (r + q) - Math.sin(a) * s, Math.sin(a) * (r + q) + Math.cos(a) * s]; vieleck(x, [p(-l, b * 0.3), p(-l * 0.2, -b), p(l, 0), p(l * 0.1, b)]); x.fillStyle = c; x.fill(); x.strokeStyle = BLEI; x.lineWidth = 3; x.stroke(); };
+      for (let i = 0; i < 11; i++) { const a = i / 11 * VOLL; stueck(a, 74, 24, 13, ['#3a2b5e', '#5a478c', '#2a2047'][i % 3]); stueck(a + 0.286, 52, 15, 7, i % 2 ? FENSTERLICHT[f] : '#6f5aa8'); } for (let i = 0; i < 6; i++) stueck(i / 6 * VOLL + 0.2, 24, 15, 10, ['#5a478c', '#3a2b5e'][i % 2]);
+    });
+    // Risslinse: Sprünge im Boden, von der Mitte aus verzweigt, und die Platten, die danach hochbrechen
+    const sprungnetz = f => vorrat('sprungnetz' + f, 212, 212, x => {
+      const n = 9, ort = (i, k) => { const a = ((i % n) + 0.3 * Math.sin(i % n * 7.3) + 0.16 * Math.sin((i % n) * 3.1 + k * 2.4)) / n * VOLL, r = [0, 26, 52, 76, 98][k] * (k && k < 4 ? 1 + 0.14 * Math.sin((i % n) * 5 + k) : 1); return [Math.cos(a) * r, Math.sin(a) * r]; }, wege = [];
+      for (let i = 0; i < n; i++) { wege.push([0, 1, 2, 3, 4].map(k => ort(i, k))); for (const k of [1, 2, 3]) if ((i * 2 + k) % 3) wege.push([ort(i, k), ort(i + 1, k)]); }
+      for (const [c, d] of [[BLEI, 7], [FENSTERLICHT[f], 3.4], ['#fff8e0', 1.3]]) { x.strokeStyle = c; x.lineWidth = d; for (const l of wege) { x.beginPath(); l.forEach(([a, b]) => x.lineTo(a, b)); x.stroke(); } }
+    });
+    const platten = f => vorrat('platten' + f, 212, 212, x => {
+      let s = 4711; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, p = (q, a) => [Math.cos(a) * q, Math.sin(a) * q]; x.strokeStyle = BLEI; x.lineWidth = 3;
+      for (const [r0, r1, n] of [[58, 98, 11], [14, 55, 7]]) for (let i = 0; i < n; i++) { const a = i / n * VOLL + r0, b = a + VOLL / n * 0.86, m = (a + b) / 2, k = r() * 10; vieleck(x, [p(r0 + k, a), p(r1 - r() * 10, a + 0.05), p(r1, m), p(r1 - r() * 14, b), p(r0 + k * 0.5, b)]); x.fillStyle = i % 3 === 2 ? FENSTERLICHT[f] : ['#5b6580', '#474f69', '#6d7896'][Math.floor(r() * 3)]; x.fill(); x.stroke(); }
+    });
+    // Rankenlinse: gläserne Dornenranken winden sich hinaus, darauf Rosen in der Farbe des Elements
+    const rosenbusch = f => vorrat('rosenbusch' + f, 216, 216, x => {
+      x.globalAlpha = 0.42; x.fillStyle = '#12593a'; x.beginPath(); x.arc(0, 0, 97, 0, VOLL); x.fill(); x.globalAlpha = 1; const ort = (i, u) => { const a = i / 7 * VOLL + u * 1.5 + 0.12 * Math.sin(i * 5), r = 12 + 84 * u; return [Math.cos(a) * r, Math.sin(a) * r, a]; };
+      const blatt = (a, b, w, g, c) => { const p = (q, s) => [a + Math.cos(w) * q * g - Math.sin(w) * s * g, b + Math.sin(w) * q * g + Math.cos(w) * s * g]; vieleck(x, [p(0, 0), p(8, -5.5), p(19, 0), p(8, 5.5)]); x.fillStyle = c; x.strokeStyle = BLEI; x.lineWidth = 2.4; x.fill(); x.stroke(); };
+      for (let i = 0; i < 7; i++) for (const [u, s] of [[0.2, 1], [0.42, -1], [0.62, 1], [0.8, -1], [0.9, 1]]) { const [a, b, w] = ort(i, u); blatt(a, b, w + s * 0.95, 1 + 0.3 * u, ['#3fae66', '#23804a', '#6fcf7c'][(i + Math.round(u * 10)) % 3]); }
+      for (const [c, d] of [[BLEI, 9], ['#2f9e5c', 4.6], ['#9be8a0', 1.4]]) { x.strokeStyle = c; x.lineWidth = d; for (let i = 0; i < 7; i++) { x.beginPath(); for (let u = 0; u <= 1.001; u += 0.1) { const [a, b] = ort(i, u); x.lineTo(a, b); } x.stroke(); } }
+      x.lineWidth = 2; x.strokeStyle = BLEI; for (let i = 0; i < 7; i++) for (const u of [0.35, 0.6, 0.82]) { const [a, b, w] = ort(i, u), k = u === 0.6 ? 1 : -1, n = w + k * 1.1; vieleck(x, [[a + Math.cos(w + 1.6) * 4, b + Math.sin(w + 1.6) * 4], [a + Math.cos(n) * 13, b + Math.sin(n) * 13], [a - Math.cos(w + 1.6) * 4, b - Math.sin(w + 1.6) * 4]]); x.fillStyle = '#d9ffd0'; x.fill(); x.stroke(); }
+      const rose = (a, b, g) => { x.save(); x.translate(a, b); x.scale(g, g); scheiben(x, 5, 12, 5, SPLITTER[f], a, 2); scheiben(x, 0.5, 6, 3, ['#fff8e0', SPLITTER[f][0]], b, 1.6); x.restore(); };
+      for (let i = 0; i < 7; i++) { const [a, b] = ort(i, 0.94); rose(a, b, 1.15); const [c, d] = ort(i, 0.5); if (i % 2) rose(c, d, 0.95); } rose(0, 0, 1.4);
+    });
+    // Farbpunkte der Katalyselinse und der Essenzlinse, und der Winkel, der zeigt, dass jemand mehr Schaden nimmt
+    const farbpunkt = f => vorrat('farbpunkt' + f, 14, 14, x => { x.beginPath(); x.arc(0, 0, 4.6, 0, VOLL); x.fillStyle = FENSTERLICHT[f]; x.fill(); x.strokeStyle = BLEI; x.lineWidth = 2; x.stroke(); x.fillStyle = '#ffffffc0'; x.beginPath(); x.arc(-1.4, -1.5, 1.3, 0, VOLL); x.fill(); });
+    const offen = f => vorrat('offen' + f, 22, 18, x => { for (const [c, d] of [[BLEI, 6.4], [FENSTERLICHT[f], 3]]) { x.strokeStyle = c; x.lineWidth = d; for (const y of [-4, 2]) { x.beginPath(); x.moveTo(-6, y - 1.5); x.lineTo(0, y + 3.5); x.lineTo(6, y - 1.5); x.stroke(); } } });
+    // x: Mitte der Figur, y: knapp über ihrem Kopf
+    function marken(S, e, x, y) {
+      const l = Ln.farben(S, e), g = e.elite || e.art === 'engel' ? 1.5 : 1; l.forEach((f, i) => stDreh(farbpunkt(f), x + (i - (l.length - 1) / 2) * 9 * g, y, 0, g, g));
+      const a = e.anfaellig ? Object.keys(e.anfaellig).filter(f => e.anfaellig[f] > S.zeit) : []; a.forEach((f, i) => stDreh(offen(f), x + (i - (a.length - 1) / 2) * 14 * g, y - (l.length ? 11 * g : 1), 0, g * 0.85, g * 0.85));
+    }
     // Rosette, die bei einer Evolution unter der Zauberin aufblüht
     const rosette = f => vorrat('rosette' + f, 212, 212, x => { scheiben(x, 66, 98, 24, SPLITTER[f].concat('#ffcf45'), 0, 3.4); blaetter(x, 30, 72, 12, SPLITTER[f], 0.13, 0.95); scheiben(x, 12, 32, 12, GOLD, 0, 2.6); goldrand(x, 99); });
     // glühendes Glas unter den Flammen: unregelmäßige Scherben, damit eine Spur nicht wie eine Kette aus Rädern aussieht
@@ -244,6 +300,12 @@
         const x = p.folgt ? M.x : p.x, y = p.folgt ? M.y : p.y; if (!da(x, y, p.r)) return;
         const q = auftauchen(p, 4) * beginnen(p, 5), f = elementVon(p); flach(strudelbild(f), x, y, p.r * (0.7 + 0.3 * q), uhr * 5, (p.folgt ? 0.32 : 0.75) * q);
       },
+      blase(S, p, w, M, da) {   // die Zeiger gehen langsam, denn die Zeit darin tut es auch
+        if (!da(p.x, p.y, p.r)) return; const q = auftauchen(p, 4) * beginnen(p, 6), f = elementVon(p), r = p.r * (0.7 + 0.3 * q), k = r / 100; flach(zifferblatt(f), p.x, p.y, r, 0, 0.85 * q);
+        cx.globalAlpha = 0.9 * q; stDreh(zeigerbild(f, 72), p.x, p.y, uhr * 0.9 - 1.571, k, k); stDreh(zeigerbild(f, 46), p.x, p.y, uhr * 0.2, k, k);
+      },
+      riss(S, p, w, M, da) { if (!da(p.x, p.y, p.r)) return; const q = 1 - Math.max(0, p.rest / p.dauer); flach(sprungnetz(elementVon(p)), p.x, p.y, p.r * (0.35 + 0.65 * Math.min(1, q * 2.4)), p.x, 0.95); },   // springt schnell auf, dann wartet es
+      busch(S, p, w, M, da) { if (!da(p.x, p.y, p.r)) return; const q = auftauchen(p, 2.5) * beginnen(p, 3.5); flach(rosenbusch(elementVon(p)), p.x, p.y, p.r * (0.3 + 0.7 * q), p.x + (1 - q) * 0.8, 0.92 * q); },
       rad(S, p, w, M) {   // geht auf, dreht sich und verblasst, außer das nächste schließt direkt an. Zu sehen ist es erst außerhalb des Platzes der Zauberin
         const q = dabei(S, p, 4, 2), g = winkel(p, M.a), sonne = w.form === 'mittagssonne' && !p.klein; if (sonne && gleiche(S, p)[0] === p) flach(sonnenbild(), M.x, M.y, w.radius * (0.7 + 0.3 * (nahtlos.get(p) ? 1 : beginnen(p, 4))), -g * 0.5, 0.72 * nurEiner(S, p, 4, 2));
         for (let i = 0; i < w.anzahl; i++) band(M.x, M.y, g + i / w.anzahl * VOLL, p.klein ? 4 : platz + 13, w.radius * (sonne ? 0.8 : 1), sonne ? 7 : 9, sonne ? MITTAG : SONNE, 0.9 * q, false, !p.klein);
@@ -343,8 +405,32 @@
       }
     };
 
+    Object.assign(HOCH, {
+      schatten(S, p, w, M, da) {   // steht auf, wird angegriffen und zittert, kurz bevor er zerspringt
+        if (!da(p.x, p.y, 60)) return; const q = beginnen(p, 4), k = grenze(1 - p.rest / 0.5), s = schattenbild(B[p.bild] ? p.bild : 'daemon', elementVon(p)); cx.globalAlpha = 0.9 * Math.min(1, q * 2);
+        stDreh(s, p.x + k * 1.8 * Math.sin(uhr * 60), p.y + s.h * 0.5 * (1 - q), 0, 1.15 + 0.1 * k, Math.max(0.05, q) * (1.15 + 0.1 * k));
+      }
+    });
+
     // ---------- Über den Figuren ----------
     const OBEN = {
+      murmel(S, p, w, M, da) {
+        const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), k = p.r / 100, v = Math.hypot(p.vx, p.vy), f = elementVon(p); if (!da(x, y, 60)) return;
+        if (v > 1) { cx.globalAlpha = 0.5; cx.lineCap = 'round'; cx.strokeStyle = FENSTERLICHT[f]; cx.lineWidth = p.r * 1.1; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x - p.vx / v * p.r * 2.1, y - p.vy / v * p.r * 2.1); cx.stroke(); }
+        cx.globalAlpha = 1; stDreh(murmel(f), x, y, uhr * 9, k, k);
+      },
+      licht(S, p, w, M, da) {
+        const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), f = elementVon(p), g = p.r * 1.9 / 100; if (!da(x, y, 60)) return; const v = Math.hypot(p.vx, p.vy) || 1;
+        for (let i = 3; i > 0; i--) { cx.globalAlpha = 0.5 - i * 0.12; stDreh(lichtstern(f), x - p.vx / v * p.r * 0.95 * i, y - p.vy / v * p.r * 0.95 * i, uhr * 3 - i, g * (1 - i * 0.2), g * (1 - i * 0.2)); }
+        cx.globalAlpha = 1; const s = g * (1 + 0.08 * Math.sin(uhr * 11)); stDreh(lichtstern(f), x, y, uhr * 3, s, s);
+      },
+      faden(S, p, w, M) {   // immer golden, damit man ihn nicht für einen Blitz hält. Spannt sich reihum von einem zum nächsten und leuchtet auf, wenn einer getroffen wird
+        const l = S.gegner.filter(e => e.faden === p.bund && e.leben > 0).map(e => [zw(e, 'x', M.a), zw(e, 'y', M.a)]); if (l.length < 2) return; const mx = l.reduce((a, o) => a + o[0], 0) / l.length, my = l.reduce((a, o) => a + o[1], 0) / l.length; l.sort((a, b) => Math.atan2(a[1] - my, a[0] - mx) - Math.atan2(b[1] - my, b[0] - mx));
+        const q = auftauchen(p, 5) * beginnen(p, 7), hell = grenze(1 - (S.zeit - p.zuckt) / 6); cx.lineCap = cx.lineJoin = 'round';
+        const zug = () => { cx.beginPath(); l.forEach(([x, y], i) => { if (i === l.length - 1 && l.length < 3) return; const [a, b] = l[(i + 1) % l.length]; cx.moveTo(x, y); cx.quadraticCurveTo((x + a) / 2, (y + b) / 2 + 9 + 3 * Math.sin(uhr * 7 + i), a, b); }); cx.stroke(); };
+        for (const [c, d, a] of [[BLEI, 6, 0.75], ['#ffcf45', 3.4 + 1.6 * hell, 1], ['#fffbe6', 1.2 + 1.5 * hell, 0.7 + 0.3 * hell]]) { cx.strokeStyle = c; cx.lineWidth = d; cx.globalAlpha = a * q; zug(); }
+        for (const [x, y] of l) { cx.globalAlpha = q; cx.fillStyle = BLEI; cx.beginPath(); cx.arc(x, y, 6.6, 0, VOLL); cx.fill(); cx.fillStyle = hell > 0.4 ? '#ffffff' : '#ffe08a'; cx.beginPath(); cx.arc(x, y, 4.3, 0, VOLL); cx.fill(); }
+      },
       glutfunke(S, p, w, M, da) {
         if (!da(p.x, p.y, 40)) return; const f = G.Zauber.ZAUBER[p.id].element, dx = p.x - p.ax, dy = p.y - p.ay, a = Math.atan2(dy, dx), l = Math.min(34, 8 + Math.hypot(dx, dy) * 1.6);
         cx.globalAlpha = 0.85; cx.lineCap = 'round'; for (const [c, d] of [[FENSTERLICHT[f], 5], ['#fff8e0', 1.8]]) { cx.strokeStyle = c; cx.lineWidth = d; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(p.x - Math.cos(a) * l, p.y - Math.sin(a) * l); cx.stroke(); }
@@ -438,6 +524,22 @@
         const f = elementVon(e), b = siegelbild(f, Ln.SIEGEL), g = siegelgroesse(e); dazu(0.32, q => { const s = g * (1 + 1.5 * (1 - (1 - q) ** 2)); cx.globalAlpha = 1 - q * q; stDreh(b, e.x, e.y, q * 0.5, s, s); });
         splittern(e.x, e.y, SPLITTER[f], 5, 170, 7);
       },
+      prall(e) { splittern(e.x, e.y, SPLITTER[elementVon(e)].concat('#ffffff'), 3, 130, 5); },
+      murmel(e) {   // die Murmel zerplatzt in runde Stücke
+        const f = elementVon(e); dazu(0.32, q => { const k = 1 - (1 - q) ** 2; cx.globalAlpha = 0.95 * (1 - q * q); kreis(e.x, e.y, e.r * (0.25 + 0.7 * k), SPLITTER[f].concat('#ffffff'), 16, 1.3, q * 2); kreis(e.x, e.y, e.r * (0.1 + 0.4 * k), ['#ffffff', FENSTERLICHT[f]], 9, 1.1, -q); cx.globalAlpha = 1; }, true); splittern(e.x, e.y, SPLITTER[f].concat('#ffffff'), 8, 210, 7);
+      },
+      jagd(e) { const f = elementVon(e), b = sternbruch(f), auf = (a, ebene) => dazu(0.36, q => flach(b, e.x, e.y, e.r * (0.4 + 0.6 * Math.min(1, q * 4)), q * 0.35, a * (1 - q * q)), ebene); auf(0.95, true); auf(0.55, 'mitte'); splittern(e.x, e.y, SPLITTER[f].concat('#ffffff'), 9, 240, 7); },
+      schatten(e) { splittern(e.x, e.y, ['#241a3d', '#4a3a78'], 5, 90, 6); },
+      schattenbruch(e) { const f = elementVon(e), b = schattenbruch(f); dazu(0.42, q => flach(b, e.x, e.y, e.r * (0.3 + 0.7 * Math.min(1, q * 3)), q * 0.3, 0.9 * (1 - q * q)), true); splittern(e.x, e.y, ['#241a3d', '#4a3a78', FENSTERLICHT[f]], 12, 250, 8); },
+      aufbruch(e) { const f = elementVon(e), b = platten(f); dazu(0.36, q => { const k = Math.sin(Math.min(1, q * 1.6) * 3.14); flach(b, e.x, e.y - 9 * k, e.r * (0.94 + 0.08 * k), e.x, 0.95 * (1 - q ** 3)); }, true); splittern(e.x, e.y, ['#6d7896', SPLITTER[f][1]], 6, 190, 6); },
+      katalyse(e) {   // die Farbe zerspringt, von dort springen Tropfen zu den Nachbarn
+        const [a, b] = e.farben; splittern(e.x, e.y, [FENSTERLICHT[a], FENSTERLICHT[b || a], '#ffffff'], b ? 9 : 4, 170, 6);
+        dazu(0.22, q => { e.zu.forEach(([x, y], i) => e.farben.forEach((f, k) => { const s = k ? 1 : -1, px = e.x + (x - e.x) * q, py = e.y + (y - e.y) * q - Math.sin(q * 3.14) * (14 + 8 * s); cx.globalAlpha = 1 - q * q * 0.5; stDreh(farbpunkt(f), px + s * 4, py, 0, 1.7, 1.7); })); cx.globalAlpha = 1; });
+      },
+      essenz(e) {   // die Farben ziehen sich im Gegner zusammen und blitzen auf
+        const n = e.farben.length, R = e.r + 16; dazu(0.26, q => { const k = Math.min(1, q * 1.7); e.farben.forEach((f, i) => { const a = i / n * VOLL + q * 5; cx.globalAlpha = 1 - q * 0.5; stDreh(farbpunkt(f), e.x + Math.cos(a) * R * (1 - k), e.y + Math.sin(a) * R * (1 - k), 0, 1.5, 1.5); }); cx.globalAlpha = 1; });
+        dazu(0.4, q => { if (q > 0.35) { const k = (q - 0.35) / 0.65; cx.globalAlpha = 1 - k; stDreh(lichtstern(e.farben[0]), e.x, e.y, 0.4, R / 100 * (0.6 + k), R / 100 * (0.6 + k)); cx.globalAlpha = 1; } });
+      },
       glutfunke(e) { splittern(e.x, e.y, SPLITTER[elementVon(e)], 3, 120, 5); },
       gepanzert(e, S) { dazu(0.3, q => ruesten(S, S.x, S.y, 16 * q, 0.9 * (1 - q)), true); },   // die Rüstung hält etwas ab
       vergolten(e) { const b = vergeltungsbild(); dazu(0.45, q => flach(b, e.x, e.y, e.r * (0.25 + 0.75 * Math.min(1, q * 2.6)), q * 0.4, 0.95 * (1 - q * q)), true); splitterring(e.x, e.y, e.r * 1.15, ['#ff3b57', '#c21f45', '#ff8a9c'], 0.45, 16); },
@@ -451,6 +553,6 @@
         splitterring(S.x, S.y, 260, SPLITTER[e.element], 1, 46); splittern(S.x, S.y, SPLITTER[e.element].concat('#ffcf45'), 40, 330, 10); beben(7);
       }
     };
-    return { jetzt, malen, huelle, platzVon, flaeche, siegel, GRUND, UNTEN, BODEN, HOCH, OBEN, EREIGNIS, SCHEIN };
+    return { jetzt, malen, huelle, platzVon, flaeche, siegel, marken, GRUND, UNTEN, BODEN, HOCH, OBEN, EREIGNIS, SCHEIN };
   };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

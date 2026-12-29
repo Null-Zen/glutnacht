@@ -1,7 +1,7 @@
 // Spielstand: ein JSON-Objekt { version, profil, nacht, optionen, regler }. Lesen, prüfen, umwandeln.
 (function (G) {
   'use strict';
-  const VERSION = 33;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 34;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 4;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const NEUANFANG = 12;      // Stände aus älteren Versionen beginnen von vorn, nur ihre Einstellungen bleiben
   const UMBAU = 17;          // seitdem gibt es zwölf Zauber. Wer von davor kommt, erfährt es einmal
@@ -73,10 +73,12 @@
     31: s => s,   // neu ist nur, wie lange ein roter Stein schon nicht im Bild ist (fort). Fehlt es, zählt er von vorn
     32: s => {   // Der Feuersturm zieht auf einer Spirale um die Stelle, an der er entstand (mx, my). Wirbel von früher kennen sie nicht, sie leben nur drei Sekunden und verschwinden
       const S = s.nacht; if (objekt(S) && Array.isArray(S.wirkungen)) S.wirkungen = S.wirkungen.filter(p => !objekt(p) || p.art !== 'wirbel'); return s;
-    }
+    },
+    33: s => s   // neu sind elf Linsen und was sie im Feld lassen, die Schalter zum Testen und der Goldwert geschenkter Talente (geschenkt). Fehlt es, gilt der Vorgabewert
   };
 
-  const optionen = () => ({ ton: true, zahlen: true, akku: false });
+  // evolutionen und gratis gibt es nur, solange das Spiel entwickelt wird (vom Nutzer): alle Evolutionen zeigen, Talente umsonst
+  const optionen = () => ({ ton: true, zahlen: true, akku: false, evolutionen: false, gratis: false });
   const neu = seed => ({ version: VERSION, profil: Heldin.neu(seed), nacht: null, optionen: optionen(), regler: {} });
 
   const objekt = x => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -91,6 +93,7 @@
     P.grad = Math.floor(zahl(roh.grad, 0, 0, P.freierGrad));
     const talente = objekt(roh.talente) ? roh.talente : {}, entdeckt = objekt(roh.entdeckt) ? roh.entdeckt : {}, b = objekt(roh.bilanz) ? roh.bilanz : {};
     for (const id of Talente.LISTE) { const r = Math.floor(zahl(talente[id], 0, 0, Talente.TALENTE[id].preise.length)); if (r) P.talente[id] = r; }
+    P.geschenkt = Math.floor(zahl(roh.geschenkt, 0));
     for (const e of Zauber.EVOLISTE) if (entdeckt[e] === true) P.entdeckt[e] = true;
     P.beginn = kennt(Zauber.ZAUBER, roh.beginn) ? roh.beginn : '';
     for (const k in P.bilanz) P.bilanz[k] = Math.floor(zahl(b[k], 0));
@@ -121,9 +124,11 @@
     for (const k of ['gegner', 'feind', 'funde', 'orte', 'wirkungen']) if (S[k].length > 2000 || !S[k].every(e => objekt(e) && Number.isFinite(e.x) && Number.isFinite(e.y) && gross(e.r) && Object.values(e).every(n => typeof n !== 'number' || klein(n)))) return null;
     if (!S.gegner.every(e => kennt(N.ARTEN, e.art) && ['leben', 'voll', 'r', 'v', 's', 'starr', 'lang', 'weihe', 'brand'].every(k => Number.isFinite(e[k])))) return null;
     if (!S.gegner.every(e => e.siegel === undefined || (objekt(e.siegel) && alle(e.siegel, (id, a) => wach(id) && Array.isArray(a) && a.length === 2 && Number.isInteger(a[0]) && a[0] > 0 && a[0] < Linsen.SIEGEL && Number.isFinite(a[1]) && a[1] >= 0 && klein(a[1]))))) return null;   // je Zauber: Anzahl und Schaden
-    if (!S.wirkungen.every(p => kennt(G.Wirken.LAUF, p.art) && wach(p.id) && ['rest', 't', 'warte'].every(k => Number.isFinite(p[k])) && (p.bis === undefined || (objekt(p.bis) && alle(p.bis, (_, n) => Number.isFinite(n)))))) return null;
+    // Farben und Anfälligkeit je Element: bis zu welchem Zeitschritt. faden: Nummer des Bunds der Fadenlinse
+    if (!S.gegner.every(e => ['farben', 'anfaellig'].every(k => e[k] === undefined || (objekt(e[k]) && alle(e[k], (f, n) => kennt(Zauber.ELEMENTE, f) && Number.isFinite(n) && klein(n)))) && (e.faden === undefined || Number.isInteger(e.faden)))) return null;
+    if (!S.wirkungen.every(p => kennt(G.Wirken.LAUF, p.art) && wach(p.id) && ['rest', 't', 'warte'].every(k => Number.isFinite(p[k])) && (p.bis === undefined || (objekt(p.bis) && alle(p.bis, (_, n) => Number.isFinite(n)))) && (!['murmel', 'licht'].includes(p.art) || (Array.isArray(p.traf) && ['vx', 'vy', 'n', 'r'].every(k => Number.isFinite(p[k])))) && (p.art !== 'schatten' || kennt(N.ARTEN, p.bild)))) return null;
     if (!S.feind.every(p => N.quelleLesen(p.von) && Number.isFinite(p.s)) || (S.letzter !== '' && !N.quelleLesen(S.letzter))) return null;
-    if (!S.funde.every(f => N.FUNDARTEN.includes(f.art) && Number.isFinite(f.n) && (f.rot === undefined || (f.rot === true && f.art === 'glut' && [1, 2, 3].includes(f.groesse) && Number.isFinite(f.bezug) && f.bezug > 0)))) return null;
+    if (!S.funde.every(f => N.FUNDARTEN.includes(f.art) && Number.isFinite(f.n) && (f.art !== 'seele' || kennt(ZAUBER, f.von)) && (f.rot === undefined || (f.rot === true && f.art === 'glut' && [1, 2, 3].includes(f.groesse) && Number.isFinite(f.bezug) && f.bezug > 0)))) return null;
     if (!S.orte.every(o => o.art === 'truhe' || (o.art === 'schrein' && kennt(N.SEGEN, o.segen)) || (o.art === 'fenster' && kennt(Zauber.ELEMENTE, o.element) && (o.birgt === '' || o.birgt === 'truhe' || evo(o.birgt)) && ['nr', 'waechter'].every(k => Number.isFinite(o[k]))))) return null;
     if (!S.entdeckt.every(evo) || !alle(S.segen, (id, t) => kennt(N.SEGEN, id) && Number.isFinite(t))) return null;
     if (!['naechste', 'i', 'schrein', 'fenster'].every(k => Number.isFinite(S.regie[k]) && Math.abs(S.regie[k]) < 1e5)) return null;

@@ -34,7 +34,7 @@ test('Jede Linse läuft in jeder Gestalt sauber und nach JSON und zurück gleich
 test('Keine Linse ist wirkungslos, in keiner Gestalt', () => {
   const ablauf = (form, linse) => { const s = feld(form, { linse, gegner: [[15, 0], ...ringsum, [0, 118], [0, 200], [300, 10], [190, 0], [110, 110]] }), S = s.nacht; let kalt = 0, weg = 0; const orte = S.gegner.map(e => [e.x, e.y]);
     lauf(s, 14, (Q, ev) => {   // niemand weicht zurück, immer wieder fällt ein Schwacher, ab und zu gibt es Glut, und ab und zu steckt sie unter halbem Leben etwas ein
-      Q.leben = Q.W.leben * 0.4; if (Q.zeit % 60 === 0) Ln.ruestung(Q, 5, ev); Q.erf = 0; Q.gegner.slice(0, orte.length).forEach((e, i) => { weg += Math.hypot(e.x - orte[i][0], e.y - orte[i][1]); [e.x, e.y] = orte[i]; if (e.lang > 0) kalt++; }); Q.funde = Q.funde.filter(f => f.art === 'glut');
+      Q.leben = Q.W.leben * 0.4; if (Q.zeit % 60 === 0) Ln.ruestung(Q, 5, ev); Q.erf = 0; Q.gegner.slice(0, orte.length).forEach((e, i) => { weg += Math.hypot(e.x - orte[i][0], e.y - orte[i][1]); [e.x, e.y] = orte[i]; if (e.lang > 0) kalt++; }); Q.funde = Q.funde.filter(f => f.art === 'glut' || f.art === 'seele'); for (const f of Q.funde) if (f.art === 'seele') Object.assign(f, { x: 5, y: 0, zu: 1 });
       if (Q.zeit % 45 === 0) Q.funde.push({ art: 'glut', x: 5, y: 0, ax: 5, ay: 0, zu: 1, n: 1 });
       if (Q.zeit % 20 === 0) Object.assign(N.gegnerNeu(Q, 'daemon', 50, 50), { v: 0, s: 0, leben: 1 });
     });
@@ -216,7 +216,62 @@ test('Sonnenuhr, Prisma und Leuchtfeuer teilen sich einen Zeitplan, und Boni tre
   for (const evo of ['prisma', 'leuchtfeuer']) [10.8, 9.6, 9.6, 8.4, 8.4].forEach((soll, i) => assert.ok(Math.abs(runde(evo, i + 6, 0) - soll) < 0.02, `${evo} Stufe ${i + 6} ${runde(evo, i + 6, 0)}`));
   for (const linse of [undefined, 'glutlinse', 'vergeltungslinse']) for (const tempo of [0, 0.04, 0.12, 0.2, 0.35]) { const a = runde('sonnenuhr', 5, tempo, linse); for (const evo of ['prisma', 'leuchtfeuer']) { const b = runde(evo, 6, tempo, linse); assert.ok(Math.abs(a - b) < 0.04, `${evo} ${linse} ${tempo}: ${a} ${b}`); } if (!linse) assert.ok(Math.abs(a - 10.8 * (1 - tempo)) < 0.03, `${tempo}: ${a}`); }
 });
-test('Wie schnell etwas fliegt, ändert kein Talent und keine Linse', () => {
+// ---------- Linsen mit eigenem Takt ----------
+const erste = (s, art, sek = 6) => { s.nacht.erf = -1e9; for (let i = 0; i < sek * 30; i++) { N.schritt(s, ruhe); const p = s.nacht.wirkungen.find(p => p.art === art); if (p) return p; } assert.fail(art + ' kommt nicht'); };
+test('Zeitlinse: In der Blase sind Gegner und Dornen langsam, Anführer und Endgegner weniger, der Zauber selbst wirkt schneller', () => {
+  const s = feld('weihwasser', { linse: 'zeitlinse', gegner: [[60, 0], [60, 40], [600, 0]] }), S = s.nacht, [a, b, fern] = S.gegner, p = erste(s, 'blase'); b.elite = 'flink'; for (const e of S.gegner) e.v = 60;
+  S.wirkungen = [Object.assign(p, { x: 60, y: 20, rest: 5 })]; S.takt.weihwasser = 1e4; S.feind = [[60, 100, 0], [900, 0, 0]].map(([x, y]) => ({ x, y, ax: x, ay: y, vx: 0, vy: -30, rest: 9, r: 6, s: 0, art: 'dorn' })); const f = Ln.zonen(S); assert.deepEqual([f(a), f(b), f(fern), f({ x: 60, y: 20, art: 'engel' }), f(S.feind[0], true)], [Ln.ZAEH.blase.alle, Ln.ZAEH.blase.elite, 1, Ln.ZAEH.blase.engel, Ln.ZAEH.blase.dorn]);
+  const y = S.feind.map(o => o.y); N.schritt(s, ruhe); assert.ok(Math.abs((y[0] - S.feind[0].y) / (y[1] - S.feind[1].y) - Ln.ZAEH.blase.dorn) < 1e-6);
+  const schaden = blase => { const q = feld('sonnenrad', { linse: 'zeitlinse', gegner: ringsum }), Q = q.nacht, r = erste(q, 'rad'); Q.takt.sonnenrad = Q.takt['linse:sonnenrad'] = 1e4; r.rest = 9; Q.wirkungen = [r].concat(blase ? [{ art: 'blase', id: 'sonnenrad', x: 0, y: 0, r: 125, rest: 9, dauer: 9, t: 0, warte: 0 }] : []); Q.gegner.forEach(e => { e.leben = 1e6; }); lauf(q, 4); return Q.gegner.reduce((n, e) => n + weh(e), 0); }; assert.ok(schaden(true) > 1.5 * schaden(false), schaden(true) + ' ' + schaden(false));
+});
+test('Querschlägerlinse: Die Kugel springt weiter, wird mit jedem Sprung größer und härter und zerplatzt. Ganz allein prallt sie ab', () => {
+  for (const gegner of [ringsum.concat([[160, 0], [160, 120]]), [[100, 0]]]) {
+    const s = feld('feuerball', { rang: 1, linse: 'querschlaegerlinse', gegner }), S = s.nacht, p = erste(s, 'murmel'); S.takt.feuerball = 1e4; S.takt['linse:feuerball'] = 1e4; const r = p.r, traf = []; let knall = null, letzter = 0;
+    for (let i = 0; i < 300 && !knall; i++) { const vor = S.gegner.map(e => e.leben), brand = S.gegner.map(e => e.brand); S.gegner.forEach(e => { e.brand = 0; }); const ev = N.schritt(s, ruhe); if (ev.some(e => e.a === 'prall')) { const n = Math.max(...S.gegner.map((e, k) => vor[k] - e.leben)); if (!ev.some(e => e.a === 'murmel')) { assert.ok(n > letzter, n + ' nach ' + letzter); letzter = n; } traf.push(n); } knall = ev.find(e => e.a === 'murmel'); }
+    assert.equal(traf.length, Ln.KUGEL.prall + 1); assert.ok(knall && p.r > r * 1.8); assert.ok(!S.wirkungen.some(p => p.art === 'murmel'));
+  }
+});
+test('Jagdlinse: Das Licht kriecht zum Stärksten, wächst an jedem, den es streift, und zerspringt an ihm', () => {
+  const lauf1 = streift => { const s = feld('feuerball', { rang: 1, linse: 'jagdlinse', gegner: [[40, 0], [300, 0, { leben: 2e6, voll: 2e6 }]].concat(streift ? [[120, 0], [170, 0], [220, 0]] : []) }), S = s.nacht, p = erste(s, 'licht'), r = p.r, chef = S.gegner[1]; S.takt.feuerball = 1e4; S.takt['linse:feuerball'] = 1e4; let ev; for (let i = 0; i < 240; i++) { S.gegner.forEach(e => { e.brand = 0; }); ev = N.schritt(s, ruhe).find(e => e.a === 'jagd'); if (ev) break; } assert.ok(ev && fern(ev, chef.x, chef.y) < 60); assert.equal(p.ziel, chef.nr); return [2e6 - chef.leben, p.n, p.r - r]; };
+  const [a, n, g] = lauf1(true), [b, m] = lauf1(false); assert.ok(n >= 3 && m <= 1 && g > 0); assert.ok(a > b * 1.5, a + ' ' + b);
+});
+test('Fadenlinse: Was einen verletzt, spüren die anderen zum Teil mit, auch von anderen Zaubern. Danach reißen die Fäden', () => {
+  const s = feld('feuerball', { rang: 1, linse: 'fadenlinse', gegner: [[60, 0], [160, 0], [160, 60], [900, 0]] }), S = s.nacht, p = erste(s, 'faden'), [a, b, c, d] = S.gegner; S.takt.feuerball = 1e4; assert.deepEqual([a, b, c].map(e => e.faden), [p.bund, p.bund, p.bund]); assert.equal(d.faden, undefined);
+  S.gegner.forEach(e => { e.leben = 1e6; e.brand = 0; }); F.schaden(S, a, 100, 'frostwelle', [], { nach: true }); assert.deepEqual([a, b, c, d].map(e => Math.round(weh(e))), [100, 40, 40, 0]); assert.ok(Math.abs(werte(s).faden - 0.4) < 1e-9);
+  a.leben = 10; b.leben = 1e6; F.schaden(S, a, 1e5, 'frostwelle', [], { nach: true }); assert.equal(Math.round(weh(b)), 4, 'nie mehr, als er noch hatte'); lauf(s, 4); assert.ok(!S.gegner.some(e => e.faden === p.bund));
+});
+test('Schattenlinse: Gegner ringsum gehen auf den Schatten los, Anführer nicht. Dann zerspringt er und verletzt sie. Niemand flieht', () => {
+  const s = feld('feuerball', { rang: 1, linse: 'schattenlinse', gegner: [[150, 0, { leben: 1 }], [220, 0], [150, 70], [150, -70], [200, 40], [250, 0, { elite: 'flink' }]] }), S = s.nacht; S.takt['linse:feuerball'] = 0; const p = erste(s, 'schatten'); S.takt.feuerball = 1e4; assert.equal(p.bild, 'gargoyle'); const [a, , , , chef] = S.gegner; S.gegner.forEach(e => { e.v = 60; e.brand = 0; });
+  const f = Ln.lockt(S); assert.equal(f(a), p); assert.equal(f(chef), null); assert.equal(f({ x: p.x, y: p.y, art: 'engel' }), null); const vorher = fern(a, p.x, p.y), zu = fern(chef, 0, 0); lauf(s, 0.8); assert.ok(fern(a, p.x, p.y) < vorher - 5); assert.ok(fern(chef, 0, 0) < zu, 'er bleibt bei der Zauberin');
+  const vor = a.leben, ev = lauf(s, 2.5); assert.ok(ev.some(e => e.a === 'schattenbruch')); assert.ok(a.leben < vor); assert.ok(!S.wirkungen.some(p => p.art === 'schatten'));
+});
+test('Erntelinse: Manche Besiegte lassen eine Seele liegen. Sie macht den Zauber stärker, bis zur Grenze. Anführer lassen immer eine große liegen, sie heilt', () => {
+  const s = feld('feuerball', { rang: 1, linse: 'erntelinse', gegner: [] }), S = s.nacht, tot = (von, mehr) => { const e = Object.assign(N.gegnerNeu(S, 'daemon', 400, 0), { v: 0, s: 0 }, mehr); F.schaden(S, e, 1e9, von, [], { nach: true }); N.schritt(s, ruhe); }, seelen = () => S.funde.filter(f => f.art === 'seele');
+  S.takt.feuerball = 1e4; S.takt['linse:feuerball'] = 0; for (let i = 0; i < 10; i++) tot('feuerball'); assert.equal(seelen().length, 1, 'nicht jeder'); tot('frostwelle', { elite: 'flink' }); assert.deepEqual(seelen().map(f => [f.n, f.von]), [[1, 'feuerball'], [Ln.ERNTE.gross, 'feuerball']], 'der Anführer immer');
+  const nimm = () => { S.leben = 10; for (const f of seelen()) Object.assign(f, { x: S.x, y: S.y, ax: S.x, ay: S.y, zu: 1 }); S.W.regen = 0; N.schritt(s, ruhe); return S.leben - 10; }; assert.ok(Math.abs(nimm() - S.W.leben * Ln.ERNTE.leben) < 0.5); assert.equal(S.ladung.feuerball, 1 + Ln.ERNTE.gross);
+  assert.ok(Math.abs(Ln.reife(S, 'feuerball', werte(s)) - (1 + 6 * Ln.ERNTE.je)) < 1e-9); const e = Object.assign(N.gegnerNeu(S, 'gargoyle', 500, 0), { leben: 1e6, voll: 1e6 }); F.treffen(S, e, 'feuerball', werte(s), []); assert.ok(Math.abs(weh(e) - werte(s).schaden * 1.06) < 1e-6);
+  S.ladung.feuerball = Ln.ERNTE.zahl - 2; S.takt['linse:feuerball'] = 0; tot('frostwelle', { elite: 'flink' }); nimm(); assert.equal(S.ladung.feuerball, Ln.ERNTE.zahl, 'mehr fasst er nicht'); S.takt['linse:feuerball'] = 0; tot('feuerball'); assert.ok(Math.abs(nimm() - S.W.leben * Ln.ERNTE.schluck) < 0.5, 'voll: Seelen heilen ein wenig');
+  const ohne = feld('feuerball', { gegner: [] }), O = ohne.nacht; F.schaden(O, Object.assign(N.gegnerNeu(O, 'gargoyle', 400, 0), { elite: 'flink' }), 1e9, 'feuerball', [], { nach: true }); N.schritt(ohne, ruhe); assert.ok(!O.funde.some(f => f.art === 'seele'), 'nur mit der Linse');
+});
+test('Risslinse: Der Boden springt und bricht kurz darauf auf, auch unter dem, der nicht getroffen wurde', () => {
+  const s = feld('feuerball', { rang: 1, linse: 'risslinse', gegner: [[100, 0], [190, 0]] }), S = s.nacht, p = erste(s, 'riss'), b = S.gegner[1]; S.takt.feuerball = 1e4; assert.ok(fern(b, p.x, p.y) < p.r + b.r); b.leben = 1e6; b.brand = 0; assert.ok(!lauf(s, 0.5).some(e => e.a === 'aufbruch')); assert.equal(weh(b), 0); const ev = lauf(s, 0.4); assert.ok(ev.some(e => e.a === 'aufbruch')); assert.ok(Math.abs(weh(b) - werte(s).riss) < werte(s).riss * 0.5);
+});
+test('Rankenlinse: Der Busch hält fest, wächst mit jedem, der darin fällt, bis zu einer Grenze, und je Zauber gibt es nur einen', () => {
+  const s = feld('weihwasser', { linse: 'rankenlinse', gegner: [[60, 0], [60, 40]] }), S = s.nacht, p = erste(s, 'busch'), a = S.gegner[0]; a.v = 60; const x = a.x, r = p.r; S.takt['linse:weihwasser'] = 0; lauf(s, 1, Q => assert.ok(Q.wirkungen.filter(p => p.art === 'busch').length === 1)); assert.ok(Math.abs(a.x - x) < 8, 'kommt kaum voran: ' + (a.x - x));
+  const fallen = n => { for (let i = 0; i < n; i++) { const e = N.gegnerNeu(S, 'daemon', p.x, p.y); F.schaden(S, e, 1e9, 'frostwelle', [], { nach: true }); N.schritt(s, ruhe); } }; fallen(3); assert.equal(p.r, r + 3 * Ln.BUSCH.wuchs); fallen(40); assert.ok(Math.abs(p.r - r * Ln.BUSCH.hoechst) < 1e-9);
+});
+test('Farben: Treffer aller Zauber färben nur, solange eine Linse sie braucht. Die Katalyselinse sprengt fremde, die Essenzlinse verbraucht alle', () => {
+  const s = feld('feuerball', { gegner: [[100, 0]] }), leer = s.nacht.gegner[0]; lauf(s, 4); assert.equal(leer.farben, undefined); assert.ok(weh(leer) > 0);
+  const k = feld('feuerball', { rang: 1, linse: 'katalyselinse', gegner: [[300, 0], [360, 0], [300, 60], [700, 0]] }), S = k.nacht, [a, b, c, d] = S.gegner, w = werte(k); S.takt.feuerball = 1e4; N.schritt(k, ruhe); S.takt['linse:feuerball'] = 0; const ev = []; F.schaden(S, a, 5, 'frostwelle', ev, {}, { langsam: 1 }); assert.deepEqual(Ln.farben(S, a), ['eis']); F.treffen(S, a, 'feuerball', w, ev);
+  assert.deepEqual(ev.find(e => e.a === 'katalyse').farben, ['feuer', 'eis']); assert.deepEqual(Ln.farben(S, a), ['feuer']); for (const e of [b, c]) { assert.ok(Math.abs(weh(e) - 2 * w.katalyse) < 1e-6); assert.ok(e.brand > 0 && e.starr > 0, 'beide Wirkungen'); assert.equal(Ln.farben(S, e).length, 0, 'was überspringt, färbt nicht'); } assert.equal(weh(d), 0);
+  S.zeit += Ln.FARBE.haelt + 1; assert.deepEqual(Ln.farben(S, a), [], 'Farben verblassen');
+  const z = feld('feuerball', { rang: 1, linse: 'essenzlinse', gegner: [[300, 0]] }), Q = z.nacht, e = Q.gegner[0], v = werte(z), eins = () => { e.leben = 1e6; F.treffen(Q, e, 'feuerball', v, []); return weh(e) / v.schaden; }; assert.ok(Math.abs(eins() - 1) < 1e-9); assert.ok(Math.abs(eins() - 1 - v.essenz) < 1e-9, 'die eigene zählt mit'); for (const id of ['frostwelle', 'kettenblitz']) F.schaden(Q, e, 1, id, [], {}, {}); assert.ok(Math.abs(eins() - 1 - 3 * v.essenz) < 1e-9); assert.deepEqual(Ln.farben(Q, e), ['feuer'], 'verbraucht');
+});
+test('Elementlinse: Getroffene nehmen kurz mehr Schaden von allem, was dieses Element hat', () => {
+  const s = feld('feuerball', { rang: 1, linse: 'elementlinse', gegner: [[300, 0]] }), S = s.nacht, e = S.gegner[0], nimmt = id => { e.leben = 1e6; F.schaden(S, e, 100, id, [], { nach: true }); return Math.round(weh(e)); }; assert.equal(nimmt('feuerwalze'), 100); F.treffen(S, e, 'feuerball', werte(s), []); assert.deepEqual(['feuerwalze', 'feuerball', 'frostwelle'].map(nimmt), [130, 130, 100]); S.zeit += 200; assert.equal(nimmt('feuerwalze'), 100);
+});
+
+test('Wie schnell etwas fliegt, ändert kein Talent und keine Linse. Nur in der Blase der Zeitlinse läuft alles schneller, aber losfliegen tut es wie sonst', () => {
   const voll = { zaubertempo: 0.2, weite: 0.25, dauer: 0.3, geschosse: 1, schaden: 0.25 }, tempo = (form, mehr, linse) => {   // das Tempo, mit dem jede Art losfliegt
     const s = feld(form, { linse, gegner: [[150, 0], [0, 150]] }), S = s.nacht, id = Zb.grundzauber(form), t = {}, da = new Set(); Object.assign(S.W, mehr); S.W.zauber[id] = Zb.werte(form, S.raenge[id], S.W, linse);
     lauf(s, 6, S => { for (const p of S.wirkungen) if (!da.has(p)) { da.add(p); if (p.art !== 'jaeger' && !p.klein && (p.vx || p.vy) && p.t < 0.05) t[p.art] = Math.max(t[p.art] || 0, Math.round(Math.hypot(p.vx, p.vy))); } }); return t;

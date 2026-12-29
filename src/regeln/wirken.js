@@ -51,7 +51,7 @@
   // Darf die Wirkung p den Gegner e jetzt treffen? Wenn ja, ist er danach für sie gesperrt. p.bis: bis zu welchem Zeitschritt, je Gegner
   function frei(S, p, e, art = p.art) {
     const alle = p.bis || (p.bis = {}), k = art === p.art ? e.nr : art + e.nr; if (alle[k] > S.zeit) return false;
-    alle[k] = S.zeit + G.Zauber.SPERRE[art]; return true;
+    alle[k] = S.zeit + G.Zauber.SPERRE[art] / (p.eilt ? 2 : 1); return true;   // eilt: in der Blase der Zeitlinse
   }
   // Wie flaeche, aber für alles, was stehen bleibt oder weiterzieht: trifft nur, wer gerade nicht gesperrt ist
   const zone = (S, x, y, r, p, w, ev, mehr, art) => { let n = 0; imKreis(x, y, r, e => { if (frei(S, p, e, art)) { n++; treffen(S, e, p.id, w, ev, mehr); } }); return n; };
@@ -508,6 +508,8 @@
       if (p.warte > 0) { p.warte -= DT; if (p.mit || p.zx != null) { p.x = S.x; p.y = S.y; } p.ax = p.x; p.ay = p.y; continue; }
       p.ax = p.x; p.ay = p.y; if (p.w != null) p.aw = p.w;
       p.rest -= DT; p.t += DT; LAUF[p.art](S, p, w, ev);
+      // In der Blase der Zeitlinse läuft er doppelt so schnell. Was fliegt, kommt früher an, was bleibt, wirkt öfter, aber nicht länger oder kürzer
+      if (w.blase && !w.eilig && p.rest > 0 && !L.LAUF[p.art] && L.inBlase(S, p, w)) { if (p.vx != null || p.zx != null) p.rest -= DT; p.t += DT; p.eilt = true; LAUF[p.art](S, p, w, ev); } else if (p.eilt) p.eilt = false;
     }
     S.wirkungen = S.wirkungen.filter(p => p.rest > 0);
     spiegeln(S, ev);

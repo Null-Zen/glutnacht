@@ -99,7 +99,7 @@
     }
     nimm('glut1', backen(Gr.klein('glut'), 19, 19, '#ff7a1c')); nimm('glut2', backen(Gr.klein('glut'), 25, 25, '#ff7a1c')); nimm('glut3', backen(Gr.klein('glut'), 33, 33, '#ffb52e', 10));
     [30, 41, 54].forEach((g, i) => nimm('glutrot' + (i + 1), backen(Gr.klein('glutrot'), g, g, '#ff5a70', 9 + i * 4)));   // Sammelsteine: klein, halb, voll
-    nimm('gold', backen(Gr.klein('gold'), 34, 34, '#ffe08a', 7)); nimm('trank', backen(Gr.klein('trank'), 31, 31, '#ff3b57', 6)); nimm('sog', backen(Gr.klein('sog'), 31, 31, '#2fd6a0'));
+    nimm('gold', backen(Gr.klein('gold'), 34, 34, '#ffe08a', 7)); nimm('trank', backen(Gr.klein('trank'), 31, 31, '#ff3b57', 6)); nimm('sog', backen(Gr.klein('sog'), 31, 31, '#2fd6a0')); nimm('seele1', backen(Gr.klein('seele'), 27, 27, '#8fd0ff', 8)); nimm('seele2', backen(Gr.klein('seele2'), 42, 42, '#8fd0ff', 11));
     nimm('dornfeind', backen(Gr.klein('dornfeind'), 54, 54, '#ff3b7a', 6)); nimm('stern', backen(Gr.klein('stern'), 40, 40));
     // Zauber: Name des Bildes, Größe im Feld. Sie leuchten nie über ihren Rand hinaus
     for (const [n, k] of [['ball', 1], ['flamme', 0.8], ['walze', 1], ['scherbe', 1], ['wolke', 1], ['flasche', 0.9], ['becken', 1], ['flut', 1], ['tsunami', 1], ['schwert', 1], ['sichel', 1], ['geist', 1.1], ['vogel', 1.02], ['zapfen', 1]]) nimm(n, backen(Gr.wirkung(n), Gr.WIRKUNG[n][0] * k, Gr.WIRKUNG[n][1] * k));
@@ -258,7 +258,7 @@
     Zauberbild.jetzt(cx, B, uhr); if (Zauberbild.EREIGNIS[e.a]) { Zauberbild.EREIGNIS[e.a](e, S); return; }
     switch (e.a) {
       case 'schaden': {
-        if (!opt.zahlen || zahlen > 45) return;
+        if (!opt.zahlen || zahlen > 45 || e.leise) return;   // was über einen Lichtfaden mitgefühlt wird, zeigt der Faden
         zahlen++;
         const x = e.x + zufall(-8, 8), y = e.y, n = String(e.n), g = e.k ? 29 : 20, f = e.k ? '#fff3b8' : ZAHLFARBE[e.farbe];
         fx.push({ t: 0, dauer: e.k ? 0.75 : 0.5, zahl: true, boden: false, malen(p) {
@@ -276,6 +276,7 @@
       case 'glutstein': splitterring(e.x, e.y, 34 + 12 * (e.groesse || 1), ROT, 0.5, 14); return;   // gewachsen oder ins Bild gesprungen
       case 'truhe': splittern(e.x, e.y, GOLD, 18, 200, 7); dazu(1, p => schrift('+' + e.n, e.x, e.y - 40 - p * 22, 24, '#ffcf45', 1 - p)); return;
       case 'schrein': splitterring(e.x, e.y, 90, ['#7de0ff', '#ffcf45', '#fff'], 0.6, 20); return;
+      case 'ernte': splitterring(S.x, S.y, e.gross ? 74 : 44, ['#ffffff', '#bfe6ff', '#5fb0ff'], 0.4, e.gross ? 16 : 9); if (e.n > 0) dazu(0.8, p => schrift('+' + e.n, S.x, S.y - 46 - p * 22, e.gross ? 24 : 18, '#7dffcf', 1 - p)); return;
       case 'trank': dazu(0.8, p => schrift('+' + e.n, S.x, S.y - 46 - p * 22, 24, '#7dffcf', 1 - p)); return;
       case 'sog': splitterring(S.x, S.y, 200, ['#7dffcf', '#2fd6a0'], 0.6, 26); return;
       case 'waechter': splitterring(e.x, e.y - 20, 110, ['#8ba0b8', '#50617a', '#ffcf45'], 0.6, 24); splittern(e.x, e.y - 40, ['#8ba0b8', '#50617a', '#5ff0ff'], 14, 170, 8); beben = Math.max(beben, 5); return;
@@ -354,7 +355,7 @@
       const f = fensterart(o), ganz = o.ganz && !(fall && fall.t < FALL.ganz && o.x === fall.fx && o.y === fall.fy), R = ganz ? 320 : 180 + 16 * Math.sin(uhr * (o.waechter ? 7 : 2)), l = B[Zauberbild.SCHEIN[f]] || B.goldschein;
       cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = ganz ? 0.9 : 0.55; cx.drawImage(l.c, o.x - R, o.y - 80 - R, 2 * R, 2 * R); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; st(B['fenster_' + f + (ganz ? 1 : 0)], o.x, o.y - 80);
     }
-    for (const f of S.funde) { if (f.rot || f.art === 'trank' || f.art === 'sog') { if (da(f.x, f.y, 60)) seltene.push(f); continue; } if (f.art === 'gold') { muenzen.push(f); continue; } const x = ip(f, 'x'), y = ip(f, 'y'); if (!da(x, y, 20)) continue;
+    for (const f of S.funde) { if (f.rot || f.art === 'trank' || f.art === 'sog' || f.art === 'seele') { if (da(f.x, f.y, 60)) seltene.push(f); continue; } if (f.art === 'gold') { muenzen.push(f); continue; } const x = ip(f, 'x'), y = ip(f, 'y'); if (!da(x, y, 20)) continue;
       st(f.n >= 8 ? B.glut3 : f.n > 1 ? B.glut2 : B.glut1, x, y); }
     for (const f of muenzen) { const x = ip(f, 'x'), y = ip(f, 'y'); if (da(x, y, 30)) { st(B.gold, x, y); glanz(x + 6, y - 6, (uhr * 0.6 + f.n * 0.37) % 1); } }   // Münzen über der Glut
     for (const o of schaetzeDa) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5; cx.drawImage((o.art === 'truhe' ? B.goldschein : B.eisschein).c, o.x - 115, o.y - 125, 230, 230); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
@@ -366,7 +367,7 @@
     // Figuren von hinten nach vorn: erst die Menge, darüber Truhen, Schreine, Tränke, Sog und Sammelsteine, damit man sie im Gedränge findet,
     // darüber Anführer, Wächter und Endgegner, denn ihre Angriffe muss man kommen sehen
     const vorn = e => e.art === 'engel' ? 2 : e.elite ? 1 : 0;
-    const schaetze = () => { for (const o of schaetzeDa) st(B[o.art], o.x, o.y - 10); for (const f of seltene) { const s = f.rot ? 1 + 0.07 * Math.sin(uhr * 4 + f.n) : 1; stDreh(B[f.rot ? 'glutrot' + f.groesse : f.art], ip(f, 'x'), ip(f, 'y'), 0, s, s); } };
+    const schaetze = () => { for (const o of schaetzeDa) st(B[o.art], o.x, o.y - 10); for (const f of seltene) { const seele = f.art === 'seele', s = f.rot ? 1 + 0.07 * Math.sin(uhr * 4 + f.n) : 1; stDreh(B[f.rot ? 'glutrot' + f.groesse : seele ? 'seele' + (f.n > 1 ? 2 : 1) : f.art], ip(f, 'x'), ip(f, 'y') + (seele ? 2.5 * Math.sin(uhr * 3 + f.x) : 0), 0, s, s); } };
     reihe.length = 0; const springer = S.gegner.filter(e => e.z && !abgang && da(e.x, e.y, 70)).map(e => [e, sprungbahn(S, e)]).filter(p => p[1]).sort((p, q) => Math.hypot(p[0].x - S.x, p[0].y - S.y) - Math.hypot(q[0].x - S.x, q[0].y - S.y));
     for (const [e, b] of springer) spur(ip(e, 'x'), ip(e, 'y'), b, 1);
     for (const e of S.gegner) {
@@ -394,7 +395,7 @@
       else { w = Math.sin(u * 5.5 + e.nr) * 0.09; sy = 1 + Math.sin(u * 11 + e.nr) * 0.04; }
       const holt = S.W.gegner.anfuehrer.dornen - 1.4; if (e.elite === 'dornig' && e.tt > holt) { const q = 1 + 0.25 * Math.min(1, (e.tt - holt) / 0.5); sx *= q; sy *= q; }
       const my = y + fuss - hoehe / 2 * sy + dy;
-      stDreh(s, x, my, w, sx * wuchs * gross, sy * wuchs * gross); if (e.siegel) Zauberbild.siegel(e, x, my);
+      stDreh(s, x, my, w, sx * wuchs * gross, sy * wuchs * gross); if (e.siegel) Zauberbild.siegel(e, x, my); if (e.farben || e.anfaellig) Zauberbild.marken(S, e, x, y + fuss - hoehe * wuchs - (e.elite ? 15 : 5));
       if (e.brand > 1) { const q = uhr * 10 + e.nr; stDreh(B.flamme, x + Math.sin(q * 0.2) * e.r * 0.4, y - 1, 0.15 * Math.sin(q), 0.65, 0.7 + 0.15 * Math.sin(q * 1.3)); }
       if (e.weihe > 0) st(heiligenschein(), x, y - e.r - 6);
       if (e.art === 'succubus' && e.z === 1) {   // ihre Kugel leuchtet auf, bevor sie wirft

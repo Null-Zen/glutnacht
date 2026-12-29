@@ -80,14 +80,27 @@
   - Keine wird zur Pflichtwahl, und keine ist wirkungslos.
   - Keine verändert das Bild eines Zaubers dauerhaft. Darum gibt es keine Sammel-, Streu- und Zwillingslinse mehr. Kurze Änderungen, die sich deutlich unterscheiden, sind gut.
   - Man erkennt die Zauberin weiterhin gut.
-- **Die sieben Linsen von heute** (`src/regeln/linsen.js`): Bann schleudert fort, Strudel zieht heran, Seelen wirken den Zauber am Gegner noch einmal, Berst lässt Besiegte zerspringen,
-  Siegel sammeln Treffer an einem Gegner und brechen auf, Glut antwortet aufs Sammeln, Vergeltung auf Treffer in der Not. `bei` sagt auf der Karte, was eine Linse in dieser Gestalt tut.
-  Die Tests „Nur Talente ändern den Angriff selbst“, „Keine Synergien“ und „Wie schnell etwas fliegt“ beschreiben nur diese sieben. Sie sind keine Vorgabe, eine neue Linse passt sie an.
-- **Ein Linsenplatz je Zauber**, nur für diese Nacht. Jede der sieben passt in jeden Zauber, eine neue ersetzt die alte. Entwickelt er sich,
+- **Die 18 Linsen von heute** (`src/regeln/linsen.js`). `bei` sagt auf der Karte, was eine Linse in dieser Gestalt tut.
+  - Die ersten sieben: Bann schleudert fort, Strudel zieht heran, Seelen wirken den Zauber am Gegner noch einmal, Berst lässt Besiegte zerspringen, Siegel sammeln Treffer an einem Gegner und brechen auf,
+    Glut antwortet aufs Sammeln, Vergeltung auf Treffer in der Not.
+  - Elf neue (vom Nutzer ausgewählt, 29.12.2026), fast alle mit eigenem Takt (`linsentakt`, `TRIFFT`):
+    - Zeit: In einer Blase sind Gegner und Dornen langsam, der eigene Zauber läuft doppelt so schnell. Was sofort oder jeden nur einmal trifft, kommt stattdessen schneller wieder (`SOFORT`).
+    - Querschläger: Eine Kugel springt von Gegner zu Gegner und wird größer, schneller und härter. Sie springt lieber weit, damit man sie sieht.
+    - Jagd: Ein Licht kriecht zum Stärksten, wächst an allen, die es streift, und zerspringt am Ziel.
+    - Faden: Gegner hängen an goldenen Fäden, ein Treffer an einem trifft die anderen mit, egal von welchem Zauber. Nie in der Farbe des Elements, sonst hält man sie für einen Blitz.
+    - Schatten: Ein Besiegter lockt Gegner an und zerspringt. Anführer, Wächter und der Endgegner fallen nicht darauf herein. Gegner fliehen nie (vom Nutzer).
+    - Ernte: Manche Besiegte, nie alle (vom Nutzer), lassen eine Seele liegen. Sie stärkt den Zauber für diese Nacht bis zu einer Grenze, der Ring um sein Zeichen zeigt den Stand. Anführer lassen immer eine große liegen, die auch heilt.
+    - Riss: Der Boden springt und bricht kurz darauf noch einmal auf. Er sammelt keinen Schaden, sondern hat seinen eigenen (vom Nutzer).
+    - Ranken: Ein Busch hält fest, verletzt kaum und wächst mit jedem, der darin fällt. Je Zauber nur einer (vom Nutzer).
+    - Katalyse und Essenz brauchen Farben: Nur solange eine von beiden steckt, färbt jeder Treffer aller Zauber den Gegner vier Sekunden lang (`farbig`, kleine Punkte über ihm). Katalyse sprengt eine fremde Farbe auf die Nachbarn,
+      Essenz verbraucht alle und schlägt je Farbe härter zu.
+    - Element (Idee des Nutzers): Getroffene nehmen kurz mehr Schaden vom Element des Zaubers, zu sehen an Winkeln über ihnen.
+  - Geplant (vom Nutzer): später eine Progression, mit der man sich Linsen verdient. Bis dahin sind alle offen.
+- **Ein Linsenplatz je Zauber**, nur für diese Nacht. Jede passt in jeden Zauber, eine neue ersetzt die alte. Entwickelt er sich,
   bleibt sie darin. In der Testphase liegen alle von Anfang an in Truhen (vom Nutzer). Später verdient man sich manche durch Taten (`ab`), nie für Gold.
 - **Keine Linse darf zur Pflichtwahl werden (vom Nutzer).** Bei jeder neuen oder geänderten Linse über alle Zauber und Stufen vergleichen.
   Die Berstlinse zündet höchstens einmal je Sekunde, und eine Explosion löst keine weitere aus (vom Nutzer). Wo ein Zauber sonst nur wenige zugleich trifft, ist sie
-  schwächer (`WENIGE`), ebenso die Funken der Glutlinse. Aus demselben Grund ist das Pentagramm der Bannlinse bei Kettenblitz und Sonnenuhr schwächer, bis sie reif sind (`BANN_JUNG`). Die Siegellinse ist ihr Gegenstück: stark gegen einen, wenig gegen viele.
+  schwächer (`WENIGE`), ebenso die Funken der Glutlinse. Für die Linsen mit eigenem Takt gilt dasselbe (`RUHIG`). Aus demselben Grund ist das Pentagramm der Bannlinse bei Kettenblitz und Sonnenuhr schwächer, bis sie reif sind (`BANN_JUNG`). Die Siegellinse ist ihr Gegenstück: stark gegen einen, wenig gegen viele.
 - **Glutlinse:** Aufgehobene Glut steckt als Funke im Zauber (`S.ladung`), höchstens zwölf. Erst wenn er trifft, springen alle los, höchstens einmal je Sekunde.
   Sie lässt sich nur in ganzen Nächten beurteilen: Mit sechs Zaubern hebt man rund 430 Glut in der Minute auf, mit einem allein nur ein Sechstel davon.
 - **Vergeltungslinse (vom Nutzer):** Sie hilft nicht dauernd, sondern rettet in der Not. Unter der Hälfte des Lebens (`NOT`) trägt die Zauberin eine Rüstung aus rotem Glas,
@@ -232,6 +245,10 @@ Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen
   Der Standard steht in `src/regeln/regie.js`, alle Regeln lesen die Werte aus `S.W.gegner`. Der Spielstand merkt sich nur Abweichungen. Sie stehen
   im Bericht auf GitHub (`regler`) und am Ende der Nacht. Ein Tipp ohne Rückfrage setzt alles auf Standard. Ein neuer Wert für Gegner bekommt
   eine Zeile in `ZEILEN`, ein Test prüft, dass jeder Regler etwas bewirkt. Wer Werte misst oder abstimmt, geht immer vom Standard aus.
+- **Schalter zum Testen (vom Nutzer, nur solange das Spiel entsteht):** Vor der fertigen Fassung kommen beide wieder heraus.
+  - Unter „Mehr“: „Alle Evolutionen entdeckt“ zeigt alle im Zauberbuch und auf den Karten (`kennt` in `src/regeln/heldin.js`). Was man wirklich entdeckt hat, läuft unberührt mit.
+  - Bei der Händlerin: „Talente gratis“. `geschenkt` merkt sich ihren Goldwert, Zurücksetzen gibt nur bezahltes Gold wieder.
+- **Seite „Zauber“ (vom Nutzer):** Oben zwei Felder, links Zauber, rechts Linsen, jedes mit eigener Seite. Die Seiten im Lager beginnen weiter oben als das Spielfeld, damit der Platz genutzt wird.
 - **Anzeige in der Nacht (vom Nutzer):** Oben stehen die Aufstiege als bloße Zahl vor dem Glutbalken, darunter die wachen Zauber (`leiste` in `src/oberflaeche/masken.js`)
   mit fünf Kästchen für die Stufe, die sich nach der Evolution noch einmal in Gold füllen, daneben Zeit und Gold. Die Besiegten zählt erst der Endbildschirm.
 - Zum Spiel gehört eine **Regelübersicht**. Ändern sich Regeln, ändert sie sich mit.

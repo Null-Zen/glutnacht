@@ -5,7 +5,7 @@
   const SCHLUESSEL = 'glutnacht.stand', ALT = 'glutnacht.alt';
   const $ = id => document.getElementById(id);
   // ansicht: lager | nacht. fenster: null | beginn | pause | karten | ende. fund: der Wächter ist gefallen, solange steht das Spiel still
-  const A = { stand: null, ansicht: 'lager', reiter: 'nacht', fenster: null, unter: '', blatt: null, zauber: 'feuerball', messung: null, fassungNeu: false, tempo: 1, fund: null, protokoll: null, paket: undefined };
+  const A = { stand: null, ansicht: 'lager', reiter: 'nacht', fenster: null, unter: '', blatt: null, zauber: 'feuerball', linse: 'bannlinse', buch: 'zauber', messung: null, fassungNeu: false, tempo: 1, fund: null, protokoll: null, paket: undefined };
   const same = () => (crypto.getRandomValues(new Int32Array(1))[0]);
 
   // ---------- Speichern ----------
@@ -246,8 +246,9 @@
     mischen() { const { wahl, aus } = A.stand.nacht || {}; if (N.mischen(A.stand)) { if (A.protokoll) Pr.karte(A.protokoll, A.stand, aus, wahl, -1); T.spielen('schrein'); oeffnen('karten'); speichern(); } },
     zu() { A.blatt = null; speichern(); zeigen(); },   // speichern, damit ein gelesener Hinweis nicht wiederkommt
     frage(was) { T.spielen('tippen'); A.blatt = { was }; zeigen(); },
-    zauber(id) { T.spielen('tippen'); A.zauber = id; zeigen(); },
-    talent(id) { T.spielen(H.talentKaufen(A.stand.profil, id) ? 'karte' : 'nein'); speichern(); zeigen(); },
+    zauber(id) { T.spielen('tippen'); if (G.Linsen.LINSEN[id]) A.linse = id; else A.zauber = id; zeigen(); },
+    buch(was) { T.spielen('tippen'); A.buch = was; zeigen(); },
+    talent(id) { T.spielen(H.talentKaufen(A.stand.profil, id, A.stand.optionen.gratis) ? 'karte' : 'nein'); speichern(); zeigen(); },
     talenteZurueck() { const g = H.talenteZurueck(A.stand.profil); T.spielen('gold'); A.blatt = null; speichern(); zeigen(); melden(M.zahl(g) + ' Gold zurückbekommen'); },
     // Gegner einstellen: ein Schritt weniger oder mehr, und zurück auf den Standard (was: ein Regler, eine Seite oder alles)
     regler(id, richtung) { T.spielen('tippen'); const r = G.Regler.REGLER[id]; stellen(id, G.Regler.wert(A.stand.regler, id) + richtung * r.schritt); umgestellt(id); reglerZeigen(id, true); },
