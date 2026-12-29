@@ -142,7 +142,7 @@
     },
     // ---------- Blitz ----------
     kettenblitz(S, w, id, ev) {
-      let nah = naechste(S, w.anzahl, 340); if (!nah.length) return false;   // der erste schlägt in den Nächsten ein, der zweite in den Zweitnächsten
+      let nah = naechste(S, w.anzahl, 200); if (!nah.length) return false;   // sie müssen nah herankommen. Der erste schlägt in den Nächsten ein, der zweite in den Zweitnächsten
       const sog = offenerStrudel(S, id); if (sog) { const l = nachbarn(sog.x, sog.y, sog.r, w.anzahl, []); if (l.length) nah = l; }
       for (let i = 0; i < w.anzahl; i++) { const weg = [[S.x, S.y - 10]], n = kette(S, w, id, nah[i % nah.length], weg, ev), [x, y] = weg[weg.length - 1]; einschlag(S, w, id, x, y, n); }
     },

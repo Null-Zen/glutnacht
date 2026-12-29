@@ -57,7 +57,7 @@
     },
     kettenblitz: {
       name: 'Kettenblitz', element: 'blitz', art: 'sucht', text: 'Schlägt in den nächsten Gegner ein und springt von ihm auf andere über.',
-      werte: zauber({ schaden: 20, takt: 1.35, anzahl: 1, radius: 130, spruenge: 1, starr: 0.2 }, { spruenge: 2, takt: -0.1 }, { schaden: 14, spruenge: 3, takt: -0.15 }, { anzahl: 1 }, { schaden: 12, spruenge: 4 }),
+      werte: zauber({ schaden: 20, takt: 1.35, anzahl: 1, radius: 100, spruenge: 1, starr: 0.2 }, { spruenge: 2, takt: -0.1 }, { schaden: 25, spruenge: 3, takt: -0.15 }, { anzahl: 1, schaden: 10 }, { schaden: 35, spruenge: 4 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Blitze', w.anzahl], ['Sprünge', w.spruenge], ['Alle', s(w.takt)]]
     },
     weihwasser: {
