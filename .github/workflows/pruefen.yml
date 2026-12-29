@@ -12,34 +12,65 @@ concurrency:
 env:
   FASSUNG: v1.0.${{ github.run_number }}
 jobs:
+  # Die Tests laufen auf mehreren Rechnern zugleich, die langen für sich. Jede Testdatei steht bei den Regeln oder bei jedem Browser genau einmal, tests/bau.test.js prüft das.
   regeln:
-    name: Regeln
+    name: Regeln (${{ matrix.teil }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { teil: Nächte, tests: simulation }
+          - { teil: Schwierigkeit, tests: schwierigkeit }
+          - { teil: Übrige, tests: regeln wirken nacht stand regler bau }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
-      - run: npm run test:regeln
-  oberflaeche:
-    name: Oberfläche (${{ matrix.browser }})
+      - run: node --test $(printf 'tests/%s.test.js ' ${{ matrix.tests }})
+  chromium:
+    name: Chromium (${{ matrix.teil }})
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, webkit]
+        include:
+          - { teil: Nacht, tests: partie ereignisse }
+          - { teil: Übrige, tests: feld lager steuerung offline }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: npm run test:oberflaeche
-        env: { BROWSER: "${{ matrix.browser }}" }
+      - run: npx playwright install --only-shell chromium
+      - run: node --test $(printf 'tests/%s.test.js ' ${{ matrix.tests }})
+        env: { BROWSER: chromium }
+  # WebKit ist die Technik von Safari. Das Abbild bringt es fertig mit, denn das Installieren dauerte einmal 13 Minuten.
+  # Seine Fassung ist die von Playwright in package.json, beide immer zusammen ändern.
+  webkit:
+    name: WebKit (${{ matrix.teil }})
+    runs-on: ubuntu-latest
+    container: { image: "mcr.microsoft.com/playwright:v1.63.0-noble", options: "--ipc=host" }
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { teil: Nacht, tests: partie steuerung offline }
+          - { teil: Ereignisse, tests: ereignisse }
+          - { teil: Feld und Lager, tests: feld lager }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: node --test $(printf 'tests/%s.test.js ' ${{ matrix.tests }})
+        env: { BROWSER: webkit }
   release:
     name: Release
-    needs: [regeln, oberflaeche]
+    needs: [regeln, chromium, webkit]
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
@@ -49,29 +80,21 @@ jobs:
       - run: npm run bauen
       - run: gh release create "$FASSUNG" dist/Glutnacht.html --target "$GITHUB_SHA" --title "Glutnacht $FASSUNG" --notes "Eine Datei, läuft ohne Internet. Fürs iPhone besser die Seite aus der README auf den Home-Bildschirm legen, sie aktualisiert sich selbst."
         env: { GH_TOKEN: "${{ github.token }}" }
-  # Verpacken und Veröffentlichen sind getrennt: Hakt GitHub beim Veröffentlichen, lässt sich nur das wiederholen.
-  # Der Name enthält den Versuch, denn zwei gleichnamige Pakete in einem Lauf lehnt GitHub ab.
-  paket:
-    name: Paket für die Seite
-    needs: [regeln, oberflaeche]
+  # Hakt GitHub beim Veröffentlichen, lässt sich dieser Teil allein wiederholen. Der Name des Pakets enthält
+  # den Versuch, denn zwei gleichnamige Pakete in einem Lauf lehnt GitHub ab.
+  seite:
+    name: Seite
+    needs: [regeln, chromium, webkit]
     runs-on: ubuntu-latest
-    outputs: { name: "${{ steps.name.outputs.name }}" }
+    permissions: { contents: read, pages: write, id-token: write, actions: read }
+    environment: { name: github-pages, url: "${{ steps.seite.outputs.page_url }}" }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - run: npm run bauen
-      - id: name
-        run: echo "name=seite-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v5
-        with: { path: dist/seite, name: "${{ steps.name.outputs.name }}" }
-  seite:
-    name: Seite
-    needs: paket
-    runs-on: ubuntu-latest
-    permissions: { pages: write, id-token: write, actions: read }
-    environment: { name: github-pages, url: "${{ steps.seite.outputs.page_url }}" }
-    steps:
+        with: { path: dist/seite, name: "seite-${{ github.run_attempt }}" }
       - id: seite
         uses: actions/deploy-pages@v5
-        with: { artifact_name: "${{ needs.paket.outputs.name }}" }
+        with: { artifact_name: "seite-${{ github.run_attempt }}" }

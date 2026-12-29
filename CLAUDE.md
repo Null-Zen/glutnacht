@@ -209,6 +209,7 @@ Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen
 - **Automatische Tests:** Regeln per Simulation vieler Nächte, Oberfläche per Finger-Wischen
   einer ganzen Nacht. Nach jeder Änderung laufen sie (`npm test`). Sie laufen auch in GitHub
   Actions; schlagen sie fehl, wird weder veröffentlicht noch ein Release erzeugt.
+  Dort sind sie auf mehrere Rechner verteilt (`.github/workflows/pruefen.yml`), Chromium und WebKit prüfen beide alles. Eine neue Testdatei kommt in `package.json` und in diese Liste.
 - **Grafiken** als SVG im Code, keine Bilder aus fremden Quellen. Stil: Buntglas wie in
   alten Kirchenfenstern, also leuchtende Farbflächen mit kräftigen dunklen Konturen (Bleiruten)
   auf dunklem Grund. Kleine Figuren bestehen aus wenigen großen Flächen. Gemalt wird aus Bildern, die einmal aus dem SVG entstehen; häufige Effekte ebenso (`vorrat` in

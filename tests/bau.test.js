@@ -14,3 +14,10 @@ test('Zu allem gibt es ein Bild', () => {
   for (const a in G.Nacht.ARTEN) assert.ok(G.Grafik.FIGUREN[a], a); for (const z of [...Object.keys(G.Zauber.FORMEN), ...G.Linsen.LISTE, ...G.Talente.LISTE]) assert.ok(G.Grafik.ZEICHEN[z], z); for (const e in G.Zauber.ELEMENTE) assert.ok(G.Grafik.FARBEN[e], e);
   for (const s of [...Object.keys(G.Grafik.FIGUREN).map(G.Grafik.figur), ...Object.keys(G.Grafik.WIRKUNG).map(G.Grafik.wirkung), G.Grafik.titel(400, 520), G.Grafik.symbol()]) assert.ok(!/NaN|undefined/.test(s));
 });
+test('GitHub prüft jede Testdatei: einmal bei den Regeln oder einmal je Browser, mit dem Playwright des Projekts', () => {
+  const ort = path.join(__dirname, '..'), ablauf = fs.readFileSync(path.join(ort, '.github/workflows/pruefen.yml'), 'utf8'), paket = JSON.parse(fs.readFileSync(path.join(ort, 'package.json'), 'utf8'));
+  const teile = job => [...ablauf.split(`\n  ${job}:\n`)[1].split(/\n  [a-z#]/)[0].matchAll(/tests: ([a-z ]+) }/g)].flatMap(m => m[1].split(' ')).sort(), skript = n => [...paket.scripts[n].matchAll(/tests\/(\w+)\.test/g)].map(m => m[1]).sort();
+  assert.deepEqual(teile('regeln'), skript('test:regeln')); for (const b of ['chromium', 'webkit']) assert.deepEqual(teile(b), skript('test:oberflaeche'), b);
+  assert.deepEqual([...teile('regeln'), ...teile('webkit')].sort(), fs.readdirSync(__dirname).filter(f => f.endsWith('.test.js')).map(f => f.slice(0, -8)).sort());
+  assert.ok(ablauf.includes(`playwright:v${paket.devDependencies.playwright}-noble`)); for (const j of ['release', 'seite']) assert.match(ablauf.split(`\n  ${j}:\n`)[1], /^[^]{0,60}needs: \[regeln, chromium, webkit\]/, j);
+});
