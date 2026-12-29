@@ -110,3 +110,18 @@ test('Truhe: Linse nehmen und später ersetzen. Die Karten sagen, was sich ände
     await zeigen({ anfuehrer: 0, linse: {}, raenge: { feuerball: 5, sonnenuhr: 5, weihwasser: 5, geisterklinge: 5 } }, ['*gold', '*heilung', '*sog'], 'aufstieg'); assert.match(await p.textContent('.einleitung'), /reif. Weiter geht es an einem Fenster/); assert.deepEqual(await knopf(), ['Keine anderen Karten', true]); assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });
+test('Roter Stein: erscheint ganz im freien Bild, wird einmal erklärt, und beim Aufheben steht der ganze Betrag da', { timeout: 60000 }, async () => {
+  for (const groesse of [{ width: 428, height: 926 }, { width: 375, height: 667 }]) {
+    const s = await starten({ groesse }), { p, lesen } = s; try {
+      await lesen(() => { const G = Glutnacht, A = G.App.A; G.App.TATEN.beginn('feuerball'); const S = A.stand.nacht; S.stufe = 9; S.regie.i = 99; S.regie.naechste = 1e4; S.gegner = []; S.takt.feuerball = 1e4;
+        for (let i = 0; i < 300; i++) S.funde.push({ art: 'glut', x: 2000, y: i, ax: 2000, ay: i, zu: 0, n: 1 }); G.Nacht.fund(S, 'glut', S.x + 900, S.y, 700); });
+      await p.waitForFunction(() => /Roter Stein sammelt Glut/.test(document.querySelector('#ansage.an').textContent)); assert.equal(await lesen(() => Glutnacht.App.A.stand.profil.steinhinweis), true);
+      const lage = await lesen(() => { const G = Glutnacht, S = G.App.A.stand.nacht, [f] = G.Nacht.steine(S), z = innerWidth / G.Nacht.BREITE, u = Math.max(...[...document.querySelectorAll('#h-zauber, .rechts button')].map(e => e.getBoundingClientRect().bottom)); return { x: innerWidth / 2 + (f.x - S.x) * z, y: innerHeight * G.Leinwand.MITTE + (f.y - S.y) * z, u, n: f.n }; });
+      assert.equal(lage.n, 700); assert.ok(lage.x > groesse.width / 2, 'auf der Seite des Fundes'); assert.ok(lage.x < groesse.width - 28 && lage.y - 40 > lage.u + 11 && lage.y < groesse.height - 60, JSON.stringify(lage));
+      // Noch einer, kurz nacheinander geholt: Die Beträge zählen zusammen und warten hinter den Karten
+      await lesen(() => { const G = Glutnacht, S = G.App.A.stand.nacht, [f] = G.Nacht.steine(S); S.funde = [f, Object.assign({}, f, { n: 5, x: S.x + 58 })]; f.x = f.ax = S.x + 6; f.y = f.ay = S.funde[1].y = S.funde[1].ay = S.y; });
+      await p.waitForSelector('.karte'); for (let i = 0; i < 20 && await lesen(() => Glutnacht.App.A.stand.nacht.phase === 'karten'); i++) { await p.waitForTimeout(360); await lesen(() => Glutnacht.App.TATEN.karte(0)); }
+      await p.waitForFunction(() => document.querySelector('#ansage').textContent === '+705 Glut'); assert.deepEqual(s.fehler, []);
+    } finally { await s.ende(); }
+  }
+});

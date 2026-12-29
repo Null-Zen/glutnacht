@@ -10,8 +10,9 @@
   ];
 
   // entdeckt: Evolutionen, die sie schon einmal gewählt hat. bilanz: über alle Nächte. waechter und steine schalten Linsen frei, siehe linsen.js
+  // steinhinweis: ob das Spiel den roten Stein schon einmal erklärt hat
   const neu = seed => ({
-    zufall: seed | 0, gold: 0, talente: {}, entdeckt: {}, beginn: '', grad: 0, freierGrad: 0,
+    zufall: seed | 0, gold: 0, talente: {}, entdeckt: {}, beginn: '', grad: 0, freierGrad: 0, steinhinweis: false,
     bilanz: { naechte: 0, siege: 0, besiegt: 0, laengste: 0, waechter: 0, steine: 0 }
   });
   // Preis des nächsten Rangs, 0 = mehr gibt es nicht zu kaufen

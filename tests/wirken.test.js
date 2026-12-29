@@ -35,7 +35,7 @@ test('Keine Linse ist wirkungslos, in keiner Gestalt', () => {
   const ablauf = (form, linse) => { const s = feld(form, { linse, gegner: [[15, 0], ...ringsum, [0, 118], [0, 200], [300, 10], [190, 0], [110, 110]] }), S = s.nacht; let kalt = 0, weg = 0; const orte = S.gegner.map(e => [e.x, e.y]);
     lauf(s, 14, (Q, ev) => {   // niemand weicht zurück, immer wieder fällt ein Schwacher, ab und zu gibt es Glut, und ab und zu steckt sie unter halbem Leben etwas ein
       Q.leben = Q.W.leben * 0.4; if (Q.zeit % 60 === 0) Ln.ruestung(Q, 5, ev); Q.erf = 0; Q.gegner.slice(0, orte.length).forEach((e, i) => { weg += Math.hypot(e.x - orte[i][0], e.y - orte[i][1]); [e.x, e.y] = orte[i]; if (e.lang > 0) kalt++; }); Q.funde = Q.funde.filter(f => f.art === 'glut');
-      if (Q.zeit % 45 === 0) Q.funde.push({ art: 'glut', x: 5, y: 0, ax: 5, ay: 0, zu: 1, n: 1, seit: 0 });
+      if (Q.zeit % 45 === 0) Q.funde.push({ art: 'glut', x: 5, y: 0, ax: 5, ay: 0, zu: 1, n: 1 });
       if (Q.zeit % 20 === 0) Object.assign(N.gegnerNeu(Q, 'daemon', 50, 50), { v: 0, s: 0, leben: 1 });
     });
     return S.gegner.slice(0, orte.length).map(weh).join() + kalt + ' ' + weg.toFixed(3); }, tot = [];
@@ -402,11 +402,11 @@ test('Siegellinse: Jeder fünfte Treffer lässt die Siegel aufbrechen und wieder
   for (const form of ALLE) { const q = feld(form, { linse: 'siegellinse', gegner: [[60, 0], [0, 60], [-60, 0], [0, -60], [150, 0], [0, -150], [185, 0], [0, 185]].map(([x, y]) => [x, y, { art: 'engel', r: 36 }]) }), alt = G.KI.gegner.engel; G.KI.gegner.engel = () => [0, 0]; try { assert.ok(lauf(q, 25).some(x => x.a === 'siegel'), form); } finally { G.KI.gegner.engel = alt; } }
 });
 test('Glutlinse: Aufgehobene Glut steckt als Funke im Zauber. Trifft er, springen alle auf Gegner ringsum, höchstens einmal je Sekunde', () => {
-  const heben = (s, rot) => { s.nacht.funde.push(Object.assign({ art: 'glut', x: s.nacht.x, y: s.nacht.y, ax: 0, ay: 0, zu: 1, n: 0, seit: 0 }, rot ? { rot: true, groesse: 1 } : {})); };
-  // Jeder Stein ein Funke, höchstens zwölf, ein roter füllt ihn ganz. Ohne Treffer bleiben sie darin
+  const heben = (s, rot) => { s.nacht.funde.push(Object.assign({ art: 'glut', x: s.nacht.x, y: s.nacht.y, ax: 0, ay: 0, zu: 1, n: 0 }, rot ? { rot: true, groesse: 1, bezug: 100 } : {})); };
+  // Jeder Stein ein Funke, höchstens zwölf, auch ein roter ist nur einer. Ohne Treffer bleiben sie darin
   const s = feld('feuerball', { linse: 'glutlinse' }), S = s.nacht, voll = Ln.FUNKEN.zahl; assert.equal(voll, 12);
   heben(s); heben(s); N.schritt(s, ruhe); assert.equal(S.ladung.feuerball, 2); for (let i = 0; i < 20; i++) heben(s); N.schritt(s, ruhe); assert.equal(S.ladung.feuerball, voll); lauf(s, 4); assert.equal(S.ladung.feuerball, voll, 'ohne Treffer springt keiner');
-  S.ladung.feuerball = 0; heben(s, true); N.schritt(s, ruhe); assert.equal(S.ladung.feuerball, voll); const ohne = feld('feuerball'); heben(ohne, true); N.schritt(ohne, ruhe); assert.deepEqual(ohne.nacht.ladung, {});
+  S.ladung.feuerball = 0; heben(s, true); N.schritt(s, ruhe); assert.equal(S.ladung.feuerball, 1); const ohne = feld('feuerball'); heben(ohne, true); N.schritt(ohne, ruhe); assert.deepEqual(ohne.nacht.ladung, {});
   for (const form of ALLE) {
     const id = Zb.grundzauber(form), um = ringsum.concat([[150, 0], [0, 150], [-150, 0], [0, -150], [110, 0], [185, 0]]), a = feld(form, { linse: 'glutlinse', gegner: um }), A = a.nacht, w = werte(a); A.ladung[id] = voll; const ev = lauf(a, 9), n = ev.filter(e => e.a === 'glutfunke').length;
     assert.ok(n > 0 && n <= voll, `${form}: ${n}`); assert.equal(A.ladung[id], 0, form + ' ist leer'); assert.equal(Object.keys(A.schadenNach).join(), id);

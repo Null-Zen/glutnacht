@@ -320,7 +320,7 @@
   const randzeichen = (art, farbe) => { const [form, bild, eigen] = RANDFORM[art]; return huelle(56, 56, `<g stroke-linejoin="round" stroke="${BLEI}" stroke-width="0" fill="${BLEI}"><path d="${form}" stroke-width="5" fill="${farbe || eigen || RANDFARBE[art]}"/>${bild}</g>`); };
 
   G.Grafik = {
-    randzeichen, RANDFARBE,
+    randzeichen, RANDFARBE, steinpfeil: () => huelle(56, 56, `<path d="M50 28L12 47L20 28L12 9Z" fill="#ff2f4f" stroke="${BLEI}" stroke-width="8" stroke-linejoin="round" paint-order="stroke"/><path d="M50 28L12 47L20 28L12 9Z" fill="none" stroke="#ff8fa0" stroke-width="2" stroke-linejoin="round"/>`),
     BLEI, FIGUREN, KLEIN, ORTE, WIRKUNG, ZEICHEN, FARBEN, ROSETTE, ton, glas, kranz, huelle,
     // Figuren mit etwas Rand, damit keine Kontur abgeschnitten wird
     masse: n => [FIGUREN[n][0] + 8, FIGUREN[n][1] + 8],

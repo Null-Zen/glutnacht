@@ -52,9 +52,9 @@
     while (m.children.length > 3) m.firstChild.remove();
     setTimeout(() => e.remove(), 2600);
   }
-  let ansageRest = 0;
+  let ansageRest = 0, rotSumme = 0;
   // Steht so lange im Bild, wie die Nacht läuft: Öffnet sich eine Auswahl, wartet der Text und ist danach noch zu lesen
-  function ansagen(text, kl) { const e = $('ansage'); e.textContent = text; e.className = 'an ' + (kl || ''); ansageRest = kl === 'lang' ? Infinity : kl === 'gefahr' ? 3.2 : 2.4; }
+  function ansagen(text, kl) { const e = $('ansage'); e.textContent = text; e.className = 'an ' + (kl || ''); ansageRest = kl === 'lang' ? Infinity : { gefahr: 3.2, hinweis: 6 }[kl] || 2.4; }
   function ansageAltern(dt) { if (ansageRest > 0 && (ansageRest -= dt) <= 0) $('ansage').className = ''; }
 
   const alt = {}; let hudLage = '';
@@ -133,7 +133,7 @@
       if (!A.fenster) {
         rest += dt * A.tempo; let n = Math.floor(rest / N.DT); rest -= n * N.DT;
         tastatur();
-        while (n-- > 0 && S.phase === 'lauf' && !A.fund) { const ev = N.schritt(A.stand, eingabe); if (A.protokoll) Pr.schritt(A.protokoll, A.stand, ev); for (const e of ev) ereignis(e, S); }
+        while (n-- > 0 && S.phase === 'lauf' && !A.fund) { const ev = N.schritt(A.stand, eingabe, L.freiraum()); if (A.protokoll) Pr.schritt(A.protokoll, A.stand, ev); for (const e of ev) ereignis(e, S); }
         if (S.phase === 'ende') { A.fund = null; abgehen(S.ergebnis.sieg); return; }
         if (!A.fund && S.phase === 'karten') oeffnen('karten');
         seitSpeichern += dt; if (seitSpeichern > 4) { seitSpeichern = 0; speichern(); }
@@ -158,6 +158,8 @@
     else if (e.a === 'fensterwartet') ansagen(`Es wartet auf einen Zauber auf Stufe ${G.Zauber.REIF}`);
     else if (e.a === 'platz') ansagen(e.n >= G.Zauber.PLAETZE.hoechst ? 'Noch ein Platz für einen Zauber' : 'Ein neuer Platz für einen Zauber');
     else if (e.a === 'schrein') ansagen(N.SEGEN[e.segen].name + ': ' + N.SEGEN[e.segen].text);
+    else if (e.a === 'glutstein' && e.neu && !A.stand.profil.steinhinweis) { A.stand.profil.steinhinweis = true; ansagen('Roter Stein sammelt Glut. Hol ihn ab, wenn du bereit bist.', 'hinweis'); }
+    else if (e.a === 'glut' && e.rot) { rotSumme = $('ansage').className === 'an rot' ? rotSumme + e.n : e.n; ansagen(`+${M.zahl(rotSumme)} Glut`, 'rot'); }   // zählt kurz nacheinander Geholtes zusammen. Geht gleich eine Auswahl auf, wartet der Text
     else if (e.a === 'wiederkehr') ansagen('Du stehst wieder auf');
   }
 

@@ -59,8 +59,8 @@
       zeilen: w => [['Siegel', SIEGEL], ['Aufbruch', prozent(w.siegel) + ' ihres Schadens']]
     },
     glutlinse: {
-      name: 'Glutlinse', text: 'Glut, die du aufhebst, steckt als Funke im Zauber. Trifft er, springen alle Funken auf Gegner ringsum. Ein roter Stein füllt ihn ganz.',
-      bei: () => 'Glut, die du aufhebst, steckt als Funke in ihm. Trifft er, springen alle auf Gegner ringsum. Ein roter Stein füllt ihn ganz.',
+      name: 'Glutlinse', text: 'Glut, die du aufhebst, steckt als Funke im Zauber. Trifft er, springen alle Funken auf Gegner ringsum.',
+      bei: () => 'Glut, die du aufhebst, steckt als Funke in ihm. Trifft er, springen alle auf Gegner ringsum.',
       aendern(w, r, W, form) { w.funke = eigen(r, W, 20) * (WENIGE[form] || 1); w.funkentakt = 1; },
       zeilen: w => [['Schaden je Funke', f0(w.funke)], ['Funken', 'bis ' + FUNKEN.zahl], ['Höchstens alle', s(w.funkentakt)]]
     },
@@ -163,8 +163,7 @@
 
   // ---------- Glutlinse ----------
   // S.ladung: je Zauber, wie viele Funken in ihm stecken. Bei der Vergeltungslinse: ob noch ein eingesteckter Treffer offen ist
-  // rot: ob es ein Sammelstein war
-  function aufgesammelt(S, rot) { for (const id in S.W.zauber) if (S.W.zauber[id].funke) S.ladung[id] = rot ? FUNKEN.zahl : Math.min(FUNKEN.zahl, (S.ladung[id] || 0) + 1); }
+  function aufgesammelt(S) { for (const id in S.W.zauber) if (S.W.zauber[id].funke) S.ladung[id] = Math.min(FUNKEN.zahl, (S.ladung[id] || 0) + 1); }
   // Trifft der Zauber, springen alle Funken von dort los, jeder auf einen anderen. Sind es mehr Funken als Gegner, bekommt mancher mehrere
   function funken(S, w, id, x, y) {
     const k = 'linse:' + id, n = S.ladung[id] || 0; if (!n || S.takt[k] > 0) return;

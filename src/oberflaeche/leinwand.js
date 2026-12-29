@@ -154,6 +154,7 @@
   const splitterbild = (f, v) => vorrat('splitter' + f + v, 26, 26, x => { const a = v * 0.4 - 0.4; vieleck(x, [[9, 0], [0, 9 * (0.7 + a)], [-7.2, 0]]); x.fillStyle = f; x.fill(); x.strokeStyle = BLEI; x.lineWidth = 1.6; x.stroke(); });
   const rautenbild = f => vorrat('raute' + f, 24, 17, x => { vieleck(x, [[10, 0], [0, 6], [-10, 0], [0, -6]]); x.fillStyle = f; x.fill(); x.strokeStyle = BLEI; x.lineWidth = 1.6; x.stroke(); });
   const heiligenschein = () => vorrat('heilig', 22, 11, x => { x.globalAlpha = 0.8; x.strokeStyle = '#7df0d6'; x.lineWidth = 2; x.beginPath(); x.ellipse(0, 0, 9, 3.5, 0, 0, 6.283); x.stroke(); });
+  const tausender = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.');
   // Schadenszahlen wiederholen sich ständig. Die ältesten fliegen hinaus, sonst sammeln sich über die Nacht Tausende an
   function zahlbild(n, g, f) {
     const name = n + '/' + g + f; let s = B.texte.get(name); if (s) return s;
@@ -273,7 +274,7 @@
       case 'vergeltung': splitterring(e.x, e.y, 46, ['#e6edf9', '#a9b9d8', '#ffcf45'], 0.28, 14); return;
       case 'wiederkehr': splitterring(e.x, e.y, 210, GOLD, 0.9, 40); splittern(e.x, e.y, FEUER, 26, 260, 9); beben = 8; return;
       case 'glut': if (e.rot) { splitterring(e.x, e.y, 40 + 22 * e.rot, ROT, 0.45, 8 + 5 * e.rot); splittern(e.x, e.y, ROT, 2 + 4 * e.rot, 120 + 35 * e.rot, 7); } return;
-      case 'glutstein': splitterring(e.x, e.y, 34 + 12 * (e.groesse || 1), ROT, 0.5, 14); return;   // geboren oder gewachsen
+      case 'glutstein': splitterring(e.x, e.y, 34 + 12 * (e.groesse || 1), ROT, 0.5, 14); return;   // neu, gewachsen oder zurückgekehrt
       case 'truhe': splittern(e.x, e.y, GOLD, 18, 200, 7); dazu(1, p => schrift('+' + e.n, e.x, e.y - 40 - p * 22, 24, '#ffcf45', 1 - p)); return;
       case 'schrein': splitterring(e.x, e.y, 90, ['#7de0ff', '#ffcf45', '#fff'], 0.6, 20); return;
       case 'trank': dazu(0.8, p => schrift('+' + e.n, S.x, S.y - 46 - p * 22, 24, '#7dffcf', 1 - p)); return;
@@ -355,7 +356,6 @@
       cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = ganz ? 0.9 : 0.55; cx.drawImage(l.c, o.x - R, o.y - 80 - R, 2 * R, 2 * R); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; st(B['fenster_' + f + (ganz ? 1 : 0)], o.x, o.y - 80);
     }
     for (const f of S.funde) { if (f.rot || f.art === 'trank' || f.art === 'sog') { if (da(f.x, f.y, 60)) seltene.push(f); continue; } if (f.art === 'gold') { muenzen.push(f); continue; } const x = ip(f, 'x'), y = ip(f, 'y'); if (!da(x, y, 20)) continue;
-      if (f.hin) { cx.globalAlpha = 0.55; cx.strokeStyle = '#ff9a2b'; cx.lineCap = 'round'; cx.lineWidth = 5; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x - (f.x - f.ax) * 5, y - (f.y - f.ay) * 5); cx.stroke(); cx.globalAlpha = 1; }   // zieht als Funke zum Sammelstein
       st(f.n >= 8 ? B.glut3 : f.n > 1 ? B.glut2 : B.glut1, x, y); }
     for (const f of muenzen) { const x = ip(f, 'x'), y = ip(f, 'y'); if (da(x, y, 30)) { st(B.gold, x, y); glanz(x + 6, y - 6, (uhr * 0.6 + f.n * 0.37) % 1); } }   // Münzen über der Glut
     for (const o of schaetzeDa) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5; cx.drawImage((o.art === 'truhe' ? B.goldschein : B.eisschein).c, o.x - 115, o.y - 125, 230, 230); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
@@ -367,7 +367,7 @@
     // Figuren von hinten nach vorn: erst die Menge, darüber Truhen, Schreine, Tränke, Sog und Sammelsteine, damit man sie im Gedränge findet,
     // darüber Anführer, Wächter und Endgegner, denn ihre Angriffe muss man kommen sehen
     const vorn = e => e.art === 'engel' ? 2 : e.elite ? 1 : 0;
-    const schaetze = () => { for (const o of schaetzeDa) st(B[o.art], o.x, o.y - 10); for (const f of seltene) { const s = f.rot ? 1 + 0.07 * Math.sin(uhr * 4 + f.n) : 1; stDreh(B[f.rot ? 'glutrot' + f.groesse : f.art], ip(f, 'x'), ip(f, 'y'), 0, s, s); } };
+    const schaetze = () => { for (const o of schaetzeDa) st(B[o.art], o.x, o.y - 10); for (const f of seltene) { const s = f.rot ? 1 + 0.07 * Math.sin(uhr * 4 + f.n) : 1; stDreh(B[f.rot ? 'glutrot' + f.groesse : f.art], ip(f, 'x'), ip(f, 'y'), 0, s, s); if (f.rot) { const t = zahlbild(tausender(f.n), 32, '#fff0f2'); cx.drawImage(t.c, ip(f, 'x') - t.w / 2, ip(f, 'y') - [22, 27, 34][f.groesse - 1] - t.h * 0.85, t.w, t.h); } } };   // über dem Stein steht, wie viel Glut er birgt
     reihe.length = 0; const springer = S.gegner.filter(e => e.z && !abgang && da(e.x, e.y, 70)).map(e => [e, sprungbahn(S, e)]).filter(p => p[1]).sort((p, q) => Math.hypot(p[0].x - S.x, p[0].y - S.y) - Math.hypot(q[0].x - S.x, q[0].y - S.y));
     for (const [e, b] of springer) spur(ip(e, 'x'), ip(e, 'y'), b, 1);
     for (const e of S.gegner) {
@@ -437,7 +437,7 @@
     if (abgang) { abgangBild(); return; }
     const not = S.leben / S.W.leben < 0.3 ? 0.16 + 0.08 * Math.sin(uhr * 6) : 0, rot = Math.max(not, schmerz * 0.28);
     if (rot > 0.01) { const g = cx.createRadialGradient(breit / 2, hoch * MITTE, breit * 0.4, breit / 2, hoch * MITTE, hoch * 0.6); g.addColorStop(0, 'rgba(220,20,50,0)'); g.addColorStop(1, 'rgba(220,20,50,' + rot + ')'); cx.fillStyle = g; cx.fillRect(0, 0, breit, hoch); }
-    zeiger(S, X, Y, ho);
+    zeiger(S, X, Y, ho); steinpfeil(S, X, Y, ho);
     if (stick.an) {
       cx.globalAlpha = 0.5; cx.lineWidth = 3; cx.strokeStyle = '#ffcf45'; cx.fillStyle = '#0b0d14'; cx.beginPath(); cx.arc(stick.x, stick.y, 34, 0, 6.283); cx.stroke(); cx.globalAlpha = 0.22; cx.fill();
       cx.globalAlpha = 0.85; cx.drawImage(B.glut3.c, stick.kx - 24, stick.ky - 24, 48, 48); cx.globalAlpha = 1;
@@ -464,7 +464,7 @@
     return S.orte.filter(o => !o.ganz && !o.waechter && (o.art !== 'truhe' || o === truhe));
   }
   // Unter der Anzeige oben bleibt Platz für das Zeichen samt Pfeil. Wie weit sie reicht, misst app.js und meldet es mit frei()
-  const PFEIL = 36; let randZiel = 138, randOben = 138;
+  const PFEIL = 36; let randZiel = 138, randOben = 138, zeichen = [];   // zeichen: wo am Rand gerade welche stehen
   function frei(unterkante, sofort) { randZiel = unterkante + PFEIL + 6; if (sofort) randOben = randZiel; }
   // Wo steht das Zeichen für ein Ziel? null, wenn das Ziel selbst zu sehen ist
   function randplatz(sx, sy) {
@@ -476,14 +476,29 @@
     randOben += (randZiel - randOben) * 0.15;
     const ziele = gezeigt(S).map(o => o.art === 'fenster' ? [o.x, o.y - 60, fensterart(o)] : [o.x, o.y, o.art]);
     const e = S.endgegner && S.gegner.find(g => g.nr === S.endgegner); if (e) ziele.push([e.x, e.y, 'engel']);
+    zeichen = [];
     for (const [x, y, art] of ziele) {
       const platz = randplatz((x - X) * zoom + breit / 2, (y - Y + ho) * zoom); if (!platz) continue;
-      const [zx, zy, w] = platz, s = B['rand_' + art], spitze = (d, a) => [zx + Math.cos(w + a) * d, zy + Math.sin(w + a) * d];
+      const [zx, zy, w] = platz, s = B['rand_' + art]; zeichen.push([zx, zy]); const spitze = (d, a) => [zx + Math.cos(w + a) * d, zy + Math.sin(w + a) * d];
       vieleck(cx, [spitze(PFEIL, 0), spitze(27, 0.36), spitze(27, -0.36)]); cx.fillStyle = G.Grafik.RANDFARBE[art]; cx.fill(); cx.strokeStyle = BLEI; cx.lineWidth = 2; cx.stroke();
       cx.drawImage(s.c, zx - s.w / 2, zy - s.h / 2, s.w, s.h);
     }
   }
-  const leeren = () => { fx = []; scherben = []; beben = 0; schmerz = 0; abgang = fall = gefallen = null; };
+  // Ein einziger roter Pfeil weist zum nächsten Stein, der nicht im Bild liegt. Er ist nur ein Pfeil, damit ihn niemand für einen Stein hält
+  function steinpfeil(S, X, Y, ho) {
+    let best = null, bw = 1e9; for (const f of N.steine(S)) { const d = Math.hypot(f.x - X, f.y - Y); if (d >= bw) continue; const p = randplatz((f.x - X) * zoom + breit / 2, (f.y - Y + ho) * zoom); if (p) { bw = d; best = p; } }
+    if (!best) return; let [x, y, w] = best; const c = Math.cos(w), s = Math.sin(w), drauf = () => zeichen.some(z => Math.hypot(z[0] - x, z[1] - y) < 56);
+    for (let i = 0; i < 8 && drauf(); i++) { x -= c * 10; y -= s * 10; }   // rückt nach innen, wenn dort schon ein Zeichen steht
+    const q = 3 * Math.sin(uhr * 5), an = (v, h) => [x + c * (v + q) - s * h, y + s * (v + q) + c * h];
+    vieleck(cx, [an(22, 0), an(-12, 17), an(-4, 0), an(-12, -17)]); cx.lineJoin = 'round'; cx.lineWidth = 7; cx.strokeStyle = BLEI; cx.stroke(); cx.fillStyle = '#ff2f4f'; cx.fill(); cx.lineWidth = 2; cx.strokeStyle = '#ff8fa0'; cx.stroke();
+  }
+  // Der freie Teil des Bildes für neue rote Steine, von der Zauberin aus in Welteinheiten: ohne Anzeige oben, Rand und Leiste unten. Zeichen am Rand und der Finger sind zu meiden
+  const RAND = 12, LEISTE = 34;
+  function freiraum() {
+    const mx = breit / 2, my = hoch * MITTE, um = (x, y, r) => ({ x: (x - mx) / zoom, y: (y - my) / zoom, r: r / zoom }), oben = randZiel - PFEIL - 6;
+    return { l: (RAND - mx) / zoom, r: (mx - RAND) / zoom, o: (oben + RAND - my) / zoom, u: (hoch - LEISTE - RAND - my) / zoom, meiden: zeichen.map(z => um(z[0], z[1], 34)).concat(stick.an ? [um(stick.kx, stick.ky, 44)] : []) };
+  }
+  const leeren = () => { zeichen = []; fx = []; scherben = []; beben = 0; schmerz = 0; abgang = fall = gefallen = null; };
 
-  G.Leinwand = { anlegen, groesse, malen, ereignis, leeren, sparen, stick, gezeigt, frei, randplatz, sprungbahn, MITTE, ABGANG, FALL, bereit: () => bereit, voll: () => feinheit >= 2 };
+  G.Leinwand = { anlegen, groesse, malen, ereignis, leeren, sparen, stick, gezeigt, frei, freiraum, randplatz, sprungbahn, MITTE, ABGANG, FALL, bereit: () => bereit, voll: () => feinheit >= 2 };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

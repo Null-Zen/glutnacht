@@ -1,8 +1,8 @@
 // Was auf dem Boden liegt: Glut und rote Steine, Gold, Tränke und Sog, dazu Truhen und Schreine zum Aufheben.
 (function (G) {
   'use strict';
-  const Z = G.Zufall, F = G.Feld, { Heldin, Regie, Linsen, Wirken } = G, { DT, laenge, SICHT_X, SICHT_Y } = F, { SCHRITTE, RING, VERGESSEN, minute, gegnerNeu, truheLegen } = Regie;
-  const SAMMELN = 62;
+  const Z = G.Zufall, F = G.Feld, { Heldin, Regie, Linsen, Wirken } = G, { DT, laenge } = F, { SCHRITTE, RING, VERGESSEN, minute, gegnerNeu, truheLegen } = Regie;
+  const SAMMELN = 62, sammelweite = S => SAMMELN * (1 + S.W.sammeln);   // so nah kommt Glut von selbst geflogen
   const SEGEN = {
     wut: { name: 'Schrein der Wut', text: '50 % mehr Schaden' }, eile: { name: 'Schrein der Eile', text: '35 % schneller' },
     fuelle: { name: 'Schrein der Fülle', text: 'Doppelte Glut' }, schutz: { name: 'Schrein der Ruhe', text: 'Halber Schaden' }
@@ -16,43 +16,51 @@
   const bedarf = stufe => Math.round((5 + 6 * (stufe - 1) + 1.3 * (stufe - 1) * (stufe - 1)) * 0.72);
 
   // ---------- Glut ----------
-  // Was liegen bleibt, geht nie verloren und füllt nie den Boden: Nach einer Weile fliegt es zu einem roten Stein in einiger Entfernung. Der wächst in
-  // drei Größen und ist voll einen ganzen Aufstieg wert. Erst dann beginnt der nächste. Ein neuer entsteht nur, wenn sich genug angesammelt hat.
-  // liegen: Sekunden, hoechst: so viele Steine zugleich, geburt: so viel eines Aufstiegs braucht ein neuer, mindest aber so viel Glut,
-  // nah: so weit weg von ihr entsteht er mindestens, rand: höchstens, fern: so weit zurückgelassen rückt er nach, menge: begrenzt den Spielstand
-  const GLUT = { liegen: 25, hoechst: 2, geburt: 0.35, mindest: 40, nah: 240, rand: [290, 540], fern: 1000, menge: 600 };
-  const fund = (S, art, x, y, n) => { const f = { art, x, y, ax: x, ay: y, zu: 0, n: n || 0 }; if (art === 'glut') f.seit = S.zeit; S.funde.push(f); return f; };
-  const steine = S => S.funde.filter(f => f.rot && !f.zu);
-  // Zu diesem Stein fliegt gerade, was liegen bleibt
-  const wachsender = S => { const l = steine(S); return l.find(f => f.groesse < 3) || (l.length >= GLUT.hoechst ? l[l.length - 1] : null); };
-  // Wo ein Stein entsteht: im Bild, aber nicht bei ihr, am liebsten dort, wo am meisten liegt
-  function geburtsort(S, liegt) {
-    const l = liegt.filter(f => Math.abs(f.x - S.x) < GLUT.rand[0] && Math.abs(f.y - S.y) < GLUT.rand[1] && laenge(f.x - S.x, f.y - S.y) > GLUT.nah), je = Math.ceil(l.length / 40); let best = null, bw = 0;
-    for (let i = 0; i < l.length; i += je) { let n = 0; for (const f of l) if (laenge(f.x - l[i].x, f.y - l[i].y) < 130) n += f.n; if (n > bw) { bw = n; best = l[i]; } }
-    if (best) return [best.x, best.y];
-    const w = Z.zwischen(S, 0, 6.2832); return [S.x + Math.cos(w) * GLUT.rand[0], S.y + Math.sin(w) * GLUT.rand[1]];
+  // Glut bleibt liegen, wo ein Gegner fiel, und verfällt nie. In der ganzen Nacht liegen höchstens so viele gewöhnliche Stücke zugleich, auch die außerhalb
+  // des Bildes zählen. Was darüber hinausgeht, sammelt ein roter Stein, ohne Obergrenze. Wer sammelt, hält also Plätze frei, und wer ausweicht, holt es später.
+  // hoechst: gewöhnliche Stücke, umkreis: so nah an ihr nimmt ein Stein den Überschuss auf, fern: weiter weg kehrt er zu ihr zurück, pause: Schritte zwischen
+  // zwei Rückkehren, mindest: kleinster Bezug für seine drei Größen
+  const GLUT = { hoechst: 300, umkreis: 620, fern: 1800, pause: 2 * SCHRITTE, mindest: 18 };
+  // Der freie Teil des Bildes in Welteinheiten, von der Zauberin aus gemessen. Die Oberfläche gibt ihn schritt() mit, denn nur sie kennt Bildschirm und Anzeigen.
+  // Ohne sie gilt das iPhone 13 Pro Max. meiden: Orte, an denen gerade etwas anderes liegt, etwa der Finger
+  const BILD = { l: -325, r: 325, o: -530, u: 590, meiden: [] };
+  const STEIN = { halb: 40, oben: 74, unten: 34 };   // so viel Platz braucht der größte Stein samt Zahl darüber
+  const steine = S => S.funde.filter(f => f.rot && !f.zu), liegend = S => { let n = 0; for (const f of S.funde) if (f.art === 'glut' && !f.rot && !f.zu) n++; return n; };
+  function fund(S, art, x, y, n) {
+    if (art === 'glut' && liegend(S) >= GLUT.hoechst) { const U = S.ueber; if (!U.n) { U.x = x; U.y = y; } U.n += n; return null; }   // noch im selben Schritt gebündelt
+    const f = { art, x, y, ax: x, ay: y, zu: 0, n: n || 0 }; S.funde.push(f); return f;
   }
-  // Ein zurückgelassener Stein rückt nach: knapp außerhalb des Bildes, schräg vor sie, damit sie ihn kommen sieht
-  function nachruecken(S, f) {
-    const w = Math.atan2(S.ly, S.lx) + Z.zwischen(S, 0.5, 1) * (Z.chance(S, 0.5) ? 1 : -1), c = Math.cos(w), s = Math.sin(w), d = Math.min((SICHT_X + 30) / Math.max(0.01, Math.abs(c)), (SICHT_Y + 30) / Math.max(0.01, Math.abs(s)));
-    f.x = f.ax = S.x + c * d; f.y = f.ay = S.y + s * d;
+  const groesse = f => f.n >= f.bezug ? 3 : f.n >= f.bezug / 2 ? 2 : 1;
+  // Wo ein Stein erscheint: ganz im freien Bild, am liebsten seitlich im äußeren Drittel und in der Richtung (rx, ry). Nie in ihrer Reichweite, auf ihrem Weg
+  // oder auf etwas anderem. null: gerade nirgends. eigen: der Stein selbst, wenn er zurückkehrt
+  function steinplatz(S, bild, rx, ry, eigen) {
+    const l = bild.l + STEIN.halb, r = bild.r - STEIN.halb, o = bild.o + STEIN.oben, u = bild.u - STEIN.unten, frei = sammelweite(S) + STEIN.halb, wohin = laenge(rx, ry) || 1; let best = null, bw = 1e9;
+    const nah = (x, y, l, d) => l.some(q => laenge(q.x - x, q.y - y) < d), andere = steine(S).filter(f => f !== eigen);
+    for (let i = 0; i <= 8; i++) for (let k = 0; k <= 16; k++) {
+      const x = l + (r - l) * i / 8, y = o + (u - o) * k / 16, d = laenge(x, y), voraus = x * S.lx + y * S.ly, wx = S.x + x, wy = S.y + y;
+      if (d <= frei || d > GLUT.umkreis || (voraus > 0 && Math.abs(x * S.ly - y * S.lx) < frei)) continue;
+      if (nah(wx, wy, andere, 110) || S.orte.some(q => laenge(q.x - wx, (q.art === 'fenster' ? q.y - 60 : q.y) - wy) < (q.art === 'fenster' ? 150 : 95)) || bild.meiden.some(q => laenge(q.x - x, q.y - y) < q.r + STEIN.halb)) continue;
+      const seite = x >= bild.r * 2 / 3 || x <= bild.l * 2 / 3, wert = (seite ? 0 : 10) + Math.acos(Math.max(-1, Math.min(1, (x * rx + y * ry) / (d * wohin))));
+      if (wert < bw - 1e-9) { bw = wert; best = [wx, wy]; }
+    }
+    return best;
   }
-  function glutWandern(S, ev) {
-    for (const f of steine(S)) if (laenge(f.x - S.x, f.y - S.y) > GLUT.fern) nachruecken(S, f);
-    if (S.zeit % 6 === 0) {
-      const liegt = S.funde.filter(f => f.art === 'glut' && !f.rot && !f.zu && !f.hin), bis = S.zeit - (liegt.length > GLUT.menge ? 3 : GLUT.liegen) * SCHRITTE, alt = liegt.filter(f => f.seit <= bis); let z = wachsender(S);
-      if (!z && alt.reduce((a, f) => a + f.n, 0) >= Math.max(GLUT.mindest, bedarf(S.stufe) * GLUT.geburt)) {
-        const [x, y] = geburtsort(S, liegt); z = fund(S, 'glut', x, y, 0); z.rot = true; z.groesse = 1; ev.push({ a: 'glutstein', x, y });
-      }
-      if (z) for (const f of alt) f.hin = 60;
-    }
-    const z = wachsender(S);
-    for (const f of S.funde) if (f.hin && !f.zu) {
-      f.ax = f.x; f.ay = f.y; if (!z) { f.hin = 0; continue; }   // der Stein ist geholt, sie fällt zu Boden und wartet auf den nächsten
-      f.hin = Math.min(620, f.hin + 420 * DT); const dx = z.x - f.x, dy = z.y - f.y, d = laenge(dx, dy), s = f.hin * DT;
-      if (d > s + 6) { f.x += dx / d * s; f.y += dy / d * s; continue; }
-      f.weg = true; z.n += f.n; const b = bedarf(S.stufe), g = z.n >= b ? 3 : z.n >= b / 2 ? 2 : 1; if (g > z.groesse) { z.groesse = g; ev.push({ a: 'glutstein', x: z.x, y: z.y, groesse: g }); }
-    }
+  // Alles, was in diesem Schritt über die Plätze hinausging, fließt als eine Summe in den nächsten Stein. Der Abstand zählt von ihr aus, bei gleichem gilt der ältere
+  function buendeln(S, bild, ev) {
+    const U = S.ueber; if (!U.n) return;
+    let z = null, best = GLUT.umkreis; for (const f of steine(S)) { const d = laenge(f.x - S.x, f.y - S.y); if (d < best || (!z && d === best)) { best = d; z = f; } }
+    if (!z) {
+      const ort = steinplatz(S, bild, U.x - S.x, U.y - S.y); if (!ort) return;   // der Überschuss wartet bis zum nächsten Schritt
+      z = { art: 'glut', x: ort[0], y: ort[1], ax: ort[0], ay: ort[1], zu: 0, n: U.n, rot: true, groesse: 1, bezug: Math.max(GLUT.mindest, bedarf(S.stufe)) };
+      z.groesse = groesse(z); S.funde.push(z); ev.push({ a: 'glutstein', x: z.x, y: z.y, neu: true, groesse: z.groesse });
+    } else { z.n += U.n; const g = groesse(z); if (g > z.groesse) { z.groesse = g; ev.push({ a: 'glutstein', x: z.x, y: z.y, groesse: g }); } }
+    S.ueber = { n: 0, x: 0, y: 0 };
+  }
+  // Der fernste zurückgelassene Stein kehrt zu ihr zurück, einer nach dem anderen. Findet er keinen Platz, bleibt er liegen, wo er ist
+  function zurueckkehren(S, bild, ev) {
+    if (S.zeit < S.heim) return; let z = null, best = GLUT.fern; for (const f of steine(S)) { const d = laenge(f.x - S.x, f.y - S.y); if (d > best) { best = d; z = f; } }
+    const ort = z && steinplatz(S, bild, S.lx, S.ly, z); if (!ort) return;
+    z.x = z.ax = ort[0]; z.y = z.ay = ort[1]; S.heim = S.zeit + GLUT.pause; ev.push({ a: 'glutstein', x: z.x, y: z.y, groesse: z.groesse });
   }
 
   // Gold, wie es bei der Zauberin ankommt: Schwerere Nächte lohnen mehr
@@ -79,12 +87,13 @@
 
   const heranziehen = S => { for (const g of S.funde) if ((g.art === 'glut' || g.art === 'gold') && !g.zu) g.zu = 200; };
   const heilen = (S, n) => { S.leben = Math.min(S.W.leben, S.leben + n); };
-  function sammeln(S, ev) {
-    glutWandern(S, ev);
-    const W = S.W, weite = SAMMELN * (1 + W.sammeln);
+  // bild: der freie Teil des Bildes, siehe BILD
+  function sammeln(S, ev, bild) {
+    buendeln(S, bild || BILD, ev); zurueckkehren(S, bild || BILD, ev);
+    const W = S.W, weite = sammelweite(S);
     for (const f of S.funde) {
       if (f.weg) continue;
-      if (!f.hin || f.zu) { f.ax = f.x; f.ay = f.y; }
+      f.ax = f.x; f.ay = f.y;
       const dx = S.x - f.x, dy = S.y - f.y, d = laenge(dx, dy);
       if (!f.zu && d < weite) f.zu = 120;
       if (!f.zu) continue;
@@ -92,7 +101,7 @@
       const s = f.zu * DT;
       if (d > s + 10) { f.x += dx / d * s; f.y += dy / d * s; continue; }
       f.weg = true;
-      if (f.art === 'glut') { const n = f.n * (1 + W.erfahrung) * (S.segen.fuelle ? 2 : 1); S.erf += n; if (f.rot) S.steine++; Linsen.aufgesammelt(S, !!f.rot); ev.push({ a: 'glut', rot: f.rot ? f.groesse : 0, n, x: S.x, y: S.y }); }
+      if (f.art === 'glut') { const n = f.n * (1 + W.erfahrung) * (S.segen.fuelle ? 2 : 1); S.erf += n; if (f.rot) S.steine++; Linsen.aufgesammelt(S); ev.push({ a: 'glut', rot: f.rot ? f.groesse : 0, n, x: S.x, y: S.y }); }
       else if (f.art === 'gold') { const n = lohn(S, f.n); S.gold += n; ev.push({ a: 'gold', n, x: S.x, y: S.y }); }
       else if (f.art === 'trank') { const n = W.leben * 0.25; heilen(S, n); ev.push({ a: 'trank', n: Math.round(n), x: S.x, y: S.y }); }
       else { heranziehen(S); ev.push({ a: 'sog' }); }
@@ -109,5 +118,5 @@
     S.orte = S.orte.filter(o => !o.weg);
   }
 
-  G.Funde = { SAMMELN, SEGEN, SEGENSDAUER, GOLD, FUNDARTEN, GLUT, bedarf, fund, steine, wachsender, lohn, hinterlassen, heranziehen, heilen, sammeln };
+  G.Funde = { SAMMELN, SEGEN, SEGENSDAUER, GOLD, FUNDARTEN, GLUT, BILD, STEIN, bedarf, fund, steine, liegend, lohn, hinterlassen, heranziehen, heilen, sammeln };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});
