@@ -21,10 +21,12 @@
   - Klinge: Geisterklinge (Klingensturm, Klingenmühle), Mondsichel (Doppelmond, Mondsplitter)
 - **Arten zu wirken (vom Nutzer):** Eingeordnet wird nach einer einzigen Frage: Was bestimmt, wo ein Zauber trifft?
   - **Sucht Gegner:** die Gegner. Zielt auf den nächsten oder den stärksten.
-    Feuerball, Sternenfall, Phönixschwarm, Kettenblitz, Donnerkeil, Weihwasser, Geysire, Geisterklinge, Klingensturm.
+    Feuerball, Sternenfall, Phönixschwarm, Kettenblitz, Donnerkeil, Weihwasser, Geysire, Klingensturm.
   - **In Laufrichtung:** der Weg der Zauberin. Der erste Einsatz geht nach vorn, der nächste darf nach hinten gehen (vom Nutzer). Hat ein Einsatz
     mehrere Geschosse, dürfen sie zugleich nach vorn und hinten gehen. Steht sie, gilt die letzte Richtung.
-    Flutwelle, Tsunami, Sturmflut, Donnerschritt, Polarlicht.
+    Keine Richtung ist frei wählbar (vom Nutzer): Die Laufrichtung zählt nur in Schritten von 45 Grad (`vorn`). Bei der Geisterklinge bestimmt sie nur, ob zuerst rechts oder links
+    geschlagen wird (vom Nutzer), beim Laufen nach oben oder unten bleibt die letzte Seite. Eine einzelne Klinge wechselt die Seite wie eine einzelne Woge.
+    Flutwelle, Tsunami, Sturmflut, Donnerschritt, Polarlicht, Geisterklinge.
   - **Feste Bahn:** ein fester Ablauf, egal wohin sie läuft und wo Gegner stehen. Zwei Formen:
     - Reihum: jeder Einsatz rückt im Uhrzeigersinn weiter (Muster siehe „Vorhersehbar“). Feuerwalze, Feuersturm, Sonnenuhr, Prisma, Leuchtfeuer, Mondsichel, Mondsplitter.
     - Feste Richtungen: immer dieselben, zum Beispiel links und rechts, oben und unten oder die Diagonalen. Noch ohne Zauber. Hierher können Zauber wechseln, die sich bisher nach der
@@ -43,7 +45,7 @@
   - Im Code noch nicht umgebaut: Weihwasser und Geysire suchen bis dahin das dichteste Gedränge (`gedraenge`), Feuervögel und Geister lassen aus, wen schon ein
     anderer jagt. Aufteilung für den Umbau (vom Nutzer bestätigt): Weihwasser und Geysire nehmen den Nächsten. Mehrere Geschosse eines
     Einsatzes gehen der Reihe nach auf den Nächsten, den Zweitnächsten und so weiter. Danach neu abstimmen.
-  - Schon so: Geisterklinge, Klingensturm, Kettenblitz (der zweite Blitz trifft den Zweitnächsten) und die Blitze der Gewitterwolke und des Auges des Sturms (unter ihren Wolken)
+  - Schon so: Klingensturm, Kettenblitz (der zweite Blitz trifft den Zweitnächsten) und die Blitze der Gewitterwolke und des Auges des Sturms (unter ihren Wolken)
     nehmen den Nächsten, Donnerkeil und Sternenfall den Stärksten.
   - Donnerkeil und Sternenfall haben verschiedene Aufgaben (vom Nutzer) und werden zusammen abgestimmt: Der Donnerkeil schlägt mit wenigen schweren Hieben einzelne Starke nieder, jeden Keil in einen
     anderen, im ganzen Bild, und betäubt sie. Die Nachbarn trifft nur ein Viertel, sonst wäre er auch der bessere Flächenzauber. Der Sternenfall verwüstet die Fläche um den einen Stärksten in ihrer Nähe (220): der erste Stern auf ihn, die übrigen im Kranz um ihn, alle gleich groß. Ein Test vergleicht beide.
@@ -51,7 +53,7 @@
 - **Einsatz (vom Nutzer):** alles, was ein Zauber bei einem Auslösen hervorbringt, auch wenn es mehrere Geschosse sind oder sie im Intervall nacheinander kommen. Zusätzliche Geschosse,
   etwa durch Volle Hände, gehören zum selben Einsatz und ändern den Cooldown nicht.
 - **Zeiten eines Zaubers (vom Nutzer):** Jeder hat bis zu vier, jede mit einer einzigen Quelle.
-  - Cooldown (`takt`, auf der Karte „Alle“): von Einsatz zu Einsatz. Er läuft immer ab dem Einsatz, egal wie lange der noch wirkt. Flinke Finger verkürzt ihn.
+  - Cooldown (`takt`, auf der Karte „Alle“): von Einsatz zu Einsatz. Er läuft immer ab dem Einsatz, egal wie lange der noch wirkt. Flinke Finger verkürzt ihn, je Rang um 4 % des Grundwerts.
     Ruhiger Anfang (vom Nutzer): Auf Stufe 1 sind Startzauber deutlich langsamer als am Ende und treffen dafür härter. Die Stufen 2 bis 5 holen Tempo
     zurück. So spürt man, dass Tempo verdient ist. Schmale Zauber (Mondsichel) brauchen dafür mehr Fläche, denn am Anfang tötet jeder Treffer ohnehin.
     Zauber ruhen nie (vom Nutzer): Sie wirken im Cooldown weiter, auch wenn kein Gegner da ist, das macht den Reiz solcher Spiele aus. Nur die Art
@@ -192,6 +194,7 @@
 - Keine Stufe, keine Linse und kein Talent darf wirkungslos sein.
 - **Talente** sind das einzige, was dauerhaft stärker macht: passiv, für Gold, jedes für sich, jederzeit kostenlos
   zurückzusetzen. In der Nacht geben Karten nur Zauber und Linsen.
+  Weihrauch verlängert den Segen der Schreine um 3 Sekunden je Rang. Glückskind lässt Gegner auch öfter Gold verlieren, bringt aber deutlich weniger als die Goldene Hand (vom Nutzer).
 - **Gold kauft die Grundlage, nie das Beste (vom Nutzer).**
 - **Schwierigkeit:** Leben und Schaden der Gegner steigen mit der Zeit. Die Kleinen im Schwarm schlagen mild zu, hart trifft,
   wen man kommen sieht. Springen und stürmen mit roter Warnung dürfen nur Anführer und der Endgegner, gewöhnliche Gegner

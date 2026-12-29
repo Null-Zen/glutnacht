@@ -66,7 +66,7 @@
       zeilen: w => [[je('becken'), f0(w.schaden)], ['Fläschchen', w.anzahl], ['Umkreis', f0(w.radius)], ['Bleibt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     geisterklinge: {
-      name: 'Geisterklinge', element: 'klinge', art: 'sucht', text: 'Ein beschworenes Schwert schlägt im Bogen nach dem Nächsten, ein zweites deckt dir den Rücken. Reif schließen sie den Kreis.',
+      name: 'Geisterklinge', element: 'klinge', art: 'bahn', text: 'Ein Schwert schlägt im Bogen zu der Seite, zu der du läufst, dann zur anderen. Reif schließen die Hiebe den Kreis.',
       werte: zauber({ schaden: 54, takt: 1.3, anzahl: 1, radius: 106, bogen: 120, stoss: 18 }, { anzahl: 1, takt: -0.1 }, { radius: 26, bogen: 30 }, { schaden: 20, radius: 10, takt: -0.1 }, { schaden: 24, radius: 8, bogen: 30 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Klingen', w.anzahl], ['Reichweite', f0(w.radius)], ['Bogen je Klinge', f0(w.bogen) + '°'], ['Alle', s(w.takt)]]
     },
@@ -254,7 +254,7 @@
   const DAUERN = ['dauer', 'starr', 'langsam', 'weihe', 'brand', 'wall', 'lache', 'weit'];
   function werte(form, rang, W, linse) {
     const w = FORMEN[form].werte(rang); w.form = form;
-    w.schaden *= 1 + W.schaden; w.takt /= 1 + W.zaubertempo; w.anzahl += W.geschosse;
+    w.schaden *= 1 + W.schaden; w.takt *= 1 - W.zaubertempo; w.anzahl += W.geschosse;
     for (const k of ['radius', 'kreis', 'wallkreis']) if (w[k]) w[k] *= 1 + W.weite;
     if (linse) G.Linsen.LINSEN[linse].aendern(w, rang, W, form);
     for (const k of DAUERN) if (w[k]) w[k] *= 1 + W.dauer;

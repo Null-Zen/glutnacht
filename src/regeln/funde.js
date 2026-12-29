@@ -75,8 +75,8 @@
     glut(e.x, e.y, e.ring === undefined ? S.W.gegner[e.art].glut : RING.glut);
     // Ein Vampir zerfällt in Fledermäuse. Sie stieben auseinander und beißen nicht sofort
     for (let i = 0, n = S.W.gegner[e.art].zerfall || 0; i < n; i++) { const w = Z.zwischen(S, 0, 6.283), f = gegnerNeu(S, 'fledermaus', e.x + Math.cos(w) * 12, e.y + Math.sin(w) * 12); if (f) Object.assign(f, { hieb: 0.6, sx: Math.cos(w) * 30, sy: Math.sin(w) * 30 }); }
-    const glueck = 1 + S.W.fund; let r = Z.zahl(S);   // mehr Gold bringt die Goldene Hand, siehe lohn
-    if ((r -= FUNDE.gold) < 0 || S.besiegt === ERSTES) fund(S, 'gold', e.x + 6, e.y, Z.ganz(S, 3, 6) + Math.floor(minute(S) / 2));
+    const glueck = 1 + S.W.fund; let r = Z.zahl(S);   // mehr Gold je Fund bringt die Goldene Hand, siehe lohn
+    if ((r -= FUNDE.gold * glueck) < 0 || S.besiegt === ERSTES) fund(S, 'gold', e.x + 6, e.y, Z.ganz(S, 3, 6) + Math.floor(minute(S) / 2));
     else if ((r -= FUNDE.trank * glueck) < 0) fund(S, 'trank', e.x - 6, e.y);
     else if (r - FUNDE.sog * glueck < 0) fund(S, 'sog', e.x, e.y);
   }
@@ -109,7 +109,7 @@
       if (d > 46 || o.art === 'fenster') continue;
       o.weg = true;
       if (o.art === 'truhe') { S.truhen += Z.chance(S, W.doppelt) ? 2 : 1; const n = lohn(S, Z.ganz(S, ...GOLD.truhe)); S.gold += n; ev.push({ a: 'truhe', x: o.x, y: o.y, n }); }
-      else { S.segen[o.segen] = SEGENSDAUER; ev.push({ a: 'schrein', segen: o.segen, x: o.x, y: o.y }); }
+      else { S.segen[o.segen] = SEGENSDAUER + W.segen; ev.push({ a: 'schrein', segen: o.segen, x: o.x, y: o.y }); }
     }
     S.orte = S.orte.filter(o => !o.weg);
   }

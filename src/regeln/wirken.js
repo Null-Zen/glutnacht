@@ -21,7 +21,8 @@
   const richtung = (S, w, id) => w.turm ? reihum(S, id, strahlen(w)) : stunde(S, id);
   const bisZumRand = r => Math.min(SICHT_X / Math.max(0.01, Math.abs(Math.cos(r))), SICHT_Y / Math.max(0.01, Math.abs(Math.sin(r)))) + 45;
   const kegel = (w, weit) => w.radius * (0.4 + 0.6 * Math.max(0, weit) / SICHT_X);   // halbe Breite: schmal an der Lampe, am seitlichen Bildrand so breit wie der Umkreis
-  const vorn = S => Math.atan2(S.ly, S.lx), zeiger = (S, tempo) => S.zeit * DT * tempo;
+  // vorn: ihre Laufrichtung, gerundet auf 45 Grad. So gibt es nur acht Richtungen, keine ist frei wählbar
+  const vorn = S => Math.round(Math.atan2(S.ly, S.lx) * 8 / KREIS) * KREIS / 8, zeiger = (S, tempo) => S.zeit * DT * tempo;
   const FAECHER = 2.6;   // so breit streuen die Mondsplitter, von der Zauberin fort
   const ZANGE = 185, WOGE = 235, SPLITTER = 330;          // so weit draußen beginnen die Wogen der Sturmflut, Tempo von Wogen und Eissplittern
   const VORHANG = { ab: 250, tempo: 115, tief: 62 };      // Polarlicht: so weit hinter ihr beginnt es, Tempo, halbe Tiefe
@@ -90,8 +91,8 @@
   const nachVorn = (S, w, fn) => { for (let i = 0; i < w.anzahl; i++) fn(vorn(S) + i / w.anzahl * KREIS, i); };
   // Was um sie kreist, hat seinen Platz in der Runde (ab). Steht noch etwas von früheren Einsätzen, kommt das neue mitten in die größte Lücke, so
   // sieht man jedes. Sonst geht es dort weiter, wo das letzte gerade endet. n: wie viele ein Einsatz bringt, sie teilen sich die Runde gleichmäßig
-  function luecke(S, art, n) {
-    const je = KREIS / n, da = S.wirkungen.filter(p => p.art === art && p.ab != null && !p.klein && p.rest > 0), steht = da.filter(p => p.rest > 0.3);
+  function luecke(S, art, n, bald = 0.3) {   // bald: Was in dieser Zeit endet, zählt nicht mehr mit
+    const je = KREIS / n, da = S.wirkungen.filter(p => p.art === art && p.ab != null && !p.klein && p.rest > 0), steht = da.filter(p => p.rest > bald);
     if (!steht.length) return da.length ? da[da.length - 1].ab : 0;
     const l = steht.map(p => (p.ab % je + je) % je).sort((a, b) => a - b); let ab = 0, breit = 0;
     l.forEach((a, i) => { const d = (i + 1 < l.length ? l[i + 1] : l[0] + je) - a; if (d > breit + 1e-6) { breit = d; ab = a + d / 2; } });
@@ -223,10 +224,9 @@
       ev.push({ a: 'strahl' });
     },
     // ---------- Klinge ----------
-    geisterklinge(S, w, id) {   // Die erste nach dem Nächsten, die zweite nach hinten, beide im Uhrzeigersinn. Auf Stufe 5 schließt sich der Kreis
-      const z = offenerStrudel(S, id) || naechste(S, 1, w.radius + 12)[0]; if (!z) return false;
-      const n = Math.round(w.bogen / SCHWUNG), dauer = n * DT;
-      for (let i = 0; i < w.anzahl; i++) dazu(S, 'hieb', id, { w: zu(S, z) + [0, Math.PI, Math.PI / 2, -Math.PI / 2][i % 4], seite: 1, warte: i * Math.ceil(n / 2) * DT, rest: dauer, dauer, los: false });
+    geisterklinge(S, w, id) {   // Die erste nach rechts oder links, je nachdem, wohin sie zuletzt lief, die zweite zur anderen Seite, beide im Uhrzeigersinn. Eine einzelne wechselt die Seite. Auf Stufe 5 schließt sich der Kreis
+      const n = Math.round(w.bogen / SCHWUNG), dauer = n * DT, ab = (S.blick < 0) !== (w.anzahl === 1 && (S.folge[id] || 0) % 2 === 1) ? Math.PI : 0;
+      for (let i = 0; i < w.anzahl; i++) dazu(S, 'hieb', id, { w: ab + [0, Math.PI, -Math.PI / 2, Math.PI / 2][i % 4], seite: 1, warte: i * Math.ceil(n / 2) * DT, rest: dauer, dauer, los: false });
     },
     klingensturm(S, w, id, ev) {
       const z = offenerStrudel(S, id) || naechste(S, 1, 420)[0]; if (!z) return false;
@@ -242,7 +242,7 @@
       ev.push({ a: 'hieb' });
     },
     doppelmond(S, w, id, ev) {
-      const ab = luecke(S, 'mond', w.anzahl); for (let i = 0; i < w.anzahl; i++) dazu(S, 'mond', id, { ab, w: zeiger(S, SCHNITT) + ab + i / w.anzahl * KREIS, r: mondInnen(w), gold: i % 2 === 1, rest: w.dauer, dauer: w.dauer });
+      const ab = luecke(S, 'mond', w.anzahl, 0.45); for (let i = 0; i < w.anzahl; i++) dazu(S, 'mond', id, { ab, w: zeiger(S, SCHNITT) + ab + i / w.anzahl * KREIS, r: mondInnen(w), gold: i % 2 === 1, rest: w.dauer, dauer: w.dauer });
       ev.push({ a: 'hieb' });
     }
   };
@@ -477,7 +477,7 @@
   const NEU = 5.5;
   function wachsen(S, w, ev) {
     S.panzer = Math.min(S.panzer, w.schichten); if (S.panzer >= w.schichten) { S.takt.panzer = NEU; return; }
-    S.takt.panzer = (S.takt.panzer == null ? 0.5 : S.takt.panzer) - DT * (1 + S.W.zaubertempo); if (S.takt.panzer <= 0) { S.panzer++; S.takt.panzer = NEU; ev.push({ a: 'panzer' }); }
+    S.takt.panzer = (S.takt.panzer == null ? 0.5 : S.takt.panzer) - DT / (1 - S.W.zaubertempo); if (S.takt.panzer <= 0) { S.panzer++; S.takt.panzer = NEU; ev.push({ a: 'panzer' }); }
   }
   // Fängt einen Treffer ab, wenn eine Schicht da ist. Dabei bricht der Zauber sofort hervor
   function abfangen(S, ev) {
@@ -508,5 +508,5 @@
     if (S.quellt) S.leben = Math.min(S.W.leben, S.leben + S.quellt * DT);
   }
 
-  G.Wirken = { WELLE, EINSATZ, LAUF, BAHN, KRISTALL, SONNE, SPALT, SPLITTER, NEU, VORHANG, MUSTER, sprung, richtung, sonne, bisZumRand, kegel, dazu, breite, kette, jaeger, splittern, spiegel, SPIEGEL, werteVon, faecher, scherben, zaubern, laufen, abfangen, zerspringen };
+  G.Wirken = { WELLE, vorn, EINSATZ, LAUF, BAHN, KRISTALL, SONNE, SPALT, SPLITTER, NEU, VORHANG, MUSTER, sprung, richtung, sonne, bisZumRand, kegel, dazu, breite, kette, jaeger, splittern, spiegel, SPIEGEL, werteVon, faecher, scherben, zaubern, laufen, abfangen, zerspringen };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

@@ -76,6 +76,16 @@ test('Große Wirkungen folgen festen Bahnen oder bleiben bei ihr: Wo die Gegner 
     const s = feld(form, { rang, talente }), S = s.nacht, da = new Set(), l = []; const sieh = () => { const p = S.wirkungen.filter(p => p.art === 'splitter' && !da.has(p) && !p.zurueck); if (p.length) l.push(p.map(q => { da.add(q); return [Math.round(q.vx), Math.round(q.vy)].join(' '); }).join()); };
     lauf(s, 14, sieh); S.panzer = 1; Wi.abfangen(S, []); sieh(); assert.ok(l.length >= 5, form + ' ' + l.length); assert.equal(new Set(l).size, 1, `${form} ${rang}`); assert.ok(l[0].startsWith('0 -330'), l[0]); if (rang === 1 && !talente.geschosse) assert.equal(l[0], '0 -330,330 0,0 330,-330 0');
   }
+  // Keine Richtung ist frei wählbar (vom Nutzer): Was sich nach der Laufrichtung richtet, kennt nur acht, in Schritten von 45 Grad
+  for (const [form, art] of [['flutwelle', 'flut'], ['tsunami', 'flut'], ['sturmflut', 'flut'], ['polarlicht', 'polar'], ['donnerschritt', 'schritt']]) { const wohin = new Set(); for (let g = 0; g < 360; g += 7) {
+    const s = feld(form, { rang: Zb.FORMEN[form].von ? 6 : 2, gegner: [[900, 0]] }), S = s.nacht, id = Zb.grundzauber(form); let l = []; S.takt[id] = 0; for (let i = 0; i < 90 && !l.length; i++) { N.schritt(s, { x: Math.cos(g * Math.PI / 180), y: Math.sin(g * Math.PI / 180) }); l = S.wirkungen.filter(p => p.art === art); }
+    const p = l[0], r = art === 'schritt' ? Math.atan2(l.find(q => q.nummer === 1).y - S.y, l.find(q => q.nummer === 1).x - S.x) - 0.1 : Math.atan2(p.vy, p.vx); if (art !== 'schritt') assert.ok(Math.abs(r / (Math.PI / 4) - Math.round(r / (Math.PI / 4))) < 1e-6, `${form} ${g}: ${r}`); wohin.add((Math.round(r / (Math.PI / 4)) + 8) % 8);
+  } assert.equal(wohin.size, 8, form); }
+  // Die Geisterklinge sucht niemanden. Sie schlägt zuerst zu der Seite, zu der sie zuletzt lief, dann zur anderen. Läuft sie hinauf oder hinunter, bleibt es dabei
+  for (const [rang, weg] of [[1, [[1, 0.2]]], [1, [[-1, 0]]], [3, [[-1, 0.3]]], [5, [[1, 0], [0, -1]]], [3, [[-1, 0], [0, 1]]]]) {
+    const s = feld('geisterklinge', { rang, gegner: [[-60, 0], [0, 90]] }), S = s.nacht, da = new Set(), l = []; S.takt.geisterklinge = 1e3; for (const [x, y] of weg) for (let i = 0; i < 5; i++) N.schritt(s, { x, y }); S.takt.geisterklinge = 0; const [x, y] = weg[weg.length - 1];
+    for (let i = 0; i < 70 && l.length < 2; i++) { N.schritt(s, { x, y }); for (const p of S.wirkungen) if (p.art === 'hieb' && p.los && !da.has(p)) { da.add(p); l.push(Math.round(Math.cos(p.w))); } } const erste = Math.sign(weg[0][0]); assert.deepEqual(l, [erste, -erste], `Stufe ${rang}`);
+  }
   // Die Woge geht dorthin, wohin sie läuft, und nach hinten
   for (const form of ['flutwelle', 'tsunami']) for (const [x, y] of [[0, -1], [-1, 0]]) { const s = feld(form, { gegner: [[80, 0]] }), S = s.nacht; let l = []; for (let i = 0; i < 90 && !l.length; i++) { N.schritt(s, { x, y }); l = S.wirkungen.filter(p => p.art === 'flut'); } assert.ok(Math.cos(Math.atan2(l[0].vy, l[0].vx) - Math.atan2(y, x)) > 0.95, form); assert.ok(l.length >= 2); }
 });
@@ -185,7 +195,7 @@ test('Sonnenuhr, Prisma und Leuchtfeuer teilen sich einen Zeitplan, und Boni tre
   };
   [12, 10.8, 10.8, 10.8, 10.8].forEach((soll, i) => assert.ok(Math.abs(runde('sonnenuhr', i + 1, 0) - soll) < 0.02, 'Sonnenuhr Stufe ' + (i + 1) + ' ' + runde('sonnenuhr', i + 1, 0)));
   for (const evo of ['prisma', 'leuchtfeuer']) [10.8, 9.6, 9.6, 8.4, 8.4].forEach((soll, i) => assert.ok(Math.abs(runde(evo, i + 6, 0) - soll) < 0.02, `${evo} Stufe ${i + 6} ${runde(evo, i + 6, 0)}`));
-  for (const linse of [undefined, 'glutlinse', 'vergeltungslinse']) for (const tempo of [0, 0.04, 0.12, 0.2, 0.35]) { const a = runde('sonnenuhr', 5, tempo, linse); for (const evo of ['prisma', 'leuchtfeuer']) { const b = runde(evo, 6, tempo, linse); assert.ok(Math.abs(a - b) < 0.04, `${evo} ${linse} ${tempo}: ${a} ${b}`); } if (!linse) assert.ok(Math.abs(a - 10.8 / (1 + tempo)) < 0.03, `${tempo}: ${a}`); }
+  for (const linse of [undefined, 'glutlinse', 'vergeltungslinse']) for (const tempo of [0, 0.04, 0.12, 0.2, 0.35]) { const a = runde('sonnenuhr', 5, tempo, linse); for (const evo of ['prisma', 'leuchtfeuer']) { const b = runde(evo, 6, tempo, linse); assert.ok(Math.abs(a - b) < 0.04, `${evo} ${linse} ${tempo}: ${a} ${b}`); } if (!linse) assert.ok(Math.abs(a - 10.8 * (1 - tempo)) < 0.03, `${tempo}: ${a}`); }
 });
 test('Wie schnell etwas fliegt, ändert kein Talent und keine Linse', () => {
   const voll = { zaubertempo: 0.2, weite: 0.25, dauer: 0.3, geschosse: 1, schaden: 0.25 }, tempo = (form, mehr, linse) => {   // das Tempo, mit dem jede Art losfliegt
@@ -205,7 +215,7 @@ test('Was sich um sie dreht, braucht je Thema gleich lang für eine Runde: Räde
 // Alle Einsätze einer Art, die gerade wirken, je Einsatz der Platz in der Runde (ab). Beim Auge des Sturms gibt es keinen
 const einsaetze = (S, art) => [...new Map(S.wirkungen.filter(p => p.art === art && !p.klein).map(p => [p.rest.toFixed(3), p])).values()], KREISEND = { gewitterwolke: 'wolke', sturmauge: 'auge', klingenmuehle: 'kranz', flammenkreis: 'walze' };
 test('Doppelmond: Die neuen Monde kommen mitten in die Lücken der vorigen, mit jedem Talent, und nie liegen zwei aufeinander', () => {
-  for (const talente of [{}, { dauer: 5 }, { dauer: 5, zaubertempo: 5 }, { geschosse: 1 }]) for (const rang of [6, 10]) {
+  for (const talente of [{}, { dauer: 5 }, { zaubertempo: 5 }, { dauer: 3, zaubertempo: 5 }, { dauer: 5, zaubertempo: 3 }, { dauer: 5, zaubertempo: 5 }, { geschosse: 1 }]) for (const rang of [6, 9, 10]) {
     const s = feld('doppelmond', { rang, talente, gegner: [[90, 0]] }), n = werte(s).anzahl, je = Math.PI * 2 / n; let zwei = 0;
     lauf(s, 30, S => { const l = S.wirkungen.filter(p => p.art === 'mond' && !p.klein && p.rest > 0), ab = [...new Set(l.map(p => p.ab))]; if (ab.length === 2) { zwei++; const d = (((ab[1] - ab[0]) % je) + je) % je; assert.ok(Math.abs(d - je / 2) < 1e-6, `${rang} ${JSON.stringify(talente)}: ${d} von ${je}`); } });
     assert.ok(zwei > 60, `${rang} ${JSON.stringify(talente)}: ${zwei}`);

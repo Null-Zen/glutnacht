@@ -50,7 +50,7 @@ test('Keine Synergien: Ein Zauber hängt nur von Rang, Linse und Talenten ab, ni
 test('Talente gelten für jede Gestalt gleich: Schaden, Tempo, Weite, Dauer, Anzahl', () => {
   for (const id in Zb.FORMEN) {
     const w = mehr => Zb.werte(id, 5, ohne(mehr)), a = w();
-    nah(w({ schaden: 0.3 }).schaden, a.schaden * 1.3, id); nah(w({ zaubertempo: 0.25 }).takt, a.takt / 1.25, id); nah(w({ weite: 0.2 }).radius, a.radius * 1.2, id); assert.equal(w({ geschosse: 1 }).anzahl, a.anzahl + 1, id);
+    nah(w({ schaden: 0.3 }).schaden, a.schaden * 1.3, id); nah(w({ zaubertempo: 0.25 }).takt, a.takt * 0.75, id); nah(w({ weite: 0.2 }).radius, a.radius * 1.2, id); assert.equal(w({ geschosse: 1 }).anzahl, a.anzahl + 1, id);
     for (const k of ['dauer', 'starr', 'langsam', 'weihe', 'brand']) if (a[k]) nah(w({ dauer: 0.1 })[k], a[k] * 1.1, id + ' ' + k);
   }
   // Und jede hat etwas von jedem Zaubertalent, mit jeder Linse
@@ -74,10 +74,10 @@ test('Linsen: Jede passt in jede Gestalt und bringt dort etwas dazu', () => {
 });
 
 test('Flinke Finger nennt den Cooldown so, wie er wirklich kürzer wird', () => {
-  const t = Ta.TALENTE.zaubertempo.werte[0]; for (let r = 1; r <= 5; r++) { const P = H.neu(1); P.talente.zaubertempo = r; const kurz = 1 - Zb.werte('feuerball', 1, H.werte(P)).takt / Zb.werte('feuerball', 1, H.werte(H.neu(1))).takt; assert.deepEqual(Ta.zeilen('zaubertempo', r), [[t.was, '−' + Math.round(kurz * 100) + '\u00a0%']]); } assert.match(t.was, /Cooldown/);
+  const t = Ta.TALENTE.zaubertempo.werte[0]; for (let r = 1; r <= 5; r++) { const P = H.neu(1); P.talente.zaubertempo = r; const kurz = 1 - Zb.werte('feuerball', 1, H.werte(P)).takt / Zb.werte('feuerball', 1, H.werte(H.neu(1))).takt; assert.deepEqual(Ta.zeilen('zaubertempo', r), [[t.was, '−' + Math.round(kurz * 100) + '\u00a0%']]); nah(kurz, 0.04 * r, 'jeder Rang kürzt um 4 % des Grundwerts'); } assert.match(t.was, /Cooldown/);
 });
 test('Talente: Kaufen kostet Gold, wirkt auf den richtigen Wert und endet beim letzten Rang', () => {
-  assert.equal(Ta.LISTE.length, 17); assert.ok(!Ta.TALENTE.krit); assert.deepEqual(Ta.TALENTE.glueck.werte.map(w => w.stat), ['krit', 'fund', 'vierte', 'doppelt'], 'Glück'); assert.ok(Ta.LISTE.every(id => Ta.GRUPPEN[Ta.TALENTE[id].gruppe]));
+  assert.equal(Ta.LISTE.length, 18); assert.ok(!Ta.TALENTE.krit); assert.deepEqual(Ta.TALENTE.glueck.werte.map(w => w.stat), ['krit', 'fund', 'vierte', 'doppelt'], 'Glück'); assert.ok(Ta.LISTE.every(id => Ta.GRUPPEN[Ta.TALENTE[id].gruppe]));
   for (const id of Ta.LISTE) {
     const P = H.neu(3), t = Ta.TALENTE[id], vor = H.werte(P); assert.equal(H.talentKaufen(P, id), false, 'ohne Gold nichts'); P.gold = 20000;
     for (let r = 1; r <= t.preise.length; r++) {

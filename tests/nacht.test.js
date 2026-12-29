@@ -370,3 +370,8 @@ test('Die erste Minute ist ruhig, danach wird es stetig voller und die Gegner st
   assert.ok(da[0] <= 18, 'nach 30 Sekunden ' + da[0]); assert.ok(da[1] <= 27, 'nach einer Minute ' + da[1]); assert.ok(da[2] > da[1], 'nach 90 Sekunden ' + da[2]);
   const V = G.Regie.VERLAUF; for (let i = 1; i < V.length; i++) { assert.ok(V[i][0] > V[i - 1][0]); for (let k = 1; k <= 5; k++) assert.ok(V[i][k] >= V[i - 1][k], 'Zeile ' + i + ' Spalte ' + k); }
 });
+test('Weihrauch verlängert den Segen der Schreine um 3 Sekunden je Rang, Glückskind lässt Gegner öfter Gold verlieren', () => {
+  for (let r = 0; r <= 3; r++) { const s = stille(6), S = s.nacht; s.profil.talente.weihrauch = r; N.werteNeu(s); S.orte.push({ art: 'schrein', x: S.x, y: S.y, segen: 'eile' }); N.schritt(s, { x: 0, y: 0 }); assert.ok(Math.abs(S.segen.eile - 25 - 3 * r) < 0.05, r + ': ' + S.segen.eile); }
+  const gold = r => { const s = stille(6), S = s.nacht; s.profil.talente.glueck = r; N.werteNeu(s); S.besiegt = 1e3; for (let i = 0; i < 40000; i++) G.Funde.hinterlassen(S, { x: 0, y: 0, art: 'daemon' }, []); return S.funde.filter(f => f.art === 'gold').length; };
+  const mehr = gold(5) / gold(0); assert.ok(mehr > 1.1 && mehr < 1.4, 'etwa ein Viertel mehr: ' + mehr);
+});
