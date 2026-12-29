@@ -62,11 +62,9 @@
     Jeder Gegner und jeder Einsatz zählt für sich, nie setzt etwas alle zugleich zurück. Kein Talent ändert ihn.
   - Was überlappt, muss man sehen: Der neue Einsatz kreist mitten in der größten Lücke (`luecke`). Gibt es keine Lücken wie beim Auge des Sturms, sieht man
     einen Kranz und doppelt so viele Blitze. Das gilt auch für die Monde des Doppelmonds. Nie liegt etwas unsichtbar aufeinander.
-- **Regeln für neue Zauber (vom Nutzer):** Sie wirken auch, wenn man nicht perfekt steht. Das ist nicht eng gemeint: Wer sich schlecht
-  stellt, darf mit manchen Zaubern ins Leere treffen. Nur darf ein Zauber nicht erst bei genau der richtigen Stellung nützen. Sie wirken
-  auch gegen Bosse. Die Suche folgt einer klaren Aussage in einem Satz, zum Beispiel „der stärkste Gegner“, ohne Ausnahmen und Vorrang. Um
-  das, was er nicht trifft, kümmert sich ein anderer Zauber. Kein langer Vorgang, der die ganze Aufmerksamkeit braucht. Heilung ist
-  erlaubt, Abprallen nur, wenn es zum Thema passt.
+- **Regeln für neue Zauber (vom Nutzer):** Sie wirken auch gegen Bosse. Die Suche folgt einer klaren Aussage in einem Satz, zum Beispiel „der stärkste
+  Gegner“, ohne Ausnahmen und Vorrang. Um das, was er nicht trifft, kümmert sich ein anderer Zauber. Kein langer Vorgang, der die ganze Aufmerksamkeit
+  braucht. Heilung ist erlaubt, Abprallen nur, wenn es zum Thema passt.
 - **Linsen sind Spielwiesen für Ideen (vom Nutzer, 29.12.2026):** Die Regeln für Zauber und Evolutionen gelten für sie nicht. Sie dürfen Schaden, Größe und Cooldown ändern,
   den Zufall nutzen, abprallen, Gegner suchen, Tempo und Flugtempo für kurze Zeit ändern und Zauber oder Elemente miteinander verbinden. Nur das bleibt:
   - Keine wird zur Pflichtwahl, und keine ist wirkungslos.
