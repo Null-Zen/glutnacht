@@ -185,7 +185,7 @@
         const q = Math.min(1, p.rest / p.dauer * 2.5);
         if (p.nass) { flach(lache(), p.x, p.y, p.r, (p.x + p.y) % 6, 0.5 * q); return; }
         // Der Boden brennt: Flammen auf glühendem Glas, so weit, wie es weh tut
-        const s = p.r / 66 * 0.8, n = Math.abs(Math.round(p.x + p.y)) % 3; cx.globalAlpha = 0.5 * q; stDreh(brandglas(n), p.x, p.y, 0, s, s);
+        const s = p.r / 66 * 0.8, n = Math.abs(Math.round(p.x + p.y)) % 3; cx.globalAlpha = (S.evo && S.evo[p.id] === 'feuersturm' && !p.klein ? 0.85 : 0.5) * q; stDreh(brandglas(n), p.x, p.y, 0, s, s);
         for (let i = 0; i < 3; i++) { const g = i * 2.1 + p.x, r = p.r * (0.2 + 0.2 * i), k = (0.8 + 0.12 * Math.sin(uhr * 9 + i * 2 + p.x)) * Math.min(1, p.r / 26); cx.globalAlpha = 0.92 * q; FL(p.x + Math.cos(g) * r, p.y + Math.sin(g) * r - 5, 0.14 * Math.sin(uhr * 7 + i), k * 0.85, k * q); }
       },
       becken(S, p, w, M, da) {

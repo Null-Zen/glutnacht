@@ -26,11 +26,12 @@
     mehrere Geschosse, dürfen sie zugleich nach vorn und hinten gehen. Steht sie, gilt die letzte Richtung.
     Keine Richtung ist frei wählbar (vom Nutzer): Die Laufrichtung zählt nur in Schritten von 45 Grad (`vorn`). Bei der Geisterklinge bestimmt sie nur, ob zuerst rechts oder links
     geschlagen wird (vom Nutzer), beim Laufen nach oben oder unten bleibt die letzte Seite. Eine einzelne Klinge wechselt die Seite wie eine einzelne Woge.
-    Flutwelle, Tsunami, Sturmflut, Donnerschritt, Polarlicht, Geisterklinge.
+    Flutwelle, Tsunami, Sturmflut, Polarlicht, Geisterklinge. Die Wogen folgen ihr nur zu zweit oder einzeln. Ab drei schließen sie sich zum Ring und gehen reihum im Sprung, die erste nach oben (vom Nutzer).
   - **Feste Bahn:** ein fester Ablauf, egal wohin sie läuft und wo Gegner stehen. Zwei Formen:
     - Reihum: jeder Einsatz rückt im Uhrzeigersinn weiter (Muster siehe „Vorhersehbar“). Feuerwalze, Feuersturm, Sonnenuhr, Prisma, Leuchtfeuer, Mondsichel, Mondsplitter.
-    - Feste Richtungen: immer dieselben, zum Beispiel links und rechts, oben und unten oder die Diagonalen. Noch ohne Zauber. Hierher können Zauber wechseln, die sich bisher nach der
-      Laufrichtung richten, zum Beispiel die Flutwelle.
+    - Feste Richtungen: immer dieselben, zum Beispiel links und rechts, oben und unten oder die Diagonalen. Donnerschritt (vom Nutzer): Jeder Einsatz geht auf die andere Diagonale, ab Stufe 9
+      auf beide zugleich, dafür steigt der Schaden je Schlag bis dahin nur langsam. Hierher können Zauber wechseln, die sich bisher nach der
+      Laufrichtung richten.
   - **Rund um dich:** der Standort der Zauberin. Zwei Formen, jede dauerhaft oder im Cooldown:
     - Aura: eine Fläche, eine Welle oder ein Ring um sie. Dauerhaft: Heiliger Gral, Auge des Sturms, Flammenkreis. Im Cooldown: Frostwelle, Scherbenfrost, Eisbruch, Eispanzer, Spiegelsaal,
       Eisfestung, Mittagssonne. Flammenkreis und Eisfestung bleiben liegen, wo sie entstehen, die übrigen gehen von ihr aus oder mit ihr mit.
@@ -165,7 +166,8 @@
       Sonnenuhr (ihre Salve füllt genau den Weg bis zur nächsten Stunde) und Prisma (ein einzelner schmaler Strahl, der wie ein Zeiger wandert).
     - Sprung (`sprung`): Was zugleich losgeht, steht gleichmäßig ringsum, der nächste Einsatz springt in die Mitte der Lücken. Eines allein oder zwei gegenüber gehen in
       Schritten von 45 Grad, sonst kämen sie nie in die Schrägen. Passt zu wenigen großen, breiten Wirkungen, die ein klares, symmetrisches Bild geben sollen.
-      Leuchtfeuer und Feuerwalze (vom Nutzer), dazu Feuersturm, Mondsichel und Mondsplitter.
+      Leuchtfeuer und Feuerwalze (vom Nutzer), dazu Feuersturm, Mondsichel und Mondsplitter. Der Feuersturm zieht von dort in einer Spirale hinaus und lässt gut sichtbar brennenden Boden zurück (vom Nutzer).
+      Er bleibt um die Stelle, an der er entstand, so unterscheidet er sich vom Doppelmond.
     Mit jeder Anzahl und jedem Tempo prüfen.
     Die Splitter des Eispanzers und seiner Evolutionen drehen sich gar nicht (vom Nutzer): immer dieselben Richtungen, der erste nach oben. Auf Stufe 1 sind es oben, rechts, unten und links.
     Im Spiegelsaal laufen sie mit der Zauberin mit, wie die Spiegel (vom Nutzer). Jedes Muster des Kaleidoskops beginnt in derselben Stellung und ist nicht durchscheinend (vom Nutzer).

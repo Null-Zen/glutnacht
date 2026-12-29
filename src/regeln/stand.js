@@ -1,7 +1,7 @@
 // Spielstand: ein JSON-Objekt { version, profil, nacht, optionen, regler }. Lesen, prüfen, umwandeln.
 (function (G) {
   'use strict';
-  const VERSION = 32;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 33;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 4;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const NEUANFANG = 12;      // Stände aus älteren Versionen beginnen von vorn, nur ihre Einstellungen bleiben
   const UMBAU = 17;          // seitdem gibt es zwölf Zauber. Wer von davor kommt, erfährt es einmal
@@ -70,7 +70,10 @@
       if (objekt(U) && U.n > 0) S.funde.push({ art: 'glut', x: U.x, y: U.y, ax: U.x, ay: U.y, zu: 0, n: U.n });
       return s;
     },
-    31: s => s   // neu ist nur, wie lange ein roter Stein schon nicht im Bild ist (fort). Fehlt es, zählt er von vorn
+    31: s => s,   // neu ist nur, wie lange ein roter Stein schon nicht im Bild ist (fort). Fehlt es, zählt er von vorn
+    32: s => {   // Der Feuersturm zieht auf einer Spirale um die Stelle, an der er entstand (mx, my). Wirbel von früher kennen sie nicht, sie leben nur drei Sekunden und verschwinden
+      const S = s.nacht; if (objekt(S) && Array.isArray(S.wirkungen)) S.wirkungen = S.wirkungen.filter(p => !objekt(p) || p.art !== 'wirbel'); return s;
+    }
   };
 
   const optionen = () => ({ ton: true, zahlen: true, akku: false });

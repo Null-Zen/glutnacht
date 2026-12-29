@@ -77,7 +77,7 @@
       zeilen: w => [[je('walze'), f0(w.schaden)], ['Walzen', w.anzahl], ['Größe', f0(w.radius)], ['Rollt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     flutwelle: {
-      name: 'Flutwelle', element: 'wasser', art: 'bahn', text: 'Breite Wogen rollen los, vor dir und hinter dir, und schwemmen Gegner fort. Eine einzelne wechselt die Seite.',
+      name: 'Flutwelle', element: 'wasser', art: 'bahn', text: 'Breite Wogen rollen vor dir und hinter dir los und schwemmen Gegner fort. Ab drei schließen sie sich zum Ring um dich.',
       werte: zauber({ schaden: 38, takt: 3.3, anzahl: 1, radius: 74, dauer: 1.1, weihe: 1.5 }, { anzahl: 1, takt: -0.3 }, { radius: 14, dauer: 0.2, takt: -0.1 }, { anzahl: 1 }, { schaden: 8, takt: -0.2 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Wogen', w.anzahl], ['Breite', f0(w.radius * 2)], ['Rollt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
@@ -128,8 +128,8 @@
       zeilen: w => [['Schaden', f0(w.schaden)], ['Vögel', w.anzahl], ['Opfer je Vogel', w.opfer], ['Umkreis', f0(w.radius)], ['Alle', s(w.takt)]]
     },
     feuersturm: {
-      name: 'Feuersturm', von: 'feuerwalze', art: 'bahn', text: 'Die Walze richtet sich auf zu einem Wirbel aus Feuer. Er schlängelt sich weit hinaus und wirft Glut nach beiden Seiten.',
-      werte: evolution({ schaden: 42, takt: 2.8, anzahl: 2, radius: 66, dauer: 3.2, brand: 0.3 }, { schaden: 12 }, { schaden: 10, radius: 8, dauer: 0.3 }, { anzahl: 1 }, { schaden: 20 }),
+      name: 'Feuersturm', von: 'feuerwalze', art: 'bahn', text: 'Ein Wirbel aus Feuer zieht in einer Spirale nach außen, wirft Glut nach beiden Seiten und lässt brennenden Boden zurück.',
+      werte: evolution({ schaden: 40, takt: 2.8, anzahl: 2, radius: 66, dauer: 3.2, brand: 0.3 }, { schaden: 11 }, { schaden: 9, radius: 8, dauer: 0.3 }, { anzahl: 1 }, { schaden: 18 }),
       zeilen: w => [[je('wirbel'), f0(w.schaden)], ['Wirbel', w.anzahl], ['Größe', f0(w.radius)], ['Tobt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     flammenkreis: {
@@ -165,8 +165,8 @@
       zeilen: w => [['Schaden', f0(w.schaden)], ['Schläge', w.anzahl], ['Umkreis', f0(w.radius)], ['Betäubt', s(w.starr)], ['Alle', s(w.takt)]]
     },
     donnerschritt: {
-      name: 'Donnerschritt', von: 'kettenblitz', art: 'bahn', text: 'Der Donner geht in Riesenschritten übers Feld, vor dir und hinter dir, Schlag auf Schlag.',
-      werte: evolution({ schaden: 118, takt: 1.8, anzahl: 2, radius: 78, schritte: 5, starr: 0.4 }, { schaden: 32 }, { schaden: 20, schritte: 1 }, { anzahl: 1 }, { schaden: 50, radius: 8 }),
+      name: 'Donnerschritt', von: 'kettenblitz', art: 'bahn', text: 'Der Donner geht in Riesenschritten schräg übers Feld, Schlag auf Schlag, jedes Mal auf der anderen Diagonalen.',
+      werte: evolution({ schaden: 118, takt: 1.8, anzahl: 2, radius: 78, schritte: 5, starr: 0.4 }, { schaden: 24 }, { schaden: 4, schritte: 1 }, { anzahl: 2 }, { schaden: 44, radius: 8 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Spuren', w.anzahl], ['Schläge je Spur', w.schritte], ['Umkreis', f0(w.radius)], ['Alle', s(w.takt)]]
     },
     polarlicht: {

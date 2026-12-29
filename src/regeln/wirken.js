@@ -17,8 +17,10 @@
   const wuerfe = (S, id, n, fn) => { const a = reihum(S, id, n); for (let i = 0; i < n; i++) fn(a + i / n * KREIS, i); };
   // Leuchtfeuer, ein Leuchtturm: Strahlen gibt es nur im Paar, einander gegenüber. Seine Kegel reichen bis zum Bildrand
   const strahlen = w => w.turm ? w.anzahl * 2 : 1;
-  // Wohin die Sonnenuhr und ihre Evolutionen als Nächstes gehen
-  const richtung = (S, w, id) => w.turm ? reihum(S, id, strahlen(w)) : stunde(S, id);
+  // Donnerschritt: Jeder Einsatz geht auf die nächste Diagonale im Uhrzeigersinn, zuerst nach rechts oben
+  const diagonale = (S, id) => ((S.folge[id] || 0) % 4 * 2 - 1) * KREIS / 8;
+  // Wohin der Donnerschritt, die Sonnenuhr und ihre Evolutionen als Nächstes gehen
+  const richtung = (S, w, id) => w.schritte ? diagonale(S, id) : w.turm ? reihum(S, id, strahlen(w)) : stunde(S, id);
   const bisZumRand = r => Math.min(SICHT_X / Math.max(0.01, Math.abs(Math.cos(r))), SICHT_Y / Math.max(0.01, Math.abs(Math.sin(r)))) + 45;
   const kegel = (w, weit) => w.radius * (0.4 + 0.6 * Math.max(0, weit) / SICHT_X);   // halbe Breite: schmal an der Lampe, am seitlichen Bildrand so breit wie der Umkreis
   // vorn: ihre Laufrichtung, gerundet auf 45 Grad. So gibt es nur acht Richtungen, keine ist frei wählbar
@@ -27,6 +29,7 @@
   const ZANGE = 185, WOGE = 235, SPLITTER = 330;          // so weit draußen beginnen die Wogen der Sturmflut, Tempo von Wogen und Eissplittern
   const VORHANG = { ab: 250, tempo: 115, tief: 62 };      // Polarlicht: so weit hinter ihr beginnt es, Tempo, halbe Tiefe
   const SCHWUNG = 20;                                     // Geisterklinge: so viele Grad schwingt sie je Schritt, ein weiterer Bogen dauert also länger
+  const SPIRALE = { ab: 40, hinaus: 66, tempo: 155 };     // Feuersturm: so weit weg beginnt ein Wirbel, so schnell zieht er hinaus, sein ganzes Tempo
   const SCHWERT = { tempo: 520, faecher: 0.17 };          // Klingensturm: Tempo, Winkel zwischen zwei Schwertern
   // Kaleidoskop: je Muster drei Kränze aus Scherben, [Abstand, um wie viel versetzt], gemessen am Umkreis und an der Lücke. SCHERBE: Größe einer jeden
   const MUSTER = [[[0.485, 0], [0.68, 0.5], [0.87, 0]], [[0.485, 0.5], [0.68, 0], [0.87, 0.5]], [[0.485, 0], [0.68, 0.25], [0.87, 0.5]], [[0.485, 0], [0.86, 0.18], [0.86, -0.18]]], SCHERBE = 0.14;
@@ -88,6 +91,8 @@
   // Zwei Wogen rollen in voller Breite auseinander. Ab drei beginnen sie schmal und gehen so schnell auf, dass sie als Ring um die
   // Zauberin geschlossen bleiben, ohne dass ihre Enden übereinander liegen. keil: um wie viel sie je Schritt Weg wachsen, 0: gar nicht. SCHMAL: so breit, als wären sie schon so weit gerollt
   const SCHMAL = 20, keil = n => n > 2 ? Math.tan(Math.PI / n) : 0, breite = (p, w) => p.keil ? Math.min(w.radius, Math.max(SCHMAL, (p.dauer - p.rest) * WOGE) * p.keil) : w.radius;
+  // Wogen: Eine oder zwei folgen der Laufrichtung. Ab drei schließen sie sich zum Ring, dann zählt sie kaum noch, und sie gehen auf festen Bahnen, die erste nach oben, der nächste Einsatz in die Lücken
+  const wogen = (S, w, id, fn) => w.anzahl > 2 ? wuerfe(S, id, w.anzahl, fn) : nachVorn(S, w, fn);
   const nachVorn = (S, w, fn) => { for (let i = 0; i < w.anzahl; i++) fn(vorn(S) + i / w.anzahl * KREIS, i); };
   // Was um sie kreist, hat seinen Platz in der Runde (ab). Steht noch etwas von früheren Einsätzen, kommt das neue mitten in die größte Lücke, so
   // sieht man jedes. Sonst geht es dort weiter, wo das letzte gerade endet. n: wie viele ein Einsatz bringt, sie teilen sich die Runde gleichmäßig
@@ -123,7 +128,7 @@
       ev.push({ a: 'wurf', element: 'feuer' });
     },
     feuersturm(S, w, id, ev) {
-      wuerfe(S, id, w.anzahl, (r, i) => { dazu(S, 'wirbel', id, { hin: r, seite: i % 2 ? -1 : 1, vx: 0, vy: 0, rest: w.dauer, dauer: w.dauer, t: 0.2 }); });
+      wuerfe(S, id, w.anzahl, r => { dazu(S, 'wirbel', id, { mx: S.x, my: S.y, hin: r, vx: 0, vy: 0, rest: w.dauer, dauer: w.dauer, t: 0.2 }); });
       ev.push({ a: 'wurf', element: 'feuer' });
     },
     flammenkreis(S, w, id, ev) {
@@ -155,8 +160,8 @@
       const sog = offenerStrudel(S, id); if (sog) { const m = nachbarn(sog.x, sog.y, sog.r, 99, []).sort((a, b) => b.leben - a.leben)[0]; if (m) l[0] = m; }
       for (let i = 0; i < w.anzahl; i++) dazu(S, 'keil', id, { nr: l[i % l.length].nr, warte: i * 0.13 });
     },
-    donnerschritt(S, w, id) {
-      nachVorn(S, w, r => { for (let k = 0; k < w.schritte; k++) { const d = 50 + k * w.radius * 1.2, a = r + (k % 2 ? 0.1 : -0.1); dazu(S, 'schritt', id, { x: S.x + Math.cos(a) * d, y: S.y + Math.sin(a) * d, warte: 0.02 + k * 0.11, nummer: k }); } });
+    donnerschritt(S, w, id) {   // zwei Spuren teilen sich eine Diagonale, vier gehen in alle Ecken. Eine fünfte läuft hinterher
+      [0, 2, 1, 3, 0].slice(0, w.anzahl).forEach((v, i) => { const r = diagonale(S, id) + v * KREIS / 4; for (let k = 0; k < w.schritte; k++) { const d = 50 + k * w.radius * 1.2, a = r + (k % 2 ? 0.1 : -0.1); dazu(S, 'schritt', id, { x: S.x + Math.cos(a) * d, y: S.y + Math.sin(a) * d, warte: 0.02 + k * 0.11 + (i > 3 ? 0.5 : 0), nummer: k }); } });
     },
     gewitterwolke(S, w, id) {
       const l = luecke(S, 'wolke', w.anzahl); for (let i = 0; i < w.anzahl; i++) kreisen(S, dazu(S, 'wolke', id, { ab: l + i / w.anzahl * KREIS, rest: w.dauer, dauer: w.dauer }), true);
@@ -190,11 +195,11 @@
     },
     flutwelle(S, w, id, ev) {   // Eine einzelne Woge rollt abwechselnd vor ihr und hinter ihr los, sonst träfe sie auf der Flucht nie
       const dreh = w.anzahl === 1 && (S.folge[id] || 0) % 2 ? Math.PI : 0;
-      nachVorn(S, w, a => { const r = a + dreh; dazu(S, 'flut', id, { vx: Math.cos(r) * WOGE, vy: Math.sin(r) * WOGE, rest: w.dauer, dauer: w.dauer, traf: [], keil: keil(w.anzahl) }); });
+      wogen(S, w, id, a => { const r = a + dreh; dazu(S, 'flut', id, { vx: Math.cos(r) * WOGE, vy: Math.sin(r) * WOGE, rest: w.dauer, dauer: w.dauer, traf: [], keil: keil(w.anzahl) }); });
       ev.push({ a: 'flut' });
     },
     sturmflut(S, w, id, ev) {   // je zwei laufen quer zu ihrem Weg aufeinander zu, nie auf die Zauberin
-      nachVorn(S, w, (r, i) => {
+      wogen(S, w, id, (r, i) => {
         const d = w.radius + 45, x = S.x + Math.cos(r) * d, y = S.y + Math.sin(r) * d, c = -Math.sin(r), t = Math.cos(r), n = ZANGE / WOGE;
         for (const k of [1, -1]) dazu(S, 'flut', id, { x: x + c * k * ZANGE, y: y + t * k * ZANGE, vx: -c * k * WOGE, vy: -t * k * WOGE, rest: n, dauer: n, traf: [], schluss: k > 0, warte: i * 0.22 });
       });
@@ -308,12 +313,13 @@
       tragen(S, p, w); einschlag(S, w, p.id, p.x, p.y, zone(S, p.x, p.y, w.radius, p, w, ev));
       if (p.t < 0.3) return; p.t = 0; spur(S, p, w.radius * 0.8, 1.8 * (1 + S.W.dauer), 0.21);
     },
-    wirbel(S, p, w, ev) {   // Feuersturm
-      const r = p.hin + p.seite * 1.1 * Math.cos((p.dauer - p.rest) * 2.4); p.vx = Math.cos(r) * 155; p.vy = Math.sin(r) * 155; p.x += p.vx * DT; p.y += p.vy * DT;
+    wirbel(S, p, w, ev) {   // Feuersturm: im Uhrzeigersinn auf einer Spirale um die Stelle, an der er gezaubert wurde, überall gleich schnell
+      const d = SPIRALE.ab + (p.dauer - p.rest) * SPIRALE.hinaus, a = p.hin + Math.sqrt((SPIRALE.tempo / SPIRALE.hinaus) ** 2 - 1) * Math.log(d / SPIRALE.ab), nx = p.mx + Math.cos(a) * d, ny = p.my + Math.sin(a) * d, r = Math.atan2(ny - p.y, nx - p.x), neu = p.vx === 0 && p.vy === 0;
+      p.vx = Math.cos(r) * SPIRALE.tempo; p.vy = Math.sin(r) * SPIRALE.tempo; p.x = nx; p.y = ny; if (neu) { p.ax = nx; p.ay = ny; }
       tragen(S, p, w); einschlag(S, w, p.id, p.x, p.y, zone(S, p.x, p.y, w.radius, p, w, ev)); if (p.t < 0.3) return;
       p.t = 0; p.wurf = !p.wurf;
       if (p.wurf && S.wirkungen.length < VOLL) for (const k of [-1, 1]) dazu(S, 'funke', p.id, { x: p.x, y: p.y, vx: Math.cos(r + k * 1.4) * 260, vy: Math.sin(r + k * 1.4) * 260, rest: 0.55, dauer: 0.55, traf: [], durch: 3 });
-      spur(S, p, w.radius * 0.7, 1.6 * (1 + S.W.dauer), 0.2);
+      spur(S, p, w.radius * 0.7, 2.2 * (1 + S.W.dauer), 0.2);
     },
     funke(S, p, w, ev) { flug(S, p, 14, w, ev, { mal: 0.6 }); },
     feld(S, p, w, ev) {
