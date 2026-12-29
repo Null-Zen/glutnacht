@@ -22,7 +22,8 @@
 - **Arten zu wirken (vom Nutzer):** Eingeordnet wird nach einer einzigen Frage: Was bestimmt, wo ein Zauber trifft?
   - **Sucht Gegner:** die Gegner. Zielt auf den nächsten oder den stärksten.
     Feuerball, Sternenfall, Phönixschwarm, Kettenblitz, Donnerkeil, Weihwasser, Geysire, Geisterklinge, Klingensturm.
-  - **In Laufrichtung:** der Weg der Zauberin. Der erste Einsatz geht nach vorn, der zweite darf nach hinten gehen (vom Nutzer), im Wechsel oder beide zugleich. Steht sie, gilt die letzte Richtung.
+  - **In Laufrichtung:** der Weg der Zauberin. Der erste Einsatz geht nach vorn, der nächste darf nach hinten gehen (vom Nutzer). Hat ein Einsatz
+    mehrere Geschosse, dürfen sie zugleich nach vorn und hinten gehen. Steht sie, gilt die letzte Richtung.
     Flutwelle, Tsunami, Sturmflut, Donnerschritt, Polarlicht.
   - **Feste Bahn:** ein fester Ablauf, egal wohin sie läuft und wo Gegner stehen. Zwei Formen:
     - Reihum: jeder Einsatz rückt im Uhrzeigersinn weiter (Muster siehe „Vorhersehbar“). Feuerwalze, Feuersturm, Sonnenuhr, Prisma, Leuchtfeuer, Mondsichel, Mondsplitter.
@@ -44,6 +45,8 @@
   - Schon so: Geisterklinge, Klingensturm, Kettenblitz (der zweite Blitz trifft den Zweitnächsten) und die Blitze der Gewitterwolke und des Auges des Sturms (unter ihren Wolken)
     nehmen den Nächsten, der Donnerkeil den Stärksten.
   - Zufall bleibt nur, ob ein Treffer ein Volltreffer ist. Beim Prisma springt jeder dritte Treffer in Violett über (`S.violett`), vorher waren es 33 %.
+- **Einsatz (vom Nutzer):** alles, was ein Zauber bei einem Auslösen hervorbringt, auch wenn es mehrere Geschosse sind oder sie im Intervall nacheinander kommen. Zusätzliche Geschosse,
+  etwa durch Volle Hände, gehören zum selben Einsatz und ändern den Cooldown nicht.
 - **Zeiten eines Zaubers (vom Nutzer):** Jeder hat bis zu vier, jede mit einer einzigen Quelle.
   - Cooldown (`takt`, auf der Karte „Alle“): von Einsatz zu Einsatz. Er läuft immer ab dem Einsatz, egal wie lange der noch wirkt. Flinke Finger verkürzt ihn.
     Ruhiger Anfang (vom Nutzer): Auf Stufe 1 sind Startzauber deutlich langsamer als am Ende und treffen dafür härter. Die Stufen 2 bis 5 holen Tempo
