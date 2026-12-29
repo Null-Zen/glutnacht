@@ -114,7 +114,7 @@ test('Roter Stein: erscheint ganz im freien Bild, wird einmal erklärt, und beim
   for (const groesse of [{ width: 428, height: 926 }, { width: 375, height: 667 }]) {
     const s = await starten({ groesse }), { p, lesen } = s; try {
       await lesen(() => { const G = Glutnacht, A = G.App.A; G.App.TATEN.beginn('feuerball'); const S = A.stand.nacht; S.stufe = 9; S.regie.i = 99; S.regie.naechste = 1e4; S.gegner = []; S.takt.feuerball = 1e4;
-        for (let i = 0; i < 300; i++) S.funde.push({ art: 'glut', x: 2000, y: i, ax: 2000, ay: i, zu: 0, n: 1 }); G.Nacht.fund(S, 'glut', S.x + 900, S.y, 700); });
+        for (let i = 0; i < 300; i++) S.funde.push({ art: 'glut', x: 1200, y: i, ax: 1200, ay: i, zu: 0, n: 1 }); G.Nacht.fund(S, 'glut', S.x + 900, S.y, 700); });
       await p.waitForFunction(() => /Roter Stein sammelt Glut/.test(document.querySelector('#ansage.an').textContent)); assert.equal(await lesen(() => Glutnacht.App.A.stand.profil.steinhinweis), true);
       const lage = await lesen(() => { const G = Glutnacht, S = G.App.A.stand.nacht, [f] = G.Nacht.steine(S), z = innerWidth / G.Nacht.BREITE, u = Math.max(...[...document.querySelectorAll('#h-zauber, .rechts button')].map(e => e.getBoundingClientRect().bottom)); return { x: innerWidth / 2 + (f.x - S.x) * z, y: innerHeight * G.Leinwand.MITTE + (f.y - S.y) * z, u, n: f.n }; });
       assert.equal(lage.n, 700); assert.ok(lage.x > groesse.width / 2, 'auf der Seite des Fundes'); assert.ok(lage.x < groesse.width - 28 && lage.y - 40 > lage.u + 11 && lage.y < groesse.height - 60, JSON.stringify(lage));

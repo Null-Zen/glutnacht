@@ -242,6 +242,13 @@ test('Rote Glut: Der nächste Stein im Umkreis von 620 um die Zauberin sammelt, 
   const s = mitGlut(300), S = s.nacht, a = roter(S, 0, 400, 1), b = roter(S, 0, -300, 1), c = roter(S, 300, 0, 1); fallen(s, [5], 0, 400); assert.deepEqual([a.n, b.n, c.n], [1, 6, 1], 'gemessen von ihr aus, nicht vom Fund');
   S.funde = S.funde.filter(f => f !== b && f !== c); a.y = S.y + 620; fallen(s, [5]); assert.equal(a.n, 6); a.y = S.y + 621; fallen(s, [5]); assert.equal(a.n, 6); assert.equal(nurRot(S).length, 2);
 });
+test('Rote Glut: Sind alle Plätze belegt, fließt weit entfernte Glut in den roten Stein und macht Platz', () => {
+  const fern = [[1801, 0], [0, -2500], [1799, 0]], s = mitGlut(300, fern), S = s.nacht; S.x = S.y = 0; const vor = summe(S), nahe = S.funde[2]; N.schritt(s, still); assert.equal(N.liegend(S), 298); assert.equal(nurRot(S).length, 1); assert.equal(nurRot(S)[0].n, 2); assert.ok(S.funde.includes(nahe), 'nahe genug, es bleibt liegen'); assert.equal(summe(S), vor); assert.equal(gutgeschrieben(S), 0);
+  fallen(s, [4, 4]); assert.equal(N.liegend(S), 300, 'neue Glut bleibt gewöhnlich'); assert.equal(nurRot(S)[0].n, 2); assert.equal(summe(S), vor + 8);
+  // Ist noch Platz, bleibt auch ferne Glut liegen. Was schon zu ihr fliegt, wird nie eingeholt
+  const t = mitGlut(299, fern), T = t.nacht; N.schritt(t, still); assert.equal(N.liegend(T), 299); assert.equal(nurRot(T).length, 0);
+  const u = mitGlut(301, fern), U = u.nacht; U.funde[1].zu = 200; N.schritt(u, still); assert.equal(nurRot(U)[0].n, 1); assert.ok(U.funde.some(f => f.zu && !f.rot));
+});
 test('Rote Glut: Ein Stein erscheint immer ganz im freien Bild, nie in ihrer Reichweite, auf ihrem Weg oder auf etwas anderem', () => {
   const bilder = [N.BILD, { l: -325, r: 325, o: -300, u: 260, meiden: [] }, { l: -325, r: 325, o: -520, u: 480, meiden: [{ x: 300, y: 0, r: 70 }, { x: -200, y: 300, r: 70 }] }]; let n = 0;
   for (const bild of bilder) for (const arm of [0, 0.5]) for (let i = 0; i < 48; i++) {

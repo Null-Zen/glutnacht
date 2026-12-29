@@ -172,6 +172,7 @@
   wird nichts festgelegt, was die Wahl in der Nacht einschränkt.
 - **Rote Glut** (`GLUT` in `src/regeln/funde.js`, Arbeitsanweisung vom Nutzer): Glut bleibt liegen und verfällt nie. Höchstens 300 gewöhnliche Stücke liegen zugleich, auch die außerhalb des Bildes
   zählen. Was darüber hinausgeht, fließt als Summe in den nächsten roten Stein im Umkreis von 620 um die Zauberin, ohne Obergrenze. Liegt dort keiner, entsteht ein neuer. Viele Steine zugleich sind erlaubt.
+  - Sind alle 300 Plätze belegt, fließt auch gewöhnliche Glut, die weiter als 1.800 entfernt liegt, in den roten Stein und macht Platz (`einholen`). Ist noch Platz, bleibt sie liegen.
   - Er erscheint und kehrt immer ganz im freien Bild zurück (`steinplatz`), am liebsten seitlich, nie in ihrer Reichweite, auf ihrem Weg oder unter einer Anzeige. Das freie Bild misst die Oberfläche
     (`freiraum` in `src/oberflaeche/leinwand.js`) und gibt es `schritt` mit. Findet sich kein Platz, wartet die Glut in `S.ueber`.
   - Weiter als 1.800 zurückgelassene kehren einzeln zurück, der fernste zuerst, höchstens einer alle zwei Sekunden. Ein roter Pfeil zeigt zum nächsten außerhalb des Bildes.

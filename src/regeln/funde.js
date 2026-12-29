@@ -18,7 +18,7 @@
   // ---------- Glut ----------
   // Glut bleibt liegen, wo ein Gegner fiel, und verfällt nie. In der ganzen Nacht liegen höchstens so viele gewöhnliche Stücke zugleich, auch die außerhalb
   // des Bildes zählen. Was darüber hinausgeht, sammelt ein roter Stein, ohne Obergrenze. Wer sammelt, hält also Plätze frei, und wer ausweicht, holt es später.
-  // hoechst: gewöhnliche Stücke, umkreis: so nah an ihr nimmt ein Stein den Überschuss auf, fern: weiter weg kehrt er zu ihr zurück, pause: Schritte zwischen
+  // hoechst: gewöhnliche Stücke, umkreis: so nah an ihr nimmt ein Stein den Überschuss auf, fern: weiter weg kehrt er zu ihr zurück, und Glut macht dort Platz, pause: Schritte zwischen
   // zwei Rückkehren, mindest: kleinster Bezug für seine drei Größen
   const GLUT = { hoechst: 300, umkreis: 620, fern: 1800, pause: 2 * SCHRITTE, mindest: 18 };
   // Der freie Teil des Bildes in Welteinheiten, von der Zauberin aus gemessen. Die Oberfläche gibt ihn schritt() mit, denn nur sie kennt Bildschirm und Anzeigen.
@@ -44,6 +44,14 @@
       if (wert < bw - 1e-9) { bw = wert; best = [wx, wy]; }
     }
     return best;
+  }
+  // Sind alle Plätze belegt, zählt auch das zum Überschuss, was weit hinter ihr liegt. Sonst hielte alte Glut, die niemand mehr holt, die Plätze besetzt
+  function einholen(S) {
+    if (liegend(S) < GLUT.hoechst) return;
+    const U = S.ueber; S.funde = S.funde.filter(f => {
+      if (f.art !== 'glut' || f.rot || f.zu || laenge(f.x - S.x, f.y - S.y) <= GLUT.fern) return true;
+      if (!U.n) { U.x = f.x; U.y = f.y; } U.n += f.n; return false;
+    });
   }
   // Alles, was in diesem Schritt über die Plätze hinausging, fließt als eine Summe in den nächsten Stein. Der Abstand zählt von ihr aus, bei gleichem gilt der ältere
   function buendeln(S, bild, ev) {
@@ -89,7 +97,7 @@
   const heilen = (S, n) => { S.leben = Math.min(S.W.leben, S.leben + n); };
   // bild: der freie Teil des Bildes, siehe BILD
   function sammeln(S, ev, bild) {
-    buendeln(S, bild || BILD, ev); zurueckkehren(S, bild || BILD, ev);
+    einholen(S); buendeln(S, bild || BILD, ev); zurueckkehren(S, bild || BILD, ev);
     const W = S.W, weite = sammelweite(S);
     for (const f of S.funde) {
       if (f.weg) continue;
