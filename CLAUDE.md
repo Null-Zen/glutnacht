@@ -57,9 +57,14 @@
   dazu geschieht: Bann schleudert fort, Strudel zieht heran, Seelen wirken ihn am Gegner noch einmal, Berst lässt Besiegte
   zerspringen, Siegel sammeln Treffer an einem Gegner und brechen auf, Glut antwortet aufs Sammeln, Vergeltung auf Treffer in der Not. Kein Zauber und keine Evolution tut, was eine Linse tut.
   Eine Linse wirkt nie neben dem Zauber her, sie greift in seinen Ablauf ein. `bei` sagt auf der Karte, was sie in dieser Gestalt tut.
-- **Nur Talente ändern den Angriff selbst (vom Nutzer):** Anzahl, Schaden, Größe, Dauer und Cooldown kommen nie aus einer Linse. Linsen sind zusätzliche
-  Effekte. Sie hängen am Angriff, bewirken aber etwas ganz anderes. Darum gibt es keine Sammel-, Streu- und Zwillingslinse mehr. Ein Test prüft es.
-  Auch öfter wirken lässt keine Linse ihren Zauber.
+- **Linsen sind frei (vom Nutzer, 29.12.2026):** Die Grundregeln der Zauber und Evolutionen gelten für Linsen nicht, dort soll man sich austoben können. Eine Linse darf
+  Schaden und Größe steigern, den Zufall nutzen, abprallen und Gegner suchen, auch bei Zaubern mit fester Bahn, und Zauber oder Elemente miteinander verbinden. Für Linsen bleibt nur:
+  - Keine wird zur Pflichtwahl, und keine ist wirkungslos (siehe unten).
+  - Sie verändert das Aussehen eines Zaubers nicht dauerhaft, sonst nimmt sie seine sichtbare Entwicklung vorweg. Darum gibt es keine Sammel-, Streu- und Zwillingslinse mehr
+    (vom Nutzer). Kurze Änderungen, die sich deutlich unterscheiden, passen besser, ebenso Stärke, die man sich durch eine Handlung verdient.
+  - Man erkennt die Zauberin und die Gegner dicht bei ihr weiterhin.
+  Die sieben Linsen von heute ändern Anzahl, Schaden, Größe, Dauer und Cooldown noch nicht, zwei Tests in `tests/regeln.test.js` prüfen das („Nur Talente …“, „Keine Synergien …“).
+  Die erste neue Linse, die es tut, passt sie an.
 - **Ein Linsenplatz je Zauber**, nur für diese Nacht. Jede der sieben passt in jeden Zauber, eine neue ersetzt die alte. Entwickelt er sich,
   bleibt sie darin. In der Testphase liegen alle von Anfang an in Truhen (vom Nutzer). Später verdient man sich manche durch Taten (`ab`), nie für Gold.
 - **Keine Linse darf zur Pflichtwahl werden (vom Nutzer).** Bei jeder neuen oder geänderten Linse über alle Zauber und Stufen vergleichen.

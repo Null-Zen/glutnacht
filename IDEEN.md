@@ -32,18 +32,31 @@ Besprochen, aber noch nicht gebaut.
 - **Verbannen (vom Nutzer, 27.12.2026, noch nicht freigegeben):** In der Nacht eine Karte verbannen, sie kommt bis zum Morgen nicht wieder. Vorschlag: einmal je
   Nacht, nur neue Zauber beim Aufstieg und Linsen in Truhen, nie Evolutionen. Sofort liegt eine andere Karte da. Mehr davon höchstens über ein Talent.
 - **Neue Linsen (vom Nutzer, 28.12.2026):** Sammel-, Streu- und Zwillingslinse sind fort, dafür kommen ein paar neue. Es sind zusätzliche Effekte, die am Angriff
-  hängen und etwas ganz anderes bewirken. Den Angriff selbst ändern nur Talente. In der Testphase liegen alle gleich in Truhen, Herausforderungen kommen später.
+  hängen und etwas ganz anderes bewirken. Seit dem 29.12.2026 gelten die Grundregeln der Zauber für sie nicht mehr, siehe `CLAUDE.md`. In der Testphase liegen alle gleich in Truhen, Herausforderungen kommen später.
   Gebaut sind Berst- und Vergeltungslinse (Ideen des Nutzers), Siegellinse und die neue Glutlinse. Beobachten: Nimmt man eine davon immer oder nie? Wird die Vergeltungslinse
   zur Pflichtwahl, hält ihre Rüstung etwas weniger ab. Die Ruhelinse (ein Heilkreis) hat der Nutzer wieder gestrichen, ebenso Gegner, die in der Not fliehen.
   Ganze Nächte ohne Eis, in jedem Zauber dieselbe Linse, Test-KI mit einer Viertelsekunde Reaktionszeit (Stand 28.12.2026): ohne Linse 5,7 Minuten, Strudel 5,8,
   Siegel 5,9, Seelen 6,2, Berst 6,5, Bann 6,8, Glut 7,1, Vergeltung 7,2. Eine einzelne: Siegel 6,0, Glut 6,1, Berst 6,2, Vergeltung 6,6 (sie übersteht 82 statt 60 % der Notlagen).
   Was sie dem Schaden ihres Zaubers in ganzen Nächten hinzufügt (mittlere Nacht): Berst 17 %, Glut 30 %, Bann 39 %. Bei Zaubern, die lange auf Stufe 1 bis 3 bleiben, ist es viel mehr.
-  - Elementlinse (Idee des Nutzers, offen): mehr Schaden für ein Element. Haken: Schaden ändern nur Talente, und Zauber stärken sich nie gegenseitig. Andere
+  - Elementlinse (Idee des Nutzers, offen): mehr Schaden für ein Element. Seit dem 29.12.2026 erlaubt. Andere
     Fassung: Sie verstärkt, was das Element tut. Feuer brennt länger und springt über, Frost hält länger fest. Dem Licht fehlt dafür noch eine eigene Wirkung.
   Weitere Vorschläge, noch nicht freigegeben:
   - Bekehrungslinse, gegen Mengen: Manche Getroffene kämpfen für ein paar Sekunden auf der eigenen Seite und zerfallen dann zu Licht.
   - Fadenlinse: Verbindet Getroffene mit Lichtfäden. Was einen trifft, spüren die anderen zum Teil mit.
-  - Erntelinse: Besiegte lassen manchmal eine Glut fallen, die von selbst zur Zauberin fliegt. Braucht eine Obergrenze, sonst wird sie zur Pflichtwahl.
+- **Ideenwiese für Linsen (vom Nutzer, 29.12.2026, nichts davon ist freigegeben, Werte offen):**
+  - Erntelinse: Manche Besiegte lassen eine Seele liegen. Aufheben macht den Zauber für diese Nacht stärker, Seelen von Anführern geben Leben. Braucht eine Obergrenze.
+  - Opferlinse: Wo der Zauber trifft, erscheint ab und zu ein Zeichen. Läuft die Zauberin hindurch, wird der nächste Einsatz einmal riesig.
+  - Zeitlinse: eine Blase am Trefferort, in der Gegner und ihre Dornen langsamer sind.
+  - Jagdlinse: Ein Licht kriecht vom Trefferort zum stärksten Gegner und zerspringt dort.
+  - Risslinse: Ein Riss am Trefferort bricht kurz darauf mit einem Teil des Schadens auf.
+  - Traumlinse: Ab und zu wirkt ein Einsatz wie eine Evolution, nach der Entwicklung wie die andere der beiden. Aufwendig, verrät Unentdecktes.
+  - Rankenlinse: Glasranken wachsen mit jedem, der darin stirbt, bis zu einer Grenze.
+  - Bündellinse: zieht verstreute Glut zu einem großen Stein zusammen, den man holen muss.
+  - Abpraller: Querschlägerlinse (vom Getroffenen springt ein Funke zum Nächsten und weiter), Splitterlinse (Treffer schlagen Scherben in zufällige Richtungen heraus).
+  - Kombinationen aus Elementen. Grundlage wäre eine Farbmarke: Jeder Treffer lässt kurz die Farbe seines Elements am Gegner, denn Licht und Klinge hinterlassen heute fast nichts.
+    Katalyselinse (trifft er eine fremde Farbe, zerspringt sie und gibt beide Wirkungen an die Nachbarn), Essenzlinse (verbraucht alle Farben am Gegner, je Farbe ein härterer
+    Schlag), Resonanzlinse (dieselbe Stelle mehrmals getroffen gefriert und zerspringt), Farbenlinse (jeder Einsatz trägt zusätzlich ein anderes Element),
+    Taktlinse (trifft er eine fremde Farbe, kommt der Zauber früher, der am längsten wartet).
 - **Volle Hände freispielen (vom Nutzer, 28.12.2026, vielleicht später):** Bis dahin kann man das Talent sofort kaufen.
 - **Dritte Stufe ab Mitternacht (offen):** Die alten Vollendungen sind im Neubau aufgegangen, ihre besten Bilder sind jetzt Evolutionen. Ob
   Mitternacht eine Stufe über den Evolutionen braucht, zum Beispiel Stufe 11 bis 15 mit eigenem Aussehen, entscheidet sich, wenn sich
