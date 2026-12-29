@@ -82,8 +82,8 @@
       const rand = Array.from({ length: 9 }, (_, i) => { const a = i / 9 * VOLL + n * 1.3, r = 56 + 12 * Math.sin(i * 2.4 + n * 3); return [Math.cos(a) * r, Math.sin(a) * r]; }), m = [14 * Math.cos(n * 2), 12 * Math.sin(n * 2)]; x.lineJoin = 'round'; x.strokeStyle = BLEI; x.lineWidth = 3;
       for (let i = 0; i < 9; i += 2) { vieleck(x, [m, rand[i], rand[(i + 1) % 9], rand[Math.min(9, i + 2) % 9]]); x.fillStyle = ['#8a2410', '#5c160a', '#a83210', '#701c0b', '#b83c12'][(i / 2 + n) % 5]; x.fill(); x.stroke(); }
     });
-    // Explosion aus Glas, so groß wie ihr Umkreis. gross: der riesige Stern
-    const knall = gross => vorrat('knall' + gross, 212, 212, x => { blaetter(x, 52, 99, gross ? 20 : 14, ['#e8480f', '#ff9a2b', '#d93a10'], 0, 0.95); blaetter(x, 30, 74, gross ? 14 : 10, ['#ffc53d', '#ff9a2b'], 0.2, 0.9); scheiben(x, 2, 36, gross ? 10 : 7, ['#ffe08a', '#fff3b8'], 0.1, 3); });
+    // Explosion aus Glas, so groß wie ihr Umkreis
+    const knall = () => vorrat('knall', 212, 212, x => { blaetter(x, 52, 99, 14, ['#e8480f', '#ff9a2b', '#d93a10'], 0, 0.95); blaetter(x, 30, 74, 10, ['#ffc53d', '#ff9a2b'], 0.2, 0.9); scheiben(x, 2, 36, 7, ['#ffe08a', '#fff3b8'], 0.1, 3); });
     // Nimmt einem Bild die Mitte, damit man die Zauberin und nahe Gegner erkennt: innen bleibt nur ein Hauch, ab r1 ist es voll da
     const lichten = (x, r0, r1, weg) => { const g = x.createRadialGradient(0, 0, r0, 0, 0, r1); g.addColorStop(0, 'rgba(0,0,0,' + weg + ')'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.globalAlpha = 1; x.globalCompositeOperation = 'destination-out'; x.fillStyle = g; x.fillRect(-r1, -r1, r1 * 2, r1 * 2); x.globalCompositeOperation = 'source-over'; };
     const gralbild = () => vorrat('gral', 216, 216, x => { x.globalAlpha = 0.8; scheiben(x, 70, 96, 20, ['#14917b', '#0f7a68', '#1fae94'], 0, 3); scheiben(x, 36, 70, 12, ['#1fae94', '#2bc4a6'], 0.26, 3); scheiben(x, 12, 36, 8, ['#2bc4a6', '#7df0d6'], 0, 2.4); lichten(x, 16, 58, 0.7); x.globalAlpha = 0.6; blaetter(x, 17, 47, 8, ['#f0b94a', '#ffdf8a'], 0, 0.55); x.globalAlpha = 1; goldrand(x, 98); });
@@ -362,7 +362,7 @@
         if (evo) stDreh(B.vogel, x, y, g, 1.25, 1.05 + 0.25 * Math.sin(uhr * 18)); else stDreh(B.ball, x, y, uhr * 9, 1, 1);
       },
       stern(S, p, w) {
-        const q = Math.max(0, p.rest / p.dauer), x = p.x + 90 * q, y = p.y - 380 * q, k = p.gross ? 3 : 1.3;
+        const q = Math.max(0, p.rest / p.dauer), x = p.x + 90 * q, y = p.y - 380 * q, k = 1.7;
         cx.globalAlpha = Math.min(1, (1 - q) * 5); stDreh(B.stern, x, y, uhr * 7, k, k);
       },
       funke(S, p, w, M, da) { const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a); if (da(x, y, 20)) { cx.globalAlpha = auftauchen(p, 6); FL(x, y, richtung(p) - 1.571, 0.85, 0.85); } },
@@ -427,7 +427,7 @@
       },
       dornbruch(e) { splittern(e.x, e.y, SPLITTER.eis, 5, 150, 6); },   // ein Dorn zerspringt am Eis
       einschlag(e) {   // Die Explosion liegt am Boden und blitzt kurz durchscheinend über den Gegnern auf, sonst sähe man sie im Gedränge nicht
-        const auf = (a, ebene) => dazu(e.gross ? 0.42 : 0.3, q => flach(knall(e.gross ? 1 : 0), e.x, e.y, e.r * (0.5 + 0.5 * Math.min(1, q * 4)), e.x, a * (1 - q * q)), ebene); auf(0.95, true); auf(0.6, 'mitte');
+        const auf = (a, ebene) => dazu(0.3, q => flach(knall(), e.x, e.y, e.r * (0.5 + 0.5 * Math.min(1, q * 4)), e.x, a * (1 - q * q)), ebene); auf(0.95, true); auf(0.6, 'mitte');
       },
       bann(e) { const b = drudenfuss(elementVon(e)); dazu(0.3, q => flach(b, e.x, e.y, e.r, 0, 1 - q), true); },
       berst(e) {

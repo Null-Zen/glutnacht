@@ -40,11 +40,13 @@
   - **Suche (vom Nutzer):** So wenige Sonderregeln wie möglich. Suchende Zauber nehmen nur noch den nächsten oder den stärksten Gegner, je nach Fähigkeit, bei Gleichstand den ältesten.
     Im Einzelfall darf man davon abweichen oder einen Angriff anders bauen, zum Beispiel die Geysire auf eine feste Bahn legen (vom Nutzer).
   - Der Feuerball und der Phönixschwarm nehmen den Nächsten, weitere Bälle den Zweitnächsten und so weiter. Sie fliegen geradeaus, ohne Bogen: Sie werden gezaubert, nicht geworfen (vom Nutzer).
-  - Im Code noch nicht umgebaut: Weihwasser, Geysire und Sternenfall suchen bis dahin das dichteste Gedränge (`gedraenge`), Feuervögel und Geister lassen aus, wen schon ein
-    anderer jagt. Aufteilung für den Umbau (vom Nutzer bestätigt): Weihwasser und Geysire nehmen den Nächsten, der Sternenfall den Stärksten. Mehrere Geschosse eines
+  - Im Code noch nicht umgebaut: Weihwasser und Geysire suchen bis dahin das dichteste Gedränge (`gedraenge`), Feuervögel und Geister lassen aus, wen schon ein
+    anderer jagt. Aufteilung für den Umbau (vom Nutzer bestätigt): Weihwasser und Geysire nehmen den Nächsten. Mehrere Geschosse eines
     Einsatzes gehen der Reihe nach auf den Nächsten, den Zweitnächsten und so weiter. Danach neu abstimmen.
   - Schon so: Geisterklinge, Klingensturm, Kettenblitz (der zweite Blitz trifft den Zweitnächsten) und die Blitze der Gewitterwolke und des Auges des Sturms (unter ihren Wolken)
-    nehmen den Nächsten, der Donnerkeil den Stärksten.
+    nehmen den Nächsten, Donnerkeil und Sternenfall den Stärksten.
+  - Donnerkeil und Sternenfall haben verschiedene Aufgaben (vom Nutzer) und werden zusammen abgestimmt: Der Donnerkeil schlägt mit wenigen schweren Hieben einzelne Starke nieder, jeden Keil in einen
+    anderen, im ganzen Bild, und betäubt sie. Die Nachbarn trifft nur ein Viertel, sonst wäre er auch der bessere Flächenzauber. Der Sternenfall verwüstet die Fläche um den einen Stärksten in ihrer Nähe (220): der erste Stern auf ihn, die übrigen im Kranz um ihn, alle gleich groß. Ein Test vergleicht beide.
   - Zufall bleibt nur, ob ein Treffer ein Volltreffer ist. Beim Prisma springt jeder dritte Treffer in Violett über (`S.violett`), vorher waren es 33 %.
 - **Einsatz (vom Nutzer):** alles, was ein Zauber bei einem Auslösen hervorbringt, auch wenn es mehrere Geschosse sind oder sie im Intervall nacheinander kommen. Zusätzliche Geschosse,
   etwa durch Volle Hände, gehören zum selben Einsatz und ändern den Cooldown nicht.

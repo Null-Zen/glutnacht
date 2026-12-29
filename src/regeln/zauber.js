@@ -118,9 +118,9 @@
   const EVOLUTIONEN = {
     // ---------- Feuer ----------
     sternenfall: {
-      name: 'Sternenfall', von: 'feuerball', art: 'sucht', text: 'Glühende Sterne regnen dorthin, wo Gegner am dichtesten stehen. Der letzte ist riesig und trifft das größte Gedränge.',
-      werte: evolution({ schaden: 28, takt: 1.35, anzahl: 5, radius: 58, brand: 0.3, gross: 1.9 }, { schaden: 8 }, { anzahl: 1, radius: 6 }, { schaden: 4, takt: -0.25 }, { schaden: 15, anzahl: 2 }),
-      zeilen: w => [['Schaden', f0(w.schaden)], ['Sterne', w.anzahl], ['Umkreis', f0(w.radius)], ['Der letzte', f0(w.schaden * w.gross)], ['Alle', s(w.takt)]]
+      name: 'Sternenfall', von: 'feuerball', art: 'sucht', text: 'Glühende Sterne regnen auf den stärksten Gegner in deiner Nähe und im Kreis um ihn herum. Sie verwüsten die ganze Fläche.',
+      werte: evolution({ schaden: 96, takt: 1.35, anzahl: 5, radius: 62, brand: 0.3 }, { schaden: 14 }, { anzahl: 1, radius: 6 }, { schaden: 8, takt: -0.25 }, { schaden: 28, anzahl: 2 }),
+      zeilen: w => [['Schaden', f0(w.schaden)], ['Sterne', w.anzahl], ['Umkreis', f0(w.radius)], ['Alle', s(w.takt)]]
     },
     phoenixschwarm: {
       name: 'Phönixschwarm', von: 'feuerball', art: 'sucht', text: 'Aus jeder Explosion steigt ein Vogel aus Feuer auf und stürzt sich auf die nächsten Gegner.',
@@ -160,8 +160,8 @@
     },
     // ---------- Blitz ----------
     donnerkeil: {
-      name: 'Donnerkeil', von: 'kettenblitz', art: 'sucht', text: 'Schwere Keile aus Glas fahren in die stärksten Gegner in Sicht.',
-      werte: evolution({ schaden: 280, takt: 1.4, anzahl: 2, radius: 92, starr: 0.6 }, { schaden: 110 }, { schaden: 40, radius: 14, starr: 0.2 }, { anzahl: 1 }, { schaden: 260 }),
+      name: 'Donnerkeil', von: 'kettenblitz', art: 'sucht', text: 'Schwere Keile aus Glas fahren in die stärksten Gegner in Sicht, jeder in einen anderen. Die Nachbarn trifft es kaum.',
+      werte: evolution({ schaden: 590, takt: 1.4, anzahl: 2, radius: 60, starr: 0.6 }, { schaden: 160 }, { schaden: 50, radius: 6, starr: 0.2 }, { anzahl: 1 }, { schaden: 400 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Schläge', w.anzahl], ['Umkreis', f0(w.radius)], ['Betäubt', s(w.starr)], ['Alle', s(w.takt)]]
     },
     donnerschritt: {

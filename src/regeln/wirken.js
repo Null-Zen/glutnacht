@@ -80,6 +80,8 @@
   function ziele(S, id, n, radius, weite) { const l = gedraenge(S, n, radius, weite), o = offenerStrudel(S, id); if (o && l.length) l[0] = o; return l; }
   // Der Nächste, der Zweitnächste und so weiter. Sind es weniger als n, beginnt es von vorn
   function nahe(S, id, n, weite) { const da = naechste(S, n, weite), l = da.length ? Array.from({ length: n }, (_, i) => da[i % da.length]) : [], o = offenerStrudel(S, id); if (o && l.length) l[0] = o; return l; }
+  // Wer am meisten Leben übrig hat, zuerst, bei Gleichstand der Älteste
+  const staerkste = (S, weite) => zuSehen(S, weite).sort((a, b) => b.leben - a.leben), KRANZ = 1.6;   // so viele Umkreise ist der Kranz der Sterne weit
   // Vor ihr und hinter ihr, weitere gleichmäßig dazwischen
   // Zwei Wogen rollen in voller Breite auseinander. Ab drei beginnen sie schmal und gehen so schnell auf, dass sie als Ring um die
   // Zauberin geschlossen bleiben, ohne dass ihre Enden übereinander liegen. keil: um wie viel sie je Schritt Weg wachsen, 0: gar nicht. SCHMAL: so breit, als wären sie schon so weit gerollt
@@ -110,9 +112,9 @@
       ev.push({ a: 'wurf', element: 'feuer' });
     },
     sternenfall(S, w, id) {
-      // Je Stern eine der dichtesten Stellen. Der letzte, riesige trifft die dichteste
-      const orte = gedraenge(S, w.anzahl, w.radius, 560), sog = offenerStrudel(S, id); if (!orte.length) return false;
-      for (let i = 0; i < w.anzahl; i++) { const gross = i === w.anzahl - 1, e = sog || orte[(i + 1) % w.anzahl], n = gross ? 0.75 : 0.5; dazu(S, 'stern', id, { x: e.x, y: e.y, rest: n, dauer: n, warte: i * 0.09, gross }); }
+      // Der erste Stern fällt auf den Stärksten in ihrer Nähe, die übrigen reihum im Kranz um ihn. Er verwüstet die Fläche, der Donnerkeil trifft den Einzelnen
+      const m = offenerStrudel(S, id) || staerkste(S, 220)[0]; if (!m) return false; const ab = Math.atan2(m.y - S.y, m.x - S.x), r = w.radius * KRANZ;
+      for (let i = 0; i < w.anzahl; i++) { const a = ab + (i - 1) / Math.max(1, w.anzahl - 1) * KREIS, d = i ? r : 0; dazu(S, 'stern', id, { x: m.x + Math.cos(a) * d, y: m.y + Math.sin(a) * d, rest: 0.5, dauer: 0.5, warte: i * 0.09 }); }
     },
     feuerwalze(S, w, id, ev) {
       wuerfe(S, id, w.anzahl, r => { dazu(S, 'walze', id, { hin: r, vx: Math.cos(r) * 145, vy: Math.sin(r) * 145, rest: w.dauer, dauer: w.dauer, t: 0.2 }); });
@@ -147,7 +149,7 @@
       for (let i = 0; i < w.anzahl; i++) { const weg = [[S.x, S.y - 10]], n = kette(S, w, id, nah[i % nah.length], weg, ev), [x, y] = weg[weg.length - 1]; einschlag(S, w, id, x, y, n); }
     },
     donnerkeil(S, w, id) {
-      const l = zuSehen(S, 620).sort((a, b) => b.leben - a.leben).slice(0, w.anzahl); if (!l.length) return false;
+      const l = staerkste(S, 620).slice(0, w.anzahl); if (!l.length) return false;
       const sog = offenerStrudel(S, id); if (sog) { const m = nachbarn(sog.x, sog.y, sog.r, 99, []).sort((a, b) => b.leben - a.leben)[0]; if (m) l[0] = m; }
       for (let i = 0; i < w.anzahl; i++) dazu(S, 'keil', id, { nr: l[i % l.length].nr, warte: i * 0.13 });
     },
@@ -298,7 +300,7 @@
     },
     stern(S, p, w, ev) {
       if (p.rest > 0) return;
-      const r = w.radius * (p.gross ? 1.6 : 1); einschlag(S, w, p.id, p.x, p.y, flaeche(S, p.x, p.y, r, p.id, w, ev, p.gross ? { mal: w.gross } : null)); ev.push({ a: 'einschlag', x: p.x, y: p.y, r, gross: !!p.gross });
+      einschlag(S, w, p.id, p.x, p.y, flaeche(S, p.x, p.y, w.radius, p.id, w, ev)); ev.push({ a: 'einschlag', x: p.x, y: p.y, r: w.radius });
     },
     walze(S, p, w, ev) {
       if (p.w != null) { p.w += ROLLT / w.kreis * DT; const r = w.kreis * Math.min(1, (p.dauer - p.rest) / 0.4); p.x = p.mx + Math.cos(p.w) * r; p.y = p.my + Math.sin(p.w) * r; } else { p.x += p.vx * DT; p.y += p.vy * DT; }
@@ -343,7 +345,7 @@
       let e = S.gegner.find(g => g.nr === p.nr && g.leben > 0); p.rest = 0;
       if (!e) for (const g of zuSehen(S, 620)) if (!e || g.leben > e.leben) e = g;
       if (!e) return;
-      const { x, y } = e, sog = offenerStrudel(S, p.id); let n = 1; treffen(S, e, p.id, w, ev); imKreis(x, y, w.radius, g => { if (g !== e) { n++; treffen(S, g, p.id, w, ev, { mal: sog ? 1 : 0.5 }); } }); einschlag(S, w, p.id, x, y, n);
+      const { x, y } = e, sog = offenerStrudel(S, p.id); let n = 1; treffen(S, e, p.id, w, ev); imKreis(x, y, w.radius, g => { if (g !== e) { n++; treffen(S, g, p.id, w, ev, { mal: sog ? 1 : 0.25 }); } }); einschlag(S, w, p.id, x, y, n);
       ev.push({ a: 'donner', x, y, r: w.radius });
     },
     schritt(S, p, w, ev) { p.rest = 0; einschlag(S, w, p.id, p.x, p.y, flaeche(S, p.x, p.y, w.radius, p.id, w, ev)); ev.push({ a: 'donner', x: p.x, y: p.y, r: w.radius, klein: true }); },

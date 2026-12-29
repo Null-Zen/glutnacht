@@ -109,7 +109,7 @@
     if (w.sog === 'ringsum') { const r = reichweite(w); auf({ r: r + 100, nah: Math.min(130, r * 0.6), folgt: true }); return; }
     // voraus: dorthin, wohin er gleich zielt
     if (w.sog === 'voraus') { const r = id === 'sonnenuhr' ? G.Wirken.richtung(S, w, id) : Math.atan2(S.ly, S.lx), x = S.x + Math.cos(r) * 170, y = S.y + Math.sin(r) * 170; auf({ x, y, r: w.strudelkreis }); return; }
-    const hieb = w.form === 'geisterklinge', o = w.form === 'donnerkeil' ? zuSehen(S, 620).reduce((a, e) => !a || e.leben > a.leben ? e : a, null) : gedraenge(S, 1, w.strudelkreis, hieb ? w.radius + 80 : 340)[0]; if (!o) return;
+    const hieb = w.form === 'geisterklinge', o = w.form === 'donnerkeil' || w.form === 'sternenfall' ? zuSehen(S, w.form === 'donnerkeil' ? 620 : 220).reduce((a, e) => !a || e.leben > a.leben ? e : a, null) : gedraenge(S, 1, w.strudelkreis, hieb ? w.radius + 80 : 340)[0]; if (!o) return;
     const q = hieb ? Math.min(1, w.radius * 0.7 / (laenge(o.x - S.x, o.y - S.y) || 1)) : 1;   // die Klinge muss ihn erreichen
     auf({ x: S.x + (o.x - S.x) * q, y: S.y + (o.y - S.y) * q, r: w.strudelkreis });
   }

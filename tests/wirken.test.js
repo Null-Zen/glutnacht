@@ -95,10 +95,14 @@ test('Feuerball und Phönixschwarm: fliegen geradeaus auf den Nächsten, weitere
   }
   const e = feld('feuerball', { gegner: [[0, 150]] }); lauf(e, 1.5); assert.ok(weh(e.nacht.gegner[0]) >= 2 * werte(e).schaden, 'steht nur einer da, nehmen ihn beide');
 });
-test('Klare Suche: Blitze treffen die Nächsten, der riesige Stern das größte Gedränge, jeder Feuervogel jagt einen anderen', () => {
+test('Klare Suche: Blitze treffen die Nächsten, Sterne regnen um den Stärksten, jeder Feuervogel jagt einen anderen', () => {
   const k = feld('kettenblitz', { gegner: [[150, 0], [0, 90], [-120, 0], [200, 60]] }), wege = lauf(k, 0.5).filter(e => e.a === 'kette').map(e => e.weg[1].map(Math.round).join()); assert.deepEqual(wege, ['0,90', '-120,0']);
   const g = feld('sturmauge', { gegner: Array.from({ length: 12 }, (_, i) => [Math.cos(i * Math.PI / 6) * (120 + i * 10), Math.sin(i * Math.PI / 6) * (120 + i * 10)]) }), z = lauf(g, 0.6).filter(e => e.a === 'zack').map(e => Math.round(Math.hypot(e.zx, e.zy))); assert.equal(Math.max(...z), 120 + (werte(g).anzahl - 1) * 10);
-  const t = feld('sternenfall', { gegner: [[-100, 0], [0, 180], [30, 0]].concat(haufen()) }), stern = lauf(t, 1.6).filter(e => e.a === 'einschlag'), r = stern.find(e => e.gross); assert.ok(r.x > 100 && Math.abs(r.y) < 45, r.x + ' ' + r.y); assert.ok(new Set(stern.map(e => [e.x, e.y].map(Math.round).join())).size >= 4, 'jeder an eine andere Stelle');
+  // Der Sternenfall verwüstet die Fläche um den Stärksten, auch wenn anderswo mehr stehen: der erste Stern auf ihn, die übrigen gleichmäßig im Kranz
+  const t = feld('sternenfall', { rang: 10, gegner: [[-150, 60, { leben: 2e6, voll: 2e6 }], [0, 180], [30, 0]].concat(haufen()) }), r = werte(t).radius, stern = lauf(t, 2).filter(e => e.a === 'einschlag').slice(0, werte(t).anzahl); assert.equal(stern.length, 8); assert.ok(stern.every(e => e.r === r), 'alle gleich groß');
+  assert.deepEqual([stern[0].x, stern[0].y].map(Math.round), [-150, 60]); assert.ok(stern.slice(1).every(e => Math.abs(fern(e, -150, 60) - r * 1.6) < 1e-6)); for (let i = 2; i < 8; i++) assert.ok(Math.abs(fern(stern[i], stern[i - 1].x, stern[i - 1].y) - 2 * r * 1.6 * Math.sin(Math.PI / 7)) < 1e-6);
+  // Gegen einen Einzelnen ist der Donnerkeil stärker
+  const einer = form => { const q = feld(form, { rang: 8, gegner: [[150, 0]] }); lauf(q, 4); return Object.values(q.nacht.schadenNach)[0]; }; assert.ok(einer('donnerkeil') > 2 * einer('sternenfall'));
   const p = feld('phoenixschwarm', { rang: 10, gegner: haufen().concat(ringsum) }); let n = 0; lauf(p, 6, S => { const l = S.wirkungen.filter(q => q.art === 'jaeger' && q.ziel).map(q => q.ziel); n = Math.max(n, l.length); assert.equal(new Set(l).size, l.length, 'zwei jagen denselben'); }); assert.ok(n >= 3);
 });
 test('Spiegelsaal: Die Splitter laufen mit ihr mit und kehren genau an den Spiegeln um', () => {
@@ -317,9 +321,8 @@ test('Geisterklinge und Mondsichel: Der Hieb trifft im Bogen und stößt zurück
 });
 
 // ---------- Evolutionen ----------
-test('Aus Feuer: Vögel aus jeder Explosion, ein riesiger letzter Stern, Wirbel, die Glut werfen, ein Ring aus Walzen, der liegen bleibt', () => {
+test('Aus Feuer: Vögel aus jeder Explosion, Wirbel, die Glut werfen, ein Ring aus Walzen, der liegen bleibt', () => {
   assert.ok(zaehlen('phoenixschwarm', 3, p => p.art === 'jaeger' && p.bild === 'vogel').n >= 2);
-  const st = zaehlen('sternenfall', 1.8, p => p.art === 'stern').ev.filter(e => e.a === 'einschlag'); assert.equal(st.filter(e => e.gross).length, 1); assert.ok(st.find(e => e.gross).r > st.find(e => !e.gross).r * 1.5);
   assert.ok(zaehlen('feuersturm', 2.5, p => p.art === 'funke').n >= 2);
   const { S, s } = zaehlen('flammenkreis', 1.2, p => p.art === 'walze'), w = werte(s), l = S.wirkungen.filter(p => p.art === 'walze'); assert.equal(l.length, w.anzahl); S.x += 200; N.schritt(s, ruhe); for (const p of l) { assert.deepEqual([p.mx, p.my], [0, 0]); assert.ok(Math.abs(fern(p, 0, 0) - w.kreis) < 1, 'bleibt, wo er gelegt wurde'); }
   const f = feld('sternenfall', { gegner: ringsum }); lauf(f, 6, Q => assert.ok(!Q.wirkungen.some(p => p.art === 'feld'), 'nur die Walzen lassen den Boden brennen'));
@@ -449,7 +452,10 @@ test('Die Karte sagt für jede Gestalt, was die Linse dort tut', () => { for (co
 
 // ---------- Kraft ----------
 // Schaden in 20 Sekunden im Gedränge: gleiche Nächte, gleiche Laufstrecken. Acht davon, damit nicht der Zufall entscheidet
-const leistung = (form, rang, minute, linse) => { let sum = 0; for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) { const s = feld(form, { rang, linse }), S = s.nacht, weg = zufallslauf(seed); S.zufall = seed; S.zeit = 1800 * minute; Object.assign(S.regie, { naechste: 0, i: 99 }); S.stufe = 900; for (let i = 0; i < 600; i++) { S.leben = S.W.leben; S.erf = 0; S.orte = []; N.schritt(s, weg()); } sum += S.schadenNach[Zb.grundzauber(form)]; } return sum; };
+const leistung = (form, rang, minute, linse, danach) => { let sum = 0; for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) { const s = feld(form, { rang, linse }), S = s.nacht, weg = zufallslauf(seed); S.zufall = seed; S.zeit = 1800 * minute; Object.assign(S.regie, { naechste: 0, i: 99 }); S.stufe = 900; for (let i = 0; i < 600; i++) { S.leben = S.W.leben; S.erf = 0; S.orte = []; N.schritt(s, weg()); } sum += S.schadenNach[Zb.grundzauber(form)]; if (danach) danach(S); } return sum; };
+test('Donnerkeil und Sternenfall haben verschiedene Aufgaben: Im Gedränge besiegt der Sternenfall deutlich mehr', () => {
+  const faellt = {}; for (const form of ['donnerkeil', 'sternenfall']) { faellt[form] = 0; leistung(form, 8, 7.5, null, S => { faellt[form] += S.besiegt; }); } assert.ok(faellt.sternenfall > 1.25 * faellt.donnerkeil, JSON.stringify(faellt));
+});
 test('Keine Evolution ist ein Rückschritt: Schon auf Stufe 6 leistet sie im Gedränge mehr als ihr Zauber auf Stufe 5', () => {
   const schwach = []; for (const id of Zb.LISTE) { const vor = leistung(id, Zb.REIF, 6); for (const e of Zb.ZAUBER[id].evolutionen) { const f = leistung(e, Zb.REIF + 1, 6) / vor; if (process.env.ZEIGEN) console.log(e, f.toFixed(2)); if (!(f > 1.1)) schwach.push(`${e} ${f.toFixed(2)}`); } } assert.deepEqual(schwach, []);
 });
