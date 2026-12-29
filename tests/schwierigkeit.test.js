@@ -9,12 +9,15 @@ function laufbahn(b) {
   for (let n = 0; n < 9; n++) { KI.spieler.lager(s, Zb.LISTE[b]); if (KI.spieler.nacht(s, b * 50 + n).ergebnis.sieg) return n + 1; s.nacht = null; }
   return 0;
 }
-if (!isMainThread) antworten(laufbahn);
+// Nur eine erste Nacht mit einem Startzauber: 1 = gewonnen
+const ersteNacht = ([b, k]) => { const s = Stand.neu(b * 100 + 3 + k * 7919); KI.spieler.lager(s, Zb.LISTE[b]); return KI.spieler.nacht(s, b * 50 + k * 7919).ergebnis.sieg ? 1 : 0; };
+if (!isMainThread) antworten(a => Array.isArray(a) ? ersteNacht(a) : laufbahn(a));
 else {
   test('Schwierigkeit: die erste Nacht ist hart, mit Übung wird das Zwielicht gewonnen, gleich mit welchem Zauber', async () => {
-    const siege = await verteilt(__filename, Zb.LISTE.map((_, b) => b));
-    // Über viele Nächte gemessen gewinnt der Computerspieler etwa jede vierte erste Nacht. Mehr als die Hälfte hieße: zu leicht
-    assert.ok(siege.filter(n => n === 1).length <= 6, 'Siege in der ersten Nacht: ' + siege); assert.ok(siege.filter(n => n).length >= 11, 'Laufbahnen mit Sieg: ' + siege);
+    const alle = Zb.LISTE.map((_, b) => b), aus = await verteilt(__filename, [...alle, ...[1, 2].flatMap(k => alle.map(b => [b, k]))]), siege = aus.slice(0, alle.length), erste = siege.map(n => n === 1 ? 1 : 0).concat(aus.slice(alle.length));
+    // Drei erste Nächte je Startzauber, zwölf allein schwankten bei gleicher Schwierigkeit zwischen einem und neun Siegen.
+    // Über 120 gemessen gewinnt der Computerspieler etwa vier von zehn. Mehr als die Hälfte hieße: zu leicht
+    assert.ok(erste.length === 36 && erste.filter(n => n).length <= 18, 'Siege in der ersten Nacht: ' + erste); assert.ok(siege.filter(n => n).length >= 11, 'Laufbahnen mit Sieg: ' + siege);
   });
   test('Einstieg: Auch ungeübt dauert die erste Nacht über eine Minute und bringt etwas ein', () => {
     let leer = 0; const kurz = { mit: 0, ohne: 0 };
