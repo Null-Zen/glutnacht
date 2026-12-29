@@ -17,7 +17,7 @@
   const grob = o => Object.fromEntries(Object.entries(o).map(([k, x]) => [k, x < 1000 ? Math.round(x) : Number(x.toPrecision(3))]));   // drei Stellen genügen für den Verlauf und sparen Platz
   const dazu = (P, feld, zeile) => { if (P[feld].length < HOECHST[feld]) P[feld].push(zeile); };
   const erlitten = S => Math.round(Object.values(S.erlitten).reduce((a, x) => a + x.summe, 0));
-  const glut = S => S.funde.reduce((a, f) => a + (f.art === 'glut' ? f.n : 0), S.ueber.n);
+  const glut = S => S.funde.reduce((a, f) => a + (f.art === 'glut' ? f.n : 0), 0);
   const zeile = (P, S) => { P.z.push([Math.round(S.zeit / N.SCHRITTE), S.stufe, teil(S), Math.min(P.tief, teil(S)), S.gegner.length, S.besiegt, erlitten(S), glut(S), grob(S.schadenNach)]); P.tief = 100; };
 
   function neu(stand, id, fassung) {

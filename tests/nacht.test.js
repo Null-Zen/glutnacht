@@ -212,76 +212,57 @@ test('Die Nacht zählt mit, welcher Gegner wie viel Schaden gemacht hat und wer 
   for (const q of ['toString::nah', 'daemon:x:nah', 'daemon::x', 'daemon', 'daemon::nah:x', '', null]) assert.equal(N.quelleLesen(q), null);
 });
 
-// Eine stille Nacht mit so vielen ruhenden Stücken, weit genug weg, dass keines zu ihr fliegt. erste: Orte der ersten. Gestorbene Gegner liefern neue Glut
-const mitGlut = (n, erste = []) => { const s = stille(3), S = s.nacht; S.stufe = 8; S.zeit = 9000; S.W.zauber = {}; S.funde = Array.from({ length: n }, (_, i) => { const [x, y] = erste[i] || [900 + i % 20 * 5, 900 + i]; return { art: 'glut', x, y, ax: x, ay: y, zu: 0, n: 1 }; }); return s; };
+// Eine stille Nacht mit so vielen ruhenden Stücken zu je 1, alle außer Reichweite und näher als 1.200. erste: Orte der ersten
+const mitGlut = (n, erste = []) => { const s = stille(3), S = s.nacht; S.stufe = 8; S.zeit = 9000; S.W.zauber = {}; S.x = S.y = 0; S.funde = Array.from({ length: n }, (_, i) => { const [x, y] = erste[i] || [300 + i % 20 * 5, 300 + i]; return { art: 'glut', x, y, ax: x, ay: y, zu: 0, n: 1 }; }); return s; };
 const roter = (S, x, y, n, bezug = 100) => { const f = { art: 'glut', x: S.x + x, y: S.y + y, ax: S.x + x, ay: S.y + y, zu: 0, n, rot: true, groesse: 1, bezug }; S.funde.push(f); return f; };
-const stirbt = (s, wert, x = 260, y = 0) => { const S = s.nacht, e = N.gegnerNeu(S, 'daemon', S.x + x, S.y + y); Object.assign(e, { leben: 0, ring: undefined }); S.W.gegner.daemon.glut = wert; return e; };
-// Mehrere Gegner fallen im selben Schritt, jeder mit seinem Wert
-const fallen = (s, werte, x, y, bild) => { const S = s.nacht; S.gegner = []; for (const w of werte) N.fund(S, 'glut', S.x + (x === undefined ? 260 : x), S.y + (y || 0), w); return N.schritt(s, still, bild); };
-// Alles, was es an Glut gibt: am Boden, im Anflug, wartend und gutgeschrieben
-const gutgeschrieben = S => { let n = S.erf; for (let i = 8; i < S.stufe; i++) n += N.bedarf(i); return n; }, summe = S => S.funde.reduce((a, f) => a + (f.art === 'glut' ? f.n : 0), S.ueber.n + gutgeschrieben(S));
-const imBild = (S, f, b = N.BILD) => f.x - S.x - N.STEIN.halb >= b.l - 1e-6 && f.x - S.x + N.STEIN.halb <= b.r + 1e-6 && f.y - S.y - N.STEIN.oben >= b.o - 1e-6 && f.y - S.y + N.STEIN.unten <= b.u + 1e-6;
-const nurRot = S => S.funde.filter(f => f.rot);
-test('Rote Glut: Höchstens 300 Stücke liegen, die Summe darüber hinaus steckt in einem sichtbaren roten Stein', () => {
-  const s = mitGlut(298), S = s.nacht, vor = summe(S), alt = S.funde.map(f => ({ ...f })), ev = fallen(s, [2, 3, 5, 7]); assert.equal(N.liegend(S), 300); assert.deepEqual(S.funde.filter(f => !f.rot).slice(-2).map(f => f.n), [2, 3]); assert.deepEqual(S.funde.slice(0, 298), alt, 'was liegt, bleibt unverändert');
-  const [z] = nurRot(S); assert.equal(nurRot(S).length, 1); assert.equal(z.n, 12); assert.ok(imBild(S, z)); assert.equal(summe(S), vor + 17); assert.deepEqual(ev.filter(e => e.a === 'glutstein').map(e => e.neu), [true]); assert.ok(z.x > S.x, 'auf der Seite des Fundes'); assert.ok(Math.abs(z.x - S.x) >= N.BILD.r * 2 / 3, 'im äußeren Drittel');
-  // Derselbe Stein wächst ohne Obergrenze. Gutgeschrieben wird erst beim Aufheben
-  for (let i = 0; i < 100; i++) { fallen(s, [10]); assert.equal(gutgeschrieben(S), 0); } assert.deepEqual(nurRot(S), [z]); assert.equal(z.n, 1012); assert.equal(z.groesse, 3); assert.equal(N.liegend(S), 300);
-  // Ein großer Fund allein macht keinen roten Stein
-  const g = mitGlut(299); fallen(g, [5000]); assert.equal(nurRot(g.nacht).length, 0);
-  // Ein Gegner, der wirklich fällt, geht denselben Weg
-  const w = mitGlut(300); stirbt(w, 6); N.schritt(w, still); assert.equal(nurRot(w.nacht)[0].n, 6);
+// Mehrere Gegner fallen im selben Schritt nah bei ihr, jeder mit seinem Wert
+const fallen = (s, werte, bild) => { const S = s.nacht; S.gegner = []; for (const w of werte) N.fund(S, 'glut', S.x + 200, S.y, w); return N.schritt(s, still, bild); };
+// Alles, was es an Glut gibt: am Boden, im Anflug und gutgeschrieben
+const gutgeschrieben = S => { let n = S.erf; for (let i = 8; i < S.stufe; i++) n += N.bedarf(i); return n; }, summe = S => S.funde.reduce((a, f) => a + (f.art === 'glut' ? f.n : 0), gutgeschrieben(S));
+const imBild = (S, f, b = N.BILD) => f.x - S.x - N.STEIN >= b.l - 1e-6 && f.x - S.x + N.STEIN <= b.r + 1e-6 && f.y - S.y - N.STEIN >= b.o - 1e-6 && f.y - S.y + N.STEIN <= b.u + 1e-6;
+const nurRot = S => S.funde.filter(f => f.rot), eng = { l: -60, r: 60, o: -90, u: 90, meiden: [] };
+test('Rote Glut: Ab 400 Stücken geht immer das am weitesten entfernte in den roten Stein, frische Glut bleibt gewöhnlich', () => {
+  const s = mitGlut(398, [[0, 1100], [0, -1200], [1000, 0]]), S = s.nacht, vor = summe(S), nah = S.funde[2]; assert.equal(N.GLUT.hoechst, 400); S.funde[0].n = 6; S.funde[1].n = 4; fallen(s, [2, 3]); assert.equal(N.liegend(S), 400); assert.equal(nurRot(S).length, 0);
+  fallen(s, [5, 7]); const [z] = nurRot(S); assert.equal(nurRot(S).length, 1); assert.deepEqual([z.n, z.x, z.y], [10, 0, -1200], 'er entsteht beim fernsten Stück'); assert.equal(N.liegend(S), 400); assert.ok(S.funde.includes(nah)); assert.deepEqual(S.funde.filter(f => f.x === 200).map(f => f.n), [2, 3, 5, 7]); assert.equal(summe(S), vor + 8 + 17); assert.equal(gutgeschrieben(S), 0);
+  // Derselbe Stein wächst ohne Obergrenze und bleibt dabei liegen
+  for (let i = 0; i < 500; i++) fallen(s, [10]); assert.deepEqual(nurRot(S), [z]); assert.deepEqual([z.x, z.y], [0, -1200]); assert.equal(N.liegend(S), 400); assert.ok(z.n > 1000); assert.equal(z.groesse, 3); assert.equal(summe(S), vor + 8 + 17 + 5000); assert.equal(gutgeschrieben(S), 0);
+  // Ein großer Fund allein macht keinen roten Stein, und mit freien Plätzen bleibt auch ganz ferne Glut liegen
+  const g = mitGlut(399, [[3000, 0]]); fallen(g, [5000]); assert.equal(nurRot(g.nacht).length, 0); assert.equal(N.liegend(g.nacht), 400);
 });
-test('Rote Glut: Angezogene Stücke geben ihren Platz sofort frei, der rote Stein behält seinen Wert', () => {
-  const s = mitGlut(300, Array.from({ length: 10 }, (_, i) => [50, i])), S = s.nacht; const z = roter(S, 250, 100, 40); S.erf = -1e4; N.schritt(s, still); assert.equal(N.liegend(S), 290);
-  fallen(s, Array(10).fill(3)); assert.equal(N.liegend(S), 300); assert.equal(z.n, 40); fallen(s, [4]); assert.equal(z.n, 44);
-  // Fliegt der Stein schon zu ihr, ist sein Wert fest, und der nächste Überschuss braucht einen neuen
-  z.zu = 1; z.x = S.x + 200; fallen(s, [9]); assert.equal(z.n, 44); const neu = nurRot(S).filter(f => f !== z); assert.equal(neu.length, 1); assert.equal(neu[0].n, 9);
+test('Rote Glut: Angezogene Stücke zählen nicht mehr mit, und ein fliegender roter Stein behält seinen Wert', () => {
+  const s = mitGlut(400, Array.from({ length: 10 }, (_, i) => [50, i])), S = s.nacht; S.erf = -1e4; N.schritt(s, still); assert.equal(N.liegend(S), 390); fallen(s, Array(10).fill(3)); assert.equal(N.liegend(S), 400); assert.equal(nurRot(S).length, 0);
+  const z = roter(S, 250, 100, 40); fallen(s, [4]); assert.equal(z.n, 41); z.zu = 1; z.x = S.x + 200; fallen(s, [9]); assert.equal(z.n, 41); const neu = nurRot(S).filter(f => f !== z); assert.equal(neu.length, 1); assert.equal(neu[0].n, 1);
 });
-test('Rote Glut: Der nächste Stein im Umkreis von 620 um die Zauberin sammelt, bei gleichem Abstand der ältere. Weiter weg entsteht ein neuer', () => {
-  const s = mitGlut(300), S = s.nacht, a = roter(S, 0, 400, 1), b = roter(S, 0, -300, 1), c = roter(S, 300, 0, 1); fallen(s, [5], 0, 400); assert.deepEqual([a.n, b.n, c.n], [1, 6, 1], 'gemessen von ihr aus, nicht vom Fund');
-  S.funde = S.funde.filter(f => f !== b && f !== c); a.y = S.y + 620; fallen(s, [5]); assert.equal(a.n, 6); a.y = S.y + 621; fallen(s, [5]); assert.equal(a.n, 6); assert.equal(nurRot(S).length, 2);
+test('Rote Glut: Nach zwei Bildschirmbreiten springt der rote Stein ins Bild, mit Inhalt und Größe', () => {
+  const s = mitGlut(0), S = s.nacht, z = roter(S, 0, -2 * N.BREITE, 70); z.groesse = 2; N.schritt(s, still); assert.equal(z.y, -2 * N.BREITE, 'genau zwei Breiten sind noch nah genug'); z.y -= 1; const ev = N.schritt(s, still);
+  assert.ok(imBild(S, z)); assert.deepEqual([z.n, z.groesse, S.erf], [70, 2, 0]); assert.deepEqual(ev.filter(e => e.a === 'glutstein').map(e => e.groesse), [2]); assert.ok(Math.abs(z.x - S.x) >= N.BILD.r * 2 / 3 - N.STEIN, 'seitlich');
+  // Er bleibt dann liegen. Was schon zu ihr fliegt, wird nie versetzt. Ohne Platz bleibt er, wo er ist, und springt, sobald es geht
+  const da = [z.x, z.y]; for (let i = 0; i < 90; i++) N.schritt(s, still); assert.deepEqual([z.x, z.y], da);
+  const t = mitGlut(0), T = t.nacht, f = roter(T, 3000, 0, 9); f.zu = 200; N.schritt(t, still); assert.ok(f.x > 2900); f.zu = 0; const fern = f.x; N.schritt(t, still, eng); assert.equal(f.x, fern); const r = Stand.lesen(Stand.schreiben(t), 1); assert.equal(r.meldung, ''); N.schritt(r.stand, still); assert.ok(imBild(r.stand.nacht, nurRot(r.stand.nacht)[0]));
 });
-test('Rote Glut: Sind alle Plätze belegt, fließt weit entfernte Glut in den roten Stein und macht Platz', () => {
-  const fern = [[1801, 0], [0, -2500], [1799, 0]], s = mitGlut(300, fern), S = s.nacht; S.x = S.y = 0; const vor = summe(S), nahe = S.funde[2]; N.schritt(s, still); assert.equal(N.liegend(S), 298); assert.equal(nurRot(S).length, 1); assert.equal(nurRot(S)[0].n, 2); assert.ok(S.funde.includes(nahe), 'nahe genug, es bleibt liegen'); assert.equal(summe(S), vor); assert.equal(gutgeschrieben(S), 0);
-  fallen(s, [4, 4]); assert.equal(N.liegend(S), 300, 'neue Glut bleibt gewöhnlich'); assert.equal(nurRot(S)[0].n, 2); assert.equal(summe(S), vor + 8);
-  // Ist noch Platz, bleibt auch ferne Glut liegen. Was schon zu ihr fliegt, wird nie eingeholt
-  const t = mitGlut(299, fern), T = t.nacht; N.schritt(t, still); assert.equal(N.liegend(T), 299); assert.equal(nurRot(T).length, 0);
-  const u = mitGlut(301, fern), U = u.nacht; U.funde[1].zu = 200; N.schritt(u, still); assert.equal(nurRot(U)[0].n, 1); assert.ok(U.funde.some(f => f.zu && !f.rot));
-});
-test('Rote Glut: Ein Stein erscheint immer ganz im freien Bild, nie in ihrer Reichweite, auf ihrem Weg oder auf etwas anderem', () => {
+test('Rote Glut: Er landet immer ganz im freien Bild, nie in ihrer Reichweite, auf ihrem Weg oder auf etwas anderem', () => {
   const bilder = [N.BILD, { l: -325, r: 325, o: -300, u: 260, meiden: [] }, { l: -325, r: 325, o: -520, u: 480, meiden: [{ x: 300, y: 0, r: 70 }, { x: -200, y: 300, r: 70 }] }]; let n = 0;
   for (const bild of bilder) for (const arm of [0, 0.5]) for (let i = 0; i < 48; i++) {
-    const s = mitGlut(300), S = s.nacht, w = i / 48 * Math.PI * 2, gehen = { x: Math.cos(i * 1.7), y: Math.sin(i * 1.7) }; S.W.sammeln = arm; S.lx = gehen.x; S.ly = gehen.y;
-    roter(S, -280, 621, 1); S.orte = [{ art: 'truhe', x: S.x + 260, y: S.y + 40 }, { art: 'fenster', x: S.x - 250, y: S.y - 100, element: 'eis', birgt: '', nr: 1, waechter: 1, ganz: false, nah: false }];
-    N.fund(S, 'glut', S.x + Math.cos(w) * 1500, S.y + Math.sin(w) * 1500, 4); const vorher = [S.x, S.y]; N.sammeln(S, [], bild); const z = nurRot(S).find(f => f.n === 4); assert.ok(z, 'Platz gefunden'); n++;
-    const x = z.x - vorher[0], y = z.y - vorher[1], d = Math.hypot(x, y); assert.ok(imBild(S, z, bild)); assert.ok(d > N.SAMMELN * (1 + arm) + 30 && d <= N.GLUT.umkreis); assert.ok(x * S.lx + y * S.ly <= 0 || Math.abs(x * S.ly - y * S.lx) >= N.SAMMELN * (1 + arm), 'nicht auf ihrem Weg');
+    const s = mitGlut(0), S = s.nacht, w = i / 48 * Math.PI * 2; S.W.sammeln = arm; S.lx = Math.cos(i * 1.7); S.ly = Math.sin(i * 1.7); const z = roter(S, Math.cos(w) * 1500, Math.sin(w) * 1500, 4);
+    S.orte = [{ art: 'truhe', x: S.x + 260, y: S.y + 40 }, { art: 'fenster', x: S.x - 250, y: S.y - 100, element: 'eis', birgt: '', nr: 1, waechter: 1, ganz: false, nah: false }]; N.sammeln(S, [], bild); n++;
+    const x = z.x - S.x, y = z.y - S.y, d = Math.hypot(x, y); assert.ok(imBild(S, z, bild)); assert.ok(d > N.SAMMELN * (1 + arm) + 30 && d <= N.GLUT.umkreis); assert.ok(x * S.lx + y * S.ly <= 0 || Math.abs(x * S.ly - y * S.lx) >= N.SAMMELN * (1 + arm), 'nicht auf ihrem Weg');
     assert.ok(Math.hypot(x - 260, y - 40) >= 95); assert.ok(Math.hypot(x + 250, y + 160) >= 150); for (const m of bild.meiden) assert.ok(Math.hypot(x - m.x, y - m.y) >= m.r);
   }
   assert.equal(n, 288);
-  // Findet sich kein Platz, wartet die Glut, auch über Speichern und Laden hinweg, und zählt nur einmal
-  const eng = { l: -60, r: 60, o: -90, u: 90, meiden: [] }, s = mitGlut(300), S = s.nacht, vor = summe(S); for (const k of [7, 8]) fallen(s, [k], 300, 0, eng); assert.equal(nurRot(S).length, 0); assert.equal(S.ueber.n, 15); assert.equal(summe(S), vor + 15);
-  const r = Stand.lesen(Stand.schreiben(s), 1); assert.equal(r.meldung, ''); assert.equal(r.stand.nacht.ueber.n, 15); N.schritt(r.stand, still); assert.equal(nurRot(r.stand.nacht)[0].n, 15); assert.equal(r.stand.nacht.ueber.n, 0); assert.equal(summe(r.stand.nacht), vor + 15);
-});
-test('Rote Glut: Sehr weit zurückgelassene Steine kehren einzeln zurück, der fernste zuerst, frühestens alle zwei Sekunden', () => {
-  const s = mitGlut(0), S = s.nacht, a = roter(S, 1900, 0, 30), b = roter(S, 0, -2300, 70), c = roter(S, 0, 1790, 5); a.groesse = 2; N.schritt(s, still); assert.ok(imBild(S, b), 'der fernste zuerst'); assert.equal(a.x, 1900); assert.deepEqual([b.n, b.groesse, S.erf], [70, 1, 0]);
-  for (let i = 0; i < 59; i++) { N.schritt(s, still); assert.equal(a.x, 1900); } N.schritt(s, still); assert.ok(imBild(S, a)); assert.deepEqual([a.n, a.groesse], [30, 2]); assert.equal(c.y, 1790, 'nahe genug, er bleibt liegen'); assert.equal(nurRot(S).length, 3);
-  // Was schon zu ihr fliegt, wird nie versetzt. Ohne Platz bleibt ein Stein, wo er ist
-  const t = mitGlut(0), T = t.nacht, f = roter(T, 3000, 0, 9); f.zu = 200; N.schritt(t, still); assert.ok(f.x > 2900); f.zu = 0; const fern = f.x; N.schritt(t, still, { l: -60, r: 60, o: -90, u: 90, meiden: [] }); assert.equal(f.x, fern); N.schritt(t, still); assert.ok(imBild(T, f));
 });
 test('Rote Glut: Drei Größen nach dem Bedarf bei der Entstehung. Ein großer Stein bringt mehrere Aufstiege, auch über Speichern und Laden, und keiner zählt doppelt', () => {
-  const s = mitGlut(300), S = s.nacht, B = N.bedarf(8), groessen = []; fallen(s, [Math.ceil(B / 2) - 1]); const [z] = nurRot(S); assert.equal(z.bezug, B); assert.equal(z.groesse, 1); for (const k of [1, B - Math.ceil(B / 2), 3000]) { fallen(s, [k]); groessen.push(z.groesse); } assert.deepEqual(groessen, [2, 3, 3]);
-  const jung = mitGlut(300); jung.nacht.stufe = 1; fallen(jung, [2]); assert.equal(nurRot(jung.nacht)[0].bezug, 18, 'mindestens 18');
-  const vor = summe(S), wert = z.n; S.x = z.x - 70; S.y = z.y; let ev = []; for (let i = 0; i < 40 && S.phase === 'lauf'; i++) ev = ev.concat(N.schritt(s, { x: 1, y: 0 })); assert.deepEqual(ev.filter(e => e.a === 'glut' && e.rot).map(e => [e.rot, e.n]), [[3, wert]]); assert.equal(S.phase, 'karten'); assert.ok(S.offen >= 3); assert.equal(summe(S), vor);
-  const r = Stand.lesen(Stand.schreiben(s), 1), R = r.stand.nacht; assert.equal(r.meldung, ''); assert.equal(R.offen, S.offen); assert.equal(R.stufe, S.stufe); let n = 0; while (R.phase === 'karten' && n < 99) { N.waehlen(r.stand, 0); n++; } assert.equal(n, S.offen); assert.equal(summe(R), vor); N.schritt(r.stand, still); assert.equal(summe(R), vor);
+  const s = mitGlut(400, [[0, 1000], [0, 990], [0, 980], [0, 970]]), S = s.nacht, B = N.bedarf(8), groessen = []; [Math.ceil(B / 2) - 1, 1, B - Math.ceil(B / 2), 3000].forEach((n, i) => { S.funde[i].n = n; }); for (let i = 0; i < 4; i++) { fallen(s, [1]); groessen.push(nurRot(S)[0].groesse); } const [z] = nurRot(S); assert.equal(z.bezug, B); assert.deepEqual(groessen, [1, 2, 3, 3]);
+  const jung = mitGlut(400); jung.nacht.stufe = 1; fallen(jung, [2]); assert.equal(nurRot(jung.nacht)[0].bezug, 18, 'mindestens 18');
+  const vor = summe(S), wert = z.n; S.funde = S.funde.filter(f => f === z); const rest = vor - summe(S); S.x = z.x - 70; S.y = z.y; let ev = []; for (let i = 0; i < 40 && S.phase === 'lauf'; i++) ev = ev.concat(N.schritt(s, { x: 1, y: 0 })); assert.deepEqual(ev.filter(e => e.a === 'glut' && e.rot).map(e => [e.rot, e.n]), [[3, wert]]); assert.equal(S.phase, 'karten'); assert.ok(S.offen >= 3); assert.equal(summe(S), vor - rest);
+  const r = Stand.lesen(Stand.schreiben(s), 1), R = r.stand.nacht; assert.equal(r.meldung, ''); assert.equal(R.offen, S.offen); assert.equal(R.stufe, S.stufe); let n = 0; while (R.phase === 'karten' && n < 99) { N.waehlen(r.stand, 0); n++; } assert.equal(n, S.offen); assert.equal(summe(R), vor - rest); N.schritt(r.stand, still); assert.equal(summe(R), vor - rest);
 });
 test('Rote Glut: In ganzen Nächten geht nichts verloren und nichts zählt doppelt', () => {
   for (let i = 0; i < 4; i++) {
     const s = Stand.neu(i), S = N.neu(s, i * 7 + 1, Zb.LISTE[i * 3]), weg = anfaenger(i); let erzeugt = 0;
-    const boden = () => S.funde.reduce((a, f) => a + (f.art === 'glut' ? f.n : 0), S.ueber.n), bekommen = () => { let n = S.erf; for (let k = 1; k < S.stufe; k++) n += N.bedarf(k); return n; }; let vor = 0, gut = 0;
+    const boden = () => S.funde.reduce((a, f) => a + (f.art === 'glut' ? f.n : 0), 0), bekommen = () => { let n = S.erf; for (let k = 1; k < S.stufe; k++) n += N.bedarf(k); return n; }; let vor = 0, gut = 0;
     while (S.zeit < 1800 * 6) {
       if (S.phase === 'karten') { N.waehlen(s, 0); continue; } if (S.phase === 'ende') break; S.leben = S.W.leben; const fuelle = S.segen.fuelle > N.DT ? 2 : 1, ev = N.schritt(s, S.zeit % 900 < 450 ? weg(S) : { x: Math.cos(S.zeit / 60), y: Math.sin(S.zeit / 60) }); if (S.phase === 'ende') break;
-      const jetzt = boden(), auf = ev.filter(e => e.a === 'glut').reduce((a, e) => a + e.n / fuelle, 0), neu = jetzt - vor + auf; assert.ok(neu > -1e-6, 'Glut verschwindet'); erzeugt += neu; gut += ev.filter(e => e.a === 'glut').reduce((a, e) => a + e.n, 0); vor = jetzt; assert.ok(N.liegend(S) <= 300); assert.ok(Math.abs(bekommen() - gut) < 1e-6, 'gutgeschrieben wird genau, was ankam');
+      const jetzt = boden(), auf = ev.filter(e => e.a === 'glut').reduce((a, e) => a + e.n / fuelle, 0), neu = jetzt - vor + auf; assert.ok(neu > -1e-6, 'Glut verschwindet'); erzeugt += neu; gut += ev.filter(e => e.a === 'glut').reduce((a, e) => a + e.n, 0); vor = jetzt; assert.ok(N.liegend(S) <= 400); assert.ok(S.funde.filter(f => f.rot && !f.zu).length <= 1); assert.ok(Math.abs(bekommen() - gut) < 1e-6, 'gutgeschrieben wird genau, was ankam');
     }
     assert.ok(erzeugt > 500);
   }
@@ -360,7 +341,7 @@ test('Auswertung: Nächte aus der Zeit mit zwei Linsen bleiben lesbar', () => {
 test('Protokoll: liest nur mit, stimmt mit der Nacht überein und kommt beim Auswerten unverändert an', () => {
   const spielen = mit => {
     const s = Stand.neu(11); s.profil.talente = { schaden: 2, regen: 1 }; N.neu(s, 77, 'feuerball'); const P = mit && G.Protokoll.neu(s, 'abc', 'v1'), S = s.nacht;
-    for (let i = 0; i < 30 * 60 * 16 && S.phase !== 'ende'; i++) {
+    for (let i = 0; i < 30 * 60 * 20 && S.phase !== 'ende'; i++) {
       if (S.phase === 'karten') { if (S.mischen && i % 3 === 0) { const { wahl, aus } = S; N.mischen(s); if (P) G.Protokoll.karte(P, s, aus, wahl, -1); } const { wahl, aus } = S, n = i % wahl.length; assert.ok(N.waehlen(s, n)); if (P) G.Protokoll.karte(P, s, aus, wahl, n); continue; }
       const ev = N.schritt(s, G.KI.spieler.bewegung(S)); if (P) G.Protokoll.schritt(P, s, ev);
     }

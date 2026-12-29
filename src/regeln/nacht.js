@@ -25,7 +25,6 @@
       // Aufstieg: offen und truhen zählen Auswahlen, die noch ausstehen. aus: woher die Karten in wahl stammen
       stufe: 1, erf: 0, offen: 0, truhen: 0, wahl: null, aus: '', mischen: 0, entdeckt: [],
       gegner: [], feind: [], funde: [], orte: [],
-      ueber: { n: 0, x: 0, y: 0 }, heim: 0,   // ueber: Glut, die noch auf einen Platz für ihren roten Stein wartet. heim: ab wann wieder ein ferner Stein zurückkehren darf
       regie: { naechste: 1, i: 0, schrein: 35, fenster: 0 }, endgegner: 0,
       besiegt: 0, anfuehrer: 0, waechter: 0, steine: 0, gold: 0, schadenNach: {}, erlitten: {}, letzter: '', W: null, ergebnis: null
     };
@@ -146,7 +145,7 @@
       for (const o of S.orte) if (o.art === 'truhe') S.gold += lohn(S, GOLD.gabe);
       for (const f of S.funde) if (f.art === 'gold') S.gold += lohn(S, f.n);
     }
-    S.funde = []; S.ueber = { n: 0, x: 0, y: 0 };
+    S.funde = [];
     P.gold += S.gold; const linsen = Linsen.offen(P);
     P.bilanz.naechte++; for (const k of ['besiegt', 'waechter', 'steine']) P.bilanz[k] += S[k];
     P.bilanz.laengste = Math.max(P.bilanz.laengste, Math.floor(S.zeit / SCHRITTE));

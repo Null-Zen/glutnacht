@@ -170,15 +170,14 @@
 - **Entdecken:** Eine Evolution gilt als entdeckt, sobald man sie einmal gewählt hat. Man braucht das nicht, um sie wieder zu bekommen, es
   füllt das Zauberbuch und bringt einmal Gold. Unentdeckte liegen etwas öfter auf den Karten. Lager und Pause verraten sie nicht. Im Lager
   wird nichts festgelegt, was die Wahl in der Nacht einschränkt.
-- **Rote Glut** (`GLUT` in `src/regeln/funde.js`, Arbeitsanweisung vom Nutzer): Glut bleibt liegen und verfällt nie. Höchstens 300 gewöhnliche Stücke liegen zugleich, auch die außerhalb des Bildes
-  zählen. Was darüber hinausgeht, fließt als Summe in den nächsten roten Stein im Umkreis von 620 um die Zauberin, ohne Obergrenze. Liegt dort keiner, entsteht ein neuer. Viele Steine zugleich sind erlaubt.
-  - Sind alle 300 Plätze belegt, fließt auch gewöhnliche Glut, die weiter als 1.800 entfernt liegt, in den roten Stein und macht Platz (`einholen`). Ist noch Platz, bleibt sie liegen.
-  - Er erscheint und kehrt immer ganz im freien Bild zurück (`steinplatz`), am liebsten seitlich, nie in ihrer Reichweite, auf ihrem Weg oder unter einer Anzeige. Das freie Bild misst die Oberfläche
-    (`freiraum` in `src/oberflaeche/leinwand.js`) und gibt es `schritt` mit. Findet sich kein Platz, wartet die Glut in `S.ueber`.
-  - Weiter als 1.800 zurückgelassene kehren einzeln zurück, der fernste zuerst, höchstens einer alle zwei Sekunden. Ein roter Pfeil zeigt zum nächsten außerhalb des Bildes.
-  - Über ihm steht, wie viel Glut er birgt. Drei Größen, gemessen am Bedarf des Aufstiegs bei seiner Entstehung. Fliegt er zu ihr, ist sein Wert fest.
+- **Rote Glut** (`GLUT` in `src/regeln/funde.js`, vom Nutzer): Glut fällt immer als gewöhnliches Stück und verfällt nie. Liegen mehr als 400, auch außerhalb des Bildes, geht das am weitesten
+  entfernte in den roten Stein (`roteGlut`). Er ist nur die Reserve: Nichts geht verloren, aber gewöhnliche Glut zu sammeln soll sich lohnen, und niemand soll rote Steine jagen müssen.
+  - Es ruht nie mehr als einer. Er entsteht beim ersten dieser fernen Stücke, wächst ohne Obergrenze und behält den vollen Wert. Hebt sie ihn auf, macht der nächste Überschuss einen neuen.
+  - Ist er weiter als zwei Bildschirmbreiten entfernt, springt er ins freie Bild (`steinplatz`), am liebsten seitlich, nie in ihre Reichweite, auf ihren Weg oder unter eine Anzeige. Das freie Bild
+    misst die Oberfläche (`freiraum` in `src/oberflaeche/leinwand.js`) und gibt es `schritt` mit. Findet sich kein Platz, bleibt er liegen und versucht es im nächsten Schritt wieder.
+  - Kein Pfeil, keine Zahl, kein Hinweis, das lüde zur Jagd ein. Drei Größen, gemessen am Bedarf des Aufstiegs bei seiner Entstehung, zeigen, ob er sich lohnt. Beim Aufheben steht der Betrag da.
   - Glut gibt nur Erfahrung, die Farbe löst nichts weiter aus. Auch für die Glutlinse zählt ein roter Stein wie jeder andere.
-  - Nichts geht verloren und nichts zählt doppelt, ein Test rechnet das über ganze Nächte nach.
+  - Ein Test rechnet über ganze Nächte nach, dass nichts verloren geht und nichts doppelt zählt.
 - **Was eine Stufe bringt (vom Nutzer):**
   - Nie zwei Stufen hintereinander, die nur den Schaden erhöhen. Eine einzelne ist in Ordnung.
   - Sichtbar ändert sich ein Zauber dort, wo es zum Thema oder zur Mechanik passt, nicht nach festem Plan. Das darf schon auf Stufe 2 sein, wie bei der
