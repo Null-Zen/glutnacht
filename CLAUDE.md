@@ -22,13 +22,14 @@
 - **Drei Arten zu wirken**, je vier Zauber (`art`): „Sucht Gegner“, „Feste Bahn“ und „Rund um dich“. Höchstens gut ein Drittel
   der Gestalten sucht, sonst wird es unwichtig, wo man steht. Die anderen folgen ihrer Bahn, egal wo Gegner stehen. Ein Test prüft das für jede einzelne.
 - **Kein Zufall (vom Nutzer):** Wohin ein Zauber geht und wen er trifft, ist nie Zufall. Entweder folgt er einem festen Ablauf und einer Bahn, oder er sucht Gegner
-  nach einer klaren Regel. Das ersetzt die frühere Regel, dass große Wirkungen nie springen dürfen. Ein Test prüft es für jede Gestalt. Die Regeln der Suche:
-  - Der Nächste: Geisterklinge, Klingensturm, Kettenblitz (der zweite Blitz trifft den Zweitnächsten), Blitze der Gewitterwolke und des Auges des Sturms (unter ihren Wolken).
-    Feuervögel und Geister nehmen den Nächsten, den noch kein anderer jagt.
-  - Das dichteste Gedränge (`gedraenge`): Feuerball, Weihwasser, Geysire, Sternenfall. Sein riesiger Stern trifft das größte.
-  - Der Stärkste: Donnerkeil.
-  - Ziel für den nächsten Umbau (vom Nutzer): so wenige Sonderregeln wie möglich. Wer sucht, nimmt den nächsten oder den stärksten Gegner, je nach Fähigkeit. Bei Gleichstand
-    trifft es den ältesten, das ist nie Zufall. Das dichteste Gedränge und die Zusätze oben fallen dann weg, siehe `IDEEN.md`.
+  nach einer klaren Regel. Das ersetzt die frühere Regel, dass große Wirkungen nie springen dürfen. Ein Test prüft es für jede Gestalt.
+  - **Suche (vom Nutzer):** So wenige Sonderregeln wie möglich. Suchende Zauber nehmen nur noch den nächsten oder den stärksten Gegner, je nach Fähigkeit, bei Gleichstand den ältesten.
+    Im Einzelfall darf man davon abweichen oder einen Angriff anders bauen, zum Beispiel die Geysire auf eine feste Bahn legen (vom Nutzer).
+  - Im Code noch nicht umgebaut: Feuerball, Weihwasser, Geysire und Sternenfall suchen bis dahin das dichteste Gedränge (`gedraenge`), Feuervögel und Geister lassen aus, wen schon ein
+    anderer jagt. Aufteilung für den Umbau (vom Nutzer bestätigt): Feuerball, Weihwasser und Geysire nehmen den Nächsten, der Sternenfall den Stärksten. Mehrere Geschosse eines
+    Einsatzes gehen der Reihe nach auf den Nächsten, den Zweitnächsten und so weiter. Danach neu abstimmen.
+  - Schon so: Geisterklinge, Klingensturm, Kettenblitz (der zweite Blitz trifft den Zweitnächsten) und die Blitze der Gewitterwolke und des Auges des Sturms (unter ihren Wolken)
+    nehmen den Nächsten, der Donnerkeil den Stärksten.
   - Zufall bleibt nur, ob ein Treffer ein Volltreffer ist. Beim Prisma springt jeder dritte Treffer in Violett über (`S.violett`), vorher waren es 33 %.
 - **Zeiten eines Zaubers (vom Nutzer):** Jeder hat bis zu vier, jede mit einer einzigen Quelle.
   - Cooldown (`takt`, auf der Karte „Alle“): von Einsatz zu Einsatz. Er läuft immer ab dem Einsatz, egal wie lange der noch wirkt. Flinke Finger verkürzt ihn.
