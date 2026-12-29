@@ -36,8 +36,8 @@
     zurück. So spürt man, dass Tempo verdient ist. Schmale Zauber (Mondsichel) brauchen dafür mehr Fläche, denn am Anfang tötet jeder Treffer ohnehin.
     Zauber ruhen nie (vom Nutzer): Sie wirken im Cooldown weiter, auch wenn kein Gegner da ist, das macht den Reiz solcher Spiele aus. Nur die Art
     „Sucht Gegner“ ist ausgenommen, sie wartet auf ein Ziel in Reichweite. Für den Strudel der Strudellinse gilt dasselbe wie für seinen Zauber.
-  - Geschwindigkeit ist keine dieser Zeiten (vom Nutzer): Wie schnell Schüsse und andere Objekte fliegen, ändert kein Talent und keine Linse, denn das kann einem
-    Zauber auch schaden. Man stimmt es je Zauber nur ab, wo es etwas bringt. Der Cooldown darf aber bestimmen, wie schnell ein Zauber reihum geht. Ein Test misst es.
+  - Geschwindigkeit ist keine dieser Zeiten (vom Nutzer): Wie schnell Schüsse und andere Objekte fliegen, ändert kein Talent, denn das kann einem
+    Zauber auch schaden. Eine Linse darf es für kurze Zeit (vom Nutzer). Man stimmt es je Zauber nur ab, wo es etwas bringt. Der Cooldown darf aber bestimmen, wie schnell ein Zauber reihum geht. Ein Test misst es.
     Ausnahme bisher: Die Monde des Doppelmonds ziehen mit Langem Atem langsamer nach außen, sonst verließen sie das Bild.
   - Intervall (`warte`): Abstand innerhalb einer Salve. Er ist fest, kein Talent ändert ihn.
   - Dauer (`dauer`): wie lange ein Einsatz wirkt. Langer Atem verlängert sie. Kürzer als der Cooldown: Der Zauber macht Pause. Gleich lang: Er ist ohne
@@ -53,18 +53,14 @@
   auch gegen Bosse. Die Suche folgt einer klaren Aussage in einem Satz, zum Beispiel „der stärkste Gegner“, ohne Ausnahmen und Vorrang. Um
   das, was er nicht trifft, kümmert sich ein anderer Zauber. Kein langer Vorgang, der die ganze Aufmerksamkeit braucht. Heilung ist
   erlaubt, Abprallen nur, wenn es zum Thema passt.
-- **Linsen und Zauber sind getrennt:** Der Zauber bestimmt Element, Ort und Schaden. Die Linse (`src/regeln/linsen.js`) bestimmt, was
-  dazu geschieht: Bann schleudert fort, Strudel zieht heran, Seelen wirken ihn am Gegner noch einmal, Berst lässt Besiegte
-  zerspringen, Siegel sammeln Treffer an einem Gegner und brechen auf, Glut antwortet aufs Sammeln, Vergeltung auf Treffer in der Not. Kein Zauber und keine Evolution tut, was eine Linse tut.
-  Eine Linse wirkt nie neben dem Zauber her, sie greift in seinen Ablauf ein. `bei` sagt auf der Karte, was sie in dieser Gestalt tut.
-- **Linsen sind frei (vom Nutzer, 29.12.2026):** Die Grundregeln der Zauber und Evolutionen gelten für Linsen nicht, dort soll man sich austoben können. Eine Linse darf
-  Schaden und Größe steigern, den Zufall nutzen, abprallen und Gegner suchen, auch bei Zaubern mit fester Bahn, und Zauber oder Elemente miteinander verbinden. Für Linsen bleibt nur:
-  - Keine wird zur Pflichtwahl, und keine ist wirkungslos (siehe unten).
-  - Sie verändert das Aussehen eines Zaubers nicht dauerhaft, sonst nimmt sie seine sichtbare Entwicklung vorweg. Darum gibt es keine Sammel-, Streu- und Zwillingslinse mehr
-    (vom Nutzer). Kurze Änderungen, die sich deutlich unterscheiden, passen besser, ebenso Stärke, die man sich durch eine Handlung verdient.
-  - Man erkennt die Zauberin und die Gegner dicht bei ihr weiterhin.
-  Die sieben Linsen von heute ändern Anzahl, Schaden, Größe, Dauer und Cooldown noch nicht, zwei Tests in `tests/regeln.test.js` prüfen das („Nur Talente …“, „Keine Synergien …“).
-  Die erste neue Linse, die es tut, passt sie an.
+- **Linsen sind Spielwiesen für Ideen (vom Nutzer, 29.12.2026):** Die Regeln für Zauber und Evolutionen gelten für sie nicht. Sie dürfen Schaden, Größe und Cooldown ändern,
+  den Zufall nutzen, abprallen, Gegner suchen, Tempo und Flugtempo für kurze Zeit ändern und Zauber oder Elemente miteinander verbinden. Nur das bleibt:
+  - Keine wird zur Pflichtwahl, und keine ist wirkungslos.
+  - Keine verändert das Bild eines Zaubers dauerhaft. Darum gibt es keine Sammel-, Streu- und Zwillingslinse mehr. Kurze Änderungen, die sich deutlich unterscheiden, sind gut.
+  - Man erkennt die Zauberin weiterhin gut.
+- **Die sieben Linsen von heute** (`src/regeln/linsen.js`): Bann schleudert fort, Strudel zieht heran, Seelen wirken den Zauber am Gegner noch einmal, Berst lässt Besiegte zerspringen,
+  Siegel sammeln Treffer an einem Gegner und brechen auf, Glut antwortet aufs Sammeln, Vergeltung auf Treffer in der Not. `bei` sagt auf der Karte, was eine Linse in dieser Gestalt tut.
+  Die Tests „Nur Talente ändern den Angriff selbst“, „Keine Synergien“ und „Wie schnell etwas fliegt“ beschreiben nur diese sieben. Sie sind keine Vorgabe, eine neue Linse passt sie an.
 - **Ein Linsenplatz je Zauber**, nur für diese Nacht. Jede der sieben passt in jeden Zauber, eine neue ersetzt die alte. Entwickelt er sich,
   bleibt sie darin. In der Testphase liegen alle von Anfang an in Truhen (vom Nutzer). Später verdient man sich manche durch Taten (`ab`), nie für Gold.
 - **Keine Linse darf zur Pflichtwahl werden (vom Nutzer).** Bei jeder neuen oder geänderten Linse über alle Zauber und Stufen vergleichen.
@@ -177,7 +173,7 @@
   drängen einfach heran. Geschosse der Gegner bleiben die Ausnahme. Nach einem Treffer schützt eine kurze Schonfrist.
 - **Ausrüstung** gibt es nicht und ist nicht mehr geplant. Was Gegner fallen lassen, wirkt sofort und nur in dieser Nacht.
 
-Bevor eine neue Mechanik dazukommt: Tut eine vorhandene schon dasselbe? Dann lieber die ausbauen oder ersetzen.
+Bevor eine neue Mechanik dazukommt (gilt nicht für Linsen, die sind frei): Tut eine vorhandene schon dasselbe? Dann lieber die ausbauen oder ersetzen.
 Eine neue Wirkung kommt nur hinein, wenn sie eine Entscheidung verändert oder einen spürbaren Moment schafft. Macht sie nur
 Zahlen größer, gehört sie in einen Wert, den es schon gibt. Jeder Wert hat genau eine Quelle im Code, und was ein Talent tut,
 steht auch da.

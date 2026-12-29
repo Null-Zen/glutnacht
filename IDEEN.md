@@ -40,23 +40,37 @@ Besprochen, aber noch nicht gebaut.
   Was sie dem Schaden ihres Zaubers in ganzen Nächten hinzufügt (mittlere Nacht): Berst 17 %, Glut 30 %, Bann 39 %. Bei Zaubern, die lange auf Stufe 1 bis 3 bleiben, ist es viel mehr.
   - Elementlinse (Idee des Nutzers, offen): mehr Schaden für ein Element. Seit dem 29.12.2026 erlaubt. Andere
     Fassung: Sie verstärkt, was das Element tut. Feuer brennt länger und springt über, Frost hält länger fest. Dem Licht fehlt dafür noch eine eigene Wirkung.
-  Weitere Vorschläge, noch nicht freigegeben:
-  - Bekehrungslinse, gegen Mengen: Manche Getroffene kämpfen für ein paar Sekunden auf der eigenen Seite und zerfallen dann zu Licht.
-  - Fadenlinse: Verbindet Getroffene mit Lichtfäden. Was einen trifft, spüren die anderen zum Teil mit.
-- **Ideenwiese für Linsen (vom Nutzer, 29.12.2026, nichts davon ist freigegeben, Werte offen):**
-  - Erntelinse: Manche Besiegte lassen eine Seele liegen. Aufheben macht den Zauber für diese Nacht stärker, Seelen von Anführern geben Leben. Braucht eine Obergrenze.
-  - Opferlinse: Wo der Zauber trifft, erscheint ab und zu ein Zeichen. Läuft die Zauberin hindurch, wird der nächste Einsatz einmal riesig.
-  - Zeitlinse: eine Blase am Trefferort, in der Gegner und ihre Dornen langsamer sind.
-  - Jagdlinse: Ein Licht kriecht vom Trefferort zum stärksten Gegner und zerspringt dort.
-  - Risslinse: Ein Riss am Trefferort bricht kurz darauf mit einem Teil des Schadens auf.
-  - Traumlinse: Ab und zu wirkt ein Einsatz wie eine Evolution, nach der Entwicklung wie die andere der beiden. Aufwendig, verrät Unentdecktes.
-  - Rankenlinse: Glasranken wachsen mit jedem, der darin stirbt, bis zu einer Grenze.
-  - Bündellinse: zieht verstreute Glut zu einem großen Stein zusammen, den man holen muss.
-  - Abpraller: Querschlägerlinse (vom Getroffenen springt ein Funke zum Nächsten und weiter), Splitterlinse (Treffer schlagen Scherben in zufällige Richtungen heraus).
-  - Kombinationen aus Elementen. Grundlage wäre eine Farbmarke: Jeder Treffer lässt kurz die Farbe seines Elements am Gegner, denn Licht und Klinge hinterlassen heute fast nichts.
-    Katalyselinse (trifft er eine fremde Farbe, zerspringt sie und gibt beide Wirkungen an die Nachbarn), Essenzlinse (verbraucht alle Farben am Gegner, je Farbe ein härterer
-    Schlag), Resonanzlinse (dieselbe Stelle mehrmals getroffen gefriert und zerspringt), Farbenlinse (jeder Einsatz trägt zusätzlich ein anderes Element),
-    Taktlinse (trifft er eine fremde Farbe, kommt der Zauber früher, der am längsten wartet).
+- **Ideenwiese für Linsen (vom Nutzer, 29.12.2026, nichts davon ist freigegeben, Werte offen).** Jede ist so gedacht, dass sie in allen 36 Gestalten etwas tut:
+  - Belohnt, was man tut:
+    - Opferlinse: Wo der Zauber trifft, öffnet sich ab und zu eine rote Rosette am Boden, immer ein paar Schritte entfernt. Hindurchlaufen kostet ein wenig Leben, dafür wird der
+      nächste Einsatz einmal riesig und rotgolden. Unberührt erlischt sie.
+    - Erntelinse: Manche Besiegte lassen eine Seele liegen, Anführer immer eine große. Kleine machen den Zauber für die Nacht stärker, große geben Leben. Ein Ring um sein Zeichen
+      zeigt, wie viel noch geht. Ist er voll, heilt jede weitere ein wenig.
+    - Windlinse: Laufen sammelt Wind, zu sehen als gläserne Federn. Bleibt man kurz stehen, entlädt er sich: Ein paar Sekunden lang fliegt, dreht und zaubert der Zauber schneller.
+    - Elsterlinse: Wer den Treffer überlebt, verliert etwas Glut oder Gold. Jeder Gegner gibt nur begrenzt, Anführer und Wächter am meisten. Man muss es mitten im Kampf aufheben.
+  - Schutz und Kontrolle:
+    - Zeitlinse: Am Trefferort bleibt kurz eine Blase. Darin sind Gegner und ihre Dornen langsamer, der eigene Zauber schneller: Geschosse beschleunigen, Flächen verletzen öfter.
+    - Schattenlinse: Ab und zu steht ein Besiegter als Schatten auf. Gegner ringsum greifen ihn an statt die Zauberin. Dann zerspringt er und verletzt alle, die er angelockt hat.
+    - Fadenlinse: Ein Treffer verbindet mehrere Gegner kurz mit Lichtfäden. Was einen verletzt, spüren die anderen zum Teil mit, auch von anderen Zaubern.
+  - Bleibt am Ort:
+    - Risslinse: Am Trefferort springt der Boden wie Glas. Der Riss sammelt den Schaden, der dort fällt, und bricht kurz darauf mit einem Teil davon auf.
+    - Splitterlinse: Treffer schlagen Scherben in zufällige Richtungen heraus. Sie bleiben kurz im Boden stecken und verletzen, wer darüberläuft.
+    - Rankenlinse: Ein Rosenbusch aus Glas wächst am Trefferort und hält Gegner auf. Jeder, der darin fällt, lässt ihn wachsen, bis zu einer Grenze. Je Zauber steht immer nur einer.
+  - Geht eigene Wege:
+    - Querschlägerlinse: Eine Glaskugel springt vom Getroffenen zum nächsten Gegner und weiter. Mit jedem Sprung wird sie größer und schneller, am Ende zerplatzt sie.
+    - Jagdlinse: Ein Licht löst sich vom Trefferort und kriecht zum stärksten Gegner. Unterwegs wächst es an jedem, den es streift, beim Ziel zerspringt es.
+    - Spiegellinse: Ab und zu tritt auf der anderen Seite des Gedränges ein gläsernes Abbild der Zauberin hervor und wirkt den Zauber einmal von dort. (Anders als das Spiegelbild aus
+      Eis weiter unten, das ihr nachläuft.)
+  - Verwandelt den Zauber kurz:
+    - Rauschlinse: Besiegt er viele kurz hintereinander, glüht er auf und fliegt, dreht und zaubert ein paar Sekunden schneller. Danach muss er sich neu hineinsteigern.
+    - Traumlinse: Ab und zu wirkt ein Einsatz wie eine seiner Evolutionen, nach der Entwicklung wie die andere. Aufwendig, verrät Unentdecktes.
+  - Verbindet Elemente. Grundlage ist eine Farbmarke: Steckt eine dieser Linsen irgendwo, lässt jeder Treffer kurz einen kleinen Punkt in der Farbe seines Elements am Gegner.
+    - Katalyselinse: Trifft er eine fremde Farbe, zerspringt sie und gibt beide Wirkungen an die Nachbarn.
+    - Essenzlinse: Er verbraucht alle fremden Farben am Gegner und schlägt je Farbe härter zu.
+    - Resonanzlinse: Sein Volltreffer lässt den Gegner gefrieren. Der nächste Treffer, gleich von welchem Zauber, lässt das Eis zerspringen und verletzt alle ringsum. Braucht keine
+      Marke. Anführer gefrieren nicht, das Eis zerspringt an ihnen trotzdem.
+    - Regenbogenlinse: Jeder Einsatz trägt zufällig die Wirkung und Farbe eines anderen Elements. Zu sehen nur dort, wo er trifft.
+  - Zurückgestellt: Taktlinse (macht andere Zauber schneller, wäre fast sicher Pflichtwahl), Bündellinse (das tut die rote Glut schon), Zwilling und dauerhaftes Wachstum (ändern das Bild dauerhaft).
 - **Volle Hände freispielen (vom Nutzer, 28.12.2026, vielleicht später):** Bis dahin kann man das Talent sofort kaufen.
 - **Dritte Stufe ab Mitternacht (offen):** Die alten Vollendungen sind im Neubau aufgegangen, ihre besten Bilder sind jetzt Evolutionen. Ob
   Mitternacht eine Stufe über den Evolutionen braucht, zum Beispiel Stufe 11 bis 15 mit eigenem Aussehen, entscheidet sich, wenn sich

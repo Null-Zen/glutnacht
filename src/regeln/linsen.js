@@ -1,5 +1,5 @@
 // Linsen: Der Zauber bestimmt Element, Form und Bahn, die Linse, was dazu geschieht. Jeder Zauber fasst genau eine, sie gilt nur diese Nacht.
-// Nur Talente ändern den Angriff selbst (Anzahl, Schaden, Größe, Dauer, Cooldown). Eine Linse hängt am Angriff und bewirkt etwas anderes.
+// Linsen sind Spielwiesen für Ideen, die Regeln der Zauber gelten für sie nicht. Keine wird zur Pflichtwahl, keine ist wirkungslos, keine ändert das Bild eines Zaubers dauerhaft.
 // Die Mechaniken sind getrennt: Pentagramm, Sog, Geister, Explosion, Siegel, Funken und Vergeltung gibt es nur hier, nie bei einem Zauber.
 // Manche ändern nur Werte (aendern). Andere greifen beim Wirken ein, wirken.js und nacht.js rufen dafür die Funktionen unten auf.
 (function (G) {
