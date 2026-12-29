@@ -39,8 +39,9 @@
   nach einer klaren Regel. Das ersetzt die frühere Regel, dass große Wirkungen nie springen dürfen. Ein Test prüft es für jede Gestalt.
   - **Suche (vom Nutzer):** So wenige Sonderregeln wie möglich. Suchende Zauber nehmen nur noch den nächsten oder den stärksten Gegner, je nach Fähigkeit, bei Gleichstand den ältesten.
     Im Einzelfall darf man davon abweichen oder einen Angriff anders bauen, zum Beispiel die Geysire auf eine feste Bahn legen (vom Nutzer).
-  - Im Code noch nicht umgebaut: Feuerball, Weihwasser, Geysire und Sternenfall suchen bis dahin das dichteste Gedränge (`gedraenge`), Feuervögel und Geister lassen aus, wen schon ein
-    anderer jagt. Aufteilung für den Umbau (vom Nutzer bestätigt): Feuerball, Weihwasser und Geysire nehmen den Nächsten, der Sternenfall den Stärksten. Mehrere Geschosse eines
+  - Der Feuerball und der Phönixschwarm nehmen den Nächsten, weitere Bälle den Zweitnächsten und so weiter. Sie fliegen geradeaus, ohne Bogen: Sie werden gezaubert, nicht geworfen (vom Nutzer).
+  - Im Code noch nicht umgebaut: Weihwasser, Geysire und Sternenfall suchen bis dahin das dichteste Gedränge (`gedraenge`), Feuervögel und Geister lassen aus, wen schon ein
+    anderer jagt. Aufteilung für den Umbau (vom Nutzer bestätigt): Weihwasser und Geysire nehmen den Nächsten, der Sternenfall den Stärksten. Mehrere Geschosse eines
     Einsatzes gehen der Reihe nach auf den Nächsten, den Zweitnächsten und so weiter. Danach neu abstimmen.
   - Schon so: Geisterklinge, Klingensturm, Kettenblitz (der zweite Blitz trifft den Zweitnächsten) und die Blitze der Gewitterwolke und des Auges des Sturms (unter ihren Wolken)
     nehmen den Nächsten, der Donnerkeil den Stärksten.
@@ -128,7 +129,7 @@
   unsichtbar schon weiter innen beginnen, siehe oben. Auch mit mehr Anzahl durch Volle Hände prüfen.
 - **Zauber unterscheidbar halten (Vorgabe):** Jeder Zauber und jede Evolution fördert eine eigene Spielweise oder Stellung. Die beiden Zauber
   eines Elements haben getrennte Mechaniken:
-  - Feuer: Der Feuerball sucht das Gedränge, nur die Feuerwalze lässt den Boden brennen. Der Flammenkreis bleibt liegen, wo er gelegt wird.
+  - Feuer: Der Feuerball fliegt auf den Nächsten und explodiert, nur die Feuerwalze lässt den Boden brennen. Der Flammenkreis bleibt liegen, wo er gelegt wird.
   - Eis ist das Schutzelement (Vorgabe): Es tauscht Kraft gegen Schutz. Jeder Eiszauber schützt auf seine Art, macht dafür weniger Schaden
     und trägt auf der Karte ein Schild. An den Wellen der Frostwelle zerspringen Dornen, der Eispanzer fängt Treffer ab, der Spiegelsaal
     wirft Dornen zurück, die einen Spiegel treffen, die Eisfestung hält alles draußen. Kein anderes Element friert ein: Gefroren sieht nur
@@ -173,7 +174,7 @@
 - **Rote Glut** (`GLUT` in `src/regeln/funde.js`, vom Nutzer): Glut fällt immer als gewöhnliches Stück und verfällt nie. Liegen mehr als 400, auch außerhalb des Bildes, geht das am weitesten
   entfernte in den roten Stein (`roteGlut`). Er ist nur die Reserve: Nichts geht verloren, aber gewöhnliche Glut zu sammeln soll sich lohnen, und niemand soll rote Steine jagen müssen.
   - Es ruht nie mehr als einer. Er entsteht beim ersten dieser fernen Stücke, wächst ohne Obergrenze und behält den vollen Wert. Hebt sie ihn auf, macht der nächste Überschuss einen neuen.
-  - Ist er weiter als zwei Bildschirmbreiten entfernt, springt er ins freie Bild (`steinplatz`), am liebsten seitlich, nie in ihre Reichweite, auf ihren Weg oder unter eine Anzeige. Das freie Bild
+  - Ist er weiter als zwei Bildschirmbreiten entfernt oder 30 Sekunden am Stück nicht im freien Bild, springt er ins freie Bild (`steinplatz`), am liebsten seitlich, nie in ihre Reichweite, auf ihren Weg oder unter eine Anzeige. Das freie Bild
     misst die Oberfläche (`freiraum` in `src/oberflaeche/leinwand.js`) und gibt es `schritt` mit. Findet sich kein Platz, bleibt er liegen und versucht es im nächsten Schritt wieder.
   - Kein Pfeil, keine Zahl, kein Hinweis, das lüde zur Jagd ein. Drei Größen, gemessen am Bedarf des Aufstiegs bei seiner Entstehung, zeigen, ob er sich lohnt. Beim Aufheben steht der Betrag da.
   - Glut gibt nur Erfahrung, die Farbe löst nichts weiter aus. Auch für die Glutlinse zählt ein roter Stein wie jeder andere.

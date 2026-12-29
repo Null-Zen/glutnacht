@@ -1,7 +1,7 @@
 // Spielstand: ein JSON-Objekt { version, profil, nacht, optionen, regler }. Lesen, prüfen, umwandeln.
 (function (G) {
   'use strict';
-  const VERSION = 31;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 32;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 4;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const NEUANFANG = 12;      // Stände aus älteren Versionen beginnen von vorn, nur ihre Einstellungen bleiben
   const UMBAU = 17;          // seitdem gibt es zwölf Zauber. Wer von davor kommt, erfährt es einmal
@@ -69,7 +69,8 @@
       if (ruht.length) { for (const f of ruht) z.n += f.n; z.groesse = z.n >= z.bezug ? 3 : z.n >= z.bezug / 2 ? 2 : 1; S.funde = S.funde.filter(f => !ruht.includes(f)); }
       if (objekt(U) && U.n > 0) S.funde.push({ art: 'glut', x: U.x, y: U.y, ax: U.x, ay: U.y, zu: 0, n: U.n });
       return s;
-    }
+    },
+    31: s => s   // neu ist nur, wie lange ein roter Stein schon nicht im Bild ist (fort). Fehlt es, zählt er von vorn
   };
 
   const optionen = () => ({ ton: true, zahlen: true, akku: false });

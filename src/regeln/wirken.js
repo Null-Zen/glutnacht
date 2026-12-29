@@ -78,6 +78,8 @@
 
   // Steht ein Strudel dieses Zaubers, zielt er dort hinein
   function ziele(S, id, n, radius, weite) { const l = gedraenge(S, n, radius, weite), o = offenerStrudel(S, id); if (o && l.length) l[0] = o; return l; }
+  // Der Nächste, der Zweitnächste und so weiter. Sind es weniger als n, beginnt es von vorn
+  function nahe(S, id, n, weite) { const da = naechste(S, n, weite), l = da.length ? Array.from({ length: n }, (_, i) => da[i % da.length]) : [], o = offenerStrudel(S, id); if (o && l.length) l[0] = o; return l; }
   // Vor ihr und hinter ihr, weitere gleichmäßig dazwischen
   // Zwei Wogen rollen in voller Breite auseinander. Ab drei beginnen sie schmal und gehen so schnell auf, dass sie als Ring um die
   // Zauberin geschlossen bleiben, ohne dass ihre Enden übereinander liegen. keil: um wie viel sie je Schritt Weg wachsen, 0: gar nicht. SCHMAL: so breit, als wären sie schon so weit gerollt
@@ -103,7 +105,7 @@
   const EINSATZ = {
     // ---------- Feuer ----------
     feuerball(S, w, id, ev) {
-      const orte = ziele(S, id, w.anzahl, w.radius, 340); if (!orte.length) return false;
+      const orte = nahe(S, id, w.anzahl, 340); if (!orte.length) return false;   // geradeaus dorthin, wo der Gegner gerade steht
       orte.forEach((e, i) => { const n = Math.max(0.1, laenge(e.x - S.x, e.y - S.y) / 400); dazu(S, 'ball', id, { zx: e.x, zy: e.y, rest: n, dauer: n, warte: i * 0.1 }); });
       ev.push({ a: 'wurf', element: 'feuer' });
     },

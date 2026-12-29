@@ -88,6 +88,13 @@ test('Prisma: Jeder dritte Treffer in Violett springt mit vollem Schaden auf den
   const s = feld('prisma', { gegner: [[100, 0], [150, 0], [100, 300]] }), S = s.nacht, w = Object.assign({}, werte(s)); S.takt.sonnenuhr = 1e4; delete w.stoss; const v = Zb.faerben(Object.assign({}, w), 'blitz', 1), uebers = [];
   for (let i = 1; i <= 12; i++) { const vor = weh(S.gegner[1]), ev = []; F.rastern(S); F.treffen(S, S.gegner[0], 'sonnenuhr', w, ev, { wirkt: v }); if (ev.some(e => e.a === 'zack')) { uebers.push(i); assert.ok(Math.abs(weh(S.gegner[1]) - vor - w.schaden) < 1e-6); } } assert.deepEqual(uebers, [3, 6, 9, 12]); assert.equal(weh(S.gegner[2]), 0);
 });
+test('Feuerball und Phönixschwarm: fliegen geradeaus auf den Nächsten, weitere auf den Zweitnächsten, auch wenn anderswo mehr stehen', () => {
+  for (const form of ['feuerball', 'phoenixschwarm']) {
+    const s = feld(form, { gegner: [[0, 150], [-190, 0]].concat(haufen(230)) }), ziel = [], bahn = []; lauf(s, 1.2, S => S.wirkungen.filter(p => p.art === 'ball').forEach(p => { if (!ziel.includes(p)) ziel.push(p); if (p === ziel[0]) bahn.push([p.x - S.x, p.y - S.y]); }));
+    assert.deepEqual(ziel.slice(0, 2).map(p => [p.zx, p.zy].map(Math.round).join()), ['0,150', '-190,0'], form); assert.ok(bahn.length > 3 && bahn.every(([x]) => Math.abs(x) < 1e-6), form + ' ohne Bogen');
+  }
+  const e = feld('feuerball', { gegner: [[0, 150]] }); lauf(e, 1.5); assert.ok(weh(e.nacht.gegner[0]) >= 2 * werte(e).schaden, 'steht nur einer da, nehmen ihn beide');
+});
 test('Klare Suche: Blitze treffen die Nächsten, der riesige Stern das größte Gedränge, jeder Feuervogel jagt einen anderen', () => {
   const k = feld('kettenblitz', { gegner: [[150, 0], [0, 90], [-120, 0], [200, 60]] }), wege = lauf(k, 0.5).filter(e => e.a === 'kette').map(e => e.weg[1].map(Math.round).join()); assert.deepEqual(wege, ['0,90', '-120,0']);
   const g = feld('sturmauge', { gegner: Array.from({ length: 12 }, (_, i) => [Math.cos(i * Math.PI / 6) * (120 + i * 10), Math.sin(i * Math.PI / 6) * (120 + i * 10)]) }), z = lauf(g, 0.6).filter(e => e.a === 'zack').map(e => Math.round(Math.hypot(e.zx, e.zy))); assert.equal(Math.max(...z), 120 + (werte(g).anzahl - 1) * 10);
@@ -367,7 +374,7 @@ test('Strudellinse: Der Strudel reißt auf, wo der Zauber wirkt, oder der Zauber
     assert.ok(w.sog === 'traegt' ? n === 0 : n >= 1 && n <= 2, form + ' ' + n); assert.notDeepEqual(S.gegner.map(e => [e.x, e.y]), o.nacht.gegner.map(e => [e.x, e.y]), form + ' zieht'); assert.ok(S.gegner.every(e => fern(e, 0, 0) > 34), form + ': nie bis zur Zauberin ' + Math.min(...S.gegner.map(e => fern(e, 0, 0))));
   }
   // Der Feuerball fliegt mitten hinein und trifft alle, die sonst zu weit auseinander stünden
-  const treffer = linse => { const s = feld('feuerball', { rang: 1, linse, gegner: weit.slice(0, 4) }); s.nacht.takt['linse:feuerball'] = 0; s.nacht.takt.feuerball = 1.2; lauf(s, 2.4); return s.nacht.gegner.filter(e => e.brand > 0).length; }; assert.ok(treffer('strudellinse') > treffer());
+  const treffer = linse => { const s = feld('feuerball', { rang: 1, linse, gegner: [[150, 0, leicht], [150, 95, leicht], [150, -95, leicht], [235, 0, leicht]] }); s.nacht.takt['linse:feuerball'] = 0; s.nacht.takt.feuerball = 1.2; lauf(s, 2.4); return s.nacht.gegner.filter(e => e.brand > 0).length; }; assert.ok(treffer('strudellinse') > treffer());
   // Der Keil trifft im Strudel alle mit voller Wucht
   const s = feld('donnerkeil', { linse: 'strudellinse', gegner: [[150, 0, { leben: 2e6, voll: 2e6 }], [180, 0, leicht]] }); werte(s).anzahl = 1; s.nacht.takt['linse:kettenblitz'] = 0; s.nacht.takt.kettenblitz = 0.6; const ev = lauf(s, 0.8).filter(e => e.a === 'schaden' && e.n >= 100); assert.equal(ev.length, 2); assert.ok(Math.abs(ev[0].n - ev[1].n) <= 1, ev.map(e => e.n).join());
 });

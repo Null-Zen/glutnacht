@@ -134,7 +134,7 @@
 
   // ---------- Ereignisse werden zu kurzen Effekten ----------
   const zufall = (a, b) => a + Math.random() * (b - a);
-  // boden: liegt unter den Figuren. Für alles, was eine Fläche füllt
+  // boden: false: über den Figuren, true: darunter, für alles, was eine Fläche füllt, 'mitte': blitzt über den Gegnern auf. Ohne diese Angabe liefe ein Effekt nie ab
   const dazu = (dauer, malen, boden) => { if (fx.length < 180) fx.push({ t: 0, dauer, malen, boden: boden || false }); };
   const effekte = (boden, dt) => { for (const f of fx) { if (f.boden !== boden) continue; f.t += dt; const p = f.t / f.dauer; if (p >= 1) continue; if (f.zahl) zahlen++; cx.globalAlpha = 1; f.malen(p); } cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; };
   function splittern(x, y, farben, n, tempo, gr) {
@@ -261,7 +261,7 @@
         if (!opt.zahlen || zahlen > 45) return;
         zahlen++;
         const x = e.x + zufall(-8, 8), y = e.y, n = String(e.n), g = e.k ? 29 : 20, f = e.k ? '#fff3b8' : ZAHLFARBE[e.farbe];
-        fx.push({ t: 0, dauer: e.k ? 0.75 : 0.5, zahl: true, malen(p) {
+        fx.push({ t: 0, dauer: e.k ? 0.75 : 0.5, zahl: true, boden: false, malen(p) {
           const s = zahlbild(n, g, f); cx.globalAlpha = p < 0.6 ? 1 : 1 - (p - 0.6) / 0.4;
           cx.drawImage(s.c, x - s.w / 2, y - 24 * (1 - (1 - p) ** 2) - g * 1.1, s.w, s.h);
         } });
@@ -491,5 +491,5 @@
   }
   const leeren = () => { zeichen = []; fx = []; scherben = []; beben = 0; schmerz = 0; abgang = fall = gefallen = null; };
 
-  G.Leinwand = { anlegen, groesse, malen, ereignis, leeren, sparen, stick, gezeigt, frei, freiraum, randplatz, sprungbahn, MITTE, ABGANG, FALL, bereit: () => bereit, voll: () => feinheit >= 2 };
+  G.Leinwand = { anlegen, groesse, malen, ereignis, leeren, sparen, stick, gezeigt, frei, freiraum, randplatz, sprungbahn, MITTE, ABGANG, FALL, bereit: () => bereit, effekte: () => fx.length, voll: () => feinheit >= 2 };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

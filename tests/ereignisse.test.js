@@ -110,6 +110,16 @@ test('Truhe: Linse nehmen und später ersetzen. Die Karten sagen, was sich ände
     await zeigen({ anfuehrer: 0, linse: {}, raenge: { feuerball: 5, sonnenuhr: 5, weihwasser: 5, geisterklinge: 5 } }, ['*gold', '*heilung', '*sog'], 'aufstieg'); assert.match(await p.textContent('.einleitung'), /reif. Weiter geht es an einem Fenster/); assert.deepEqual(await knopf(), ['Keine anderen Karten', true]); assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });
+test('Effekte: Jeder läuft ab, auch Schadenszahlen. Sonst ist die Obergrenze bald voll, und Blitze und Explosionen bleiben unsichtbar', { timeout: 60000 }, async () => {
+  const s = await starten({}), { lesen } = s; try {
+    const [voll, leer, blitz] = await lesen(() => {
+      const G = Glutnacht, L = G.Leinwand, st = G.Stand.neu(3), S = G.Nacht.neu(st, 4, 'feuerball'), los = e => L.ereignis(e, S, { zahlen: true }), malen = n => { for (let i = 0; i < n; i++) L.malen(st, 1, 1 / 30); };
+      G.App.A.stand.nacht = null; malen(60);
+      for (let k = 0; k < 20; k++) { for (let i = 0; i < 12; i++) los({ a: 'schaden', x: i, y: 0, n: 7, k: i % 5 === 0, farbe: 'feuer' }); los({ a: 'einschlag', x: 90, y: 0, r: 60 }); los({ a: 'kette', weg: [[0, 0], [60, 0], [90, 40]] }); malen(1); }
+      const voll = L.effekte(); malen(60); const leer = L.effekte(); los({ a: 'kette', weg: [[0, 0], [60, 0]] }); return [voll, leer, L.effekte()];
+    }); assert.ok(voll > 20, String(voll)); assert.equal(leer, 0); assert.equal(blitz, 1); assert.deepEqual(s.fehler, []);
+  } finally { await s.ende(); }
+});
 test('Roter Stein: Aus zwei Bildschirmbreiten springt er ins freie Bild, ohne Pfeil und Hinweis, und beim Aufheben steht der ganze Betrag da', { timeout: 60000 }, async () => {
   for (const groesse of [{ width: 428, height: 926 }, { width: 375, height: 667 }]) {
     const s = await starten({ groesse }), { p, lesen } = s; try {

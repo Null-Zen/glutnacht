@@ -18,9 +18,10 @@
   // ---------- Glut ----------
   // Glut fällt immer als gewöhnliches Stück, bleibt liegen und verfällt nie. Liegen mehr als erlaubt, geht das am weitesten entfernte Stück in den roten Stein.
   // So trägt er nur, was sie weit hinter sich ließ, und frische Glut lohnt sich immer. Es ruht nie mehr als ein roter Stein.
-  // hoechst: gewöhnliche Stücke, auch die außerhalb des Bildes. fern: weiter weg springt der rote Stein in ihr Bild, zwei Bildschirmbreiten. umkreis: höchstens so
+  // hoechst: gewöhnliche Stücke, auch die außerhalb des Bildes. fern: weiter weg springt der rote Stein in ihr Bild, zwei Bildschirmbreiten. geduld: so viele
+  // Schritte am Stück darf er näher bei ihr außerhalb des freien Bildes liegen (f.fort zählt sie), dann springt er auch. umkreis: höchstens so
   // weit von ihr landet er dabei. mindest: kleinster Bezug für seine drei Größen
-  const GLUT = { hoechst: 400, fern: VERGESSEN, umkreis: 620, mindest: 18 };
+  const GLUT = { hoechst: 400, fern: VERGESSEN, geduld: 30 * SCHRITTE, umkreis: 620, mindest: 18 };
   // Der freie Teil des Bildes in Welteinheiten, von der Zauberin aus gemessen. Die Oberfläche gibt ihn schritt() mit, denn nur sie kennt Bildschirm und Anzeigen.
   // Ohne sie gilt das iPhone 13 Pro Max. meiden: Orte, an denen gerade etwas anderes liegt, etwa der Finger
   const BILD = { l: -325, r: 325, o: -530, u: 590, meiden: [] };
@@ -51,9 +52,11 @@
       S.funde = S.funde.filter(f => !f.weg);
       const g = groesse(z); if (g > z.groesse) { z.groesse = g; if (ab(z) <= GLUT.umkreis) ev.push({ a: 'glutstein', x: z.x, y: z.y, groesse: g }); }
     }
-    if (!z || ab(z) <= GLUT.fern) return;
+    if (!z) return; const x = z.x - S.x, y = z.y - S.y;
+    z.fort = x >= bild.l && x <= bild.r && y >= bild.o && y <= bild.u ? 0 : (z.fort || 0) + 1;
+    if (ab(z) <= GLUT.fern && z.fort < GLUT.geduld) return;
     const ort = steinplatz(S, bild); if (!ort) return;   // gerade kein Platz, er kommt einen Schritt später
-    z.x = z.ax = ort[0]; z.y = z.ay = ort[1]; ev.push({ a: 'glutstein', x: z.x, y: z.y, groesse: z.groesse });
+    z.x = z.ax = ort[0]; z.y = z.ay = ort[1]; z.fort = 0; ev.push({ a: 'glutstein', x: z.x, y: z.y, groesse: z.groesse });
   }
 
   // Gold, wie es bei der Zauberin ankommt: Schwerere Nächte lohnen mehr

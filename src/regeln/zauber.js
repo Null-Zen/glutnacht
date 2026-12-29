@@ -51,8 +51,8 @@
   const ZAUBER = {
     // ---------- Suchen sich Gegner ----------
     feuerball: {
-      name: 'Feuerball', element: 'feuer', art: 'sucht', text: 'Fliegt ins dichteste Gedränge und explodiert dort.',
-      werte: zauber({ schaden: 22, takt: 2.2, anzahl: 1, radius: 60, brand: 0.35 }, { schaden: 8, takt: -0.2 }, { radius: 14, takt: -0.2 }, { anzahl: 1 }, { schaden: 12, radius: 8 }),
+      name: 'Feuerball', element: 'feuer', art: 'sucht', text: 'Fliegt geradewegs auf den nächsten Gegner zu und explodiert dort.',
+      werte: zauber({ schaden: 28, takt: 2.2, anzahl: 1, radius: 72, brand: 0.35 }, { schaden: 12, takt: -0.2 }, { radius: 20, takt: -0.2 }, { anzahl: 1 }, { schaden: 24, radius: 12 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Feuerbälle', w.anzahl], ['Umkreis', f0(w.radius)], ['Alle', s(w.takt)]]
     },
     kettenblitz: {
@@ -124,7 +124,7 @@
     },
     phoenixschwarm: {
       name: 'Phönixschwarm', von: 'feuerball', art: 'sucht', text: 'Aus jeder Explosion steigt ein Vogel aus Feuer auf und stürzt sich auf die nächsten Gegner.',
-      werte: evolution({ schaden: 58, takt: 1.6, anzahl: 2, radius: 74, brand: 0.35, vogel: 1, opfer: 4 }, { schaden: 20 }, { schaden: 10, opfer: 1 }, { anzahl: 1 }, { schaden: 50, opfer: 1 }),
+      werte: evolution({ schaden: 88, takt: 1.6, anzahl: 2, radius: 92, brand: 0.35, vogel: 1, opfer: 4 }, { schaden: 30 }, { schaden: 10, opfer: 1 }, { anzahl: 1 }, { schaden: 70, opfer: 1 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Vögel', w.anzahl], ['Opfer je Vogel', w.opfer], ['Umkreis', f0(w.radius)], ['Alle', s(w.takt)]]
     },
     feuersturm: {

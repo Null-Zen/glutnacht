@@ -240,6 +240,13 @@ test('Rote Glut: Nach zwei Bildschirmbreiten springt der rote Stein ins Bild, mi
   const da = [z.x, z.y]; for (let i = 0; i < 90; i++) N.schritt(s, still); assert.deepEqual([z.x, z.y], da);
   const t = mitGlut(0), T = t.nacht, f = roter(T, 3000, 0, 9); f.zu = 200; N.schritt(t, still); assert.ok(f.x > 2900); f.zu = 0; const fern = f.x; N.schritt(t, still, eng); assert.equal(f.x, fern); const r = Stand.lesen(Stand.schreiben(t), 1); assert.equal(r.meldung, ''); N.schritt(r.stand, still); assert.ok(imBild(r.stand.nacht, nurRot(r.stand.nacht)[0]));
 });
+test('Rote Glut: Liegt der Stein 30 Sekunden am Stück nicht im Bild, springt er auch von nahem hinein. Jeder Blick auf ihn setzt die Zeit zurück', () => {
+  const geduld = N.GLUT.geduld; assert.equal(geduld, 900);
+  const s = mitGlut(0), S = s.nacht, z = roter(S, 700, 0, 50), warte = n => { for (let i = 0; i < n; i++) N.schritt(s, still); }; warte(geduld - 1); assert.equal(z.x, 700); warte(1); assert.ok(imBild(S, z)); assert.deepEqual([z.n, z.fort, S.erf], [50, 0, 0]);
+  const da = [z.x, z.y]; warte(geduld + 5); assert.deepEqual([z.x, z.y], da, 'im Bild bleibt er liegen');
+  const t = mitGlut(0), T = t.nacht, f = roter(T, 700, 0, 5), geh = n => { for (let i = 0; i < n; i++) N.schritt(t, still); }; geh(geduld - 5); f.x = f.ax = T.x + 300; geh(1); assert.equal(f.fort, 0); f.x = f.ax = T.x + 700; geh(geduld - 1); assert.equal(f.x, T.x + 700);
+  const r = Stand.lesen(Stand.schreiben(t), 1); assert.equal(r.meldung, ''); N.schritt(r.stand, still); assert.ok(imBild(r.stand.nacht, nurRot(r.stand.nacht)[0]), 'der Zähler steht im Spielstand');
+});
 test('Rote Glut: Er landet immer ganz im freien Bild, nie in ihrer Reichweite, auf ihrem Weg oder auf etwas anderem', () => {
   const bilder = [N.BILD, { l: -325, r: 325, o: -300, u: 260, meiden: [] }, { l: -325, r: 325, o: -520, u: 480, meiden: [{ x: 300, y: 0, r: 70 }, { x: -200, y: 300, r: 70 }] }]; let n = 0;
   for (const bild of bilder) for (const arm of [0, 0.5]) for (let i = 0; i < 48; i++) {

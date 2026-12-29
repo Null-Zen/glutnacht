@@ -357,9 +357,9 @@
       },
       ball(S, p, w, M, da) {
         const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a); if (!da(x, y, 60)) return;
-        const g = Math.atan2(p.zy - p.y, p.zx - p.x), h = Math.sin(Math.PI * (1 - p.rest / p.dauer)) * 26, evo = w.vogel && !p.klein;
+        const g = Math.atan2(p.zy - p.y, p.zx - p.x), evo = w.vogel && !p.klein;
         if (evo) cx.globalAlpha = grenze((Math.hypot(x - M.x, y - M.y) - 20) / 24);   // der große Vogel wird erst neben der Zauberin sichtbar, sonst verdeckt er sie
-        if (evo) stDreh(B.vogel, x, y - h, g, 1.25, 1.05 + 0.25 * Math.sin(uhr * 18)); else stDreh(B.ball, x, y - h, uhr * 9, 1, 1);
+        if (evo) stDreh(B.vogel, x, y, g, 1.25, 1.05 + 0.25 * Math.sin(uhr * 18)); else stDreh(B.ball, x, y, uhr * 9, 1, 1);
       },
       stern(S, p, w) {
         const q = Math.max(0, p.rest / p.dauer), x = p.x + 90 * q, y = p.y - 380 * q, k = p.gross ? 3 : 1.3;
