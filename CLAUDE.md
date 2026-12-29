@@ -22,7 +22,7 @@
 - **Arten zu wirken (vom Nutzer):** Eingeordnet wird nach einer einzigen Frage: Was bestimmt, wo ein Zauber trifft?
   - **Sucht Gegner:** die Gegner. Zielt auf den nächsten oder den stärksten.
     Feuerball, Sternenfall, Phönixschwarm, Kettenblitz, Donnerkeil, Weihwasser, Geysire, Geisterklinge, Klingensturm.
-  - **In Laufrichtung:** der Weg der Zauberin. Geht vor ihr los, oft auch hinter ihr. Steht sie, gilt die letzte Richtung.
+  - **In Laufrichtung:** der Weg der Zauberin. Der erste Einsatz geht nach vorn, der zweite darf nach hinten gehen (vom Nutzer), im Wechsel oder beide zugleich. Steht sie, gilt die letzte Richtung.
     Flutwelle, Tsunami, Sturmflut, Donnerschritt, Polarlicht.
   - **Feste Bahn:** ein fester Ablauf, egal wohin sie läuft und wo Gegner stehen. Zwei Formen:
     - Reihum: jeder Einsatz rückt im Uhrzeigersinn weiter (Muster siehe „Vorhersehbar“). Feuerwalze, Feuersturm, Sonnenuhr, Prisma, Leuchtfeuer, Mondsichel, Mondsplitter.
