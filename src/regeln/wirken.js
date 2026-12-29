@@ -78,6 +78,7 @@
 
   // Steht ein Strudel dieses Zaubers, zielt er dort hinein
   function ziele(S, id, n, radius, weite) { const l = gedraenge(S, n, radius, weite), o = offenerStrudel(S, id); if (o && l.length) l[0] = o; return l; }
+  const WELLE = 490;   // so schnell läuft jede Frostwelle hinaus. Mehr Umkreis heißt: Sie läuft länger, nicht schneller
   // Der Nächste, der Zweitnächste und so weiter. Sind es weniger als n, beginnt es von vorn
   function nahe(S, id, n, weite) { const da = naechste(S, n, weite), l = da.length ? Array.from({ length: n }, (_, i) => da[i % da.length]) : [], o = offenerStrudel(S, id); if (o && l.length) l[0] = o; return l; }
   // Wer am meisten Leben übrig hat, zuerst, bei Gleichstand der Älteste
@@ -320,7 +321,8 @@
     },
     // ---------- Eis ----------
     welle(S, p, w, ev) {   // trifft, wen ihr Rand gerade erreicht. Dornen darin zerspringen
-      const alt = p.r; p.r += w.radius * DT / 0.36; if (p.r >= w.radius) { p.r = w.radius; p.rest = 0; if (w.bruch) dazu(S, 'bruch', p.id, { x: p.x, y: p.y, r: p.r, rest: 0.6, dauer: 0.6 }); } else p.rest = 1;
+      const alt = p.r; p.r += WELLE * DT;
+      if (p.r >= w.radius) { p.r = w.radius; p.rest = 0; if (w.bruch) { const n = Math.max(0.2, Math.min(0.6, w.starr - p.r / WELLE - 0.07)); dazu(S, 'bruch', p.id, { x: p.x, y: p.y, r: p.r, rest: n, dauer: n }); } } else p.rest = 1;   // das Eis birst, bevor die Ersten auftauen
       dornen(S, d => laenge(d.x - p.x, d.y - p.y) < p.r + DORN, ev);
       imKreis(p.x, p.y, p.r, e => { if (!alt || laenge(e.x - p.x, e.y - p.y) - e.r > alt) { p.n = (p.n || 0) + 1; treffen(S, e, p.id, w, ev); } });
       if (!p.rest) einschlag(S, w, p.id, p.x, p.y, p.n, !p.fest);
@@ -506,5 +508,5 @@
     if (S.quellt) S.leben = Math.min(S.W.leben, S.leben + S.quellt * DT);
   }
 
-  G.Wirken = { EINSATZ, LAUF, BAHN, KRISTALL, SONNE, SPALT, SPLITTER, NEU, VORHANG, MUSTER, sprung, richtung, sonne, bisZumRand, kegel, dazu, breite, kette, jaeger, splittern, spiegel, SPIEGEL, werteVon, faecher, scherben, zaubern, laufen, abfangen, zerspringen };
+  G.Wirken = { WELLE, EINSATZ, LAUF, BAHN, KRISTALL, SONNE, SPALT, SPLITTER, NEU, VORHANG, MUSTER, sprung, richtung, sonne, bisZumRand, kegel, dazu, breite, kette, jaeger, splittern, spiegel, SPIEGEL, werteVon, faecher, scherben, zaubern, laufen, abfangen, zerspringen };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

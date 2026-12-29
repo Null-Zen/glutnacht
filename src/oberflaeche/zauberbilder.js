@@ -205,7 +205,7 @@
         for (let i = 0; i < 9; i++) { const a = g - (i + 0.5) * lang / 9, k = 1.55 - i * 0.09, d = (i % 2 ? 0.32 : -0.24) * b; cx.globalAlpha = q; FL(X + Math.cos(a) * (r + d), Y + Math.sin(a) * (r + d) - 9, 0.2 * Math.sin(uhr * 8 + i * 2), k, k * (1.05 + 0.25 * Math.sin(uhr * 11 + i * 2))); }
       },
       welle(S, p, w, M, da) {
-        const r = Math.max(6, p.r - w.radius * N.DT / 0.36 * (1 - M.a)), q = r / w.radius; if (!da(p.x, p.y, w.radius)) return;
+        const r = Math.max(6, p.r - Wi.WELLE * N.DT * (1 - M.a)), q = r / w.radius; if (!da(p.x, p.y, w.radius)) return;
         const evo = w.form !== 'frostwelle' && !p.klein;
         if (evo) flach(eisblume(), p.x, p.y, r, p.x + q * 0.5, 0.62 * (1 - q * 0.45));
         cx.globalAlpha = 1 - q * q * 0.45; kreis(p.x, p.y, r * 0.96, EIS, 26, 0.8 + 0.5 * q, p.x); if (r > 40) { cx.globalAlpha *= 0.6; kreis(p.x, p.y, r * 0.74, EIS, 16, 0.6, 1); }

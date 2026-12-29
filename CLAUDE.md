@@ -56,7 +56,7 @@
     zurück. So spürt man, dass Tempo verdient ist. Schmale Zauber (Mondsichel) brauchen dafür mehr Fläche, denn am Anfang tötet jeder Treffer ohnehin.
     Zauber ruhen nie (vom Nutzer): Sie wirken im Cooldown weiter, auch wenn kein Gegner da ist, das macht den Reiz solcher Spiele aus. Nur die Art
     „Sucht Gegner“ ist ausgenommen, sie wartet auf ein Ziel in Reichweite. Für den Strudel der Strudellinse gilt dasselbe wie für seinen Zauber.
-  - Geschwindigkeit ist keine dieser Zeiten (vom Nutzer): Wie schnell Schüsse und andere Objekte fliegen, ändert kein Talent, denn das kann einem
+  - Geschwindigkeit ist keine dieser Zeiten (vom Nutzer): Wie schnell Schüsse, Wellen (`WELLE`: Frostwelle und ihre Evolutionen) und andere Objekte sind, ändert kein Talent, denn das kann einem
     Zauber auch schaden. Eine Linse darf es für kurze Zeit (vom Nutzer). Man stimmt es je Zauber nur ab, wo es etwas bringt. Der Cooldown darf aber bestimmen, wie schnell ein Zauber reihum geht. Ein Test misst es.
   - Intervall (`warte`): Abstand innerhalb einer Salve. Er ist fest, kein Talent ändert ihn.
   - Dauer (`dauer`): wie lange ein Einsatz wirkt. Langer Atem verlängert sie. Je nach Fähigkeit darf mehr Dauer auch etwas anderes bringen (vom Nutzer): mehr Geschosse
