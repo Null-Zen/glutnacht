@@ -57,8 +57,8 @@
     Zauber auch schaden. Eine Linse darf es für kurze Zeit (vom Nutzer). Man stimmt es je Zauber nur ab, wo es etwas bringt. Der Cooldown darf aber bestimmen, wie schnell ein Zauber reihum geht. Ein Test misst es.
   - Intervall (`warte`): Abstand innerhalb einer Salve. Er ist fest, kein Talent ändert ihn.
   - Dauer (`dauer`): wie lange ein Einsatz wirkt. Langer Atem verlängert sie. Je nach Fähigkeit darf mehr Dauer auch etwas anderes bringen (vom Nutzer): mehr Geschosse
-    wie bei der Sonnenuhr oder Abpraller vom Bildrand. Nie macht sie etwas langsamer, nur damit es länger im Bild bleibt (vom Nutzer). Im Code verstößt dagegen nur noch der Doppelmond:
-    Seine Monde ziehen mit mehr Dauer langsamer nach außen. Kürzer als der Cooldown: Der Zauber macht Pause. Gleich lang: Er ist ohne
+    wie bei der Sonnenuhr oder Abpraller vom Bildrand. Nie macht sie etwas langsamer, nur damit es länger im Bild bleibt (vom Nutzer). Die Monde des Doppelmonds
+    ziehen darum immer gleich schnell hinaus und kehren am Rand um, wenn ihre Dauer noch reicht (vom Nutzer). Kürzer als der Cooldown: Der Zauber macht Pause. Gleich lang: Er ist ohne
     Pause da, so Gewitterwolke, Auge des Sturms, Klingenmühle und Flammenkreis, ihre Grundwerte sind darum genau gleich. Der Wall der Eisfestung steht etwas länger als ihr Cooldown, damit der neue den alten ablöst. Länger: Einsätze überlappen.
     Bei Dauerangriffen ist eine Pause entweder gar nicht da oder deutlich, ohne Talente ab etwa einer Sekunde. Winzige sehen wie ein Fehler aus. Beim Sonnenrad und der
     Mittagssonne schließen Langer Atem und Flinke Finger sie nach und nach, voll ausgebaut (3,2 s Dauer, 5 s Cooldown) scheinen sie ohne Pause.

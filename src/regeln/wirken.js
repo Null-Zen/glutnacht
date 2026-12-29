@@ -29,7 +29,7 @@
   const SCHWERT = { tempo: 520, faecher: 0.17 };          // Klingensturm: Tempo, Winkel zwischen zwei Schwertern
   // Kaleidoskop: je Muster drei Kränze aus Scherben, [Abstand, um wie viel versetzt], gemessen am Umkreis und an der Lücke. SCHERBE: Größe einer jeden
   const MUSTER = [[[0.485, 0], [0.68, 0.5], [0.87, 0]], [[0.485, 0.5], [0.68, 0], [0.87, 0.5]], [[0.485, 0], [0.68, 0.25], [0.87, 0.5]], [[0.485, 0], [0.86, 0.18], [0.86, -0.18]]], SCHERBE = 0.14;
-  const MONDE = { frei: 70, aussen: 330 }, mondInnen = w => MONDE.frei + w.radius;   // Doppelmond: Die Monde beginnen gerade außerhalb des Platzes, der der Zauberin und ihren Hüllen gehört, und ziehen bis aussen
+  const MONDE = { frei: 70, aussen: 330, tempo: 60 }, mondInnen = w => MONDE.frei + w.radius;   // Doppelmond: Die Monde beginnen gerade außerhalb des Platzes, der der Zauberin und ihren Hüllen gehört, ziehen immer gleich schnell bis aussen und kehren dort um, wenn ihre Dauer noch reicht
   // Umlauf: Räder aus Licht drehen sich ruhig (RAD, 5 Sekunden je Runde), Klingen etwas schneller, alle gleich (SCHNITT, 4 Sekunden je Runde)
   const RAD = KREIS / 5, SCHNITT = KREIS / 4, ROLLT = 178;   // ROLLT: Tempo der Walzen im Flammenkreis, auch 5 Sekunden je Runde
   const ANSAUGEN = 0.45;                                  // so lange zieht ein Strudel, bevor der Zauber hineinschlägt
@@ -437,7 +437,7 @@
       flug(S, p, w.radius, w, ev, { x: p.x, y: p.y });
     },
     mond(S, p, w, ev) {
-      p.r += (MONDE.aussen - mondInnen(w)) / p.dauer * DT; p.w += SCHNITT * DT; p.x = S.x + Math.cos(p.w) * p.r; p.y = S.y + Math.sin(p.w) * p.r;
+      p.r = Math.max(mondInnen(w), Math.min(MONDE.aussen, p.r + (p.um ? -1 : 1) * MONDE.tempo * DT)); if (p.r === MONDE.aussen) p.um = true; p.w += SCHNITT * DT; p.x = S.x + Math.cos(p.w) * p.r; p.y = S.y + Math.sin(p.w) * p.r;
       tragen(S, p, w); einschlag(S, w, p.id, p.x, p.y, zone(S, p.x, p.y, w.radius, p, w, ev, { x: p.x, y: p.y }));
     },
     jaeger(S, p, w, ev) {

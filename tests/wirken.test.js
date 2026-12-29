@@ -196,6 +196,16 @@ test('Doppelmond: Die neuen Monde kommen mitten in die Lücken der vorigen, mit 
     assert.ok(zwei > 60, `${rang} ${JSON.stringify(talente)}: ${zwei}`);
   }
 });
+test('Doppelmond: Die Monde ziehen mit jedem Talent gleich schnell hinaus und kehren am Rand um, solange ihre Dauer reicht', () => {
+  for (const talente of [{}, { dauer: 5 }, { dauer: 5, zaubertempo: 5, weite: 5, geschosse: 1 }]) for (const rang of [6, 10]) {
+    const s = feld('doppelmond', { rang, talente }), wer = `${rang} ${JSON.stringify(talente)}`, vor = new Map(); let weit = 0, zurueck = 0, nah = 1e9;
+    lauf(s, 12, S => { for (const p of S.wirkungen) if (p.art === 'mond') {
+      const alt = vor.get(p); if (alt && p.r !== 330 && alt.r !== 330) { assert.ok(Math.abs(Math.abs(p.r - alt.r) * 30 - 60) < 1e-6, wer); if (p.r < alt.r) { zurueck++; nah = Math.min(nah, p.r); } else assert.ok(!alt.um, wer + ': kehrt nur einmal um'); }
+      vor.set(p, { r: p.r, um: p.um }); weit = Math.max(weit, p.r);
+    } });
+    assert.equal(weit, 330, wer); if (talente.dauer) { assert.ok(zurueck > 40, wer + ': ' + zurueck); assert.ok(nah < 280 && nah > 200, wer + ': ' + nah); } else assert.equal(zurueck, 0, wer);
+  }
+});
 test('Cooldown und Dauer: Vier Zauber dauern ohne Talente genau so lange wie ihr Cooldown und sind ohne Pause und ohne Überlappung da', () => {
   for (const [form, art] of Object.entries(KREISEND)) {
     const s = feld(form, { gegner: ringsum.concat([[150, 0], [-150, 0]]) }), w = werte(s); assert.equal(w.dauer, w.takt, form); let n = 0, je = []; lauf(s, 1); lauf(s, 30, S => { n++; je.push(einsaetze(S, art).length); });
