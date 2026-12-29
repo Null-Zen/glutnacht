@@ -19,8 +19,21 @@
   - Wasser: Weihwasser (Heiliger Gral, Geysire), Flutwelle (Tsunami, Sturmflut)
   - Licht: Sonnenuhr (Prisma, Leuchtfeuer), Sonnenrad (Mittagssonne, Kaleidoskop)
   - Klinge: Geisterklinge (Klingensturm, Klingenmühle), Mondsichel (Doppelmond, Mondsplitter)
-- **Drei Arten zu wirken**, je vier Zauber (`art`): „Sucht Gegner“, „Feste Bahn“ und „Rund um dich“. Höchstens gut ein Drittel
-  der Gestalten sucht, sonst wird es unwichtig, wo man steht. Die anderen folgen ihrer Bahn, egal wo Gegner stehen. Ein Test prüft das für jede einzelne.
+- **Arten zu wirken (vom Nutzer):** Eingeordnet wird nach einer einzigen Frage: Was bestimmt, wo ein Zauber trifft?
+  - **Sucht Gegner:** die Gegner. Zielt auf den nächsten oder den stärksten.
+    Feuerball, Sternenfall, Phönixschwarm, Kettenblitz, Donnerkeil, Weihwasser, Geysire, Geisterklinge, Klingensturm.
+  - **In Laufrichtung:** der Weg der Zauberin. Geht vor ihr los, oft auch hinter ihr. Steht sie, gilt die letzte Richtung.
+    Flutwelle, Tsunami, Sturmflut, Donnerschritt, Polarlicht.
+  - **Feste Bahn:** ein fester Ablauf, egal wohin sie läuft und wo Gegner stehen. Zwei Formen:
+    - Reihum: jeder Einsatz rückt im Uhrzeigersinn weiter (Muster siehe „Vorhersehbar“). Feuerwalze, Feuersturm, Sonnenuhr, Prisma, Leuchtfeuer, Mondsichel, Mondsplitter.
+    - Feste Richtungen: immer dieselben, zum Beispiel links und rechts, oben und unten oder die Diagonalen. Noch ohne Zauber. Hierher können Zauber wechseln, die sich bisher nach der
+      Laufrichtung richten, zum Beispiel die Flutwelle.
+  - **Rund um dich:** der Standort der Zauberin. Zwei Formen, jede dauerhaft oder im Cooldown:
+    - Aura: eine Fläche, eine Welle oder ein Ring um sie. Dauerhaft: Heiliger Gral, Auge des Sturms, Flammenkreis. Im Cooldown: Frostwelle, Scherbenfrost, Eisbruch, Eispanzer, Spiegelsaal,
+      Eisfestung, Mittagssonne. Flammenkreis und Eisfestung bleiben liegen, wo sie entstehen, die übrigen gehen von ihr aus oder mit ihr mit.
+    - Kreisend: dreht sich um sie. Dauerhaft: Gewitterwolke, Klingenmühle. Im Cooldown: Sonnenrad, Kaleidoskop, Doppelmond.
+  Höchstens gut ein Drittel der Gestalten sucht, sonst wird es unwichtig, wo man steht. Ein Test prüft das und dass den übrigen egal ist, wo Gegner stehen.
+  Die Karten nennen weiter nur drei Arten (`art`), „Feste Bahn“ steht dort auch für die Laufrichtung, den Flammenkreis und den Doppelmond.
 - **Kein Zufall (vom Nutzer):** Wohin ein Zauber geht und wen er trifft, ist nie Zufall. Entweder folgt er einem festen Ablauf und einer Bahn, oder er sucht Gegner
   nach einer klaren Regel. Das ersetzt die frühere Regel, dass große Wirkungen nie springen dürfen. Ein Test prüft es für jede Gestalt.
   - **Suche (vom Nutzer):** So wenige Sonderregeln wie möglich. Suchende Zauber nehmen nur noch den nächsten oder den stärksten Gegner, je nach Fähigkeit, bei Gleichstand den ältesten.
