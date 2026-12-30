@@ -183,6 +183,14 @@ Gespielt mit Fassung 1.0.125, 12:39, 7:23, 9:44 und 15:48 Minuten. Er hat schon 
 - **Taten:** Genau das Richtige. Sie brauchen nur Feinabstimmung, teilweise kamen viele auf einmal.
 - **Abwechslung** hat ihm noch nicht gefehlt, er kam aber auch schnell durch. Bei den nächsten Nächten weiter beobachten.
 
+### Vorgemerkt: Ziele der Taten strecken
+
+Vorschlag, vom Nutzer zurückgestellt (30.12.2026): „Behalten wir im Hinterkopf, erinner mich daran.“ Also bei der nächsten Auswertung wieder ansprechen.
+
+- Leichtfuß 8 statt 5 Minuten, Kettenblitz 6.000 statt 3.000 Gegner, Siegellinse 5 statt 3 Anführer, Weihwasser 8 statt 6 Evolutionen, Strudellinse 180 statt 150 Gegner in 10 Sekunden (gemessen sind 200, das war zu schwer).
+- In seinen ersten vier Nächten wären damit 3, 1, 2 und 1 Taten gelungen statt 5, 0, 2 und 2.
+- Beim Einbau muss offen bleiben, was schon freigeschaltet ist.
+
 ### Für später: die Einkreisung ausbauen
 
 Idee des Nutzers, noch nicht geplant: eigene Figuren für den Kreis, und vielleicht ein etwas stärkerer Boss, der im Kreis angreift, knapp unter einem Miniboss oder sogar als einer.
