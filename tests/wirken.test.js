@@ -218,12 +218,6 @@ test('Sonnenuhr, Prisma und Leuchtfeuer teilen sich einen Zeitplan, und Boni tre
 });
 // ---------- Linsen mit eigenem Takt ----------
 const erste = (s, art, sek = 6) => { s.nacht.erf = -1e9; for (let i = 0; i < sek * 30; i++) { N.schritt(s, ruhe); const p = s.nacht.wirkungen.find(p => p.art === art); if (p) return p; } assert.fail(art + ' kommt nicht'); };
-test('Zeitlinse: In der Blase sind Gegner und Dornen langsam, Anführer und Endgegner weniger, der Zauber selbst wirkt schneller', () => {
-  const s = feld('weihwasser', { linse: 'zeitlinse', gegner: [[60, 0], [60, 40], [600, 0]] }), S = s.nacht, [a, b, fern] = S.gegner, p = erste(s, 'blase'); b.elite = 'flink'; for (const e of S.gegner) e.v = 60;
-  S.wirkungen = [Object.assign(p, { x: 60, y: 20, rest: 5 })]; S.takt.weihwasser = 1e4; S.feind = [[60, 100, 0], [900, 0, 0]].map(([x, y]) => ({ x, y, ax: x, ay: y, vx: 0, vy: -30, rest: 9, r: 6, s: 0, art: 'dorn' })); const f = Ln.zonen(S); assert.deepEqual([f(a), f(b), f(fern), f({ x: 60, y: 20, art: 'engel' }), f(S.feind[0], true)], [Ln.ZAEH.blase.alle, Ln.ZAEH.blase.elite, 1, Ln.ZAEH.blase.engel, Ln.ZAEH.blase.dorn]);
-  const y = S.feind.map(o => o.y); N.schritt(s, ruhe); assert.ok(Math.abs((y[0] - S.feind[0].y) / (y[1] - S.feind[1].y) - Ln.ZAEH.blase.dorn) < 1e-6);
-  const schaden = blase => { const q = feld('sonnenrad', { linse: 'zeitlinse', gegner: ringsum }), Q = q.nacht, r = erste(q, 'rad'); Q.takt.sonnenrad = Q.takt['linse:sonnenrad'] = 1e4; r.rest = 9; Q.wirkungen = [r].concat(blase ? [{ art: 'blase', id: 'sonnenrad', x: 0, y: 0, r: 125, rest: 9, dauer: 9, t: 0, warte: 0 }] : []); Q.gegner.forEach(e => { e.leben = 1e6; }); lauf(q, 4); return Q.gegner.reduce((n, e) => n + weh(e), 0); }; assert.ok(schaden(true) > 1.5 * schaden(false), schaden(true) + ' ' + schaden(false));
-});
 test('Querschlägerlinse: Die Kugel springt weiter, wird mit jedem Sprung größer und härter und zerplatzt. Ganz allein prallt sie ab', () => {
   for (const gegner of [ringsum.concat([[160, 0], [160, 120]]), [[100, 0]]]) {
     const s = feld('feuerball', { rang: 1, linse: 'querschlaegerlinse', gegner }), S = s.nacht, p = erste(s, 'murmel'); S.takt.feuerball = 1e4; S.takt['linse:feuerball'] = 1e4; const r = p.r, traf = []; let knall = null, letzter = 0;
@@ -271,7 +265,7 @@ test('Elementlinse: Getroffene nehmen kurz mehr Schaden von allem, was dieses El
   const s = feld('feuerball', { rang: 1, linse: 'elementlinse', gegner: [[300, 0]] }), S = s.nacht, e = S.gegner[0], nimmt = id => { e.leben = 1e6; F.schaden(S, e, 100, id, [], { nach: true }); return Math.round(weh(e)); }; assert.equal(nimmt('feuerwalze'), 100); F.treffen(S, e, 'feuerball', werte(s), []); assert.deepEqual(['feuerwalze', 'feuerball', 'frostwelle'].map(nimmt), [130, 130, 100]); S.zeit += 200; assert.equal(nimmt('feuerwalze'), 100);
 });
 
-test('Wie schnell etwas fliegt, ändert kein Talent und keine Linse. Nur in der Blase der Zeitlinse läuft alles schneller, aber losfliegen tut es wie sonst', () => {
+test('Wie schnell etwas fliegt, ändert kein Talent und keine Linse', () => {
   const voll = { zaubertempo: 0.2, weite: 0.25, dauer: 0.3, geschosse: 1, schaden: 0.25 }, tempo = (form, mehr, linse) => {   // das Tempo, mit dem jede Art losfliegt
     const s = feld(form, { linse, gegner: [[150, 0], [0, 150]] }), S = s.nacht, id = Zb.grundzauber(form), t = {}, da = new Set(); Object.assign(S.W, mehr); S.W.zauber[id] = Zb.werte(form, S.raenge[id], S.W, linse);
     lauf(s, 6, S => { for (const p of S.wirkungen) if (!da.has(p)) { da.add(p); if (p.art !== 'jaeger' && !p.klein && (p.vx || p.vy) && p.t < 0.05) t[p.art] = Math.max(t[p.art] || 0, Math.round(Math.hypot(p.vx, p.vy))); } }); return t;

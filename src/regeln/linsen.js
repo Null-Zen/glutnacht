@@ -19,10 +19,7 @@
   const FUNKEN = { zahl: 12, weit: 220 };
   const NOT = { unter: 0.5, ruestung: 0.5 };   // Vergeltungslinse: unter diesem Teil des Lebens trägt sie die Rüstung, so viel hält die ab
   const HOECHSTENS = { geister: 8, jaeger: 28 };   // so viele Geister der Seelenlinse und so viele Jäger insgesamt fliegen zugleich
-  // Zeitlinse: Was sofort trifft oder jeden nur einmal, wird in der Blase durch mehr Tempo nicht besser. Diese Gestalten kommen dafür schneller wieder, solange sie steht
-  const SOFORT = ['kettenblitz', 'geisterklinge', 'sternenfall', 'donnerkeil', 'donnerschritt', 'gral', 'flutwelle', 'tsunami', 'sturmflut', 'mondsplitter'], WIEDER = 0.8;   // WIEDER: um so viel schneller läuft ihr Cooldown
-  // Zeitlinse und Rankenlinse: das Tempo, das in Blase und Rosenbusch noch bleibt. In der Blase gilt es auch für Dornen
-  const ZAEH = { blase: { alle: 0.35, elite: 0.6, engel: 0.75, dorn: 0.35 }, busch: { alle: 0.06, elite: 0.5, engel: 0.8, dorn: 1 } };
+  const ZAEH = { alle: 0.06, elite: 0.5, engel: 0.8 };                          // Rankenlinse: das Tempo, das im Rosenbusch noch bleibt
   const KUGEL = { prall: 6, nah: 85, weit: 260, r: 12, waechst: 2.2, tempo: 290, wuchs: 0.22, knall: 62 };   // Querschlägerlinse: Sprünge, mindestens so weit, wenn es geht, höchstens so weit, Größe und Wachstum, Tempo, um so viel härter wird sie je Sprung, Umkreis am Ende
   const LICHT = { tempo: 165, dauer: 6, satt: 12, wuchs: 0.3 };                 // Jagdlinse: So schnell kriecht es, so lange höchstens, von so vielen wächst es, um so viel stärker zerspringt es je Gestreiftem
   const FADEN = { zahl: 5, weit: 190 };                                         // Fadenlinse: so viele hängen aneinander, höchstens so weit vom Treffer
@@ -88,12 +85,6 @@
       zeilen: w => [['Schaden', f0(w.vergilt)], ['Umkreis', f0(w.vergiltkreis)]]
     },
     // Alle folgenden laufen im eigenen Takt (linsentakt)
-    zeitlinse: {
-      name: 'Zeitlinse', text: 'Wo der Zauber trifft, bleibt eine Blase. Darin sind Gegner und Dornen langsam, der Zauber selbst wirkt doppelt so schnell.',
-      bei: form => (Zb.FORMEN[form].art === 'rund' ? 'Um dich' : 'Wo er trifft,') + ' bleibt eine Blase. Darin sind Gegner und Dornen langsam, er selbst ' + (SOFORT.includes(form) ? 'kommt so lange schneller wieder.' : 'wirkt doppelt so schnell.'),
-      aendern(w, r, W, form) { w.eilig = SOFORT.includes(form); w.blase = 125 * (1 + W.weite); w.blasendauer = 2.4 * (1 + W.dauer); w.linsentakt = 5 * (1 - W.zaubertempo); },
-      zeilen: w => [['Umkreis', f0(w.blase)], ['Dauer', s(w.blasendauer)], ['Alle', s(w.linsentakt)]]
-    },
     querschlaegerlinse: {
       name: 'Querschlägerlinse', text: 'Eine Glaskugel springt von Gegner zu Gegner. Mit jedem Sprung wird sie größer, schneller und härter, am Ende zerplatzt sie.',
       bei: () => 'Vom Getroffenen springt eine Glaskugel weiter, von Gegner zu Gegner. Sie wird immer größer und schneller, am Ende zerplatzt sie.',
@@ -165,7 +156,6 @@
   // Fast jede Linse hat ihren eigenen Takt, S.seelen zählt die Schritte bis zum nächsten Geist
   function nebenher(S, w, id) {
     if (S.seelen[id] > 0) S.seelen[id]--;
-    if (w.eilig && S.takt[id] > 0 && S.wirkungen.some(p => p.art === 'blase' && p.id === id)) S.takt[id] = Math.max(0, S.takt[id] - DT * WIEDER);
     if (w.bann || w.strudel || w.berst || w.funke || w.linsentakt) { const k = 'linse:' + id; S.takt[k] = Math.max(-2, (S.takt[k] == null ? 1.5 : S.takt[k]) - DT); }
   }
 
@@ -271,7 +261,6 @@
   const lebt = (S, nr) => S.gegner.find(e => e.nr === nr && e.leben > 0) || null;
   const beim = (S, x, y, mit) => mit ? F.naechste(S, 1, 330)[0] || null : nachbarn(x, y, 200, 1, [])[0] || null;   // der Nächste an der Stelle, rund um die Zauberin der Nächste an ihr
   const TRIFFT = {
-    blase(S, w, id, x, y) { G.Wirken.dazu(S, 'blase', id, { x, y, r: w.blase, rest: w.blasendauer, dauer: w.blasendauer }); return true; },
     murmel(S, w, id, x, y, mit) { const e = beim(S, x, y, mit); if (!e) return false; G.Wirken.dazu(S, 'murmel', id, { x: e.x, y: e.y, vx: 0, vy: 0, r: KUGEL.r, n: 0, ziel: 0, traf: [e.nr], rest: 8, dauer: 8, fort: 0 }); return true; },
     jagd(S, w, id, x, y, mit) {
       const e = beim(S, x, y, mit); if (!e) return false; const rest = LICHT.dauer * (1 + S.W.dauer);
@@ -291,14 +280,12 @@
     }
   };
 
-  // ---------- Zeitlinse und Rankenlinse: was bremst ----------
-  // Liefert, welcher Teil seines Tempos einem Gegner oder Dorn gerade bleibt. null, solange weder Blase noch Busch da ist
+  // ---------- Rankenlinse: was bremst ----------
+  // Liefert, welcher Teil seines Tempos einem Gegner gerade bleibt. null, solange kein Busch da ist
   function zonen(S) {
-    const l = S.wirkungen.filter(p => (p.art === 'blase' || p.art === 'busch') && p.rest > 0); if (!l.length) return null;
-    return (o, dorn) => { let f = 1; for (const p of l) if (laenge(o.x - p.x, o.y - p.y) < p.r) f = Math.min(f, ZAEH[p.art][dorn ? 'dorn' : o.art === 'engel' ? 'engel' : o.elite ? 'elite' : 'alle']); return f; };
+    const l = S.wirkungen.filter(p => p.art === 'busch' && p.rest > 0); if (!l.length) return null;
+    return e => l.some(p => laenge(e.x - p.x, e.y - p.y) < p.r) ? ZAEH[e.art === 'engel' ? 'engel' : e.elite ? 'elite' : 'alle'] : 1;
   }
-  // Berührt eine Wirkung die Blase ihres Zaubers? Was geradeaus wirkt oder um die Zauberin kreist, zählt mit seiner Reichweite
-  const inBlase = (S, p, w) => S.wirkungen.some(b => b.art === 'blase' && b.id === p.id && b.rest > 0 && laenge(b.x - p.x, b.y - p.y) < b.r + (p.vx != null ? 0 : p.art === 'zeiger' ? 170 : w.kreis || w.radius));
 
   // ---------- Fadenlinse ----------
   // Wird einer im Bund getroffen, spüren es die anderen zum Teil mit. Nachbrennen ist kein Treffer. Mitgefühltes springt nicht noch einmal weiter
@@ -362,7 +349,6 @@
   // ---------- Was sie ins Feld setzen ----------
   const ohneStoss = w => Object.assign({}, w, { stoss: 0 });
   const LAUF = {
-    blase() {},   // was sie bremst, fragt zonen ab, was sie beschleunigt, wirken.js
     murmel(S, p, w, ev) {   // springt geradewegs von einem zum anderen, am liebsten zu einem, den sie noch nicht getroffen hat
       const knall = () => { p.rest = 0; const r = KUGEL.knall * (1 + S.W.weite); ev.push({ a: 'murmel', x: p.x, y: p.y, r, id: p.id }); imKreis(p.x, p.y, r, e => { F.schaden(S, e, (w.murmel || 0) * (1 + KUGEL.wuchs * p.n), p.id, ev, { wirkt: ohneStoss(w) }); }); }, letzter = p.traf[p.traf.length - 1];
       if (p.fort > 0) { p.fort -= DT; p.x += p.vx * DT; p.y += p.vy * DT; return; }
@@ -428,5 +414,5 @@
   // Ein Gegner ist gefallen
   function gefallen(S, e, ev) { beseelen(S, e, ev); bersten(S, e); auferstehen(S, e, ev); ernten(S, e); wachsen(S, e); }
 
-  G.Linsen = { LINSEN, LISTE, LAUF, GEIST, HOECHSTENS, SIEGEL, FUNKEN, NOT, ZAEH, KUGEL, LICHT, FADEN, ERNTE, BUSCH, FARBE, MEHR, zonen, inBlase, lockt, mitfuehlen, geerntet, reife, haerter, faerben, farben, gefallen, offen, sogart, reichweite, pause, aufgesammelt, nebenher, einschlag, offenerStrudel, tragen, strudeln, geistwerte, geistWirkt, siegeln, ruestung, inNot };
+  G.Linsen = { LINSEN, LISTE, LAUF, GEIST, HOECHSTENS, SIEGEL, FUNKEN, NOT, ZAEH, KUGEL, LICHT, FADEN, ERNTE, BUSCH, FARBE, MEHR, zonen, lockt, mitfuehlen, geerntet, reife, haerter, faerben, farben, gefallen, offen, sogart, reichweite, pause, aufgesammelt, nebenher, einschlag, offenerStrudel, tragen, strudeln, geistwerte, geistWirkt, siegeln, ruestung, inNot };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

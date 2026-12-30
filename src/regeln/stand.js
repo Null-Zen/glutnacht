@@ -1,7 +1,7 @@
 // Spielstand: ein JSON-Objekt { version, profil, nacht, optionen, regler }. Lesen, prüfen, umwandeln.
 (function (G) {
   'use strict';
-  const VERSION = 35;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 36;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 4;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const NEUANFANG = 12;      // Stände aus älteren Versionen beginnen von vorn, nur ihre Einstellungen bleiben
   const UMBAU = 17;          // seitdem gibt es zwölf Zauber. Wer von davor kommt, erfährt es einmal
@@ -75,7 +75,14 @@
       const S = s.nacht; if (objekt(S) && Array.isArray(S.wirkungen)) S.wirkungen = S.wirkungen.filter(p => !objekt(p) || p.art !== 'wirbel'); return s;
     },
     33: s => s,   // neu sind elf Linsen und was sie im Feld lassen, die Schalter zum Testen und der Goldwert geschenkter Talente (geschenkt). Fehlt es, gilt der Vorgabewert
-    34: s => s   // neu ist nur der Schalter „Linsen frei wählen“ (linsenwahl)
+    34: s => s,   // neu ist nur der Schalter „Linsen frei wählen“ (linsenwahl)
+    35: s => {   // Die Zeitlinse entfällt, in einer laufenden Nacht ist ihr Platz wieder frei
+      const S = s.nacht, fort = l => /^zeitlinse/.test(l); if (!objekt(S)) return s;
+      if (objekt(S.linse)) for (const id in S.linse) if (fort(S.linse[id])) delete S.linse[id];
+      if (Array.isArray(S.wahl) && S.wahl.some(fort)) { S.wahl = S.wahl.filter(k => !fort(k)); if (!S.wahl.length) S.wahl = ['*gold']; }
+      if (Array.isArray(S.wirkungen)) S.wirkungen = S.wirkungen.filter(p => !objekt(p) || p.art !== 'blase');
+      return s;
+    }
   };
 
   // evolutionen, linsenwahl und gratis gibt es nur, solange das Spiel entwickelt wird (vom Nutzer): alle Evolutionen zeigen, in Truhen Linse und Zauber selbst wählen, Talente umsonst

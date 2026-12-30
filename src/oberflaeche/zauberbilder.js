@@ -75,12 +75,6 @@
       let id = '', n = 0; for (const k in e.siegel) if (e.siegel[k][0] > n) { id = k; n = e.siegel[k][0]; } if (!n) return;
       const g = siegelgroesse(e); stDreh(siegelbild(G.Zauber.ZAUBER[id].element, n), x, y, 0, g, g);
     }
-    // Zeitlinse: ein Zifferblatt aus dünnem Glas, zwölf Stunden am Rand. Die Zeiger malt blase
-    const zifferblatt = f => vorrat('zifferblatt' + f, 212, 212, x => {
-      x.globalAlpha = 0.2; x.fillStyle = FENSTERLICHT[f]; x.beginPath(); x.arc(0, 0, 97, 0, VOLL); x.fill(); x.globalAlpha = 0.9; scheiben(x, 90, 99, 48, SPLITTER[f].concat('#fff8e0'), 0, 2.2);
-      for (let i = 0; i < 12; i++) { x.save(); x.rotate(i / 12 * VOLL); const l = i % 3 ? 10 : 19; vieleck(x, [[86, -2.6], [86, 2.6], [86 - l, 1.6], [86 - l, -1.6]]); x.fillStyle = '#fff8e0'; x.strokeStyle = BLEI; x.lineWidth = 3; x.stroke(); x.fill(); x.restore(); }
-    });
-    const zeigerbild = (f, lang) => vorrat('uhrzeiger' + f + lang, 200, 30, x => { vieleck(x, [[-12, 0], [0, -5], [lang, 0], [0, 5]]); x.strokeStyle = BLEI; x.lineWidth = 5; x.stroke(); x.fillStyle = lang > 60 ? '#fff8e0' : FENSTERLICHT[f]; x.fill(); });
     // Querschlägerlinse: eine Murmel aus Glas, darin windet sich ein buntes Band. Umkreis 100
     const murmel = f => vorrat('murmel' + f, 216, 216, x => {
       x.fillStyle = BLEI; x.beginPath(); x.arc(0, 0, 100, 0, VOLL); x.fill(); x.save(); x.beginPath(); x.arc(0, 0, 86, 0, VOLL); x.clip(); x.fillStyle = '#e8f6ff'; x.fillRect(-90, -90, 180, 180);
@@ -299,10 +293,6 @@
       strudel(S, p, w, M, da) {
         const x = p.folgt ? M.x : p.x, y = p.folgt ? M.y : p.y; if (!da(x, y, p.r)) return;
         const q = auftauchen(p, 4) * beginnen(p, 5), f = elementVon(p); flach(strudelbild(f), x, y, p.r * (0.7 + 0.3 * q), uhr * 5, (p.folgt ? 0.32 : 0.75) * q);
-      },
-      blase(S, p, w, M, da) {   // die Zeiger gehen langsam, denn die Zeit darin tut es auch
-        if (!da(p.x, p.y, p.r)) return; const q = auftauchen(p, 4) * beginnen(p, 6), f = elementVon(p), r = p.r * (0.7 + 0.3 * q), k = r / 100; flach(zifferblatt(f), p.x, p.y, r, 0, 0.85 * q);
-        cx.globalAlpha = 0.9 * q; stDreh(zeigerbild(f, 72), p.x, p.y, uhr * 0.9 - 1.571, k, k); stDreh(zeigerbild(f, 46), p.x, p.y, uhr * 0.2, k, k);
       },
       riss(S, p, w, M, da) { if (!da(p.x, p.y, p.r)) return; const q = 1 - Math.max(0, p.rest / p.dauer); flach(sprungnetz(elementVon(p)), p.x, p.y, p.r * (0.35 + 0.65 * Math.min(1, q * 2.4)), p.x, 0.95); },   // springt schnell auf, dann wartet es
       busch(S, p, w, M, da) { if (!da(p.x, p.y, p.r)) return; const q = auftauchen(p, 2.5) * beginnen(p, 3.5); flach(rosenbusch(elementVon(p)), p.x, p.y, p.r * (0.3 + 0.7 * q), p.x + (1 - q) * 0.8, 0.92 * q); },

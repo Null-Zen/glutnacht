@@ -100,7 +100,7 @@
       else if (!haelt(e)) {
         let f = 1;
         if (e.lang > 0) { e.lang -= DT; f = F.LANGSAM; }
-        const zeit = bremst ? bremst(e) : 1, zu = lockt && !steht(e) ? lockt(e) : null; f *= zeit;   // in Blase und Rosenbusch vergeht für ihn weniger Zeit. zu: der Schatten, der ihn anlockt
+        const zeit = bremst ? bremst(e) : 1, zu = lockt && !steht(e) ? lockt(e) : null; f *= zeit;   // im Rosenbusch vergeht für ihn weniger Zeit. zu: der Schatten, der ihn anlockt
         const [vx, vy] = steht(e) ? einreihen(e, S.regie.ring) : zu ? herbei(e, zu) : G.KI.gegner[e.art](S, e, DT * zeit, mittel);
         e.x += vx * f * DT; e.y += vy * f * DT;
         // Dornige Anführer werfen nach sichtbarem Ausholen drei Dornen im Fächer auf die Zauberin. Fliegt schon genug, warten sie
@@ -130,10 +130,8 @@
     F.auseinander(S, n);
   }
   function feindeFliegen(S, ev) {
-    const bremst = Linsen.zonen(S);
     for (const p of S.feind) {
-      p.ax = p.x; p.ay = p.y; const t = DT * (bremst ? bremst(p, true) : 1);
-      p.x += p.vx * t; p.y += p.vy * t; p.rest -= t;
+      p.ax = p.x; p.ay = p.y; p.x += p.vx * DT; p.y += p.vy * DT; p.rest -= DT;
       if ((p.x - S.x) ** 2 + (p.y - S.y) ** 2 < TREFFER ** 2) { p.rest = 0; verletzen(S, p.s, p.von, null, ev); }
     }
     S.feind = S.feind.filter(p => p.rest > 0);

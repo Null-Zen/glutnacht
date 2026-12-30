@@ -25,7 +25,7 @@ aktuellen Browser, aktualisiert sich aber nicht selbst.
 ## Bedienung
 
 - **Laufen:** Finger irgendwo aufs Feld legen und ziehen. Nur die Richtung zählt, das Tempo ist immer voll. Am PC gehen auch WASD und die Pfeiltasten.
-- **Zaubern:** geht von allein. Es gibt zwölf Zauber mit je zwei Evolutionen und 18 Linsen. Mit vier Plätzen beginnt die Nacht, zwei weitere öffnen sich.
+- **Zaubern:** geht von allein. Es gibt zwölf Zauber mit je zwei Evolutionen und 17 Linsen. Mit vier Plätzen beginnt die Nacht, zwei weitere öffnen sich.
 - **Stärker werden:** Der Aufstieg weckt Zauber und hebt sie Stufe für Stufe, Truhen setzen Linsen ein. Auf Stufe 5 ist ein Zauber reif. Dann entwickelt er sich, wenn man den Wächter an einem zerbrochenen Fenster besiegt.
 - **Pause:** Knopf oben rechts. Dort stehen auch die Zauber dieser Nacht mit allen Werten.
 

@@ -175,3 +175,8 @@ test('Version 34: „Linsen frei wählen“ ist aus. Eine Truhe, in der alles li
   const s = Stand.neu(4), S = N.neu(s, 1, 'feuerball'); s.version = 34; delete s.optionen.linsenwahl; let r = Stand.lesen(Stand.schreiben(s), 1); assert.equal(r.meldung, ''); assert.equal(r.stand.version, Stand.VERSION); assert.equal(r.stand.optionen.linsenwahl, false); assert.ok(r.stand.nacht);
   s.version = Stand.VERSION; s.optionen.linsenwahl = true; S.truhen = 1; N.truheLegenKarten(s); r = Stand.lesen(Stand.schreiben(s), 1); assert.equal(r.stand.optionen.linsenwahl, true); assert.deepEqual(r.stand.nacht.wahl, S.wahl); r.stand.optionen.linsenwahl = false; assert.ok(N.freieTruhe(r.stand.nacht)); assert.ok(N.waehlen(r.stand, 0)); assert.equal(r.stand.nacht.phase, 'lauf');
 });
+test('Version 35: Die Zeitlinse entfällt. In einer laufenden Nacht ist ihr Platz wieder frei, ihre Blase ist fort', () => {
+  const alt = (linse, wahl) => { const s = Stand.neu(4), S = N.neu(s, 1, 'feuerball'); s.version = 35; S.raenge.frostwelle = 2; S.linse = linse; S.wirkungen = [{ art: 'blase', id: 'feuerball', x: 0, y: 0, r: 125, rest: 2, dauer: 2.4, t: 0, warte: 0 }]; if (wahl) Object.assign(S, { phase: 'karten', aus: 'truhe', truhen: 1, wahl }); const r = Stand.lesen(Stand.schreiben(s), 1); assert.equal(r.meldung, ''); assert.equal(r.stand.version, Stand.VERSION); return r.stand.nacht; };
+  const a = alt({ feuerball: 'zeitlinse', frostwelle: 'bannlinse' }); assert.deepEqual(a.linse, { frostwelle: 'bannlinse' }); assert.equal(a.wirkungen.length, 0);
+  assert.deepEqual(alt({}, ['zeitlinse:feuerball', 'bannlinse:frostwelle']).wahl, ['bannlinse:frostwelle']); assert.deepEqual(alt({}, ['zeitlinse:feuerball']).wahl, ['*gold']);
+});
