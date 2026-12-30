@@ -164,7 +164,17 @@ Idee des Nutzers für Level 2 (30.12.2026), noch nicht beschlossen: Die Anführe
 
 - **Dafür spricht:** Wann man sich herantraut, entscheidet man selbst. Level 2 spielt sich dadurch anders als Level 1, und das Laufen bekommt ein Ziel.
 - **Zu klären:** Wer gut ist, holte sich alle früh und wäre dann zu stark. Wer nicht hingeht, bekommt keine Linsen und keine weiteren Plätze. Die Nacht verliert ihren Takt. Mit den Fenstern gäbe es zwei Ziele in der Ferne.
-- **Vorschlag dazu:** Sie schlafen wie die Wächter, bis man näher kommt. Jeder hat seine feste Stärke, vom leichten bis zum sehr schweren, und man sieht von weitem, welcher es ist.
+- **Bevorzugte Fassung** (Vorschlag, gefällt dem Nutzer besser, 30.12.2026): Sie schlafen wie die Wächter, bis man näher kommt. Jeder hat seine feste Stärke, vom leichten bis zum sehr schweren, und man sieht von weitem, welcher es ist
+  und welche Linsen er bewacht.
+
+## Idee: Jedes Level verdient Linsen anders
+
+Überlegung des Nutzers (30.12.2026), noch nicht beschlossen: Die Level unterscheiden sich auch darin, wie man an Linsen kommt. Irgendwann sind alle Evolutionen entdeckt, und alte Level sollen sich trotzdem lohnen, im Zweifel in härteren Sondermodi.
+
+- **Dafür spricht:** Linsen braucht man jede Nacht neu, das nutzt sich nicht ab wie das Entdecken. Ein altes Level ist dann nicht die leichtere Fassung des neuen, sondern spielt sich anders.
+- **Vorschlag, was gleich bleibt:** Linsen liegen immer in der Truhe eines Anführers. Nur der Weg zu ihm ändert sich. Level 1: Sie kommen zu einem. Level 2: Man geht zu ihnen. Level 3: Man ruft sie selbst, und jeder Ruf macht den nächsten stärker.
+- **Allein reicht es nicht:** Sind alle Zauber mit Linsen besetzt, ist der Unterschied verbraucht. Jedes Level braucht weiter eigene Phasen und Gegner.
+- **Sondermodi, Vorschlag:** eine geänderte Regel statt nur mehr Leben für die Gegner. Als Lohn nichts, was stärker macht.
 
 ## Wie lange bis zum Endgegner?
 
