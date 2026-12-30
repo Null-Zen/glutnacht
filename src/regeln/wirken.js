@@ -30,12 +30,15 @@
   const zeiger = (S, tempo) => S.zeit * DT * tempo;
   const FAECHER = 2.6;   // so breit streuen die Mondsplitter, von der Zauberin fort
   const ZANGE = 185, WOGE = 235, SPLITTER = 330;          // so weit draußen beginnen die Wogen der Sturmflut, Tempo von Wogen und Eissplittern
+  const BRICHT = 0.85;                                    // Nach so vielen Sekunden wirkt die Linse einer Woge, also immer am selben Ort und noch im Bild, auch wenn sie danach weiter rollt
   const VORHANG = { ab: 250, tempo: 115, tief: 62 };      // Polarlicht: so weit hinter ihr beginnt es, Tempo, halbe Tiefe
   const SCHWUNG = 20;                                     // Geisterklinge: so viele Grad schwingt sie je Schritt, ein weiterer Bogen dauert also länger
   const SPIRALE = { ab: 40, hinaus: 66, tempo: 155 };     // Feuersturm: so weit weg beginnt ein Wirbel, so schnell zieht er hinaus, sein ganzes Tempo
   const SCHWERT = { tempo: 520, faecher: 0.17 };          // Klingensturm: Tempo, Winkel zwischen zwei Schwertern
-  // Kaleidoskop: je Muster drei Kränze aus Scherben, [Abstand, um wie viel versetzt], gemessen am Umkreis und an der Lücke. SCHERBE: Größe einer jeden
-  const MUSTER = [[[0.485, 0], [0.68, 0.5], [0.87, 0]], [[0.485, 0.5], [0.68, 0], [0.87, 0.5]], [[0.485, 0], [0.68, 0.25], [0.87, 0.5]], [[0.485, 0], [0.86, 0.18], [0.86, -0.18]]], SCHERBE = 0.14;
+  // Kaleidoskop: je Muster drei Kränze aus Rauten, [Abstand, um wie viel versetzt, dazu gedreht um den Winkel, liegt sie quer, wie groß], Abstand und Versatz gemessen am Umkreis und an der Lücke.
+  // Der Reihe nach: versetzt, Blüte im Kranz (vom Nutzer: Blätter, außen dazwischen Paare, deren Spitzen sich berühren), Spirale, Gabeln. SCHERBE: Größe einer jeden, nach außen wachsen sie ein wenig
+  const MUSTER = [[[0.485, 0], [0.68, 0.5], [0.87, 0]], [[0.58, 0, 0, 0, 1.1], [0.85, 0.5, -0.188, 1, 1.05], [0.85, 0.5, 0.188, 1, 1.05]], [[0.485, 0], [0.68, 0.25], [0.87, 0.5]], [[0.485, 0], [0.86, 0.18], [0.86, -0.18]]], SCHERBE = 0.14;
+  const AUSLAUF = 0.475;                                  // Mondsichel: Sie wird immer langsamer und kommt so weit, wie sie mit ihrem ersten Tempo in dieser Zeit flöge
   const MONDE = { frei: 70, aussen: 330, tempo: 60 }, mondInnen = w => MONDE.frei + w.radius;   // Doppelmond: Die Monde beginnen gerade außerhalb des Platzes, der der Zauberin und ihren Hüllen gehört, ziehen immer gleich schnell bis aussen und kehren dort um, wenn ihre Dauer noch reicht
   // Umlauf: Räder aus Licht drehen sich ruhig (RAD, 5 Sekunden je Runde), Klingen etwas schneller, alle gleich (SCHNITT, 4 Sekunden je Runde)
   const RAD = KREIS / 5, SCHNITT = KREIS / 4, ROLLT = 178;   // ROLLT: Tempo der Walzen im Flammenkreis, auch 5 Sekunden je Runde
@@ -246,7 +249,7 @@
       ev.push({ a: 'hieb' });
     },
     mondsichel(S, w, id, ev) {
-      wuerfe(S, id, w.anzahl, r => { dazu(S, 'sichel', id, { vx: Math.cos(r) * 400, vy: Math.sin(r) * 400, rest: 3, zurueck: false, traf: [] }); });
+      const v = w.fern / AUSLAUF; wuerfe(S, id, w.anzahl, r => { dazu(S, 'sichel', id, { vx: Math.cos(r) * v, vy: Math.sin(r) * v, rest: 3, zurueck: false, traf: [] }); });
       ev.push({ a: 'hieb' });
     },
     doppelmond(S, w, id, ev) {
@@ -279,8 +282,8 @@
   const zumZiel = p => { const k = Math.min(1, DT / (p.rest + DT)); p.x += (p.zx - p.x) * k; p.y += (p.zy - p.y) * k; };
   const FARBTON = ['feuer', 'eis', 'blitz', 'wasser', 'licht'];   // Farben des Prismas der Reihe nach
   const faecher = (p, w, i) => p.w + (i - (w.anzahl - 1) / 2) * Math.min(0.3, 1.6 / w.anzahl);   // Richtung des i-ten gebrochenen Strahls
-  // Scherben des Kaleidoskops, wie sie gerade liegen: [Winkel, Abstand, Umkreis, in welchem Kranz]. Das Muster dreht sich langsam
-  const scherben = (p, w, dreh) => MUSTER[p.nummer].flatMap(([r, v], k) => Array.from({ length: w.anzahl }, (_, i) => [dreh + (i + v) / w.anzahl * KREIS, r * w.radius, w.radius * SCHERBE * (0.7 + 0.35 * r), k]));
+  // Scherben des Kaleidoskops, wie sie gerade liegen: [Winkel, Abstand, Umkreis, in welchem Kranz, wie weit gedreht]. Das Muster dreht sich langsam
+  const scherben = (p, w, dreh) => MUSTER[p.nummer].flatMap(([r, v, um = 0, quer = 0, gross = 1], k) => Array.from({ length: w.anzahl }, (_, i) => [dreh + (i + v) / w.anzahl * KREIS + um, r * w.radius, w.radius * SCHERBE * (0.7 + 0.35 * r) * gross, k, quer * KREIS / 4]));
 
   // Eis hält Dornen auf: Alle, für die faengt gilt, sind weg. mit(d) sagt, was aus ihnen wird
   const DORN = 8, SPIEGEL = { zahl: 12, breit: 16, lang: 32 };
@@ -357,7 +360,7 @@
       if (!e) for (const g of zuSehen(S, 620)) if (!e || g.leben > e.leben) e = g;
       if (!e) return;
       const { x, y } = e, sog = offenerStrudel(S, p.id); let n = 1; treffen(S, e, p.id, w, ev); imKreis(x, y, w.radius, g => { if (g !== e) { n++; treffen(S, g, p.id, w, ev, { mal: sog ? 1 : 0.25 }); } }); einschlag(S, w, p.id, x, y, n);
-      ev.push({ a: 'donner', x, y, r: w.radius });
+      ev.push({ a: 'donner', x, y, r: w.radius, seite: x < S.x ? -1 : 1 });
     },
     schritt(S, p, w, ev) { p.rest = 0; einschlag(S, w, p.id, p.x, p.y, flaeche(S, p.x, p.y, w.radius, p.id, w, ev)); ev.push({ a: 'donner', x: p.x, y: p.y, r: w.radius, klein: true }); },
     wolke(S, p, w, ev) {
@@ -398,8 +401,8 @@
         if (!F.fest(e)) { const k = v * DT * (e.elite ? 0.2 : e.art === 'gargoyle' ? 0.55 : 0.95); e.x += c * k; e.y += n * k; }
       });
       if (w.lache) spur(S, p, b * 0.8, w.lache, 0.1, true, w.radius);
+      if (!p.brach && (p.rest <= 0 || p.dauer - p.rest >= BRICHT)) { p.brach = true; einschlag(S, w, p.id, p.x, p.y, p.traf.length); }
       if (p.rest > 0) return;
-      einschlag(S, w, p.id, p.x, p.y, p.traf.length);
       if (p.schluss) { flaeche(S, p.x, p.y, w.radius * 1.1, p.id, w, ev, { mal: w.zange }); ev.push({ a: 'zusammen', x: p.x, y: p.y, r: w.radius * 1.1 }); }
     },
     // ---------- Licht ----------
@@ -471,7 +474,7 @@
     }
   }, L.LAUF);
   // Trifft n aus der Liste mit einem Blitz, immer die, die der Zauberin am nächsten sind. her(e): woher er kommt
-  function blitzen(S, l, n, p, w, ev, her) { const fern = e => laenge(e.x - S.x, e.y - S.y); for (const e of l.sort((a, b) => fern(a) - fern(b)).slice(0, n)) { const [x, y] = her(e); ev.push({ a: 'zack', x, y, zx: e.x, zy: e.y }); treffen(S, e, p.id, w, ev); } }
+  function blitzen(S, l, n, p, w, ev, her) { const fern = e => laenge(e.x - S.x, e.y - S.y); for (const e of l.sort((a, b) => fern(a) - fern(b)).slice(0, n)) { const [x, y] = her(e); ev.push({ a: 'zack', x, y, zx: e.x, zy: e.y, stark: p.art === 'auge' }); treffen(S, e, p.id, w, ev); } }
 
   function zaubern(S, ev) {
     for (const id in S.W.zauber) {

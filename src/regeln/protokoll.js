@@ -41,12 +41,12 @@
     for (const e of ev) {
       if (e.a === 'verletzt') dazu(P, 'h', [sek(S), S.letzter, e.n, teil(S)]);
       else if (e.a === 'schrein') dazu(P, 'e', [sek(S), 'schrein', e.segen]);
-      else if (e.a === 'fensterfrei') dazu(P, 'e', [sek(S), 'fenster', e.truhe ? 'truhe' : 'wahl']);
+      else if (e.a === 'fensterfrei') dazu(P, 'e', [sek(S), 'fenster', 'wahl']);
       else if (e.a === 'trank') { P.trank[0]++; P.trank[1] += e.n; }
       else if (e.a === 'glut') { P.rot[2] += e.n; if (e.rot) { P.rot[0]++; P.rot[1] += e.n; if (e.rot === 3) P.rot[4]++; } }
       else if (e.a === 'tod' && e.elite) dazu(P, 'e', [sek(S), 'besiegt', e.art]);
       else if (e.a === 'anfuehrer' || e.a === 'waechter') dazu(P, 'e', [sek(S), e.a, e.art + ' ' + e.eigenart]);
-      else if (['endgegner', 'truhe', 'sog', 'wiederkehr', 'fensterwartet', 'sargweg'].includes(e.a)) dazu(P, 'e', [sek(S), e.a]);
+      else if (['endgegner', 'truhe', 'sog', 'wiederkehr', 'sargweg'].includes(e.a)) dazu(P, 'e', [sek(S), e.a]);
       else if (e.a === 'tat') dazu(P, 'e', [sek(S), 'tat', e.id]);
       else if (e.a === 'ansage' && e.was) dazu(P, 'e', [sek(S), e.was]);
       else if (e.a === 'tod' && e.art === 'sarg') dazu(P, 'e', [sek(S), 'sarg zerbrochen']);

@@ -33,7 +33,7 @@
       const d = laenge(o.x - S.x, o.y - S.y);
       if (o.art !== 'fenster') naeher(o, d / (o.art === 'truhe' ? 6 : 5));
       // Zerbrochene Fenster: hinlaufen, solange es ihr gut geht und nichts Besseres nahe liegt. Der Wächter kommt dann von selbst
-      else if (sucht.fenster && !o.ganz && !o.waechter && Nacht.fensterOffen(S) && !S.endgegner && S.leben > S.W.leben * 0.4) naeher(o, 60 + d / 1e4);
+      else if (sucht.fenster && !o.ganz && !o.waechter && !S.endgegner && S.leben > S.W.leben * 0.4) naeher(o, 60 + d / 1e4);
     }
     // Zum Sarg läuft sie hin, solange es ihr gut geht, und bleibt dicht bei ihm
     const s = S.leben > S.W.leben * 0.4 && S.gegner.find(e => e.art === 'sarg'); if (s && laenge(s.x - S.x, s.y - S.y) > 110) naeher(s, 40);
@@ -45,7 +45,7 @@
     return l < 0.05 ? { x: 0, y: 0 } : { x: x / l, y: y / l };
   }
 
-  // Am Fenster entwickelt sie den Zauber mit dem höchsten Rang, in Truhen füllt sie zuerst leere Plätze. Beim Aufstieg weckt sie früh und stärkt sonst am liebsten den Zauber, der schon weit ist. Bei Gleichstand wechselt sie je Nacht
+  // Am Fenster entwickelt sie den Zauber mit dem höchsten Rang, in Truhen setzt sie zuerst dem eine Linse ein, der am weitesten ist und noch keine hat. Beim Aufstieg weckt sie früh und stärkt sonst am liebsten den Zauber, der schon weit ist. Bei Gleichstand wechselt sie je Nacht
   function karte(stand) {
     const S = stand.nacht, glatt = stand.profil.bilanz.naechte % S.wahl.length;
     let best = 0, bw = -1;

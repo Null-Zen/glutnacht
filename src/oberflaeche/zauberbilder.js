@@ -303,7 +303,7 @@
         for (let i = 0; i < w.anzahl; i++) band(M.x, M.y, g + i / w.anzahl * VOLL, p.klein ? 4 : platz + 13, w.radius * (sonne ? 0.8 : 1), sonne ? 7 : 9, sonne ? MITTAG : SONNE, 0.9 * q, false, !p.klein);
       },
       muster(S, p, w, M) {   // Kaleidoskop: Die Scherben fügen sich von innen nach außen und klappen am Ende wieder zu
-        const g = winkel(p, M.a); for (const [a, d, r, k] of Wi.scherben(p, w, g)) { const q = grenze((p.dauer - p.rest) * 6 - k * 0.6) * grenze(p.rest * 5 - (2 - k) * 0.4); if (q <= 0) continue; cx.globalAlpha = q; const s = r / 100 * 1.12; stDreh(raute(SCHERBENFARBE[p.nummer]), M.x + Math.cos(a) * d, M.y + Math.sin(a) * d, a, s, s * (0.2 + 0.8 * q)); }
+        const g = winkel(p, M.a); for (const [a, d, r, k, quer] of Wi.scherben(p, w, g)) { const q = grenze((p.dauer - p.rest) * 6 - k * 0.6) * grenze(p.rest * 5 - (2 - k) * 0.4); if (q <= 0) continue; cx.globalAlpha = q; const s = r / 100 * 1.12; stDreh(raute(SCHERBENFARBE[p.nummer]), M.x + Math.cos(a) * d, M.y + Math.sin(a) * d, a + quer, s, s * (0.2 + 0.8 * q)); }
       },
       zeiger(S, p, w, M) {   // Prisma und Leuchtfeuer: schießt hinaus, steht kurz und erlischt
         const t = p.dauer - p.rest - (1 - M.a) * N.DT, laden = w.laden || 0, q = Math.min(1, p.rest / Math.min(0.22, w.dauer * 0.5));
@@ -461,7 +461,7 @@
         const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), k = w.radius * 1.15 / 100, frei = p.klein ? auftauchen(p, 6) : grenze((Math.hypot(x - M.x, y - M.y) - platz + 4 - k * 100) / 12); if (!frei || !da(x, y, 40)) return;
         cx.globalAlpha = frei; stDreh(kleinesonne(Math.min(4, p.nummer)), x, y, uhr * 4 + p.nummer, k, k);
       },
-      schwert(S, p, w, M, da) { const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), s = w.radius / 19; if (da(x, y, 50)) { cx.globalAlpha = auftauchen(p, 6) * beginnen(p, 12); stDreh(B.schwert, x, y, richtung(p) + 1.571, s, s); } },
+      schwert(S, p, w, M, da) { const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), s = w.radius / 19; if (da(x, y, 70)) { cx.globalAlpha = auftauchen(p, 6) * grenze((Math.hypot(x - M.x, y - M.y) - huellen(S) - 20 * s) / 30); stDreh(B.schwert, x, y, richtung(p) + 1.571, s, s); } },
       hieb(S, p, w, M) {
         const [q, von, bis, um] = schwung(p, M, w), R = w.radius; cx.save(); cx.translate(M.x, M.y); cx.rotate(p.w);
         cx.globalAlpha = 1 - q ** 4; cx.rotate(bis); const s = (R - griff(S, p, R)) / 62; stDreh(B.schwert, R - 32 * s, 0, 1.571, s, s); cx.restore();
@@ -493,11 +493,11 @@
     // ---------- Ereignisse ----------
     const EREIGNIS = {
       kette(e) { const p = e.weg.slice(1).map((z, i) => blitz(e.weg[i], z, 2.2, 10)); dazu(0.24, q => { cx.globalAlpha = 1 - q; p.forEach(blitzen); }); },
-      zack(e) { const p = blitz([e.x, e.y], [e.zx, e.zy], 1.4, 7); dazu(0.14, q => { cx.globalAlpha = 1 - q; blitzen(p); }); },
+      zack(e) { const p = blitz([e.x, e.y], [e.zx, e.zy], e.stark ? 5 : 1.4, e.stark ? 16 : 7); dazu(e.stark ? 0.26 : 0.14, q => { cx.globalAlpha = e.stark ? 1 - q ** 3 : 1 - q; blitzen(p); }); },   // stark: im Auge des Sturms
       donner(e) {
         if (!e.klein) {   // Donnerkeil: Der Keil fährt in den Boden und bricht ihn auf, so weit der Schlag trifft
-          const k = e.r / 100;
-          dazu(0.42, q => { const fall = Math.max(0, 1 - q * 7); cx.globalAlpha = q < 0.6 ? 1 : (1 - q) / 0.4; stDreh(donnerkeil(), e.x, e.y - (80 + fall * 260) * k, 0, k, k); });
+          const k = e.r / 52, a = e.seite * 0.45;   // hoch wie ein Turm und von der Zauberin weg geneigt, damit er sie nicht verdeckt. Der Boden bricht genau so weit, wie der Schlag trifft
+          dazu(0.42, q => { const fall = Math.max(0, 1 - q * 7); cx.globalAlpha = q < 0.6 ? 1 : (1 - q) / 0.4; const d = (80 + fall * 260) * k; stDreh(donnerkeil(), e.x + Math.sin(a) * d, e.y - Math.cos(a) * d, a, k, k); });
           dazu(0.42, q => { if (q > 0.1) flach(keilbruch(), e.x, e.y, e.r * (0.8 + 0.2 * Math.min(1, (q - 0.1) * 8)), e.x, 0.75 * (1 - q * q)); }, true); return;
         }
         const p = blitz([e.x + zufall(-60, 60), e.y - 320], [e.x, e.y], 3.8, 17);   // Donnerschritt: der Blitz und, was er am Boden trifft

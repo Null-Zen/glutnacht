@@ -58,7 +58,8 @@ function bericht(l, voll) {
     aus.push(`Nacht ${n.nr} (${n.f}), Grad ${n.grad}, ${n.aus} nach ${min(n.t)}${n.ab ? ', Protokoll erst ab ' + min(n.ab) : ''}: Stufe ${n.stufe}, besiegt ${n.besiegt}, Anführer ${n.anf}, Gold ${n.gold}, läuft ${n.geht}%`);
     if (n.offen === 'alles') aus.push('  Fenster:  alles offen (Testen)'); else if (mitTaten(n)) aus.push(...taten(n)); else if (Array.isArray(n.offen)) aus.push(`  Fenster:  vorher ${n.offen.join(' und ')} Scherben, diese Nacht ${n.sch}`);   // Scherben gab es von v1.0.118 bis v1.0.124
     // Bis v1.0.87 gingen Zauber von 1 bis 4 und Evolutionen von 4 bis 8, seitdem von 1 bis 5 und von 6 bis 10
-    aus.push(`  Zauber${/^v1\.0\.\d+$/.test(n.f) && +n.f.slice(5) < 88 ? ' (alte Stufen)' : ''}: ` + Object.keys(n.rang).map(id => `${n.form[id]} R${n.rang[id]}${n.linse[id] ? ' [' + n.linse[id] + ']' : ''} ${n.scha[id] || 0} (${jeSekunde(n)[id]}/s)`).join(', '));
+    const fassung = /^v1\.0\.\d+$/.test(n.f) ? +n.f.slice(5) : 999;   // bis 128 gingen Zauber bis Stufe 5 und Evolutionen von 6 bis 10, seitdem Zauber bis 8, und Evolutionen haben keine Stufen
+    aus.push(`  Zauber${fassung < 88 ? ' (alte Stufen)' : fassung < 129 ? ' (Zauber bis 5, Evolutionen bis 10)' : ''}: ` + Object.keys(n.rang).map(id => `${n.form[id]}${fassung > 128 && n.form[id] !== id ? '' : ' R' + n.rang[id]}${n.linse[id] ? ' [' + n.linse[id] + ']' : ''} ${n.scha[id] || 0} (${jeSekunde(n)[id]}/s)`).join(', '));
     if (n.regler) aus.push('  UMGESTELLT: ' + Regler.text(n.regler).join(', '));
     const wann = n.e.filter(e => e[1] === 'regler'); if (wann.length) aus.push('  In der Nacht umgestellt: ' + wann.map(e => min(e[0]) + ' ' + e[2]).join(', '));
     const evo = n.k.filter(k => k[1] === 'f' && k[3] >= 0); if (evo.length) aus.push('  Evolutionen: ' + evo.map(k => min(k[0]) + ' ' + k[2][k[3]]).join(', '));

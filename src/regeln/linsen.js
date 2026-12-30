@@ -8,7 +8,7 @@
   const KREIS = Math.PI * 2, prozent = x => Math.round(x * 100) + '\u00a0%';
   // Pentagramm und Strudel haben eigenen Schaden. Er wächst mit der Stufe so schnell wie die Zauber selbst
   const eigen = (r, W, grund) => grund * Math.pow(1.285, r - 1) * (1 + W.schaden);
-  // Kettenblitz und Sonnenuhr treffen anfangs nur einen oder zwei. Dort wäre das Pentagramm die Pflichtwahl, darum hat es bis Stufe 3 nur halb so viel Schaden, reif den vollen
+  // Kettenblitz und Sonnenuhr treffen anfangs nur einen oder zwei. Dort wäre das Pentagramm die Pflichtwahl, darum hat es bis Stufe 3 nur halb so viel Schaden, ab Stufe 5 den vollen
   const BANN_JUNG = ['kettenblitz', 'sonnenuhr'];
   // Explosion und Funken sind überall gleich stark. Wer sonst nur wenige zugleich trifft, gewönne damit zu viel, bei ihm fallen sie schwächer aus
   const WENIGE = { kettenblitz: 0.3, gewitterwolke: 0.55, eispanzer: 0.5, eisfestung: 0.7, sonnenrad: 0.75, sonnenuhr: 0.6, spiegelsaal: 0.7 };
@@ -41,7 +41,7 @@
     bannlinse: {
       name: 'Bannlinse', text: 'Ein Pentagramm flammt auf, wo der Zauber trifft. Es verletzt alle darin und wirft sie zurück.',
       bei: form => ({ sucht: 'Wo er trifft,', bahn: 'Mitten auf seiner Bahn', rund: 'Unter dir' })[Zb.FORMEN[form].art] + ' flammt immer wieder ein Pentagramm auf. Es verletzt alle darin und wirft sie zurück.',
-      aendern(w, r, W, form) { w.bann = eigen(r, W, 36) * (BANN_JUNG.includes(form) ? Math.min(1, Math.max(0.5, (r - 1) / (Zb.REIF - 1))) : 1); w.bannkreis = Math.max(118 * (1 + W.weite), w[HAELT_FERN[form]] + 40 || 0); w.banntakt = 4.4 * (1 - W.zaubertempo); },
+      aendern(w, r, W, form) { w.bann = eigen(r, W, 36) * (BANN_JUNG.includes(form) ? Math.min(1, Math.max(0.5, (r - 1) / 4)) : 1); w.bannkreis = Math.max(118 * (1 + W.weite), w[HAELT_FERN[form]] + 40 || 0); w.banntakt = 4.4 * (1 - W.zaubertempo); },
       zeilen: w => [['Schaden', f0(w.bann)], ['Umkreis', f0(w.bannkreis)], ['Alle', s(w.banntakt)]]
     },
     strudellinse: {
@@ -197,7 +197,7 @@
   };
   // Die Werte, mit denen ein Geist wirkt: der Grundzauber, kleiner, aber so stark, wie es zur Stufe passt
   function geistwerte(id, rang, W) {
-    const w = Zb.werte(id, Math.min(rang, Zb.REIF), W, null); w.schaden *= 0.8 * Math.pow(1.24, Math.max(0, rang - Zb.REIF)); w.radius *= 0.6; if (w.bogen) w.bogen = 180;
+    const w = Zb.werte(id, Math.min(rang, Zb.REIF), W, null); w.schaden *= 0.8 * Math.pow(1.15, Math.max(0, rang - Zb.REIF)); w.radius *= 0.6; if (w.bogen) w.bogen = 180;
     for (const [k, t] of [['anzahl', 2], ['ziele', 3], ['spruenge', 2]]) if (w[k]) w[k] = Math.ceil(w[k] / t);
     return w;
   }

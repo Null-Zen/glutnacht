@@ -101,7 +101,7 @@ Jede Phase führt genau eine neue Gegnerart ein und verlangt etwas anderes. Jede
 Der Takt dazu:
 
 - **Anführer mit Truhe:** Minute 2, 7, 11,5 und 15,5
-- **Fenster mit Wächter:** Minute 5, 9, 14 und 17. Die ersten drei eröffnen je eine neue Phase
+- **Fenster mit Wächter:** keine festen Zeiten mehr. Eines leuchtet auf, sobald ein Zauber Stufe 8 erreicht hat und eine Linse in ihm steckt, siehe „Warum Evolutionen später kommen“
 - **Ereignisse** (vom Nutzer bestätigt): eines je Phase, ab der zweiten
   - Phase 2, Minute 3,5: immer der Schwarm, damit man ihn kennenlernt
   - Phase 3, Minute 8, und Phase 4, Minute 12,5: ausgelost, nie zweimal dasselbe in einer Nacht
@@ -111,8 +111,19 @@ Der Takt dazu:
 **Drei Ereignisse, jedes verlangt etwas anderes:** Dem Schwarm weicht man aus. Aus der Einkreisung bricht man aus. Zum **Sarg** läuft man hin: Er steht irgendwo im Feld, und Fledermäuse strömen heraus, bis man
 ihn zerbricht. Darin liegt viel Glut. Hingehen oder abwarten ist die Entscheidung, und er kündigt den Vampir an.
 
-**Vier Plätze, vier Truhen, vier Fenster.** Wer bis zum Ende kommt, kann vier Zauber entwickelt haben, jeden mit einer Linse. Dafür braucht es genau 35 Aufstiege: 19, bis vier Zauber reif sind, und
-16 weitere, bis alle vier Evolutionen Stufe 10 haben.
+**Vier Plätze, vier Truhen, vier Fenster.** Wer bis zum Ende kommt, kann vier Zauber entwickelt haben, jeden mit einer Linse. Dafür braucht es 31 der rund 35 Aufstiege.
+
+### Warum Evolutionen später kommen
+
+Einwand des Nutzers (30.12.2026): Die Evolutionen kamen zu früh und fühlten sich nicht an wie Retter in großer Not. Vorher war ein Zauber auf Stufe 5 reif, die Fenster standen in Minute 5, 9, 14 und 17 bereit,
+und die Evolution begann auf Stufe 6 und musste bis 10 noch wachsen.
+
+- **Jetzt:** Zauber gehen bis Stufe 8. Dazu gehört irgendeine Linse. Erst dann leuchtet ein Fenster auf, und die Evolution ist sofort fertig.
+- **Kein Rezept:** In ähnlichen Spielen verlangt eine Evolution oft einen bestimmten zweiten Gegenstand. Das ist schwer zu erreichen, braucht aber eine Übersicht neben dem Spiel, und das gefiel dem Nutzer dort nicht. Hier steht auf der Karte, was noch fehlt.
+- **Nachteile, dem Nutzer genannt:** Evolutionen sind seltener, manche Nacht endet ohne eine. Die Fenster eröffnen keine Phase mehr.
+- **Gemessen mit der Test-KI, zwölf Laufbahnen zu je acht Nächten, geübte Hand:** Die erste Evolution kommt in der Mitte in Minute 6,8 statt 5,7. Ohne eine enden 23 Nächte statt 4.
+- **Die Taten bleiben erreichbar** (geübte Hand, zwölf Laufbahnen zu je 24 Nächten): Flinke Finger gelingt in der Mitte in Nacht 4 (2–6), Weihwasser in Nacht 5 (4–7). Ihre Ziele sind darum unverändert.
+- **Beobachten:** Kommt die erste immer noch zu früh, könnte ein Fenster frühestens ab Minute 8 aufleuchten. Das entscheidet der Nutzer, wenn er gespielt hat.
 
 ### Am Anfang offen
 

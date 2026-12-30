@@ -14,7 +14,7 @@
   const { truhe, schrein, engel, sarg, ...FENSTERLICHT } = G.Grafik.RANDFARBE;   // Farben der Fenster je Element
   const EIS = ['#d9f7ff', '#8fe4ff', '#4fb8f0'], FEUER = ['#ffe08a', '#ff9a2b', '#e8480f', '#ffc53d'], GOLD = ['#ffcf45', '#ffe08a', '#c9762f'], ROT = ['#ff8fa0', '#ff2f4f', '#fff0d8'];
   const SPLITTER = { feuer: FEUER, eis: EIS, blitz: ['#fff6c9', '#b9a0ff', '#8f7bff'], wasser: ['#d9fff6', '#7df0d6', '#1fae94'], licht: ['#fffbe0', '#ffe97a', '#f0a92c'], klinge: ['#f4f8ff', '#a9bbdc', '#ffcf45'], gabe: GOLD };
-  const fensterart = o => o.birgt === 'truhe' ? 'gabe' : o.birgt ? G.Zauber.FORMEN[o.birgt].element : o.element;
+  const fensterart = o => o.birgt ? G.Zauber.FORMEN[o.birgt].element : o.element;
   let cv, cx, px = 2, breit = 428, hoch = 926, zoom = 1, B = {}, fx = [], scherben = [], uhr = 0, beben = 0, schmerz = 0, bereit = false, abgang = null, fall = null, gefallen = null;   // gefallen: der zuletzt besiegte Wächter
   const stick = { an: false, x: 0, y: 0, kx: 0, ky: 0 };
 
@@ -286,8 +286,8 @@
       case 'sog': splitterring(S.x, S.y, 200, ['#7dffcf', '#2fd6a0'], 0.6, 26); return;
       case 'waechter': splitterring(e.x, e.y - 20, 110, ['#8ba0b8', '#50617a', '#ffcf45'], 0.6, 24); splittern(e.x, e.y - 40, ['#8ba0b8', '#50617a', '#5ff0ff'], 14, 170, 8); beben = Math.max(beben, 5); return;
       case 'fensterfrei': {
-        const x = (e.x - S.x) * zoom + breit / 2, y = (e.y - 80 - S.y) * zoom + hoch * MITTE, [zx, zy] = x > 0 && x < breit && y > 0 && y < hoch ? [e.x, e.y - 80] : e.truhe ? [gefallen.x, gefallen.y] : [S.x, S.y - 20];
-        fall = { t: 0, x: gefallen.x, y: gefallen.y, art: gefallen.art, fx: e.x, fy: e.y, zx, zy, element: e.truhe ? 'gabe' : S.orte.find(o => o.art === 'fenster' && o.x === e.x && o.y === e.y).element }; return;
+        const x = (e.x - S.x) * zoom + breit / 2, y = (e.y - 80 - S.y) * zoom + hoch * MITTE, [zx, zy] = x > 0 && x < breit && y > 0 && y < hoch ? [e.x, e.y - 80]  : [S.x, S.y - 20];
+        fall = { t: 0, x: gefallen.x, y: gefallen.y, art: gefallen.art, fx: e.x, fy: e.y, zx, zy, element: S.orte.find(o => o.art === 'fenster' && o.x === e.x && o.y === e.y).element }; return;
       }
       case 'aufstieg': splitterring(S.x, S.y, 110, FEUER, 0.7, 24); return;
     }

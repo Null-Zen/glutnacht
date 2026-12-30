@@ -7,8 +7,9 @@
 - Viele Variationen: Keine Nacht spielt sich wie die letzte.
 - Stetig stärker werden, in der Nacht und über die Nächte hinweg.
 - Auf Weiterentwicklungen arbeitet man hin. Woran, entscheidet der Spieler, was genau er bekommt, auch das Glück.
-- Was sich entwickelt, kommt aus dem Zauber selbst. Nie braucht es dafür einen Gegenstand, eine Linse oder eine zweite Fähigkeit,
-  die man zufällig dabeihaben muss.
+- Was sich entwickelt, kommt aus dem Zauber selbst. Nie braucht es dafür einen bestimmten Gegenstand, eine bestimmte Linse oder eine zweite Fähigkeit, die man zufällig dabeihaben muss.
+  Irgendeine Linse gehört dazu, welche, ist egal (vom Nutzer, 30.12.2026).
+- Nie braucht man eine Liste neben sich (vom Nutzer, 30.12.2026): keine Rezepte. Was einem Zauber zur Evolution noch fehlt, steht unten auf seinen Karten, sonst nichts.
 
 - **Zwölf Zauber, 24 Evolutionen** (`src/regeln/zauber.js`): zwei Zauber je Element, zwei Evolutionen je Zauber, eine davon je Nacht.
   Die Gestalt einer Evolution ist prächtiger als die ihres Zaubers, im Feld, auf der Karte und im Zauberbuch (goldene Zacken).
@@ -25,8 +26,7 @@
   - **Feste Bahn:** ein fester Ablauf, egal wohin sie läuft und wo Gegner stehen. Kein Zauber folgt der Laufrichtung (vom Nutzer, 30.12.2026, vorher taten es
     Geisterklinge, Flutwelle, Tsunami, Sturmflut und Polarlicht). Ein Test prüft es. Zwei Formen:
     - Reihum: jeder Einsatz rückt im Uhrzeigersinn weiter (Muster siehe „Vorhersehbar“). Feuerwalze, Feuersturm, Sonnenuhr, Prisma, Leuchtfeuer, Mondsichel, Mondsplitter.
-    - Feste Richtungen: immer dieselben, zum Beispiel links und rechts, oben und unten oder die Diagonalen. Donnerschritt (vom Nutzer): Jeder Einsatz geht auf die andere Diagonale, ab Stufe 9
-      auf beide zugleich, dafür steigt der Schaden je Schlag bis dahin nur langsam.
+    - Feste Richtungen: immer dieselben, zum Beispiel links und rechts, oben und unten oder die Diagonalen. Donnerschritt (vom Nutzer): Jeder Einsatz geht auf beide Diagonalen zugleich.
       Geisterklinge (vom Nutzer): nur waagerecht, auf Stufe 1 im Wechsel rechts und links, ab Stufe 2 zu beiden Seiten. Nur der allererste Hieb geht zu der Seite, zu der die Zauberin schaut.
       Weitere Klingen durch Volle Hände schlagen nach oben und unten.
       Flutwelle, Tsunami und Sturmflut (Vorschlag, vom Nutzer bestätigt): zwei Wogen im Wechsel waagerecht und senkrecht. Nur waagerecht träfen sie im Hochformat 13 % weniger, nur senkrecht 13 % mehr, dann blieben
@@ -55,7 +55,7 @@
   etwa durch Volle Hände, gehören zum selben Einsatz und ändern den Cooldown nicht.
 - **Zeiten eines Zaubers (vom Nutzer):** Jeder hat bis zu vier, jede mit einer einzigen Quelle.
   - Cooldown (`takt`, auf der Karte „Alle“): von Einsatz zu Einsatz. Er läuft immer ab dem Einsatz, egal wie lange der noch wirkt. Flinke Finger verkürzt ihn, je Rang um 4 % des Grundwerts.
-    Ruhiger Anfang (vom Nutzer): Auf Stufe 1 sind Startzauber deutlich langsamer als am Ende und treffen dafür härter. Die Stufen 2 bis 5 holen Tempo
+    Ruhiger Anfang (vom Nutzer): Auf Stufe 1 sind Startzauber deutlich langsamer als am Ende und treffen dafür härter. Die Stufen danach holen Tempo
     zurück. So spürt man, dass Tempo verdient ist. Schmale Zauber (Mondsichel) brauchen dafür mehr Fläche, denn am Anfang tötet jeder Treffer ohnehin.
     Zauber ruhen nie (vom Nutzer): Sie wirken im Cooldown weiter, auch wenn kein Gegner da ist, das macht den Reiz solcher Spiele aus. Nur die Art
     „Sucht Gegner“ ist ausgenommen, sie wartet auf ein Ziel in Reichweite. Für den Strudel der Strudellinse gilt dasselbe wie für seinen Zauber.
@@ -100,34 +100,35 @@
   bleibt sie darin. In Truhen liegen nur Linsen, die offen sind. Linsen gibt es nie für Gold.
 - **Keine Linse darf zur Pflichtwahl werden (vom Nutzer).** Bei jeder neuen oder geänderten Linse über alle Zauber und Stufen vergleichen.
   Die Berstlinse zündet höchstens einmal je Sekunde, und eine Explosion löst keine weitere aus (vom Nutzer). Wo ein Zauber sonst nur wenige zugleich trifft, ist sie
-  schwächer (`WENIGE`), ebenso die Funken der Glutlinse. Für die Linsen mit eigenem Takt gilt dasselbe (`RUHIG`). Aus demselben Grund ist das Pentagramm der Bannlinse bei Kettenblitz und Sonnenuhr schwächer, bis sie reif sind (`BANN_JUNG`). Die Siegellinse ist ihr Gegenstück: stark gegen einen, wenig gegen viele.
+  schwächer (`WENIGE`), ebenso die Funken der Glutlinse. Für die Linsen mit eigenem Takt gilt dasselbe (`RUHIG`). Aus demselben Grund ist das Pentagramm der Bannlinse bei Kettenblitz und Sonnenuhr auf den ersten Stufen schwächer (`BANN_JUNG`). Die Siegellinse ist ihr Gegenstück: stark gegen einen, wenig gegen viele.
 - **Glutlinse:** Aufgehobene Glut steckt als Funke im Zauber (`S.ladung`), höchstens zwölf. Erst wenn er trifft, springen alle los, höchstens einmal je Sekunde.
   Sie lässt sich nur in ganzen Nächten beurteilen: Mit sechs Zaubern hebt man rund 430 Glut in der Minute auf, mit einem allein nur ein Sechstel davon.
 - **Vergeltungslinse (vom Nutzer):** Sie hilft nicht dauernd, sondern rettet in der Not. Unter der Hälfte des Lebens (`NOT`) trägt die Zauberin eine Rüstung aus rotem Glas,
   und was sie einsteckt, löst eine Welle aus. Rüstung und Welle gibt es nur einmal, egal wie viele dieser Linsen da sind. Gegner fliehen nie vor ihr, das hat er abgelehnt.
   Im Spiel heißt der Talentschaden der Dornenhaut „Dornen“, im Code weiter `vergeltung`.
-- **Stufen (vom Nutzer):** Ein Zauber geht von Stufe 1 bis 5, dann ist er reif. Seine Evolution beginnt auf Stufe 6 und geht bis 10 (`REIF`, `HOECHSTRANG`).
+- **Stufen (vom Nutzer, 30.12.2026, vorher 5 und danach Evolutionen von 6 bis 10):** Ein Zauber geht von Stufe 1 bis 8 (`REIF`). Steht er dort und steckt irgendeine Linse darin, leuchtet ein Fenster für seine Evolution auf.
+  Die Evolution ist sofort fertig und hat keine Stufen, innen zählt sie als Rang 10 (`HOECHSTRANG`). So kommt sie später, muss erkämpft werden und fühlt sich wie die Rettung in großer Not an.
   Im Spiel heißt es Stufe, im Code `rang` und `raenge`, denn `stufe` ist dort die Zahl der Aufstiege. Nur Talente haben auch im Spiel Ränge.
-  Keine Evolution darf auf Stufe 6 schwächer sein als ihr Zauber auf Stufe 5, ein Test prüft das.
+  Jede Evolution ist deutlich mächtiger und prächtiger als ihr Zauber auf Stufe 8 (vom Nutzer). Im Zweifel nimmt man den Zauber optisch zurück, nicht die Evolution. Ausreißer unter den Evolutionen darf man heben.
+  Ein Test verlangt mindestens ein Fünftel mehr Schaden in der Menge.
 - **Plätze:** Vier in Level 1, fünf in Level 2, sechs in Level 3 (`plaetze` in `src/regeln/heldin.js`). Die Nacht beginnt immer mit vier. Darf es mehr geben, öffnen der zweite und der dritte
   besiegte Anführer je einen weiteren. Was erst dann erwacht, beginnt auf Stufe 2 oder 3.
 - **Drei Quellen, klar getrennt** (`src/regeln/karten.js`): Der Aufstieg weckt Zauber und hebt sie um eine Stufe. Truhen der Anführer geben Linsen.
-  Fenster geben Evolutionen. Beim Aufstieg weckt mindestens eine Karte etwas Neues, solange ein Platz frei ist, und eine stärkt einen der
+  Fenster geben Evolutionen, und es braucht dafür alle drei. Beim Aufstieg weckt mindestens eine Karte etwas Neues, solange ein Platz frei ist, und eine stärkt einen der
   beiden Zauber, die am weitesten sind. In einer Truhe liegen drei verschiedene Linsen.
 - **Eine Nacht** dauert in jedem Level 20 Minuten (vom Nutzer), dann kommt der Endgegner (`src/regeln/regie.js`). Der ganze Plan mit seinen Gründen steht in `PROGRESSION.md`.
   - Fünf deutlich verschiedene Phasen (`PHASEN`) ab Minute 0, 2, 5, 9 und 14: Stille, Jagd, Gedränge, Dornen, letzte Stunde. Jede bringt genau eine neue Gegnerart und dauert länger als die vorige.
     Mit jeder Phase wird es kurz leerer, dann voller als zuvor (`DICHTE`). Eine Glocke und anderes Licht zeigen den Wechsel, kein Text, keine Pause.
   - Die erste Minute ist ruhig (vom Nutzer): Höchstens 8 Gegner zu Beginn, damit Zeit bleibt, sich hinzustellen und Glut zu sammeln.
-  - Der Takt (`REGIE`): Anführer mit Truhe in Minute 2, 7, 11,5 und 15,5. Zerbrochene Fenster in Minute 5, 9, 14 und 17.
-  - Mit einem reifen Zauber erwacht am Fenster ein Wächter, jeder stärker als der letzte. Er
+  - Der Takt (`REGIE`): Anführer mit Truhe in Minute 2, 7, 11,5 und 15,5. Zerbrochene Fenster haben keine festen Zeiten (vom Nutzer, 30.12.2026).
+  - Ein Fenster leuchtet auf, sobald ein Zauber Stufe 8 und eine Linse hat (`fensterWachen`), immer nur eines, in der Farbe des Zaubers. Kommt sie näher, erwacht dort ein Wächter, jeder stärker als der letzte. Er
     verfolgt die Zauberin wie ein Anführer und kehrt nie zurück. Solange er wach ist, kommt nur halb so viel Nachschub (`WACHE`, vom Nutzer freigegeben), er selbst wird nicht schwächer.
-    Ist er besiegt, setzt sich das Fenster zusammen, und man wählt: beide Evolutionen eines reifen Zaubers, dazu eine eines zweiten. Ohne reifen Zauber wartet es. Fenster verfallen nie, sie rücken nach. Kann
-    sich nichts mehr entwickeln, bleibt eine Truhe.
+    Ist er besiegt, setzt sich das Fenster zusammen, und man wählt: beide Evolutionen eines reifen Zaubers, dazu eine eines zweiten. Ist danach noch einer reif, leuchtet gleich das nächste auf. Fenster verfallen nie, sie rücken nach.
   - Ein Ereignis je Phase ab der zweiten (vom Nutzer): in Minute 3,5 der Schwarm, in Minute 18,5 die Einkreisung, in Minute 8 und 12,5 ausgelost, nie zweimal dasselbe in einer Nacht. Jedes verlangt etwas anderes:
     - Schwarm: ausweichen.
     - Einkreisung: ausbrechen. Ein dichter Kreis aus Gargoyles zieht sich langsam zu. Sie lassen sich als einzige Gegner nicht beiseiteschieben. Ist die Zauberin draußen oder der Kreis eng, löst er sich auf.
     - Sarg: hinlaufen. Fledermäuse strömen heraus, bis man ihn zerbricht. Darin liegt viel Glut. Er verschwindet nach 45 Sekunden von selbst.
-  - Der nächste Aufstieg kostet immer 24 Glut mehr als der vorige (`bedarf` in `src/regeln/funde.js`). Eine volle Nacht bringt rund 35 Aufstiege, genau genug für vier Zauber mit Evolution auf Stufe 10.
+  - Der nächste Aufstieg kostet immer 24 Glut mehr als der vorige (`bedarf` in `src/regeln/funde.js`). Eine volle Nacht bringt rund 35 Aufstiege. 31 braucht es, um vier Zauber zu wecken und auf Stufe 8 zu bringen.
   - Solange ein Wächter zerspringt und solange nach der Wahl einer Evolution die Rosette blüht, steht das Spiel still. Die Verwandlung wirft alle ringsum zurück und schützt die Zauberin kurz.
 - **Scheitern gehört dazu (vom Nutzer, 30.12.2026):** Den Endgegner eines neuen Levels erreicht auch ein geübter Spieler in den ersten Nächten nicht. Es ist kein Spiel für Gelegenheitsspieler, muss aber nicht extrem hart sein.
   - Richtwerte für Level 1 (vom Nutzer bestätigt, 30.12.2026), aus einer Recherche in ähnlichen Spielen (`PROGRESSION.md`): Die ersten Nächte enden nach 3 bis 8 Minuten. Den Endgegner erreicht man nach etwa zwei bis drei Spielstunden, besiegt ist er nach etwa drei bis fünf.
@@ -172,24 +173,24 @@
   - Licht: Die Sonnenuhr reicht weit und rückt Schlag auf Schlag weiter, das Sonnenrad ist nah und dreht sich. Beide gehen an und aus.
     Die Sonnenuhr schießt Salven kleiner Sonnen, keine Strahlen, sonst ist sie ihren Evolutionen zu ähnlich (vom Nutzer). Eine Salve beginnt genau auf ihrer Stunde,
     jede Sonne fliegt 6 Grad weiter im Uhrzeigersinn und bis zum Bildrand. Die Dauer bestimmt, wie viele Sonnen eine Salve hat (`SALVE` je Sekunde), ein Rest geht
-    in die nächste über. Auf Stufe 1 ist es eine einzige Sonne, auf Stufe 5 sind es zweimal fünf (vom Nutzer). Eine Sonne erlischt am ersten Gegner, ab Stufe 3 durchschlägt sie einen, ab Stufe 5 zwei (`durch`).
+    in die nächste über. Auf Stufe 1 ist es eine einzige Sonne, auf Stufe 5 sind es zweimal fünf (vom Nutzer), auf Stufe 8 zweimal sieben. Eine Sonne erlischt am ersten Gegner, ab Stufe 3 durchschlägt sie einen, ab Stufe 5 zwei, ab Stufe 7 drei (`durch`).
     Sie bleibt auf den zwölf Stunden: Fünf Sonnen zu 6 Grad füllen genau den Weg bis zur nächsten Stunde, bei größeren Sprüngen blieben Lücken.
     Auch die Strahlen des Prismas stehen immer genau auf einer der zwölf Stunden, auch mit Talenten, und reichen bis zum Bildrand.
     Es ist ein Leuchtturm (vom Nutzer): von Anfang an zwei Lichtkegel einander gegenüber, die pulsieren. Mehr Kegel gibt es wenn möglich nur im
     Doppelpack, `anzahl` zählt deshalb Paare. Zwei Kegel springen um 45 Grad, vier wechseln zwischen + und ×, sechs springen um 30 Grad in die Lücken (vom Nutzer).
     Die Kegel reichen bis zum Bildrand, und ihr Schaden ist überall genau so breit wie ihr Bild (`kegel`).
     Nur ganz innen trifft er schon unsichtbar: Die Linsen stehen außerhalb der Hüllen des Eispanzers (vom Nutzer), auch bei drei Schichten, und des Lebensbalkens.
-    Alle drei teilen sich einen Zeitplan (vom Nutzer): Eine Runde dauert 12 Sekunden, ab Stufe 2 10,8, ab Stufe 7 9,6 und ab Stufe 9 8,4. Das Leuchtfeuer schlägt alle zwei Stunden. Schneller kommt man
-    mit dem Hinstellen nicht hinterher (vom Nutzer, vorher 6,8 bis 4,4). Die Evolutionen beginnen so
-    schnell, wie die Sonnenuhr aufhört, und Talente und Linsen treffen alle gleich. Neue Werte immer als ganze Spielschritte je Stunde (`jeStunde`).
+    Alle drei teilen sich einen Zeitplan (vom Nutzer): Eine Runde dauert 12 Sekunden, ab Stufe 2 10,8, bei den Evolutionen 8,4. Das Leuchtfeuer schlägt alle zwei Stunden. Schneller kommt man
+    mit dem Hinstellen nicht hinterher (vom Nutzer, vorher 6,8 bis 4,4). Talente und Linsen treffen alle gleich. Neue Werte immer als ganze Spielschritte je Stunde (`jeStunde`).
   - Umlauf (vom Nutzer): Ähnliche Zauber, deren begrenzte Schadensflächen sich um die Zauberin drehen, drehen sich vergleichbar schnell. Das macht
-    es leichter, sich richtig hinzustellen. Andere Themen dürfen ein anderes Tempo haben, wenn es zu ihnen passt. Eine Runde dauert: Sonnenuhr und ihre
-    Evolutionen 12 bis 8,4 Sekunden, Räder aus Licht und der Flammenkreis 5 (`RAD`), kreisende Klingen 4 (`SCHNITT`), die Gewitterwolke 9.
+    es leichter, sich richtig hinzustellen. Andere Themen dürfen ein anderes Tempo haben, wenn es zu ihnen passt. Eine Runde dauert: Sonnenuhr 12 und 10,8
+    Sekunden, ihre Evolutionen 8,4, Räder aus Licht und der Flammenkreis 5 (`RAD`), kreisende Klingen 4 (`SCHNITT`), die Gewitterwolke 9.
     Langsamer als 4 Sekunden bekommen die Klingen zu große Lücken.
     Bei jedem neuen oder geänderten Zauber die Umlaufzeit im laufenden Spiel nachmessen.
   - Vorhersehbar (vom Nutzer): Bei Zaubern mit fester Bahn lässt sich einschätzen, wohin der nächste Einsatz geht, auch mit Talenten. Darum rückt die Richtung
     mit jedem Wurf weiter, nie mit der Zeit, und immer zur nächsten Stelle im Uhrzeigersinn. Jeder Zauber merkt sich, wohin sein nächster Einsatz geht (`S.stelle`), und macht nach jeder neuen Stufe und
     Evolution dort weiter (vom Nutzer, 30.12.2026). Passt die Stelle nicht ins neue Muster, gilt die nächstgelegene, höchstens einen halben Schritt daneben. Schließen sich die Wogen zum Ring, geht dabei immer eine nach oben.
+    Die Linse einer Woge wirkt immer gleich weit draußen und noch im Bild, auch wenn die Woge weiter rollt (`BRICHT`).
     Ein Test prüft das für alle Stufen und Evolutionen. Dafür gibt es zwei Muster,
     und bei jedem Zauber wird einzeln entschieden, welches passt (vom Nutzer). Keines ist die Vorgabe, die Wahl steht mit ihrem Grund hier:
     - Uhrzeit (`STUNDE`): jeder Einsatz eine Stunde weiter, 30 Grad. Passt, wenn ein Zauber selbst streut oder den Kreis lückenlos nacheinander abgehen soll.
@@ -201,8 +202,9 @@
     Mit jeder Anzahl und jedem Tempo prüfen.
     Die Splitter des Eispanzers und seiner Evolutionen drehen sich gar nicht (vom Nutzer): immer dieselben Richtungen, der erste nach oben. Auf Stufe 1 sind es oben, rechts, unten und links.
     Im Spiegelsaal laufen sie mit der Zauberin mit, wie die Spiegel (vom Nutzer). Das Kaleidoskop ist nicht durchscheinend (vom Nutzer). Jedes seiner Muster beginnt in derselben Stellung (Vorschlag, vom Nutzer bestätigt).
+    Alle vier bestehen aus denselben Rauten, kleine Unterschiede in der Größe sind in Ordnung, und keine zwei sind gleich, auch nicht gedreht oder gespiegelt (vom Nutzer, 30.12.2026). Das cremefarbene ist die Blüte im Kranz, vom Nutzer ausgesucht.
   - Klinge: Geisterklinge nah, Mondsichel fern. Die Geisterklinge hat ohne Talent höchstens zwei Klingen (vom Nutzer). Dafür wachsen ihr Bogen
-    (`bogen` in Grad), ihre Größe und mit dem Bogen die Dauer des Schwungs, bis beide auf Stufe 5 zusammen den ganzen Kreis abdecken.
+    (`bogen` in Grad), ihre Größe und mit dem Bogen die Dauer des Schwungs, bis beide ab Stufe 5 zusammen den ganzen Kreis abdecken.
     Einen Kranz um sie hat nur die Klingenmühle, der Klingensturm schießt geradeaus.
 - **Entdecken:** Eine Evolution gilt als entdeckt, sobald man sie einmal gewählt hat. Man braucht das nicht, um sie wieder zu bekommen, es
   füllt das Zauberbuch und zählt für eine Tat am großen Fenster, Gold gibt es dafür keines. Unentdeckte liegen etwas öfter auf den Karten. Lager und Pause verraten sie nicht. Im Lager
@@ -216,13 +218,13 @@
   - Glut gibt nur Erfahrung, die Farbe löst nichts weiter aus. Auch für die Glutlinse zählt ein roter Stein wie jeder andere.
   - Ein Test rechnet über ganze Nächte nach, dass nichts verloren geht und nichts doppelt zählt.
 - **Was eine Stufe bringt (vom Nutzer):**
-  - Nie zwei Stufen hintereinander, die nur den Schaden erhöhen. Eine einzelne ist in Ordnung.
+  - Nie zwei Stufen hintereinander, die nur den Schaden erhöhen. Eine einzelne ist in Ordnung, bei den Stufen 6 bis 8 auch öfter (vom Nutzer, 30.12.2026). Sichtbares ist trotzdem immer besser. Ein Test prüft es.
   - Sichtbar ändert sich ein Zauber dort, wo es zum Thema oder zur Mechanik passt, nicht nach festem Plan. Das darf schon auf Stufe 2 sein, wie bei der
     Peitsche in Vampire Survivors, aus der da zwei werden.
   - Stufe 1 zeigt so wenig wie möglich (vom Nutzer): eine Sonne, ein Strahl, eine Wolke mit wenigen Blitzen, vier Splitter, ein Kettenblitz für zwei Gegner. Bis Stufe 5 wächst
-    der Zauber sichtbar. Ausgleichen soll das zuerst der Schaden, die Fläche nur, wenn es nicht reicht. Was nur in eine Richtung wirkt, muss dabei von selbst
+    der Zauber deutlich sichtbar, danach verhaltener, damit die Evolution sich abhebt. Ausgleichen soll das zuerst der Schaden, die Fläche nur, wenn es nicht reicht. Was nur in eine Richtung wirkt, muss dabei von selbst
     reihum gehen oder die Seite wechseln, sonst trifft es auf der Flucht nichts. Ausnahme: Die Flutwelle beginnt mit zwei Wogen, dafür schwächeren (Vorschlag, vom Nutzer bestätigt).
-  - Stufe 10 ist das Ziel, auf das man hinarbeitet. Sie bringt nie nur Schaden.
+  - Das Ziel, auf das man hinarbeitet, ist die Evolution.
 - Keine Stufe, keine Linse und kein Talent darf wirkungslos sein.
 - **Talente** sind das einzige, was dauerhaft stärker macht: passiv, für Gold, jedes für sich, jederzeit kostenlos
   zurückzusetzen. In der Nacht geben Karten nur Zauber und Linsen.
@@ -273,7 +275,7 @@ Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen
 - **Seite „Zauber“ (vom Nutzer):** Oben zwei Felder, links Zauber, rechts Linsen, jedes mit eigener Seite. Die Seiten im Lager nutzen den Platz bis oben, beginnen aber
   auf dem Home-Bildschirm erst unter der Unschärfe, die iOS dort zeichnet (`--lager` in `src/stil/spiel.css`): Auf dem iPhone 13 Pro Max ist erst ab Punkt 82 alles scharf. Im Browser sieht man sie nicht, darum bei jeder neuen Seite nachrechnen.
 - **Anzeige in der Nacht (vom Nutzer):** Oben stehen die Aufstiege als bloße Zahl vor dem Glutbalken, darunter die wachen Zauber (`leiste` in `src/oberflaeche/masken.js`)
-  mit fünf Kästchen für die Stufe, die sich nach der Evolution noch einmal in Gold füllen, daneben Zeit und Gold. Die Besiegten zählt erst der Endbildschirm.
+  mit acht Kästchen für die Stufe, daneben Zeit und Gold. Sind alle voll und steckt eine Linse darin, werden sie weiß, nach der Evolution ein goldener Streifen. Die Besiegten zählt erst der Endbildschirm.
 - Zum Spiel gehört eine **Regelübersicht**. Ändern sich Regeln, ändert sie sich mit.
 - **Automatische Tests:** Regeln per Simulation vieler Nächte, Oberfläche per Finger-Wischen
   einer ganzen Nacht. Nach jeder Änderung laufen sie (`npm test`). Sie laufen auch in GitHub

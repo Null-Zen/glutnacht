@@ -72,10 +72,10 @@
   }
 
   // ---------- Wählen ----------
-  // Stufen, Evolutionen und Linsen, wie sie nach Wahl der Karte wären. Das Fenster hebt den Zauber zugleich auf die erste Stufe seiner Evolution
+  // Stufen, Evolutionen und Linsen, wie sie nach Wahl der Karte wären. Eine Evolution ist sofort fertig
   function mitKarte(S, id) {
     const k = karteLesen(id), n = {}; for (const f of ['raenge', 'evo', 'linse']) n[f] = Object.assign({}, S[f]);
-    if (k.art === 'rang') n.raenge[id] = n.raenge[id] ? n.raenge[id] + 1 : beginnrang(S); else if (k.art === 'evo') { n.evo[k.von] = id; n.raenge[k.von] = Zauber.REIF + 1; } else if (k.art === 'linse') n.linse[k.von] = k.id;
+    if (k.art === 'rang') n.raenge[id] = n.raenge[id] ? n.raenge[id] + 1 : beginnrang(S); else if (k.art === 'evo') { n.evo[k.von] = id; n.raenge[k.von] = Zauber.HOECHSTRANG; } else if (k.art === 'linse') n.linse[k.von] = k.id;
     return n;
   }
   // Für die Oberfläche: Werte des Zaubers vor und nach der Wahl. vorher ist null, wenn er noch schläft

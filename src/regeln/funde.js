@@ -12,7 +12,7 @@
   const FUNDARTEN = ['glut', 'gold', 'trank', 'sog', 'seele'];   // seele: nur mit der Erntelinse, von nennt ihren Zauber
   const FUNDE = { gold: 0.0125, trank: 0.0055, sog: 0.001 };   // Chance je besiegtem Gegner
   const ERSTES = 40;         // der wievielte Gegner sicher Gold fallen lässt, damit keine Nacht leer ausgeht
-  // So viel Glut braucht der nächste Aufstieg: Jeder kostet 24 mehr als der vorige. In 20 Minuten werden daraus etwa 35, genau so viele brauchen vier Zauber bis Stufe 10
+  // So viel Glut braucht der nächste Aufstieg: Jeder kostet 24 mehr als der vorige. In 20 Minuten werden daraus etwa 35, vier Zauber brauchen 31 bis Stufe 8
   const AUFSTIEG = { erster: 4, mehr: 24 }, bedarf = stufe => AUFSTIEG.erster + AUFSTIEG.mehr * (stufe - 1);
 
   // ---------- Glut ----------

@@ -5,7 +5,7 @@ const { Stand, Nacht: N, Zauber: Zb, Zufall: Z } = G;
 // Ein Stand mitten in einer belebten Nacht
 function voll() {
   const s = allesOffen(4), P = s.profil; P.gold = 77; P.talente = { leben: 2 }; P.entdeckt.donnerkeil = true;
-  const S = N.neu(s, 5, 'kettenblitz'); Object.assign(S, { raenge: { kettenblitz: 3, frostwelle: 6, feuerball: 7 }, evo: { frostwelle: 'scherbenfrost', feuerball: 'sternenfall' }, linse: { feuerball: 'strudellinse', kettenblitz: 'bannlinse' } }); S.zeit = 30 * 60 * 3; S.regie.i = 3; N.werteNeu(s);
+  const S = N.neu(s, 5, 'kettenblitz'); Object.assign(S, { raenge: { kettenblitz: 3, frostwelle: Zb.HOECHSTRANG, feuerball: Zb.HOECHSTRANG }, evo: { frostwelle: 'scherbenfrost', feuerball: 'sternenfall' }, linse: { feuerball: 'strudellinse', kettenblitz: 'bannlinse' } }); S.zeit = 30 * 60 * 3; S.regie.i = 3; N.werteNeu(s);
   const w = zufallslauf(3); for (let i = 0; i < 2500; i++) { if (S.phase === 'karten') N.waehlen(s, 0); else { N.schritt(s, w()); S.leben = Math.max(50, S.leben); } }
   return s;
 }
@@ -60,11 +60,8 @@ test('Version 38: Aus Scherben werden Taten. Was frei war, bleibt frei, Gezählt
   for (const scherben of [undefined, null, 5, { da: 3 }, { da: ['x', null] }]) assert.deepEqual(Fo.fertig(alt({ scherben, bilanz: null }).stand.profil), [], JSON.stringify(scherben));
   assert.deepEqual([alt({}, { nacht: { v: 5, zeit: 900 } }).meldung, alt({}, { nacht: { v: 5 } }).stand.nacht], ['nacht', null]); assert.ok(alt({}, { beiseite: { alles: true, gold: 7, scherben: { da: [0, 0] } } }).stand.beiseite.alles);
 });
-test('Version 39: Zauber merken sich, wohin ihr nächster Einsatz geht. Eine Nacht aus der Zeit davor geht weiter', () => {
-  const alt = kopie(); alt.version = 39; delete alt.nacht.stelle; const r = Stand.lesen(JSON.stringify(alt), 1); assert.equal(r.meldung, ''); assert.deepEqual(r.stand.nacht.stelle, {}); N.schritt(r.stand, { x: 0, y: 0 }); assert.equal(Stand.lesen(JSON.stringify({ version: 39, profil: {}, nacht: null }), 1).meldung, '');
-});
-test('Version 40: Ein Vampir, der sich gerade duckte, holt neu aus. Seine Richtung stand damals noch nicht fest', () => {
-  const alt = kopie(); alt.version = 40; Object.assign(alt.nacht.gegner[0], { art: 'vampir', elite: 'flink', z: 1, t: 0.3 }); const r = Stand.lesen(JSON.stringify(alt), 1); assert.equal(r.meldung, ''); const v = r.stand.nacht.gegner.find(x => x.art === 'vampir' && x.elite); assert.equal(v.z, 0); assert.equal(v.t, 0);
+test('Version 39 bis 41: Das Profil geht unverändert weiter. Eine Nacht, in der Zauber nur bis Stufe 5 gingen, endet, und das Spiel sagt es', () => {
+  for (const version of [39, 40, 41]) { const alt = kopie(); alt.version = version; alt.nacht.v = 6; const r = Stand.lesen(JSON.stringify(alt), 1); assert.equal(r.meldung, 'nacht'); assert.equal(r.stand.nacht, null); assert.deepEqual(r.stand.profil, kopie().profil); alt.nacht = null; assert.equal(Stand.lesen(JSON.stringify(alt), 1).meldung, ''); }
 });
 test('Wirkungen merken sich je Gegner eine Sperre. Fehlt sie, geht es weiter, Unsinn verwirft die Nacht', () => {
   const lesen = bis => { const s = allesOffen(4); N.neu(s, 1, 'weihwasser'); const p = { art: 'becken', id: 'weihwasser', x: 0, y: 0, ax: 0, ay: 0, rest: 2, dauer: 2, t: 0.1, warte: 0 }; if (bis !== undefined) p.bis = bis; s.nacht.wirkungen = [p]; return Stand.lesen(Stand.schreiben(s), 1); };
@@ -77,7 +74,7 @@ test('Eine unpassende Nacht wird verworfen, der Rest bleibt', () => {
     weit: n => { n.x = 1e99; }, weiterGegner: n => { n.gegner[0].y = -1e30; }, riesig: n => { n.wirkungen = [{ art: 'feld', id: 'feuerball', x: 0, y: 0, r: 1e9, rest: 1, t: 0, warte: 0 }]; },
     letzter: n => { n.letzter = 'toString::nah'; }, erlitten: n => { n.erlitten = { 'daemon::nah': { n: 1 } }; }, quelle: n => { n.erlitten = { fremd: { n: 1, summe: 1, max: 1 } }; }, dorn: n => { n.feind = [{ x: 0, y: 0, von: 'x' }]; },
     erfahrung: n => { n.erf = 1e99; }, zeit: n => { n.zeit = 1e99; }, welle: n => { n.regie.naechste = -1e99; }, regie: n => { delete n.regie; }, offen: n => { n.offen = 1e9; }, truhen: n => { n.truhen = 1e9; },
-    keinRang: n => { n.raenge = {}; }, fremderZauber: n => { n.raenge.funken = 1; }, hoherRang: n => { n.raenge.kettenblitz = Zb.REIF + 1; }, evoZuTief: n => { const id = Object.keys(n.evo)[0]; n.raenge[id] = Zb.REIF; }, evoZuHoch: n => { const id = Object.keys(n.evo)[0]; n.raenge[id] = Zb.HOECHSTRANG + 1; }, krummerRang: n => { n.raenge.feuerball = 1.5; }, zuViele: n => { Object.assign(n.raenge, Object.fromEntries(Zb.LISTE.map(id => [id, 1]))); },
+    keinRang: n => { n.raenge = {}; }, fremderZauber: n => { n.raenge.funken = 1; }, hoherRang: n => { n.raenge.kettenblitz = Zb.REIF + 1; }, evoZuTief: n => { const id = Object.keys(n.evo)[0]; n.raenge[id] = Zb.HOECHSTRANG - 1; }, evoZuHoch: n => { const id = Object.keys(n.evo)[0]; n.raenge[id] = Zb.HOECHSTRANG + 1; }, krummerRang: n => { n.raenge.feuerball = 1.5; }, zuViele: n => { Object.assign(n.raenge, Object.fromEntries(Zb.LISTE.map(id => [id, 1]))); },
     falscheEvo: n => { n.evo.kettenblitz = 'sternenfall'; }, evoGeerbt: n => { n.evo = { kettenblitz: 'toString' }; }, evoSchlaeft: n => { n.evo[schlaeft] = Zb.ZAUBER[schlaeft].evolutionen[0]; }, zauberAlsEvo: n => { n.evo.frostwelle = 'eispanzer'; },
     fremdeLinse: n => { n.linse.feuerball = 'sprunglinse'; }, zweiLinsen: n => { n.linse.feuerball = ['bannlinse', 'strudellinse']; }, linseSchlaeft: n => { n.linse[schlaeft] = 'bannlinse'; }, alteFassung: n => { n.v = 3; }, seelen: n => { n.seelen = { feuerball: 'x' }; }, ladung: n => { n.ladung = { feuerball: 1.5 }; }, fremderTakt: n => { n.takt['bann:toString'] = 1; },
     siegel: n => { n.gegner[0].siegel = { feuerball: 'x' }; }, siegelFremd: n => { n.gegner[0].siegel = { [schlaeft]: [1, 5] }; }, siegelVoll: n => { n.gegner[0].siegel = { feuerball: [5, 5] }; }, siegelSchaden: n => { n.gegner[0].siegel = { feuerball: [1, null] }; },
@@ -90,7 +87,7 @@ test('Eine unpassende Nacht wird verworfen, der Rest bleibt', () => {
 });
 
 test('Die violetten Treffer des Prismas überstehen das Speichern, Unsinn verwirft die Nacht', () => {
-  const s = allesOffen(4), S = N.neu(s, 1, 'sonnenuhr'); Object.assign(S, { raenge: { sonnenuhr: 8 }, evo: { sonnenuhr: 'prisma' }, violett: 2 }); const r = Stand.lesen(Stand.schreiben(s), 1); assert.equal(r.meldung, ''); assert.equal(r.stand.nacht.violett, 2);
+  const s = allesOffen(4), S = N.neu(s, 1, 'sonnenuhr'); Object.assign(S, { raenge: { sonnenuhr: Zb.HOECHSTRANG }, evo: { sonnenuhr: 'prisma' }, violett: 2 }); const r = Stand.lesen(Stand.schreiben(s), 1); assert.equal(r.meldung, ''); assert.equal(r.stand.nacht.violett, 2);
   for (const x of ['3', -1, 1.5, null]) { const t = JSON.parse(Stand.schreiben(r.stand)); t.nacht.violett = x; assert.equal(Stand.lesen(JSON.stringify(t), 1).stand.nacht, null, String(x)); }
 });
 test('Siegel überstehen das Speichern, auch mit sehr viel Schaden', () => {
@@ -103,8 +100,8 @@ test('Unsinnige Talente, Evolutionen und Zahlen fliegen raus', () => {
 });
 
 test('Karten und Truhen überstehen das Speichern', () => {
-  const orte = [{ art: 'fenster', x: 0, y: 0, nr: 1, element: 'eis', birgt: '', waechter: 0, ganz: true, nah: true }];
-  for (const [aus, wahl] of [['aufstieg', ['feuerball', 'weihwasser', '*gold']], ['truhe', ['bannlinse:kettenblitz', '*sog']], ['fenster', ['donnerkeil', 'donnerschritt']]]) { const o = kopie(); Object.assign(o.nacht, { phase: 'karten', wahl, aus, orte, truhen: aus === 'truhe' ? 1 : 0, offen: aus === 'aufstieg' ? 1 : 0 }); if (aus !== 'fenster') o.nacht.orte = []; o.nacht.raenge.kettenblitz = 4; const { stand, meldung } = Stand.lesen(JSON.stringify(o), 1); assert.equal(meldung, ''); assert.deepEqual(stand.nacht.wahl, wahl); assert.ok(N.waehlen(stand, 0)); assert.equal(stand.nacht.phase, 'lauf'); }
+  const orte = [{ art: 'fenster', x: 0, y: 0, nr: 1, element: 'eis', birgt: '', waechter: 0, ganz: true }];
+  for (const [aus, wahl] of [['aufstieg', ['feuerball', 'weihwasser', '*gold']], ['truhe', ['bannlinse:kettenblitz', '*sog']], ['fenster', ['donnerkeil', 'donnerschritt']]]) { const o = kopie(); Object.assign(o.nacht, { phase: 'karten', wahl, aus, orte, truhen: aus === 'truhe' ? 1 : 0, offen: aus === 'aufstieg' ? 1 : 0 }); if (aus !== 'fenster') o.nacht.orte = []; o.nacht.raenge.kettenblitz = aus === 'fenster' ? Zb.REIF : 4; const { stand, meldung } = Stand.lesen(JSON.stringify(o), 1); assert.equal(meldung, ''); assert.deepEqual(stand.nacht.wahl, wahl); assert.ok(N.waehlen(stand, 0)); assert.equal(stand.nacht.phase, 'lauf'); }
 });
 
 test('3.000 zufällig beschädigte Stände: Laden stürzt nie ab, danach ist immer eine neue Nacht spielbar', () => {

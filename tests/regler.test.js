@@ -14,7 +14,7 @@ test('Der Standard liegt auf dem Raster, und ohne Änderung gilt überall der St
 function spur(seite, regler) {
   const s = allesOffen(3), spuren = []; Object.assign(s.regler, regler); N.neu(s, 11, 'feuerball'); const S = s.nacht, art = N.ARTEN[seite] ? seite : 'vampir', menge = seite === 'alle' || N.ARTEN[seite] && seite !== 'engel';
   S.takt.feuerball = 1e9; S.leben = S.W.leben = 1e9; const minute = { alle: 7, succubus: 12 }[seite] || 17; S.zeit = minute * 1800; Object.assign(S.regie, { i: 99, phase: N.phase(minute), schrein: 1e9, naechste: menge ? 0 : 1e9 });
-  if (seite === 'waechter') { S.raenge.feuerball = 5; N.werteNeu(s); S.W.leben = 1e9; S.takt.feuerball = 1e9; N.fensterLegen(S, []); Object.assign(S.orte[0], { x: 200, y: 0 }); }
+  if (seite === 'waechter') { S.raenge.feuerball = G.Zauber.REIF; S.linse.feuerball = 'bannlinse'; N.werteNeu(s); S.W.leben = 1e9; S.takt.feuerball = 1e9; N.fensterLegen(S, []); Object.assign(S.orte[0], { x: 200, y: 0 }); }
   else if (seite === 'anfuehrer') for (const [i, e] of N.EIGENART.entries()) N.gegnerNeu(S, art, 150 + 60 * i, 90 * i, e);
   else if (seite !== 'alle') for (let i = 0; i < 3; i++) N.gegnerNeu(S, art, 180 + 50 * i, 40 * i).t = seite === 'succubus' ? i * 1.2 : 0;   // nacheinander, sonst werfen alle zugleich und keiner wartet
   if (seite === 'engel') S.gegner[2].leben /= 3;

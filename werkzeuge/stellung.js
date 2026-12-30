@@ -20,7 +20,7 @@ function beste(stand, id) {
 }
 function spielen(id, zahl, stelltSich) {
   const stand = Stand.neu(zahl), S = Nacht.neu(stand, zahl, id); let weh = 0, l = null;
-  S.raenge[id] = +stufe; S.regie.fenster = 1; S.stufe = 900; Nacht.werteNeu(stand);
+  S.raenge[id] = +stufe; S.stufe = 900; Nacht.werteNeu(stand);
   for (let i = 0; i < MINUTEN * 1800; i++) { if (!stelltSich) l = KI.spieler.bewegung(S); else if (i % 8 === 0) l = beste(stand, id); weh += schritt(stand, l); }
   return [S.besiegt / MINUTEN, weh / MINUTEN];
 }

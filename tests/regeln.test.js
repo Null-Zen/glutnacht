@@ -19,23 +19,25 @@ test('Zwölf Zauber aus sechs Elementen, jeder mit zwei eigenen Evolutionen. Nur
   const namen = [Zb.FORMEN, Ln.LINSEN, Ta.TALENTE].flatMap(l => Object.values(l).map(x => x.name)); assert.equal(new Set(namen).size, namen.length, 'jeder Name nur einmal'); for (const z of Object.values(Zb.FORMEN)) assert.ok(z.text.length > 20 && z.text.length < 140, z.id + ': ' + z.text.length);
 });
 
-// Zauber gehen von Stufe 1 bis 5, ihre Evolutionen von 6 bis 10
-const spanne = form => Zb.FORMEN[form].von ? [Zb.REIF + 1, Zb.HOECHSTRANG] : [1, Zb.REIF];
-test('Jede Stufe bringt sichtbar Neues, verschlechtert nichts und ist nicht immer nur Schaden', () => {
-  for (const id in Zb.FORMEN) {
-    const z = Zb.FORMEN[id], w = r => Zb.werte(id, r, ohne()), arten = new Set(), [von, bis] = spanne(id);
-    for (let r = von; r <= bis; r++) { endlich(w(r)); assert.ok(z.zeilen(w(r)).every(([k, v]) => k && !/NaN|undefined/.test(String(v))), id); }
-    assert.equal(Zb.grenze(von > 1), bis);
-    for (let r = von; r < bis; r++) {
-      const a = w(r), b = w(r + 1), neu = Object.keys(b).filter(k => typeof b[k] === 'number' && Math.abs(b[k] - a[k]) > 1e-9); assert.ok(neu.length, `${id} Rang ${r + 1}`);
-      for (const k of neu) { assert.ok(k === 'takt' ? b[k] < a[k] && b[k] > 0.2 : b[k] > a[k], `${id} Rang ${r + 1}: ${k} ${a[k]} → ${b[k]}`); arten.add(k); }
-      const [za, zb] = [z.zeilen(a), z.zeilen(b)]; assert.ok(zb.some((x, i) => String(x[1]) !== String(za[i][1])), `${id} Rang ${r + 1}: Die Karte zeigt nichts Neues`);
+const spanne = form => Zb.FORMEN[form].von ? [Zb.HOECHSTRANG] : [1, Zb.REIF];
+test('Zauber gehen bis Stufe 8. Jede Stufe bringt etwas, das auf der Karte steht, verschlechtert nichts, und nie bringen zwei hintereinander nur Schaden', () => {
+  assert.deepEqual([Zb.REIF, Zb.grenze(false), Zb.grenze(true)], [8, 8, Zb.HOECHSTRANG]);
+  for (const id of Zb.LISTE) {
+    const z = Zb.ZAUBER[id], w = r => Zb.werte(id, r, ohne()); let nurSchaden = false;
+    for (let r = 1; r <= Zb.REIF; r++) { endlich(w(r)); assert.ok(z.zeilen(w(r)).every(([k, v]) => k && !/NaN|undefined/.test(String(v))), id); }
+    for (let r = 1; r < Zb.REIF; r++) {
+      const a = w(r), b = w(r + 1), neu = Object.keys(b).filter(k => typeof b[k] === 'number' && Math.abs(b[k] - a[k]) > 1e-9); assert.ok(neu.length, `${id} Stufe ${r + 1}`);
+      for (const k of neu) assert.ok(k === 'takt' ? b[k] < a[k] && b[k] > 0.2 : b[k] > a[k], `${id} Stufe ${r + 1}: ${k} ${a[k]} → ${b[k]}`);
+      const [za, zb] = [z.zeilen(a), z.zeilen(b)], zeigt = zb.filter((x, i) => String(x[1]) !== String(za[i][1])).map(x => x[0]); assert.ok(zeigt.length, `${id} Stufe ${r + 1}: Die Karte zeigt nichts Neues`);
+      const nur = zeigt.every(k => /^Schaden/.test(k)); assert.ok(!(nur && nurSchaden), `${id} Stufe ${r + 1}: zweimal nur Schaden`); nurSchaden = nur;
     }
-    assert.ok([...arten].some(k => k !== 'schaden'), id);
   }
 });
+test('Eine Evolution hat keine Stufen: Sie ist sofort fertig', () => {
+  for (const id of Zb.EVOLISTE) { const w = r => JSON.stringify(Zb.werte(id, r, ohne())); endlich(Zb.werte(id, Zb.HOECHSTRANG, ohne())); assert.equal(w(1), w(Zb.HOECHSTRANG), id); assert.ok(Zb.EVOLUTIONEN[id].zeilen(Zb.werte(id, Zb.HOECHSTRANG, ohne())).every(([k, v]) => k && !/NaN|undefined/.test(String(v))), id); }
+});
 
-test('Startzauber fangen klein an: auf Stufe 1 ein einziges Teil (der Eispanzer vier Splitter), auf Stufe 5 mindestens doppelt so viele. Nur die Flutwelle beginnt mit zwei Wogen, dafür schwächeren', () => {
+test('Startzauber fangen klein an: auf Stufe 1 ein einziges Teil (der Eispanzer vier Splitter), ausgewachsen mindestens doppelt so viele. Nur die Flutwelle beginnt mit zwei Wogen, dafür schwächeren', () => {
   for (const id of Zb.LISTE) {
     const [a, b] = [1, Zb.REIF].map(r => { const w = Zb.werte(id, r, ohne()); return Math.round(w.anzahl * (id === 'sonnenuhr' ? w.dauer * Zb.SALVE : 1)); });
     assert.equal(a, { eispanzer: 4, flutwelle: 2 }[id] || 1, id); assert.ok(b >= (id === 'flutwelle' ? 3 : a * 2), `${id}: ${a} → ${b}`);

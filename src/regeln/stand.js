@@ -3,13 +3,13 @@
 (function (G) {
   'use strict';
   const VERSION = 41;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
-  const NACHTVERSION = 6;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
+  const NACHTVERSION = 7;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const NEUANFANG = 12;      // Stände aus älteren Versionen beginnen von vorn, nur ihre Einstellungen bleiben
   const UMBAU = 38;          // seitdem gibt es das große Fenster. Wer von davor kommt, erfährt es einmal
   const { Heldin, Zauber, Linsen, Talente, Fortschritt } = G;
 
   // UMWANDELN[n] macht aus Version n die Version n + 1. Fehlt eine, hat sich nur etwas geändert, wofür profilPruefen einen Vorgabewert kennt.
-  // Eine angefangene Nacht aus der Zeit vor dem Umbau geht nie weiter, darum kümmern sich die Schritte bis dahin nur um das Profil
+  // Eine angefangene Nacht aus einer älteren NACHTVERSION geht nie weiter, darum kümmern sich die Schritte bis dahin nur um das Profil
   const UMWANDELN = {
     16: s => {   // Aus sechs Zaubern mit je zwei Wegen wurden zwölf mit je zwei Evolutionen. Die meisten Wege sind jetzt selbst Zauber, die übrigen bleiben entdeckt
       const P = objekt(s.profil) ? s.profil : {}, wege = objekt(P.wege) ? P.wege : {}; P.entdeckt = {}; delete P.wege;
@@ -30,9 +30,7 @@
         ALT.forEach((bahn, i) => { let rest = da[i]; for (const [id, n] of bahn) { if (rest >= n) t[id] = Fortschritt.TATEN[id].ziel; rest -= n; } }); delete P.scherben;
       }
       return s;
-    },
-    39: s => { if (objekt(s.nacht) && !objekt(s.nacht.stelle)) s.nacht.stelle = {}; return s; },   // Zauber merken sich, wohin ihr nächster Einsatz geht
-    40: s => { if (objekt(s.nacht) && Array.isArray(s.nacht.gegner)) for (const e of s.nacht.gegner) if (objekt(e) && e.art === 'vampir' && e.z === 1) e.z = e.t = 0; return s; }   // Wer sich gerade duckte, kannte seine Richtung noch nicht
+    }
   };
 
   // evolutionen, linsenwahl und gratis gibt es nur, solange das Spiel entwickelt wird, und nur mit „Alles offen“ (vom Nutzer): alle Evolutionen zeigen, in Truhen Linse und Zauber selbst wählen, Talente umsonst
@@ -74,7 +72,7 @@
     for (const k of ['raenge', 'evo', 'linse', 'takt', 'folge', 'stelle', 'ladung', 'seelen', 'segen', 'regie', 'schadenNach', 'erlitten', 'tat']) if (!objekt(S[k])) return null;
     // Zauber: höchstens so viele wach, wie Platz ist. Stufe, Evolution und Linse müssen zu ihnen passen
     const n = Object.keys(S.raenge).length;
-    if (n < 1 || n > Heldin.GRADE[S.grad].plaetze || !alle(S.raenge, (id, r) => kennt(ZAUBER, id) && Number.isInteger(r) && r >= (S.evo[id] ? Zauber.REIF + 1 : 1) && r <= Zauber.grenze(S.evo[id]))) return null;
+    if (n < 1 || n > Heldin.GRADE[S.grad].plaetze || !alle(S.raenge, (id, r) => kennt(ZAUBER, id) && Number.isInteger(r) && (S.evo[id] ? r === Zauber.HOECHSTRANG : r >= 1 && r <= Zauber.REIF))) return null;
     if (!alle(S.evo, (id, e) => wach(id) && evo(e) && EVOLUTIONEN[e].von === id) || !alle(S.linse, (id, l) => wach(id) && kennt(Linsen.LINSEN, l))) return null;
     if (!alle(S.stelle, (id, n) => kennt(ZAUBER, id) && Number.isFinite(n) && n >= 0 && n < 360)) return null;
     if (!(Number.isInteger(S.violett) && S.violett >= 0 && S.violett <= 1e6)) return null;
@@ -94,7 +92,7 @@
     if (!S.wirkungen.every(p => kennt(G.Wirken.LAUF, p.art) && wach(p.id) && ['rest', 't', 'warte'].every(k => Number.isFinite(p[k])) && (p.bis === undefined || (objekt(p.bis) && alle(p.bis, (_, n) => Number.isFinite(n)))) && (!['murmel', 'licht'].includes(p.art) || (Array.isArray(p.traf) && ['vx', 'vy', 'n', 'r'].every(k => Number.isFinite(p[k])))) && (p.art !== 'schatten' || kennt(N.ARTEN, p.bild)))) return null;
     if (!S.feind.every(p => N.quelleLesen(p.von) && Number.isFinite(p.s)) || (S.letzter !== '' && !N.quelleLesen(S.letzter))) return null;
     if (!S.funde.every(f => N.FUNDARTEN.includes(f.art) && Number.isFinite(f.n) && (f.art !== 'seele' || kennt(ZAUBER, f.von)) && (f.rot === undefined || (f.rot === true && f.art === 'glut' && [1, 2, 3].includes(f.groesse) && Number.isFinite(f.bezug) && f.bezug > 0)))) return null;
-    if (!S.orte.every(o => o.art === 'truhe' || (o.art === 'schrein' && kennt(N.SEGEN, o.segen)) || (o.art === 'fenster' && kennt(Zauber.ELEMENTE, o.element) && (o.birgt === '' || o.birgt === 'truhe' || evo(o.birgt)) && ['nr', 'waechter'].every(k => Number.isFinite(o[k]))))) return null;
+    if (!S.orte.every(o => o.art === 'truhe' || (o.art === 'schrein' && kennt(N.SEGEN, o.segen)) || (o.art === 'fenster' && kennt(Zauber.ELEMENTE, o.element) && (o.birgt === '' || evo(o.birgt)) && ['nr', 'waechter'].every(k => Number.isFinite(o[k]))))) return null;
     if (!S.entdeckt.every(evo) || !alle(S.segen, (id, t) => kennt(N.SEGEN, id) && Number.isFinite(t))) return null;
     if (!['naechste', 'i', 'phase', 'schrein', 'fenster'].every(k => Number.isFinite(S.regie[k]) && Math.abs(S.regie[k]) < 1e5) || !(Number.isInteger(S.regie.phase) && S.regie.phase >= 0 && S.regie.phase <= N.PHASEN.length) || !['', ...N.EREIGNISSE].includes(S.regie.los)) return null;
     if (!S.gegner.every(e => e.art !== 'sarg' || (Number.isFinite(e.rest) && Number.isFinite(e.t)))) return null;
@@ -102,7 +100,7 @@
     if (!S.gegner.every(e => e.ring === undefined || Number.isFinite(e.ring))) return null;
     if (!alle(S.erlitten, (q, l) => N.quelleLesen(q) && objekt(l) && ['n', 'summe', 'max'].every(k => Number.isFinite(l[k])))) return null;
     // Die Auswahl muss noch wählbar sein
-    if (S.phase === 'karten' && !(Array.isArray(S.wahl) && S.wahl.length && N.AUS.includes(S.aus) && S.wahl.every(id => N.karteLesen(id)) && (S.aus !== 'fenster' || N.amFenster(S)))) return null;
+    if (S.phase === 'karten' && !(Array.isArray(S.wahl) && S.wahl.length && N.AUS.includes(S.aus) && S.wahl.every(id => N.karteLesen(id)) && (S.aus !== 'fenster' || (N.amFenster(S) && N.reif(S).length)))) return null;
     if (S.phase === 'ende' && !(objekt(S.ergebnis) && Array.isArray(S.ergebnis.frei) && S.ergebnis.frei.every(id => kennt(Fortschritt.TATEN, id)) && objekt(S.ergebnis.vorher))) return null;
     return S;
   }

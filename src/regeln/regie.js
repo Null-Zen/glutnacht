@@ -29,7 +29,7 @@
     [12, 56, 2.7, 1.04],
     [17, 205, 3.4, 1.08],
     [21, 380, 4, 1.1]];
-  // Wie voll es ist, im Zickzack: Mit jeder Phase und jedem Fenster wird es kurz leerer, dann voller als zuvor. So bleibt Luft, das Neue kennenzulernen.
+  // Wie voll es ist, im Zickzack: Mit jeder Phase wird es kurz leerer, dann voller als zuvor. So bleibt Luft, das Neue kennenzulernen.
   // Die erste Minute ist ruhig: Zeit, sich hinzustellen und Glut zu sammeln
   //  Minute, höchstens zugleich, neue je Welle
   const DICHTE = [[0, 8, 1.6], [1.8, 26, 3.5], [2, 14, 1], [2.3, 40, 5], [4.7, 85, 7.5], [5, 40, 2.5], [5.6, 80, 7], [8.7, 150, 10.5], [9, 60, 4], [9.7, 90, 7], [13.7, 155, 11], [14, 60, 4], [15.2, 125, 9], [19.6, 270, 18], [20, 110, 9]];
@@ -63,10 +63,9 @@
   const ANFUEHRER = { leben: 15, schaden: 1.7, tempo: 1.1, flink: 1.7, groesse: 1.6, innehalten: 1, sprung: 310, dornen: 5.2 };
   const WAECHTER = { leben: 1, schaden: 1, tempo: 1 }, ALLE = { menge: 1, nachschub: 1, leben: 1, schaden: 1, tempo: 1 };   // nur zum Umstellen
   const VERGESSEN = 2 * BREITE;   // so weit weg verschwinden Schreine und ganze Fenster. Ein neuer Schrein verdrängt nie einen alten
-  // Der Takt der Nacht: [Minute, was]. Anführer mit Truhe und Fenster wechseln sich ab, die ersten drei Fenster eröffnen je eine neue Phase.
-  // Dazu ein Ereignis je Phase ab der zweiten: erst der Schwarm, am Ende die Einkreisung, dazwischen zweimal ausgelost (los), nie zweimal dasselbe
-  const REGIE = [[2, 'anfuehrer'], [3.5, 'schwarm'], [5, 'fenster'], [7, 'anfuehrer'], [8, 'los'], [9, 'fenster'], [11.5, 'anfuehrer'], [12.5, 'los'], [14, 'fenster'],
-    [15.5, 'anfuehrer'], [17, 'fenster'], [18.5, 'kreis'], [DAUER / 60, 'endgegner']];
+  // Der Takt der Nacht: [Minute, was]. Fenster stehen nicht darin, sie leuchten auf, sobald ein Zauber so weit ist, siehe fensterWachen.
+  // Zu den Anführern mit ihren Truhen kommt ein Ereignis je Phase ab der zweiten: erst der Schwarm, am Ende die Einkreisung, dazwischen zweimal ausgelost (los), nie zweimal dasselbe
+  const REGIE = [[2, 'anfuehrer'], [3.5, 'schwarm'], [7, 'anfuehrer'], [8, 'los'], [11.5, 'anfuehrer'], [12.5, 'los'], [15.5, 'anfuehrer'], [18.5, 'kreis'], [DAUER / 60, 'endgegner']];
   // Jedes Ereignis verlangt etwas anderes: Dem Schwarm weicht man aus, aus der Einkreisung bricht man aus, zum Sarg läuft man hin
   const EREIGNISSE = ['schwarm', 'kreis', 'sarg'];
   // Einkreisung: Gargoyles stehen Schulter an Schulter im Kreis, der sich langsam zuzieht. Sie lassen sich nicht beiseiteschieben, die
@@ -78,9 +77,9 @@
   // zurück, sonst wäre es besser, ihn stehen zu lassen. weit: so weit von ihr steht er, takt: Sekunden zwischen zwei Schüben, zahl: wie viele je Schub, dauer: so lange steht er,
   // glut: Teil dessen, was der nächste Aufstieg braucht, auf stuecke verteilt
   const SARG = { weit: 420, stuecke: 12 };
-  // Zerbrochene Glasfenster: vier je Nacht. Nähert sich die Zauberin mit einem reifen Zauber, erwacht der Wächter. Fällt er, entwickelt sich einer ihrer
-  // Zauber, welcher, wählt sie. von, bis: Entfernung, weck: so nah erwacht der Wächter, waechter: wer in welchem
-  // Fenster steckt, leben: um so viel zäher als ein Anführer zur selben Zeit, fern: so weit zurückgelassen leuchtet es anderswo in ihrer Nähe wieder auf
+  // Zerbrochene Glasfenster: Eines leuchtet auf, sobald ein Zauber reif ist, nie zwei zugleich. Nähert sich die Zauberin, erwacht der Wächter. Fällt er, entwickelt sich einer ihrer
+  // reifen Zauber, welcher, wählt sie. von, bis: Entfernung, weck: so nah erwacht der Wächter, waechter: wer in welchem
+  // Fenster steckt, ab dem vierten immer der letzte, leben: um so viel zäher als ein Anführer zur selben Zeit, fern: so weit zurückgelassen leuchtet es anderswo in ihrer Nähe wieder auf
   const FENSTER = { von: 1250, bis: 1650, fern: 2600, weck: 320, waechter: ['gargoyle', 'vampir', 'daemon', 'gargoyle'], leben: [0.8, 0.75, 0.9, 0.75] };
 
   // ---------- Gegner ----------
@@ -116,24 +115,21 @@
   }
 
   // ---------- Fenster ----------
-  // Ist ein Zauber auf Stufe 5 und noch nicht entwickelt, ist er reif
-  const reif = S => Zauber.LISTE.filter(id => S.raenge[id] >= Zauber.REIF && !S.evo[id]);
-  // Kann sich heute keiner mehr entwickeln, liegt hinter dem Wächter eine Truhe
-  const fertig = S => !G.Karten.platzFrei(S) && Object.keys(S.raenge).every(id => S.evo[id]);
-  const fensterOffen = S => reif(S).length > 0 || fertig(S);
-  // element: nur sein Aussehen. birgt: die Evolution, die sie dort gewählt hat, oder „truhe“
+  // Reif für eine Evolution ist ein Zauber auf seiner letzten Stufe, in dem irgendeine Linse steckt (vom Nutzer). Nie muss es eine bestimmte sein
+  const reif = S => Zauber.LISTE.filter(id => S.raenge[id] >= Zauber.REIF && S.linse[id] && !S.evo[id]);
+  // element: nur sein Aussehen, das des Zaubers, für den es aufleuchtet. birgt: die Evolution, die sie dort gewählt hat
   const irgendwo = S => { const w = Z.zwischen(S, 0, Math.PI * 2), d = Z.zwischen(S, FENSTER.von, FENSTER.bis); return { x: S.x + Math.cos(w) * d, y: S.y + Math.sin(w) * d }; };
   function fensterLegen(S, ev) {
     const { x, y } = irgendwo(S), nr = S.regie.fenster++;
-    S.orte.push({ art: 'fenster', x, y, segen: '', nr, element: Z.waehle(S, Object.keys(Zauber.ELEMENTE)), birgt: '', waechter: 0, ganz: false, nah: false });
-    ev.push({ a: 'ansage', text: 'In der Ferne leuchtet ein Fenster' });
+    S.orte.push({ art: 'fenster', x, y, segen: '', nr, element: Zauber.ZAUBER[reif(S)[0]].element, birgt: '', waechter: 0, ganz: false });
+    ev.push({ a: 'ansage', was: 'leuchtet', text: 'In der Ferne leuchtet ein Fenster' });
   }
-  // Ist noch kein Zauber reif, sagt das Fenster es jedes Mal, wenn sie kommt. Einmal wach, verfolgt der Wächter sie wie ein Anführer und kehrt nie zurück
+  // Einmal wach, verfolgt der Wächter sie wie ein Anführer und kehrt nie zurück
   function fensterWachen(S, ev) {
+    if (reif(S).length && !S.orte.some(o => o.art === 'fenster' && !o.birgt)) fensterLegen(S, ev);
     for (const o of S.orte) {
       if (o.art !== 'fenster' || o.ganz || o.waechter) continue;
       let d = laenge(o.x - S.x, o.y - S.y); if (d > FENSTER.fern) { Object.assign(o, irgendwo(S)); d = FENSTER.von; }
-      if (!fensterOffen(S)) { if (d < FENSTER.weck !== o.nah) { o.nah = !o.nah; if (o.nah) ev.push({ a: 'fensterwartet' }); } continue; }
       if (d < FENSTER.weck) {
         const k = Math.min(o.nr, FENSTER.leben.length - 1), e = gegnerNeu(S, FENSTER.waechter[k], o.x, o.y + 20, Z.waehle(S, EIGENART)); if (!e) continue;
         const w = S.W.gegner.waechter; e.waechter = true; e.voll *= FENSTER.leben[k] * w.leben; e.leben = e.voll; e.s *= w.schaden; e.v *= w.tempo; o.waechter = e.nr;
@@ -141,11 +137,10 @@
       }
     }
   }
-  // Der Wächter e ist besiegt, vielleicht weit weg von seinem Fenster. Eine Truhe liegt darum, wo er fiel. Danach stehen die Evolutionen zur Wahl, siehe karten.js
+  // Der Wächter e ist besiegt, vielleicht weit weg von seinem Fenster. Danach stehen die Evolutionen zur Wahl, siehe karten.js
   function fensterFrei(S, e, ev) {
     const o = S.orte.find(x => x.art === 'fenster' && x.waechter === e.nr); S.waechter++; if (!o) return;
-    o.ganz = true; o.waechter = 0; if (!reif(S).length) { o.birgt = 'truhe'; truheLegen(S, e.x, e.y); }
-    ev.push({ a: 'fensterfrei', x: o.x, y: o.y, truhe: o.birgt === 'truhe' });
+    o.ganz = true; o.waechter = 0; ev.push({ a: 'fensterfrei', x: o.x, y: o.y });
   }
   // Seitlich von ihrem Weg, damit sie sich entscheiden muss. t zählt bis zum nächsten Schub, rest, bis er versinkt
   function sargStellen(S, ev) {
@@ -186,8 +181,7 @@
     }
     while (R.i < REGIE.length && m >= REGIE[R.i][0]) {
       let was = REGIE[R.i++][1]; if (was === 'los') was = R.los = Z.waehle(S, EREIGNISSE.filter(x => x !== R.los));
-      if (was === 'fenster') fensterLegen(S, ev);
-      else if (was === 'schwarm') {
+      if (was === 'schwarm') {
         const w = Z.zwischen(S, 0, Math.PI * 2);
         for (let i = 0; i < (16 + m * 3) * mehr; i++) gegnerNeu(S, 'fledermaus', S.x + Math.cos(w) * 560 + Z.zwischen(S, -150, 150), S.y + Math.sin(w) * 800 + Z.zwischen(S, -150, 150));
         ev.push({ a: 'ansage', was: 'schwarm', text: 'Ein Schwarm zieht auf' });
@@ -211,7 +205,7 @@
       }
     }
     sarg(S, ev);
-    // Schreine: immer höchstens einer, außerhalb des Bildes. Truhen gibt es nur von Anführern und in Fenstern
+    // Schreine: immer höchstens einer, außerhalb des Bildes. Truhen gibt es nur von Anführern
     if (!S.orte.some(o => o.art === 'schrein')) {
       R.schrein -= DT;
       if (R.schrein <= 0) {
@@ -222,5 +216,5 @@
     }
   }
 
-  G.Regie = { SCHRITTE, DAUER, MENGE, PHASEN, DORNEN, VERLAUF, DICHTE, WACHE, EREIGNISSE, SARG, ARTEN, ANFUEHRER, WAECHTER, ALLE, EIGENART, RING, REGIE, FENSTER, VERGESSEN, minute, phase, phasenende, verlauf, staerke, gegnerNeu, sargStellen, rand, reif, fertig, fensterOffen, fensterLegen, fensterWachen, fensterFrei, truheLegen, regie };
+  G.Regie = { SCHRITTE, DAUER, MENGE, PHASEN, DORNEN, VERLAUF, DICHTE, WACHE, EREIGNISSE, SARG, ARTEN, ANFUEHRER, WAECHTER, ALLE, EIGENART, RING, REGIE, FENSTER, VERGESSEN, minute, phase, phasenende, verlauf, staerke, gegnerNeu, sargStellen, rand, reif, fensterLegen, fensterWachen, fensterFrei, truheLegen, regie };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

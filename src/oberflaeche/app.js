@@ -158,7 +158,6 @@
     else if (e.a === 'endgegner') ansagen('Der Himmel reißt auf', 'gross');
     else if (e.a === 'waechter') ansagen('Der Wächter erwacht', 'gefahr');
     else if (e.a === 'fensterfrei') { A.fund = e; gefallen = 0; stickAus(); anzeige(); speichern(); }
-    else if (e.a === 'fensterwartet') ansagen(`Es wartet auf einen Zauber auf Stufe ${G.Zauber.REIF}`);
     else if (e.a === 'platz') ansagen(e.n > G.Zauber.PLAETZE.anfang + 1 ? 'Noch ein Platz für einen Zauber' : 'Ein neuer Platz für einen Zauber');
     else if (e.a === 'schrein') ansagen(N.SEGEN[e.segen].name + ': ' + N.SEGEN[e.segen].text);
     else if (e.a === 'glut' && e.rot) { rotSumme = $('ansage').className === 'an rot' ? rotSumme + e.n : e.n; ansagen(`+${M.zahl(rotSumme)} Glut`, 'rot'); }   // zählt kurz nacheinander Geholtes zusammen. Geht gleich eine Auswahl auf, wartet der Text
