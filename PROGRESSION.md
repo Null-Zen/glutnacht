@@ -42,6 +42,8 @@ mehr Inhalt als Glutnacht.
 7. **Abwechseln.** Nie zweimal hintereinander dieselbe Sorte.
 8. **Nie zwei wichtige Dinge auf einmal.** Jedes Neue soll man in der nächsten Nacht ausprobieren können, bevor das nächste kommt.
 9. **Nach dem letzten Zauber bleibt Zeit**, mit allem zu spielen. Darum ist Level 4 fast frei von Neuem.
+10. **Jede Nacht bringt etwas Bleibendes**, auch eine verlorene. Wer scheitert, ist trotzdem ein Stück weiter.
+11. **Talente helfen, sie gewinnen nicht.** Sie dürfen das Können nie ersetzen. Woran sich das misst, steht unter „Können und Talente“.
 
 ## Level 1: Zwielicht
 
@@ -116,19 +118,44 @@ Die Test-KI hat 284 Nächte mit den heutigen Werten gespielt. Sie weicht fast fe
 - **Die Level werden mit Talenten leichter statt schwerer.** Mitternacht und Schwarznacht müssen stärker anziehen.
 - **Gold kommt zu schnell.** Alle Talente voll auszubauen kostet 52 500 Gold. Bei diesem Verdienst wäre das schon in Level 3 geschafft. Ziel: etwa mit dem Ende von Level 4.
 
+## Können und Talente
+
+Ersetzen die Talente das Können? Dafür haben zwei Test-Spielerinnen 354 weitere Nächte gespielt, mit allen Zaubern und Linsen. Die ungeschickte entscheidet nur alle 0,8 Sekunden neu,
+wohin sie läuft, und achtet nicht auf Geschosse. Anteil der gewonnenen Nächte heute:
+
+| | geschickt | ungeschickt |
+|---|---|---|
+| Zwielicht, ohne Talente | 50 % | 9 % |
+| Zwielicht, alle Talente | 100 % | 94 % |
+| Schwarznacht, ohne Talente | 15 % | 0 % |
+| Schwarznacht, alle Talente | 73 % | 50 % |
+
+- **Ohne Talente stimmt es:** Können macht einen großen Unterschied, und ein guter Anfänger kann es schaffen.
+- **Voll ausgebaut wiegen Talente mehr als Können.** Ungeschickt mit allen Talenten gewinnt öfter als geschickt ohne. Wer lange genug Gold sammelt, gewinnt fast von allein.
+
+**Ziel (Vorschlag):** Nicht die Talente schwächen, denn stärker zu werden soll sich gut anfühlen. Stattdessen wachsen die Level mit. Ein früheres Level darf später leicht sein, das zeigt, wie weit man gekommen ist.
+Gemessen wird immer das Level, an dem man gerade ist:
+
+- Wer ein Level neu betritt, gewinnt geschickt höchstens jede zweite Nacht, ungeschickt selten.
+- In Level 4 mit allen Talenten gewinnt man geschickt etwa zwei von drei Nächten, ungeschickt höchstens eine von fünf.
+
 ## Nächste Schritte
 
 1. Diesen Fahrplan bestätigen.
 2. Festlegen, **wie** man etwas freischaltet.
 3. Level 1 ausbalancieren: Länge der Nacht, Zahl der Gegner, Wellen, Tempo der Aufstiege, wann Fenster und Evolutionen kommen. Gemessen wird mit dem, was am Anfang und am Ende von
    Level 1 wirklich offen ist, nicht mit allem.
-4. Level 1 bauen und spielen. Erst wenn es sich gut anfühlt, folgen die Level 2 bis 4 nach demselben Muster.
+   Beide Test-Spielerinnen messen mit, die geschickte und die ungeschickte.
+4. Level 1 bauen und spielen. Dazu spielt es jemand, der Glutnacht noch nicht kennt, ohne Erklärung. Wo er stockt, muss das Spiel besser werden, nicht er.
+5. Erst wenn Level 1 für sich allein ein fertiges, gutes Spiel ist, folgen die Level 2 bis 4 nach demselben Muster. Neue Ideen werden bis dahin gesammelt, nicht gebaut.
 
 ## Was andere Spiele und die Forschung sagen
 
 - **Vampire Survivors:** Jedes Level öffnet sich, wenn man im vorigen eine bestimmte Stufe erreicht, nicht erst durch einen Sieg. Das nimmt Druck heraus und ist eine Vorlage für den nächsten Schritt.
 - **Slay the Spire:** Neue Karten und Relikte bringen Auswahl, keine Kraft. Auch wer verliert, sammelt Punkte dafür, also bringt jede Runde etwas.
 - **20 Minutes Till Dawn:** Jede Runde bringt Währung, gewonnen oder verloren. Überlebt man eine Schwierigkeit, öffnet sich die nächste.
+- **Bleibender Fortschritt** (Marcus Vale, „How to Design a Roguelite Meta-Progression“, 2026): Er hält bei Laune, weil auch eine verlorene Runde etwas bringt. Wird er zu stark, gewinnt man durch
+  Ansammeln statt durch Können, und der Kern des Spiels geht verloren. Daraus kommen die Regeln 10 und 11.
 - **Lernen als Spaß** (Raph Koster, „A Theory of Fun“): Langweilig wird es, wenn nichts Neues mehr zu lernen ist, aber auch, wenn zu viel auf einmal kommt. Darum wenige Dinge am Start und stetiger Nachschub.
 - **Zu viel Auswahl:** Ob sie schadet, ist umstritten. Eine Auswertung von 2010 fand im Mittel keinen Effekt, eine von 2015 fand ihn vor allem, wenn die Dinge schwer zu vergleichen sind und man noch
   keine Vorlieben hat. Genau das trifft auf Anfänger zu.
@@ -137,7 +164,7 @@ Die Test-KI hat 284 Nächte mit den heutigen Werten gespielt. Sie weicht fast fe
 
 ## Noch offen
 
-- **Wie** man sich die Dinge verdient (nächster Schritt). Fest steht nur: Linsen nie für Gold.
+- **Wie** man sich die Dinge verdient (nächster Schritt). Fest steht: Linsen nie für Gold. Aus Regel 10 folgt: Freischalten darf nicht nur an Siegen hängen.
 - Der Name von Level 4 und wie sich die Level im Aussehen und bei den Gegnern unterscheiden.
 - Wie lang eine Nacht in jedem Level dauert.
 - Die Zahl der Nächte je Level ist geschätzt und wird beim Ausbalancieren überprüft.
