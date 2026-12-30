@@ -158,6 +158,14 @@ eine Berstlinse, die weiter reicht, oder eine, die öfter zündet. Es gilt nur f
 - **Erst ab Level 2:** In Level 1 füllen die vier Truhen gerade die vier Plätze, zum Schleifen bliebe keine übrig.
 - **Nicht dauerhaft:** Sonst sammelt man Stärke an wie bei den Talenten, und das Können zählt weniger.
 
+## Idee: Anführer, zu denen man hinläuft
+
+Idee des Nutzers für Level 2 (30.12.2026), noch nicht beschlossen: Die Anführer kommen nicht mehr zu festen Zeiten, sondern sind über das Feld verstreut, und man wandert zu ihnen. Damit fällt auch die Zeitschranke für Linsen und Evolutionen weg.
+
+- **Dafür spricht:** Wann man sich herantraut, entscheidet man selbst. Level 2 spielt sich dadurch anders als Level 1, und das Laufen bekommt ein Ziel.
+- **Zu klären:** Wer gut ist, holte sich alle früh und wäre dann zu stark. Wer nicht hingeht, bekommt keine Linsen und keine weiteren Plätze. Die Nacht verliert ihren Takt. Mit den Fenstern gäbe es zwei Ziele in der Ferne.
+- **Vorschlag dazu:** Sie schlafen wie die Wächter, bis man näher kommt. Jeder hat seine feste Stärke, vom leichten bis zum sehr schweren, und man sieht von weitem, welcher es ist.
+
 ## Wie lange bis zum Endgegner?
 
 Vorgabe des Nutzers: Auch ein geübter Spieler erreicht den Endgegner eines neuen Levels in den ersten Nächten nicht, Scheitern gehört dazu. Extrem hart muss es nicht sein, für Gelegenheitsspieler ist es aber nicht gedacht.
