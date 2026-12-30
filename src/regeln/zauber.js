@@ -66,7 +66,7 @@
       zeilen: w => [[je('becken'), f0(w.schaden)], ['Fläschchen', w.anzahl], ['Umkreis', f0(w.radius)], ['Bleibt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     geisterklinge: {
-      name: 'Geisterklinge', element: 'klinge', art: 'bahn', text: 'Ein Schwert schlägt im Bogen dorthin, wohin du läufst, ab Stufe 2 ein zweites hinter dich. Reif schließen die Hiebe den Kreis.',
+      name: 'Geisterklinge', element: 'klinge', art: 'bahn', text: 'Ein Schwert schlägt im Bogen, im Wechsel rechts und links, ab Stufe 2 zu beiden Seiten. Reif schließen die Hiebe den Kreis.',
       werte: zauber({ schaden: 54, takt: 1.3, anzahl: 1, radius: 106, bogen: 120, stoss: 18 }, { anzahl: 1, takt: -0.1 }, { radius: 26, bogen: 30 }, { schaden: 20, radius: 10, takt: -0.1 }, { schaden: 24, radius: 8, bogen: 30 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Klingen', w.anzahl], ['Reichweite', f0(w.radius)], ['Bogen je Klinge', f0(w.bogen) + '°'], ['Alle', s(w.takt)]]
     },
@@ -77,8 +77,8 @@
       zeilen: w => [[je('walze'), f0(w.schaden)], ['Walzen', w.anzahl], ['Größe', f0(w.radius)], ['Rollt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     flutwelle: {
-      name: 'Flutwelle', element: 'wasser', art: 'bahn', text: 'Eine breite Woge rollt vor dir los und schwemmt Gegner fort, eine zweite hinter dir. Ab drei schließen sie sich zum Ring um dich.',
-      werte: zauber({ schaden: 38, takt: 3.3, anzahl: 1, radius: 74, dauer: 1.1, weihe: 1.5 }, { anzahl: 1, takt: -0.3 }, { radius: 14, dauer: 0.2, takt: -0.1 }, { anzahl: 1 }, { schaden: 8, takt: -0.2 }),
+      name: 'Flutwelle', element: 'wasser', art: 'bahn', text: 'Zwei breite Wogen schwemmen Gegner fort, im Wechsel zu den Seiten und nach oben und unten. Ab drei schließen sie sich zum Ring um dich.',
+      werte: zauber({ schaden: 21, takt: 3.3, anzahl: 2, radius: 74, dauer: 1.1, weihe: 1.5 }, { schaden: 17, takt: -0.3 }, { radius: 14, dauer: 0.2, takt: -0.1 }, { anzahl: 1 }, { schaden: 8, takt: -0.2 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Wogen', w.anzahl], ['Breite', f0(w.radius * 2)], ['Rollt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     sonnenuhr: {
@@ -170,7 +170,7 @@
       zeilen: w => [['Schaden', f0(w.schaden)], ['Spuren', w.anzahl], ['Schläge je Spur', w.schritte], ['Umkreis', f0(w.radius)], ['Alle', s(w.takt)]]
     },
     polarlicht: {
-      name: 'Polarlicht', von: 'gewitterwolke', art: 'bahn', text: 'Ein breiter Vorhang aus Licht zieht von hinten über dich hinweg übers Feld. Wen er streift, den bremst er lange.',
+      name: 'Polarlicht', von: 'gewitterwolke', art: 'bahn', text: 'Ein breiter Vorhang aus Licht zieht über dich hinweg, reihum nach oben, rechts, unten und links. Wen er streift, den bremst er lange.',
       werte: evolution({ schaden: 42, takt: 4.4, anzahl: 1, radius: 250, dauer: 5, langsam: 2.6 }, { schaden: 12 }, { schaden: 8, radius: 30 }, { takt: -0.6 }, { schaden: 34 }),
       zeilen: w => [[je('polar'), f0(w.schaden)], ['Vorhänge', w.anzahl], ['Breite', f0(w.radius * 2)], ['Bremst', s(w.langsam)], ['Zieht', s(w.dauer)], ['Alle', s(w.takt)]]
     },
@@ -196,7 +196,7 @@
       zeilen: w => [['Schaden', f0(w.schaden)], ['Wogen', w.anzahl], ['Breite', f0(w.radius * 2)], ['Betäubt', s(w.starr)], ['Wasser bleibt', s(w.lache)], ['Alle', s(w.takt)]]
     },
     sturmflut: {
-      name: 'Sturmflut', von: 'flutwelle', art: 'bahn', text: 'Zwei Wogen nehmen alles vor dir in die Zange und schlagen darüber zusammen, dann hinter dir.',
+      name: 'Sturmflut', von: 'flutwelle', art: 'bahn', text: 'Links und rechts schlagen je zwei Wogen wie eine Zange zusammen, beim nächsten Mal über und unter dir.',
       werte: evolution({ schaden: 70, takt: 2.4, anzahl: 2, radius: 112, dauer: 0.8, weihe: 2, zange: 1.6 }, { schaden: 24 }, { schaden: 24, radius: 14 }, { takt: -0.35 }, { schaden: 54 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Beim Zusammenschlagen', f0(w.schaden * w.zange)], ['Paare', w.anzahl], ['Breite', f0(w.radius * 2)], ['Alle', s(w.takt)]]
     },

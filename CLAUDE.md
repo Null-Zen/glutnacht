@@ -22,23 +22,22 @@
 - **Arten zu wirken (vom Nutzer):** Eingeordnet wird nach einer einzigen Frage: Was bestimmt, wo ein Zauber trifft?
   - **Sucht Gegner:** die Gegner. Zielt auf den nächsten oder den stärksten.
     Feuerball, Sternenfall, Phönixschwarm, Kettenblitz, Donnerkeil, Weihwasser, Geysire, Klingensturm.
-  - **In Laufrichtung:** der Weg der Zauberin. Jeder Einsatz geht nach vorn und wechselt nie zusätzlich von Mal zu Mal die Seite (vom Nutzer, 30.12.2026,
-    vorher durfte der nächste nach hinten gehen): Ändern Laufrichtung und Abwechseln zugleich das Ziel, ist kein Muster mehr zu erkennen. Hat ein Einsatz
-    mehrere Geschosse, dürfen sie zugleich nach vorn und hinten gehen. Steht sie, gilt die letzte Richtung.
-    Keine Richtung ist frei wählbar (vom Nutzer): Die Laufrichtung zählt nur in Schritten von 45 Grad (`vorn`). Das gilt auch für die Geisterklinge (vom Nutzer, 30.12.2026, zum Ausprobieren,
-    vorher nur rechts oder links): Die erste Klinge schlägt in Laufrichtung, ab Stufe 2 die zweite gegenüber.
-    Flutwelle, Tsunami, Sturmflut, Polarlicht, Geisterklinge. Die Wogen folgen ihr nur zu zweit oder einzeln. Ab drei schließen sie sich zum Ring und gehen reihum im Sprung, die erste nach oben (vom Nutzer).
-  - **Feste Bahn:** ein fester Ablauf, egal wohin sie läuft und wo Gegner stehen. Zwei Formen:
+  - **Feste Bahn:** ein fester Ablauf, egal wohin sie läuft und wo Gegner stehen. Kein Zauber folgt der Laufrichtung (vom Nutzer, 30.12.2026, vorher taten es
+    Geisterklinge, Flutwelle, Tsunami, Sturmflut und Polarlicht). Ein Test prüft es. Zwei Formen:
     - Reihum: jeder Einsatz rückt im Uhrzeigersinn weiter (Muster siehe „Vorhersehbar“). Feuerwalze, Feuersturm, Sonnenuhr, Prisma, Leuchtfeuer, Mondsichel, Mondsplitter.
     - Feste Richtungen: immer dieselben, zum Beispiel links und rechts, oben und unten oder die Diagonalen. Donnerschritt (vom Nutzer): Jeder Einsatz geht auf die andere Diagonale, ab Stufe 9
-      auf beide zugleich, dafür steigt der Schaden je Schlag bis dahin nur langsam. Hierher können Zauber wechseln, die sich bisher nach der
-      Laufrichtung richten.
+      auf beide zugleich, dafür steigt der Schaden je Schlag bis dahin nur langsam.
+      Geisterklinge (vom Nutzer): nur waagerecht, auf Stufe 1 im Wechsel rechts und links, ab Stufe 2 zu beiden Seiten. Nur der allererste Hieb geht zu der Seite, zu der die Zauberin schaut.
+      Weitere Klingen durch Volle Hände schlagen nach oben und unten.
+      Flutwelle, Tsunami und Sturmflut (Vorschlag, vom Nutzer bestätigt): zwei Wogen im Wechsel waagerecht und senkrecht. Nur waagerecht träfen sie im Hochformat 13 % weniger, nur senkrecht 13 % mehr, dann blieben
+      die Seiten aber offen. Ab drei schließen sie sich zum Ring und gehen im Sprung, die erste nach oben (vom Nutzer).
+      Polarlicht: ein Vorhang reihum nach oben, rechts, unten und links, zwei wie die Wogen.
   - **Rund um dich:** der Standort der Zauberin. Zwei Formen, jede dauerhaft oder im Cooldown:
     - Aura: eine Fläche, eine Welle oder ein Ring um sie. Dauerhaft: Heiliger Gral, Auge des Sturms, Flammenkreis. Im Cooldown: Frostwelle, Scherbenfrost, Eisbruch, Eispanzer, Spiegelsaal,
       Eisfestung, Mittagssonne. Flammenkreis und Eisfestung bleiben liegen, wo sie entstehen, die übrigen gehen von ihr aus oder mit ihr mit.
     - Kreisend: dreht sich um sie. Dauerhaft: Gewitterwolke, Klingenmühle. Im Cooldown: Sonnenrad, Kaleidoskop, Doppelmond.
   Höchstens gut ein Drittel der Gestalten sucht, sonst wird es unwichtig, wo man steht. Ein Test prüft das und dass den übrigen egal ist, wo Gegner stehen.
-  Die Karten nennen weiter nur drei Arten (`art`), „Feste Bahn“ steht dort auch für die Laufrichtung, den Flammenkreis und den Doppelmond.
+  Die Karten nennen weiter nur drei Arten (`art`), „Feste Bahn“ steht dort auch für den Flammenkreis und den Doppelmond.
 - **Kein Zufall (vom Nutzer):** Wohin ein Zauber geht und wen er trifft, ist nie Zufall. Entweder folgt er einem festen Ablauf und einer Bahn, oder er sucht Gegner
   nach einer klaren Regel. Das ersetzt die frühere Regel, dass große Wirkungen nie springen dürfen. Ein Test prüft es für jede Gestalt.
   - **Suche (vom Nutzer):** So wenige Sonderregeln wie möglich. Suchende Zauber nehmen nur noch den nächsten oder den stärksten Gegner, je nach Fähigkeit, bei Gleichstand den ältesten.
@@ -190,7 +189,7 @@
     Bei jedem neuen oder geänderten Zauber die Umlaufzeit im laufenden Spiel nachmessen.
   - Vorhersehbar (vom Nutzer): Bei Zaubern mit fester Bahn lässt sich einschätzen, wohin der nächste Einsatz geht, auch mit Talenten. Darum rückt die Richtung
     mit jedem Wurf weiter, nie mit der Zeit, und immer zur nächsten Stelle im Uhrzeigersinn. Jeder Zauber merkt sich, wohin sein nächster Einsatz geht (`S.stelle`), und macht nach jeder neuen Stufe und
-    Evolution dort weiter (vom Nutzer, 30.12.2026). Passt die Stelle nicht ins neue Muster, gilt die nächstgelegene, höchstens einen halben Schritt daneben. Nur ein Ring aus Wogen beginnt immer oben, wenn er sich schließt.
+    Evolution dort weiter (vom Nutzer, 30.12.2026). Passt die Stelle nicht ins neue Muster, gilt die nächstgelegene, höchstens einen halben Schritt daneben. Schließen sich die Wogen zum Ring, geht dabei immer eine nach oben.
     Ein Test prüft das für alle Stufen und Evolutionen. Dafür gibt es zwei Muster,
     und bei jedem Zauber wird einzeln entschieden, welches passt (vom Nutzer). Keines ist die Vorgabe, die Wahl steht mit ihrem Grund hier:
     - Uhrzeit (`STUNDE`): jeder Einsatz eine Stunde weiter, 30 Grad. Passt, wenn ein Zauber selbst streut oder den Kreis lückenlos nacheinander abgehen soll.
@@ -220,9 +219,9 @@
   - Nie zwei Stufen hintereinander, die nur den Schaden erhöhen. Eine einzelne ist in Ordnung.
   - Sichtbar ändert sich ein Zauber dort, wo es zum Thema oder zur Mechanik passt, nicht nach festem Plan. Das darf schon auf Stufe 2 sein, wie bei der
     Peitsche in Vampire Survivors, aus der da zwei werden.
-  - Stufe 1 zeigt so wenig wie möglich (vom Nutzer): eine Sonne, ein Strahl, eine Woge, eine Wolke mit wenigen Blitzen, vier Splitter, ein Kettenblitz für zwei Gegner. Bis Stufe 5 wächst
+  - Stufe 1 zeigt so wenig wie möglich (vom Nutzer): eine Sonne, ein Strahl, eine Wolke mit wenigen Blitzen, vier Splitter, ein Kettenblitz für zwei Gegner. Bis Stufe 5 wächst
     der Zauber sichtbar. Ausgleichen soll das zuerst der Schaden, die Fläche nur, wenn es nicht reicht. Was nur in eine Richtung wirkt, muss dabei von selbst
-    reihum gehen oder die Seite wechseln, sonst trifft es auf der Flucht nichts. Ausnahme (vom Nutzer): Was der Laufrichtung folgt, bleibt auch einzeln bei ihr, so Geisterklinge und Flutwelle auf Stufe 1.
+    reihum gehen oder die Seite wechseln, sonst trifft es auf der Flucht nichts. Ausnahme: Die Flutwelle beginnt mit zwei Wogen, dafür schwächeren (Vorschlag, vom Nutzer bestätigt).
   - Stufe 10 ist das Ziel, auf das man hinarbeitet. Sie bringt nie nur Schaden.
 - Keine Stufe, keine Linse und kein Talent darf wirkungslos sein.
 - **Talente** sind das einzige, was dauerhaft stärker macht: passiv, für Gold, jedes für sich, jederzeit kostenlos

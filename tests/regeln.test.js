@@ -35,10 +35,10 @@ test('Jede Stufe bringt sichtbar Neues, verschlechtert nichts und ist nicht imme
   }
 });
 
-test('Startzauber fangen klein an: auf Stufe 1 ein einziges Teil (der Eispanzer vier Splitter), auf Stufe 5 mindestens doppelt so viele', () => {
+test('Startzauber fangen klein an: auf Stufe 1 ein einziges Teil (der Eispanzer vier Splitter), auf Stufe 5 mindestens doppelt so viele. Nur die Flutwelle beginnt mit zwei Wogen, dafür schwächeren', () => {
   for (const id of Zb.LISTE) {
     const [a, b] = [1, Zb.REIF].map(r => { const w = Zb.werte(id, r, ohne()); return Math.round(w.anzahl * (id === 'sonnenuhr' ? w.dauer * Zb.SALVE : 1)); });
-    assert.equal(a, id === 'eispanzer' ? 4 : 1, id); assert.ok(b >= a * 2, `${id}: ${a} → ${b}`);
+    assert.equal(a, { eispanzer: 4, flutwelle: 2 }[id] || 1, id); assert.ok(b >= (id === 'flutwelle' ? 3 : a * 2), `${id}: ${a} → ${b}`);
   }
 });
 test('Keine Synergien: Ein Zauber hängt nur von Rang, Linse und Talenten ab, nie von anderen Zaubern', () => {

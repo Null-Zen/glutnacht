@@ -172,7 +172,7 @@
     const auf = mehr => { S.takt[k] = w.strudeltakt; G.Wirken.dazu(S, 'strudel', id, Object.assign({ rest: w.strudeldauer, dauer: w.strudeldauer }, mehr)); ev.push({ a: 'strudel' }); };
     if (w.sog === 'ringsum') { const r = reichweite(w); auf({ r: r + 100, nah: Math.min(130, r * 0.6), folgt: true }); return; }
     // voraus: dorthin, wohin er gleich zielt
-    if (w.sog === 'voraus') { const r = id === 'sonnenuhr' ? G.Wirken.richtung(S, w, id) : G.Wirken.vorn(S), x = S.x + Math.cos(r) * 170, y = S.y + Math.sin(r) * 170; auf({ x, y, r: w.strudelkreis }); return; }
+    if (w.sog === 'voraus') { const r = G.Wirken.richtung(S, w, id), x = S.x + Math.cos(r) * 170, y = S.y + Math.sin(r) * 170; auf({ x, y, r: w.strudelkreis }); return; }
     const o = w.form === 'donnerkeil' || w.form === 'sternenfall' ? zuSehen(S, w.form === 'donnerkeil' ? 620 : 220).reduce((a, e) => !a || e.leben > a.leben ? e : a, null) : gedraenge(S, 1, w.strudelkreis, 340)[0]; if (!o) return;
     auf({ x: o.x, y: o.y, r: w.strudelkreis });
   }

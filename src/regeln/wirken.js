@@ -5,7 +5,7 @@
   'use strict';
   const F = G.Feld, L = G.Linsen, { DT, SICHT_X, SICHT_Y, laenge, imKreis, naechste, nachbarn, gedraenge, zuSehen, stossen, treffen } = F, { einschlag, tragen, offenerStrudel } = L;
   const KREIS = Math.PI * 2, KRISTALL = 110;   // so weit draußen steht der Kristall des Prismas
-  // Feste Bahnen: dorthin, wohin die Zauberin läuft (vorn), oder einem Zeiger nach, der im Uhrzeigersinn um sie wandert.
+  // Feste Bahnen: immer dieselben Richtungen, Einsatz für Einsatz reihum. Wohin die Zauberin läuft, spielt keine Rolle (vom Nutzer).
   // BAHN: Abstand der Wolken, UMLAUF: ihr Tempo in Bogenmaß je Sekunde
   const BAHN = 185, UMLAUF = KREIS / 9;
   // S.stelle: wohin der nächste Einsatz eines Zaubers geht, der reihum geht, in Grad von oben im Uhrzeigersinn. Sie bleibt bei jeder neuen Stufe und Evolution (vom Nutzer): Er macht dort weiter, wo er war.
@@ -18,7 +18,7 @@
   // Das zweite Muster, der Sprung (welcher Zauber welches nimmt, steht in CLAUDE.md): Was zugleich losgeht, steht gleichmäßig ringsum, der nächste Einsatz genau in den Lücken dazwischen. Eines allein oder zwei
   // gegenüber gehen in Schritten von 45 Grad, sonst kämen sie nie in die Schrägen. Es zählen die Einsätze, nicht die Zeit, darum ändert kein Tempo die Stellen. n: wie viele zugleich
   const sprung = n => n > 2 ? 180 / n : 45;
-  const wuerfe = (S, id, n, fn) => { const a = ab(stelle(S, id, sprung(n))); weiter(S, id, sprung(n)); for (let i = 0; i < n; i++) fn(a + i / n * KREIS, i); };
+  const wuerfe = (S, id, n, fn, schritt = sprung(n)) => { const a = ab(stelle(S, id, schritt)); weiter(S, id, schritt); for (let i = 0; i < n; i++) fn(a + i / n * KREIS, i); };
   // Leuchtfeuer, ein Leuchtturm: Strahlen gibt es nur im Paar, einander gegenüber. Seine Kegel reichen bis zum Bildrand
   const strahlen = w => w.turm ? w.anzahl * 2 : 1;
   // Donnerschritt: Jeder Einsatz geht auf die nächste Diagonale im Uhrzeigersinn, zuerst nach rechts oben
@@ -27,8 +27,7 @@
   const schritt = w => w.turm ? sprung(strahlen(w)) : STUNDE, richtung = (S, w, id) => w.schritte ? diagonale(S, id) : ab(stelle(S, id, schritt(w)));
   const bisZumRand = r => Math.min(SICHT_X / Math.max(0.01, Math.abs(Math.cos(r))), SICHT_Y / Math.max(0.01, Math.abs(Math.sin(r)))) + 45;
   const kegel = (w, weit) => w.radius * (0.4 + 0.6 * Math.max(0, weit) / SICHT_X);   // halbe Breite: schmal an der Lampe, am seitlichen Bildrand so breit wie der Umkreis
-  // vorn: ihre Laufrichtung, gerundet auf 45 Grad. So gibt es nur acht Richtungen, keine ist frei wählbar
-  const vorn = S => Math.round(Math.atan2(S.ly, S.lx) * 8 / KREIS) * KREIS / 8, zeiger = (S, tempo) => S.zeit * DT * tempo;
+  const zeiger = (S, tempo) => S.zeit * DT * tempo;
   const FAECHER = 2.6;   // so breit streuen die Mondsplitter, von der Zauberin fort
   const ZANGE = 185, WOGE = 235, SPLITTER = 330;          // so weit draußen beginnen die Wogen der Sturmflut, Tempo von Wogen und Eissplittern
   const VORHANG = { ab: 250, tempo: 115, tief: 62 };      // Polarlicht: so weit hinter ihr beginnt es, Tempo, halbe Tiefe
@@ -91,13 +90,13 @@
   function nahe(S, id, n, weite) { const da = naechste(S, n, weite), l = da.length ? Array.from({ length: n }, (_, i) => da[i % da.length]) : [], o = offenerStrudel(S, id); if (o && l.length) l[0] = o; return l; }
   // Wer am meisten Leben übrig hat, zuerst, bei Gleichstand der Älteste
   const staerkste = (S, weite) => zuSehen(S, weite).sort((a, b) => b.leben - a.leben), KRANZ = 1.6;   // so viele Umkreise ist der Kranz der Sterne weit
-  // Vor ihr und hinter ihr, weitere gleichmäßig dazwischen
   // Zwei Wogen rollen in voller Breite auseinander. Ab drei beginnen sie schmal und gehen so schnell auf, dass sie als Ring um die
   // Zauberin geschlossen bleiben, ohne dass ihre Enden übereinander liegen. keil: um wie viel sie je Schritt Weg wachsen, 0: gar nicht. SCHMAL: so breit, als wären sie schon so weit gerollt
   const SCHMAL = 20, keil = n => n > 2 ? Math.tan(Math.PI / n) : 0, breite = (p, w) => p.keil ? Math.min(w.radius, Math.max(SCHMAL, (p.dauer - p.rest) * WOGE) * p.keil) : w.radius;
-  // Wogen: Eine oder zwei folgen der Laufrichtung. Ab drei schließen sie sich zum Ring, dann zählt sie kaum noch, und sie gehen auf festen Bahnen, die erste nach oben, der nächste Einsatz in die Lücken
-  const wogen = (S, w, id, fn) => { if (w.anzahl > 2) wuerfe(S, id, w.anzahl, fn); else { delete S.stelle[id]; nachVorn(S, w, fn); } };
-  const nachVorn = (S, w, fn) => { for (let i = 0; i < w.anzahl; i++) fn(vorn(S) + i / w.anzahl * KREIS, i); };
+  // Was breit übers Feld zieht, geht einzeln reihum nach oben, rechts, unten und links, zu zweit im Wechsel waagerecht und senkrecht (vom Nutzer). Ab drei steht es ringsum, der nächste Einsatz in den Lücken
+  const kreuz = (S, id, n, fn) => wuerfe(S, id, n, fn, n > 2 ? sprung(n) : 90);
+  // Wogen: Zwei beginnen waagerecht. Von einem Paar zählt nur, ob es waagerecht (90) oder senkrecht (0) steht. So geht eine nach oben, wenn die dritte den Ring schließt
+  const wogen = (S, w, id, fn) => { if (S.stelle[id] == null) S.stelle[id] = w.anzahl > 2 ? 0 : 90; kreuz(S, id, w.anzahl, fn); if (w.anzahl === 2) S.stelle[id] %= 180; };
   // Was um sie kreist, hat seinen Platz in der Runde (ab). Steht noch etwas von früheren Einsätzen, kommt das neue mitten in die größte Lücke, so
   // sieht man jedes. Sonst geht es dort weiter, wo das letzte gerade endet. n: wie viele ein Einsatz bringt, sie teilen sich die Runde gleichmäßig. sonst: wo das allererste beginnt
   function luecke(S, art, n, bald = 0.3, sonst = 0) {   // bald: Was in dieser Zeit endet, zählt nicht mehr mit
@@ -171,7 +170,7 @@
       const l = luecke(S, 'wolke', w.anzahl); for (let i = 0; i < w.anzahl; i++) kreisen(S, dazu(S, 'wolke', id, { ab: l + i / w.anzahl * KREIS, rest: w.dauer, dauer: w.dauer }), true);
     },
     polarlicht(S, w, id) {
-      nachVorn(S, w, r => { const c = Math.cos(r), n = Math.sin(r); dazu(S, 'polar', id, { x: S.x - c * VORHANG.ab, y: S.y - n * VORHANG.ab, vx: c * VORHANG.tempo, vy: n * VORHANG.tempo, rest: w.dauer, dauer: w.dauer }); });
+      kreuz(S, id, w.anzahl, r => { const c = Math.cos(r), n = Math.sin(r); dazu(S, 'polar', id, { x: S.x - c * VORHANG.ab, y: S.y - n * VORHANG.ab, vx: c * VORHANG.tempo, vy: n * VORHANG.tempo, rest: w.dauer, dauer: w.dauer }); });
     },
     sturmauge(S, w, id) { dazu(S, 'auge', id, { rest: w.dauer, dauer: w.dauer, t: 0.1 }); },
     // ---------- Wasser ----------
@@ -197,7 +196,7 @@
       const orte = ziele(S, id, w.anzahl, w.radius, 380); if (!orte.length) return false;
       orte.forEach((e, i) => { dazu(S, 'geysir', id, { x: e.x, y: e.y, rest: SPALT + 0.6, dauer: SPALT + 0.6, warte: i * 0.12, los: false }); });
     },
-    flutwelle(S, w, id, ev) {   // Eine einzelne Woge rollt immer dorthin, wohin sie läuft (vom Nutzer)
+    flutwelle(S, w, id, ev) {
       wogen(S, w, id, r => { dazu(S, 'flut', id, { vx: Math.cos(r) * WOGE, vy: Math.sin(r) * WOGE, rest: w.dauer, dauer: w.dauer, traf: [], keil: keil(w.anzahl) }); });
       ev.push({ a: 'flut' });
     },
@@ -232,9 +231,10 @@
       ev.push({ a: 'strahl' });
     },
     // ---------- Klinge ----------
-    geisterklinge(S, w, id) {   // Die erste dorthin, wohin sie läuft, die zweite gegenüber, wie die Wogen (vom Nutzer), beide im Uhrzeigersinn. Auf Stufe 5 schließt sich der Kreis
-      const n = Math.round(w.bogen / SCHWUNG), dauer = n * DT, ab = vorn(S);
-      for (let i = 0; i < w.anzahl; i++) dazu(S, 'hieb', id, { w: ab + [0, Math.PI, -Math.PI / 2, Math.PI / 2][i % 4], seite: 1, warte: i * Math.ceil(n / 2) * DT, rest: dauer, dauer, los: false });
+    geisterklinge(S, w, id) {   // Nur waagerecht (vom Nutzer): Der allererste Hieb geht zu der Seite, zu der sie schaut, danach fest im Wechsel, die zweite Klinge gegenüber. Auf Stufe 5 schließt sich der Kreis. Weitere durch Volle Hände schlagen nach oben und unten
+      if (S.stelle[id] == null) S.stelle[id] = S.blick < 0 ? 270 : 90;
+      const n = Math.round(w.bogen / SCHWUNG), dauer = n * DT, rechts = S.stelle[id] < 180, a = rechts ? 0 : Math.PI; if (w.anzahl === 1) S.stelle[id] = rechts ? 270 : 90;
+      for (let i = 0; i < w.anzahl; i++) dazu(S, 'hieb', id, { w: [a, a + Math.PI, -Math.PI / 2, Math.PI / 2][i % 4], seite: 1, warte: i * Math.ceil(n / 2) * DT, rest: dauer, dauer, los: false });
     },
     klingensturm(S, w, id, ev) {
       const z = offenerStrudel(S, id) || naechste(S, 1, 420)[0]; if (!z) return false;
@@ -517,5 +517,5 @@
     if (S.quellt) G.Funde.heilen(S, S.quellt * DT);
   }
 
-  G.Wirken = { WELLE, vorn, EINSATZ, LAUF, BAHN, KRISTALL, SONNE, SPALT, SPLITTER, NEU, VORHANG, MUSTER, sprung, richtung, sonne, bisZumRand, kegel, dazu, breite, kette, jaeger, splittern, spiegel, SPIEGEL, werteVon, faecher, scherben, zaubern, laufen, abfangen, zerspringen };
+  G.Wirken = { WELLE, EINSATZ, LAUF, BAHN, KRISTALL, SONNE, SPALT, SPLITTER, NEU, VORHANG, MUSTER, sprung, richtung, sonne, bisZumRand, kegel, dazu, breite, kette, jaeger, splittern, spiegel, SPIEGEL, werteVon, faecher, scherben, zaubern, laufen, abfangen, zerspringen };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});
