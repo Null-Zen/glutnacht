@@ -32,7 +32,8 @@
         if (e.t > 0.6) { e.z = 0; e.t = Z.zwischen(S, 0, 0.8); mittel.schiessen(e, Math.atan2(S.y - e.y, S.x - e.x), A.dorntempo, A.dornkraft); }
         return [0, 0];
       }
-      if (e.t > A.pause && d < A.weit && S.feind.length < A.dornen) { e.z = 1; e.t = 0; return [0, 0]; }
+      // Es fliegen nie mehr als A.dornen zugleich. Wer schon ausholt, zählt mit, sonst werfen alle auf einmal
+      if (e.t > A.pause && d < A.weit && S.feind.length + S.gegner.filter(x => x.art === 'succubus' && x.z === 1).length < A.dornen) { e.z = 1; e.t = 0; return [0, 0]; }
       if (d < 190) return [-vx * 0.8, -vy * 0.8];
       if (d < 260) return [-vy * 0.4, vx * 0.4];
       return [vx, vy];

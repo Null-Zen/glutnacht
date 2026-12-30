@@ -380,3 +380,10 @@ test('Weihrauch verlängert den Segen der Schreine um 3 Sekunden je Rang, Glück
   const gold = r => { const s = stille(6), S = s.nacht; s.profil.talente.glueck = r; N.werteNeu(s); S.besiegt = 1e3; for (let i = 0; i < 40000; i++) G.Funde.hinterlassen(S, { x: 0, y: 0, art: 'daemon' }, []); return S.funde.filter(f => f.art === 'gold').length; };
   const mehr = gold(5) / gold(0); assert.ok(mehr > 1.1 && mehr < 1.4, 'etwa ein Viertel mehr: ' + mehr);
 });
+
+test('Von den Succubi fliegen nie mehr als zwei Dornen zugleich, auch wenn alle im selben Moment werfen könnten', () => {
+  const s = stille(6), S = s.nacht; setzen(s, { leben: 1e6 }); let meiste = 0, geworfen = 0;
+  for (let i = 0; i < 4; i++) Object.assign(N.gegnerNeu(S, 'succubus', S.x + 230 * Math.cos(i * Math.PI / 2), S.y + 230 * Math.sin(i * Math.PI / 2)), { t: 9, leben: 1e6 });
+  for (let i = 0; i < 30 * 40; i++) { const vor = S.feind.length; N.schritt(s, still); meiste = Math.max(meiste, S.feind.length); geworfen += Math.max(0, S.feind.length - vor); }
+  assert.equal(meiste, S.W.gegner.succubus.dornen); assert.ok(geworfen >= 8, geworfen + ' Würfe');
+});

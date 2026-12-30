@@ -161,7 +161,7 @@
     // ---------- Blitz ----------
     donnerkeil: {
       name: 'Donnerkeil', von: 'kettenblitz', art: 'sucht', text: 'Schwere Keile aus Glas fahren in die stärksten Gegner in Sicht, jeder in einen anderen. Die Nachbarn trifft es kaum.',
-      werte: evolution({ schaden: 590, takt: 1.4, anzahl: 2, radius: 60, starr: 0.6 }, { schaden: 160 }, { schaden: 50, radius: 6, starr: 0.2 }, { anzahl: 1 }, { schaden: 400 }),
+      werte: evolution({ schaden: 640, takt: 1.4, anzahl: 2, radius: 60, starr: 0.6 }, { schaden: 160 }, { schaden: 50, radius: 6, starr: 0.2 }, { anzahl: 1 }, { schaden: 400 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Schläge', w.anzahl], ['Umkreis', f0(w.radius)], ['Betäubt', s(w.starr)], ['Alle', s(w.takt)]]
     },
     donnerschritt: {
@@ -234,12 +234,12 @@
     },
     doppelmond: {
       name: 'Doppelmond', von: 'mondsichel', art: 'bahn', text: 'Riesige Monde ziehen in immer weiteren Bahnen um dich.',
-      werte: evolution({ schaden: 162, takt: 2.9, anzahl: 2, radius: 57, dauer: 3.4, stoss: 10 }, { schaden: 24 }, { anzahl: 1 }, { schaden: 12, takt: -0.4 }, { schaden: 40 }),
+      werte: evolution({ schaden: 178, takt: 2.9, anzahl: 2, radius: 57, dauer: 3.4, stoss: 10 }, { schaden: 24 }, { anzahl: 1 }, { schaden: 12, takt: -0.4 }, { schaden: 40 }),
       zeilen: w => [[je('mond'), f0(w.schaden)], ['Monde', w.anzahl], ['Größe', f0(w.radius)], ['Alle', s(w.takt)]]
     },
     mondsplitter: {
       name: 'Mondsplitter', von: 'mondsichel', art: 'bahn', text: 'Am fernsten Punkt zerspringt jede Sichel. Ihre Splitter fliegen als Fächer weiter nach außen.',
-      werte: evolution({ schaden: 121, takt: 1.5, anzahl: 2, radius: 38, stoss: 10, splitter: 5, weit: 0.7 }, { schaden: 22 }, { schaden: 10, splitter: 2 }, { anzahl: 1 }, { schaden: 35 }),
+      werte: evolution({ schaden: 130, takt: 1.5, anzahl: 2, radius: 38, stoss: 10, splitter: 5, weit: 0.7 }, { schaden: 22 }, { schaden: 10, splitter: 2 }, { anzahl: 1 }, { schaden: 35 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Sicheln', w.anzahl], ['Splitter je Sichel', w.splitter], ['Größe', f0(w.radius)], ['Alle', s(w.takt)]]
     }
   };
