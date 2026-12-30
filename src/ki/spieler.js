@@ -1,7 +1,7 @@
 // Eine einfache Spielerin für Tests und Balance: weicht aus, sammelt, wählt Karten und kauft Talente.
 (function (G) {
   'use strict';
-  const { Heldin, Nacht, Talente } = G, { laenge } = G.Feld;
+  const { Heldin, Nacht, Talente, Fortschritt } = G, { laenge } = G.Feld;
 
   const sucht = { fenster: true };   // zum Messen abschaltbar
 
@@ -9,6 +9,7 @@
   function bewegung(S) {
     let x = 0, y = 0, druck = 0;
     for (const e of S.gegner) {
+      if (e.art === 'sarg') continue;   // er tut nichts
       const dx = S.x - e.x, dy = S.y - e.y, d = laenge(dx, dy) - e.r;
       const weit = e.art === 'engel' ? 230 : 115;
       if (d > weit) continue;
@@ -34,6 +35,8 @@
       // Zerbrochene Fenster: hinlaufen, solange es ihr gut geht und nichts Besseres nahe liegt. Der Wächter kommt dann von selbst
       else if (sucht.fenster && !o.ganz && !o.waechter && Nacht.fensterOffen(S) && !S.endgegner && S.leben > S.W.leben * 0.4) naeher(o, 60 + d / 1e4);
     }
+    // Zum Sarg läuft sie hin, solange es ihr gut geht, und bleibt dicht bei ihm
+    const s = S.leben > S.W.leben * 0.4 && S.gegner.find(e => e.art === 'sarg'); if (s && laenge(s.x - S.x, s.y - S.y) > 110) naeher(s, 40);
     if (ziel) {
       const dx = ziel.x - S.x, dy = ziel.y - S.y, d = laenge(dx, dy) || 1, k = druck > 1.6 ? 0.25 : 0.9;
       x += dx / d * k; y += dy / d * k;
@@ -54,29 +57,41 @@
     return best;
   }
 
-  // Zwischen den Nächten: Startzauber festlegen und Talente kaufen, das billigste zuerst
+  // Zwischen den Nächten: Startzauber festlegen, am Fenster weiterbauen, wo es am wenigsten kostet, und Talente kaufen, das billigste zuerst
   function lager(stand, beginn) {
     const P = stand.profil;
     P.beginn = beginn || P.beginn;
+    while (P.scherben.bahn < 0 && Fortschritt.waehlbar(P).length) { const hand = P.scherben.hand; Fortschritt.waehlen(P, Fortschritt.waehlbar(P).sort((a, b) => Fortschritt.naechste(P, a).n - Fortschritt.naechste(P, b).n)[0]); if (!hand) break; }
     for (;;) {
-      const id = Talente.LISTE.filter(t => t !== 'mischen' && t !== 'fluch' && Heldin.talentPreis(P, t))   // sie mischt nie neu und will es nicht schwerer
+      const id = Fortschritt.offen(P, 'talent').filter(t => t !== 'mischen' && t !== 'fluch' && Heldin.talentPreis(P, t))   // sie mischt nie neu und will es nicht schwerer
         .sort((a, b) => Heldin.talentPreis(P, a) - Heldin.talentPreis(P, b))[0];
       if (!id || !Heldin.talentKaufen(P, id)) break;
     }
   }
 
-  // Spielt eine ganze Nacht. bei(stand) wird nach jedem Schritt aufgerufen.
-  function nacht(stand, seed, bei) {
+  // Eine Hand wie die eines Menschen: Sie entscheidet nur alle so viele Schritte neu, setzt es erst beim nächsten Mal um und zielt ungenau.
+  // geuebt: 0,2 Sekunden. gewohnt: 0,33 Sekunden, so lang wie die 19 Nächte, die der Nutzer bis Fassung 1.0.84 gesendet hat (Mittel 6,5 Minuten, nachgespielt 5,9)
+  const TAKT = { geuebt: 6, gewohnt: 10 };
+  function hand(art, seed) {
+    const wuerfel = { zufall: seed }; let i = 0, jetzt = { x: 0, y: 0 }, gleich = jetzt;
+    return S => {
+      if (i++ % TAKT[art] === 0) { jetzt = gleich; const b = bewegung(S), w = Math.atan2(b.y, b.x) + (G.Zufall.zahl(wuerfel) - 0.5) * 0.8; gleich = b.x || b.y ? { x: Math.cos(w), y: Math.sin(w) } : b; }
+      return jetzt;
+    };
+  }
+
+  // Spielt eine ganze Nacht. bei(stand) wird nach jedem Schritt aufgerufen. weg: wohin sie läuft, sonst fehlerfrei und ohne Verzögerung
+  function nacht(stand, seed, bei, weg = bewegung) {
     Nacht.neu(stand, seed);
     const S = stand.nacht;
     for (let i = 0; i < 30 * 60 * 25 && S.phase !== 'ende'; i++) {
       if (S.phase === 'karten') { Nacht.waehlen(stand, karte(stand)); continue; }
-      const ev = Nacht.schritt(stand, bewegung(S));
+      const ev = Nacht.schritt(stand, weg(S));
       if (bei) bei(stand, ev);
     }
     return S;
   }
 
   G.KI = G.KI || {};
-  G.KI.spieler = { sucht, bewegung, karte, lager, nacht };
+  G.KI.spieler = { sucht, hand, bewegung, karte, lager, nacht };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

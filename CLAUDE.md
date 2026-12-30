@@ -95,9 +95,9 @@
       Zu sehen ist nur ein Winkel über ihnen, in der Farbe des Elements oder bunt. Mit nur einem Element bringt Vielfalt nichts, das ist gewollt (vom Nutzer). Die Karte listet nicht auf, welche Zauber stärker werden (vom Nutzer).
       Sie ersetzen Katalyse und Essenz, deren Farbpunkte zu unruhig waren (Code in Fassung 1.0.116).
   - Die Zeitlinse ist vorerst heraus (vom Nutzer, 30.12.2026), der Code steht in Fassung 1.0.115. Gemessen: Nur langsamere Gegner brachten kaum Schaden. Als Blase um die Zauberin (Umkreis 170, 3 s alle 5 s) hielt sie ein Viertel des Schadens ab.
-  - Geplant (vom Nutzer): später eine Progression, mit der man sich Linsen verdient. Bis dahin sind alle offen. Der Fahrplan steht als Entwurf in `PROGRESSION.md`.
+  - Man verdient sie sich am großen Fenster, siehe „Fortschritt über die Nächte“. In Level 1 gibt es sechs, die übrigen warten auf spätere Level.
 - **Ein Linsenplatz je Zauber**, nur für diese Nacht. Jede passt in jeden Zauber, eine neue ersetzt die alte. Entwickelt er sich,
-  bleibt sie darin. In der Testphase liegen alle von Anfang an in Truhen (vom Nutzer). Später verdient man sich manche durch Taten (`ab`), nie für Gold.
+  bleibt sie darin. In Truhen liegen nur Linsen, die offen sind. Linsen gibt es nie für Gold.
 - **Keine Linse darf zur Pflichtwahl werden (vom Nutzer).** Bei jeder neuen oder geänderten Linse über alle Zauber und Stufen vergleichen.
   Die Berstlinse zündet höchstens einmal je Sekunde, und eine Explosion löst keine weitere aus (vom Nutzer). Wo ein Zauber sonst nur wenige zugleich trifft, ist sie
   schwächer (`WENIGE`), ebenso die Funken der Glutlinse. Für die Linsen mit eigenem Takt gilt dasselbe (`RUHIG`). Aus demselben Grund ist das Pentagramm der Bannlinse bei Kettenblitz und Sonnenuhr schwächer, bis sie reif sind (`BANN_JUNG`). Die Siegellinse ist ihr Gegenstück: stark gegen einen, wenig gegen viele.
@@ -109,24 +109,36 @@
 - **Stufen (vom Nutzer):** Ein Zauber geht von Stufe 1 bis 5, dann ist er reif. Seine Evolution beginnt auf Stufe 6 und geht bis 10 (`REIF`, `HOECHSTRANG`).
   Im Spiel heißt es Stufe, im Code `rang` und `raenge`, denn `stufe` ist dort die Zahl der Aufstiege. Nur Talente haben auch im Spiel Ränge.
   Keine Evolution darf auf Stufe 6 schwächer sein als ihr Zauber auf Stufe 5, ein Test prüft das.
-- **Plätze:** Vier am Anfang. Der zweite und der dritte besiegte Anführer öffnen je einen weiteren. Was erst dann erwacht, beginnt auf
-  Stufe 2 oder 3.
+- **Plätze:** Vier in Level 1, fünf in Level 2, sechs in Level 3 (`plaetze` in `src/regeln/heldin.js`). Die Nacht beginnt immer mit vier. Darf es mehr geben, öffnen der zweite und der dritte
+  besiegte Anführer je einen weiteren. Was erst dann erwacht, beginnt auf Stufe 2 oder 3.
 - **Drei Quellen, klar getrennt** (`src/regeln/karten.js`): Der Aufstieg weckt Zauber und hebt sie um eine Stufe. Truhen der Anführer geben Linsen.
   Fenster geben Evolutionen. Beim Aufstieg weckt mindestens eine Karte etwas Neues, solange ein Platz frei ist, und eine stärkt einen der
   beiden Zauber, die am weitesten sind. In einer Truhe liegen drei verschiedene Linsen.
-- **Eine Nacht** dauert 15 Minuten, dann kommt der Endgegner (`REGIE` in `src/regeln/regie.js`). Nach Minute 4 wird der Anstieg ruhiger.
-  Die erste Minute ist ruhig (vom Nutzer): Höchstens 8 Gegner zu Beginn und 26 nach einer Minute, damit Zeit bleibt, sich hinzustellen und Glut zu sammeln.
-  Neue Zauber kommen dadurch von selbst etwas später. Ab Minute 2,5 ist es voll.
-  Ohne Talente und Evolutionen darf man recht schnell scheitern, umso mehr spürt man, wie man Nacht für Nacht länger durchhält.
-  - Zerbrochene Fenster in Minute 2, 4, 5,5 und 8,5. Zum Testen sollen drei Evolutionen je Nacht machbar sein (vom Nutzer), darum so früh und
-    darum 28 % weniger Glut je Aufstieg (`bedarf` in `src/regeln/funde.js`). Mit einem reifen Zauber erwacht dort ein Wächter, jeder stärker als der letzte. Er
-    verfolgt die Zauberin wie ein Anführer und kehrt nie zurück. Ist er besiegt, setzt sich das Fenster zusammen, und man wählt: beide
-    Evolutionen eines reifen Zaubers, dazu eine eines zweiten. Ohne reifen Zauber wartet es. Fenster verfallen nie, sie rücken nach. Kann
+- **Eine Nacht** dauert in jedem Level 20 Minuten (vom Nutzer), dann kommt der Endgegner (`src/regeln/regie.js`). Der ganze Plan mit seinen Gründen steht in `PROGRESSION.md`.
+  - Fünf deutlich verschiedene Phasen (`PHASEN`) ab Minute 0, 2, 5, 9 und 14: Stille, Jagd, Gedränge, Dornen, letzte Stunde. Jede bringt genau eine neue Gegnerart und dauert länger als die vorige.
+    Mit jeder Phase wird es kurz leerer, dann voller als zuvor (`DICHTE`). Eine Glocke, anderes Licht und die Scherbe zeigen den Wechsel, kein Text, keine Pause.
+  - Die erste Minute ist ruhig (vom Nutzer): Höchstens 8 Gegner zu Beginn, damit Zeit bleibt, sich hinzustellen und Glut zu sammeln.
+  - Der Takt (`REGIE`): Anführer mit Truhe in Minute 2, 7, 11,5 und 15,5. Zerbrochene Fenster in Minute 5, 9, 14 und 17.
+  - Mit einem reifen Zauber erwacht am Fenster ein Wächter, jeder stärker als der letzte. Er
+    verfolgt die Zauberin wie ein Anführer und kehrt nie zurück. Solange er wach ist, kommt nur halb so viel Nachschub (`WACHE`, vom Nutzer freigegeben), er selbst wird nicht schwächer.
+    Ist er besiegt, setzt sich das Fenster zusammen, und man wählt: beide Evolutionen eines reifen Zaubers, dazu eine eines zweiten. Ohne reifen Zauber wartet es. Fenster verfallen nie, sie rücken nach. Kann
     sich nichts mehr entwickeln, bleibt eine Truhe.
-  - Anführer mit Truhe in Minute 1, 3, 6, 9 und 12.
-  - Einkreisung in Minute 2,6, 8 und 13,3: ein dichter Kreis aus Gargoyles, der sich langsam zuzieht. Sie lassen sich als einzige Gegner nicht
-    beiseiteschieben, man schlägt sich eine Lücke. Ist die Zauberin draußen oder der Kreis eng, löst er sich auf.
+  - Ein Ereignis je Phase ab der zweiten (vom Nutzer): in Minute 3,5 der Schwarm, in Minute 18,5 die Einkreisung, in Minute 8 und 12,5 ausgelost, nie zweimal dasselbe in einer Nacht. Jedes verlangt etwas anderes:
+    - Schwarm: ausweichen.
+    - Einkreisung: ausbrechen. Ein dichter Kreis aus Gargoyles zieht sich langsam zu. Sie lassen sich als einzige Gegner nicht beiseiteschieben. Ist die Zauberin draußen oder der Kreis eng, löst er sich auf.
+    - Sarg: hinlaufen. Fledermäuse strömen heraus, bis man ihn zerbricht. Darin liegt viel Glut. Er verschwindet nach 45 Sekunden von selbst.
+  - Der nächste Aufstieg kostet immer 24 Glut mehr als der vorige (`bedarf` in `src/regeln/funde.js`). Eine volle Nacht bringt rund 35 Aufstiege, genau genug für vier Zauber mit Evolution auf Stufe 10.
   - Solange ein Wächter zerspringt und solange nach der Wahl einer Evolution die Rosette blüht, steht das Spiel still. Die Verwandlung wirft alle ringsum zurück und schützt die Zauberin kurz.
+- **Scheitern gehört dazu (vom Nutzer, 30.12.2026):** Den Endgegner eines neuen Levels erreicht auch ein geübter Spieler in den ersten Nächten nicht. Es ist kein Spiel für Gelegenheitsspieler, muss aber nicht extrem hart sein.
+  - Richtwerte, aus einer Recherche in ähnlichen Spielen (`PROGRESSION.md`): Die ersten Nächte enden nach 3 bis 8 Minuten. Den Endgegner erreicht man nach etwa zwei bis drei Spielstunden, besiegt ist er nach etwa drei bis fünf.
+    Genau eingemessen wird nach den Nächten, die der Nutzer spielt.
+  - `tests/schwierigkeit.test.js` überwacht es mit der Hand eines geübten Menschen (`hand` in `src/ki/spieler.js`). Die fehlerfreie Test-Spielerin taugt dafür nicht, sie spielt weit besser als ein Mensch.
+  - Darum wirken Talente jetzt stärker (Zauberkraft 15 %, Lebenskraft 20, Genesung 0,4 je Rang), und die Gegner sind dafür härter. Der Abstand zwischen der ersten Nacht und einer ausgebauten Zauberin muss groß sein, sonst gewinnt man zu früh oder nie.
+- **Fortschritt über die Nächte** (`src/regeln/fortschritt.js`, vom Nutzer bestätigt): Level 1 beginnt mit vier Zaubern, drei Linsen und drei Talenten und endet mit acht, sechs und sechs.
+  - Jede überstandene Phase und jede neue Evolution bringt eine **Scherbe**, das ist die einzige Quelle. Im Lager setzt man daraus das große Fenster zusammen: zwei Bahnen mit je fünf Scheiben, von unten nach oben, man wählt die Bahn.
+    Jede Scheibe besteht aus so vielen Stücken, wie sie kostet, und schaltet etwas frei. Die erste ist immer die Frostwelle, für eine Scherbe. Zusammen sind es 35. Nichts davon kostet Gold.
+  - Die erste Nacht beginnt ohne Auswahl mit dem Feuerball, danach wählt man unter den offenen Zaubern. Die Händlerin kommt nach der ersten Nacht und verkauft nur offene Talente.
+  - Freischalten macht nie schwächer: Jeder neue Zauber ist im selben Level so viel wert wie die, die man schon hat.
 - **Zauber schlicht halten (Vorgabe):** Gezeigt wird nur, was wirkt: die Schadenszone und das, woraus der Schaden kommt (Wolke, Schwert,
   Kristall). Außerhalb der Schadenszone kein Schein, kein Nachleuchten, kein Abdunkeln des Bodens und keine Hilfslinien an den Grenzen.
   Ein- und Ausblenden ist erlaubt.
@@ -188,7 +200,7 @@
     (`bogen` in Grad), ihre Größe und mit dem Bogen die Dauer des Schwungs, bis beide auf Stufe 5 zusammen den ganzen Kreis abdecken.
     Einen Kranz um sie hat nur die Klingenmühle, der Klingensturm schießt geradeaus.
 - **Entdecken:** Eine Evolution gilt als entdeckt, sobald man sie einmal gewählt hat. Man braucht das nicht, um sie wieder zu bekommen, es
-  füllt das Zauberbuch und bringt einmal Gold. Unentdeckte liegen etwas öfter auf den Karten. Lager und Pause verraten sie nicht. Im Lager
+  füllt das Zauberbuch und bringt einmal eine Scherbe, kein Gold mehr. Unentdeckte liegen etwas öfter auf den Karten. Lager und Pause verraten sie nicht. Im Lager
   wird nichts festgelegt, was die Wahl in der Nacht einschränkt.
 - **Rote Glut** (`GLUT` in `src/regeln/funde.js`, vom Nutzer): Glut fällt immer als gewöhnliches Stück und verfällt nie. Liegen mehr als 400, auch außerhalb des Bildes, geht das am weitesten
   entfernte in den roten Stein (`roteGlut`). Er ist nur die Reserve: Nichts geht verloren, aber gewöhnliche Glut zu sammeln soll sich lohnen, und niemand soll rote Steine jagen müssen.
@@ -246,6 +258,8 @@ Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen
   im Bericht auf GitHub (`regler`) und am Ende der Nacht. Ein Tipp ohne Rückfrage setzt alles auf Standard. Ein neuer Wert für Gegner bekommt
   eine Zeile in `ZEILEN`, ein Test prüft, dass jeder Regler etwas bewirkt. Wer Werte misst oder abstimmt, geht immer vom Standard aus.
 - **Schalter zum Testen (vom Nutzer, nur solange das Spiel entsteht):** Vor der fertigen Fassung kommen alle wieder heraus.
+  - Unter „Mehr“: „Alles offen“ wechselt auf ein eigenes Profil mit allen Zaubern, Linsen, Talenten und Leveln (`tauschen` in `src/regeln/stand.js`, `P.alles`). Der echte Fortschritt in Level 1 bleibt unberührt. Scherben zählen dort nicht.
+    Geht nur ohne angefangene Nacht. Alle folgenden Schalter gibt es nur in diesem Profil.
   - Unter „Mehr“: „Alle Evolutionen entdeckt“ zeigt alle im Zauberbuch und auf den Karten (`kennt` in `src/regeln/heldin.js`). Was man wirklich entdeckt hat, läuft unberührt mit.
   - Unter „Mehr“: „Linsen frei wählen“ legt in Truhen jede Linse für jeden wachen Zauber hin (`freieTruhe` in `src/regeln/karten.js`). Sonst bleiben es drei zufällige Karten.
   - Bei der Händlerin: „Talente gratis“. `geschenkt` merkt sich ihren Goldwert, Zurücksetzen gibt nur bezahltes Gold wieder.
@@ -265,7 +279,7 @@ Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen
   Flächen und alles Große liegen unter Gegnern und Zauberin, auch Geysire, Sicheln und die Eisfestung. Ausnahme (vom Nutzer): Wolken schweben über allen Gegnern und Funden, leicht durchscheinend, damit nahe Gegner erkennbar bleiben. Darüber nur Kleines, das fliegt, schmale Klingen, Blitze und Dornen der Gegner.
   Zweite Ausnahme (vom Nutzer): Ganz kurze Explosionen (`einschlag`: Feuerball, Phönixschwarm, Sternenfall) liegen am Boden und blitzen zugleich höchstens eine halbe Sekunde durchscheinend über den Gegnern auf, sonst sähe man sie im Gedränge nicht. Die Fläche der Zauberin sparen sie aus.
   Um die Zauberin bleibt Platz für die Hüllen des Eispanzers: Was rund um sie entsteht, beginnt außerhalb davon oder ist dort noch unsichtbar.
-  Reihenfolge im Feld von unten nach oben: Boden, Eisfestung, Fenster, Glut und Münzen, Flächen, gewöhnliche Gegner, dann Truhen, Schreine,
+  Reihenfolge im Feld von unten nach oben: Boden mit dem Licht der Phase (`PHASENLICHT`), Eisfestung, Fenster, Glut und Münzen, Flächen, gewöhnliche Gegner, dann der Sarg, Truhen, Schreine,
   Tränke, Sog und Sammelsteine (ihr Schein bleibt unten), Anführer und Wächter, Endgegner, Wolken, rote Warnungen vor Sprüngen, Aufblitzen der Explosionen, Zauberin, Geschosse, Zahlen, Dornen der Gegner. Gegner tragen im Spiel keine Namen, sie sprechen für sich.
 - **Vorbilder:** Nur Mechanik übernehmen. Alle Namen, Texte und Grafiken sind eigene, auch die
   Regeltexte; der Grafikstil imitiert kein Original.
@@ -278,7 +292,7 @@ Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen
 - `npm run test:regeln` – nur die schnellen Tests ohne Browser
 - `npm run bauen` – baut nach `dist/`
 - `npm run symbole` – malt die App-Symbole aus dem SVG neu (braucht Playwright)
-- `npm run balance` – spielt viele Nächte mit der Test-KI und zeigt die Kennzahlen
+- `npm run balance` – spielt Laufbahnen in Level 1 ab der ersten Nacht und zeigt, wann der Endgegner erreicht und besiegt wird. `geuebt`, `gewohnt` oder `fehlerfrei` stellt ein, wie gut die Hand ist, `alles` öffnet alles
 - `node werkzeuge/auswertung.js [Datei] [--voll]` (steht dort ein HINWEIS, dass Wächter und Anführer zugleich da waren, dem Nutzer immer sagen) – liest die gesendeten Auswertungen von GitHub oder aus einer Datei
 - `node werkzeuge/probe.js [Stufe] [Ab Minute]` – misst jede Gestalt der Zauber einzeln
 - `node werkzeuge/stellung.js [Stufe] [Nächte] [Zauber …]` – misst, was es bringt, sich hinzustellen

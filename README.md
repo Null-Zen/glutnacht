@@ -25,8 +25,9 @@ aktuellen Browser, aktualisiert sich aber nicht selbst.
 ## Bedienung
 
 - **Laufen:** Finger irgendwo aufs Feld legen und ziehen. Nur die Richtung zählt, das Tempo ist immer voll. Am PC gehen auch WASD und die Pfeiltasten.
-- **Zaubern:** geht von allein. Es gibt zwölf Zauber mit je zwei Evolutionen und 16 Linsen. Mit vier Plätzen beginnt die Nacht, zwei weitere öffnen sich.
+- **Zaubern:** geht von allein. Es gibt zwölf Zauber mit je zwei Evolutionen und 16 Linsen. In Level 1 hat die Nacht vier Plätze.
 - **Stärker werden:** Der Aufstieg weckt Zauber und hebt sie Stufe für Stufe, Truhen setzen Linsen ein. Auf Stufe 5 ist ein Zauber reif. Dann entwickelt er sich, wenn man den Wächter an einem zerbrochenen Fenster besiegt.
+- **Freischalten:** Jede überstandene Phase der Nacht und jede neue Evolution bringt eine Scherbe. Damit setzt man im Lager das große Fenster zusammen und bekommt neue Zauber, Linsen und Talente.
 - **Pause:** Knopf oben rechts. Dort stehen auch die Zauber dieser Nacht mit allen Werten.
 
 Alle Regeln stehen im Spiel unter „Mehr“ und in der Pause.
@@ -41,7 +42,7 @@ Es braucht Node 22 oder neuer. Für die Oberflächentests zusätzlich `npm ci` u
 | `npm run bauen` | baut nach `dist/`: `Glutnacht.html` und `seite/` für den Home-Bildschirm |
 | `npm test` | alle Tests |
 | `npm run test:regeln` | nur die Tests ohne Browser |
-| `npm run balance` | spielt viele Nächte mit der Test-KI und zeigt Kennzahlen |
+| `npm run balance` | spielt Laufbahnen ab der ersten Nacht und zeigt, wann der Endgegner fällt |
 | `node werkzeuge/probe.js` | misst jede Gestalt der Zauber einzeln |
 | `node werkzeuge/auswertung.js` | fasst gesendete Auswertungen echter Nächte zusammen |
 | `npm run symbole` | malt die App-Symbole neu |

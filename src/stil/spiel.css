@@ -71,6 +71,16 @@ h2 { font-size: 34px; } h3 { font-size: 23px; } h3 small { font: 400 16px Overlo
 .a-licht { --rahmen: #f7dc5a; --tief: #7a6210; --grund: #38300f; --schein: #ffe14d88; }
 .a-klinge { --rahmen: #b9c9ee; --tief: #434f6d; --grund: #232a3d; --schein: #b9c9ee77; }
 
+/* Das große Fenster: Die Höhe gibt der Platz vor, die Breite folgt */
+.kopf.mitte { justify-content: center; margin-bottom: 0; } .kopf.mitte h2 { font-size: 32px; } .lage { text-align: center; color: var(--matt); margin-bottom: 6px; } .lage b { color: var(--gold); }
+.gross { position: relative; flex: 1 1 0; min-height: 0; aspect-ratio: 362 / 608; max-width: 100%; align-self: center; } .gross svg { display: block; width: 100%; height: 100%; }
+.gross button { position: absolute; border-radius: 8px; } .gross button[aria-pressed] { box-shadow: inset 0 0 0 2px #fff9, inset 0 0 18px #fff3; }
+.gross text { font: 700 16.5px Overlock; text-anchor: middle; fill: #6f7896; paint-order: stroke; stroke: var(--blei); stroke-width: 3.6px; stroke-linejoin: round; } .gross text.ganz { fill: #fff6dc; } .gross text.jetzt { fill: var(--licht); }
+.gross .neu { animation: einsetzen .7s both; } @keyframes einsetzen { 0% { opacity: 0; } 45% { opacity: 1; filter: brightness(2.6); } 100% { opacity: 1; filter: none; } }
+.scheibe { flex: none; min-height: 150px; margin-top: 10px; padding: 11px 16px 12px; background: #121624; border-radius: 14px; box-shadow: inset 0 0 0 2px var(--blei), 0 0 0 2px var(--rahmen); line-height: 1.25; } .scheibe .knopf { width: 100%; min-height: 44px; margin-top: 8px; padding: 7px 14px 5px; }
+.punkt { position: absolute; top: 2px; left: calc(50% + 12px); width: 11px; height: 11px; border-radius: 50%; background: #ff3b57; box-shadow: 0 0 0 2px var(--blei); }
+.stufe small { font: 700 15px Overlock; color: var(--gold); margin-left: 8px; } .schalter:disabled { opacity: .6; }
+
 /* Zauberfenster */
 .baum { position: relative; flex: none; width: 396px; height: 396px; margin: 0 auto; } .baum > img { position: absolute; left: 0; top: 0; }
 .knoten { position: absolute; width: 46px; height: 46px; border-radius: 23px; } .knoten.evo { width: 42px; height: 42px; }
@@ -125,6 +135,7 @@ h2 { font-size: 34px; } h3 { font-size: 23px; } h3 small { font: 400 16px Overlo
 .rechts button { position: relative; width: 48px; height: 48px; pointer-events: auto; } .rechts button span { position: absolute; inset: 4px; border-radius: 50%; background: #4a2287; box-shadow: inset 0 0 0 2px var(--blei), 0 0 0 2px #b78cff; } .rechts button span::before, .rechts button span::after { content: ""; position: absolute; top: 12px; width: 5px; height: 16px; background: var(--licht); } .rechts button span::before { left: 12px; } .rechts button span::after { right: 12px; }
 #h-gegner { position: absolute; left: 60px; right: 60px; top: 86px; height: 14px; background: #1f2638; border: 2px solid var(--blei); box-shadow: 0 0 0 2px #ff5a72; } #h-gegner i { display: block; height: 100%; transform-origin: 0 0; background: linear-gradient(#ff5a72, #c21f45); }
 #h-segen { position: absolute; left: 14px; top: 84px; display: flex; flex-direction: column; gap: 2px; font-size: 16px; color: #b9f0ff; } #h-gegner:not([hidden]) ~ #h-segen { top: 110px; } #h-segen b { color: #fff; }
+#h-scherbe { position: absolute; left: calc(50% - 29px); top: 92px; opacity: 0; } #h-scherbe.an { animation: scherbe 1.8s both; } @keyframes scherbe { 0% { opacity: 0; transform: scale(.2) rotate(-70deg); } 18% { opacity: 1; transform: scale(1.35) rotate(8deg); filter: brightness(2) drop-shadow(0 0 14px #ffcf45); } 32%, 62% { opacity: 1; transform: none; filter: drop-shadow(0 0 9px #ffcf45); } 100% { opacity: 0; transform: translateY(-46px) scale(.6) rotate(24deg); } }
 #ansage { position: absolute; left: 20px; right: 20px; top: 24%; text-align: center; font: 400 27px/1.1 Rakkas; color: var(--licht); text-shadow: 0 2px 0 var(--blei), 0 0 6px #000, 0 0 18px #ff7a1c; opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .25s; pointer-events: none; } #ansage.an { opacity: 1; transform: none; } #ansage.rot { color: #ffb0b8; text-shadow: 0 2px 0 var(--blei), 0 0 6px #000, 0 0 18px #ff2f4f; } #ansage.gefahr { font-size: 33px; color: #ffb0b8; text-shadow: 0 2px 0 var(--blei), 0 0 6px #000, 0 0 20px #ff2440; } #ansage[hidden] { display: none; } #ansage.gross { font-size: 38px; color: #ffb0b8; }
 .meldungen { position: absolute; left: 16px; right: 16px; bottom: calc(var(--unten) + 86px); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; z-index: 40; }
 .meldung { padding: 7px 15px 6px; border-radius: 12px; background: #0b0e17ee; box-shadow: 0 0 0 2px #39435f; font-weight: 700; animation: melden 2.6s both; } @keyframes melden { 0% { opacity: 0; transform: translateY(14px); } 8%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; } }
@@ -152,4 +163,4 @@ h2 { font-size: 34px; } h3 { font-size: 23px; } h3 small { font: 400 16px Overlo
 .beginn h3 { margin: 18px 0 4px; } .beginn .rollen h3:first-child { margin-top: 2px; } .beginn .einleitung { margin-bottom: 9px; } .beginn .karten { padding: 2px; } .beginn .kopf h2 { font-size: 29px; }
 .freigabe.tat { text-align: left; margin-bottom: 0; } .viele { gap: 11px; } .viele .karte { --rand: 74px; min-height: 76px; padding: 7px 12px 6px 8px; gap: 18px; }
 @media (max-height: 760px) { .baum { zoom: .76; } .linsen { gap: 2px 4px; } .linse { gap: 0; font-size: 14px; } .linse img { width: 38px; height: 38px; } .zauberinfo { padding: 10px 14px; } .titel h1 { font-size: 48px; } .karte { min-height: 92px; } }
-@media (prefers-reduced-motion: reduce) { .blatt, .voll.ende, .tafel.unten { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .blatt, .voll.ende, .tafel.unten, .gross .neu { animation: none; } #h-scherbe.an { animation-name: scherbenruhe; } @keyframes scherbenruhe { 0%, 100% { opacity: 0; } 15%, 80% { opacity: 1; } } }

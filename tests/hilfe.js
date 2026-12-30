@@ -12,4 +12,6 @@ function anfaenger(seed) {
   const o = { zufall: seed }; let i = 0, alt = { x: 0, y: 0 }, jetzt = alt;
   return S => { if (i++ % 15 === 0) { jetzt = alt; const b = G.KI.spieler.bewegung(S), w = Math.atan2(b.y, b.x) + (zahl(o) - 0.5) * 1.6; alt = { x: Math.cos(w), y: Math.sin(w) }; } return jetzt; };
 }
-module.exports = { G, endlich, zufallslauf, anfaenger };
+// Ein Spielstand wie mit dem Schalter „Alles offen“: Jeder Zauber, jede Linse und jedes Talent ist zu haben
+const allesOffen = seed => Object.assign(G.Stand.neu(seed), { profil: G.Heldin.neu(seed, true) });
+module.exports = { G, allesOffen, endlich, zufallslauf, anfaenger };

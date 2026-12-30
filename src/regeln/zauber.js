@@ -3,7 +3,7 @@
 (function (G) {
   'use strict';
   const REIF = 5, HOECHSTRANG = 10;                // Ein Zauber geht von Stufe 1 bis 5, seine Evolution von 6 bis 10. Im Code heißt die Stufe rang
-  const PLAETZE = { anfang: 4, hoechst: 6 };       // so viele Zauber können in einer Nacht wach sein, siehe Karten.plaetze
+  const PLAETZE = { anfang: 4, hoechst: 6 };       // so viele Zauber können in einer Nacht wach sein. Wie viele es höchstens werden, hängt vom Level ab, siehe Karten.plaetze
   const ELEMENTE = {
     feuer: { name: 'Feuer', merkmal: 'Getroffene brennen nach. Stirbt ein Brennender, springt der Rest auf Nachbarn über.' },
     eis: { name: 'Eis', merkmal: 'Schützt dich: Erstarrte Gegner können dich nicht verletzen. Danach sind sie langsam.', schutz: 'Eis schützt: Erstarrte Gegner können dich nicht verletzen.' },   // tauscht Kraft gegen Schutz
@@ -88,13 +88,13 @@
     },
     mondsichel: {
       name: 'Mondsichel', element: 'klinge', art: 'bahn', text: 'Sicheln wirbeln hinaus und kehren zurück. Sie treffen auf beiden Wegen.',
-      werte: zauber({ schaden: 38, takt: 1.9, anzahl: 1, radius: 43, stoss: 8 }, { schaden: 12, takt: -0.1 }, { schaden: 8, radius: 7, takt: -0.1 }, { anzahl: 1 }, { schaden: 15, takt: -0.2 }),
+      werte: zauber({ schaden: 48, takt: 1.9, anzahl: 1, radius: 48, stoss: 20 }, { schaden: 13, takt: -0.1 }, { schaden: 10, radius: 8, takt: -0.1 }, { anzahl: 1 }, { schaden: 18, takt: -0.2 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Sicheln', w.anzahl], ['Größe', f0(w.radius)], ['Alle', s(w.takt)]]
     },
     // ---------- Bleiben rund um sie ----------
     frostwelle: {
       name: 'Frostwelle', element: 'eis', art: 'rund', text: 'Eine Welle aus Kälte läuft von dir aus. Alles in der Nähe erstarrt, und Dornen zerspringen.',
-      werte: zauber({ schaden: 29, takt: 2.9, anzahl: 1, radius: 110, starr: 0.7, langsam: 2 }, { radius: 28, takt: -0.2 }, { schaden: 10, radius: 28, takt: -0.3 }, { anzahl: 1 }, { schaden: 6, radius: 10, starr: 0.3 }),
+      werte: zauber({ schaden: 40, takt: 3.6, anzahl: 1, radius: 110, starr: 0.6, langsam: 1 }, { radius: 26, takt: -0.2 }, { schaden: 14, radius: 26, takt: -0.2 }, { anzahl: 1 }, { schaden: 10, radius: 10, takt: -0.2 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Wellen', w.anzahl], ['Umkreis', f0(w.radius)], ['Erstarrt', s(w.starr)], ['Alle', s(w.takt)]]
     },
     eispanzer: {
@@ -140,12 +140,12 @@
     // ---------- Eis ----------
     scherbenfrost: {
       name: 'Scherbenfrost', von: 'frostwelle', art: 'rund', text: 'Wer erstarrt stirbt, zerspringt, und seine Scherben lassen Nachbarn erstarren. Auch Dornen zerspringen.',
-      werte: evolution({ schaden: 48, takt: 2.2, anzahl: 2, radius: 186, starr: 0.8, langsam: 1.8, scherben: 4, frost: 1 }, { schaden: 14 }, { schaden: 6, scherben: 1 }, { takt: -0.25 }, { schaden: 12, scherben: 1 }),
+      werte: evolution({ schaden: 62, takt: 2.9, anzahl: 2, radius: 182, starr: 0.5, langsam: 1, scherben: 4, frost: 1 }, { schaden: 14 }, { schaden: 6, scherben: 1 }, { takt: -0.25 }, { schaden: 12, scherben: 1 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Wellen', w.anzahl], ['Scherben', w.scherben], ['Umkreis', f0(w.radius)], ['Erstarrt', s(w.starr)], ['Alle', s(w.takt)]]
     },
     eisbruch: {
       name: 'Eisbruch', von: 'frostwelle', art: 'rund', text: 'Eine gewaltige Welle friert alles ein, und Dornen zerspringen. Gleich darauf bricht das Eis, überall zugleich.',
-      werte: evolution({ schaden: 66, takt: 2.5, anzahl: 1, radius: 250, starr: 1.2, langsam: 2, frost: 1, bruch: 1 }, { schaden: 20 }, { schaden: 6, radius: 26, starr: 0.2 }, { takt: -0.4 }, { schaden: 44 }),
+      werte: evolution({ schaden: 90, takt: 3.4, anzahl: 1, radius: 245, starr: 0.9, langsam: 1, frost: 1, bruch: 1 }, { schaden: 26 }, { schaden: 10, radius: 26, starr: 0.1 }, { takt: -0.4 }, { schaden: 44 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Beim Bersten', f0(w.schaden * w.bruch)], ['Umkreis', f0(w.radius)], ['Erstarrt', s(w.starr)], ['Alle', s(w.takt)]]
     },
     spiegelsaal: {
@@ -234,12 +234,12 @@
     },
     doppelmond: {
       name: 'Doppelmond', von: 'mondsichel', art: 'bahn', text: 'Riesige Monde ziehen in immer weiteren Bahnen um dich.',
-      werte: evolution({ schaden: 137, takt: 2.9, anzahl: 2, radius: 57, dauer: 3.4, stoss: 10 }, { schaden: 24 }, { anzahl: 1 }, { schaden: 12, takt: -0.4 }, { schaden: 40 }),
+      werte: evolution({ schaden: 162, takt: 2.9, anzahl: 2, radius: 57, dauer: 3.4, stoss: 10 }, { schaden: 24 }, { anzahl: 1 }, { schaden: 12, takt: -0.4 }, { schaden: 40 }),
       zeilen: w => [[je('mond'), f0(w.schaden)], ['Monde', w.anzahl], ['Größe', f0(w.radius)], ['Alle', s(w.takt)]]
     },
     mondsplitter: {
       name: 'Mondsplitter', von: 'mondsichel', art: 'bahn', text: 'Am fernsten Punkt zerspringt jede Sichel. Ihre Splitter fliegen als Fächer weiter nach außen.',
-      werte: evolution({ schaden: 113, takt: 1.5, anzahl: 2, radius: 38, stoss: 10, splitter: 5, weit: 0.7 }, { schaden: 22 }, { schaden: 10, splitter: 2 }, { anzahl: 1 }, { schaden: 35 }),
+      werte: evolution({ schaden: 121, takt: 1.5, anzahl: 2, radius: 38, stoss: 10, splitter: 5, weit: 0.7 }, { schaden: 22 }, { schaden: 10, splitter: 2 }, { anzahl: 1 }, { schaden: 35 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Sicheln', w.anzahl], ['Splitter je Sichel', w.splitter], ['Größe', f0(w.radius)], ['Alle', s(w.takt)]]
     }
   };

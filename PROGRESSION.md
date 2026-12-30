@@ -1,6 +1,6 @@
 # Progression – Fahrplan
 
-Stand 30.12.2026, Entwurf. Noch nichts davon ist gebaut: Im Spiel ist zum Testen weiter alles offen.
+Stand 30.12.2026. Level 1 ist gebaut (ab Fassung 1.0.118), Level 2 und 3 sind nur grob geplant. Mit „Alles offen“ unter „Mehr“ lässt sich weiter alles testen.
 Im Mittelpunkt steht Level 1: was es dort gibt, **wie** man es sich verdient und wie eine Nacht abläuft.
 
 ## Kurz
@@ -24,7 +24,7 @@ Im Mittelpunkt steht Level 1: was es dort gibt, **wie** man es sich verdient und
 
 ## Level 1: Zwielicht
 
-Ziel: das Spiel verstehen, die erste Evolution erleben, den Endgegner besiegen. Gemessen dauert es sieben bis acht Nächte, wenn man geschickt spielt, sonst etwa elf. Beides sind ungefähr zwei Stunden.
+Ziel: das Spiel verstehen, die erste Evolution erleben, den Endgegner besiegen. Wie lange das dauern soll, steht unter „Wie lange bis zum Endgegner?“.
 
 ### Wie man freischaltet: das große Fenster
 
@@ -82,12 +82,12 @@ Jede Phase führt genau eine neue Gegnerart ein und verlangt etwas anderes. Jede
 | 2. Jagd | 2 bis 5 | Fledermäuse | in Bewegung bleiben | 14, dann 85 |
 | 3. Gedränge | 5 bis 9 | Gargoyles, zäh und langsam | Platz schaffen, sich gut hinstellen | 40, dann 150 |
 | 4. Dornen | 9 bis 14 | der Succubus wirft aus der Ferne | ausweichen und trotzdem treffen | 60, dann 155 |
-| 5. Letzte Stunde | 14 bis 20 | Vampire, dazu alle anderen | zeigen, was man gebaut hat | 70, dann 280 |
+| 5. Letzte Stunde | 14 bis 20 | Vampire, dazu alle anderen | zeigen, was man gebaut hat | 60, dann 270 |
 
 - **Alle fünf Gegnerarten kommen in Level 1 vor**, auch der Vampir. Eine sechste braucht es nicht. Was Level 2 Neues bekommt, wird später geplant.
 - **Die Gegnerzahl geht im Zickzack:** Mit jeder neuen Phase wird es kurz leerer, dann voller als zuvor. So bleibt Luft, das Neue kennenzulernen, und die Phasen unterscheiden sich spürbar.
 - **Phasenwechsel:** ein Glockenschlag, das Licht ändert sich, die Scherbe blitzt auf. Kein Text, keine Pause.
-- **Gargoyles** kommen am Anfang der dritten Phase einzeln und schlagen in Level 1 ein Viertel schwächer zu. Vorher waren sie für Ungeübte eine Mauer.
+- **Gargoyles** kommen am Anfang der dritten Phase einzeln und schlagen ein Drittel schwächer zu. Vorher waren sie für Ungeübte eine Mauer.
 - **Succubus:** in der vierten Phase bis zu vier zugleich, sonst zwei. Es fliegen aber nie mehr als zwei Dornen.
 - **Solange ein Wächter wach ist**, kommt nur halb so viel Nachschub. Der Wächter selbst wird nicht schwächer.
 
@@ -101,7 +101,7 @@ Der Takt dazu:
   - Phase 5, Minute 18,5: immer die Einkreisung, der letzte Prüfstein vor dem Endgegner
 - **Endgegner:** Minute 20
 
-**Drei Ereignisse, jedes verlangt etwas anderes:** Dem Schwarm weicht man aus. Aus der Einkreisung bricht man aus. Zum **Sarg** läuft man hin (neu, Vorschlag): Er steht irgendwo im Feld, und Fledermäuse strömen heraus, bis man
+**Drei Ereignisse, jedes verlangt etwas anderes:** Dem Schwarm weicht man aus. Aus der Einkreisung bricht man aus. Zum **Sarg** läuft man hin: Er steht irgendwo im Feld, und Fledermäuse strömen heraus, bis man
 ihn zerbricht. Darin liegt viel Glut. Hingehen oder abwarten ist die Entscheidung, und er kündigt den Vampir an.
 
 **Vier Plätze, vier Truhen, vier Fenster.** Wer bis zum Ende kommt, kann vier Zauber entwickelt haben, jeden mit einer Linse. Dafür braucht es genau 35 Aufstiege: 19, bis vier Zauber reif sind, und
@@ -138,65 +138,65 @@ eine Berstlinse, die weiter reicht, oder eine, die öfter zündet. Es gilt nur f
 - **Erst ab Level 2:** In Level 1 füllen die vier Truhen gerade die vier Plätze, zum Schleifen bliebe keine übrig.
 - **Nicht dauerhaft:** Sonst sammelt man Stärke an wie bei den Talenten, und das Können zählt weniger.
 
+## Wie lange bis zum Endgegner?
+
+Vorgabe des Nutzers: Auch ein geübter Spieler erreicht den Endgegner eines neuen Levels in den ersten Nächten nicht, Scheitern gehört dazu. Extrem hart muss es nicht sein, für Gelegenheitsspieler ist es aber nicht gedacht.
+
+### Richtwerte für Level 1
+
+- **Die ersten Nächte:** 3 bis 8 Minuten.
+- **Den Endgegner zum ersten Mal erreichen:** nach etwa zwei bis drei Spielstunden, das sind 10 bis 15 Nächte.
+- **Ihn zum ersten Mal besiegen:** nach etwa drei bis fünf Spielstunden, 15 bis 25 Nächte.
+- **Danach, mit vollem Fenster und guten Talenten:** Jede zweite bis dritte Nacht gelingt.
+
+Das sind Vorschläge aus der Recherche. Genau eingemessen wird nach den Nächten, die der Nutzer spielt.
+
+### Woher die Werte kommen
+
+Es gibt keine Statistik der ersten Durchläufe. Belegt sind einzelne Berichte von Spielern, darum zählt nur die Größenordnung. Steam zeigt zwar, wie viele je etwas geschafft haben, darin stecken aber auch alle, die früh aufgehört haben (Einwand des Nutzers).
+
+- **Erste Runden:** Vampire Survivors: 2 bis 6 Minuten (Erfahrung des Nutzers), „wenige Minuten“ ([Hey Poor Player](https://www.heypoorplayer.com/2022/10/26/vampire-survivors-review-pc/)),
+  selten über 10 ([Gamexta](https://gamexta.com/vampire-survivors-1-0-review/)). 20 Minutes Till Dawn: ein Spieler kam nach 55 Minuten Spielzeit auf 8 Minuten ([Steam](https://steamcommunity.com/app/1966900/discussions/0/6006138415299155952/)).
+- **Endgegner erreicht:** Halls of Torment nach fast zwei Stunden ([Steam](https://steamcommunity.com/app/2218750/discussions/0/565926314183500989/)), Brotato in unter drei Stunden, dort aber immer wieder gescheitert ([Steam](https://steamcommunity.com/app/1942280/discussions/0/573792283565044474/)).
+- **Endgegner besiegt oder erste ganze Runde:** 20 Minutes Till Dawn nach 2 Stunden ([Steam](https://steamcommunity.com/app/1966900/discussions/0/6006138415299155952/)), Brotato nach 3 ([Steam](https://steamcommunity.com/app/1942280/discussions/0/4555968543711325791/)),
+  Death Must Die nach 4 ([Steam](https://steamcommunity.com/app/2334730/discussions/0/4036977035341783940/)) oder in der härteren ersten Fassung nach 10 ([Steam](https://steamcommunity.com/app/2334730/discussions/0/4036976577927254244/)),
+  Halls of Torment nach 6 ([Steam](https://steamcommunity.com/app/2218750/discussions/0/3807284068740396645/)), Megabonk nach 18 ([Steam](https://steamcommunity.com/app/3405340/discussions/0/600791574125872385/)). Einzelne schaffen es überall beim ersten Versuch.
+- **Lehre aus Death Must Die:** Die erste Fassung war vielen zu hart und wurde entschärft, danach fanden andere sie zu leicht. Lieber etwas zu hart beginnen und nach echten Nächten nachstellen.
+
 ## Messungen
 
-Die geschickte Test-Spielerin weicht fast fehlerfrei aus, die ungeschickte entscheidet nur alle 0,8 Sekunden neu und achtet nicht auf Geschosse. Es zählen die Unterschiede, nicht die genauen Zahlen.
+Drei Hände (`hand` in `src/ki/spieler.js`): **gewohnt** entscheidet alle 0,33 Sekunden neu, **geübt** alle 0,2 Sekunden, **fehlerfrei** in jedem Schritt. Geeicht an den 19 Nächten, die der Nutzer bis Fassung 1.0.84 gesendet hat: Im Mittel hielt er 6,5 Minuten durch,
+in denselben Fassungen mit denselben Talenten die gewohnte Hand 5,9, die geübte 8,3 und die fehlerfreie 9,7. Was die Computerspielerin nicht kann: dazulernen. Ein Mensch ist darum anfangs eher wie „gewohnt“ und später eher wie „geübt“.
 
-### Der neue Ablauf, in einem Versuchsaufbau neben dem Spiel
-
-Gespielt wurden ganze Laufbahnen: Nacht für Nacht mit Scherben, Gold und Talenten, drei Arten zu wählen (links zuerst, rechts zuerst, abwechselnd), zusammen fast 500 Nächte.
-
-| | geschickt | ungeschickt |
+| Mitte je Nacht | gewohnt (16 Laufbahnen) | geübt (12 Laufbahnen) |
 |---|---|---|
-| die erste Nacht endet nach | 9,6 Minuten | 7 Minuten |
-| Fenster voll nach | 7 bis 8 Nächten | 10 bis 11 Nächten |
-| wenigste Scherben in einer Nacht | 3 | 2 |
-| gewonnene Nächte | 39 bis 56 % | 0 bis 2 % |
-| gefallen in Phase 1 / 2 / 3 / 4 / 5, links zuerst | 0 / 0 / 0 / 8 / 20 | 0 / 0 / 65 / 44 / 12 |
+| Nacht 1 bis 3 | 5,9 bis 7,2 Minuten, Endgegner nie | 6,0 bis 9,3 Minuten, Endgegner in 1 von 36 Nächten |
+| Nacht 4 bis 8 | 7 bis 10 Minuten, nie | 10 bis 15 Minuten, 3 % |
+| Nacht 9 bis 11 | 12 bis 15 Minuten, 4 % | 15 bis 16 Minuten, 8 % |
+| Nacht 12 bis 14 | 15 Minuten, 11 % | 16 bis 18 Minuten, 22 % |
+| Fenster voll | nach rund 13 Nächten | nach rund 11 Nächten |
+| Endgegner zum ersten Mal | in 5 von 16 Laufbahnen, ab Nacht 10 | in der Mitte nach 2,5 Spielstunden, besiegt nach 2,6 |
 
-- **Der Weg durchs Fenster ist frei:** Alle drei Reihenfolgen brauchen ungefähr gleich viele Nächte. Rechts zuerst gewinnt etwas öfter, dafür sind es aber zu wenige Nächte, um sicher zu sein.
-- **Tempo:** Nach Minute 2, 5, 9, 14 und 19 hat man 3, 10, 19, 27 und 34 Aufstiege. Der erste Zauber ist nach dreieinhalb Minuten reif, das erste Fenster in Minute 5 kommt also nie zu früh.
-- **Evolutionen:** Geschickt erlebt man die erste in Minute 6, die zweite in Minute 10, die dritte in Minute 14,5. Ungeschickt erreicht fast jede Nacht die erste, knapp jede dritte die zweite.
-- **Noch nicht gut:** Der Endgegner ist für Ungeübte bisher so gut wie unerreichbar. Weil er das Tor zu Level 2 ist, muss sich das beim Ausbalancieren ändern.
+- **Der Hinweis des Nutzers hat einen Fehler aufgedeckt:** In der ersten Abstimmung gewann die fehlerfreie Hand schon jede vierte erste Nacht und wurde danach kaum besser. Die Gegner sind jetzt härter und die Talente wirksamer, so wächst der Abstand.
+- **Der Endkampf** ist eine eigene Hürde: Mit üblicher Ausrüstung gewinnt ihn die gewohnte Hand in 11 von 30 Fällen, die geübte in 18 von 32. Ein Sieg dauert rund 40 Sekunden.
+- **Die Frostwelle war ein Ausreißer:** Mit Talenten hielt sie Gegner fast ohne Pause fest. Sie kommt jetzt seltener und trifft dafür härter. Vorn liegt nun die Flutwelle, der Feuerball hinten.
+- **Der Weg durchs Fenster ist frei:** Alle drei Reihenfolgen (links zuerst, rechts zuerst, abwechselnd) brauchen ungefähr gleich viele Nächte.
 
-**Macht Freischalten stärker?** Noch nicht immer. Gewonnene Nächte, geschickt, ohne einen Rang in einem Talent:
+**Ersetzen Talente das Können?** Vor dem Umbau gemessen: Mit allen 18 Talenten gewann man fast von allein, mit den sechs aus Level 1 nicht. Das spricht für wenige Talente, die man dafür spürt.
 
-- Start ohne alles: 7 %
-- dazu die Frostwelle: 39 %
-- dazu der Kettenblitz: 24 %
-- dazu Siegellinse und Mondsichel: 8 %
-- alle zehn: 20 %
+## Zielwerte für Level 1
 
-Die Frostwelle ist mit Abstand die beste Hilfe. Die übrigen Zauber machen es danach sogar schwerer, weil man sie dann seltener bekommt. Das verstößt gegen Regel 4 und muss vor dem ersten Spielen grob behoben werden.
-
-### Das heutige Spiel
-
-**Ersetzen Talente das Können?** Gewonnene Nächte in Zwielicht:
-
-| | geschickt | ungeschickt |
-|---|---|---|
-| ohne Talente (6 Plätze, alles offen) | 50 % | 9 % |
-| alle 18 Talente voll (6 Plätze, alles offen) | 100 % | 94 % |
-| nur die sechs aus Level 1, voll (4 Plätze) | 46 % | 5 % |
-
-Mit allen Talenten gewinnt man fast von allein, mit den sechs aus Level 1 nicht. Das spricht für wenige Talente.
-
-## Zielwerte für Level 1 (Vorschlag)
-
-- Erste Nacht: ungeschickt endet sie meist in Phase 3, geschickt in Phase 3 oder 4. Der Sieg ist möglich, aber die Ausnahme.
-- Keine Nacht ohne Scherbe. Das Fenster ist nach sieben bis zwölf Nächten voll.
-- Die ersten beiden Phasen übersteht fast jeder. Danach ist keine eine Mauer und keine ein Spaziergang.
-- Am Ende von Level 1 mit allem, was offen ist: geschickt etwa jede zweite Nacht gewonnen, ungeschickt ungefähr jede zehnte, damit auch sie Level 2 erreichen.
+- Keine Nacht ohne Scherbe. Das Fenster ist nach zehn bis dreizehn Nächten voll.
+- Die erste Phase übersteht fast jeder. Danach ist keine eine Mauer und keine ein Spaziergang.
+- Endgegner wie oben. `tests/schwierigkeit.test.js` schlägt an, wenn er zu früh oder nie erreicht wird.
 - Kein Zauber ist Pflicht, und keiner macht die Nacht kürzer.
 
 ## Nächste Schritte
 
-1. Das „Wie“ und den neuen Ablauf bestätigen.
-2. Level 1 bauen: Phasen, Gegner, Takt, Aufstiege, Scherben und das große Fenster. Ein Schalter „Alles offen“ unter „Mehr“ hält das heutige Testen möglich.
-3. Zauber grob angleichen, nur die Ausreißer: Die Frostwelle ist zu wichtig, Mondsichel und Weihwasser sind zu schwach. Dazu der Endgegner für Ungeübte.
-4. Level 1 spielen. Danach wird fein abgestimmt, denn wie stark ein Zauber ist, hängt von den Gegnern, den Plätzen und dem Tempo ab. Es spielt auch jemand, der Glutnacht noch nicht kennt, ohne Erklärung. Wo er stockt,
+1. Level 1 spielen. Danach wird genau eingemessen, denn wie stark ein Zauber ist, hängt von den Gegnern, den Plätzen und dem Tempo ab. Es spielt auch jemand, der Glutnacht noch nicht kennt, ohne Erklärung. Wo er stockt,
    muss das Spiel besser werden, nicht er.
-5. Erst wenn Level 1 für sich allein ein gutes Spiel ist, folgen Level 2 und 3. Neue Ideen werden bis dahin gesammelt, nicht gebaut.
+2. Prüfen, ob Level 1 abwechslungsreich genug ist (Hinweis des Nutzers): Andere Spiele haben am Anfang mehr zu entdecken, oft auch mehrere Figuren. Fehlt etwas, kommen neue Mechaniken dazu, Level 1 muss nicht mit dem heutigen Material auskommen.
+3. Erst wenn Level 1 für sich allein ein gutes Spiel ist, folgen Level 2 und 3. Neue Ideen werden bis dahin gesammelt, nicht gebaut.
 
 ## Lehren aus drei Spielen mit 20 Minuten
 

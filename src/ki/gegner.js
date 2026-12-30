@@ -14,6 +14,7 @@
   const VERHALTEN = {
     daemon: (S, e) => zu(S, e, e.v),
     gargoyle: (S, e) => zu(S, e, e.v),
+    sarg: () => [0, 0],   // steht nur da, was herauskommt, steht in regie.js
 
     // Flattert in Wellenlinien heran
     fledermaus(S, e, dt) {

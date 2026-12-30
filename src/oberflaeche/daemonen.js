@@ -18,6 +18,15 @@
    return {teil,paar,lot,glut,glutpaar,feder};
   }
   const W={
+  // Ein Sarg, der aufrecht im Feld steht: links der Deckel mit einer Fledermaus aus Gold, rechts der Spalt, aus dem es glüht
+  sarg:[150,204,1.7,({teil,lot,glut})=>
+   teil([['#3a1430','M46 8L108 8L142 58L122 198L34 198L10 58Z']],{a:7})+
+   teil([['#ff5a2a','M100 14L110 22L134 60L116 190L100 190Z'],['#ffb52e','M100 60L118 66L110 150L100 160Z']],{a:3})+
+   glut('M106 84l9 5l-9 5z','#fff3a0',3)+glut('M106 112l7 4l-7 4z','#fff3a0',3)+
+   teil([['#8c93b4','M44 10L96 6L99 18L51 22Z'],['#6d7599','M44 10L51 22L25 62L12 58Z'],['#7d85a8','M12 58L25 62L43 186L33 197Z'],['#5a6186','M33 197L43 186L97 188L98 200Z']],{a:5})+
+   teil([['#6b2a86','M51 22L99 18L98 66L62 58L25 62Z'],['#8a3aa8','M25 62L62 58L60 118L33 122Z'],['#54206c','M62 58L98 66L97 124L60 118Z'],['#7a3196','M33 122L60 118L62 187L43 186Z'],['#461a5c','M60 118L97 124L97 188L62 187Z']],{a:2,lot:'M51 22L62 58'})+
+   teil([['#ffcf45','M62 74L70 84L92 76L88 96L76 94L64 112L54 94L40 98L34 82L54 86Z']],{a:2.4})+
+   teil([['#ffcf45','M57 134L69 136L68 166L58 165Z'],['#ffe08a','M46 144L80 147L80 155L46 152Z']],{a:2.4})],
   daemon:[170,176,1.6,({teil,paar,lot,glut,glutpaar})=>
    teil([['#a01c26','M96 140C124 150 150 138 150 112C150 100 144 92 138 86L144 84C158 96 164 112 158 128C150 152 120 162 94 152Z'],['#ff6a2a','M130 92L134 66L156 82L144 86Z']])+
    paar([['#c22a30','M74 134C56 124 38 134 38 150L46 162L38 170L66 170L68 160L62 152L78 148Z']],{lot:'M46 170l2-6M55 170l1-6'})+
@@ -91,7 +100,7 @@
   const defs=()=>'<defs><radialGradient id="g" cx=".34" cy=".2" r="1"><stop offset="0" stop-color="#fff" stop-opacity=".36"/><stop offset=".42" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#05030c" stop-opacity=".42"/></radialGradient></defs>';
   const inhalt=n=>defs()+W[n][3](werk(W[n][2],n==='engel'?420:W[n][0]));
   // Höhe im Spiel, die Breite ergibt sich
-  const HOEHE={daemon:52,fledermaus:36,gargoyle:70,succubus:72,vampir:72,engel:190};
+  const HOEHE={sarg:104,daemon:52,fledermaus:36,gargoyle:70,succubus:72,vampir:72,engel:190};
   G.Daemonen = {};
   for (const n in HOEHE) {
     const m = HOEHE[n] / W[n][1];

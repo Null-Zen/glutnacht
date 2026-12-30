@@ -2,10 +2,10 @@
 // Getrennt von partie.test.js, damit GitHub beide auf verschiedenen Rechnern prüft
 const test = require('node:test'), assert = require('node:assert/strict');
 const { starten } = require('./browser');
-const { G } = require('./hilfe');
+const { G, allesOffen } = require('./hilfe');
 
-// Eine stille Nacht: Es kommt nichts, was der Test nicht will
-const stille = (beginn, mehr = {}, entdeckt = {}) => { const st = G.Stand.neu(3); st.profil.entdeckt = entdeckt; G.Nacht.neu(st, 4, beginn); Object.assign(st.nacht, mehr); G.Nacht.werteNeu(st); Object.assign(st.nacht.regie, { naechste: 1e4, schrein: 1e4, i: 99 }); return st; };
+// Eine stille Nacht mit allem, was es gibt: Es kommt nichts, was der Test nicht will
+const stille = (beginn, mehr = {}, entdeckt = {}) => { const st = allesOffen(3); st.profil.entdeckt = entdeckt; st.profil.grad = 2; G.Nacht.neu(st, 4, beginn); Object.assign(st.nacht, mehr); G.Nacht.werteNeu(st); Object.assign(st.nacht.regie, { naechste: 1e4, schrein: 1e4, i: 99 }); return st; };
 const fensterBei = (x, y = 0) => ({ art: 'fenster', x, y, segen: '', nr: 0, element: 'feuer', birgt: '', waechter: 0, ganz: false, nah: false });
 
 test('Fenster: hinlaufen, Wächter wecken und besiegen, Evolution wählen, der Zauber verwandelt sich, dann geht der Aufstieg vor sich', { timeout: 60000 }, async () => {
@@ -49,7 +49,7 @@ test('Plätze: Der zweite und der dritte besiegte Anführer öffnen je einen, da
 });
 
 test('Ein Anführer wird angekündigt, und die Ansage wartet, solange eine Auswahl offen ist', { timeout: 40000 }, async () => {
-  const st = G.Stand.neu(3); G.Nacht.neu(st, 4, 'feuerball'); const N = st.nacht; st.profil.bilanz.naechte = 1; N.zeit = 60 * G.Nacht.SCHRITTE - 5; Object.assign(N.regie, { naechste: 1e4, schrein: 1e4, i: 0 });
+  const st = G.Stand.neu(3); G.Nacht.neu(st, 4, 'feuerball'); const N = st.nacht; st.profil.bilanz.naechte = 1; N.zeit = G.Nacht.REGIE[0][0] * 60 * G.Nacht.SCHRITTE - 5; Object.assign(N.regie, { naechste: 1e4, schrein: 1e4, i: 0 });
   const s = await starten({ stand: G.Stand.schreiben(st) }), { p, tippen, lesen } = s, an = () => lesen(() => document.querySelector('#ansage').classList.contains('an'));
   try {
     await tippen('[data-tat=fortsetzen]'); await p.waitForFunction(() => /^Ein (flinker|dorniger|eisiger) Anführer naht$/.test(document.querySelector('#ansage').textContent)); assert.ok(await lesen(() => { const S = Glutnacht.App.A.stand.nacht, e = S.gegner.find(e => e.elite); S.schon = 1e4; return { flink: 'flinker', dornig: 'dorniger', eisig: 'eisiger' }[e.elite] === document.querySelector('#ansage').textContent.split(' ')[1]; }));
@@ -72,7 +72,7 @@ test('Ableben: erst zerspringt die Zauberin, dann kommt das Ergebnis', { timeout
     await p.waitForSelector('.voll.ende', { timeout: 15000 }); assert.ok(Date.now() - t > 1500, 'Zeit für den Effekt'); assert.match(await p.textContent('.ende h2'), /Ruine/);
     await p.waitForTimeout(400); await tippen('[data-tat=abschluss]'); assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht), null);
     // Die nächste Nacht beginnt wieder normal
-    await tippen('[data-tat=los]'); await tippen('[data-tat="beginn:geisterklinge"]'); await p.waitForFunction(() => Glutnacht.App.A.stand.nacht && Glutnacht.App.A.stand.nacht.zeit > 5); assert.equal(await p.locator('#anzeige.fort').count(), 0); assert.deepEqual(s.fehler, []);
+    await tippen('[data-tat="reiter:nacht"]'); await tippen('[data-tat=los]'); await tippen('[data-tat="beginn:geisterklinge"]'); await p.waitForFunction(() => Glutnacht.App.A.stand.nacht && Glutnacht.App.A.stand.nacht.zeit > 5); assert.equal(await p.locator('#anzeige.fort').count(), 0); assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });
 
@@ -90,7 +90,7 @@ test('Der letzte Kampf: Sieg, Morgen, nächste Nacht wird frei', { timeout: 1200
       balken = balken || await p.locator('#h-gegner').isVisible(); w += 0.7; await finger.wischen(214, 640, 214 + Math.cos(w) * 130, 640 + Math.sin(w) * 130, 120);
     }
     assert.ok(balken, 'Lebensbalken war zu sehen'); assert.match(await p.textContent('.ende h2'), /Morgen/); assert.match(await p.textContent('.ende'), /Neu geöffnet: Mitternacht/);
-    await p.waitForTimeout(400); await tippen('[data-tat=abschluss]'); await tippen('[data-tat="grad:1"]'); assert.equal(await lesen(() => Glutnacht.App.A.stand.profil.grad), 1);
+    await p.waitForTimeout(400); await tippen('[data-tat=abschluss]'); await tippen('[data-tat="reiter:nacht"]'); await tippen('[data-tat="grad:1"]'); assert.equal(await lesen(() => Glutnacht.App.A.stand.profil.grad), 1);
     assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });

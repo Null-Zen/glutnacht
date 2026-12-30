@@ -86,6 +86,11 @@
     geysir: [0.12, () => { zischen(0.45, 0.1, 500, 2600); klang(140, 0.3, 0.07, 'sine', 70); }],
     fenster: [0.5, () => { for (let i = 0; i < 7; i++) glas(1200 + Math.random() * 1400, 0.05, i * 0.07); [392, 523, 659, 784, 1047].forEach((f, i) => glas(f, 0.15, 0.5 + i * 0.11)); }],
     ansage: [0.5, () => { klang(98, 0.9, 0.2, 'triangle', 82); klang(147, 0.9, 0.12, 'triangle', 123, 0.02); }],
+    // Eine Phase ist überstanden: ein einzelner Schlag der Turmglocke
+    phase: [1, () => { [[131, 0.2, 3.2], [262, 0.13, 2.4], [312, 0.09, 2], [392, 0.07, 1.6], [527, 0.05, 1.1], [786, 0.03, 0.7]].forEach(([f, l, d]) => klang(f, d, l, 'sine', f * 0.997)); zischen(0.05, 0.05, 2600, 900); }],
+    scherbe: [0.2, () => { [1319, 1760, 2349].forEach((f, i) => glas(f, 0.05, 0.25 + i * 0.09)); }],
+    sarg: [0.5, () => { klang(73, 1.1, 0.2, 'sawtooth', 52); zischen(0.9, 0.09, 260, 900); }],
+    sargweg: [0.5, () => { klang(60, 0.8, 0.14, 'sine', 38); zischen(0.7, 0.06, 700, 200); }],
     endgegner: [1, () => { [65, 69, 98].forEach((f, i) => klang(f, 1.8, 0.2, 'sawtooth', f * 0.8, i * 0.12)); }],
     sieg: [1, () => [523, 659, 784, 1047, 784, 1047, 1319, 1568].forEach((f, i) => glas(f, 0.16, i * 0.14))],
     tot: [1, () => [392, 330, 262, 196].forEach((f, i) => klang(f, 0.6, 0.14, 'triangle', f * 0.94, i * 0.22))],

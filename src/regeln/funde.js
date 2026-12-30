@@ -8,12 +8,12 @@
     fuelle: { name: 'Schrein der Fülle', text: 'Doppelte Glut' }, schutz: { name: 'Schrein der Ruhe', text: 'Halber Schaden' }
   };
   const SEGENSDAUER = 25;
-  const GOLD = { truhe: [30, 50], gabe: 60, sieg: 200, entdeckt: 50 };
+  const GOLD = { truhe: [30, 50], gabe: 60, sieg: 200 };
   const FUNDARTEN = ['glut', 'gold', 'trank', 'sog', 'seele'];   // seele: nur mit der Erntelinse, von nennt ihren Zauber
   const FUNDE = { gold: 0.0125, trank: 0.0055, sog: 0.001 };   // Chance je besiegtem Gegner
   const ERSTES = 40;         // der wievielte Gegner sicher Gold fallen lässt, damit keine Nacht leer ausgeht
-  // So viel Glut braucht der nächste Aufstieg. Die Zauber gehen bis Stufe 10, darum sind es 28 % weniger als zu der Zeit, als sie bis 8 gingen
-  const bedarf = stufe => Math.round((5 + 6 * (stufe - 1) + 1.3 * (stufe - 1) * (stufe - 1)) * 0.72);
+  // So viel Glut braucht der nächste Aufstieg: Jeder kostet 24 mehr als der vorige. In 20 Minuten werden daraus etwa 35, genau so viele brauchen vier Zauber bis Stufe 10
+  const AUFSTIEG = { erster: 4, mehr: 24 }, bedarf = stufe => AUFSTIEG.erster + AUFSTIEG.mehr * (stufe - 1);
 
   // ---------- Glut ----------
   // Glut fällt immer als gewöhnliches Stück, bleibt liegen und verfällt nie. Liegen mehr als erlaubt, geht das am weitesten entfernte Stück in den roten Stein.
@@ -64,6 +64,8 @@
   // Was ein Besiegter fallen lässt
   function hinterlassen(S, e, ev) {
     const streu = () => Z.zwischen(S, -26, 26), glut = (x, y, n) => fund(S, 'glut', x, y, n);
+    if (e.leer) return;   // aus einem Sarg
+    if (e.art === 'sarg') { const n = Math.ceil(bedarf(S.stufe) * S.W.gegner.sarg.glut / Regie.SARG.stuecke); for (let i = 0; i < Regie.SARG.stuecke; i++) glut(e.x + streu() * 1.6, e.y + streu() * 1.6, n); return; }
     if (e.elite) {
       // Der Weg zum Fenster kostet Zeit. Sein Wächter lässt darum mehr Glut zurück
       for (let i = 0; i < (e.waechter ? 10 : 6); i++) glut(e.x + streu(), e.y + streu(), e.waechter ? 6 + Math.floor(minute(S) * 3) : 5 + Math.floor(minute(S)));
@@ -115,5 +117,5 @@
     S.orte = S.orte.filter(o => !o.weg);
   }
 
-  G.Funde = { SAMMELN, SEGEN, SEGENSDAUER, GOLD, FUNDARTEN, GLUT, BILD, STEIN, bedarf, fund, roterStein, liegend, lohn, hinterlassen, heranziehen, heilen, sammeln };
+  G.Funde = { SAMMELN, SEGEN, SEGENSDAUER, GOLD, FUNDARTEN, GLUT, BILD, STEIN, AUFSTIEG, bedarf, fund, roterStein, liegend, lohn, hinterlassen, heranziehen, heilen, sammeln };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

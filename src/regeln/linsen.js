@@ -137,8 +137,6 @@
     }
   };
   const LISTE = Object.keys(LINSEN); for (const id of LISTE) LINSEN[id].id = id;
-  // Linsen kann man sich durch Taten verdienen lassen, nie durch Gold. ab: [Zähler in der Bilanz, wie viel, was zu tun ist]. In der Testphase trägt keine ein ab
-  const offen = P => LISTE.filter(l => !LINSEN[l].ab || P.bilanz[LINSEN[l].ab[0]] >= LINSEN[l].ab[1]);
 
   // ---------- Takt ----------
   // Die Zeit bis zum nächsten Einsatz. S.folge zählt alle bisherigen: Daran hängt, wohin der nächste geht
@@ -163,7 +161,7 @@
   const offenerStrudel = (S, id) => S.wirkungen.find(p => p.art === 'strudel' && p.id === id && !p.folgt && p.rest > 0.1);
   // Zieht einen Gegner ein Stück zu (x, y) hin, höchstens bis auf den Abstand nah
   function ziehen(e, x, y, v, nah) {
-    const dx = x - e.x, dy = y - e.y, d = laenge(dx, dy); if (e.art === 'engel' || d <= nah) return;
+    const dx = x - e.x, dy = y - e.y, d = laenge(dx, dy); if (F.fest(e) || d <= nah) return;
     const k = Math.min(d - nah, v * DT * (e.elite ? 0.3 : 1)) / d; e.x += dx * k; e.y += dy * k;
   }
   // Was sich über das Feld bewegt, nimmt den Sog mit, zieht aber niemanden bis zur Zauberin
@@ -287,14 +285,14 @@
   // ---------- Schattenlinse ----------
   // Ist der Takt um, steht der Nächste, den der Zauber besiegt, als Schatten auf, wenn genug ringsum stehen
   function auferstehen(S, e, ev) {
-    const id = e.von, w = S.W.zauber[id], k = 'linse:' + id; if (!w || !w.schatten || e.elite || S.takt[k] > 0) return;
+    const id = e.von, w = S.W.zauber[id], k = 'linse:' + id; if (!w || !w.schatten || e.elite || F.fest(e) || S.takt[k] > 0) return;
     let da = 0; imKreis(e.x, e.y, w.lockkreis, g => { if (g.leben > 0) da++; }); if (da < (S.takt[k] > -1 ? 4 : 1)) return;
     S.takt[k] = w.linsentakt; G.Wirken.dazu(S, 'schatten', id, { x: e.x, y: e.y, r: w.lockkreis, bild: e.art, rest: w.schattendauer, dauer: w.schattendauer }); ev.push({ a: 'schatten', x: e.x, y: e.y });
   }
   // Wen lockt gerade ein Schatten? Liefert zu einem Gegner den nächsten, sonst null. Anführer, Wächter und der Endgegner fallen nicht darauf herein
   function lockt(S) {
     const l = S.wirkungen.filter(p => p.art === 'schatten' && p.rest > 0); if (!l.length) return null;
-    return e => { if (e.elite || e.art === 'engel') return null; let best = null, nah = 1e9; for (const p of l) { const d = laenge(e.x - p.x, e.y - p.y); if (d < p.r && d < nah) { nah = d; best = p; } } return best; };
+    return e => { if (e.elite || F.fest(e)) return null; let best = null, nah = 1e9; for (const p of l) { const d = laenge(e.x - p.x, e.y - p.y); if (d < p.r && d < nah) { nah = d; best = p; } } return best; };
   }
 
   // ---------- Erntelinse ----------
@@ -395,5 +393,5 @@
   // Ein Gegner ist gefallen
   function gefallen(S, e, ev) { beseelen(S, e, ev); bersten(S, e); auferstehen(S, e, ev); ernten(S, e); wachsen(S, e); }
 
-  G.Linsen = { LINSEN, LISTE, LAUF, GEIST, HOECHSTENS, SIEGEL, FUNKEN, NOT, ZAEH, KUGEL, LICHT, FADEN, ERNTE, BUSCH, MEHR, zonen, lockt, mitfuehlen, geerntet, reife, haerter, schwaechen, gefallen, offen, sogart, reichweite, pause, aufgesammelt, nebenher, einschlag, offenerStrudel, tragen, strudeln, geistwerte, geistWirkt, siegeln, ruestung, inNot };
+  G.Linsen = { LINSEN, LISTE, LAUF, GEIST, HOECHSTENS, SIEGEL, FUNKEN, NOT, ZAEH, KUGEL, LICHT, FADEN, ERNTE, BUSCH, MEHR, zonen, lockt, mitfuehlen, geerntet, reife, haerter, schwaechen, gefallen, sogart, reichweite, pause, aufgesammelt, nebenher, einschlag, offenerStrudel, tragen, strudeln, geistwerte, geistWirkt, siegeln, ruestung, inNot };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

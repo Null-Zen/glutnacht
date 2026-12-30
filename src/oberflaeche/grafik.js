@@ -69,6 +69,7 @@
 
   Object.assign(KLEIN, {
     // Seele der Erntelinse: ein weißblauer Tropfen Licht. Die eines Anführers trägt ein Herz
+    scherbe: () => glas([['#ff8fb0', '13,2 6,17 16,15'], ['#d81e52', '6,17 16,15 14,30'], ['#ffcf45', '13,2 24,10 16,15'], ['#ff9a2b', '24,10 26,22 16,15'], ['#c21f45', '26,22 14,30 16,15']], 3.4, 1.3),   // fürs große Fenster
     seele: () => glas([['#ffffff', 'M16 3Q8 12 8 19A8 8 0 0 0 16 28Z'], ['#a9dcff', 'M16 3Q24 12 24 19A8 8 0 0 1 16 28Z']], 3.2, 1.2) + glas([['#5fb0ff', 'M16 13Q12.4 17.5 12.8 21A3.4 3.4 0 0 0 19.2 21Q19.6 17.5 16 13Z']], 2, 0.8),
     seele2: () => glas([['#ffffff', 'M16 2Q6.5 11 6.5 19A9.5 9.5 0 0 0 16 29Z'], ['#bfe6ff', 'M16 2Q25.5 11 25.5 19A9.5 9.5 0 0 1 16 29Z']], 3, 1.2) + glas([['#ff8a9c', 'M16 16.5Q13 12.5 10.8 15.5Q9.4 19 16 24.5Z'], ['#e0284a', 'M16 16.5Q19 12.5 21.2 15.5Q22.6 19 16 24.5Z']], 2, 0.8),
     sog: () => glas(kranz(16, 16, 5, 13, 8, ['#7dffcf', '#2fd6a0', '#b9ffe6', '#17a67a'], 0.2).concat([['#fff', 'M16 11a5 5 0 1 0 .01 0Z']]), 3.4, 1.2),
@@ -303,14 +304,14 @@
       (ganz ? '' : glas([[f1, '24,150 31,139 37,151'], [f0, '66,152 70,141 79,149'], [hell, '45,153 49,145 55,152']], 2.4, 1.2));
   }
   // Das Zauberbuch als rundes Kirchenfenster: innen die zwölf Zauber, außen zu jedem seine beiden Evolutionen.
-  // felder: je Zauber { element, evo: [entdeckt, entdeckt] }. Was entdeckt ist, leuchtet. innen, aussen: wo die Knöpfe sitzen, r: die Ringe
+  // felder: je Zauber { element, zu: noch verschlossen, evo: [entdeckt, entdeckt] }. Was entdeckt ist, leuchtet. innen, aussen: wo die Knöpfe sitzen, r: die Ringe
   const ROSETTE = { breite: 396, mitte: 198, innen: 94, aussen: 167, r: [66, 128, 194] };
   function rosette(felder) {
     const { mitte: M, r } = ROSETTE, l = [], T = Math.PI / 180, je = 360 / felder.length, ab = -90 - je / 2, aus = ['#1b2132', '#161b2a', '#1e2437'];
     const p = (q, a) => (M + Math.cos(a * T) * q).toFixed(2) + ' ' + (M + Math.sin(a * T) * q).toFixed(2);
     const scheibe = (farbe, a0, a1, r0, r1) => l.push([farbe, 'M' + p(r0, a0) + 'L' + p(r1, a0) + 'A' + r1 + ' ' + r1 + ' 0 0 1 ' + p(r1, a1) + 'L' + p(r0, a1) + 'A' + r0 + ' ' + r0 + ' 0 0 0 ' + p(r0, a0) + 'Z']);
     felder.forEach((f, i) => {
-      const a = ab + i * je, [f0, f1, f2] = FARBEN[f.element]; scheibe([f0, f1][i % 2], a, a + je, r[0], r[1]);
+      const a = ab + i * je, [f0, f1, f2] = FARBEN[f.element]; scheibe(f.zu ? aus[i % 3] : [f0, f1][i % 2], a, a + je, r[0], r[1]);
       for (let k = 0; k < 4; k++) scheibe(f.evo[k >> 1] ? [f1, f2, f0, f2][k] : aus[(k + i) % 3], a + k * je / 4, a + (k + 1) * je / 4, r[1], r[2]);
     });
     const speichen = felder.map((f, i) => '<path d="M' + p(r[0], ab + i * je) + 'L' + p(r[2], ab + i * je) + '" stroke="' + BLEI + '" stroke-width="5"/>').join('');
@@ -318,16 +319,48 @@
       '<circle cx="' + M + '" cy="' + M + '" r="' + (r[2] + 1) + '" fill="none" stroke="#c9992e" stroke-width="2"/>' +
       glas(kranz(M, M, 48, 65, 18, ['#c21f45', '#8a1745', '#a01238'], 0), 6, 1.6) + glas(kranz(M, M, 32, 48, 12, ['#ffc53d', '#ff7a1c', '#ffe08a', '#ff9a2b'], 0), 6, 1.6) + '<circle cx="' + M + '" cy="' + M + '" r="32" fill="#141826"/><g transform="translate(' + (M - 25) + ' ' + (M - 25) + ') scale(1.04)">' + ZEICHEN['*zauber']() + '</g>';
   }
+  // Das große Fenster im Lager: zwei Bahnen aus je fünf Scheiben, darüber der Mond, der nach dem Sieg über den Endgegner leuchtet. Jede Scheibe ist in so viele Stücke zerbrochen, wie sie kostet.
+  // bahnen: je Bahn von unten nach oben { id, name, farbe, n: Stücke, da: davon eingesetzt }. bahn: an welcher sie baut, offen: an welchen sie bauen könnte.
+  // vorher: so viele Stücke steckten je Bahn schon beim letzten Blick, die übrigen leuchten auf (Klasse neu)
+  const GROSS = { breite: 362, hoehe: 608, x: [24, 188], b: 150, h: 77, unten: 582 }, GLASFARBEN = Object.assign({ linse: ['#7a1a44', '#b8325f', '#5a1233'], talent: ['#96701c', '#d6a436', '#6e5116'] }, FARBEN);
+  function grossfenster({ bahnen, bahn, offen, mond, vorher }) {
+    const { breite: W, x: XX, b: B, h: H, unten: U } = GROSS, fuss = U - 4 * H, T = Math.PI / 180, spitze = fuss - B * 0.866, dunkel = ['#1b2132', '#161b2a', '#222940'], MX = W / 2, SP = fuss + 42, R = W - 12, ry = 99;
+    const lanzette = x => `M${x} ${U}V${fuss}A${B} ${B} 0 0 1 ${x + B / 2} ${spitze}A${B} ${B} 0 0 1 ${x + B} ${fuss}V${U}Z`;
+    let teile = '', rahmen = '';
+    bahnen.forEach((l, nr) => { let stueck = 0, dran = true; l.forEach(({ id, name, farbe, n, da }, i) => {
+      const x = XX[nr], y1 = U - i * H, y0 = i === 4 ? spitze : y1 - H, my = i === 4 ? fuss - 46 : y1 - H / 2 - 9, mx = x + B / 2, ganz = da === n, jetzt = dran && !ganz && offen.includes(nr), f = GLASFARBEN[farbe], k = `gf${nr}${i}`, ab = -90 + (n % 2 ? 0 : 38) + i * 9; if (!ganz) dran = false;
+      let s = `<clipPath id="${k}"><path d="M${x} ${y0}H${x + B}V${y1}H${x}Z"/></clipPath><g clip-path="url(#gf${nr})"><g clip-path="url(#${k})">`;
+      for (let j = 0; j < n; j++, stueck++) {
+        const w = [ab + 360 / n * (j + (j % 2 ? 0.1 : -0.06)), ab + 360 / n * (j + 1 + ((j + 1) % n % 2 ? 0.1 : -0.06))], p = a => `${(mx + Math.cos(a * T) * 220).toFixed(1)} ${(my + Math.sin(a * T) * 220).toFixed(1)}`;
+        const weg = n === 1 ? `M${x} ${y0}H${x + B}V${y1}H${x}Z` : `M${mx} ${my}L${p(w[0])}A220 220 0 ${w[1] - w[0] > 180 ? 1 : 0} 1 ${p(w[1])}Z`;
+        s += `<path d="${weg}" fill="${dunkel[j % 3]}" stroke="${BLEI}" stroke-width="3.4"/>`;
+        if (j < da) s += `<g${stueck >= vorher[nr] ? ` class="neu" style="animation-delay:${((stueck - vorher[nr]) * 0.35 + 0.3).toFixed(2)}s"` : ''}><path d="${weg}" fill="${f[ganz ? j % 2 : 1 - j % 2]}" stroke="${BLEI}" stroke-width="3.4"/><path d="${weg}" fill="url(#gflicht)" opacity=".5"/></g>`;
+      }
+      teile += s + `</g></g><circle cx="${mx}" cy="${my}" r="24" fill="#10131f" stroke="${BLEI}" stroke-width="3"/><g transform="translate(${mx - 20.5} ${my - 20.5}) scale(.855)"${ganz ? '' : ` opacity="${jetzt ? '.92' : '.36'}"`}>${ZEICHEN[id]()}</g><text x="${mx}" y="${my + 39}" class="${ganz ? 'ganz' : jetzt ? 'jetzt' : ''}">${name}</text>`;
+      rahmen += `<path d="M${x} ${y1}H${x + B}" stroke="${BLEI}" stroke-width="7"/><path d="M${x} ${y1}H${x + B}" stroke="#4d5a7c" stroke-width="2.4"/>`;
+      if (jetzt) rahmen += `<rect x="${x + 5}" y="${y1 - H + 5}" width="${B - 10}" height="${H - 10}" rx="5" fill="none" ${bahn === nr ? 'stroke="#ffcf45" stroke-width="3"' : `stroke="${bahn < 0 ? '#ffcf45' : '#8d9ac0'}" stroke-width="${bahn < 0 ? 2.4 : 1.6}" stroke-dasharray="7 5"`}/>`;
+    }); });
+    const aussen = `M8 ${U + 8}V${SP}A${R} ${R} 0 0 1 ${MX} ${SP - Math.sqrt(R * R - (R - MX + 8) ** 2)}A${R} ${R} 0 0 1 ${W - 8} ${SP}V${U + 8}Z`, scheiben = (r0, r1, n, f, d) => glas(kranz(MX, ry, r0, r1, n, f, d), 4, 1.6);
+    const rose = `<circle cx="${MX}" cy="${ry}" r="54" fill="${BLEI}"/>` + scheiben(35, 50, 12, mond ? ['#24408f', '#5d2a9c', '#1d2f72'] : dunkel, 0.13) + scheiben(26, 35, 12, mond ? ['#ffc53d', '#ffe08a'] : ['#2a3150', '#1e2437'], 0) + `<circle cx="${MX}" cy="${ry}" r="26" fill="${mond ? '#182660' : '#0d101b'}"/><path d="M${MX + 7} ${ry - 17}a17 17 0 1 0 10 25a14.3 14.3 0 1 1 -10 -25Z" fill="${mond ? '#fff3c9' : '#59658a'}" stroke="${BLEI}" stroke-width="2"/>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${GROSS.hoehe}" aria-hidden="true"><defs>${LICHT}<linearGradient id="gflicht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>${XX.map((x, i) => `<clipPath id="gf${i}"><path d="${lanzette(x)}"/></clipPath>`).join('')}</defs>
+      <path d="${aussen}" fill="#2b3552" stroke="${BLEI}" stroke-width="16"/><path d="${aussen}" fill="#232b44" stroke="#5d6b91" stroke-width="9" stroke-dasharray="26 2.4"/>${XX.map(x => `<path d="${lanzette(x)}" fill="#0d101b" stroke="${BLEI}" stroke-width="9"/>`).join('')}${teile}${rahmen}
+      ${XX.map(x => `<path d="${lanzette(x)}" fill="none" stroke="${BLEI}" stroke-width="8"/><path d="${lanzette(x)}" fill="none" stroke="#6a789f" stroke-width="3.4"/>`).join('')}${rose}<path d="M0 ${U + 9}H${W}V${U + 24}H0Z" fill="#5d6b91" stroke="${BLEI}" stroke-width="3"/></svg>`;
+  }
+  // Wo die Knöpfe der Scheiben sitzen, in Prozent der ganzen Fläche: links, oben, Breite, Höhe
+  const grossort = (nr, i) => { const { breite: W, hoehe: H0, x, b, h, unten: U } = GROSS, hoch = i === 4 ? b * 0.75 : h; return [x[nr] / W, (U - i * h - hoch) / H0, b / W, hoch / H0].map(n => (n * 100).toFixed(2) + '%'); };
+  // Zeichen für den Reiter und eine einzelne Scherbe
+  const fensterzeichen = () => `<path d="M8 152V60Q12 26 50 6Q88 26 92 60V152Z" fill="#c21f45" stroke="${BLEI}" stroke-width="12"/><path d="M14 66H46V102H14Z" fill="#5fd0ff"/><path d="M54 110H88V148H54Z" fill="#ffcf45"/><path d="M54 66H88V102H54Z" fill="#8a63e0"/><path d="M50 8V150M10 62H90M10 106H90" stroke="${BLEI}" stroke-width="9"/>`;
   const huelle = (b, h, inhalt, zug) => '<svg xmlns="http://www.w3.org/2000/svg" width="' + b + '" height="' + h + '" viewBox="' + (zug || '0 0 ' + b + ' ' + h) + '"><defs>' + LICHT + '</defs>' + inhalt + '</svg>';
 
   // Zeichen am Rand des Bildes: Jede Art hat ihre eigene Form, damit man sie aus dem Augenwinkel erkennt.
-  // Truhe: Quadrat, Schrein: leuchtende Kugel auf einem Sockel wie im Feld, Fenster: Spitzbogen in der Farbe des Elements, Endgegner: Stern
-  const RANDFARBE = { truhe: '#ffc53d', schrein: '#6fd3ff', engel: '#ff3b30', feuer: '#ff8a2b', eis: '#5fd0ff', blitz: '#a98bff', wasser: '#2fd6b0', licht: '#ffe14d', klinge: '#b9c9ee', gabe: '#ffcf45' };
+  // Truhe: Quadrat, Sarg: Sarg, Schrein: leuchtende Kugel auf einem Sockel wie im Feld, Fenster: Spitzbogen in der Farbe des Elements, Endgegner: Stern
+  const RANDFARBE = { truhe: '#ffc53d', schrein: '#6fd3ff', engel: '#ff3b30', sarg: '#d07bff', feuer: '#ff8a2b', eis: '#5fd0ff', blitz: '#a98bff', wasser: '#2fd6b0', licht: '#ffe14d', klinge: '#b9c9ee', gabe: '#ffcf45' };
   const zacken = Array.from({ length: 20 }, (_, i) => { const r = i % 2 ? 18 : 27, a = i * Math.PI / 10 - Math.PI / 2; return (28 + Math.cos(a) * r).toFixed(1) + ' ' + (28 + Math.sin(a) * r).toFixed(1); }).join('L');
   const RANDFORM = {
     truhe: ['M8 8H48V48H8Z', '<path d="M14 25Q14 15 24 15H32Q42 15 42 25Z M14 29H42V42H14Z"/><path d="M25 25H31V34H25Z" fill="#fff3b8"/>'],
     schrein: ['M11 29H45L42 37H39V44H45L49 53H7L11 44H17V37H14Z', '<circle cx="28" cy="17" r="14" fill="#6fd3ff" stroke-width="4.5"/><path d="M28 6L32.5 12.5L39 17L32.5 21.5L28 28L23.5 21.5L17 17L23.5 12.5Z" fill="#fff"/>', '#c9d5f0'],
     fenster: ['M10 54V26Q12 10 28 1Q44 10 46 26V54Z', '<path d="M28 3V53M12 27H44M12 41H44M28 14L14 27M28 14L42 27" fill="none" stroke-width="4"/>'],
+    sarg: ['M20 2H36L47 17L39 54H17L9 17Z', '<path d="M28 14L32 19L41 16L38 25L33 24L28 32L23 24L18 25L15 16L24 19Z"/>'],
     engel: ['M' + zacken + 'Z', '<path d="M16 22L26 27Q24 34 18 31Z M40 22L30 27Q32 34 38 31Z M20 38H36L32 42H24Z"/>']
   };
   const randzeichen = (art, farbe) => { const [form, bild, eigen] = RANDFORM[art]; return huelle(56, 56, `<g stroke-linejoin="round" stroke="${BLEI}" stroke-width="0" fill="${BLEI}"><path d="${form}" stroke-width="5" fill="${farbe || eigen || RANDFARBE[art]}"/>${bild}</g>`); };
@@ -343,6 +376,7 @@
     klein: n => huelle(32, 32, KLEIN[n]()),
     ort: n => huelle(ORTE[n][0] + 8, ORTE[n][1] + 8, ORTE[n][2](), '-4 -4 ' + (ORTE[n][0] + 8) + ' ' + (ORTE[n][1] + 8)),
     medaillon: (id, element, matt, prunk) => huelle(72, 72, medaillon(id, element, matt, prunk)),
+    grossfenster, grossort, fensterzeichen: () => huelle(34, 34, fensterzeichen(), '-31 -3 162 162'),
     rosette: felder => huelle(ROSETTE.breite, ROSETTE.breite, rosette(felder)),
     titel: (b, h) => huelle(b, h, titel(b, h)),
     symbol: () => huelle(512, 512, symbol()),

@@ -1,6 +1,6 @@
 // Zauber, Linsen, Talente: was sie an Werten bringen
 const test = require('node:test'), assert = require('node:assert/strict');
-const { G, endlich } = require('./hilfe');
+const { G, endlich, allesOffen } = require('./hilfe');
 const { Talente: Ta, Zauber: Zb, Linsen: Ln, Heldin: H, Zufall: Z } = G;
 const ohne = mehr => Object.assign(H.werte(H.neu(1)), mehr), nah = (a, b, was) => assert.ok(Math.abs(a - b) < 1e-9, `${was}: ${a} statt ${b}`);
 
@@ -68,9 +68,7 @@ test('Linsen: Jede passt in jede Gestalt und bringt dort etwas dazu', () => {
       const a = Zb.werte(form, r, ohne()), b = Zb.werte(form, r, ohne(), l); endlich(b); assert.notDeepEqual(a, b, l + ' in ' + form); assert.ok(b.anzahl >= 1 && b.anzahl <= 32, `${form} mit ${l}: ${b.anzahl}`); if (Ln.LINSEN[l].zeilen) assert.ok(Ln.LINSEN[l].zeilen(b).every(z => !/NaN|undefined/.test(z.join())), l);
     }
   }
-  // In der Testphase sind alle offen. Eine Linse mit ab bleibt zu, bis die Tat getan ist
-  const P = H.neu(1); assert.deepEqual(Ln.LISTE, ['bannlinse', 'strudellinse', 'seelenlinse', 'berstlinse', 'siegellinse', 'glutlinse', 'vergeltungslinse', 'querschlaegerlinse', 'jagdlinse', 'fadenlinse', 'schattenlinse', 'erntelinse', 'risslinse', 'rankenlinse', 'elementlinse', 'vielfaltlinse']); assert.deepEqual(Ln.offen(P), Ln.LISTE);
-  Ln.LINSEN.glutlinse.ab = ['steine', 40, 'Hebe 40 rote Steine auf']; try { P.bilanz.steine = 39; assert.ok(!Ln.offen(P).includes('glutlinse')); P.bilanz.steine++; assert.ok(Ln.offen(P).includes('glutlinse')); } finally { delete Ln.LINSEN.glutlinse.ab; }
+  assert.deepEqual(Ln.LISTE, ['bannlinse', 'strudellinse', 'seelenlinse', 'berstlinse', 'siegellinse', 'glutlinse', 'vergeltungslinse', 'querschlaegerlinse', 'jagdlinse', 'fadenlinse', 'schattenlinse', 'erntelinse', 'risslinse', 'rankenlinse', 'elementlinse', 'vielfaltlinse']);
 });
 
 test('Flinke Finger nennt den Cooldown so, wie er wirklich kürzer wird', () => {
@@ -79,7 +77,7 @@ test('Flinke Finger nennt den Cooldown so, wie er wirklich kürzer wird', () => 
 test('Talente: Kaufen kostet Gold, wirkt auf den richtigen Wert und endet beim letzten Rang', () => {
   assert.equal(Ta.LISTE.length, 18); assert.ok(!Ta.TALENTE.krit); assert.deepEqual(Ta.TALENTE.glueck.werte.map(w => w.stat), ['krit', 'fund', 'vierte', 'doppelt'], 'Glück'); assert.ok(Ta.LISTE.every(id => Ta.GRUPPEN[Ta.TALENTE[id].gruppe]));
   for (const id of Ta.LISTE) {
-    const P = H.neu(3), t = Ta.TALENTE[id], vor = H.werte(P); assert.equal(H.talentKaufen(P, id), false, 'ohne Gold nichts'); P.gold = 20000;
+    const P = H.neu(3, true), t = Ta.TALENTE[id], vor = H.werte(P); assert.equal(H.talentKaufen(P, id), false, 'ohne Gold nichts'); P.gold = 20000;
     for (let r = 1; r <= t.preise.length; r++) {
       const k = H.talentPreis(P, id), g = P.gold; assert.equal(k, t.preise[r - 1]); assert.ok(r === 1 || k > t.preise[r - 2]); assert.ok(H.talentKaufen(P, id)); assert.equal(g - P.gold, k);
       for (const w of t.werte) { assert.ok(w.stat in vor, id + ': unbekannter Wert ' + w.stat); nah(H.werte(P)[w.stat] - vor[w.stat], w.je * r, id); }
@@ -98,17 +96,17 @@ test('Jeder Wert der Zauberin wirkt irgendwo in den Regeln', () => {
 });
 
 test('Zum Testen: Talente gratis kosten nichts und bringen beim Zurücksetzen kein Gold, bezahlte schon. Alle Evolutionen zeigen ändert nichts am Entdecken', () => {
-  const P = H.neu(1); P.gold = 200; assert.ok(H.talentKaufen(P, 'leben')); const weg = 200 - P.gold; assert.ok(weg > 0); for (let i = 0; i < 9; i++) H.talentKaufen(P, 'leben', true); assert.ok(H.talentKaufen(P, 'wiederkehr', true)); assert.equal(P.gold, 200 - weg); assert.equal(P.talente.leben, Ta.TALENTE.leben.raenge || Ta.TALENTE.leben.preise.length); assert.ok(!H.talentKaufen(P, 'leben', true), 'voll ist voll');
+  const P = H.neu(1, true); P.gold = 200; assert.ok(H.talentKaufen(P, 'leben')); const weg = 200 - P.gold; assert.ok(weg > 0); for (let i = 0; i < 9; i++) H.talentKaufen(P, 'leben', true); assert.ok(H.talentKaufen(P, 'wiederkehr', true)); assert.equal(P.gold, 200 - weg); assert.equal(P.talente.leben, Ta.TALENTE.leben.raenge || Ta.TALENTE.leben.preise.length); assert.ok(!H.talentKaufen(P, 'leben', true), 'voll ist voll');
   assert.equal(H.talentWert(P), weg); assert.equal(H.talenteZurueck(P), weg); assert.deepEqual([P.gold, P.talente, P.geschenkt], [200, {}, 0]); assert.ok(!H.talentKaufen(H.neu(1), 'leben'), 'ohne den Schalter kostet es weiter');
-  const st = G.Stand.neu(1); st.profil.entdeckt.sternenfall = true; assert.deepEqual(['sternenfall', 'prisma'].map(e => !!H.kennt(st, e)), [true, false]); st.optionen.evolutionen = true; assert.ok(Zb.EVOLISTE.every(e => H.kennt(st, e))); assert.deepEqual(st.profil.entdeckt, { sternenfall: true }); st.optionen.evolutionen = false; assert.ok(!H.kennt(st, 'prisma'));
+  const st = allesOffen(1); st.profil.entdeckt.sternenfall = true; assert.deepEqual(['sternenfall', 'prisma'].map(e => !!H.kennt(st, e)), [true, false]); st.optionen.evolutionen = true; assert.ok(Zb.EVOLISTE.every(e => H.kennt(st, e))); assert.deepEqual(st.profil.entdeckt, { sternenfall: true }); st.profil.alles = false; assert.ok(!H.kennt(st, 'prisma'), 'nur mit „Alles offen“'); st.profil.alles = true; st.optionen.evolutionen = false; assert.ok(!H.kennt(st, 'prisma'));
 });
 test('Zum Testen: „Linsen frei wählen“ legt jede Linse für jeden wachen Zauber in die Truhe, mischen gibt es dann nicht. Sind alle versorgt, bleibt ein Ausweg', () => {
-  const N = G.Nacht, st = G.Stand.neu(3), S = N.neu(st, 1, 'feuerball'), L = G.Linsen.LISTE.length, legen = () => { S.truhen = 1; N.truheLegenKarten(st); return S.wahl; }; Object.assign(S.raenge, { frostwelle: 2 }); N.werteNeu(st);
+  const N = G.Nacht, st = allesOffen(3), S = N.neu(st, 1, 'feuerball'), L = G.Linsen.LISTE.length, legen = () => { S.truhen = 1; N.truheLegenKarten(st); return S.wahl; }; Object.assign(S.raenge, { frostwelle: 2 }); N.werteNeu(st);
   assert.equal(legen().length, 3); assert.ok(!N.freieTruhe(S)); st.optionen.linsenwahl = true; assert.equal(new Set(legen()).size, 2 * L); assert.ok(N.freieTruhe(S)); assert.ok(!N.andereKarten(st)); S.mischen = 1; assert.equal(N.mischen(st), false);
   const P = G.Protokoll.neu(st, 'x', 'y'), i = S.wahl.indexOf('rankenlinse:frostwelle'), wahl = S.wahl; assert.ok(N.waehlen(st, i)); assert.equal(S.linse.frostwelle, 'rankenlinse'); assert.equal(S.phase, 'lauf'); G.Protokoll.karte(P, st, 'truhe', wahl, i); assert.deepEqual(P.k[0].slice(1), ['w', ['rankenlinse:frostwelle'], 0]);
   assert.equal(legen().length, 2 * L - 1); S.linse.feuerball = 'bannlinse'; assert.equal(legen().filter(id => id[0] === '*').length, 1); assert.ok(N.waehlen(st, S.wahl.length - 1)); assert.deepEqual(S.linse, { frostwelle: 'rankenlinse', feuerball: 'bannlinse' }); st.optionen.linsenwahl = false; assert.equal(legen().length, 3);
 });
 test('Talente zurücksetzen: alle auf einmal, das ganze Gold kommt wieder', () => {
-  const P = H.neu(3), leer = JSON.stringify(H.werte(P)); P.gold = 100000; for (const id of Ta.LISTE) for (let r = 0; r < Ta.TALENTE[id].preise.length; r++) assert.ok(H.talentKaufen(P, id));
+  const P = H.neu(3, true), leer = JSON.stringify(H.werte(P)); P.gold = 100000; for (const id of Ta.LISTE) for (let r = 0; r < Ta.TALENTE[id].preise.length; r++) assert.ok(H.talentKaufen(P, id));
   const weg = 100000 - P.gold; assert.ok(weg > 0); assert.equal(H.talentWert(P), weg); assert.equal(H.talenteZurueck(P), weg); assert.equal(P.gold, 100000); assert.deepEqual(P.talente, {}); assert.equal(JSON.stringify(H.werte(P)), leer); assert.equal(H.talenteZurueck(P), 0); assert.equal(P.gold, 100000);
 });

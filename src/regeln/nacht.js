@@ -3,7 +3,7 @@
 // Gegner und Fenster kommen aus regie.js, Funde aus funde.js, Karten aus karten.js, die Zauber aus wirken.js und linsen.js.
 (function (G) {
   'use strict';
-  const Z = G.Zufall, F = G.Feld, { Zauber, Heldin, Linsen, Wirken, Regie, Funde, Karten } = G, { LISTE } = Zauber;
+  const Z = G.Zufall, F = G.Feld, { Zauber, Heldin, Fortschritt, Linsen, Wirken, Regie, Funde, Karten } = G, { LISTE } = Zauber;
   const { DT, laenge, BREITE, SICHT_X, SICHT_Y, rastern, imKreis, erstarren, schaden } = F, { SCHRITTE, ARTEN, RING, gegnerNeu, rand } = Regie, { GOLD, bedarf, lohn, heilen } = Funde;
   // Trefferzone der Zauberin für Geschosse: ein Kreis genau in der Mitte der Figur, bewusst viel kleiner als sie
   // (gut 40 % ihrer Höhe). Die Oberfläche zeichnet sie um denselben Punkt
@@ -12,10 +12,10 @@
   const SCHONFRIST = 0.24, AUFSTEHEN = 1.5, MISCHEN = 2;
   const LAUF = 120;
 
-  // beginn: der Zauber, der von Anfang an wach ist. Alle anderen weckt erst eine Karte.
+  // beginn: der Zauber, der von Anfang an wach ist, welche zur Wahl stehen, sagt Fortschritt.beginn. Alle anderen weckt erst eine Karte.
   function neu(stand, seed, beginn) {
-    const P = stand.profil;
-    P.beginn = beginn = [beginn, P.beginn].find(id => LISTE.includes(id)) || LISTE[0];
+    const P = stand.profil, darf = Fortschritt.beginn(P);
+    P.beginn = beginn = [beginn, P.beginn].find(id => darf.includes(id)) || darf[0];
     const S = stand.nacht = {
       zufall: seed | 0, nr: 1, zeit: 0, grad: P.grad, phase: 'lauf',
       x: 0, y: 0, ax: 0, ay: 0, lx: 1, ly: 0, blick: 1, geht: false,
@@ -25,8 +25,8 @@
       // Aufstieg: offen und truhen zählen Auswahlen, die noch ausstehen. aus: woher die Karten in wahl stammen
       stufe: 1, erf: 0, offen: 0, truhen: 0, wahl: null, aus: '', mischen: 0, entdeckt: [],
       gegner: [], feind: [], funde: [], orte: [],
-      regie: { naechste: 1, i: 0, schrein: 35, fenster: 0 }, endgegner: 0,
-      besiegt: 0, anfuehrer: 0, waechter: 0, steine: 0, gold: 0, schadenNach: {}, erlitten: {}, letzter: '', W: null, ergebnis: null
+      regie: { naechste: 1, i: 0, phase: 0, los: '', schrein: 35, fenster: 0 }, endgegner: 0,   // phase: so viele sind überstanden, los: das zuletzt ausgeloste Ereignis
+      besiegt: 0, anfuehrer: 0, waechter: 0, steine: 0, scherben: 0, gold: 0, schadenNach: {}, erlitten: {}, letzter: '', W: null, ergebnis: null
     };
     werteNeu(stand);
     S.leben = S.W.leben; S.mischen = MISCHEN + S.W.mischen;
@@ -107,7 +107,7 @@
         if (e.elite === 'eisig' && d < 138) kalt = true;
       }
       // Zu weit abgehängt: auf der anderen Seite wieder auftauchen, Anführer und Wächter ein Stück näher
-      if (!steht(e) && (Math.abs(dx) > SICHT_X + 190 || Math.abs(dy) > SICHT_Y + 190)) {
+      if (!steht(e) && e.art !== 'sarg' && (Math.abs(dx) > SICHT_X + 190 || Math.abs(dy) > SICHT_Y + 190)) {
         if (e.elite || e.art === 'engel') { e.x += dx * 0.45; e.y += dy * 0.45; } else { const p = rand(S); e.x = p[0]; e.y = p[1]; }
         e.ax = e.x; e.ay = e.y; continue;
       }
@@ -116,7 +116,7 @@
       if (d < nah) {
         const s = kraft(e) * (e.z === 2 && ARTEN[e.art].wucht || 1);
         if (e.hieb <= 0 && e.starr <= 0 && s > wucht) { hieb = e; wucht = s; }
-        if (steht(e)) { S.x = e.x + dx / d * nah; S.y = e.y + dy / d * nah; } else if (e.art !== 'engel') { e.x = S.x - dx / d * nah; e.y = S.y - dy / d * nah; }
+        if (steht(e) || e.art === 'sarg') { S.x = e.x + dx / d * nah; S.y = e.y + dy / d * nah; } else if (e.art !== 'engel') { e.x = S.x - dx / d * nah; e.y = S.y - dy / d * nah; }
       }
     }
     // Von allen, die sie berühren, trifft der Stärkste. Danach hat sie die Schonfrist
@@ -148,12 +148,12 @@
       for (const f of S.funde) if (f.art === 'gold') S.gold += lohn(S, f.n);
     }
     S.funde = [];
-    P.gold += S.gold; const linsen = Linsen.offen(P);
+    P.gold += S.gold; const vorher = P.scherben.da.slice(), scherben = Fortschritt.zaehlt(P) ? S.scherben : 0, frei = Fortschritt.gutschreiben(P, scherben);
     P.bilanz.naechte++; for (const k of ['besiegt', 'waechter', 'steine']) P.bilanz[k] += S[k];
     P.bilanz.laengste = Math.max(P.bilanz.laengste, Math.floor(S.zeit / SCHRITTE));
     let neuerGrad = false;
-    if (sieg) { P.bilanz.siege++; if (S.grad === P.freierGrad && P.freierGrad < Heldin.GRADE.length - 1) { P.freierGrad++; neuerGrad = true; } }
-    S.ergebnis = { sieg, neuerGrad, neueLinsen: Linsen.offen(P).filter(l => !linsen.includes(l)) };
+    if (sieg) { P.bilanz.siege++; if (!P.alles && S.grad === P.freierGrad && P.freierGrad < Heldin.GRADE.length - 1) { P.freierGrad++; neuerGrad = true; } }
+    S.ergebnis = { sieg, neuerGrad, scherben, frei, vorher };   // frei: was die Scherben dieser Nacht freigeschaltet haben, vorher: wie viele je Bahn bis dahin steckten
     if (ev) ev.push({ a: 'ende', sieg });
   }
   const aufgeben = stand => { if (stand.nacht && !stand.nacht.ergebnis) ende(stand, false, null); };

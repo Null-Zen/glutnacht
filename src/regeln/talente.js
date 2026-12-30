@@ -2,7 +2,7 @@
 // Ränge kosten Gold bei der Händlerin und lassen sich jederzeit kostenlos zurücksetzen.
 (function (G) {
   'use strict';
-  const PREISE = [60, 150, 350, 800, 1800];   // Preis für den ersten bis fünften Rang, wenn ein Talent keine eigenen hat
+  const PREISE = [50, 110, 230, 450, 900];   // Preis für den ersten bis fünften Rang, wenn ein Talent keine eigenen hat
 
   const zahl = (x, n) => x.toFixed(n).replace('.', ',').replace(/,0$/, '');
   const plus = x => '+' + zahl(Math.round(x * 10) / 10, 1), prozent = x => Math.round(x * 100) + '\u00a0%', pz = x => '+' + prozent(x);
@@ -12,13 +12,13 @@
   const kostet = (t, preise) => Object.assign(t, { preise });
   const GRUPPEN = { leben: 'Überleben', zauber: 'Zaubern', beute: 'Ausbeute', fluch: 'Für Erfahrene' };
   const TALENTE = {
-    leben: T('leben', 'Lebenskraft', ['Leben', 'leben', 10, plus]),
-    regen: T('leben', 'Genesung', ['Leben je Sekunde', 'regen', 0.2, plus]),
+    leben: T('leben', 'Lebenskraft', ['Leben', 'leben', 20, plus]),
+    regen: T('leben', 'Genesung', ['Leben je Sekunde', 'regen', 0.4, plus]),
     ruestung: T('leben', 'Dornenhaut', ['Erlittener Schaden', 'schutz', 0.04, weniger], ['Dornen', 'vergeltung', 1, mal]),
     tempo: T('leben', 'Leichtfuß', ['Lauftempo', 'tempo', 0.03]),
     schonfrist: T('leben', 'Schutzschleier', ['Schonfrist', 'schonfrist', 0.05, sekunden]),
     wiederkehr: kostet(T('leben', 'Wiederkehr', ['Aufstehen mit', 'wiederkehr', 0.5, x => prozent(x) + ' Leben']), [800, 2400]),
-    schaden: T('zauber', 'Zauberkraft', ['Schaden', 'schaden', 0.05]),
+    schaden: T('zauber', 'Zauberkraft', ['Schaden', 'schaden', 0.15]),
     zaubertempo: T('zauber', 'Flinke Finger', ['Cooldown', 'zaubertempo', 0.04, weniger]),
     weite: T('zauber', 'Weiter Kreis', ['Umkreis und Breite', 'weite', 0.05]),
     dauer: T('zauber', 'Langer Atem', ['Wirkungsdauer', 'dauer', 0.06]),

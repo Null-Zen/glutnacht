@@ -23,7 +23,7 @@ jobs:
         include:
           - { teil: Nächte, tests: simulation }
           - { teil: Schwierigkeit, tests: schwierigkeit }
-          - { teil: Übrige, tests: regeln wirken nacht stand regler bau }
+          - { teil: Übrige, tests: regeln wirken nacht stand regler fortschritt bau }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

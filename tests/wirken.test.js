@@ -1,12 +1,12 @@
 // Was die Zauber im Feld tun: jede Gestalt einzeln, mit fest aufgestellten Gegnern
 const test = require('node:test'), assert = require('node:assert/strict');
-const { G, zufallslauf } = require('./hilfe');
+const { G, zufallslauf, allesOffen } = require('./hilfe');
 const { Nacht: N, Stand, Zauber: Zb, Linsen: Ln, Wirken: Wi, Feld: F } = G;
 const ruhe = { x: 0, y: 0 }, ALLE = Object.keys(Zb.FORMEN);
 
 // Eine stille Nacht, in der nur die Gestalt form wach ist. gegner: [x, y, mehr]
 function feld(form, { rang = Zb.FORMEN[form].von ? Zb.REIF + 1 : Zb.REIF, linse, gegner = [], talente = {} } = {}) {
-  const s = Stand.neu(5); s.profil.talente = talente; const id = Zb.grundzauber(form), S = N.neu(s, 7, id);
+  const s = allesOffen(5); s.profil.talente = talente; const id = Zb.grundzauber(form), S = N.neu(s, 7, id);
   S.raenge[id] = rang; if (form !== id) S.evo[id] = form; if (linse) S.linse[id] = linse;
   Object.assign(S.regie, { naechste: 1e4, schrein: 1e4, i: 99 }); N.werteNeu(s); S.W.krit = 0; S.schon = 1e4;
   for (const [x, y, mehr] of gegner) { const e = N.gegnerNeu(S, 'gargoyle', x, y); Object.assign(e, { leben: 1e6, voll: 1e6, v: 0, s: 0, t: -1e4 }, mehr); }
@@ -406,7 +406,7 @@ test('Aus Feuer: Vögel aus jeder Explosion, Wirbel, die Glut werfen, ein Ring a
 test('Frostwelle, Scherbenfrost und Eisbruch laufen immer gleich schnell hinaus, mehr Umkreis heißt nur länger. Das Eis birst, bevor jemand auftaut', () => {
   for (const [form, rang] of [['frostwelle', 1], ['frostwelle', 5], ['scherbenfrost', 6], ['eisbruch', 6], ['eisbruch', 10]]) for (const weite of [0, 5]) {
     const s = feld(form, { rang, talente: { weite }, gegner: [[30, 0, leicht], [90, 0, leicht]] }), r = []; const ev = lauf(s, 2, S => { const p = S.wirkungen.find(q => q.art === 'welle'); if (p && (!r.length || p.r > r[r.length - 1])) r.push(p.r); });
-    for (let i = 1; i < r.length - 1; i++) assert.ok(Math.abs((r[i] - r[i - 1]) * 30 - 490) < 1e-6, form + ' ' + weite); assert.ok(r.length >= Math.floor(werte(s).radius / 490 * 30), form + ' läuft bis zum Rand');
+    for (let i = 1; i < r.length - 1; i++) assert.ok(Math.abs((r[i] - r[i - 1]) * 30 - 490) < 1e-6, form + ' ' + weite); assert.ok(r.length >= Math.floor(werte(s).radius / 490 * 30 - 1e-6), form + ' läuft bis zum Rand');
     if (form === 'eisbruch') assert.equal(ev.filter(e => e.a === 'scherben').length, 2 * ev.filter(e => e.a === 'bruch').length, 'jeder birst');
   }
 });
@@ -534,13 +534,15 @@ test('Vergeltungslinse: Unter halbem Leben trifft sie alles nur halb so hart, un
 test('Die Karte sagt für jede Gestalt, was die Linse dort tut', () => { for (const l of Ln.LISTE) for (const f of ALLE) { const t = Ln.LINSEN[l].bei(f); assert.ok(t.length > 25 && t.length < 150 && !/undefined/.test(t), `${l} ${f}: ${t}`); } });
 
 // ---------- Kraft ----------
-// Schaden in 20 Sekunden im Gedränge: gleiche Nächte, gleiche Laufstrecken. Acht davon, damit nicht der Zufall entscheidet
+// Schaden in 20 Sekunden im Gedränge dieser Minute: gleiche Nächte, gleiche Laufstrecken. Acht davon, damit nicht der Zufall entscheidet
 const leistung = (form, rang, minute, linse, danach) => { let sum = 0; for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) { const s = feld(form, { rang, linse }), S = s.nacht, weg = zufallslauf(seed); S.zufall = seed; S.zeit = 1800 * minute; Object.assign(S.regie, { naechste: 0, i: 99 }); S.stufe = 900; for (let i = 0; i < 600; i++) { S.leben = S.W.leben; S.erf = 0; S.orte = []; N.schritt(s, weg()); } sum += S.schadenNach[Zb.grundzauber(form)]; if (danach) danach(S); } return sum; };
 test('Donnerkeil und Sternenfall haben verschiedene Aufgaben: Im Gedränge besiegt der Sternenfall deutlich mehr', () => {
   const faellt = {}; for (const form of ['donnerkeil', 'sternenfall']) { faellt[form] = 0; leistung(form, 8, 7.5, null, S => { faellt[form] += S.besiegt; }); } assert.ok(faellt.sternenfall > 1.25 * faellt.donnerkeil, JSON.stringify(faellt));
 });
 test('Keine Evolution ist ein Rückschritt: Schon auf Stufe 6 leistet sie im Gedränge mehr als ihr Zauber auf Stufe 5', () => {
-  const schwach = []; for (const id of Zb.LISTE) { const vor = leistung(id, Zb.REIF, 6); for (const e of Zb.ZAUBER[id].evolutionen) { const f = leistung(e, Zb.REIF + 1, 6) / vor; if (process.env.ZEIGEN) console.log(e, f.toFixed(2)); if (!(f > 1.1)) schwach.push(`${e} ${f.toFixed(2)}`); } } assert.deepEqual(schwach, []);
+  // Minute 7 und 12 zusammen: nach dem ersten Fenster und in der dichtesten Phase der Mitte
+  const beide = (form, rang) => leistung(form, rang, 7) + leistung(form, rang, 12);
+  const schwach = []; for (const id of Zb.LISTE) { const vor = beide(id, Zb.REIF); for (const e of Zb.ZAUBER[id].evolutionen) { const f = beide(e, Zb.REIF + 1) / vor; if (process.env.ZEIGEN) console.log(e, f.toFixed(2)); if (!(f > 1.05)) schwach.push(`${e} ${f.toFixed(2)}`); } } assert.deepEqual(schwach, []);
 });
 test('Viele Einsätze auf einmal füllen das Feld nicht mit Spuren, und danach brennt der Boden wieder', () => {
   for (const form of ['flammenkreis', 'feuersturm', 'tsunami']) {

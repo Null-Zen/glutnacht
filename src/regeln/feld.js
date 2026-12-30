@@ -40,7 +40,7 @@
   function auseinander(S, n) {
     for (let i = S.zeit & 1; i < n; i += 2) {
       const e = S.gegner[i];
-      if (e.leben <= 0 || e.art === 'engel') continue;
+      if (e.leben <= 0 || fest(e)) continue;
       const cx = zx[i], cy = zy[i];
       for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
         for (let j = kopf[fach(cx + a, cy + b)]; j >= 0; j = weiter[j]) {
@@ -53,6 +53,8 @@
       }
     }
   }
+  // Der Endgegner und der Sarg lassen sich nicht verschieben, heranziehen oder anlocken
+  const fest = e => e.art === 'engel' || e.art === 'sarg';
   const sichtbar = (S, e) => Math.abs(e.x - S.x) < SICHT_X && Math.abs(e.y - S.y) < SICHT_Y;
   // Alle lebenden Gegner im Bild, auf Wunsch nur bis zu einem Abstand
   const zuSehen = (S, weite) => S.gegner.filter(e => e.leben > 0 && sichtbar(S, e) && (!weite || laenge(e.x - S.x, e.y - S.y) < weite));
@@ -93,7 +95,7 @@
   const erstarren = (e, s) => { if (e.art === 'engel') bremsen(e, s); else e.starr = Math.max(e.starr, e.elite ? s * 0.35 : s); };
   // Stößt einen Gegner sanft weg, weg von (x, y). Wer schwer ist, bewegt sich kaum
   function stossen(e, x, y, weite) {
-    if (e.art === 'engel') return;
+    if (fest(e)) return;
     const dx = e.x - x, dy = e.y - y, d = laenge(dx, dy) || 1, k = weite * (e.elite ? 0.25 : e.art === 'gargoyle' ? 0.6 : 1);
     e.sx = dx / d * k; e.sy = dy / d * k;
   }
@@ -148,5 +150,5 @@
     if (l.length) ev.push({ a: 'funkenflug', x: e.x, y: e.y, zu: l.map(g => [g.x, g.y]) });
   }
 
-  G.Feld = { DT, laenge, BREITE, SICHT_X, SICHT_Y, VOLLTREFFER, WEIHE, LANGSAM, rastern, imKreis, auseinander, sichtbar, zuSehen, naechste, nachbarn, gedraenge, bremsen, erstarren, stossen, treffen, schaden, brennen, ueberspringen };
+  G.Feld = { DT, laenge, BREITE, SICHT_X, SICHT_Y, VOLLTREFFER, WEIHE, LANGSAM, rastern, imKreis, auseinander, fest, sichtbar, zuSehen, naechste, nachbarn, gedraenge, bremsen, erstarren, stossen, treffen, schaden, brennen, ueberspringen };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});
