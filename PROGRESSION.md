@@ -123,7 +123,9 @@ und die Evolution begann auf Stufe 6 und musste bis 10 noch wachsen.
 - **Nachteile, dem Nutzer genannt:** Evolutionen sind seltener, manche Nacht endet ohne eine. Die Fenster eröffnen keine Phase mehr.
 - **Gemessen mit der Test-KI, zwölf Laufbahnen zu je acht Nächten, geübte Hand:** Die erste Evolution kommt in der Mitte in Minute 6,8 statt 5,7. Ohne eine enden 23 Nächte statt 4.
 - **Die Taten bleiben erreichbar** (geübte Hand, zwölf Laufbahnen zu je 24 Nächten): Flinke Finger gelingt in der Mitte in Nacht 4 (2–6), Weihwasser in Nacht 5 (4–7). Ihre Ziele sind darum unverändert.
-- **Beobachten:** Kommt die erste immer noch zu früh, könnte ein Fenster frühestens ab Minute 8 aufleuchten. Das entscheidet der Nutzer, wenn er gespielt hat.
+- **Keine Zeitschranke** (vom Nutzer, 30.12.2026): Ein Fenster, das erst ab einer bestimmten Minute aufleuchtet, wäre schlechtes Spieldesign. Kommt die erste Evolution noch zu früh, braucht es einen anderen Weg.
+- **Beobachten:** Linsen liegen nur in den Truhen der Anführer, und die kommen zu festen Zeiten. Mehr Evolutionen als Truhen gibt es darum nicht: die zweite selten vor Minute 7, die dritte selten vor 11,5. Gemessen stand der erste
+  Zauber in 39 von 91 Nächten auf Stufe 8, bevor er eine Linse hatte, der dritte in 42 von 56. Die Test-KI plant aber nicht, welchem Zauber sie Linse und Stufen gibt.
 
 ### Am Anfang offen
 
