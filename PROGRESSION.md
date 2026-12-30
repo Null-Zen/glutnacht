@@ -1,7 +1,7 @@
 # Progression – Fahrplan
 
 Stand 30.12.2026, Entwurf. Noch nichts davon ist gebaut: Im Spiel ist zum Testen weiter alles offen.
-Im Mittelpunkt steht Level 1. **Wie** man sich etwas verdient, kommt im nächsten Schritt.
+Im Mittelpunkt steht Level 1: was es dort gibt, **wie** man es sich verdient und wie eine Nacht abläuft.
 
 ## Kurz
 
@@ -9,46 +9,103 @@ Im Mittelpunkt steht Level 1. **Wie** man sich etwas verdient, kommt im nächste
 - **Der Inhalt richtet sich nach dem Level, nicht umgekehrt** (vom Nutzer). Alle Zauber und Evolutionen bleiben. Talente und Linsen kommen nur dazu, wenn ein Level sie braucht, die übrigen warten.
 - **Level 1** beginnt mit vier Zaubern, drei Linsen und drei Talenten und endet mit acht, sechs und sechs.
 - **Eine Nacht dauert 20 Minuten** (vom Nutzer), in jedem Level. Sie hat fünf deutlich verschiedene Phasen. Am Anfang scheitert man viel früher, das ist gewollt.
+- **Freigeschaltet wird mit Scherben:** Jede überstandene Phase und jede neue Evolution bringt eine. Aus ihnen setzt man im Lager ein zerbrochenes Kirchenfenster wieder zusammen, Scheibe für Scheibe.
 
 ## Regeln
 
 1. **Die Nacht ist der Lehrplan.** Neue Mechaniken erscheinen nach der Uhr. Wer weiter kommt, sieht mehr. So braucht es keine Sperren und keine Anleitung, und gute Spieler müssen nicht warten.
-2. **Immer nur eines auf einmal.** Zwischen zwei neuen Mechaniken liegen mindestens anderthalb Minuten, zwischen zwei neuen Zaubern, Linsen oder Talenten möglichst eine Nacht.
+2. **Immer nur eines auf einmal.** Zwischen zwei neuen Gegnerarten liegt immer eine ganze Phase, zwischen zwei neuen Zaubern, Linsen oder Talenten möglichst eine Nacht.
 3. **Erst das Problem, dann die Lösung.** Was neu ist, hilft gegen das, woran man gerade gescheitert ist.
 4. **Freischalten macht nie schwächer.** Jeder neue Zauber und jede neue Linse ist im selben Level so viel wert wie die, die man schon hat.
-5. **Jede Nacht bringt etwas Bleibendes**, auch eine verlorene. Freischalten hängt darum nicht nur an Siegen.
+5. **Jede Nacht bringt etwas Bleibendes**, auch eine verlorene.
 6. **Talente helfen, sie gewinnen nicht.** Lieber wenige, die man spürt.
 7. **Ein Ziel vor Augen.** Man sieht immer, was als Nächstes kommt und wie nah es ist.
+8. **Jede Belohnung hat eine Quelle und einen Zweck.** Nichts gibt es auf zwei Wegen.
 
 ## Level 1: Zwielicht
 
-Ziel: das Spiel verstehen, die erste Evolution erleben, den Endgegner besiegen. Ungefähr zehn bis zwölf Nächte, geschätzt.
+Ziel: das Spiel verstehen, die erste Evolution erleben, den Endgegner besiegen. Gemessen dauert es sieben bis acht Nächte, wenn man geschickt spielt, sonst etwa elf. Beides sind ungefähr zwei Stunden.
+
+### Wie man freischaltet: das große Fenster
+
+Im Lager steht ein hohes, zerbrochenes Kirchenfenster, eines je Level. Es hat zwei Bahnen mit je fünf Scheiben und oben eine runde. Jede Scheibe zeigt, was sie freischaltet.
+
+- **Eine Regel für Scherben:** eine für jede überstandene Phase und eine für jede Evolution, die man zum ersten Mal wählt.
+- **Man sieht den Preis, statt ihn zu lesen:** Jede Scheibe ist in so viele Stücke zerbrochen, wie sie kostet. Jede Scherbe setzt sich gleich nach der Nacht ein. Fehlt ein Stück, sieht man genau eine Lücke.
+- **Man wählt die Bahn:** Es geht von unten nach oben, und man entscheidet, an welcher der beiden Bahnen man weiterbaut. So liegen immer genau zwei Dinge zur Wahl. Wechseln darf man jederzeit, eingesetzte
+  Stücke bleiben. Links stehen vor allem neue Zauber, rechts vor allem Hilfen.
+- **Nichts geht verloren:** Was übrig ist, geht in die nächste Scheibe. Ein Glücksfall ist nie nötig, und nichts davon kostet Gold.
+- **Die erste Scheibe ist fest:** die Frostwelle, für eine einzige Scherbe. Damit bringt schon die erste Nacht etwas, das man sofort spürt.
+- **Oben die runde Scheibe:** Sie leuchtet auf, wenn der Endgegner besiegt ist, und öffnet Level 2.
+
+| Reihe | Linke Bahn | Stücke | Rechte Bahn | Stücke |
+|---|---|---|---|---|
+| 5 (oben) | Zauber **Weihwasser**: macht Boden gefährlich, belohnt gutes Hinstellen | 5 | **Risslinse**: hält das Hinstellen weiter wach | 6 |
+| 4 | **Strudellinse**: zieht zusammen, was andere treffen | 4 | Talent **Flinke Finger**: spürbares Tempo für den Endspurt | 5 |
+| 3 | Zauber **Mondsichel**: die zweite Klinge, diesmal fern | 3 | Talent **Genesung**: die Nächte werden länger, kleine Treffer summieren sich | 4 |
+| 2 | Zauber **Kettenblitz**: das sechste Element, jetzt ist die Auswahl größer als die vier Plätze | 2 | **Siegellinse**: Anführer und Wächter sind jetzt das Hindernis | 3 |
+| 1 (unten) | Zauber **Frostwelle**: Man wurde überrannt, sie schützt | 1 | Talent **Leichtfuß**: besser davonkommen | 2 |
+
+Zusammen sind es 35 Scherben.
+
+**Warum so und nicht anders**
+
+- **Gegen eine Liste mit Aufgaben** (wie in Vampire Survivors): Man müsste sie lesen, und man hätte nicht in der Hand, was als Nächstes kommt.
+- **Gegen reine Spielzeit** (wie in Death Must Die): Sie belohnt jeden, gibt aber keinen Grund, weiterzukommen oder etwas auszuprobieren. Die Scherbe für neue Evolutionen tut genau das.
+- **Gegen Gold:** Gold kauft die Grundlage, nie das Beste.
+- **Bekannte Schwäche:** Die erste Scherbe gibt es schon nach zwei Minuten. Wer immer wieder nach zwei Minuten aufgibt, käme am Ende schneller voran als jemand, der gut spielt. Das ist öde und wird kaum jemand tun.
+  Sollte es doch stören, bringen die späteren Phasen zwei Scherben.
+
+### Belohnungen, jede mit einem Zweck
+
+| Woher | Was | Wofür | Bleibt es? |
+|---|---|---|---|
+| gewöhnliche Gegner | Glut | Aufstieg: neuer Zauber oder eine Stufe | diese Nacht |
+| Anführer | Truhe | eine Linse | diese Nacht |
+| Wächter am Fenster | Fenster | eine Evolution | diese Nacht |
+| überstandene Phase, neue Evolution | Scherbe | das große Fenster im Lager | für immer |
+| Gegner, nebenbei | Gold | Ränge der Talente bei der Händlerin | für immer |
+
+- Die Wächter an den Fenstern bleiben, wie sie sind (vom Nutzer: sie gefallen).
+- Das Gold für entdeckte Evolutionen fällt weg, dafür gibt es die Scherbe.
+- Vom ersten Anführer an kommt alle ein bis zweieinhalb Minuten etwas, auf das man sich freut oder vor dem man sich fürchtet.
+- **Jeder Aufstieg kostet 24 Glut mehr als der vorige**, der erste vier. Eine einzige Regel für die ganze Nacht, sie passt genau zu 35 Aufstiegen.
+- Schreine, Tränke und Sog liegen wie bisher am Weg.
 
 ### Eine Nacht in fünf Phasen
 
-Jede Phase hat eine Gegnerart, die sie prägt, und verlangt etwas anderes. Zwischen zwei Phasen ist kurz Ruhe: aufatmen, einsammeln, merken, dass etwas Neues beginnt.
+Jede Phase führt genau eine neue Gegnerart ein und verlangt etwas anderes. Jede dauert eine Minute länger als die vorige. Der Anfang ist kurz, weil man ihn am häufigsten spielt.
 
-| Phase | Minuten | Was sie prägt | Was sie verlangt |
-|---|---|---|---|
-| 1. Stille | 0 bis 3 | wenige Dämonen, viel Platz | laufen, Glut sammeln, beim Aufstieg wählen |
-| 2. Jagd | 3 bis 6 | schnelle Fledermäuse in Schwärmen | in Bewegung bleiben |
-| 3. Gedränge | 6 bis 10 | Dämonen dicht an dicht, dazu zähe Gargoyles | Platz schaffen, sich gut hinstellen |
-| 4. Dornen | 10 bis 15 | der Succubus wirft aus der Ferne | ausweichen und trotzdem treffen |
-| 5. Letzte Stunde | 15 bis 20 | alles zusammen, Schwärme und die Einkreisung | zeigen, was man gebaut hat |
+| Phase | Minuten | Neu | Was sie verlangt | Gegner höchstens zugleich |
+|---|---|---|---|---|
+| 1. Stille | 0 bis 2 | Dämonen, wenige | laufen, Glut sammeln, beim Aufstieg wählen | 8, dann 26 |
+| 2. Jagd | 2 bis 5 | Fledermäuse | in Bewegung bleiben | 14, dann 85 |
+| 3. Gedränge | 5 bis 9 | Gargoyles, zäh und langsam | Platz schaffen, sich gut hinstellen | 40, dann 150 |
+| 4. Dornen | 9 bis 14 | der Succubus wirft aus der Ferne | ausweichen und trotzdem treffen | 60, dann 155 |
+| 5. Letzte Stunde | 14 bis 20 | Vampire, dazu alle anderen | zeigen, was man gebaut hat | 70, dann 280 |
 
-Anführer und Fenster wechseln sich ab, immer mit mindestens anderthalb Minuten dazwischen:
+- **Alle fünf Gegnerarten kommen in Level 1 vor**, auch der Vampir. Eine sechste braucht es nicht. Was Level 2 Neues bekommt, wird später geplant.
+- **Die Gegnerzahl geht im Zickzack:** Mit jeder neuen Phase wird es kurz leerer, dann voller als zuvor. So bleibt Luft, das Neue kennenzulernen, und die Phasen unterscheiden sich spürbar.
+- **Phasenwechsel:** ein Glockenschlag, das Licht ändert sich, die Scherbe blitzt auf. Kein Text, keine Pause.
+- **Gargoyles** kommen am Anfang der dritten Phase einzeln und schlagen in Level 1 ein Viertel schwächer zu. Vorher waren sie für Ungeübte eine Mauer.
+- **Succubus:** in der vierten Phase bis zu vier zugleich, sonst zwei. Es fliegen aber nie mehr als zwei Dornen.
+- **Solange ein Wächter wach ist**, kommt nur halb so viel Nachschub. Der Wächter selbst wird nicht schwächer.
 
-- **Anführer mit Truhe:** Minute 3, 7,5, 10,5 und 13,5
-- **Fenster mit Wächter:** Minute 6, 9, 12 und 15
-- **Ein Ereignis je Phase, ab Phase 3** (Vorschlag): ausgelost aus mehreren, zum Beispiel ein Schwarm, eine Einkreisung oder ein besonders zäher Anführer. Die Phasen bleiben gleich und damit
-  planbar, das Ereignis macht jede Nacht anders. In der letzten Phase ist es immer die Einkreisung, in Minute 16,5.
+Der Takt dazu:
+
+- **Anführer mit Truhe:** Minute 2, 7, 11,5 und 15,5
+- **Fenster mit Wächter:** Minute 5, 9, 14 und 17. Die ersten drei eröffnen je eine neue Phase
+- **Ereignisse** (vom Nutzer bestätigt): eines je Phase, ab der zweiten
+  - Phase 2, Minute 3,5: immer der Schwarm, damit man ihn kennenlernt
+  - Phase 3, Minute 8, und Phase 4, Minute 12,5: ausgelost, nie zweimal dasselbe in einer Nacht
+  - Phase 5, Minute 18,5: immer die Einkreisung, der letzte Prüfstein vor dem Endgegner
 - **Endgegner:** Minute 20
 
-**Vier Plätze, vier Truhen, vier Fenster.** Wer bis zum Ende kommt, kann vier Zauber entwickelt haben, jeden mit einer Linse. Dafür braucht es genau 35 Aufstiege: 19, bis vier Zauber reif sind, und
-16 weitere, bis alle vier Evolutionen Stufe 10 haben. Auf 20 Minuten verteilt sind das knapp zwei je Minute, heute sind es gut zwei. In Minute 6 kann so der erste Zauber reif sein, kurz vor dem Endgegner ist alles fertig.
+**Drei Ereignisse, jedes verlangt etwas anderes:** Dem Schwarm weicht man aus. Aus der Einkreisung bricht man aus. Zum **Sarg** läuft man hin (neu, Vorschlag): Er steht irgendwo im Feld, und Fledermäuse strömen heraus, bis man
+ihn zerbricht. Darin liegt viel Glut. Hingehen oder abwarten ist die Entscheidung, und er kündigt den Vampir an.
 
-- Der Vampir wartet auf Level 2, damit es dort einen neuen Gegner gibt. Mehr als vier Plätze gibt es in Level 1 nicht. Schreine, Tränke und Sog liegen wie bisher am Weg.
-- Wer eine neue Phase erreicht, soll dafür etwas Bleibendes bekommen. So tut es weniger weh, spät zu scheitern (Regel 5, Einzelheiten beim „Wie“).
+**Vier Plätze, vier Truhen, vier Fenster.** Wer bis zum Ende kommt, kann vier Zauber entwickelt haben, jeden mit einer Linse. Dafür braucht es genau 35 Aufstiege: 19, bis vier Zauber reif sind, und
+16 weitere, bis alle vier Evolutionen Stufe 10 haben.
 
 ### Am Anfang offen
 
@@ -57,35 +114,18 @@ Anführer und Fenster wechseln sich ab, immer mit mindestens anderthalb Minuten 
 - **Talente:** Lebenskraft, Zauberkraft, Langer Arm. Die Händlerin öffnet nach der ersten Nacht.
 - Die erste Nacht beginnt immer mit dem Feuerball. Ab der zweiten wählt man den Startzauber selbst.
 
-### Dann Stück für Stück
-
-| | Neu | Warum jetzt |
-|---|---|---|
-| 1 | Zauber **Frostwelle** | gleich nach der ersten Nacht. Man wurde überrannt, sie schützt. Der größte Sprung von allen |
-| 2 | Talent **Leichtfuß** | besser davonkommen |
-| 3 | Zauber **Kettenblitz** | das sechste Element. Jetzt ist die Auswahl größer als die vier Plätze |
-| 4 | Linse **Siegellinse** | Anführer und Wächter sind jetzt das Hindernis |
-| 5 | Talent **Genesung** | die Nächte werden länger, kleine Treffer summieren sich |
-| 6 | Zauber **Mondsichel** | die zweite Klinge, diesmal fern |
-| 7 | Linse **Strudellinse** | zieht zusammen, was andere dann treffen |
-| 8 | Talent **Flinke Finger** | spürbares Tempo für den Endspurt |
-| 9 | Zauber **Weihwasser** | macht Boden gefährlich, belohnt gutes Hinstellen |
-| 10 | Linse **Risslinse** | passt dazu: Gegner an einer Stelle halten |
-| ★ | **Level 2** | der Endgegner ist besiegt |
-
-Vier Etappen tragen durch das Level: der erste Anführer in Minute 3, die erste Evolution in Minute 6, die Dornen ab Minute 10, der Endgegner in Minute 20.
-
 ### Bewusst nicht in Level 1
 
-- Der fünfte und der sechste Platz, der Vampir, Neu mischen, der Fluch.
+- Der fünfte und der sechste Platz, Neu mischen, der Fluch.
 - Goldene Hand und Wissensdurst. Sie sollte man überdenken: Wer sie nicht zuerst kauft, macht einen Fehler, und in der Nacht spürt man sie kaum.
 
 ## Level 2 und 3, nur grob
 
 Beide werden erst geplant, wenn Level 1 Spaß macht.
 
-- **Level 2, Mitternacht:** der fünfte Platz, Feuerwalze und Gewitterwolke, Elementlinse und Vielfaltlinse, der Vampir. Neue Mechanik: Linsen schleifen (siehe unten). Eigene Phasen, in denen der Vampir vorkommt.
+- **Level 2, Mitternacht:** der fünfte Platz, Feuerwalze und Gewitterwolke, Elementlinse und Vielfaltlinse. Neue Mechanik: Linsen schleifen (siehe unten). Eigene Phasen. Welcher Gegner dort neu ist, ist offen.
 - **Level 3, Schwarznacht:** der sechste Platz, Eispanzer und Sonnenuhr. Alles zusammen, dazu ein Wagnis wie der Fluch.
+- Jedes Level bekommt sein eigenes großes Fenster. Der Anfang von Level 2 ist nicht viel schwerer als das Ende von Level 1.
 - Danach ist Platz für weitere Level, wenn es neue Ideen gibt.
 
 ## Idee: Linsen schleifen
@@ -100,16 +140,36 @@ eine Berstlinse, die weiter reicht, oder eine, die öfter zündet. Es gilt nur f
 
 ## Messungen
 
-Gespielt mit den heutigen Werten. Die geschickte Test-Spielerin weicht fast fehlerfrei aus, die ungeschickte entscheidet nur alle 0,8 Sekunden neu und achtet nicht auf Geschosse. Es zählen die Unterschiede.
+Die geschickte Test-Spielerin weicht fast fehlerfrei aus, die ungeschickte entscheidet nur alle 0,8 Sekunden neu und achtet nicht auf Geschosse. Es zählen die Unterschiede, nicht die genauen Zahlen.
 
-**Reicht die Uhr als Lehrplan?** So viele Nächte kommen bis dahin, ohne Talente und mit vier Plätzen (je 61 Nächte):
+### Der neue Ablauf, in einem Versuchsaufbau neben dem Spiel
 
-| | Minute 3 | Minute 5 | Minute 8 | Minute 10 |
-|---|---|---|---|---|
-| ungeschickt | 97 % | 59 % | 8 % | 2 % |
-| geschickt | 100 % | 97 % | 62 % | 48 % |
+Gespielt wurden ganze Laufbahnen: Nacht für Nacht mit Scherben, Gold und Talenten, drei Arten zu wählen (links zuerst, rechts zuerst, abwechselnd), zusammen fast 500 Nächte.
 
-Den ersten Anführer sieht also fast jeder in der ersten Nacht, das erste Fenster in Minute 6 etwa die Hälfte (die mittlere Nacht endet nach 5,9 Minuten). Bis zum Endgegner ist es ein weiter Weg.
+| | geschickt | ungeschickt |
+|---|---|---|
+| die erste Nacht endet nach | 9,6 Minuten | 7 Minuten |
+| Fenster voll nach | 7 bis 8 Nächten | 10 bis 11 Nächten |
+| wenigste Scherben in einer Nacht | 3 | 2 |
+| gewonnene Nächte | 39 bis 56 % | 0 bis 2 % |
+| gefallen in Phase 1 / 2 / 3 / 4 / 5, links zuerst | 0 / 0 / 0 / 8 / 20 | 0 / 0 / 65 / 44 / 12 |
+
+- **Der Weg durchs Fenster ist frei:** Alle drei Reihenfolgen brauchen ungefähr gleich viele Nächte. Rechts zuerst gewinnt etwas öfter, dafür sind es aber zu wenige Nächte, um sicher zu sein.
+- **Tempo:** Nach Minute 2, 5, 9, 14 und 19 hat man 3, 10, 19, 27 und 34 Aufstiege. Der erste Zauber ist nach dreieinhalb Minuten reif, das erste Fenster in Minute 5 kommt also nie zu früh.
+- **Evolutionen:** Geschickt erlebt man die erste in Minute 6, die zweite in Minute 10, die dritte in Minute 14,5. Ungeschickt erreicht fast jede Nacht die erste, knapp jede dritte die zweite.
+- **Noch nicht gut:** Der Endgegner ist für Ungeübte bisher so gut wie unerreichbar. Weil er das Tor zu Level 2 ist, muss sich das beim Ausbalancieren ändern.
+
+**Macht Freischalten stärker?** Noch nicht immer. Gewonnene Nächte, geschickt, ohne einen Rang in einem Talent:
+
+- Start ohne alles: 7 %
+- dazu die Frostwelle: 39 %
+- dazu der Kettenblitz: 24 %
+- dazu Siegellinse und Mondsichel: 8 %
+- alle zehn: 20 %
+
+Die Frostwelle ist mit Abstand die beste Hilfe. Die übrigen Zauber machen es danach sogar schwerer, weil man sie dann seltener bekommt. Das verstößt gegen Regel 4 und muss vor dem ersten Spielen grob behoben werden.
+
+### Das heutige Spiel
 
 **Ersetzen Talente das Können?** Gewonnene Nächte in Zwielicht:
 
@@ -121,42 +181,29 @@ Den ersten Anführer sieht also fast jeder in der ersten Nacht, das erste Fenste
 
 Mit allen Talenten gewinnt man fast von allein, mit den sechs aus Level 1 nicht. Das spricht für wenige Talente.
 
-**Macht Freischalten stärker?** Heute nicht immer (geschickt, ohne Talente, 4 Plätze, drei Linsen):
-
-| | mittlere Nacht |
-|---|---|
-| Start wie oben, ohne Frostwelle | 7,5 Minuten |
-| dazu Frostwelle | 12,2 Minuten |
-| dazu Kettenblitz | 10,7 Minuten |
-| alle acht aus Level 1 | 8,0 Minuten |
-| alle acht mit fünf Plätzen | 9,5 Minuten |
-
-Die Frostwelle ist mit Abstand die beste Hilfe, darum ist sie die erste Belohnung. Mondsichel und Weihwasser machen die Nächte im Schnitt sogar kürzer, weil man dann die besseren Zauber seltener bekommt.
-Das verstößt gegen Regel 4 und muss beim Ausbalancieren behoben werden.
-
 ## Zielwerte für Level 1 (Vorschlag)
 
-- Erste Nacht: ungeschickt endet sie zwischen Minute 3 und 6, geschickt meist in Phase 3 oder 4. Der Sieg ist möglich, aber die Ausnahme.
-- In jeder Phase scheitern ungefähr gleich viele. Keine ist eine Mauer, keine ein Spaziergang.
-- Am Ende von Level 1 mit allem, was offen ist: geschickt etwa jede zweite Nacht gewonnen, ungeschickt höchstens jede zehnte.
+- Erste Nacht: ungeschickt endet sie meist in Phase 3, geschickt in Phase 3 oder 4. Der Sieg ist möglich, aber die Ausnahme.
+- Keine Nacht ohne Scherbe. Das Fenster ist nach sieben bis zwölf Nächten voll.
+- Die ersten beiden Phasen übersteht fast jeder. Danach ist keine eine Mauer und keine ein Spaziergang.
+- Am Ende von Level 1 mit allem, was offen ist: geschickt etwa jede zweite Nacht gewonnen, ungeschickt ungefähr jede zehnte, damit auch sie Level 2 erreichen.
 - Kein Zauber ist Pflicht, und keiner macht die Nacht kürzer.
 
 ## Nächste Schritte
 
-1. Diesen Aufbau bestätigen.
-2. Festlegen, **wie** man etwas freischaltet.
-3. Das Gerüst von Level 1 bauen: Phasen, Gegner, Wellen, Tempo der Aufstiege.
-4. Zauber grob angleichen, nur die Ausreißer: Die Frostwelle ist zu wichtig, Mondsichel und Weihwasser sind zu schwach. Fein abgestimmt wird erst, wenn die Phasen stehen und Level 1 gespielt wurde,
-   denn wie stark ein Zauber ist, hängt von den Gegnern, den Plätzen und dem Tempo ab.
-5. Level 1 spielen. Dazu spielt es jemand, der Glutnacht noch nicht kennt, ohne Erklärung. Wo er stockt, muss das Spiel besser werden, nicht er.
-6. Erst wenn Level 1 für sich allein ein gutes Spiel ist, folgen Level 2 und 3. Neue Ideen werden bis dahin gesammelt, nicht gebaut.
+1. Das „Wie“ und den neuen Ablauf bestätigen.
+2. Level 1 bauen: Phasen, Gegner, Takt, Aufstiege, Scherben und das große Fenster. Ein Schalter „Alles offen“ unter „Mehr“ hält das heutige Testen möglich.
+3. Zauber grob angleichen, nur die Ausreißer: Die Frostwelle ist zu wichtig, Mondsichel und Weihwasser sind zu schwach. Dazu der Endgegner für Ungeübte.
+4. Level 1 spielen. Danach wird fein abgestimmt, denn wie stark ein Zauber ist, hängt von den Gegnern, den Plätzen und dem Tempo ab. Es spielt auch jemand, der Glutnacht noch nicht kennt, ohne Erklärung. Wo er stockt,
+   muss das Spiel besser werden, nicht er.
+5. Erst wenn Level 1 für sich allein ein gutes Spiel ist, folgen Level 2 und 3. Neue Ideen werden bis dahin gesammelt, nicht gebaut.
 
 ## Lehren aus drei Spielen mit 20 Minuten
 
 **Brotato** (20 Wellen, rund 18 Minuten Kampf, mit Einkaufen etwa 25)
 
-- Die erste Welle dauert 20 Sekunden, dann werden sie länger, bis zu 60, der Endgegner bekommt 90. Unsere Phasen wachsen genauso: 3, 3, 4, 5 und 5 Minuten.
-- Zwischen den Wellen ist Pause. Spieler beschreiben sie als Aufatmen und als Moment, etwas zu ändern. Das spricht für die Ruhe zwischen unseren Phasen.
+- Die erste Welle dauert 20 Sekunden, dann werden sie länger, bis zu 60, der Endgegner bekommt 90. Unsere Phasen wachsen genauso: 2, 3, 4, 5 und 6 Minuten.
+- Zwischen den Wellen ist Pause. Spieler beschreiben sie als Aufatmen und als Moment, etwas zu ändern. Das spricht dafür, dass es bei uns zu Beginn jeder Phase leerer wird.
 - Auf höheren Stufen kommt in der Mitte ausgelost eine Elite- oder eine Schwarmwelle. Daher das Ereignis je Phase.
 - Fast jede Figur schaltet nach ihrem ersten Sieg etwas Eigenes frei. So probiert man alle aus.
 
@@ -172,14 +219,13 @@ Das verstößt gegen Regel 4 und muss beim Ausbalancieren behoben werden.
 - Neue Götter öffnen sich laut Fan-Wiki nach gesammelter Spielzeit, alle fünf bis zehn Minuten einer (nur eine Quelle). Jede Runde zählt, auch die verlorene.
 - Kritik: unklare Aufgaben, Aufgaben, die vom Glück abhängen, und ein zu großer Sprung in der Schwierigkeit vom ersten zum zweiten Akt.
 
-**Für das „Wie“ vorgemerkt:** Es zählt über alle Nächte zusammen. Jede Aufgabe ist in einem Satz klar und hängt nie vom Glück ab. Nichts davon kostet Gold. Der Anfang von Level 2 ist nicht viel schwerer als das Ende
-von Level 1.
-
 ## Woher die Überlegungen sonst kommen
 
 - **Plants vs. Zombies** (George Fan, Vortrag „How I Got My Mom to Play Through Plants vs. Zombies“): Man lernt beim Spielen, über das ganze Spiel verteilt, nicht aus Texten am Anfang.
 - **Phasen und Pausen:** Spannung braucht Wellen. Auf einen Höhepunkt folgt kurz Ruhe, sonst stumpft man ab.
-- **Vampire Survivors:** Ein Level öffnet sich, wenn man im vorigen eine bestimmte Stufe erreicht, nicht erst durch einen Sieg.
+- **Vampire Survivors:** Die ersten Freischaltungen sind sehr leicht, etwa eine Minute überleben. Im ersten Level geht die Gegnerzahl im Zickzack, bei jedem Boss sind nur wenige andere da, danach wird es voller als zuvor.
+  Fast jede Minute bringt andere Gegner, und Schwärme kommen an festen Stellen, aber nur mit einer gewissen Wahrscheinlichkeit. Das nächste Level öffnet sich durch eine erreichte Stufe, nicht erst durch einen Sieg.
+- **Brotato:** Neue Gegnerarten kommen eine nach der anderen, jede mit einer klaren Aufgabe.
 - **Slay the Spire:** Neue Karten bringen Auswahl, keine Kraft. Punkte dafür sammelt auch, wer verliert.
 - **Bleibender Fortschritt** (Marcus Vale, „How to Design a Roguelite Meta-Progression“): Er hält bei Laune, darf das Können aber nicht ersetzen.
 - **Lernen als Spaß** (Raph Koster, „A Theory of Fun“): Langweilig wird es, wenn nichts Neues mehr zu lernen ist, aber auch, wenn zu viel auf einmal kommt.
