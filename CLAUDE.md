@@ -252,6 +252,7 @@ Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen
   Version, ergänzt die Umwandlung und einen Test dazu.
 - **Auswertung:** Ein Protokoll je Nacht (`src/regeln/protokoll.js`) liest nur mit. Die letzten 20 Nächte liegen neben dem
   Spielstand auf dem Gerät und gehen nur hinaus, wenn der Spieler es antippt: als vorausgefüllter GitHub-Eintrag oder kopiert.
+  Als gesendet gilt eine Nacht erst, wenn er danach bestätigt, dass er den Eintrag abgeschickt hat (vom Nutzer).
   Sie sind öffentlich und enthalten darum nur Spielwerte, nie Angaben zur Person oder ein Datum. Im Spiel steckt kein Schlüssel.
 - **Gegner einstellen (zum Testen, Vorgabe):** Unter „Mehr“ und in der Pause hat jeder Gegner eine Seite mit Reglern (`src/regeln/regler.js`).
   Der Standard steht in `src/regeln/regie.js`, alle Regeln lesen die Werte aus `S.W.gegner`. Der Spielstand merkt sich nur Abweichungen. Sie stehen

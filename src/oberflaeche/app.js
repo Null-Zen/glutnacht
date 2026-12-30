@@ -269,7 +269,9 @@
     option(k) { const o = A.stand.optionen; o[k] = !o[k]; if (k === 'ton') T.schalten(o.ton); T.spielen('tippen'); speichern(); zeigen(); },
     // Das Paket ist fertig, bevor getippt wird: Nur eine Adresse, die sofort da ist, darf der Browser öffnen
     senden() { T.spielen('tippen'); A.blatt = { was: 'senden' }; A.paket = undefined; zeigen(); Aw.paket().then(p => { A.paket = p; if (A.blatt && A.blatt.was === 'senden') zeigen(); }); },
-    gesendet() { const p = A.paket; if (p) setTimeout(() => { Aw.abhaken(p.linkIds); A.blatt = null; zeigen(); }, 400); },
+    // GitHub öffnet sich nur, abschicken muss man dort selbst. Darum hakt erst die Antwort ab. Wer das Blatt ohne Antwort schließt, hat nichts gesendet
+    github() { if (A.paket) setTimeout(() => { A.blatt = { was: 'abgeschickt' }; zeigen(); }, 400); },
+    gesendet() { const p = A.paket; if (p) { T.spielen('tippen'); Aw.abhaken(p.linkIds); A.blatt = null; zeigen(); } },
     kopieren() { const p = A.paket; if (p) Aw.kopieren(p.text).then(ging => { if (ging) { Aw.abhaken(p.ids); A.blatt = null; zeigen(); } melden(ging ? 'Auswertung kopiert' : 'Kopieren geht hier nicht'); }); },
     berichteLoeschen() { Aw.vergessen(); A.paket = undefined; A.blatt = null; zeigen(); melden('Berichte gelöscht'); },
     loeschen() { Aw.leeren(); A.protokoll = null; try { localStorage.removeItem(SCHLUESSEL); } catch (e) { /* egal */ } A.stand = Stand.neu(same()); A.blatt = null; A.reiter = 'nacht'; speichern(); zeigen(); },

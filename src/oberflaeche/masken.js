@@ -46,6 +46,7 @@
     const P = stand.profil, b = A.blatt;
     if (!b) return '';
     if (b.was === 'senden') return rahmen(senden(A.paket));
+    if (b.was === 'abgeschickt') return rahmen(`<h3 class="frage">Hast du den Eintrag abgeschickt?</h3><p>Erst mit dem grünen Knopf auf der Seite von GitHub ${A.paket.linkIds.length === 1 ? 'ist' : 'sind'} ${naechte(A.paket.linkIds.length)} gesendet.</p><div class="knoepfe">${knopf('gesendet', 'Ja', 'glut')}${knopf('senden', 'Nein', 'still')}</div>`);
     const berichte = G.Auswertung.alle(), offen = b.was === 'loeschen' ? berichte.filter(x => !x.weg).length : 0;
     const F = {
       aufgeben: ['Nacht aufgeben?', `Dein Gold und entdeckte Evolutionen behältst du${Fo.zaehlt(P) ? ', ebenso die Scherben bis hierher' : ''}.`, 'aufgeben', 'Aufgeben'],
@@ -68,7 +69,7 @@
     if (!p) return `<h3 class="frage">Auswertung senden</h3><p>${p === null ? 'Es gibt noch keine abgeschlossene Nacht.' : 'Einen Moment, die Nächte werden gepackt.'}</p><div class="knoepfe">${knopf('zu', 'Zurück', 'still')}</div>`;
     const teil = p.linkIds.length, rest = p.ids.length - teil;
     return `<h3 class="frage">Auswertung senden</h3><p>${p.neu ? `Noch nicht gesendet: ${naechte(p.neu)}.` : `Alles ist schon gesendet. Du kannst ${naechte(p.ids.length)} noch einmal senden.`} GitHub öffnet einen fertigen Eintrag, den du nur noch abschickst. Er ist öffentlich und enthält nur Werte aus dem Spiel.${teil && rest ? ` Auf einmal passen ${naechte(teil)} hinein, der Rest danach.` : ''}</p>
-      <div class="stapel senden">${teil ? `<a class="knopf glut" href="${sicher(p.link)}" target="_blank" rel="noopener" data-tat="gesendet">Auf GitHub öffnen</a>` : ''}${knopf('kopieren', `Kopieren (${naechte(p.ids.length)})`, '')}${knopf('zu', 'Zurück', 'still')}</div>`;
+      <div class="stapel senden">${teil ? `<a class="knopf glut" href="${sicher(p.link)}" target="_blank" rel="noopener" data-tat="github">Auf GitHub öffnen</a>` : ''}${knopf('kopieren', `Kopieren (${naechte(p.ids.length)})`, '')}${knopf('zu', 'Zurück', 'still')}</div>`;
   }
 
   // ---------- Das große Fenster ----------
