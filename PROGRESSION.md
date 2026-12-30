@@ -172,14 +172,20 @@ Es gibt keine Statistik der ersten Durchläufe. Belegt sind einzelne Berichte vo
   Halls of Torment nach 6 ([Steam](https://steamcommunity.com/app/2218750/discussions/0/3807284068740396645/)), Megabonk nach 18 ([Steam](https://steamcommunity.com/app/3405340/discussions/0/600791574125872385/)). Einzelne schaffen es überall beim ersten Versuch.
 - **Lehre aus Death Must Die:** Die erste Fassung war vielen zu hart und wurde entschärft, danach fanden andere sie zu leicht. Lieber etwas zu hart beginnen und nach echten Nächten nachstellen.
 
-## Fragen an den Nutzer nach den ersten Nächten
+## Antworten des Nutzers nach den ersten vier Nächten
 
-Er möchte daran erinnert werden, sobald er ein paar Nächte in Level 1 gespielt hat. Also bei der nächsten Auswertung stellen, danach diesen Abschnitt durch die Antworten ersetzen.
+Gespielt mit Fassung 1.0.125, 12:39, 7:23, 9:44 und 15:48 Minuten. Er hat schon viele Nächte in früheren Fassungen gespielt und kam schneller voran als geplant. Antworten vom 30.12.2026:
 
-- Wo wurde es langweilig, wo unfair?
-- Hattest du nach dem Scheitern Lust auf die nächste Nacht?
-- Haben dich die Taten am großen Fenster gelockt, und hat sich das Freischalten wie eine Belohnung angefühlt?
-- Hat dir am Anfang Abwechslung gefehlt, und wenn ja, ab welcher Nacht? (Die wichtigste: Danach entscheidet sich, ob Level 1 eine neue Mechanik braucht.)
+- **Eindruck:** Es hat sich das erste Mal wie ein echtes Spiel angefühlt, es wartet aber noch viel Arbeit.
+- **Unfair** waren nur die Vampire als Anführer oder Wächter, vor allem schnelle und verlangsamende. Seit 1.0.127 liegt die Warnung vor ihrem Sprung sofort fest.
+- **Phasen:** Die Wellen unterscheiden sich noch nicht deutlich genug. Das will er erst weiter beobachten.
+- **Ereignisse:** Der Sarg gefällt ihm gut, die Einkreisung auch.
+- **Taten:** Genau das Richtige. Sie brauchen nur Feinabstimmung, teilweise kamen viele auf einmal.
+- **Abwechslung** hat ihm noch nicht gefehlt, er kam aber auch schnell durch. Bei den nächsten Nächten weiter beobachten.
+
+### Für später: die Einkreisung ausbauen
+
+Idee des Nutzers, noch nicht geplant: eigene Figuren für den Kreis, und vielleicht ein etwas stärkerer Boss, der im Kreis angreift, knapp unter einem Miniboss oder sogar als einer.
 
 ## Messungen
 
