@@ -25,7 +25,7 @@
   - **In Laufrichtung:** der Weg der Zauberin. Der erste Einsatz geht nach vorn, der nächste darf nach hinten gehen (vom Nutzer). Hat ein Einsatz
     mehrere Geschosse, dürfen sie zugleich nach vorn und hinten gehen. Steht sie, gilt die letzte Richtung.
     Keine Richtung ist frei wählbar (vom Nutzer): Die Laufrichtung zählt nur in Schritten von 45 Grad (`vorn`). Bei der Geisterklinge bestimmt sie nur, ob zuerst rechts oder links
-    geschlagen wird (vom Nutzer), beim Laufen nach oben oder unten bleibt die letzte Seite. Eine einzelne Klinge wechselt die Seite wie eine einzelne Woge.
+    geschlagen wird (vom Nutzer), beim Laufen nach oben oder unten bleibt die letzte Seite. Auf Stufe 1 schlägt ihre einzelne Klinge immer nur zu dieser Seite, erst ab Stufe 2 kommt die andere dazu (vom Nutzer, 30.12.2026).
     Flutwelle, Tsunami, Sturmflut, Polarlicht, Geisterklinge. Die Wogen folgen ihr nur zu zweit oder einzeln. Ab drei schließen sie sich zum Ring und gehen reihum im Sprung, die erste nach oben (vom Nutzer).
   - **Feste Bahn:** ein fester Ablauf, egal wohin sie läuft und wo Gegner stehen. Zwei Formen:
     - Reihum: jeder Einsatz rückt im Uhrzeigersinn weiter (Muster siehe „Vorhersehbar“). Feuerwalze, Feuersturm, Sonnenuhr, Prisma, Leuchtfeuer, Mondsichel, Mondsplitter.
@@ -216,7 +216,7 @@
     Peitsche in Vampire Survivors, aus der da zwei werden.
   - Stufe 1 zeigt so wenig wie möglich (vom Nutzer): eine Sonne, ein Strahl, eine Woge, eine Wolke mit wenigen Blitzen, vier Splitter, ein Kettenblitz für zwei Gegner. Bis Stufe 5 wächst
     der Zauber sichtbar. Ausgleichen soll das zuerst der Schaden, die Fläche nur, wenn es nicht reicht. Was nur in eine Richtung wirkt, muss dabei von selbst
-    reihum gehen oder die Seite wechseln, sonst trifft es auf der Flucht nichts.
+    reihum gehen oder die Seite wechseln, sonst trifft es auf der Flucht nichts. Ausnahme (vom Nutzer): die Geisterklinge auf Stufe 1.
   - Stufe 10 ist das Ziel, auf das man hinarbeitet. Sie bringt nie nur Schaden.
 - Keine Stufe, keine Linse und kein Talent darf wirkungslos sein.
 - **Talente** sind das einzige, was dauerhaft stärker macht: passiv, für Gold, jedes für sich, jederzeit kostenlos

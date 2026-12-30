@@ -229,8 +229,8 @@
       ev.push({ a: 'strahl' });
     },
     // ---------- Klinge ----------
-    geisterklinge(S, w, id) {   // Die erste nach rechts oder links, je nachdem, wohin sie zuletzt lief, die zweite zur anderen Seite, beide im Uhrzeigersinn. Eine einzelne wechselt die Seite. Auf Stufe 5 schließt sich der Kreis
-      const n = Math.round(w.bogen / SCHWUNG), dauer = n * DT, ab = (S.blick < 0) !== (w.anzahl === 1 && (S.folge[id] || 0) % 2 === 1) ? Math.PI : 0;
+    geisterklinge(S, w, id) {   // Die erste nach rechts oder links, je nachdem, wohin sie zuletzt lief, die zweite zur anderen Seite, beide im Uhrzeigersinn. Eine einzelne schlägt immer zur Seite, zu der sie läuft (vom Nutzer). Auf Stufe 5 schließt sich der Kreis
+      const n = Math.round(w.bogen / SCHWUNG), dauer = n * DT, ab = S.blick < 0 ? Math.PI : 0;
       for (let i = 0; i < w.anzahl; i++) dazu(S, 'hieb', id, { w: ab + [0, Math.PI, -Math.PI / 2, Math.PI / 2][i % 4], seite: 1, warte: i * Math.ceil(n / 2) * DT, rest: dauer, dauer, los: false });
     },
     klingensturm(S, w, id, ev) {

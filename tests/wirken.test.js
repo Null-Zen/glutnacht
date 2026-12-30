@@ -82,10 +82,10 @@ test('Große Wirkungen folgen festen Bahnen oder bleiben bei ihr: Wo die Gegner 
     const s = feld(form, { rang: Zb.FORMEN[form].von ? 6 : 2, gegner: [[900, 0]] }), S = s.nacht, id = Zb.grundzauber(form); let l = []; S.takt[id] = 0; for (let i = 0; i < 90 && !l.length; i++) { N.schritt(s, { x: Math.cos(g * Math.PI / 180), y: Math.sin(g * Math.PI / 180) }); l = S.wirkungen.filter(p => p.art === art); }
     const p = l[0], r = Math.atan2(p.vy, p.vx); assert.ok(Math.abs(r / (Math.PI / 4) - Math.round(r / (Math.PI / 4))) < 1e-6, `${form} ${g}: ${r}`); wohin.add((Math.round(r / (Math.PI / 4)) + 8) % 8);
   } assert.equal(wohin.size, 8, form); }
-  // Die Geisterklinge sucht niemanden. Sie schlägt zuerst zu der Seite, zu der sie zuletzt lief, dann zur anderen. Läuft sie hinauf oder hinunter, bleibt es dabei
+  // Die Geisterklinge sucht niemanden. Sie schlägt zuerst zu der Seite, zu der sie zuletzt lief, ab Stufe 2 danach zur anderen. Auf Stufe 1 bleibt es bei der Laufrichtung (vom Nutzer). Läuft sie hinauf oder hinunter, bleibt es dabei
   for (const [rang, weg] of [[1, [[1, 0.2]]], [1, [[-1, 0]]], [3, [[-1, 0.3]]], [5, [[1, 0], [0, -1]]], [3, [[-1, 0], [0, 1]]]]) {
     const s = feld('geisterklinge', { rang, gegner: [[-60, 0], [0, 90]] }), S = s.nacht, da = new Set(), l = []; S.takt.geisterklinge = 1e3; for (const [x, y] of weg) for (let i = 0; i < 5; i++) N.schritt(s, { x, y }); S.takt.geisterklinge = 0; const [x, y] = weg[weg.length - 1];
-    for (let i = 0; i < 70 && l.length < 2; i++) { N.schritt(s, { x, y }); for (const p of S.wirkungen) if (p.art === 'hieb' && p.los && !da.has(p)) { da.add(p); l.push(Math.round(Math.cos(p.w))); } } const erste = Math.sign(weg[0][0]); assert.deepEqual(l, [erste, -erste], `Stufe ${rang}`);
+    for (let i = 0; i < 70 && l.length < 2; i++) { N.schritt(s, { x, y }); for (const p of S.wirkungen) if (p.art === 'hieb' && p.los && !da.has(p)) { da.add(p); l.push(Math.round(Math.cos(p.w))); } } const erste = Math.sign(weg[0][0]); assert.deepEqual(l, [erste, rang === 1 ? erste : -erste], `Stufe ${rang}`);
   }
   // Die Woge geht dorthin, wohin sie läuft, und nach hinten
   for (const form of ['flutwelle', 'tsunami']) for (const [x, y] of [[0, -1], [-1, 0]]) { const s = feld(form, { rang: form === 'tsunami' ? 6 : 2, gegner: [[80, 0]] }), S = s.nacht; let l = []; for (let i = 0; i < 90 && !l.length; i++) { N.schritt(s, { x, y }); l = S.wirkungen.filter(p => p.art === 'flut'); } assert.ok(Math.cos(Math.atan2(l[0].vy, l[0].vx) - Math.atan2(y, x)) > 0.95, form); assert.ok(l.length >= 2); }
