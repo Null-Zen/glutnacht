@@ -7,7 +7,8 @@ Im Mittelpunkt steht Level 1. **Wie** man sich etwas verdient, kommt im nächste
 
 - **Drei Level:** Zwielicht, Mitternacht, Schwarznacht. Jedes bringt eine eigene neue Mechanik, nicht nur härtere Gegner. Ein Level ist eine Nacht, die man mehrmals spielt.
 - **Der Inhalt richtet sich nach dem Level, nicht umgekehrt** (vom Nutzer). Alle Zauber und Evolutionen bleiben. Talente und Linsen kommen nur dazu, wenn ein Level sie braucht, die übrigen warten.
-- **Level 1** beginnt mit vier Zaubern, drei Linsen und drei Talenten und endet mit acht, sechs und sechs. Eine Nacht dauert zehn Minuten.
+- **Level 1** beginnt mit vier Zaubern, drei Linsen und drei Talenten und endet mit acht, sechs und sechs.
+- **Eine Nacht dauert 20 Minuten** (vom Nutzer), in jedem Level. Sie hat fünf deutlich verschiedene Phasen. Am Anfang scheitert man viel früher, das ist gewollt.
 
 ## Regeln
 
@@ -21,25 +22,32 @@ Im Mittelpunkt steht Level 1. **Wie** man sich etwas verdient, kommt im nächste
 
 ## Level 1: Zwielicht
 
-Ziel: das Spiel verstehen, die erste Evolution erleben, den Endgegner besiegen. Ungefähr acht bis zehn Nächte.
+Ziel: das Spiel verstehen, die erste Evolution erleben, den Endgegner besiegen. Ungefähr zehn bis zwölf Nächte, geschätzt.
 
-### Eine Nacht, Minute für Minute
+### Eine Nacht in fünf Phasen
 
-| Minute | Was geschieht | Was man dabei lernt |
-|---|---|---|
-| 0 | wenige Dämonen, viel Platz | laufen, Glut sammeln, der Zauber wirkt von selbst, beim Aufstieg wählt man |
-| 1 | Fledermäuse | schnelle Gegner, Ausweichen |
-| 3 | erster Anführer, **Truhe** | rote Warnung vor dem Sprung, die erste **Linse** |
-| 5 | erstes **Fenster** mit Wächter | der reife Zauber wird zur ersten **Evolution** |
-| 6,5 | zweiter Anführer, Truhe | die zweite Linse: verteilen oder ersetzen |
-| 7,5 | zweites Fenster | die zweite Evolution |
-| 8,5 | Einkreisung | sich eine Lücke schlagen |
-| 10 | **Endgegner** | alles zusammen |
+Jede Phase hat eine Gegnerart, die sie prägt, und verlangt etwas anderes. Zwischen zwei Phasen ist kurz Ruhe: aufatmen, einsammeln, merken, dass etwas Neues beginnt.
 
-- Gargoyles kommen ab etwa Minute 4, der Succubus mit seinen Dornen ab Minute 6. Der Vampir wartet auf Level 2, damit es dort einen neuen Gegner gibt.
-- **Vier Plätze für Zauber**, mehr nicht. Schreine, Tränke und Sog liegen wie bisher am Weg.
-- Höchstens zwei Evolutionen je Nacht. Man wird nie ganz fertig, das macht Lust auf die nächste.
-- Der Aufstieg wird langsamer als heute: Der erste Zauber soll kurz vor Minute 5 reif sein, heute ist er es nach nicht einmal zwei.
+| Phase | Minuten | Was sie prägt | Was sie verlangt |
+|---|---|---|---|
+| 1. Stille | 0 bis 3 | wenige Dämonen, viel Platz | laufen, Glut sammeln, beim Aufstieg wählen |
+| 2. Jagd | 3 bis 6 | schnelle Fledermäuse in Schwärmen | in Bewegung bleiben |
+| 3. Gedränge | 6 bis 10 | Dämonen dicht an dicht, dazu zähe Gargoyles | Platz schaffen, sich gut hinstellen |
+| 4. Dornen | 10 bis 15 | der Succubus wirft aus der Ferne | ausweichen und trotzdem treffen |
+| 5. Letzte Stunde | 15 bis 20 | alles zusammen, Schwärme und die Einkreisung | zeigen, was man gebaut hat |
+
+Anführer und Fenster wechseln sich ab, immer mit mindestens anderthalb Minuten dazwischen:
+
+- **Anführer mit Truhe:** Minute 3, 7,5, 10,5 und 13,5
+- **Fenster mit Wächter:** Minute 6, 9, 12 und 15
+- **Einkreisung:** Minute 16,5
+- **Endgegner:** Minute 20
+
+**Vier Plätze, vier Truhen, vier Fenster.** Wer bis zum Ende kommt, kann vier Zauber entwickelt haben, jeden mit einer Linse. Dafür braucht es genau 35 Aufstiege: 19, bis vier Zauber reif sind, und
+16 weitere, bis alle vier Evolutionen Stufe 10 haben. Auf 20 Minuten verteilt sind das knapp zwei je Minute, heute sind es gut zwei. In Minute 6 kann so der erste Zauber reif sein, kurz vor dem Endgegner ist alles fertig.
+
+- Der Vampir wartet auf Level 2, damit es dort einen neuen Gegner gibt. Mehr als vier Plätze gibt es in Level 1 nicht. Schreine, Tränke und Sog liegen wie bisher am Weg.
+- Wer eine neue Phase erreicht, soll dafür etwas Bleibendes bekommen. So tut es weniger weh, spät zu scheitern (Regel 5, Einzelheiten beim „Wie“).
 
 ### Am Anfang offen
 
@@ -64,7 +72,7 @@ Ziel: das Spiel verstehen, die erste Evolution erleben, den Endgegner besiegen. 
 | 10 | Linse **Risslinse** | passt dazu: Gegner an einer Stelle halten |
 | ★ | **Level 2** | der Endgegner ist besiegt |
 
-Drei Etappen tragen durch das Level: der erste Anführer (Nacht 1 und 2), die erste Evolution (bis etwa Nacht 5), der Endgegner (bis etwa Nacht 10).
+Vier Etappen tragen durch das Level: der erste Anführer in Minute 3, die erste Evolution in Minute 6, die Dornen ab Minute 10, der Endgegner in Minute 20.
 
 ### Bewusst nicht in Level 1
 
@@ -75,8 +83,8 @@ Drei Etappen tragen durch das Level: der erste Anführer (Nacht 1 und 2), die er
 
 Beide werden erst geplant, wenn Level 1 Spaß macht.
 
-- **Level 2, Mitternacht:** der fünfte Platz, Feuerwalze und Gewitterwolke, Elementlinse und Vielfaltlinse, der Vampir. Neue Mechanik: Linsen schleifen (siehe unten). Vorschlag: 15 Minuten.
-- **Level 3, Schwarznacht:** der sechste Platz, Eispanzer und Sonnenuhr. Alles zusammen, dazu ein Wagnis wie der Fluch. Vorschlag: 20 Minuten.
+- **Level 2, Mitternacht:** der fünfte Platz, Feuerwalze und Gewitterwolke, Elementlinse und Vielfaltlinse, der Vampir. Neue Mechanik: Linsen schleifen (siehe unten). Eigene Phasen, in denen der Vampir vorkommt.
+- **Level 3, Schwarznacht:** der sechste Platz, Eispanzer und Sonnenuhr. Alles zusammen, dazu ein Wagnis wie der Fluch.
 - Danach ist Platz für weitere Level, wenn es neue Ideen gibt.
 
 ## Idee: Linsen schleifen
@@ -86,7 +94,7 @@ eine Berstlinse, die weiter reicht, oder eine, die öfter zündet. Es gilt nur f
 
 - **Dafür:** Truhen bleiben auch spät etwas wert. Wenige Linsen ergeben viele Möglichkeiten, neue braucht es dann seltener. Man kennt das Muster schon von den Evolutionen.
 - **Dagegen:** Jede Linse braucht zwei Schliffe, die gleich gut sind.
-- **Erst ab Level 2:** In Level 1 gibt es nur zwei Truhen je Nacht, da käme man kaum dazu.
+- **Erst ab Level 2:** In Level 1 füllen die vier Truhen gerade die vier Plätze, zum Schleifen bliebe keine übrig.
 - **Nicht dauerhaft:** Sonst sammelt man Stärke an wie bei den Talenten, und das Können zählt weniger.
 
 ## Messungen
@@ -100,7 +108,7 @@ Gespielt mit den heutigen Werten. Die geschickte Test-Spielerin weicht fast fehl
 | ungeschickt | 97 % | 59 % | 8 % | 2 % |
 | geschickt | 100 % | 97 % | 62 % | 48 % |
 
-Den ersten Anführer sieht also fast jeder in der ersten Nacht, das erste Fenster mehr als die Hälfte. Bis zum Endgegner ist es ein Weg.
+Den ersten Anführer sieht also fast jeder in der ersten Nacht, das erste Fenster in Minute 6 etwa die Hälfte (die mittlere Nacht endet nach 5,9 Minuten). Bis zum Endgegner ist es ein weiter Weg.
 
 **Ersetzen Talente das Können?** Gewonnene Nächte in Zwielicht:
 
@@ -127,7 +135,8 @@ Das verstößt gegen Regel 4 und muss beim Ausbalancieren behoben werden.
 
 ## Zielwerte für Level 1 (Vorschlag)
 
-- Erste Nacht, geschickt: der Endgegner ist möglich, aber die Ausnahme. Ungeschickt: Ende zwischen Minute 3 und 6.
+- Erste Nacht: ungeschickt endet sie zwischen Minute 3 und 6, geschickt meist in Phase 3 oder 4. Der Sieg ist möglich, aber die Ausnahme.
+- In jeder Phase scheitern ungefähr gleich viele. Keine ist eine Mauer, keine ein Spaziergang.
 - Am Ende von Level 1 mit allem, was offen ist: geschickt etwa jede zweite Nacht gewonnen, ungeschickt höchstens jede zehnte.
 - Kein Zauber ist Pflicht, und keiner macht die Nacht kürzer.
 
@@ -135,13 +144,16 @@ Das verstößt gegen Regel 4 und muss beim Ausbalancieren behoben werden.
 
 1. Diesen Aufbau bestätigen.
 2. Festlegen, **wie** man etwas freischaltet.
-3. Level 1 ausbalancieren: Zahl der Gegner, Wellen, Tempo der Aufstiege, Stärke der acht Zauber.
-4. Level 1 bauen und spielen. Dazu spielt es jemand, der Glutnacht noch nicht kennt, ohne Erklärung. Wo er stockt, muss das Spiel besser werden, nicht er.
-5. Erst wenn Level 1 für sich allein ein gutes Spiel ist, folgen Level 2 und 3. Neue Ideen werden bis dahin gesammelt, nicht gebaut.
+3. Das Gerüst von Level 1 bauen: Phasen, Gegner, Wellen, Tempo der Aufstiege.
+4. Zauber grob angleichen, nur die Ausreißer: Die Frostwelle ist zu wichtig, Mondsichel und Weihwasser sind zu schwach. Fein abgestimmt wird erst, wenn die Phasen stehen und Level 1 gespielt wurde,
+   denn wie stark ein Zauber ist, hängt von den Gegnern, den Plätzen und dem Tempo ab.
+5. Level 1 spielen. Dazu spielt es jemand, der Glutnacht noch nicht kennt, ohne Erklärung. Wo er stockt, muss das Spiel besser werden, nicht er.
+6. Erst wenn Level 1 für sich allein ein gutes Spiel ist, folgen Level 2 und 3. Neue Ideen werden bis dahin gesammelt, nicht gebaut.
 
 ## Woher die Überlegungen kommen
 
 - **Plants vs. Zombies** (George Fan, Vortrag „How I Got My Mom to Play Through Plants vs. Zombies“): Man lernt beim Spielen, über das ganze Spiel verteilt, nicht aus Texten am Anfang.
+- **Phasen und Pausen:** Spannung braucht Wellen. Auf einen Höhepunkt folgt kurz Ruhe, sonst stumpft man ab.
 - **Vampire Survivors:** Ein Level öffnet sich, wenn man im vorigen eine bestimmte Stufe erreicht, nicht erst durch einen Sieg.
 - **Slay the Spire:** Neue Karten bringen Auswahl, keine Kraft. Punkte dafür sammelt auch, wer verliert.
 - **Bleibender Fortschritt** (Marcus Vale, „How to Design a Roguelite Meta-Progression“): Er hält bei Laune, darf das Können aber nicht ersetzen.
