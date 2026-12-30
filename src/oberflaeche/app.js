@@ -5,8 +5,8 @@
   const SCHLUESSEL = 'glutnacht.stand', ALT = 'glutnacht.alt';
   const $ = id => document.getElementById(id);
   // ansicht: lager | nacht. fenster: null | beginn | pause | karten | ende. fund: der Wächter ist gefallen, solange steht das Spiel still
-  const A = { stand: null, ansicht: 'lager', reiter: 'nacht', fenster: null, unter: '', blatt: null, zauber: 'feuerball', linse: 'bannlinse', ziel: '', buch: 'zauber', messung: null, fassungNeu: false, tempo: 1, fund: null, protokoll: null, paket: undefined, scheibe: '', scherbenAlt: null };
-  // scheibe: am großen Fenster angetippt. scherbenAlt: wie viele Scherben je Bahn beim letzten Blick steckten, die neuen leuchten einmal auf
+  const A = { stand: null, ansicht: 'lager', reiter: 'nacht', fenster: null, unter: '', blatt: null, zauber: 'feuerball', linse: 'bannlinse', ziel: '', buch: 'zauber', messung: null, fassungNeu: false, tempo: 1, fund: null, protokoll: null, paket: undefined, scheibe: '', tatenAlt: null };
+  // scheibe: am großen Fenster angetippt. tatenAlt: wie weit die Taten vor der letzten Nacht waren, was seitdem dazukam, leuchtet einmal auf
   const same = () => (crypto.getRandomValues(new Int32Array(1))[0]);
 
   // ---------- Speichern ----------
@@ -46,7 +46,7 @@
     $('fenster').hidden = !A.fenster; $('ansage').hidden = lager || !!A.fenster;
     $('blatt').innerHTML = M.blatt(A.stand, A); $('blatt').hidden = !$('blatt').innerHTML;
     document.querySelectorAll('.rollen').forEach((e, i) => { e.scrollTop = rollen[(e.dataset.rolle || '') + A.reiter + A.unter + i] || 0; });
-    if (!lager) anzeige(true); else if (A.reiter === 'grossfenster') A.scherbenAlt = null;
+    if (!lager) anzeige(true); else if (A.reiter === 'grossfenster') A.tatenAlt = null;
   }
   function melden(text) {
     const e = document.createElement('div'), m = $('meldungen'); e.className = 'meldung'; e.textContent = text; m.appendChild(e);
@@ -79,7 +79,7 @@
     if (!P.bilanz.naechte) ansagen('Ziehe den Finger, um zu laufen', 'lang');
   }
   function betreten() {
-    A.ansicht = 'nacht'; A.unter = ''; A.blatt = null; A.fund = null; L.leeren(); stickAus(); abgang = 0; $('anzeige').classList.remove('fort');
+    A.ansicht = 'nacht'; A.unter = ''; A.blatt = null; A.fund = null; L.leeren(); stickAus(); abgang = 0; $('anzeige').classList.remove('fort'); $('h-taten').textContent = '';
     if (!A.stand.nacht.ergebnis) N.werteNeu(A.stand);   // im Lager kann sich etwas geändert haben
     if (!A.protokoll && !A.stand.nacht.ergebnis) A.protokoll = Pr.neu(A.stand, (same() >>> 0).toString(36), G.FASSUNG || 'Entwicklung');
     const f = A.stand.nacht.phase; A.fenster = f === 'karten' ? 'karten' : f === 'ende' ? 'ende' : null; oeffnung = performance.now();
@@ -149,13 +149,11 @@
     }
   }
   function oeffnen(f) { A.fenster = f; A.unter = ''; oeffnung = performance.now(); stickAus(); zeigen(); }
-  // Eine Scherbe mehr: Sie blitzt oben im Bild auf und fliegt davon. Ohne Text, das Spiel läuft weiter
-  function scherbe() {
-    if (!Fo.zaehlt(A.stand.profil)) return; const e = $('h-scherbe'); e.innerHTML = M.scherbe(); e.hidden = false; e.classList.remove('an'); void e.offsetWidth; e.classList.add('an'); T.spielen('scherbe');
-  }
+  // Eine Tat ist gelungen: Was sie freischaltet, leuchtet oben im Bild kurz auf. Das Spiel läuft weiter. Gelingen zwei zugleich, stehen sie nebeneinander
+  function tatZeigen(id) { const e = $('h-taten'); e.insertAdjacentHTML('beforeend', M.tatbild(id)); const neu = e.lastElementChild; neu.addEventListener('animationend', () => neu.remove()); T.spielen('tat'); }
   function ereignis(e, S) {
     L.ereignis(e, S, A.stand.optionen); T.ereignis(e);
-    if (e.a === 'ansage') ansagen(e.text); else if (e.a === 'phase') scherbe();
+    if (e.a === 'ansage') ansagen(e.text); else if (e.a === 'tat') tatZeigen(e.id);
     else if (e.a === 'anfuehrer') ansagen(`Ein ${{ flink: 'flinker', dornig: 'dorniger', eisig: 'eisiger' }[e.eigenart]} Anführer naht`, 'gefahr');
     else if (e.a === 'endgegner') ansagen('Der Himmel reißt auf', 'gross');
     else if (e.a === 'waechter') ansagen('Der Wächter erwacht', 'gefahr');
@@ -235,20 +233,16 @@
     weiter() { T.spielen('tippen'); A.fenster = null; A.unter = ''; A.blatt = null; letzte = performance.now(); zeigen(); },
     pause() { T.spielen('tippen'); pausieren(); },
     insLager() { A.ansicht = 'lager'; A.reiter = 'nacht'; A.fenster = null; A.unter = ''; speichern(); zeigen(); pruefen(); },
-    // Nach der Nacht geht es zum großen Fenster, wenn sie Scherben gebracht hat
-    abschluss() { const E = A.stand.nacht.ergebnis; A.stand.nacht = null; TATEN.insLager(); if (E.scherben) { A.scherbenAlt = E.vorher; A.scheibe = E.frei[E.frei.length - 1] || ''; A.reiter = 'grossfenster'; zeigen(); } T.spielen(E.scherben ? 'fenster' : 'tippen'); },
+    // Nach der Nacht geht es zum großen Fenster, wenn sie etwas freigeschaltet hat
+    abschluss() { const E = A.stand.nacht.ergebnis; A.stand.nacht = null; TATEN.insLager(); A.tatenAlt = E.vorher; if (E.frei.length) { A.scheibe = E.frei[0]; A.reiter = 'grossfenster'; zeigen(); } T.spielen(E.frei.length ? 'fenster' : 'tippen'); },
     scheibe(id) { T.spielen('tippen'); A.scheibe = id; zeigen(); },
-    bauen(b) {
-      const P = A.stand.profil, vorher = P.scherben.da.slice(), frei = Fo.waehlen(P, +b), neu = P.scherben.da.some((n, i) => n > vorher[i]); A.scherbenAlt = vorher; if (frei.length) A.scheibe = frei[frei.length - 1];
-      T.spielen(neu ? 'fenster' : 'karte'); speichern(); zeigen(); if (frei.length) melden('Freigeschaltet: ' + M.namen(frei));
-    },
-    alles() { if (!Stand.tauschen(A.stand)) return; T.spielen('tippen'); speichern(); zeigen(); melden(A.stand.profil.alles ? 'Alles ist offen' : 'Zurück in Level 1'); },
+    alles() { if (!Stand.tauschen(A.stand)) return; A.tatenAlt = null; T.spielen('tippen'); speichern(); zeigen(); melden(A.stand.profil.alles ? 'Alles ist offen' : 'Zurück in Level 1'); },
     aufgeben() { N.aufgeben(A.stand); protokollieren(); A.blatt = null; A.ansicht = 'nacht'; oeffnen('ende'); speichern(); },
     karte(i) {
       const S = A.stand.nacht; if (performance.now() - oeffnung < 350 || !S.wahl) return;
-      const id = S.wahl[+i], neu = G.Zauber.EVOLUTIONEN[id], { wahl, aus, scherben: hatte } = S; if (!N.waehlen(A.stand, +i)) return; A.ziel = '';
+      const id = S.wahl[+i], neu = G.Zauber.EVOLUTIONEN[id], { wahl, aus } = S; if (!N.waehlen(A.stand, +i)) return; A.ziel = '';
       if (A.protokoll) Pr.karte(A.protokoll, A.stand, aus, wahl, +i);
-      T.spielen(neu ? 'verwandlung' : 'karte'); if (S.scherben > hatte) scherbe();
+      T.spielen(neu ? 'verwandlung' : 'karte');
       if (neu) {
         const e = A.fund = { a: 'entwickelt', element: neu.element, dauer: BLUETE, rest: BLUETE };
         ansagen(neu.name, 'gross'); L.ereignis(e, S, A.stand.optionen); stickAus(); A.fenster = null; zeigen();

@@ -2,8 +2,8 @@
 // beiseite: das andere Profil. Mit „Alles offen“ spielt man zum Testen auf einem eigenen, damit der echte Fortschritt unberührt bleibt, siehe tauschen
 (function (G) {
   'use strict';
-  const VERSION = 38;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
-  const NACHTVERSION = 5;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
+  const VERSION = 39;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const NACHTVERSION = 6;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const NEUANFANG = 12;      // Stände aus älteren Versionen beginnen von vorn, nur ihre Einstellungen bleiben
   const UMBAU = 38;          // seitdem gibt es das große Fenster. Wer von davor kommt, erfährt es einmal
   const { Heldin, Zauber, Linsen, Talente, Fortschritt } = G;
@@ -22,6 +22,14 @@
     19: s => { const E = objekt(s.profil) && objekt(s.profil.entdeckt) ? s.profil.entdeckt : {}; if (E.gletscher === true) E.tsunami = true; delete E.gletscher; return s; },   // Der Gletscher heißt Tsunami, denn Eis und Wasser sind klar getrennt
     37: s => {   // Level 1 ist neu: Zauber, Linsen und Talente schaltet man am großen Fenster frei. Der alte Stand kannte das nicht, er liegt jetzt unter „Alles offen“ bereit
       if (objekt(s.profil)) { s.profil.alles = true; s.beiseite = s.profil; } s.profil = null; s.nacht = null; return s;
+    },
+    38: s => {   // Das große Fenster verlangt jetzt Taten statt Scherben. Was frei war, bleibt frei, und was die Bilanz schon zählt, gilt für die Taten
+      const ALT = [[['frostwelle', 1], ['kettenblitz', 2], ['mondsichel', 3], ['strudellinse', 4], ['weihwasser', 5]], [['tempo', 2], ['siegellinse', 3], ['regen', 4], ['zaubertempo', 5], ['risslinse', 6]]];
+      for (const P of [s.profil, s.beiseite]) if (objekt(P)) {
+        const da = objekt(P.scherben) && Array.isArray(P.scherben.da) ? P.scherben.da : [0, 0], b = objekt(P.bilanz) ? P.bilanz : {}, t = P.taten = { frostwelle: b.laengste, tempo: b.laengste, kettenblitz: b.besiegt, weihwasser: objekt(P.entdeckt) ? Object.keys(P.entdeckt).length : 0 };
+        ALT.forEach((bahn, i) => { let rest = da[i]; for (const [id, n] of bahn) { if (rest >= n) t[id] = Fortschritt.TATEN[id].ziel; rest -= n; } }); delete P.scherben;
+      }
+      return s;
     }
   };
 
@@ -40,7 +48,7 @@
   function profilPruefen(roh, seed) {
     const P = Heldin.neu(seed);
     if (!objekt(roh)) return P;
-    P.zufall = Number.isInteger(roh.zufall) ? roh.zufall | 0 : P.zufall; P.alles = roh.alles === true; P.scherben = Fortschritt.pruefen(roh.scherben);
+    P.zufall = Number.isInteger(roh.zufall) ? roh.zufall | 0 : P.zufall; P.alles = roh.alles === true; P.taten = Fortschritt.pruefen(roh.taten);
     P.gold = Math.floor(zahl(roh.gold, 0));
     P.freierGrad = Math.floor(zahl(roh.freierGrad, 0, 0, Heldin.GRADE.length - 1));
     P.grad = Math.floor(zahl(roh.grad, 0, 0, P.alles ? Heldin.GRADE.length - 1 : P.freierGrad));
@@ -57,16 +65,17 @@
   function nachtPruefen(S) {
     const N = G.Nacht, { ZAUBER, EVOLUTIONEN } = Zauber, evo = e => kennt(EVOLUTIONEN, e), alle = (o, fn) => Object.entries(o).every(([k, x]) => fn(k, x)), wach = id => kennt(S.raenge, id);
     if (!objekt(S) || S.v !== NACHTVERSION) return null;
-    for (const k of ['zufall', 'nr', 'zeit', 'grad', 'x', 'y', 'leben', 'schon', 'lang', 'panzer', 'stufe', 'erf', 'offen', 'truhen', 'mischen', 'endgegner', 'besiegt', 'anfuehrer', 'waechter', 'steine', 'scherben', 'gold']) if (!Number.isFinite(S[k])) return null;
+    for (const k of ['zufall', 'nr', 'zeit', 'grad', 'x', 'y', 'leben', 'schon', 'lang', 'panzer', 'stufe', 'erf', 'offen', 'truhen', 'mischen', 'endgegner', 'besiegt', 'anfuehrer', 'waechter', 'steine', 'gold']) if (!Number.isFinite(S[k])) return null;
     // Unsinnig große Zähler ließen das Spiel endlos nachrechnen
     if (Math.abs(S.erf) > 1e6 || S.stufe < 1 || S.stufe > 1000 || S.offen < 0 || S.offen > 100 || S.truhen < 0 || S.truhen > 100 || S.zeit < 0 || S.zeit > N.SCHRITTE * 86400) return null;
     if (!Heldin.GRADE[S.grad] || !['lauf', 'karten', 'ende'].includes(S.phase)) return null;
-    for (const k of ['raenge', 'evo', 'linse', 'takt', 'folge', 'ladung', 'seelen', 'segen', 'regie', 'schadenNach', 'erlitten']) if (!objekt(S[k])) return null;
+    for (const k of ['raenge', 'evo', 'linse', 'takt', 'folge', 'ladung', 'seelen', 'segen', 'regie', 'schadenNach', 'erlitten', 'tat']) if (!objekt(S[k])) return null;
     // Zauber: höchstens so viele wach, wie Platz ist. Stufe, Evolution und Linse müssen zu ihnen passen
     const n = Object.keys(S.raenge).length;
     if (n < 1 || n > Heldin.GRADE[S.grad].plaetze || !alle(S.raenge, (id, r) => kennt(ZAUBER, id) && Number.isInteger(r) && r >= (S.evo[id] ? Zauber.REIF + 1 : 1) && r <= Zauber.grenze(S.evo[id]))) return null;
     if (!alle(S.evo, (id, e) => wach(id) && evo(e) && EVOLUTIONEN[e].von === id) || !alle(S.linse, (id, l) => wach(id) && kennt(Linsen.LINSEN, l))) return null;
-    if (![S.violett, S.scherben].every(n => Number.isInteger(n) && n >= 0 && n <= 1e6)) return null;
+    if (!(Number.isInteger(S.violett) && S.violett >= 0 && S.violett <= 1e6)) return null;
+    const t = S.tat; if (!['geheilt', 'heil', 'ruhe', 'viele'].every(k => Number.isFinite(t[k]) && t[k] >= 0 && t[k] < 1e9) || !Array.isArray(t.schub) || !t.schub.length || t.schub.length > Fortschritt.SCHUB + 1 || !t.schub.every(n => Number.isInteger(n)) || !Array.isArray(t.getan) || !t.getan.every(id => kennt(Fortschritt.TATEN, id))) return null;
     const takte = Object.keys(ZAUBER).flatMap(id => [id, 'linse:' + id]).concat('panzer');
     if (!alle(S.takt, (id, t) => takte.includes(id) && Number.isFinite(t)) || !['seelen', 'folge', 'ladung'].every(k => alle(S[k], (id, n) => kennt(ZAUBER, id) && Number.isInteger(n) && Math.abs(n) < 1e6))) return null;
     // Was im Feld ist
@@ -91,7 +100,7 @@
     if (!alle(S.erlitten, (q, l) => N.quelleLesen(q) && objekt(l) && ['n', 'summe', 'max'].every(k => Number.isFinite(l[k])))) return null;
     // Die Auswahl muss noch wählbar sein
     if (S.phase === 'karten' && !(Array.isArray(S.wahl) && S.wahl.length && N.AUS.includes(S.aus) && S.wahl.every(id => N.karteLesen(id)) && (S.aus !== 'fenster' || N.amFenster(S)))) return null;
-    if (S.phase === 'ende' && !(objekt(S.ergebnis) && Number.isInteger(S.ergebnis.scherben) && Array.isArray(S.ergebnis.frei) && S.ergebnis.frei.every(id => Fortschritt.art(id)) && Array.isArray(S.ergebnis.vorher) && S.ergebnis.vorher.length === 2)) return null;
+    if (S.phase === 'ende' && !(objekt(S.ergebnis) && Array.isArray(S.ergebnis.frei) && S.ergebnis.frei.every(id => kennt(Fortschritt.TATEN, id)) && objekt(S.ergebnis.vorher))) return null;
     return S;
   }
 

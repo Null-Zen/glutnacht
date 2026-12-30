@@ -27,9 +27,9 @@ else {
     for (let i = 0; i < zahl; i++) {
       const s = Stand.neu(i), S = N.neu(s, i * 13 + 1), weg = anfaenger(i);
       while (S.phase !== 'ende') { if (S.phase === 'karten') N.waehlen(s, i % S.wahl.length); else N.schritt(s, weg(S)); }
-      assert.ok(S.zeit > 30 * 60, `Nacht ${i}: ${Math.round(S.zeit / 30)} s`); if (!s.profil.gold) leer++; if (!S.ergebnis.scherben) ohne++; minuten += S.zeit / 1800 / zahl;
+      assert.ok(S.zeit > 30 * 60, `Nacht ${i}: ${Math.round(S.zeit / 30)} s`); if (!s.profil.gold) leer++; if (!S.ergebnis.frei.length) ohne++; minuten += S.zeit / 1800 / zahl;
     }
-    const zeile = `${minuten.toFixed(1)} Minuten im Schnitt, ohne Gold ${leer}, ohne Scherbe ${ohne} von ${zahl}`; if (process.env.ZEIGEN) console.log(zeile);
+    const zeile = `${minuten.toFixed(1)} Minuten im Schnitt, ohne Gold ${leer}, ohne gelungene Tat ${ohne} von ${zahl}`; if (process.env.ZEIGEN) console.log(zeile);
     assert.ok(leer <= 3 && ohne <= zahl / 2 && minuten > 2, zeile);
   });
 }

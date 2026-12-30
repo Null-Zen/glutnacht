@@ -14,7 +14,7 @@ if (!isMainThread) {
       const wach = Object.keys(N.raenge), neu = wach.map(id => (N.schadenNach[id] || 0) - (alt[id] || 0)), summe = neu.reduce((x, y) => x + y, 0);
       wach.forEach((id, i) => { alt[id] = N.schadenNach[id] || 0; const f = G.Nacht.form(N, id), o = nach[f] = nach[f] || { t: 0, a: 0 }; if (summe > 0 && wach.length > 1) { o.t += 5; o.a += 5 * neu[i] / summe * wach.length; } });
     }, worte.includes('fehlerfrei') ? undefined : spieler.hand(worte.includes('gewohnt') ? 'gewohnt' : 'geuebt', b * 31 + n));
-    reihe.push({ n, frei, sieg: S.ergebnis.sieg, boss: !!S.endgegner, min: S.zeit / 1800, st: S.stufe, w: Object.keys(S.evo).length, sch: S.scherben, g: S.gold, e: S.erlitten, l: S.ergebnis.sieg ? '' : S.letzter, beginn: Object.keys(S.raenge)[0], nach });
+    reihe.push({ n, frei, sieg: S.ergebnis.sieg, boss: !!S.endgegner, min: S.zeit / 1800, st: S.stufe, w: Object.keys(S.evo).length, tat: G.Fortschritt.nacht(S), neu: S.ergebnis.frei, g: S.gold, e: S.erlitten, l: S.ergebnis.sieg ? '' : S.letzter, beginn: Object.keys(S.raenge)[0], nach });
     stand.nacht = null; if (alles) stand.profil.gold = 0;
   }
   parentPort.postMessage(reihe);
@@ -24,9 +24,10 @@ if (!isMainThread) {
   const mw = (r, f, n = 0) => (r.reduce((s, x) => s + f(x), 0) / (r.length || 1)).toFixed(n), mitte = l => l.length ? l.sort((x, y) => x - y)[l.length >> 1] : NaN, zuerst = f => aus.map(r => r.findIndex(f) + 1).sort((x, y) => (x || 99) - (y || 99)).map(x => x || '–').join(' ');
   Promise.all(Array.from({ length: Math.max(1, os.cpus().length) }, los)).then(() => {
     const alle = aus.flat();
-    for (let n = 0; n < naechte; n++) { const r = alle.filter(x => x.n === n); console.log(`Nacht ${String(n + 1).padStart(2)}  Mitte ${mitte(r.map(x => x.min)).toFixed(1).padStart(4)} min  Endgegner ${mw(r, x => 100 * x.boss).padStart(3)} %  Siege ${mw(r, x => 100 * x.sieg).padStart(3)} %  Aufstiege ${mw(r, x => x.st)}  Evolutionen ${mw(r, x => x.w, 1)}  Scherben ${mw(r, x => x.sch, 1)}  frei ${mw(r, x => x.frei, 1)}  Gold ${mw(r, x => x.g)}`); }
+    for (let n = 0; n < naechte; n++) { const r = alle.filter(x => x.n === n); console.log(`Nacht ${String(n + 1).padStart(2)}  Mitte ${mitte(r.map(x => x.min)).toFixed(1).padStart(4)} min  Endgegner ${mw(r, x => 100 * x.boss).padStart(3)} %  Siege ${mw(r, x => 100 * x.sieg).padStart(3)} %  Aufstiege ${mw(r, x => x.st)}  Evolutionen ${mw(r, x => x.w, 1)}  Taten ${mw(r, x => x.neu.length, 1)}  davor frei ${mw(r, x => x.frei, 1)}  Gold ${mw(r, x => x.g)}`); }
     console.log(`\nEndgegner zuerst in Nacht ${zuerst(x => x.boss)}\nErster Sieg in Nacht      ${zuerst(x => x.sieg)}`);
     const std = f => mitte(aus.map(r => { const i = r.findIndex(f); return i < 0 ? 99 : r.slice(0, i + 1).reduce((s, x) => s + x.min, 0) / 60; })), h = x => x === 99 ? 'nie' : x.toFixed(1) + ' Stunden'; console.log(`In der Mitte erreicht nach ${h(std(x => x.boss))}, besiegt nach ${h(std(x => x.sieg))}`);
+    if (!worte.includes('alles')) { console.log('\nTaten: in welcher Nacht je Laufbahn gelungen, dann die Mitte je Nacht'); for (const id of G.Fortschritt.SCHEIBEN) console.log(`  ${G.Fortschritt.name(id).padEnd(13)} ${zuerst(x => x.neu.includes(id))}  |  ${Array.from({ length: naechte }, (_, n) => mitte(alle.filter(x => x.n === n).map(x => x.tat[id]))).join(' ')}`); }
     const l = {}; let summe = 0;   // Wer hat wie viel Schaden gemacht, und wer den letzten Treffer gesetzt?
     for (const x of alle) { for (const q in x.e) { const o = l[q] = l[q] || { s: 0, n: 0, tot: 0 }; o.s += x.e[q].summe; o.n += x.e[q].n; summe += x.e[q].summe; } if (x.l && l[x.l]) l[x.l].tot++; }
     console.log('\nErlitten  ' + Object.entries(l).sort((x, y) => y[1].s - x[1].s).slice(0, 14).map(([q, o]) => `${q} ${Math.round(100 * o.s / summe)} % (${Math.round(o.s / o.n)} je Treffer, ${o.tot} Tode)`).join('  '));

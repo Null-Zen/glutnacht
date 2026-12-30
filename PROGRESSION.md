@@ -9,7 +9,7 @@ Im Mittelpunkt steht Level 1: was es dort gibt, **wie** man es sich verdient und
 - **Der Inhalt richtet sich nach dem Level, nicht umgekehrt** (vom Nutzer). Alle Zauber und Evolutionen bleiben. Talente und Linsen kommen nur dazu, wenn ein Level sie braucht, die übrigen warten.
 - **Level 1** beginnt mit vier Zaubern, drei Linsen und drei Talenten und endet mit acht, sechs und sechs.
 - **Eine Nacht dauert 20 Minuten** (vom Nutzer), in jedem Level. Sie hat fünf deutlich verschiedene Phasen. Am Anfang scheitert man viel früher, das ist gewollt.
-- **Freigeschaltet wird mit Scherben:** Jede überstandene Phase und jede neue Evolution bringt eine. Aus ihnen setzt man im Lager ein zerbrochenes Kirchenfenster wieder zusammen, Scheibe für Scheibe.
+- **Freigeschaltet wird mit Taten** (vom Nutzer): Im Lager steht ein zerbrochenes Kirchenfenster. Jede Scheibe verlangt eine Tat und bringt dafür einen Zauber, eine Linse oder ein Talent.
 
 ## Regeln
 
@@ -28,33 +28,40 @@ Ziel: das Spiel verstehen, die erste Evolution erleben, den Endgegner besiegen. 
 
 ### Wie man freischaltet: das große Fenster
 
-Im Lager steht ein hohes, zerbrochenes Kirchenfenster, eines je Level. Es hat zwei Bahnen mit je fünf Scheiben und oben eine runde. Jede Scheibe zeigt, was sie freischaltet.
+Im Lager steht ein hohes, zerbrochenes Kirchenfenster, eines je Level. Es hat zwei Bahnen mit je fünf Scheiben und oben eine runde. Jede Scheibe zeigt, was sie freischaltet, und verlangt dafür eine **Tat** (vom Nutzer, 30.12.2026).
 
-- **Eine Regel für Scherben:** eine für jede überstandene Phase und eine für jede Evolution, die man zum ersten Mal wählt.
-- **Man sieht den Preis, statt ihn zu lesen:** Jede Scheibe ist in so viele Stücke zerbrochen, wie sie kostet. Jede Scherbe setzt sich gleich nach der Nacht ein. Fehlt ein Stück, sieht man genau eine Lücke.
-- **Man wählt die Bahn:** Es geht von unten nach oben, und man entscheidet, an welcher der beiden Bahnen man weiterbaut. So liegen immer genau zwei Dinge zur Wahl. Wechseln darf man jederzeit, eingesetzte
-  Stücke bleiben. Links stehen vor allem neue Zauber, rechts vor allem Hilfen.
-- **Nichts geht verloren:** Was übrig ist, geht in die nächste Scheibe. Ein Glücksfall ist nie nötig, und nichts davon kostet Gold.
-- **Die erste Scheibe ist fest:** die Frostwelle, für eine einzige Scherbe. Damit bringt schon die erste Nacht etwas, das man sofort spürt.
+- **Antippen genügt:** Unter dem Fenster steht die Tat in einem Satz, wie weit man ist und was es dafür gibt.
+- **Alle zehn sind von Anfang an offen** und hängen nicht voneinander ab. Man nimmt sich vor, was man als Nächstes haben will. Unten sitzen die leichten Taten, oben die schweren.
+- **Die Scheibe füllt sich mit dem Fortschritt.** Ganz ist sie erst, wenn die Tat getan ist.
+- **Zwei Arten:** Manche zählen über alle Nächte zusammen, die gelingen jedem irgendwann. Andere müssen in einer einzigen Nacht gelingen, die muss man wollen.
+- **Der Moment:** Gelingt eine Tat, leuchtet noch in der Nacht auf, was sie bringt. Ab der nächsten Nacht hat man es, auch wenn diese verloren geht.
 - **Oben die runde Scheibe:** Sie leuchtet auf, wenn der Endgegner besiegt ist, und öffnet Level 2.
 
-| Reihe | Linke Bahn | Stücke | Rechte Bahn | Stücke |
-|---|---|---|---|---|
-| 5 (oben) | Zauber **Weihwasser**: macht Boden gefährlich, belohnt gutes Hinstellen | 5 | **Risslinse**: hält das Hinstellen weiter wach | 6 |
-| 4 | **Strudellinse**: zieht zusammen, was andere treffen | 4 | Talent **Flinke Finger**: spürbares Tempo für den Endspurt | 5 |
-| 3 | Zauber **Mondsichel**: die zweite Klinge, diesmal fern | 3 | Talent **Genesung**: die Nächte werden länger, kleine Treffer summieren sich | 4 |
-| 2 | Zauber **Kettenblitz**: das sechste Element, jetzt ist die Auswahl größer als die vier Plätze | 2 | **Siegellinse**: Anführer und Wächter sind jetzt das Hindernis | 3 |
-| 1 (unten) | Zauber **Frostwelle**: Man wurde überrannt, sie schützt | 1 | Talent **Leichtfuß**: besser davonkommen | 2 |
+Die Ziele stehen in `TATEN` in `src/regeln/fortschritt.js`. Die beiden letzten Spalten sagen, in welcher Nacht die Tat gemessen gelingt: die Mitte und in Klammern die Spanne aller Laufbahnen.
 
-Zusammen sind es 35 Scherben.
+| Scheibe | Tat | Zählt | Gewohnt | Geübt |
+|---|---|---|---|---|
+| Zauber **Frostwelle**: Man wurde überrannt, sie schützt | 3 Minuten überstehen | eine Nacht | 1 | 1 |
+| Talent **Leichtfuß**: besser davonkommen | 5 Minuten überstehen | eine Nacht | 1 (1–2) | 1 |
+| Zauber **Mondsichel**: die zweite Klinge, diesmal fern | die Geisterklinge auf Stufe 5 bringen | eine Nacht | 2 (1–8) | 2 (1–5) |
+| **Siegellinse**: Anführer und Wächter sind jetzt das Hindernis | 3 Anführer besiegen | alle Nächte | 3 (2–3) | 2 (1–3) |
+| Zauber **Kettenblitz**: das sechste Element, die Auswahl wird größer als die vier Plätze | 3.000 Gegner besiegen | alle Nächte | 2 (1–3) | 2 (1–2) |
+| Talent **Genesung**: Die Nächte werden länger, kleine Treffer summieren sich | 1.000 Leben heilen | alle Nächte | 4 (3–6) | 3 (2–4) |
+| **Strudellinse**: zieht zusammen, was andere treffen | 150 Gegner in 10 Sekunden besiegen | eine Nacht | 6 (2–9) | 3 (1–4) |
+| Talent **Flinke Finger**: spürbares Tempo für den Endspurt | 3 Evolutionen erreichen | eine Nacht | 9 (ab 3) | 5 (4–9) |
+| Zauber **Weihwasser**: macht Boden gefährlich, belohnt gutes Hinstellen | 6 verschiedene Evolutionen entdecken | alle Nächte | 8 (4–10) | 5 (4–8) |
+| **Risslinse**: hält das Hinstellen weiter wach | ab Minute 5 zwei Minuten lang keinen Schaden nehmen | eine Nacht | 10 (ab 3) | 6 (1–11) |
+
+„Ab“ heißt: Nicht jeder der 16 gewohnten Laufbahnen gelang die Tat in 14 Nächten, bei Flinke Finger fehlte sie zweien, bei der Risslinse dreien.
 
 **Warum so und nicht anders**
 
-- **Gegen eine Liste mit Aufgaben** (wie in Vampire Survivors): Man müsste sie lesen, und man hätte nicht in der Hand, was als Nächstes kommt.
-- **Gegen reine Spielzeit** (wie in Death Must Die): Sie belohnt jeden, gibt aber keinen Grund, weiterzukommen oder etwas auszuprobieren. Die Scherbe für neue Evolutionen tut genau das.
+- **Vorher waren es Scherben:** eine je überstandener Phase und je neuer Evolution, dazu musste man eine Bahn wählen. Ohne Anleitung war das nicht zu verstehen (Einwand des Nutzers). Außerdem hing es fast nur daran, wie weit man kam.
+- **Gegen die lange Liste wie in Vampire Survivors:** Es sind nur zehn, und sie stehen dort, wo man die Belohnung sieht. Weitere Ideen liegen in `VORBILD-TATEN.md`.
 - **Gegen Gold:** Gold kauft die Grundlage, nie das Beste.
-- **Bekannte Schwäche:** Die erste Scherbe gibt es schon nach zwei Minuten. Wer immer wieder nach zwei Minuten aufgibt, käme am Ende schneller voran als jemand, der gut spielt. Das ist öde und wird kaum jemand tun.
-  Sollte es doch stören, bringen die späteren Phasen zwei Scherben.
+- **Im Auge behalten:** Zwei Minuten ohne Schaden könnten dazu verleiten, nur wegzulaufen. Zeigen das die gespielten Nächte, bekommt die Risslinse eine andere Tat.
+
+**Einstellen:** Jeder Bericht auf GitHub nennt zu jeder Tat, wie weit sie vor der Nacht war, was die Nacht beitrug und wann sie gelang. `node werkzeuge/auswertung.js` zeigt daraus am Ende den Verlauf je Tat. Gelingt eine zu früh oder nie, ändert man die eine Zahl in `TATEN`.
 
 ### Belohnungen, jede mit einem Zweck
 
@@ -63,11 +70,11 @@ Zusammen sind es 35 Scherben.
 | gewöhnliche Gegner | Glut | Aufstieg: neuer Zauber oder eine Stufe | diese Nacht |
 | Anführer | Truhe | eine Linse | diese Nacht |
 | Wächter am Fenster | Fenster | eine Evolution | diese Nacht |
-| überstandene Phase, neue Evolution | Scherbe | das große Fenster im Lager | für immer |
+| Taten | Scheiben am großen Fenster | neue Zauber, Linsen und Talente | für immer |
 | Gegner, nebenbei | Gold | Ränge der Talente bei der Händlerin | für immer |
 
 - Die Wächter an den Fenstern bleiben, wie sie sind (vom Nutzer: sie gefallen).
-- Das Gold für entdeckte Evolutionen fällt weg, dafür gibt es die Scherbe.
+- Für entdeckte Evolutionen gibt es kein Gold, sie zählen für eine Tat.
 - Vom ersten Anführer an kommt alle ein bis zweieinhalb Minuten etwas, auf das man sich freut oder vor dem man sich fürchtet.
 - **Jeder Aufstieg kostet 24 Glut mehr als der vorige**, der erste vier. Eine einzige Regel für die ganze Nacht, sie passt genau zu 35 Aufstiegen.
 - Schreine, Tränke und Sog liegen wie bisher am Weg.
@@ -86,7 +93,7 @@ Jede Phase führt genau eine neue Gegnerart ein und verlangt etwas anderes. Jede
 
 - **Alle fünf Gegnerarten kommen in Level 1 vor**, auch der Vampir. Eine sechste braucht es nicht. Was Level 2 Neues bekommt, wird später geplant.
 - **Die Gegnerzahl geht im Zickzack:** Mit jeder neuen Phase wird es kurz leerer, dann voller als zuvor. So bleibt Luft, das Neue kennenzulernen, und die Phasen unterscheiden sich spürbar.
-- **Phasenwechsel:** ein Glockenschlag, das Licht ändert sich, die Scherbe blitzt auf. Kein Text, keine Pause.
+- **Phasenwechsel:** ein Glockenschlag, und das Licht ändert sich. Kein Text, keine Pause.
 - **Gargoyles** kommen am Anfang der dritten Phase einzeln und schlagen ein Drittel schwächer zu. Vorher waren sie für Ungeübte eine Mauer.
 - **Succubus:** in der vierten Phase bis zu vier zugleich, sonst zwei. Es fliegen aber nie mehr als zwei Dornen.
 - **Solange ein Wächter wach ist**, kommt nur halb so viel Nachschub. Der Wächter selbst wird nicht schwächer.
@@ -171,7 +178,7 @@ Er möchte daran erinnert werden, sobald er ein paar Nächte in Level 1 gespielt
 
 - Wo wurde es langweilig, wo unfair?
 - Hattest du nach dem Scheitern Lust auf die nächste Nacht?
-- Haben sich die Scherben und das große Fenster wie eine Belohnung angefühlt?
+- Haben dich die Taten am großen Fenster gelockt, und hat sich das Freischalten wie eine Belohnung angefühlt?
 - Hat dir am Anfang Abwechslung gefehlt, und wenn ja, ab welcher Nacht? (Die wichtigste: Danach entscheidet sich, ob Level 1 eine neue Mechanik braucht.)
 
 ## Messungen
@@ -181,23 +188,24 @@ in denselben Fassungen mit denselben Talenten die gewohnte Hand 5,9, die geübte
 
 | Mitte je Nacht | gewohnt (16 Laufbahnen) | geübt (12 Laufbahnen) |
 |---|---|---|
-| Nacht 1 bis 3 | 5,9 bis 7,2 Minuten, Endgegner nie | 6,0 bis 9,3 Minuten, Endgegner in 1 von 36 Nächten |
-| Nacht 4 bis 8 | 7 bis 10 Minuten, nie | 10 bis 15 Minuten, 3 % |
-| Nacht 9 bis 11 | 12 bis 15 Minuten, 4 % | 15 bis 16 Minuten, 8 % |
-| Nacht 12 bis 14 | 15 Minuten, 11 % | 16 bis 18 Minuten, 22 % |
-| Fenster voll | nach rund 13 Nächten | nach rund 11 Nächten |
-| Endgegner zum ersten Mal | in 5 von 16 Laufbahnen, ab Nacht 10 | in der Mitte nach 2,5 Spielstunden, besiegt nach 2,6 |
+| Nacht 1 bis 3 | 5,8 bis 7,1 Minuten, Endgegner nie | 7,2 bis 9,7 Minuten, Endgegner nie |
+| Nacht 4 bis 8 | 7 bis 12 Minuten, nie | 10 bis 15 Minuten, 3 % |
+| Nacht 9 bis 11 | 13 bis 15 Minuten, nie | 15 Minuten, 6 % |
+| Nacht 12 bis 14 | 14 bis 15 Minuten, 8 % | 16 bis 19 Minuten, 31 % |
+| Scheiben am Fenster | 5 nach drei Nächten, 9 nach zehn | 7 nach drei Nächten, alle 10 nach elf |
+| Endgegner zum ersten Mal | in 4 von 16 Laufbahnen, ab Nacht 12 | in der Mitte nach 2,9 Spielstunden, besiegt nach 3,1 |
+
+Gemessen mit den Taten, am 30.12.2026. Mit den Scherben davor waren es fast dieselben Werte.
 
 - **Der Hinweis des Nutzers hat einen Fehler aufgedeckt:** In der ersten Abstimmung gewann die fehlerfreie Hand schon jede vierte erste Nacht und wurde danach kaum besser. Die Gegner sind jetzt härter und die Talente wirksamer, so wächst der Abstand.
 - **Der Endkampf** ist eine eigene Hürde: Mit üblicher Ausrüstung gewinnt ihn die gewohnte Hand in 11 von 30 Fällen, die geübte in 18 von 32. Ein Sieg dauert rund 40 Sekunden.
 - **Die Frostwelle war ein Ausreißer:** Mit Talenten hielt sie Gegner fast ohne Pause fest. Sie kommt jetzt seltener und trifft dafür härter. Vorn liegt nun die Flutwelle, der Feuerball hinten.
-- **Der Weg durchs Fenster ist frei:** Alle drei Reihenfolgen (links zuerst, rechts zuerst, abwechselnd) brauchen ungefähr gleich viele Nächte.
 
 **Ersetzen Talente das Können?** Vor dem Umbau gemessen: Mit allen 18 Talenten gewann man fast von allein, mit den sechs aus Level 1 nicht. Das spricht für wenige Talente, die man dafür spürt.
 
 ## Zielwerte für Level 1
 
-- Keine Nacht ohne Scherbe. Das Fenster ist nach zehn bis dreizehn Nächten voll.
+- Die erste Nacht bringt mindestens eine Tat, nach acht Nächten sind es im Mittel etwa acht. Die beiden schwersten dürfen bis zum Sieg über den Endgegner offen bleiben.
 - Die erste Phase übersteht fast jeder. Danach ist keine eine Mauer und keine ein Spaziergang.
 - Endgegner wie oben. `tests/schwierigkeit.test.js` schlägt an, wenn er zu früh oder nie erreicht wird.
 - Kein Zauber ist Pflicht, und keiner macht die Nacht kürzer.

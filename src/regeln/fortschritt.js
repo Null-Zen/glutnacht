@@ -1,29 +1,40 @@
 // Der Fortschritt über die Nächte: was am Anfang offen ist und wie man den Rest freischaltet. Der Fahrplan dazu steht in PROGRESSION.md.
-// Im Lager steht ein zerbrochenes Kirchenfenster mit zwei Bahnen. Jede überstandene Phase und jede neue Evolution bringt eine Scherbe, jede Scheibe schaltet etwas frei.
-//   P.scherben = { bahn, hand, da: [links, rechts] }: woran sie baut (-1 = noch nicht gewählt), wie viele noch nicht eingesetzt sind, wie viele in jeder Bahn stecken
+// Im Lager steht ein zerbrochenes Kirchenfenster. Jede Scheibe verlangt eine Tat (vom Nutzer) und schaltet dafür etwas frei, alle sind von Anfang an offen und unabhängig voneinander.
+//   P.taten = { was: wie weit sie ist }, höchstens bis zum Ziel. Gutgeschrieben wird am Ende der Nacht, das Neue gibt es ab der nächsten
+//   S.tat: was die Nacht dafür mitzählt, siehe zaehler
 (function (G) {
   'use strict';
   const { Zauber, Linsen, Talente } = G;
-  const LISTEN = { zauber: Zauber.LISTE, linse: Linsen.LISTE, talent: Talente.LISTE };
+  const LISTEN = { zauber: Zauber.LISTE, linse: Linsen.LISTE, talent: Talente.LISTE }, NAMEN = { zauber: Zauber.ZAUBER, linse: Linsen.LINSEN, talent: Talente.TALENTE };
   // Womit man beginnt. Drei Linsen braucht es, weil in einer Truhe drei verschiedene liegen. Die erste Nacht beginnt immer mit dem Feuerball
   const ANFANG = { zauber: ['feuerball', 'geisterklinge', 'flutwelle', 'sonnenrad'], linse: ['berstlinse', 'bannlinse', 'querschlaegerlinse'], talent: ['leben', 'schaden', 'sammeln'] }, ERSTER = 'feuerball';
-  // Das Fenster, je Bahn von unten nach oben: [was, aus wie vielen Stücken die Scheibe besteht]. Links vor allem neue Zauber, rechts vor allem Hilfen
-  const FENSTER = [
-    [['frostwelle', 1], ['kettenblitz', 2], ['mondsichel', 3], ['strudellinse', 4], ['weihwasser', 5]],
-    [['tempo', 2], ['siegellinse', 3], ['regen', 4], ['zaubertempo', 5], ['risslinse', 6]]];
-  const art = id => Object.keys(LISTEN).find(a => LISTEN[a].includes(id));
-  const VOLL = FENSTER.map(b => b.reduce((n, [, k]) => n + k, 0));
+  // Wo die Scheiben im Fenster sitzen, je Bahn von unten nach oben, unten die leichten
+  const FENSTER = [['frostwelle', 'mondsichel', 'kettenblitz', 'strudellinse', 'weihwasser'], ['tempo', 'siegellinse', 'regen', 'zaubertempo', 'risslinse']], SCHEIBEN = FENSTER.flat();
+  // Die Taten. Die Ziele stehen nur hier, auch die Texte lesen sie.
+  //   nacht: was eine Nacht dazu beiträgt. alle: Zählt über alle Nächte zusammen, sonst gilt die beste Nacht. zeit: in Sekunden. dazu: eine Bedingung, die im Satz keinen Platz hat
+  //   stuecke: in so viele Stücke ist die Scheibe zerbrochen, sie füllen sich mit dem Fortschritt
+  const RUHE_AB = 5, SCHUB = 10;   // Ohne Treffer zählt ab dieser Minute, vorher ist es zu leicht. SCHUB: so viele Sekunden für viele auf einmal
+  const tsd = n => String(n).replace(/\B(?=(\d{3})+$)/g, '.'), sek = n => Math.floor(n / G.Regie.SCHRITTE), minuten = n => n % 60 ? `${n} Sekunden` : n === 60 ? 'eine Minute' : `${n / 60} Minuten`;
+  const TATEN = {
+    frostwelle: { ziel: 180, zeit: true, stuecke: 3, text: z => `Überstehe ${minuten(z)} in einer Nacht.`, nacht: S => sek(S.zeit) },
+    tempo: { ziel: 300, zeit: true, stuecke: 5, text: z => `Überstehe ${minuten(z)} in einer Nacht.`, nacht: S => sek(S.zeit) },
+    mondsichel: { ziel: 5, stuecke: 5, text: z => `Bringe die ${Zauber.ZAUBER.geisterklinge.name} auf Stufe ${z}.`, nacht: S => S.raenge.geisterklinge || 0 },
+    kettenblitz: { ziel: 3000, alle: true, stuecke: 6, text: z => `Besiege insgesamt ${tsd(z)} Gegner.`, nacht: S => S.besiegt },
+    siegellinse: { ziel: 3, alle: true, stuecke: 3, text: z => `Besiege insgesamt ${z} Anführer.`, nacht: S => S.anfuehrer },
+    regen: { ziel: 1000, alle: true, stuecke: 5, text: z => `Heile insgesamt ${tsd(z)} Leben.`, nacht: S => Math.floor(S.tat.geheilt) },
+    strudellinse: { ziel: 150, stuecke: 5, text: z => `Besiege ${z} Gegner in ${SCHUB} Sekunden.`, nacht: S => S.tat.viele },
+    weihwasser: { ziel: 6, alle: true, stuecke: 6, text: z => `Entdecke ${z} verschiedene Evolutionen.`, nacht: S => S.entdeckt.length },
+    zaubertempo: { ziel: 3, stuecke: 3, text: z => `Erreiche ${z} Evolutionen in einer Nacht.`, nacht: S => Object.keys(S.evo).length },
+    risslinse: { ziel: 120, zeit: true, stuecke: 4, dazu: `zählt ab Minute ${RUHE_AB}`, text: z => `Nimm ${minuten(z)} lang keinen Schaden.`, nacht: S => sek(S.tat.ruhe) }
+  };
+  const art = id => Object.keys(LISTEN).find(a => LISTEN[a].includes(id)), name = id => NAMEN[art(id)][id].name;
 
-  const neu = () => ({ bahn: -1, hand: 0, da: [0, 0] });
-  // Alle Scheiben einer Bahn: was, wie viele Stücke, wie viele davon schon stecken
-  function bahn(P, b) { let rest = P.scherben.da[b]; return FENSTER[b].map(([id, n]) => { const da = Math.min(n, rest); rest -= da; return { id, n, da }; }); }
-  const naechste = (P, b) => bahn(P, b).find(s => s.da < s.n) || null;
-  // An welchen Bahnen sie weiterbauen kann. Die rechte beginnt erst, wenn unten links die Frostwelle steckt
-  const waehlbar = P => [0, 1].filter(b => P.scherben.da[b] < VOLL[b] && (b === 0 || P.scherben.da[0] >= FENSTER[0][0][1]));
-  const voll = P => !waehlbar(P).length;
-  // alles: der Stand zum Testen, siehe tauschen in stand.js. Dort ist nichts verschlossen, und Scherben zählen nicht
+  const neu = () => Object.fromEntries(SCHEIBEN.map(id => [id, 0]));
+  const getan = (P, id) => P.taten[id] >= TATEN[id].ziel, fertig = P => SCHEIBEN.filter(id => getan(P, id)), voll = P => SCHEIBEN.every(id => getan(P, id));
+  // Wie viele Stücke einer Scheibe stecken, wenn sie n von ihrem Ziel geschafft hat. Das letzte erst, wenn die Tat getan ist
+  const stuecke = (id, n) => Math.min(TATEN[id].stuecke, Math.floor(n / TATEN[id].ziel * TATEN[id].stuecke + 1e-9));
+  // alles: der Stand zum Testen, siehe tauschen in stand.js. Dort ist nichts verschlossen, und Taten zählen nicht
   const zaehlt = P => !P.alles && !voll(P);
-  const fertig = P => [0, 1].flatMap(b => bahn(P, b).filter(s => s.da === s.n).map(s => s.id));
   // Was offen ist, in der Reihenfolge der Listen. was: zauber, linse oder talent
   function offen(P, was) { if (P.alles) return LISTEN[was].slice(); const l = ANFANG[was].concat(fertig(P)); return LISTEN[was].filter(id => l.includes(id)); }
   const istOffen = (P, id) => { const a = art(id); return !!a && offen(P, a).includes(id); };
@@ -31,25 +42,27 @@
   const beginn = P => P.alles || P.bilanz.naechte ? offen(P, 'zauber') : [ERSTER];
   const handel = P => P.alles || P.bilanz.naechte > 0;   // Die Händlerin kommt nach der ersten Nacht
 
-  // Setzt ein, was auf der Hand liegt. Ist eine Scheibe ganz, wählt sie neu, woran es weitergeht. Liefert, was dabei frei wurde
-  function einsetzen(P) {
-    const s = P.scherben, frei = [];
-    for (;;) {
-      const l = waehlbar(P); if (!l.includes(s.bahn)) s.bahn = l.length === 1 ? l[0] : -1;
-      if (!l.length) s.hand = 0;
-      if (s.bahn < 0 || !s.hand) return frei;
-      const z = naechste(P, s.bahn), k = Math.min(s.hand, z.n - z.da); s.da[s.bahn] += k; s.hand -= k;
-      if (z.da + k === z.n) { frei.push(z.id); s.bahn = -1; }
-    }
+  // ---------- In der Nacht ----------
+  // geheilt: Leben, das wirklich zurückkam. heil: Schritte seit dem letzten Schaden, ruhe: die längste solche Strecke, beides ab RUHE_AB.
+  // schub: wie viele bis zu jeder der letzten Sekunden besiegt waren, viele: die meisten in SCHUB Sekunden. getan: was in dieser Nacht geschafft wurde
+  const zaehler = () => ({ geheilt: 0, heil: 0, ruhe: 0, schub: [0], viele: 0, getan: [] });
+  const nacht = S => Object.fromEntries(SCHEIBEN.map(id => [id, TATEN[id].nacht(S)]));
+  const stand = (P, id, n) => Math.min(TATEN[id].ziel, TATEN[id].alle ? P.taten[id] + n : Math.max(P.taten[id], n));
+  // Nach jedem Schritt. Meldet einmal je Sekunde, welche Tat gerade gelungen ist
+  function messen(st, ev) {
+    const S = st.nacht, P = st.profil, t = S.tat, je = G.Regie.SCHRITTE;
+    if (S.zeit > RUHE_AB * 60 * je) t.ruhe = Math.max(t.ruhe, ++t.heil);
+    if (S.zeit % je) return;
+    t.schub.push(S.besiegt); if (t.schub.length > SCHUB + 1) t.schub.shift(); t.viele = Math.max(t.viele, S.besiegt - t.schub[0]);
+    if (zaehlt(P)) for (const id of SCHEIBEN) if (!getan(P, id) && !t.getan.includes(id) && stand(P, id, TATEN[id].nacht(S)) >= TATEN[id].ziel) { t.getan.push(id); ev.push({ a: 'tat', id }); }
   }
-  function gutschreiben(P, n) { if (!zaehlt(P)) return []; P.scherben.hand += n; return einsetzen(P); }
-  function waehlen(P, b) { if (!waehlbar(P).includes(b)) return []; P.scherben.bahn = b; return einsetzen(P); }
+  // Am Ende der Nacht. Liefert, was dadurch frei wurde
+  function gutschreiben(P, S) {
+    if (!zaehlt(P)) return [];
+    const da = fertig(P), n = nacht(S); for (const id of SCHEIBEN) P.taten[id] = stand(P, id, n[id]); return fertig(P).filter(id => !da.includes(id));
+  }
   // Aus einem Spielstand: Unsinniges fällt weg
-  function pruefen(roh) {
-    const s = neu(), ganz = (x, max) => Number.isInteger(x) ? Math.max(0, Math.min(max, x)) : 0; if (!roh || typeof roh !== 'object') return s;
-    if (Array.isArray(roh.da)) s.da = VOLL.map((v, b) => ganz(roh.da[b], v)); if (s.da[0] < FENSTER[0][0][1]) s.da[1] = 0;
-    s.hand = ganz(roh.hand, 1000); s.bahn = roh.bahn === 0 || roh.bahn === 1 ? roh.bahn : -1; return s;
-  }
+  function pruefen(roh) { const t = neu(); if (roh && typeof roh === 'object') for (const id of SCHEIBEN) if (Object.hasOwn(roh, id) && Number.isFinite(roh[id])) t[id] = Math.max(0, Math.min(TATEN[id].ziel, Math.floor(roh[id]))); return t; }
 
-  G.Fortschritt = { ANFANG, ERSTER, FENSTER, VOLL, art, neu, bahn, naechste, waehlbar, voll, zaehlt, fertig, offen, istOffen, beginn, handel, einsetzen, gutschreiben, waehlen, pruefen };
+  G.Fortschritt = { ANFANG, ERSTER, FENSTER, SCHEIBEN, TATEN, RUHE_AB, SCHUB, art, name, neu, getan, fertig, voll, stuecke, zaehlt, offen, istOffen, beginn, handel, zaehler, nacht, stand, messen, gutschreiben, pruefen };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

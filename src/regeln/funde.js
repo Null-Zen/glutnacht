@@ -84,7 +84,7 @@
   }
 
   const heranziehen = S => { for (const g of S.funde) if ((g.art === 'glut' || g.art === 'gold' || g.art === 'seele') && !g.zu) g.zu = 200; };
-  const heilen = (S, n) => { S.leben = Math.min(S.W.leben, S.leben + n); };
+  const heilen = (S, n) => { n = Math.max(0, Math.min(n, S.W.leben - S.leben)); S.leben += n; S.tat.geheilt += n; };   // die einzige Quelle für Heilung, sie zählt für eine Tat
   // bild: der freie Teil des Bildes, siehe BILD
   function sammeln(S, ev, bild) {
     roteGlut(S, bild || BILD, ev);

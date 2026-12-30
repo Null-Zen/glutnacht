@@ -88,7 +88,7 @@
     ansage: [0.5, () => { klang(98, 0.9, 0.2, 'triangle', 82); klang(147, 0.9, 0.12, 'triangle', 123, 0.02); }],
     // Eine Phase ist überstanden: ein einzelner Schlag der Turmglocke
     phase: [1, () => { [[131, 0.2, 3.2], [262, 0.13, 2.4], [312, 0.09, 2], [392, 0.07, 1.6], [527, 0.05, 1.1], [786, 0.03, 0.7]].forEach(([f, l, d]) => klang(f, d, l, 'sine', f * 0.997)); zischen(0.05, 0.05, 2600, 900); }],
-    scherbe: [0.2, () => { [1319, 1760, 2349].forEach((f, i) => glas(f, 0.05, 0.25 + i * 0.09)); }],
+    tat: [0.2, () => { [1319, 1760, 2349].forEach((f, i) => glas(f, 0.05, 0.25 + i * 0.09)); }],
     sarg: [0.5, () => { klang(73, 1.1, 0.2, 'sawtooth', 52); zischen(0.9, 0.09, 260, 900); }],
     sargweg: [0.5, () => { klang(60, 0.8, 0.14, 'sine', 38); zischen(0.7, 0.06, 700, 200); }],
     endgegner: [1, () => { [65, 69, 98].forEach((f, i) => klang(f, 1.8, 0.2, 'sawtooth', f * 0.8, i * 0.12)); }],

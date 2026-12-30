@@ -11,14 +11,16 @@ function pruefen(stand) {
 }
 function spielen(i) {
   // Zwei von drei Nächten mit allem, die dritte mit dem, was mitten in Level 1 offen ist
-  const echt = i % 3 === 2, formen = new Set(), stand = echt ? Stand.neu(i) : allesOffen(i), P = stand.profil; if (echt) { P.bilanz.naechte = 1; P.scherben.da = [i % 16, i % 16 ? i % 21 : 0]; } P.gold = 40 * (i % 20) * (i % 3 ? 1 : 20); P.freierGrad = P.grad = i % 4 === 3 ? 1 + (i >> 2) % 2 : 0; if (i % 2) for (const e of Zb.EVOLISTE) P.entdeckt[e] = true;
-  const darf = Fo.offen(P, 'zauber'), linsen = Fo.offen(P, 'linse'), stuecke = P.scherben.da[0] + P.scherben.da[1]; KI.spieler.lager(stand, darf[i % darf.length]); const gold = P.gold, kannte = Object.keys(P.entdeckt), naechte = P.bilanz.naechte; let k = 0;
+  const echt = i % 3 === 2, formen = new Set(), stand = echt ? Stand.neu(i) : allesOffen(i), P = stand.profil; if (echt) { P.bilanz.naechte = 1; Fo.SCHEIBEN.forEach((id, k) => { P.taten[id] = Math.floor(Fo.TATEN[id].ziel * Math.min(1, ((i * 7 + k * 3) % 10) / 6)); }); } P.gold = 40 * (i % 20) * (i % 3 ? 1 : 20); P.freierGrad = P.grad = i % 4 === 3 ? 1 + (i >> 2) % 2 : 0; if (i % 2) for (const e of Zb.EVOLISTE) P.entdeckt[e] = true;
+  const darf = Fo.offen(P, 'zauber'), linsen = Fo.offen(P, 'linse'), taten = Object.assign({}, P.taten), da = Fo.fertig(P); KI.spieler.lager(stand, darf[i % darf.length]); const gold = P.gold, kannte = Object.keys(P.entdeckt), naechte = P.bilanz.naechte; let k = 0;
   const S = KI.spieler.nacht(stand, i * 31 + 5, s => { if (++k % 400 === 0) { pruefen(s); for (const id in s.nacht.raenge) formen.add(N.form(s.nacht, id)); } });
   assert.equal(S.phase, 'ende', 'Nacht ' + i + ' endet'); assert.ok(S.ergebnis); assert.equal(P.gold, gold + S.gold); assert.equal(P.bilanz.naechte, naechte + 1);
   // Jede Stufe stammt aus dem Aufstieg, dem Beginn oder einem Fenster, wer spät erwacht, bringt welche mit. Evolutionen kommen nur von Wächtern, Linsen nur aus Truhen
   const zahl = o => Object.keys(o).length, raenge = Object.values(S.raenge).reduce((a, b) => a + b, 0), spaet = [0, 1, 2].slice(0, 1 + N.plaetze(S) - Zb.PLAETZE.anfang).reduce((a, b) => a + b, 0) * 2; assert.ok(raenge <= S.stufe + spaet + zahl(S.evo), `${raenge} Stufen nach ${S.stufe} Aufstiegen`); for (const id in S.raenge) assert.ok(S.raenge[id] <= N.grenze(S, id)); assert.ok(zahl(S.raenge) <= N.plaetze(S));
   assert.ok(zahl(S.evo) <= S.waechter); assert.ok(zahl(S.linse) <= (S.anfuehrer + 1) * (P.talente.glueck ? 2 : 1), 'mit Glück zwei Funde je Truhe'); assert.deepEqual(Object.keys(P.entdeckt).sort(), kannte.concat(S.entdeckt).sort()); assert.ok(Object.keys(S.raenge).every(id => darf.includes(id)) && Object.values(S.linse).every(l => linsen.includes(l)), 'nur, was offen ist');
-  assert.equal(S.scherben, S.regie.phase + S.entdeckt.length, 'je Phase und je neuer Evolution eine Scherbe'); assert.equal(P.scherben.da[0] + P.scherben.da[1] + P.scherben.hand - stuecke, echt && !Fo.voll(P) ? S.scherben : echt ? P.scherben.da[0] + P.scherben.da[1] - stuecke : 0);
+  // Taten: Was die Nacht beitrug, ist gutgeschrieben, und jede gelungene hat sich gemeldet, höchstens die der letzten Sekunde nicht
+  const n = Fo.nacht(S); for (const id of Fo.SCHEIBEN) { const T = Fo.TATEN[id]; assert.ok(Number.isInteger(n[id]) && n[id] >= 0, id); assert.equal(P.taten[id], !echt ? 0 : Math.min(T.ziel, T.alle ? taten[id] + n[id] : Math.max(taten[id], n[id])), id); }
+  assert.deepEqual(S.ergebnis.frei, echt ? Fo.fertig(P).filter(id => !da.includes(id)) : []); assert.ok(S.tat.getan.every(id => S.ergebnis.frei.includes(id))); assert.ok(S.tat.ruhe <= S.zeit && S.tat.viele <= S.besiegt);
   return [...formen];
 }
 if (isMainThread) test('36 Nächte mit allen Startzaubern und Graden laufen sauber bis zum Ende', async () => {

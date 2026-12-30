@@ -117,7 +117,7 @@
   beiden Zauber, die am weitesten sind. In einer Truhe liegen drei verschiedene Linsen.
 - **Eine Nacht** dauert in jedem Level 20 Minuten (vom Nutzer), dann kommt der Endgegner (`src/regeln/regie.js`). Der ganze Plan mit seinen Gründen steht in `PROGRESSION.md`.
   - Fünf deutlich verschiedene Phasen (`PHASEN`) ab Minute 0, 2, 5, 9 und 14: Stille, Jagd, Gedränge, Dornen, letzte Stunde. Jede bringt genau eine neue Gegnerart und dauert länger als die vorige.
-    Mit jeder Phase wird es kurz leerer, dann voller als zuvor (`DICHTE`). Eine Glocke, anderes Licht und die Scherbe zeigen den Wechsel, kein Text, keine Pause.
+    Mit jeder Phase wird es kurz leerer, dann voller als zuvor (`DICHTE`). Eine Glocke und anderes Licht zeigen den Wechsel, kein Text, keine Pause.
   - Die erste Minute ist ruhig (vom Nutzer): Höchstens 8 Gegner zu Beginn, damit Zeit bleibt, sich hinzustellen und Glut zu sammeln.
   - Der Takt (`REGIE`): Anführer mit Truhe in Minute 2, 7, 11,5 und 15,5. Zerbrochene Fenster in Minute 5, 9, 14 und 17.
   - Mit einem reifen Zauber erwacht am Fenster ein Wächter, jeder stärker als der letzte. Er
@@ -136,8 +136,11 @@
   - `tests/schwierigkeit.test.js` überwacht es mit der Hand eines geübten Menschen (`hand` in `src/ki/spieler.js`). Die fehlerfreie Test-Spielerin taugt dafür nicht, sie spielt weit besser als ein Mensch.
   - Darum wirken Talente jetzt stärker (Zauberkraft 15 %, Lebenskraft 20, Genesung 0,4 je Rang), und die Gegner sind dafür härter. Der Abstand zwischen der ersten Nacht und einer ausgebauten Zauberin muss groß sein, sonst gewinnt man zu früh oder nie.
 - **Fortschritt über die Nächte** (`src/regeln/fortschritt.js`, vom Nutzer bestätigt): Level 1 beginnt mit vier Zaubern, drei Linsen und drei Talenten und endet mit acht, sechs und sechs.
-  - Jede überstandene Phase und jede neue Evolution bringt eine **Scherbe**, das ist die einzige Quelle. Im Lager setzt man daraus das große Fenster zusammen: zwei Bahnen mit je fünf Scheiben, von unten nach oben, man wählt die Bahn.
-    Jede Scheibe besteht aus so vielen Stücken, wie sie kostet, und schaltet etwas frei. Die erste ist immer die Frostwelle, für eine Scherbe. Zusammen sind es 35. Nichts davon kostet Gold.
+  - Freigeschaltet wird durch **Taten** (vom Nutzer, 30.12.2026, vorher durch Scherben je Phase, das war ohne Anleitung nicht zu verstehen). Im Lager steht das große Fenster mit zehn Scheiben. Jede verlangt eine Tat und schaltet dafür etwas frei.
+    Alle sind von Anfang an offen und hängen nicht voneinander ab, nichts davon kostet Gold. Tippt man eine an, steht da die Tat, wie weit man ist und was es dafür gibt. Die Scheibe füllt sich mit dem Fortschritt.
+  - Ziele, Texte und was eine Nacht beiträgt, stehen nur in `TATEN`. Eine Tat zählt über alle Nächte zusammen (`alle`) oder muss in einer einzigen gelingen. Gelingt sie, leuchtet noch in der Nacht auf, was sie bringt, die Belohnung gibt es ab der nächsten.
+    Bessere Zauber, Linsen und Talente liegen hinter schwereren Taten (vom Nutzer). Keine Tat soll zu einer Spielweise verleiten, die keinen Spaß macht. Ideen für weitere stehen in `VORBILD-TATEN.md`.
+  - Die runde Scheibe oben leuchtet, wenn der Endgegner besiegt ist, und öffnet das nächste Level.
   - Die erste Nacht beginnt ohne Auswahl mit dem Feuerball, danach wählt man unter den offenen Zaubern. Die Händlerin kommt nach der ersten Nacht und verkauft nur offene Talente.
   - Freischalten macht nie schwächer: Jeder neue Zauber ist im selben Level so viel wert wie die, die man schon hat.
 - **Zauber schlicht halten (Vorgabe):** Gezeigt wird nur, was wirkt: die Schadenszone und das, woraus der Schaden kommt (Wolke, Schwert,
@@ -201,7 +204,7 @@
     (`bogen` in Grad), ihre Größe und mit dem Bogen die Dauer des Schwungs, bis beide auf Stufe 5 zusammen den ganzen Kreis abdecken.
     Einen Kranz um sie hat nur die Klingenmühle, der Klingensturm schießt geradeaus.
 - **Entdecken:** Eine Evolution gilt als entdeckt, sobald man sie einmal gewählt hat. Man braucht das nicht, um sie wieder zu bekommen, es
-  füllt das Zauberbuch und bringt einmal eine Scherbe, kein Gold mehr. Unentdeckte liegen etwas öfter auf den Karten. Lager und Pause verraten sie nicht. Im Lager
+  füllt das Zauberbuch und zählt für eine Tat am großen Fenster, Gold gibt es dafür keines. Unentdeckte liegen etwas öfter auf den Karten. Lager und Pause verraten sie nicht. Im Lager
   wird nichts festgelegt, was die Wahl in der Nacht einschränkt.
 - **Rote Glut** (`GLUT` in `src/regeln/funde.js`, vom Nutzer): Glut fällt immer als gewöhnliches Stück und verfällt nie. Liegen mehr als 400, auch außerhalb des Bildes, geht das am weitesten
   entfernte in den roten Stein (`roteGlut`). Er ist nur die Reserve: Nichts geht verloren, aber gewöhnliche Glut zu sammeln soll sich lohnen, und niemand soll rote Steine jagen müssen.
@@ -254,13 +257,14 @@ Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen
 - **Auswertung:** Ein Protokoll je Nacht (`src/regeln/protokoll.js`) liest nur mit. Die letzten 20 Nächte liegen neben dem
   Spielstand auf dem Gerät und gehen nur hinaus, wenn der Spieler es antippt: als vorausgefüllter GitHub-Eintrag oder kopiert.
   Als gesendet gilt eine Nacht erst, wenn er danach bestätigt, dass er den Eintrag abgeschickt hat (vom Nutzer).
+  Zu jeder Tat steht darin, wie weit sie vor der Nacht war, was die Nacht beitrug und wann sie gelang (vom Nutzer, damit man die Ziele einstellen kann). `werkzeuge/auswertung.js` zeigt es je Nacht und am Ende als Verlauf je Tat.
   Sie sind öffentlich und enthalten darum nur Spielwerte, nie Angaben zur Person oder ein Datum. Im Spiel steckt kein Schlüssel.
 - **Gegner einstellen (zum Testen, Vorgabe):** Unter „Mehr“ und in der Pause hat jeder Gegner eine Seite mit Reglern (`src/regeln/regler.js`).
   Der Standard steht in `src/regeln/regie.js`, alle Regeln lesen die Werte aus `S.W.gegner`. Der Spielstand merkt sich nur Abweichungen. Sie stehen
   im Bericht auf GitHub (`regler`) und am Ende der Nacht. Ein Tipp ohne Rückfrage setzt alles auf Standard. Ein neuer Wert für Gegner bekommt
   eine Zeile in `ZEILEN`, ein Test prüft, dass jeder Regler etwas bewirkt. Wer Werte misst oder abstimmt, geht immer vom Standard aus.
 - **Schalter zum Testen (vom Nutzer, nur solange das Spiel entsteht):** Vor der fertigen Fassung kommen alle wieder heraus.
-  - Unter „Mehr“: „Alles offen“ wechselt auf ein eigenes Profil mit allen Zaubern, Linsen, Talenten und Leveln (`tauschen` in `src/regeln/stand.js`, `P.alles`). Der echte Fortschritt in Level 1 bleibt unberührt. Scherben zählen dort nicht.
+  - Unter „Mehr“: „Alles offen“ wechselt auf ein eigenes Profil mit allen Zaubern, Linsen, Talenten und Leveln (`tauschen` in `src/regeln/stand.js`, `P.alles`). Der echte Fortschritt in Level 1 bleibt unberührt. Taten zählen dort nicht.
     Geht nur ohne angefangene Nacht. Alle folgenden Schalter gibt es nur in diesem Profil.
   - Unter „Mehr“: „Alle Evolutionen entdeckt“ zeigt alle im Zauberbuch und auf den Karten (`kennt` in `src/regeln/heldin.js`). Was man wirklich entdeckt hat, läuft unberührt mit.
   - Unter „Mehr“: „Linsen frei wählen“ legt in Truhen jede Linse für jeden wachen Zauber hin (`freieTruhe` in `src/regeln/karten.js`). Sonst bleiben es drei zufällige Karten.
@@ -295,7 +299,7 @@ Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen
 - `npm run test:regeln` – nur die schnellen Tests ohne Browser
 - `npm run bauen` – baut nach `dist/`
 - `npm run symbole` – malt die App-Symbole aus dem SVG neu (braucht Playwright)
-- `npm run balance` – spielt Laufbahnen in Level 1 ab der ersten Nacht und zeigt, wann der Endgegner erreicht und besiegt wird. `geuebt`, `gewohnt` oder `fehlerfrei` stellt ein, wie gut die Hand ist, `alles` öffnet alles
+- `npm run balance` – spielt Laufbahnen in Level 1 ab der ersten Nacht und zeigt, wann der Endgegner erreicht und besiegt wird und in welcher Nacht jede Tat gelingt. `geuebt`, `gewohnt` oder `fehlerfrei` stellt ein, wie gut die Hand ist, `alles` öffnet alles
 - `node werkzeuge/auswertung.js [Datei] [--voll]` (nach den ersten Nächten in Level 1 dem Nutzer die Fragen aus `PROGRESSION.md` stellen; steht dort ein HINWEIS, dass Wächter und Anführer zugleich da waren, dem Nutzer immer sagen) – liest die gesendeten Auswertungen von GitHub oder aus einer Datei
 - `node werkzeuge/probe.js [Stufe] [Ab Minute]` – misst jede Gestalt der Zauber einzeln
 - `node werkzeuge/stellung.js [Stufe] [Nächte] [Zauber …]` – misst, was es bringt, sich hinzustellen

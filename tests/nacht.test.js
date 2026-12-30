@@ -141,9 +141,9 @@ test('Am Fenster: beide Evolutionen eines reifen Zaubers, dazu eine eines zweite
   setzen(s, { raenge: { feuerball: 5, frostwelle: 5, sonnenuhr: 5, mondsichel: 2 } }); const da = new Set(); for (let i = 0; i < 200; i++) { const w = legen(); assert.equal(new Set(w).size, 3); const n = {}; w.forEach(e => { n[von(e)] = (n[von(e)] || 0) + 1; da.add(e); }); assert.deepEqual(Object.values(n).sort(), [1, 2]); } assert.equal(da.size, 6, 'alle kommen vor');
   setzen(s, { linse: { feuerball: 'bannlinse' }, gold: 0, wirkungen: [{ art: 'ball', id: 'feuerball', x: 0, y: 0, rest: 1, t: 0, warte: 0 }] }); const e = stell(S, 'daemon', 60, 0, '', { leben: 1e6 }); legen(); S.wahl = ['sternenfall']; assert.ok(N.waehlen(s, 0));
   assert.deepEqual([S.evo, S.raenge.feuerball, S.linse.feuerball, N.form(S, 'feuerball'), S.W.zauber.feuerball.form, N.grenze(S, 'feuerball'), S.wirkungen.length], [{ feuerball: 'sternenfall' }, 6, 'bannlinse', 'sternenfall', 'sternenfall', 10, 0]); assert.equal(S.orte[0].birgt, 'sternenfall'); assert.ok(S.schon > 1 && e.sx > 50, 'die Verwandlung fegt alles fort');
-  assert.deepEqual([S.entdeckt, S.scherben, S.gold], [['sternenfall'], 1, 0], 'Entdecken bringt eine Scherbe'); for (let i = 0; i < 20; i++) assert.ok(!legen().some(x => von(x) === 'feuerball'), 'nur eine je Zauber und Nacht');
+  assert.deepEqual([S.entdeckt, S.gold], [['sternenfall'], 0]); for (let i = 0; i < 20; i++) assert.ok(!legen().some(x => von(x) === 'feuerball'), 'nur eine je Zauber und Nacht');
   N.aufgeben(s); assert.deepEqual(s.profil.entdeckt, { sternenfall: true }); s.nacht = null; N.neu(s, 2); assert.deepEqual([s.nacht.evo, s.nacht.linse, s.nacht.entdeckt], [{}, {}, []], 'aber jede Nacht beginnt neu');
-  const t = stille(5, 'feuerball', { entdeckt: { sternenfall: true } }); setzen(t, { raenge: { feuerball: 5 }, orte: [offenesFenster()] }); N.weiter(t); t.nacht.wahl = ['sternenfall']; N.waehlen(t, 0); assert.deepEqual([t.nacht.entdeckt, t.nacht.scherben], [[], 0], 'schon bekannt');
+  const t = stille(5, 'feuerball', { entdeckt: { sternenfall: true } }); setzen(t, { raenge: { feuerball: 5 }, orte: [offenesFenster()] }); N.weiter(t); t.nacht.wahl = ['sternenfall']; N.waehlen(t, 0); assert.deepEqual(t.nacht.entdeckt, [], 'schon bekannt');
 });
 
 test('Hat sie nichts mehr zu entwickeln, lässt der Wächter eine Truhe zurück', () => {

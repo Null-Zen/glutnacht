@@ -90,13 +90,13 @@
     const S = stand.nacht, P = stand.profil;
     if (!S || S.phase !== 'karten' || !S.wahl[i]) return false;
     const id = S.wahl[i], k = karteLesen(id);
-    if (id === '*heilung') S.leben = S.W.leben;
+    if (id === '*heilung') Funde.heilen(S, S.W.leben);
     else if (id === '*gold') S.gold += Funde.lohn(S, Funde.GOLD.gabe);
     else if (id === '*sog') Funde.heranziehen(S);
     else Object.assign(S, mitKarte(S, id));
     if (k.art === 'evo') {   // räumt auf, was die alte Gestalt noch im Feld hat
       S.wirkungen = S.wirkungen.filter(p => p.id !== k.von); S.takt[k.von] = 0.3; S.folge[k.von] = 0; amFenster(S).birgt = id; verwandelt(S);
-      if (!P.entdeckt[id]) { P.entdeckt[id] = true; S.entdeckt.push(id); S.scherben++; }
+      if (!P.entdeckt[id]) { P.entdeckt[id] = true; S.entdeckt.push(id); }
     } else if (S.aus === 'truhe') { S.truhen--; if (k.art === 'linse') S.ladung[k.von] = 0; } else S.offen--;   // die alte Linse nimmt ihre Funken mit
     G.Nacht.werteNeu(stand); weiter(stand);
     return true;

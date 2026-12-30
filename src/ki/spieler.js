@@ -57,11 +57,10 @@
     return best;
   }
 
-  // Zwischen den Nächten: Startzauber festlegen, am Fenster weiterbauen, wo es am wenigsten kostet, und Talente kaufen, das billigste zuerst
+  // Zwischen den Nächten: Startzauber festlegen und Talente kaufen, das billigste zuerst
   function lager(stand, beginn) {
     const P = stand.profil;
     P.beginn = beginn || P.beginn;
-    while (P.scherben.bahn < 0 && Fortschritt.waehlbar(P).length) { const hand = P.scherben.hand; Fortschritt.waehlen(P, Fortschritt.waehlbar(P).sort((a, b) => Fortschritt.naechste(P, a).n - Fortschritt.naechste(P, b).n)[0]); if (!hand) break; }
     for (;;) {
       const id = Fortschritt.offen(P, 'talent').filter(t => t !== 'mischen' && t !== 'fluch' && Heldin.talentPreis(P, t))   // sie mischt nie neu und will es nicht schwerer
         .sort((a, b) => Heldin.talentPreis(P, a) - Heldin.talentPreis(P, b))[0];

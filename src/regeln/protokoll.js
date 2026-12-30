@@ -1,6 +1,7 @@
 // Protokoll einer Nacht für die Auswertung. Liest nur mit und verändert nie den Stand. Enthält ausschließlich Spielwerte.
 //   id, nr, f, grad, beginn, tal   Kennung, wievielte Nacht, Fassung, Schwierigkeit, erster Zauber, Talente
-//   offen je Bahn des großen Fensters die Scherben, die vor der Nacht darin steckten, oder „alles“ beim Testen. sch: Scherben dieser Nacht
+//   offen wie weit jede Tat des großen Fensters vor der Nacht war, was fehlt, stand bei 0, oder „alles“ beim Testen. Ziele: TATEN in fortschritt.js
+//   tat   was diese Nacht zu jeder Tat beitrug, auch zu schon geschafften, damit man die Ziele einstellen kann. neu: was sie freischaltete. Wann eine Tat gelang, steht unter e
 //   ab    ab welcher Sekunde mitgeschrieben wurde. Mehr als 0, wenn die Nacht schon lief
 //   z     jede Minute: [Sekunde, Stufe, Leben %, tiefstes Leben % seit der letzten Zeile, Gegner, besiegt, erlitten, Glut am Boden, { Zauber: Schaden }]
 //   k     Karten: [Sekunde, a = Aufstieg | t = Truhe | f = Fenster | w = Truhe mit freier Wahl zum Testen, nur die gewählte steht da, [angeboten], gewählt], gewählt -1 = neu gemischt
@@ -12,7 +13,7 @@
 //   Am Ende: aus (sieg, tot, auf = aufgegeben, fehler), t, stufe, besiegt, anf, gold, form, rang, linse, scha, erl, liegt, fps
 (function (G) {
   'use strict';
-  const N = G.Nacht, ART = 2, HOECHST = { k: 150, h: 200, e: 150 };
+  const N = G.Nacht, Fo = G.Fortschritt, ART = 3, HOECHST = { k: 150, h: 200, e: 150 };
   const sek = S => Math.round(S.zeit / N.SCHRITTE * 10) / 10, teil = S => Math.max(0, Math.round(S.leben / S.W.leben * 100));
   const runden = o => Object.fromEntries(Object.entries(o).map(([k, x]) => [k, Math.round(x)]));
   const grob = o => Object.fromEntries(Object.entries(o).map(([k, x]) => [k, x < 1000 ? Math.round(x) : Number(x.toPrecision(3))]));   // drei Stellen genügen für den Verlauf und sparen Platz
@@ -24,7 +25,7 @@
   function neu(stand, id, fassung) {
     const S = stand.nacht;
     return {
-      art: ART, id, nr: stand.profil.bilanz.naechte + 1, f: fassung, grad: S.grad, beginn: Object.keys(S.raenge)[0], tal: Object.assign({}, stand.profil.talente), offen: stand.profil.alles ? 'alles' : stand.profil.scherben.da.slice(),
+      art: ART, id, nr: stand.profil.bilanz.naechte + 1, f: fassung, grad: S.grad, beginn: Object.keys(S.raenge)[0], tal: Object.assign({}, stand.profil.talente), offen: stand.profil.alles ? 'alles' : Object.fromEntries(Object.entries(stand.profil.taten).filter(x => x[1])),
       ab: Math.round(S.zeit / N.SCHRITTE), z: [], k: [], h: [], e: [], trank: [0, 0], rot: [0, 0, 0, 0, 0], tief: 100, lief: 0, schritte: 0, schrein: false
     };
   }
@@ -45,6 +46,7 @@
       else if (e.a === 'glut') { P.rot[2] += e.n; if (e.rot) { P.rot[0]++; P.rot[1] += e.n; if (e.rot === 3) P.rot[4]++; } }
       else if (e.a === 'tod' && e.elite) dazu(P, 'e', [sek(S), 'besiegt', e.art]);
       else if (['anfuehrer', 'waechter', 'endgegner', 'truhe', 'sog', 'wiederkehr', 'fensterwartet', 'sargweg'].includes(e.a)) dazu(P, 'e', [sek(S), e.a]);
+      else if (e.a === 'tat') dazu(P, 'e', [sek(S), 'tat', e.id]);
       else if (e.a === 'ansage' && e.was) dazu(P, 'e', [sek(S), e.was]);
       else if (e.a === 'tod' && e.art === 'sarg') dazu(P, 'e', [sek(S), 'sarg zerbrochen']);
     }
@@ -63,7 +65,7 @@
     zeile(P, S);
     const l = {
       art: P.art, id: P.id, nr: P.nr, f: P.f, grad: P.grad, beginn: P.beginn, tal: P.tal, offen: P.offen, ab: P.ab,
-      aus: fehler ? 'fehler' : S.ergebnis && S.ergebnis.sieg ? 'sieg' : S.leben <= 0 ? 'tot' : 'auf', t: Math.round(S.zeit / N.SCHRITTE), stufe: S.stufe, besiegt: S.besiegt, anf: S.anfuehrer, gold: S.gold, sch: S.scherben,
+      aus: fehler ? 'fehler' : S.ergebnis && S.ergebnis.sieg ? 'sieg' : S.leben <= 0 ? 'tot' : 'auf', t: Math.round(S.zeit / N.SCHRITTE), stufe: S.stufe, besiegt: S.besiegt, anf: S.anfuehrer, gold: S.gold, tat: Fo.nacht(S), neu: S.ergebnis ? S.ergebnis.frei.slice() : [],
       rang: Object.assign({}, S.raenge), form: Object.fromEntries(Object.keys(S.raenge).map(id => [id, N.form(S, id)])), linse: Object.assign({}, S.linse),
       scha: runden(S.schadenNach), erl: Object.fromEntries(Object.entries(S.erlitten).map(([q, x]) => [q, [x.n, Math.round(x.summe), Math.round(x.max)]])), letzter: S.letzter,
       liegt: { truhe: orte('truhe'), fenster: orte('fenster'), glut: glut(S) }, trank: P.trank, rot: P.rot.map(Math.round), geht: Math.round(P.lief / Math.max(1, P.schritte) * 100), z: P.z, k: P.k, h: P.h, e: P.e
@@ -79,9 +81,10 @@
     if (!roh || roh.art !== ART || !S || !['z', 'k', 'h', 'e', 'trank', 'rot'].every(f => Array.isArray(roh[f])) || roh.nr !== stand.profil.bilanz.naechte + 1 || roh.z.some(z => z[0] * N.SCHRITTE > S.zeit)) return null;
     return roh;
   }
-  // Zum Lesen, ohne Zeichen, die in einer Adresse viel Platz brauchen: eine Zeile, dazu eine zweite, wenn Gegner umgestellt waren. Alle Werte stehen in den Daten, hier nur die ersten
+  // Zum Lesen, ohne Zeichen, die in einer Adresse viel Platz brauchen: eine Zeile, eine zweite für die Taten und eine dritte, wenn Gegner umgestellt waren. Alle Werte stehen in den Daten, hier nur die ersten
   const umgestellt = l => { const t = G.Regler.text(l.regler || {}), n = 15; return t.length ? `\nGeänderte Gegnerwerte: ${t.slice(0, n).join(', ')}${t.length > n ? ` und ${t.length - n} weitere` : ''}` : ''; };
-  const kurz = l => `Nacht ${l.nr}, ${l.f}, ${G.Heldin.GRADE[l.grad].name}${l.offen === 'alles' ? ' (alles offen)' : ''}, ${Math.floor(l.t / 60)}.${String(l.t % 60).padStart(2, '0')} min, ${{ sieg: 'gewonnen', tot: 'gefallen', auf: 'aufgegeben', fehler: 'Fehler' }[l.aus]}, Stufe ${l.stufe}, ${l.besiegt} besiegt${umgestellt(l)}`;
+  const fenster = l => l.offen === 'alles' || !l.tat ? '' : `\nTaten: ${Fo.SCHEIBEN.filter(id => (l.offen[id] || 0) >= Fo.TATEN[id].ziel || l.neu.includes(id)).length} von ${Fo.SCHEIBEN.length}${l.neu.length ? ', neu ' + l.neu.map(Fo.name).join(', ') : ''}`;
+  const kurz = l => `Nacht ${l.nr}, ${l.f}, ${G.Heldin.GRADE[l.grad].name}${l.offen === 'alles' ? ' (alles offen)' : ''}, ${Math.floor(l.t / 60)}.${String(l.t % 60).padStart(2, '0')} min, ${{ sieg: 'gewonnen', tot: 'gefallen', auf: 'aufgegeben', fehler: 'Fehler' }[l.aus]}, Stufe ${l.stufe}, ${l.besiegt} besiegt${fenster(l)}${umgestellt(l)}`;
 
   G.Protokoll = { neu, schritt, karte, regler, ende, lesen, kurz };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

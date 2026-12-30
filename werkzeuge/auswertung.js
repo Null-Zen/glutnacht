@@ -3,7 +3,7 @@
 //         node werkzeuge/auswertung.js datei.txt       ein kopierter Text, - liest von der Standardeingabe
 //         ... --voll                                   dazu Verlauf, Karten, Treffer und Ereignisse jeder Nacht
 const fs = require('fs'), zlib = require('zlib'), { execFileSync } = require('child_process');
-const { Regler } = require('./regeln-laden.js'), PROJEKT = 'Null-Zen/glutnacht';
+const { Regler, Fortschritt: Fo } = require('./regeln-laden.js'), PROJEKT = 'Null-Zen/glutnacht';
 
 const alteFassung = n => { const m = /^v1\.0\.(\d+)$/.exec(n.f || ''); return m && +m[1] <= 62; };
 // Alle Nächte aus einem Text. Doppelt gesendete zählen einmal, Unlesbares wird übergangen
@@ -11,13 +11,25 @@ function auspacken(text) {
   const da = new Map();
   for (const [, art, daten] of String(text).matchAll(/glutnacht-([01]):([\w-]+)/g)) try {
     const roh = Buffer.from(daten, 'base64url'), l = JSON.parse(art === '1' ? zlib.inflateRawSync(roh, { maxOutputLength: 5e6 }) : roh);
-    for (const n of l) if (n && [1, 2].includes(n.art) && n.id && Array.isArray(n.z) && Array.isArray(n.k) && Array.isArray(n.h) && Array.isArray(n.e) && Array.isArray(n.trank)) {
+    for (const n of l) if (n && [1, 2, 3].includes(n.art) && n.id && Array.isArray(n.z) && Array.isArray(n.k) && Array.isArray(n.h) && Array.isArray(n.e) && Array.isArray(n.trank)) {
       if (alteFassung(n)) Object.assign(n, JSON.parse(JSON.stringify(n).replace(/\bprisma\b/g, 'sonnenuhr')));   // so hieß der Startzauber bis v1.0.62
       if (n.art === 1) n.linse = Object.fromEntries(Object.entries(n.linsen || {}).map(([id, x]) => [id, [].concat(x).join('+')]));   // bis zum Neubau trug ein Zauber zwei Linsen
       da.set(n.id, n);
     }
   } catch (e) { console.error('Übergangen, nicht lesbar:', e.message); }
   return [...da.values()].sort((a, b) => a.nr - b.nr);
+}
+// Wie weit eine Tat vor und nach einer Nacht war, gemessen an den heutigen Zielen. Mit „alles offen“ zählt nichts
+const mitTaten = n => n.tat && n.offen !== 'alles', wert = (id, x) => Fo.TATEN[id].zeit ? min(x) : String(x), danach = (n, id) => { const T = Fo.TATEN[id], v = n.offen[id] || 0, x = n.tat[id] || 0; return Math.min(T.ziel, T.alle ? v + x : Math.max(v, x)); };
+function taten(n) {
+  const gelang = id => { const e = n.e.find(e => e[1] === 'tat' && e[2] === id); return e ? ' (' + min(e[0]) + ')' : ''; }, da = Fo.SCHEIBEN.filter(id => danach(n, id) >= Fo.TATEN[id].ziel);
+  return [`  Fenster:  ${da.length} von ${Fo.SCHEIBEN.length} Scheiben${n.neu.length ? ', neu: ' + n.neu.map(id => Fo.name(id) + gelang(id)).join(', ') : ''}`,
+    '  Taten:    ' + (Fo.SCHEIBEN.filter(id => !da.includes(id)).map(id => `${Fo.name(id)} ${wert(id, danach(n, id))} von ${wert(id, Fo.TATEN[id].ziel)} (diese Nacht ${wert(id, n.tat[id] || 0)})`).join(', ') || 'alle geschafft')];
+}
+// Über alle Nächte: wann jede Tat gelang und was jede Nacht dazu beitrug. Daran stellt man die Ziele ein
+function tatenverlauf(l) {
+  const m = l.filter(mitTaten); if (!m.length) return [];
+  return ['', `Taten in den Nächten ${m.map(n => n.nr).join(', ')}:`].concat(Fo.SCHEIBEN.map(id => { const n = m.find(n => n.neu.includes(id)), T = Fo.TATEN[id]; return `  ${Fo.name(id).padEnd(13)} ${T.text(T.ziel)} ${n ? `Gelungen in Nacht ${n.nr}` : (m[0].offen[id] || 0) >= T.ziel ? 'Schon vorher gelungen' : 'Noch offen'}. Je Nacht: ${m.map(n => wert(id, n.tat[id] || 0)).join(', ')}`; }));
 }
 const min = s => Math.floor(s / 60) + ':' + String(Math.round(s) % 60).padStart(2, '0');
 const anteile = o => { const g = Object.values(o).reduce((a, b) => a + b, 0) || 1; return Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${Math.round(v / g * 100)}%`).join(', '); };
@@ -44,7 +56,7 @@ function bericht(l, voll) {
   for (const n of l) {
     const s = n.erl, letzte = n.h.slice(-4).map(h => `${min(h[0])} ${h[1]} -${h[2]}`).join(' | '), sch = n.e.filter(e => e[1] === 'schrein da').length, geholt = n.e.filter(e => e[1] === 'schrein').length;
     aus.push(`Nacht ${n.nr} (${n.f}), Grad ${n.grad}, ${n.aus} nach ${min(n.t)}${n.ab ? ', Protokoll erst ab ' + min(n.ab) : ''}: Stufe ${n.stufe}, besiegt ${n.besiegt}, Anführer ${n.anf}, Gold ${n.gold}, läuft ${n.geht}%`);
-    if (n.offen) aus.push(`  Fenster:  ${n.offen === 'alles' ? 'alles offen (Testen)' : `vorher ${n.offen.join(' und ')} Scherben, diese Nacht ${n.sch}`}`);   // seit v1.0.118
+    if (n.offen === 'alles') aus.push('  Fenster:  alles offen (Testen)'); else if (mitTaten(n)) aus.push(...taten(n)); else if (Array.isArray(n.offen)) aus.push(`  Fenster:  vorher ${n.offen.join(' und ')} Scherben, diese Nacht ${n.sch}`);   // Scherben gab es von v1.0.118 bis v1.0.124
     // Bis v1.0.87 gingen Zauber von 1 bis 4 und Evolutionen von 4 bis 8, seitdem von 1 bis 5 und von 6 bis 10
     aus.push(`  Zauber${/^v1\.0\.\d+$/.test(n.f) && +n.f.slice(5) < 88 ? ' (alte Stufen)' : ''}: ` + Object.keys(n.rang).map(id => `${n.form[id]} R${n.rang[id]}${n.linse[id] ? ' [' + n.linse[id] + ']' : ''} ${n.scha[id] || 0} (${jeSekunde(n)[id]}/s)`).join(', '));
     if (n.regler) aus.push('  UMGESTELLT: ' + Regler.text(n.regler).join(', '));
@@ -68,7 +80,7 @@ function bericht(l, voll) {
   aus.push('', `Zusammen: ${l.length} Nächte, ${l.filter(n => n.aus === 'sieg').length} gewonnen, mittlere Dauer ${min(t[t.length >> 1] || 0)}`,
     `Wächter und Anführer zugleich: in ${l.filter(n => zugleich(n).length).length} Nächten. Ihr Anteil am erlittenen Schaden: ${Math.round(Object.entries(wovon).reduce((a, [q, x]) => a + (vonBossen(q) ? x : 0), 0) / Math.max(1, Object.values(wovon).reduce((a, x) => a + x, 0)) * 100)} %`, 'Erlitten: ' + anteile(wovon));
   aus.push('Gewählt von angeboten: ' + Object.keys(angeboten).sort((a, b) => (gewaehlt[b] || 0) / angeboten[b] - (gewaehlt[a] || 0) / angeboten[a]).map(id => `${id} ${gewaehlt[id] || 0}/${angeboten[id]}`).join(', '));
-  return aus.join('\n');
+  return aus.concat(tatenverlauf(l)).join('\n');
 }
 // Nur Einträge des Besitzers: In einem öffentlichen Projekt kann jeder etwas schreiben
 const vonGithub = () => JSON.parse(execFileSync('gh', ['api', `repos/${PROJEKT}/issues?state=open&per_page=100&creator=${PROJEKT.split('/')[0]}`], { encoding: 'utf8', maxBuffer: 5e7 })).map(i => i.body || '').join('\n');

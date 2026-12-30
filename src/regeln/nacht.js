@@ -26,7 +26,7 @@
       stufe: 1, erf: 0, offen: 0, truhen: 0, wahl: null, aus: '', mischen: 0, entdeckt: [],
       gegner: [], feind: [], funde: [], orte: [],
       regie: { naechste: 1, i: 0, phase: 0, los: '', schrein: 35, fenster: 0 }, endgegner: 0,   // phase: so viele sind überstanden, los: das zuletzt ausgeloste Ereignis
-      besiegt: 0, anfuehrer: 0, waechter: 0, steine: 0, scherben: 0, gold: 0, schadenNach: {}, erlitten: {}, letzter: '', W: null, ergebnis: null
+      besiegt: 0, anfuehrer: 0, waechter: 0, steine: 0, tat: Fortschritt.zaehler(), gold: 0, schadenNach: {}, erlitten: {}, letzter: '', W: null, ergebnis: null
     };
     werteNeu(stand);
     S.leben = S.W.leben; S.mischen = MISCHEN + S.W.mischen;
@@ -61,7 +61,7 @@
     S.schon = SCHONFRIST + W.schonfrist;
     if (Wirken.abfangen(S, ev)) return;
     menge = Linsen.ruestung(S, menge * (1 - W.schutz) * (S.segen.schutz ? 0.5 : 1), ev);
-    S.leben -= menge;
+    S.leben -= menge; S.tat.heil = 0;
     const l = S.erlitten[von] = S.erlitten[von] || { n: 0, summe: 0, max: 0 };
     l.n++; l.summe += menge; l.max = Math.max(l.max, menge); S.letzter = von;
     ev.push({ a: 'verletzt', n: Math.max(1, Math.round(menge)) });
@@ -148,12 +148,12 @@
       for (const f of S.funde) if (f.art === 'gold') S.gold += lohn(S, f.n);
     }
     S.funde = [];
-    P.gold += S.gold; const vorher = P.scherben.da.slice(), scherben = Fortschritt.zaehlt(P) ? S.scherben : 0, frei = Fortschritt.gutschreiben(P, scherben);
+    P.gold += S.gold; const vorher = Object.assign({}, P.taten), frei = Fortschritt.gutschreiben(P, S);
     P.bilanz.naechte++; for (const k of ['besiegt', 'waechter', 'steine']) P.bilanz[k] += S[k];
     P.bilanz.laengste = Math.max(P.bilanz.laengste, Math.floor(S.zeit / SCHRITTE));
     let neuerGrad = false;
     if (sieg) { P.bilanz.siege++; if (!P.alles && S.grad === P.freierGrad && P.freierGrad < Heldin.GRADE.length - 1) { P.freierGrad++; neuerGrad = true; } }
-    S.ergebnis = { sieg, neuerGrad, scherben, frei, vorher };   // frei: was die Scherben dieser Nacht freigeschaltet haben, vorher: wie viele je Bahn bis dahin steckten
+    S.ergebnis = { sieg, neuerGrad, frei, vorher };   // frei: was die Taten dieser Nacht freigeschaltet haben, vorher: wie weit sie bis dahin war
     if (ev) ev.push({ a: 'ende', sieg });
   }
   const aufgeben = stand => { if (stand.nacht && !stand.nacht.ergebnis) ende(stand, false, null); };
@@ -210,6 +210,7 @@
     }
     while (S.erf >= bedarf(S.stufe)) { S.erf -= bedarf(S.stufe); S.stufe++; S.offen++; }
     if (S.offen > 0) ev.push({ a: 'aufstieg' });
+    Fortschritt.messen(stand, ev);
     Karten.weiter(stand);
     return ev;
   }

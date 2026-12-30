@@ -6,8 +6,8 @@
   const MENGE = 440;                    // so viele Gegner stehen höchstens im Feld
   const minute = S => S.zeit / SCHRITTE / 60;
 
-  // Fünf Phasen: Jede bringt genau eine neue Art und dauert länger als die vorige. Der Anfang ist kurz, weil man ihn am häufigsten spielt. Eine überstandene Phase
-  // bringt eine Scherbe, siehe fortschritt.js. mischung: Gewicht jeder Art am Anfang und am Ende der Phase
+  // Fünf Phasen: Jede bringt genau eine neue Art und dauert länger als die vorige. Der Anfang ist kurz, weil man ihn am häufigsten spielt.
+  // mischung: Gewicht jeder Art am Anfang und am Ende der Phase
   const PHASEN = [
     { ab: 0, mischung: { daemon: [10, 10] } },
     { ab: 2, mischung: { fledermaus: [8, 8], daemon: [3, 3] } },
@@ -168,7 +168,7 @@
     const m = minute(S), R = S.regie, V = verlauf(m), W = S.W.gegner;
     if (S.gegner.some(e => e.waechter)) { V.hoechst *= WACHE.hoechst; V.neue *= WACHE.neue; }
     // Eine Phase ist überstanden. Der Glockenschlag dazu kommt aus der Oberfläche
-    while (R.phase < PHASEN.length && m >= phasenende(R.phase)) { R.phase++; S.scherben++; ev.push({ a: 'phase', n: R.phase }); }
+    while (R.phase < PHASEN.length && m >= phasenende(R.phase)) { R.phase++; ev.push({ a: 'phase', n: R.phase }); }
     const mehr = 1 + S.W.fluch;   // der Fluch lockt mehr an, außer Anführern und dem Endgegner
     if (R.ring) { R.ring.r -= W.gargoyle.zu * DT; if (R.ring.r <= RING.bis || laenge(S.x - R.ring.x, S.y - R.ring.y) > R.ring.r + 40) delete R.ring; }
     R.naechste -= DT;

@@ -57,7 +57,7 @@ test('Alter Spielstand: Hinweis auf den Neuanfang, Töne bleiben aus, danach nie
   const server = http.createServer((q, a) => { a.writeHead(q.url === '/' ? 200 : 204, { 'content-type': 'text/html; charset=utf-8' }); a.end(q.url === '/' ? seite : undefined); }); await new Promise(r => server.listen(0, '127.0.0.1', r));
   const s = await starten({ url: `http://127.0.0.1:${server.address().port}/`, stand: JSON.stringify({ version: 11, profil: { gold: 900, rucksack: [] }, nacht: null, optionen: { ton: false, zahlen: true } }) });
   try {
-    assert.match(await s.p.textContent('#blatt'), /Alles neu.*20 Minuten.*große Fenster.*von vorne/s); await s.tippen('#blatt [data-tat=zu] >> text=Verstanden'); assert.equal((await s.lesen(profil)).gold, 0); assert.equal(await s.lesen(() => Glutnacht.App.A.stand.optionen.ton), false);
+    assert.match(await s.p.textContent('#blatt'), /Alles neu.*20 Minuten.*großen Fenster.*von vorne/s); await s.tippen('#blatt [data-tat=zu] >> text=Verstanden'); assert.equal((await s.lesen(profil)).gold, 0); assert.equal(await s.lesen(() => Glutnacht.App.A.stand.optionen.ton), false);
     await s.p.reload(); await s.p.waitForFunction(() => globalThis.Glutnacht && Glutnacht.App && Glutnacht.Leinwand.bereit()); assert.equal(await s.p.locator('#blatt').isHidden(), true); assert.equal(await s.lesen(() => Glutnacht.App.A.stand.optionen.ton), false); assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); server.closeAllConnections(); server.close(); fs.rmSync(ordner, { recursive: true, force: true }); }
 });
@@ -113,7 +113,7 @@ for (const groesse of [IPHONE, { width: 375, height: 667 }]) test(`Darstellung b
     assert.deepEqual(f, [], name);
   };
   try {
-    for (const r of ['nacht', 'grossfenster', 'zauber', 'haendlerin', 'mehr']) { await tippen(`[data-tat="reiter:${r}"]`); await pruefen(r); }
+    for (const r of ['nacht', 'grossfenster', 'zauber', 'haendlerin', 'mehr']) { await tippen(`[data-tat="reiter:${r}"]`); await pruefen(r); if (r === 'grossfenster') for (const id of [...G.Fortschritt.SCHEIBEN, 'mond']) { await tippen(`[data-tat="scheibe:${id}"]`); await pruefen('scheibe ' + id); } }
     await tippen('[data-tat="unter:regeln"]'); await pruefen('regeln');
     for (const was of ['talente', 'neuanfang', 'umbau', 'unlesbar', 'nachtweg', 'berichte', 'loeschen', 'aufgeben']) { await lesen(`Glutnacht.App.A.blatt = { was: '${was}' }, Glutnacht.App.zeigen()`); await pruefen('blatt ' + was); } await tippen('.blatt [data-tat=zu]');
     for (const bekannt of [false, true]) { await lesen(`for (const w of Glutnacht.Zauber.EVOLISTE) Glutnacht.App.A.stand.profil.entdeckt[w] = ${bekannt}`); for (const id of [...G.Zauber.LISTE, ...G.Zauber.EVOLISTE, ...G.Linsen.LISTE]) { await lesen(`Glutnacht.App.A.reiter = 'zauber', Glutnacht.App.A.buch = '${G.Linsen.LINSEN[id] ? 'linsen' : 'zauber'}', Glutnacht.App.A['${G.Linsen.LINSEN[id] ? 'linse' : 'zauber'}'] = '${id}', Glutnacht.App.zeigen()`); await pruefen(id); } }

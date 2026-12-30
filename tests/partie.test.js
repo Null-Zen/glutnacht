@@ -1,9 +1,8 @@
 // Eine ganze Nacht mit dem Finger, vom ersten Start bis zurück ins Lager
 const test = require('node:test'), assert = require('node:assert/strict');
 const { starten } = require('./browser');
-const { G } = require('./hilfe');
 
-test('Erste Nacht komplett: gleich mit dem Feuerball hinein, wischen, Karten, Pause, Ende, eine Scherbe einsetzen, zweite Nacht', { timeout: 170000 }, async () => {
+test('Erste Nacht komplett: gleich mit dem Feuerball hinein, wischen, Karten, Pause, Ende, die erste Tat am großen Fenster, zweite Nacht', { timeout: 170000 }, async () => {
   const s = await starten(), { p, finger, tippen, lesen } = s;
   try {
     await tippen('[data-tat=los]'); assert.deepEqual(await lesen(() => [Glutnacht.App.A.fenster, Glutnacht.App.A.stand.nacht.raenge]), [null, { feuerball: 1 }], 'die erste Nacht fragt nichts');
@@ -43,19 +42,19 @@ test('Erste Nacht komplett: gleich mit dem Feuerball hinein, wischen, Karten, Pa
       // Blindes Wischen endet manchmal sehr früh und findet nicht immer Gold. Bis zur vierten Karte bleibt sie darum gesund
       // und hat etwas Gold, danach gilt es.
       if (!geladen) await lesen(() => { const N = Glutnacht.App.A.stand.nacht; N.leben = N.W.leben; N.schon = 6; N.gold = Math.max(N.gold, 5); });
-      // Eine Phase soll sie überstehen, sonst gäbe es keine Scherbe
-      else await lesen(() => { const N = Glutnacht.App.A.stand.nacht; if (!N.scherben) { N.leben = N.W.leben; N.schon = 6; } });   // geschützt: mit zehnfachem Tempo fiele sie zwischen zwei Blicken
+      // Die erste Tat soll ihr gelingen: drei Minuten
+      else await lesen(() => { const N = Glutnacht.App.A.stand.nacht; if (!N.tat.getan.length) { N.leben = N.W.leben; N.schon = 6; } });   // geschützt: mit zehnfachem Tempo fiele sie zwischen zwei Blicken
       w += 0.9; await finger.wischen(214, 640, 214 + Math.cos(w) * 130, 640 + Math.sin(w) * 130, 160);
     }
     assert.ok(karten >= 3, 'Karten: ' + karten); assert.ok(geladen);
     assert.ok(await lesen(() => Glutnacht.App.A.stand.nacht.besiegt) > 20);
     await p.waitForTimeout(400); await tippen('[data-tat=abschluss]'); assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht), null);
     const P = await lesen(() => Glutnacht.App.A.stand.profil); assert.equal(P.bilanz.naechte, 1); assert.ok(P.gold >= 5, 'Gold ' + P.gold); 
-    // Mit Scherben geht es gleich zum großen Fenster. Die erste steckt schon darin und bringt die Frostwelle, danach wählt man, woran es weitergeht
-    assert.equal(P.scherben.da[0], 1); assert.equal(await lesen(() => Glutnacht.Fortschritt.istOffen(Glutnacht.App.A.stand.profil, 'frostwelle')), true, 'die erste Scherbe bringt die Frostwelle'); assert.match(await p.textContent('#lager .lage'), /Woran baust du/); assert.match(await p.textContent('#lager .scheibe'), /Frostwelle.*frei/s);
-    const bahn = await lesen(() => Glutnacht.Fortschritt.waehlbar(Glutnacht.App.A.stand.profil)); assert.deepEqual(bahn, [0, 1]); const neben = G.Fortschritt.FENSTER[1][0][0]; await tippen(`.gross [data-tat="scheibe:${neben}"]`); await tippen('[data-tat="bauen:1"]'); assert.deepEqual(await lesen(() => [Glutnacht.App.A.stand.profil.scherben.bahn, Glutnacht.App.A.stand.profil.scherben.hand]), [1, 0]); assert.match(await p.textContent('#lager .scheibe'), /Daran baust du gerade/);
+    // Mit einer gelungenen Tat geht es gleich zum großen Fenster, dort steht, was sie gebracht hat. Jede andere Scheibe zeigt ihre Tat und wie weit man ist
+    assert.equal(await lesen(() => Glutnacht.Fortschritt.istOffen(Glutnacht.App.A.stand.profil, 'frostwelle')), true, 'drei Minuten bringen die Frostwelle'); assert.match(await p.textContent('#lager .lage'), /[1-9] von 10/); assert.match(await p.textContent('#lager .scheibe'), /Überstehe 3 Minuten.*Geschafft.*Frostwelle.*frei/s); assert.ok(await p.locator('.gross .neu').count() >= 3, 'das Neue leuchtet auf');
+    await tippen('.gross [data-tat="scheibe:kettenblitz"]'); assert.match(await p.textContent('#lager .scheibe'), /Besiege insgesamt 3\.000 Gegner.*Bisher [\d.]+ von 3\.000.*Kettenblitz/s); assert.equal(await p.locator('.gross .neu').count(), 0, 'nur einmal'); await tippen('.gross [data-tat="scheibe:risslinse"]'); assert.match(await p.textContent('#lager .scheibe'), /Bestwert \d:\d\d von 2:00, zählt ab Minute 5/); await tippen('.gross [data-tat="scheibe:mond"]'); assert.match(await p.textContent('#lager .scheibe'), /Besiege den Endgegner.*Mitternacht/s);
     // Die zweite Nacht lässt wählen, auch das Neue
-    await tippen('[data-tat="reiter:nacht"]'); assert.match(await p.textContent('#lager .stufe'), /Nacht 2/); await tippen('[data-tat=los]'); await p.waitForSelector('[data-tat="beginn:frostwelle"]'); assert.ok(await p.locator('.karte').count() >= 5); await tippen('[data-tat="beginn:frostwelle"]'); assert.deepEqual(await lesen(() => Glutnacht.App.A.stand.nacht.raenge), { frostwelle: 1 });
+    await tippen('[data-tat="reiter:nacht"]'); assert.match(await p.textContent('#lager .stufe'), /Nacht 2/); await lesen(() => { document.querySelector('#h-taten').innerHTML = '<div>noch aus der ersten Nacht</div>'; }); await tippen('[data-tat=los]'); await p.waitForSelector('[data-tat="beginn:frostwelle"]'); assert.ok(await p.locator('.karte').count() >= 5); await tippen('[data-tat="beginn:frostwelle"]'); assert.deepEqual(await lesen(() => Glutnacht.App.A.stand.nacht.raenge), { frostwelle: 1 }); assert.equal(await p.locator('#h-taten div').count(), 0, 'was am Ende der letzten Nacht aufleuchtete, kommt nicht wieder');
     assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });

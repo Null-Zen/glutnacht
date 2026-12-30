@@ -1,4 +1,4 @@
-// Die Zauberin zwischen den Nächten: Gold, Talente, entdeckte Evolutionen, Scherben, offene Level. Und was sie dadurch kann.
+// Die Zauberin zwischen den Nächten: Gold, Talente, entdeckte Evolutionen, Taten, offene Level. Und was sie dadurch kann.
 (function (G) {
   'use strict';
   const { TALENTE, LISTE } = G.Talente;
@@ -10,10 +10,10 @@
     { id: 2, name: 'Schwarznacht', leben: 2.35, schaden: 1.85, lohn: 2.4, plaetze: 6 }
   ];
 
-  // entdeckt: Evolutionen, die sie schon einmal gewählt hat. geschenkt: Goldwert der Talente, die sie zum Testen umsonst bekam. scherben: siehe fortschritt.js. bilanz: über alle Nächte
+  // entdeckt: Evolutionen, die sie schon einmal gewählt hat. geschenkt: Goldwert der Talente, die sie zum Testen umsonst bekam. taten: siehe fortschritt.js. bilanz: über alle Nächte
   // alles: der Stand zum Testen, in dem nichts verschlossen ist, siehe tauschen in stand.js. Nur dort gelten auch die übrigen Schalter zum Testen, sonst verfälschten sie den echten Fortschritt
   const neu = (seed, alles) => ({
-    zufall: seed | 0, alles: !!alles, gold: 0, talente: {}, geschenkt: 0, entdeckt: {}, beginn: '', grad: 0, freierGrad: 0, scherben: G.Fortschritt.neu(),
+    zufall: seed | 0, alles: !!alles, gold: 0, talente: {}, geschenkt: 0, entdeckt: {}, beginn: '', grad: 0, freierGrad: 0, taten: G.Fortschritt.neu(),
     bilanz: { naechte: 0, siege: 0, besiegt: 0, laengste: 0, waechter: 0, steine: 0 }
   });
   const gradOffen = (P, g) => P.alles || g <= P.freierGrad;
