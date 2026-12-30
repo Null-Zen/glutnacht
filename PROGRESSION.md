@@ -165,6 +165,15 @@ Es gibt keine Statistik der ersten Durchläufe. Belegt sind einzelne Berichte vo
   Halls of Torment nach 6 ([Steam](https://steamcommunity.com/app/2218750/discussions/0/3807284068740396645/)), Megabonk nach 18 ([Steam](https://steamcommunity.com/app/3405340/discussions/0/600791574125872385/)). Einzelne schaffen es überall beim ersten Versuch.
 - **Lehre aus Death Must Die:** Die erste Fassung war vielen zu hart und wurde entschärft, danach fanden andere sie zu leicht. Lieber etwas zu hart beginnen und nach echten Nächten nachstellen.
 
+## Fragen an den Nutzer nach den ersten Nächten
+
+Er möchte daran erinnert werden, sobald er ein paar Nächte in Level 1 gespielt hat. Also bei der nächsten Auswertung stellen, danach diesen Abschnitt durch die Antworten ersetzen.
+
+- Wo wurde es langweilig, wo unfair?
+- Hattest du nach dem Scheitern Lust auf die nächste Nacht?
+- Haben sich die Scherben und das große Fenster wie eine Belohnung angefühlt?
+- Hat dir am Anfang Abwechslung gefehlt, und wenn ja, ab welcher Nacht? (Die wichtigste: Danach entscheidet sich, ob Level 1 eine neue Mechanik braucht.)
+
 ## Messungen
 
 Drei Hände (`hand` in `src/ki/spieler.js`): **gewohnt** entscheidet alle 0,33 Sekunden neu, **geübt** alle 0,2 Sekunden, **fehlerfrei** in jedem Schritt. Geeicht an den 19 Nächten, die der Nutzer bis Fassung 1.0.84 gesendet hat: Im Mittel hielt er 6,5 Minuten durch,

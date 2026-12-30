@@ -263,7 +263,8 @@ Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen
   - Unter „Mehr“: „Alle Evolutionen entdeckt“ zeigt alle im Zauberbuch und auf den Karten (`kennt` in `src/regeln/heldin.js`). Was man wirklich entdeckt hat, läuft unberührt mit.
   - Unter „Mehr“: „Linsen frei wählen“ legt in Truhen jede Linse für jeden wachen Zauber hin (`freieTruhe` in `src/regeln/karten.js`). Sonst bleiben es drei zufällige Karten.
   - Bei der Händlerin: „Talente gratis“. `geschenkt` merkt sich ihren Goldwert, Zurücksetzen gibt nur bezahltes Gold wieder.
-- **Seite „Zauber“ (vom Nutzer):** Oben zwei Felder, links Zauber, rechts Linsen, jedes mit eigener Seite. Die Seiten im Lager beginnen weiter oben als das Spielfeld, damit der Platz genutzt wird.
+- **Seite „Zauber“ (vom Nutzer):** Oben zwei Felder, links Zauber, rechts Linsen, jedes mit eigener Seite. Die Seiten im Lager nutzen den Platz bis oben, beginnen aber
+  auf dem Home-Bildschirm erst unter der Unschärfe, die iOS dort zeichnet (`--lager` in `src/stil/spiel.css`): Auf dem iPhone 13 Pro Max ist erst ab Punkt 82 alles scharf. Im Browser sieht man sie nicht, darum bei jeder neuen Seite nachrechnen.
 - **Anzeige in der Nacht (vom Nutzer):** Oben stehen die Aufstiege als bloße Zahl vor dem Glutbalken, darunter die wachen Zauber (`leiste` in `src/oberflaeche/masken.js`)
   mit fünf Kästchen für die Stufe, die sich nach der Evolution noch einmal in Gold füllen, daneben Zeit und Gold. Die Besiegten zählt erst der Endbildschirm.
 - Zum Spiel gehört eine **Regelübersicht**. Ändern sich Regeln, ändert sie sich mit.
@@ -293,6 +294,6 @@ Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen
 - `npm run bauen` – baut nach `dist/`
 - `npm run symbole` – malt die App-Symbole aus dem SVG neu (braucht Playwright)
 - `npm run balance` – spielt Laufbahnen in Level 1 ab der ersten Nacht und zeigt, wann der Endgegner erreicht und besiegt wird. `geuebt`, `gewohnt` oder `fehlerfrei` stellt ein, wie gut die Hand ist, `alles` öffnet alles
-- `node werkzeuge/auswertung.js [Datei] [--voll]` (steht dort ein HINWEIS, dass Wächter und Anführer zugleich da waren, dem Nutzer immer sagen) – liest die gesendeten Auswertungen von GitHub oder aus einer Datei
+- `node werkzeuge/auswertung.js [Datei] [--voll]` (nach den ersten Nächten in Level 1 dem Nutzer die Fragen aus `PROGRESSION.md` stellen; steht dort ein HINWEIS, dass Wächter und Anführer zugleich da waren, dem Nutzer immer sagen) – liest die gesendeten Auswertungen von GitHub oder aus einer Datei
 - `node werkzeuge/probe.js [Stufe] [Ab Minute]` – misst jede Gestalt der Zauber einzeln
 - `node werkzeuge/stellung.js [Stufe] [Nächte] [Zauber …]` – misst, was es bringt, sich hinzustellen
