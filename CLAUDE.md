@@ -22,7 +22,8 @@
 - **Arten zu wirken (vom Nutzer):** Eingeordnet wird nach einer einzigen Frage: Was bestimmt, wo ein Zauber trifft?
   - **Sucht Gegner:** die Gegner. Zielt auf den nächsten oder den stärksten.
     Feuerball, Sternenfall, Phönixschwarm, Kettenblitz, Donnerkeil, Weihwasser, Geysire, Klingensturm.
-  - **In Laufrichtung:** der Weg der Zauberin. Der erste Einsatz geht nach vorn, der nächste darf nach hinten gehen (vom Nutzer). Hat ein Einsatz
+  - **In Laufrichtung:** der Weg der Zauberin. Jeder Einsatz geht nach vorn und wechselt nie zusätzlich von Mal zu Mal die Seite (vom Nutzer, 30.12.2026,
+    vorher durfte der nächste nach hinten gehen): Ändern Laufrichtung und Abwechseln zugleich das Ziel, ist kein Muster mehr zu erkennen. Hat ein Einsatz
     mehrere Geschosse, dürfen sie zugleich nach vorn und hinten gehen. Steht sie, gilt die letzte Richtung.
     Keine Richtung ist frei wählbar (vom Nutzer): Die Laufrichtung zählt nur in Schritten von 45 Grad (`vorn`). Bei der Geisterklinge bestimmt sie nur, ob zuerst rechts oder links
     geschlagen wird (vom Nutzer), beim Laufen nach oben oder unten bleibt die letzte Seite. Auf Stufe 1 schlägt ihre einzelne Klinge immer nur zu dieser Seite, erst ab Stufe 2 kommt die andere dazu (vom Nutzer, 30.12.2026).
@@ -216,7 +217,7 @@
     Peitsche in Vampire Survivors, aus der da zwei werden.
   - Stufe 1 zeigt so wenig wie möglich (vom Nutzer): eine Sonne, ein Strahl, eine Woge, eine Wolke mit wenigen Blitzen, vier Splitter, ein Kettenblitz für zwei Gegner. Bis Stufe 5 wächst
     der Zauber sichtbar. Ausgleichen soll das zuerst der Schaden, die Fläche nur, wenn es nicht reicht. Was nur in eine Richtung wirkt, muss dabei von selbst
-    reihum gehen oder die Seite wechseln, sonst trifft es auf der Flucht nichts. Ausnahme (vom Nutzer): die Geisterklinge auf Stufe 1.
+    reihum gehen oder die Seite wechseln, sonst trifft es auf der Flucht nichts. Ausnahme (vom Nutzer): Was der Laufrichtung folgt, bleibt auch einzeln bei ihr, so Geisterklinge und Flutwelle auf Stufe 1.
   - Stufe 10 ist das Ziel, auf das man hinarbeitet. Sie bringt nie nur Schaden.
 - Keine Stufe, keine Linse und kein Talent darf wirkungslos sein.
 - **Talente** sind das einzige, was dauerhaft stärker macht: passiv, für Gold, jedes für sich, jederzeit kostenlos

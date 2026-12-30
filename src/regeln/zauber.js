@@ -77,7 +77,7 @@
       zeilen: w => [[je('walze'), f0(w.schaden)], ['Walzen', w.anzahl], ['Größe', f0(w.radius)], ['Rollt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     flutwelle: {
-      name: 'Flutwelle', element: 'wasser', art: 'bahn', text: 'Breite Wogen rollen vor dir und hinter dir los und schwemmen Gegner fort. Ab drei schließen sie sich zum Ring um dich.',
+      name: 'Flutwelle', element: 'wasser', art: 'bahn', text: 'Eine breite Woge rollt vor dir los und schwemmt Gegner fort, eine zweite hinter dir. Ab drei schließen sie sich zum Ring um dich.',
       werte: zauber({ schaden: 38, takt: 3.3, anzahl: 1, radius: 74, dauer: 1.1, weihe: 1.5 }, { anzahl: 1, takt: -0.3 }, { radius: 14, dauer: 0.2, takt: -0.1 }, { anzahl: 1 }, { schaden: 8, takt: -0.2 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Wogen', w.anzahl], ['Breite', f0(w.radius * 2)], ['Rollt', s(w.dauer)], ['Alle', s(w.takt)]]
     },

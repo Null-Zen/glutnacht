@@ -339,9 +339,11 @@ test('Leuchtfeuer: Wie an einem Leuchtturm stehen sich immer zwei Lichtkegel geg
   assert.deepEqual([oben, unten, nah, daneben, aussen], [true, true, true, false, true], 'bis zum Rand, innen schmal und außen breit');
 });
 test('Flutwelle: schwemmt Gegner fort', () => { const s = feld('flutwelle', { gegner: [[90, 0, leicht]] }); lauf(s, 1.5); assert.ok(s.nacht.gegner[0].x > 200, 'weit weg: ' + s.nacht.gegner[0].x); });
-test('Flutwelle: Eine einzelne Woge rollt abwechselnd vor und hinter ihr los, zwei rollen immer nach beiden Seiten', () => {
-  const seiten = rang => { const s = feld('flutwelle', { rang, gegner: [[2000, 0]] }), da = new Set(), l = []; lauf(s, 13, S => { const neu = S.wirkungen.filter(p => p.art === 'flut' && !da.has(p)); if (neu.length) l.push(neu.map(p => { da.add(p); return Math.sign(p.vx); })); }); return l.slice(0, 4); };
-  const eine = seiten(1); assert.deepEqual(eine, [eine[0], [-eine[0][0]], eine[0], [-eine[0][0]]]); for (const l of seiten(2)) assert.deepEqual(l.sort(), [-1, 1]);
+test('Laufrichtung: Was ihr folgt, wechselt nie zusätzlich von Einsatz zu Einsatz die Seite. Eine einzelne Woge oder Klinge geht immer dorthin, wohin sie läuft', () => {
+  const wohin = (form, rang, art, [x, y]) => { const s = feld(form, { rang, gegner: [[2000, 0]] }), S = s.nacht, da = new Set(), l = []; S.takt[Zb.grundzauber(form)] = 0.3; for (let i = 0; i < 30 * 20 && l.length < 5; i++) { N.schritt(s, { x, y }); const neu = S.wirkungen.filter(p => p.art === art && p.los !== false && !da.has(p)); if (neu.length) l.push(neu.map(p => { da.add(p); const r = p.vx == null ? p.w : Math.atan2(p.vy, p.vx); return (Math.round(r / (Math.PI / 4)) + 16) % 8; }).join()); } return l; };
+  for (let k = 0; k < 8; k++) { const r = k * Math.PI / 4, weg = [Math.cos(r), Math.sin(r)]; assert.deepEqual(wohin('flutwelle', 1, 'flut', weg), Array(5).fill(String(k)), 'eine Woge ' + k); assert.deepEqual(wohin('flutwelle', 2, 'flut', weg), Array(5).fill(`${k},${(k + 4) % 8}`), 'zwei Wogen ' + k); }
+  for (const x of [1, -1]) assert.deepEqual(wohin('geisterklinge', 1, 'hieb', [x, 0]), Array(5).fill(x > 0 ? '0' : '4'));
+  for (const [form, art] of [['tsunami', 'flut'], ['sturmflut', 'flut'], ['polarlicht', 'polar']]) { const l = wohin(form, 6, art, [0, 1]); assert.equal(l.length, 5, form); if (werte(feld(form, { rang: 6 })).anzahl < 3) assert.equal(new Set(l).size, 1, form + ' ' + l); }
 });
 test('Prisma und Leuchtfeuer: Der Strahl steht still, geht mit ihr und springt bei jedem Schlag weiter, das Prisma eine Stunde, das Leuchtfeuer 45 Grad', () => {
   for (const [form, sprung] of [['prisma', 1], ['leuchtfeuer', 1.5]]) {

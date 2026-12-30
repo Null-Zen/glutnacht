@@ -193,9 +193,8 @@
       const orte = ziele(S, id, w.anzahl, w.radius, 380); if (!orte.length) return false;
       orte.forEach((e, i) => { dazu(S, 'geysir', id, { x: e.x, y: e.y, rest: SPALT + 0.6, dauer: SPALT + 0.6, warte: i * 0.12, los: false }); });
     },
-    flutwelle(S, w, id, ev) {   // Eine einzelne Woge rollt abwechselnd vor ihr und hinter ihr los, sonst träfe sie auf der Flucht nie
-      const dreh = w.anzahl === 1 && (S.folge[id] || 0) % 2 ? Math.PI : 0;
-      wogen(S, w, id, a => { const r = a + dreh; dazu(S, 'flut', id, { vx: Math.cos(r) * WOGE, vy: Math.sin(r) * WOGE, rest: w.dauer, dauer: w.dauer, traf: [], keil: keil(w.anzahl) }); });
+    flutwelle(S, w, id, ev) {   // Eine einzelne Woge rollt immer dorthin, wohin sie läuft (vom Nutzer)
+      wogen(S, w, id, r => { dazu(S, 'flut', id, { vx: Math.cos(r) * WOGE, vy: Math.sin(r) * WOGE, rest: w.dauer, dauer: w.dauer, traf: [], keil: keil(w.anzahl) }); });
       ev.push({ a: 'flut' });
     },
     sturmflut(S, w, id, ev) {   // je zwei laufen quer zu ihrem Weg aufeinander zu, nie auf die Zauberin
