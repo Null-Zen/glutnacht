@@ -66,7 +66,7 @@
       zeilen: w => [[je('becken'), f0(w.schaden)], ['Fläschchen', w.anzahl], ['Umkreis', f0(w.radius)], ['Bleibt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     geisterklinge: {
-      name: 'Geisterklinge', element: 'klinge', art: 'bahn', text: 'Ein Schwert schlägt im Bogen zu der Seite, zu der du läufst, ab Stufe 2 danach zur anderen. Reif schließen die Hiebe den Kreis.',
+      name: 'Geisterklinge', element: 'klinge', art: 'bahn', text: 'Ein Schwert schlägt im Bogen dorthin, wohin du läufst, ab Stufe 2 ein zweites hinter dich. Reif schließen die Hiebe den Kreis.',
       werte: zauber({ schaden: 54, takt: 1.3, anzahl: 1, radius: 106, bogen: 120, stoss: 18 }, { anzahl: 1, takt: -0.1 }, { radius: 26, bogen: 30 }, { schaden: 20, radius: 10, takt: -0.1 }, { schaden: 24, radius: 8, bogen: 30 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Klingen', w.anzahl], ['Reichweite', f0(w.radius)], ['Bogen je Klinge', f0(w.bogen) + '°'], ['Alle', s(w.takt)]]
     },

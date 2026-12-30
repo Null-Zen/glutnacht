@@ -25,8 +25,8 @@
   - **In Laufrichtung:** der Weg der Zauberin. Jeder Einsatz geht nach vorn und wechselt nie zusätzlich von Mal zu Mal die Seite (vom Nutzer, 30.12.2026,
     vorher durfte der nächste nach hinten gehen): Ändern Laufrichtung und Abwechseln zugleich das Ziel, ist kein Muster mehr zu erkennen. Hat ein Einsatz
     mehrere Geschosse, dürfen sie zugleich nach vorn und hinten gehen. Steht sie, gilt die letzte Richtung.
-    Keine Richtung ist frei wählbar (vom Nutzer): Die Laufrichtung zählt nur in Schritten von 45 Grad (`vorn`). Bei der Geisterklinge bestimmt sie nur, ob zuerst rechts oder links
-    geschlagen wird (vom Nutzer), beim Laufen nach oben oder unten bleibt die letzte Seite. Auf Stufe 1 schlägt ihre einzelne Klinge immer nur zu dieser Seite, erst ab Stufe 2 kommt die andere dazu (vom Nutzer, 30.12.2026).
+    Keine Richtung ist frei wählbar (vom Nutzer): Die Laufrichtung zählt nur in Schritten von 45 Grad (`vorn`). Das gilt auch für die Geisterklinge (vom Nutzer, 30.12.2026, zum Ausprobieren,
+    vorher nur rechts oder links): Die erste Klinge schlägt in Laufrichtung, ab Stufe 2 die zweite gegenüber.
     Flutwelle, Tsunami, Sturmflut, Polarlicht, Geisterklinge. Die Wogen folgen ihr nur zu zweit oder einzeln. Ab drei schließen sie sich zum Ring und gehen reihum im Sprung, die erste nach oben (vom Nutzer).
   - **Feste Bahn:** ein fester Ablauf, egal wohin sie läuft und wo Gegner stehen. Zwei Formen:
     - Reihum: jeder Einsatz rückt im Uhrzeigersinn weiter (Muster siehe „Vorhersehbar“). Feuerwalze, Feuersturm, Sonnenuhr, Prisma, Leuchtfeuer, Mondsichel, Mondsplitter.
