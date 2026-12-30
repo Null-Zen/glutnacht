@@ -95,7 +95,7 @@
       Zu sehen ist nur ein Winkel über ihnen, in der Farbe des Elements oder bunt. Mit nur einem Element bringt Vielfalt nichts, das ist gewollt (vom Nutzer). Die Karte listet nicht auf, welche Zauber stärker werden (vom Nutzer).
       Sie ersetzen Katalyse und Essenz, deren Farbpunkte zu unruhig waren (Code in Fassung 1.0.116).
   - Die Zeitlinse ist vorerst heraus (vom Nutzer, 30.12.2026), der Code steht in Fassung 1.0.115. Gemessen: Nur langsamere Gegner brachten kaum Schaden. Als Blase um die Zauberin (Umkreis 170, 3 s alle 5 s) hielt sie ein Viertel des Schadens ab.
-  - Geplant (vom Nutzer): später eine Progression, mit der man sich Linsen verdient. Bis dahin sind alle offen.
+  - Geplant (vom Nutzer): später eine Progression, mit der man sich Linsen verdient. Bis dahin sind alle offen. Der Fahrplan steht als Entwurf in `PROGRESSION.md`.
 - **Ein Linsenplatz je Zauber**, nur für diese Nacht. Jede passt in jeden Zauber, eine neue ersetzt die alte. Entwickelt er sich,
   bleibt sie darin. In der Testphase liegen alle von Anfang an in Truhen (vom Nutzer). Später verdient man sich manche durch Taten (`ab`), nie für Gold.
 - **Keine Linse darf zur Pflichtwahl werden (vom Nutzer).** Bei jeder neuen oder geänderten Linse über alle Zauber und Stufen vergleichen.
