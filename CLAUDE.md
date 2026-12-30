@@ -245,8 +245,9 @@ Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen
   Der Standard steht in `src/regeln/regie.js`, alle Regeln lesen die Werte aus `S.W.gegner`. Der Spielstand merkt sich nur Abweichungen. Sie stehen
   im Bericht auf GitHub (`regler`) und am Ende der Nacht. Ein Tipp ohne Rückfrage setzt alles auf Standard. Ein neuer Wert für Gegner bekommt
   eine Zeile in `ZEILEN`, ein Test prüft, dass jeder Regler etwas bewirkt. Wer Werte misst oder abstimmt, geht immer vom Standard aus.
-- **Schalter zum Testen (vom Nutzer, nur solange das Spiel entsteht):** Vor der fertigen Fassung kommen beide wieder heraus.
+- **Schalter zum Testen (vom Nutzer, nur solange das Spiel entsteht):** Vor der fertigen Fassung kommen alle wieder heraus.
   - Unter „Mehr“: „Alle Evolutionen entdeckt“ zeigt alle im Zauberbuch und auf den Karten (`kennt` in `src/regeln/heldin.js`). Was man wirklich entdeckt hat, läuft unberührt mit.
+  - Unter „Mehr“: „Linsen frei wählen“ legt in Truhen jede Linse für jeden wachen Zauber hin (`freieTruhe` in `src/regeln/karten.js`). Sonst bleiben es drei zufällige Karten.
   - Bei der Händlerin: „Talente gratis“. `geschenkt` merkt sich ihren Goldwert, Zurücksetzen gibt nur bezahltes Gold wieder.
 - **Seite „Zauber“ (vom Nutzer):** Oben zwei Felder, links Zauber, rechts Linsen, jedes mit eigener Seite. Die Seiten im Lager beginnen weiter oben als das Spielfeld, damit der Platz genutzt wird.
 - **Anzeige in der Nacht (vom Nutzer):** Oben stehen die Aufstiege als bloße Zahl vor dem Glutbalken, darunter die wachen Zauber (`leiste` in `src/oberflaeche/masken.js`)

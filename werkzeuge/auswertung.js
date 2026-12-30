@@ -61,7 +61,7 @@ function bericht(l, voll) {
       aus.push('  Karten:   ' + n.k.map(k => `${min(k[0])}${k[1]} ${k[2].map((c, i) => i === k[3] ? '[' + c + ']' : c).join('/')}${k[3] < 0 ? ' gemischt' : ''}`).join('; '), '  Treffer:  ' + n.h.map(h => `${min(h[0])} ${h[1]} -${h[2]} (${h[3]}%)`).join('; '), '  Ereignisse: ' + n.e.map(e => min(e[0]) + ' ' + e.slice(1).join(' ')).join('; '));
     }
     for (const q in s) wovon[q] = (wovon[q] || 0) + s[q][1];
-    for (const k of n.k) if (k[3] >= 0) k[2].forEach((c, i) => { const id = c.split(':')[0]; angeboten[id] = (angeboten[id] || 0) + 1; if (i === k[3]) gewaehlt[id] = (gewaehlt[id] || 0) + 1; });
+    for (const k of n.k) if (k[3] >= 0 && k[1] !== 'w') k[2].forEach((c, i) => { const id = c.split(':')[0]; angeboten[id] = (angeboten[id] || 0) + 1; if (i === k[3]) gewaehlt[id] = (gewaehlt[id] || 0) + 1; });
   }
   const t = l.map(n => n.t).sort((a, b) => a - b);
   aus.push('', `Zusammen: ${l.length} Nächte, ${l.filter(n => n.aus === 'sieg').length} gewonnen, mittlere Dauer ${min(t[t.length >> 1] || 0)}`,

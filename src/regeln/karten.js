@@ -47,13 +47,16 @@
   }
   // Truhe: drei verschiedene Linsen, am ehesten für Zauber, die noch keine haben. Haben alle eine, liegt eine Gabe dabei. Eine neue ersetzt die alte
   function truheLegenKarten(stand, alt = []) {
-    const S = stand.nacht, wahl = []; let l = wach(S).flatMap(id => Linsen.offen(stand.profil).filter(x => S.linse[id] !== x).map(x => x + ':' + id)); const n = wach(S).every(id => S.linse[id]) ? 2 : 3;
+    const S = stand.nacht, wahl = []; let l = wach(S).flatMap(id => Linsen.offen(stand.profil).filter(x => S.linse[id] !== x).map(x => x + ':' + id)); const alle = wach(S).every(id => S.linse[id]), n = alle ? 2 : 3;
+    if (stand.optionen.linsenwahl) { S.wahl = alle ? l.concat(GABEN[0]) : l; S.aus = 'truhe'; S.phase = 'karten'; return; }   // zum Testen: jede Linse für jeden Zauber
     while (wahl.length < n && l.length) {
       ziehen(S, l, wahl, alt, k => S.linse[k.split(':')[1]] ? 1 : 5);
       const [linse, id] = wahl[wahl.length - 1].split(':'), andere = l.filter(k => k.split(':')[0] !== linse), noch = andere.filter(k => k.split(':')[1] !== id); l = noch.length ? noch : andere;
     }
     auslegen(S, wahl, 'truhe', true);
   }
+  // Liegt gerade alles da, statt weniger Karten? Gilt, bis gewählt ist, auch wenn der Schalter inzwischen aus ist
+  const freieTruhe = S => S.aus === 'truhe' && S.wahl.length > 4;
   // Fenster: beide Evolutionen eines reifen Zaubers, dazu eine eines zweiten, wenn es einen gibt
   function fensterLegenKarten(stand, alt = []) {
     const S = stand.nacht, reif = Regie.reif(S), wahl = [], neu = e => Heldin.kennt(stand, e) ? 1 : 2, l = reif.flatMap(id => ZAUBER[id].evolutionen);
@@ -109,5 +112,5 @@
     return true;
   }
 
-  G.Karten = { GABEN, AUS, karteLesen, wach, plaetze, platzFrei, beginnrang, grenze, form, zauberwerte, amFenster, staerkbar, weckbar, aufstiegLegen, truheLegenKarten, fensterLegenKarten, weiter, mitKarte, vorschau, waehlen, andereKarten, mischen };
+  G.Karten = { GABEN, AUS, karteLesen, wach, plaetze, platzFrei, beginnrang, grenze, form, zauberwerte, amFenster, staerkbar, weckbar, aufstiegLegen, truheLegenKarten, freieTruhe, fensterLegenKarten, weiter, mitKarte, vorschau, waehlen, andereKarten, mischen };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

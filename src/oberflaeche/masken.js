@@ -80,9 +80,10 @@
     const feld = (id, name, klein) => `<button data-tat="buch:${id}"${seite === id ? ' aria-current="page"' : ''}><b>${name}</b><small>${klein}</small></button>`;
     return `<header class="kopf felder">${feld('zauber', 'Zauber', `${EVOLISTE.filter(e => H.kennt(stand, e)).length} von ${EVOLISTE.length} Evolutionen`)}${feld('linsen', 'Linsen', `${Ln.offen(stand.profil).length} von ${Ln.LISTE.length} in Truhen`)}</header>`;
   }
+  const linsenraster = (frei, wahl, g) => `<div class="linsen">${Ln.LISTE.map(l => `<button class="linse" data-tat="zauber:${l}"${wahl === l ? ' aria-pressed="true"' : ''} aria-label="${LINSEN[l].name}${frei.includes(l) ? '' : ', noch verschlossen'}">${medaillon(l, g, !frei.includes(l))}<span>${LINSEN[l].name}</span></button>`).join('')}</div>`;
   function linsenseite(stand, A) {
     const P = stand.profil, frei = Ln.offen(P), wahl = LINSEN[A.linse] ? A.linse : Ln.LISTE[0];
-    return `${buchkopf(stand, 'linsen')}<div class="linsen">${Ln.LISTE.map(l => `<button class="linse" data-tat="zauber:${l}"${wahl === l ? ' aria-pressed="true"' : ''} aria-label="${LINSEN[l].name}${frei.includes(l) ? '' : ', noch verschlossen'}">${medaillon(l, 52, !frei.includes(l))}<span>${LINSEN[l].name}</span></button>`).join('')}</div>${linseninfo(P, wahl)}`;
+    return `${buchkopf(stand, 'linsen')}${linsenraster(frei, wahl, 52)}${linseninfo(P, wahl)}`;
   }
   function zauber(stand, A) {
     if (A.buch === 'linsen') return linsenseite(stand, A);
@@ -165,7 +166,7 @@
     if (A.unter.startsWith('gegner')) return gegnerSeiten(stand, A.unter);
     return `<header class="kopf"><h2>Mehr</h2></header><div class="rollen">${knopf('unter:regeln', 'Regeln nachlesen', 'glut')}
       <h3>Einstellungen</h3>${schalter(o, 'ton', 'Töne')}${schalter(o, 'zahlen', 'Schadenszahlen')}${schalter(o, 'akku', 'Akku sparen', '30 Bilder je Sekunde, etwas weniger weich')}
-      <h3>Zum Testen</h3>${schalter(o, 'evolutionen', 'Alle Evolutionen entdeckt', 'Zeigt alle im Zauberbuch und auf den Karten. Aus: nur die, die du selbst entdeckt hast')}<p class="einleitung">Stelle Tempo, Angriff, Leben und mehr für jeden Gegner einzeln ein.</p>${zuGegnern(stand)}
+      <h3>Zum Testen</h3>${schalter(o, 'evolutionen', 'Alle Evolutionen entdeckt', 'Zeigt alle im Zauberbuch und auf den Karten. Aus: nur die, die du selbst entdeckt hast')}${schalter(o, 'linsenwahl', 'Linsen frei wählen', 'In Truhen liegen alle Linsen, und du suchst auch den Zauber aus. Aus: drei zufällige Karten')}<p class="einleitung">Stelle Tempo, Angriff, Leben und mehr für jeden Gegner einzeln ein.</p>${zuGegnern(stand)}
       <h3>Bisher</h3><dl class="bilanz"><dt>Nächte</dt><dd>${zahl(B.naechte)}</dd><dt>Überstanden</dt><dd>${zahl(B.siege)}</dd><dt>Längste Nacht</dt><dd>${zeit(B.laengste)}</dd><dt>Gegner besiegt</dt><dd>${zahl(B.besiegt)}</dd></dl>
       <h3>Auswertung</h3><p class="einleitung">Das Spiel merkt sich deine letzten 20 Nächte. Du kannst sie senden, damit das Spiel besser wird. Von selbst sendet es nie etwas.</p>${knopf('senden', 'Auswertung senden', '')}${knopf('frage:berichte', 'Berichte löschen', 'still', !G.Auswertung.alle().length)}
       <h3>Spielstand</h3><p class="einleitung">Alles wird von selbst auf diesem Gerät gespeichert. Löschst du das Symbol vom Home-Bildschirm, ist auch der Spielstand weg.</p>${knopf('frage:loeschen', 'Spielstand löschen', 'gefahr')}
@@ -229,7 +230,16 @@
     const L = LINSEN[k.id];
     return karte({ tat, element, kl: 'mitlinse', bild: medaillon(k.id, 62) + `<span class="fuer">${medaillon(form, 40)}</span>`, name: L.name, marke: 'für ' + z.name, text: L.bei(form), zeilen: L.zeilen ? L.zeilen(nachher).map(([n, v]) => [n, null, v]) : anders(), warnung: linse ? `Ersetzt die ${LINSEN[linse].name}.` : '' });
   }
-  function karten(stand) {
+  // Truhe zum Testen: oben der Zauber, darunter alle Linsen, dann die Karte, wie sie sonst daläge
+  function freieTruhe(stand, A) {
+    const S = stand.nacht, wach = N.wach(S), ziel = wach.includes(A.ziel) ? A.ziel : wach.find(id => !S.linse[id]) || wach[0], linse = LINSEN[A.linse] ? A.linse : Ln.LISTE[0], i = S.wahl.indexOf(linse + ':' + ziel), gabe = S.wahl.findIndex(id => id[0] === '*');
+    const zauber = wach.map(id => { const f = N.form(S, id), l = S.linse[id]; return `<button class="ziel" data-tat="ziel:${id}"${id === ziel ? ' aria-pressed="true"' : ''} aria-label="${FORMEN[f].name}${l ? ', mit ' + LINSEN[l].name : ''}">${medaillon(f, 46)}${l ? `<span class="fuer">${medaillon(l, 24)}</span>` : ''}</button>`; }).join('');
+    return `<div class="tafel unten rollen frei aus-truhe"><h2>Truhe</h2><p class="einleitung">${S.truhen > 1 ? '<b>Doppelter Fund!</b> ' : ''}Wähle Zauber und Linse.</p><div class="ziele">${zauber}</div>${linsenraster(Ln.offen(stand.profil), linse, 38)}
+      ${i < 0 ? `<p class="einleitung steckt">${Ln.offen(stand.profil).includes(linse) ? `Die ${LINSEN[linse].name} steckt schon in diesem Zauber.` : `Die ${LINSEN[linse].name} ist noch verschlossen.`}</p>` : `<div class="karten">${auswahl(stand, S.wahl[i], i)}</div>`}
+      <div class="knoepfe">${gabe < 0 ? '' : knopf('karte:' + gabe, 'Lieber Heilung', 'still')}${knopf('karte:' + i, 'Einsetzen', 'glut', i < 0)}</div></div>`;
+  }
+  function karten(stand, A) {
+    if (N.freieTruhe(stand.nacht)) return freieTruhe(stand, A);
     const S = stand.nacht, neue = N.andereKarten(stand), frei = N.plaetze(S) - N.wach(S).length, wach = N.wach(S);
     const satt = S.wahl.every(id => id[0] === '*'), reif = N.reif(S);
     const [titel, zeile] = S.aus === 'truhe' ? ['Truhe', S.truhen > 1 ? '<b>Doppelter Fund!</b> Du darfst zweimal wählen.' : 'Setze eine Linse in einen deiner Zauber.']

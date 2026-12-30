@@ -2,7 +2,7 @@
 //   id, nr, f, grad, beginn, tal   Kennung, wievielte Nacht, Fassung, Schwierigkeit, erster Zauber, Talente
 //   ab    ab welcher Sekunde mitgeschrieben wurde. Mehr als 0, wenn die Nacht schon lief
 //   z     jede Minute: [Sekunde, Stufe, Leben %, tiefstes Leben % seit der letzten Zeile, Gegner, besiegt, erlitten, Glut am Boden, { Zauber: Schaden }]
-//   k     Karten: [Sekunde, a = Aufstieg | t = Truhe | f = Fenster, [angeboten], gewählt], gewählt -1 = neu gemischt
+//   k     Karten: [Sekunde, a = Aufstieg | t = Truhe | f = Fenster | w = Truhe mit freier Wahl zum Testen, nur die gewählte steht da, [angeboten], gewählt], gewählt -1 = neu gemischt
 //   h     Treffer: [Sekunde, wovon (siehe quelle in nacht.js), wie viel, Leben % danach]
 //   e     Ereignisse: [Sekunde, was, Zusatz]
 //   regler  Werte der Gegner, die der Spieler zum Testen umgestellt hat, wie sie zuletzt galten (regler.js). Fehlt, wenn alles Standard ist. Wann er in der Nacht etwas umstellte, steht unter e
@@ -48,7 +48,7 @@
     if (S.zeit % (60 * N.SCHRITTE) === 0) zeile(P, S);
   }
   // aus und wahl: woher die Karten kamen und welche es waren. i: gewählte Karte, -1 = gemischt
-  const karte = (P, stand, aus, wahl, i) => dazu(P, 'k', [Math.round(stand.nacht.zeit / N.SCHRITTE), aus[0], wahl.slice(), i]);
+  const karte = (P, stand, aus, wahl, i) => { const frei = N.freieTruhe({ aus, wahl }); dazu(P, 'k', [Math.round(stand.nacht.zeit / N.SCHRITTE), frei ? 'w' : aus[0], frei ? [wahl[i]] : wahl.slice(), frei ? 0 : i]); };
   // In der Nacht umgestellt. was: '' für „alles auf Standard“, sonst eine Seite oder ein Regler
   function regler(P, stand, was) {
     const w = Object.hasOwn(G.Regler.REGLER, was) ? was + '=' + G.Regler.wert(stand.regler, was) : (was || 'alles') + '=standard', t = sek(stand.nacht), l = P.e[P.e.length - 1];

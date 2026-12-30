@@ -1,7 +1,7 @@
 // Spielstand: ein JSON-Objekt { version, profil, nacht, optionen, regler }. Lesen, prüfen, umwandeln.
 (function (G) {
   'use strict';
-  const VERSION = 34;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 35;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 4;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const NEUANFANG = 12;      // Stände aus älteren Versionen beginnen von vorn, nur ihre Einstellungen bleiben
   const UMBAU = 17;          // seitdem gibt es zwölf Zauber. Wer von davor kommt, erfährt es einmal
@@ -74,11 +74,12 @@
     32: s => {   // Der Feuersturm zieht auf einer Spirale um die Stelle, an der er entstand (mx, my). Wirbel von früher kennen sie nicht, sie leben nur drei Sekunden und verschwinden
       const S = s.nacht; if (objekt(S) && Array.isArray(S.wirkungen)) S.wirkungen = S.wirkungen.filter(p => !objekt(p) || p.art !== 'wirbel'); return s;
     },
-    33: s => s   // neu sind elf Linsen und was sie im Feld lassen, die Schalter zum Testen und der Goldwert geschenkter Talente (geschenkt). Fehlt es, gilt der Vorgabewert
+    33: s => s,   // neu sind elf Linsen und was sie im Feld lassen, die Schalter zum Testen und der Goldwert geschenkter Talente (geschenkt). Fehlt es, gilt der Vorgabewert
+    34: s => s   // neu ist nur der Schalter „Linsen frei wählen“ (linsenwahl)
   };
 
-  // evolutionen und gratis gibt es nur, solange das Spiel entwickelt wird (vom Nutzer): alle Evolutionen zeigen, Talente umsonst
-  const optionen = () => ({ ton: true, zahlen: true, akku: false, evolutionen: false, gratis: false });
+  // evolutionen, linsenwahl und gratis gibt es nur, solange das Spiel entwickelt wird (vom Nutzer): alle Evolutionen zeigen, in Truhen Linse und Zauber selbst wählen, Talente umsonst
+  const optionen = () => ({ ton: true, zahlen: true, akku: false, evolutionen: false, linsenwahl: false, gratis: false });
   const neu = seed => ({ version: VERSION, profil: Heldin.neu(seed), nacht: null, optionen: optionen(), regler: {} });
 
   const objekt = x => !!x && typeof x === 'object' && !Array.isArray(x);
