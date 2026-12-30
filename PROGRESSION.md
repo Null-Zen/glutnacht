@@ -40,7 +40,8 @@ Anführer und Fenster wechseln sich ab, immer mit mindestens anderthalb Minuten 
 
 - **Anführer mit Truhe:** Minute 3, 7,5, 10,5 und 13,5
 - **Fenster mit Wächter:** Minute 6, 9, 12 und 15
-- **Einkreisung:** Minute 16,5
+- **Ein Ereignis je Phase, ab Phase 3** (Vorschlag): ausgelost aus mehreren, zum Beispiel ein Schwarm, eine Einkreisung oder ein besonders zäher Anführer. Die Phasen bleiben gleich und damit
+  planbar, das Ereignis macht jede Nacht anders. In der letzten Phase ist es immer die Einkreisung, in Minute 16,5.
 - **Endgegner:** Minute 20
 
 **Vier Plätze, vier Truhen, vier Fenster.** Wer bis zum Ende kommt, kann vier Zauber entwickelt haben, jeden mit einer Linse. Dafür braucht es genau 35 Aufstiege: 19, bis vier Zauber reif sind, und
@@ -150,7 +151,31 @@ Das verstößt gegen Regel 4 und muss beim Ausbalancieren behoben werden.
 5. Level 1 spielen. Dazu spielt es jemand, der Glutnacht noch nicht kennt, ohne Erklärung. Wo er stockt, muss das Spiel besser werden, nicht er.
 6. Erst wenn Level 1 für sich allein ein gutes Spiel ist, folgen Level 2 und 3. Neue Ideen werden bis dahin gesammelt, nicht gebaut.
 
-## Woher die Überlegungen kommen
+## Lehren aus drei Spielen mit 20 Minuten
+
+**Brotato** (20 Wellen, rund 18 Minuten Kampf, mit Einkaufen etwa 25)
+
+- Die erste Welle dauert 20 Sekunden, dann werden sie länger, bis zu 60, der Endgegner bekommt 90. Unsere Phasen wachsen genauso: 3, 3, 4, 5 und 5 Minuten.
+- Zwischen den Wellen ist Pause. Spieler beschreiben sie als Aufatmen und als Moment, etwas zu ändern. Das spricht für die Ruhe zwischen unseren Phasen.
+- Auf höheren Stufen kommt in der Mitte ausgelost eine Elite- oder eine Schwarmwelle. Daher das Ereignis je Phase.
+- Fast jede Figur schaltet nach ihrem ersten Sieg etwas Eigenes frei. So probiert man alle aus.
+
+**20 Minutes Till Dawn**
+
+- Zwei große Bosse nach 5 und nach 15 Minuten, bei denen man eine Minute lang eingesperrt ist. Feste Höhepunkte, auf die man sich einstellt.
+- Kritik: Es wiederholt sich schnell, Gegner und Orte ähneln sich, und Figuren und Waffen muss man sich lange zusammensparen. Daher deutlich verschiedene Phasen und kein Freischalten für Gold.
+
+**Death Must Die** (20 Minuten, Bosse nach 7 und 14, Endgegner nach 20, ältere Fassung)
+
+- Die Entwickler schreiben selbst, dass immer neue Götter und Gaben die Auswahl verwässert haben. Am Ende mussten sie das ganze System neu bauen. Genau das hat unsere Messung mit acht Zaubern gezeigt,
+  Regel 4 ist also ernst zu nehmen.
+- Neue Götter öffnen sich laut Fan-Wiki nach gesammelter Spielzeit, alle fünf bis zehn Minuten einer (nur eine Quelle). Jede Runde zählt, auch die verlorene.
+- Kritik: unklare Aufgaben, Aufgaben, die vom Glück abhängen, und ein zu großer Sprung in der Schwierigkeit vom ersten zum zweiten Akt.
+
+**Für das „Wie“ vorgemerkt:** Es zählt über alle Nächte zusammen. Jede Aufgabe ist in einem Satz klar und hängt nie vom Glück ab. Nichts davon kostet Gold. Der Anfang von Level 2 ist nicht viel schwerer als das Ende
+von Level 1.
+
+## Woher die Überlegungen sonst kommen
 
 - **Plants vs. Zombies** (George Fan, Vortrag „How I Got My Mom to Play Through Plants vs. Zombies“): Man lernt beim Spielen, über das ganze Spiel verteilt, nicht aus Texten am Anfang.
 - **Phasen und Pausen:** Spannung braucht Wellen. Auf einen Höhepunkt folgt kurz Ruhe, sonst stumpft man ab.
