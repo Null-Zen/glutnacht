@@ -1,171 +1,149 @@
 # Progression – Fahrplan
 
 Stand 30.12.2026, Entwurf. Noch nichts davon ist gebaut: Im Spiel ist zum Testen weiter alles offen.
-Hier steht, **was** in welcher Reihenfolge freigeschaltet wird. **Wie** man es sich verdient, kommt im nächsten Schritt.
+Im Mittelpunkt steht Level 1. **Wie** man sich etwas verdient, kommt im nächsten Schritt.
 
 ## Kurz
 
-- **Vier Level.** Ein Level ist eine eigene Nacht mit eigener Stimmung und Schwierigkeit, die man mehrmals spielt.
-- Am Anfang sind 10 von 46 Dingen offen, nach Level 1 die Hälfte, früh in Level 4 fast alles. Nur der Fluch kommt erst mit dem letzten Sieg.
-- Anfangs kommt fast nach jeder Nacht etwas Neues, später seltener, dafür wiegt es mehr.
+- **Drei Level:** Zwielicht, Mitternacht, Schwarznacht. Jedes bringt eine eigene neue Mechanik, nicht nur härtere Gegner. Ein Level ist eine Nacht, die man mehrmals spielt.
+- **Der Inhalt richtet sich nach dem Level, nicht umgekehrt** (vom Nutzer). Alle Zauber und Evolutionen bleiben. Talente und Linsen kommen nur dazu, wenn ein Level sie braucht, die übrigen warten.
+- **Level 1** beginnt mit vier Zaubern, drei Linsen und drei Talenten und endet mit acht, sechs und sechs. Eine Nacht dauert zehn Minuten.
 
-| | Zauber | Linsen | Talente | zusammen | Anteil |
-|---|---|---|---|---|---|
-| Start | 4 | 3 | 3 | 10 | 22 % |
-| Ende Level 1 | 8 | 7 | 8 | 23 | 50 % |
-| Ende Level 2 | 10 | 12 | 13 | 35 | 76 % |
-| Ende Level 3 | 12 | 15 | 16 | 43 | 93 % |
-| Ende Level 4 | 12 | 16 | 18 | 46 | 100 % |
+## Regeln
 
-Evolutionen zählen nicht extra. Jeder Zauber bringt seine beiden gleich mit: 8 am Start, dann 16, 20 und 24. Entdecken muss man sie weiter selbst.
-
-## Warum vier Level
-
-- **Drei sind schon angelegt:** Zwielicht, Mitternacht und Schwarznacht gibt es im Code als Grade. Level und Grad werden dasselbe, sonst hätte das Spiel
-  zwei Leitern nebeneinander. Dazu kommt ein viertes, Vorschlag: Morgengrauen. So erzählen die Level eine einzige lange Nacht.
-- **Es geht auf:** 36 Dinge sind freizuschalten. Bei ungefähr 26 Nächten sind das im Schnitt 1,4 je Nacht.
-- **Drei wären zu wenig:** Dann kämen zwölf Dinge je Level, und nach dem letzten bliebe kein Ort, an dem man mit allem spielt.
-- **Fünf oder sechs wären zu viel:** Dann käme in den späten Leveln weniger als eine Neuheit je Nacht, und jedes Level muss gebaut und ausgewogen werden.
-  Kommen später neue Zauber oder Linsen dazu, ist ein fünftes Level der richtige Platz dafür.
-
-Zum Vergleich: Vampire Survivors hat im Grundspiel fünf normale Stages zu 30 Minuten, Halls of Torment fing mit drei Hallen an und hat heute mindestens sechs. Beide haben deutlich
-mehr Inhalt als Glutnacht.
-
-## Regeln für die Reihenfolge
-
-1. **Erst alle Elemente, dann ihre zweite Seite.** Jedes Element hat zwei Zauber. In Level 1 lernt man alle sechs Elemente kennen, die zweiten Zauber folgen danach.
-2. **Breite statt Kraft.** Zauber und Linsen machen Nächte anders, nicht leichter. Stärker machen nur die Talente. So bleibt ein guter Anfänger im Rennen.
-3. **Mehr Zauber als Plätze.** Sonst gibt es nichts zu entscheiden. Nur in der allerersten Nacht sind es genau vier für vier Plätze, damit man sie in Ruhe kennenlernt. Aus acht Zaubern lassen sich 28 verschiedene Sechser bilden, aus zehn 210, aus zwölf 924.
-4. **Mindestens drei Linsen**, denn in einer Truhe liegen drei verschiedene.
-5. **Erst das Problem, dann die Lösung.** Die Siegellinse kommt, wenn man an Anführern gescheitert ist, Freie Wahl, wenn die Auswahl groß geworden ist.
-6. **Vom Einfachen zum Verzwickten.** Zuerst Linsen, deren Wirkung man sofort sieht. Linsen, die mit anderen Zaubern zusammenspielen, erst wenn man genug davon hat.
-7. **Abwechseln.** Nie zweimal hintereinander dieselbe Sorte.
-8. **Nie zwei wichtige Dinge auf einmal.** Jedes Neue soll man in der nächsten Nacht ausprobieren können, bevor das nächste kommt.
-9. **Nach dem letzten Zauber bleibt Zeit**, mit allem zu spielen. Darum ist Level 4 fast frei von Neuem.
-10. **Jede Nacht bringt etwas Bleibendes**, auch eine verlorene. Wer scheitert, ist trotzdem ein Stück weiter.
-11. **Talente helfen, sie gewinnen nicht.** Sie dürfen das Können nie ersetzen. Woran sich das misst, steht unter „Können und Talente“.
+1. **Die Nacht ist der Lehrplan.** Neue Mechaniken erscheinen nach der Uhr. Wer weiter kommt, sieht mehr. So braucht es keine Sperren und keine Anleitung, und gute Spieler müssen nicht warten.
+2. **Immer nur eines auf einmal.** Zwischen zwei neuen Mechaniken liegen mindestens anderthalb Minuten, zwischen zwei neuen Zaubern, Linsen oder Talenten möglichst eine Nacht.
+3. **Erst das Problem, dann die Lösung.** Was neu ist, hilft gegen das, woran man gerade gescheitert ist.
+4. **Freischalten macht nie schwächer.** Jeder neue Zauber und jede neue Linse ist im selben Level so viel wert wie die, die man schon hat.
+5. **Jede Nacht bringt etwas Bleibendes**, auch eine verlorene. Freischalten hängt darum nicht nur an Siegen.
+6. **Talente helfen, sie gewinnen nicht.** Lieber wenige, die man spürt.
+7. **Ein Ziel vor Augen.** Man sieht immer, was als Nächstes kommt und wie nah es ist.
 
 ## Level 1: Zwielicht
 
-Ziel: das Spiel verstehen, alle sechs Elemente kennenlernen, die erste Nacht überstehen. Ungefähr acht Nächte.
+Ziel: das Spiel verstehen, die erste Evolution erleben, den Endgegner besiegen. Ungefähr acht bis zehn Nächte.
 
-**Am Anfang offen**
+### Eine Nacht, Minute für Minute
 
-- Zauber: **Feuerball** (sucht den Nächsten), **Geisterklinge** (nah, seitlich), **Frostwelle** (rund um dich, schützt), **Flutwelle** (schafft Platz).
-  Vier Elemente und vier Arten zu spielen, jeder in einem Satz erklärt.
-- Linsen: **Berstlinse**, **Bannlinse**, **Querschlägerlinse**. Alle drei sieht man sofort wirken.
-- Talente: **Lebenskraft**, **Zauberkraft**, **Langer Arm**. Eines je Gruppe, das Gold der ersten Nacht reicht für den ersten Kauf.
+| Minute | Was geschieht | Was man dabei lernt |
+|---|---|---|
+| 0 | wenige Dämonen, viel Platz | laufen, Glut sammeln, der Zauber wirkt von selbst, beim Aufstieg wählt man |
+| 1 | Fledermäuse | schnelle Gegner, Ausweichen |
+| 3 | erster Anführer, **Truhe** | rote Warnung vor dem Sprung, die erste **Linse** |
+| 5 | erstes **Fenster** mit Wächter | der reife Zauber wird zur ersten **Evolution** |
+| 6,5 | zweiter Anführer, Truhe | die zweite Linse: verteilen oder ersetzen |
+| 7,5 | zweites Fenster | die zweite Evolution |
+| 8,5 | Einkreisung | sich eine Lücke schlagen |
+| 10 | **Endgegner** | alles zusammen |
 
-**Dann Stück für Stück**
+- Gargoyles kommen ab etwa Minute 4, der Succubus mit seinen Dornen ab Minute 6. Der Vampir wartet auf Level 2, damit es dort einen neuen Gegner gibt.
+- **Vier Plätze für Zauber**, mehr nicht. Schreine, Tränke und Sog liegen wie bisher am Weg.
+- Höchstens zwei Evolutionen je Nacht. Man wird nie ganz fertig, das macht Lust auf die nächste.
+- Der Aufstieg wird langsamer als heute: Der erste Zauber soll kurz vor Minute 5 reif sein, heute ist er es nach nicht einmal zwei.
+
+### Am Anfang offen
+
+- **Zauber:** Feuerball (sucht den Nächsten), Geisterklinge (nah, seitlich), Flutwelle (schafft Platz), Sonnenrad (kreist um dich). Vier Elemente, vier Arten zu spielen.
+- **Linsen:** Berstlinse, Bannlinse, Querschlägerlinse. Man sieht sofort, was sie tun. Drei braucht es, weil in einer Truhe drei verschiedene liegen.
+- **Talente:** Lebenskraft, Zauberkraft, Langer Arm. Die Händlerin öffnet nach der ersten Nacht.
+- Die erste Nacht beginnt immer mit dem Feuerball. Ab der zweiten wählt man den Startzauber selbst.
+
+### Dann Stück für Stück
 
 | | Neu | Warum jetzt |
 |---|---|---|
-| 1 | Zauber **Kettenblitz** | gleich nach der ersten Nacht. Fünf Zauber für vier Plätze: die erste echte Entscheidung |
-| 2 | Talent **Leichtfuß** | man wurde gerade eingeholt |
-| 3 | Linse **Strudellinse** | zieht zusammen, was Bann- und Berstlinse dann treffen |
-| 4 | Zauber **Sonnenrad** | das sechste Element. Jetzt lassen sich auch sechs Plätze füllen |
+| 1 | Zauber **Frostwelle** | gleich nach der ersten Nacht. Man wurde überrannt, sie schützt. Der größte Sprung von allen |
+| 2 | Talent **Leichtfuß** | besser davonkommen |
+| 3 | Zauber **Kettenblitz** | das sechste Element. Jetzt ist die Auswahl größer als die vier Plätze |
+| 4 | Linse **Siegellinse** | Anführer und Wächter sind jetzt das Hindernis |
 | 5 | Talent **Genesung** | die Nächte werden länger, kleine Treffer summieren sich |
-| 6 | Linse **Siegellinse** | Anführer und Wächter sind jetzt das Hindernis |
-| 7 | Talent **Goldene Hand** | früh genug, damit sie sich lohnt |
-| 8 | Zauber **Mondsichel** | der erste zweite Zauber eines Elements: Klinge nah und Klinge fern |
-| 9 | Talent **Flinke Finger** | spürbares Tempo, wenn die Zauber sitzen |
-| 10 | Linse **Risslinse** | belohnt, Gegner an einer Stelle zu halten |
-| 11 | Zauber **Weihwasser** | das zweite Paar: Wasser, das bleibt, und Wasser, das schiebt |
-| 12 | Talent **Wissensdurst** | hilft auf dem Weg zu mehr Evolutionen je Nacht |
-| 13 | Linse **Rankenlinse** | hält fest, die letzte Hilfe vor dem Sieg |
+| 6 | Zauber **Mondsichel** | die zweite Klinge, diesmal fern |
+| 7 | Linse **Strudellinse** | zieht zusammen, was andere dann treffen |
+| 8 | Talent **Flinke Finger** | spürbares Tempo für den Endspurt |
+| 9 | Zauber **Weihwasser** | macht Boden gefährlich, belohnt gutes Hinstellen |
+| 10 | Linse **Risslinse** | passt dazu: Gegner an einer Stelle halten |
 | ★ | **Level 2** | der Endgegner ist besiegt |
 
-## Level 2: Mitternacht
+Drei Etappen tragen durch das Level: der erste Anführer (Nacht 1 und 2), die erste Evolution (bis etwa Nacht 5), der Endgegner (bis etwa Nacht 10).
 
-Ziel: Zauber und Linsen aufeinander abstimmen. Ungefähr sieben Nächte, 12 neue Dinge.
+### Bewusst nicht in Level 1
 
-- Zauber: **Feuerwalze**, **Gewitterwolke**.
-- Linsen: **Elementlinse** und **Vielfaltlinse** (jetzt gibt es Paare desselben Elements), **Seelenlinse**, **Glutlinse**, **Jagdlinse**.
-- Talente: **Dornenhaut**, **Weiter Kreis**, **Langer Atem**, **Weihrauch**, **Freie Wahl**.
-- Reihenfolge: Dornenhaut, Elementlinse, Feuerwalze, Weiter Kreis, Seelenlinse, Freie Wahl, Vielfaltlinse, Gewitterwolke, Langer Atem, Glutlinse, Weihrauch, Jagdlinse.
+- Der fünfte und der sechste Platz, der Vampir, Neu mischen, der Fluch.
+- Goldene Hand und Wissensdurst. Sie sollte man überdenken: Wer sie nicht zuerst kauft, macht einen Fehler, und in der Nacht spürt man sie kaum.
 
-## Level 3: Schwarznacht
+## Level 2 und 3, nur grob
 
-Ziel: mit Können und Wagnis bestehen. Ungefähr sechs Nächte, 8 neue Dinge.
+Beide werden erst geplant, wenn Level 1 Spaß macht.
 
-- Zauber: **Eispanzer**, **Sonnenuhr**. Beide verlangen, dass man sich bewusst hinstellt. Danach sind alle zwölf da.
-- Linsen: **Fadenlinse** (verbindet alle Zauber), **Schattenlinse**, **Vergeltungslinse** (rettet in der Not).
-- Talente: **Schutzschleier**, **Glückskind**, **Wiederkehr**.
-- Reihenfolge: Schutzschleier, Eispanzer, Schattenlinse, Glückskind, Vergeltungslinse, Sonnenuhr, Fadenlinse, Wiederkehr.
+- **Level 2, Mitternacht:** der fünfte Platz, Feuerwalze und Gewitterwolke, Elementlinse und Vielfaltlinse, der Vampir. Neue Mechanik: Linsen schleifen (siehe unten). Vorschlag: 15 Minuten.
+- **Level 3, Schwarznacht:** der sechste Platz, Eispanzer und Sonnenuhr. Alles zusammen, dazu ein Wagnis wie der Fluch. Vorschlag: 20 Minuten.
+- Danach ist Platz für weitere Level, wenn es neue Ideen gibt.
 
-## Level 4: Morgengrauen
+## Idee: Linsen schleifen
 
-Ziel: die Meisterprüfung mit allem, was man hat. Ungefähr fünf Nächte, 3 neue Dinge.
+Vom Nutzer, noch nicht beschlossen. Vorschlag, wie es gehen könnte: Liegt in einer Truhe eine Linse, die der Zauber schon trägt, wird sie geschliffen. Man wählt einen von zwei Schliffen, zum Beispiel
+eine Berstlinse, die weiter reicht, oder eine, die öfter zündet. Es gilt nur für diese Nacht.
 
-- Linse **Erntelinse** gleich zu Beginn: Sie wächst über die ganze Nacht und lohnt sich erst, wenn man lange durchhält.
-- Talent **Volle Hände** in der ersten Hälfte: das stärkste Talent, mit Zeit, es zu genießen.
-- Talent **Fluch** nach dem letzten Sieg: das Wagnis für alle, die weiterspielen wollen.
+- **Dafür:** Truhen bleiben auch spät etwas wert. Wenige Linsen ergeben viele Möglichkeiten, neue braucht es dann seltener. Man kennt das Muster schon von den Evolutionen.
+- **Dagegen:** Jede Linse braucht zwei Schliffe, die gleich gut sind.
+- **Erst ab Level 2:** In Level 1 gibt es nur zwei Truhen je Nacht, da käme man kaum dazu.
+- **Nicht dauerhaft:** Sonst sammelt man Stärke an wie bei den Talenten, und das Können zählt weniger.
 
-## Was die Messung zeigt
+## Messungen
 
-Die Test-KI hat 284 Nächte mit den heutigen Werten gespielt. Sie weicht fast fehlerfrei aus, ein Mensch kommt weniger weit. Darum zählen die Unterschiede, nicht die Siege an sich.
+Gespielt mit den heutigen Werten. Die geschickte Test-Spielerin weicht fast fehlerfrei aus, die ungeschickte entscheidet nur alle 0,8 Sekunden neu und achtet nicht auf Geschosse. Es zählen die Unterschiede.
 
-| | Siege | Gold je Nacht | Evolutionen je Nacht |
-|---|---|---|---|
-| Zwielicht, nur das vom Start, keine Talente | 47 % | 1300 | 3,2 |
-| Zwielicht, alles offen, keine Talente | 43 % | 1200 | 3,4 |
-| Mitternacht, zehn Zauber, alle Linsen, Talente für 6000 Gold | 56 % | 2700 | 3,6 |
-| Schwarznacht, alles offen, Talente für 20 000 Gold | 78 % | 5700 | 3,7 |
+**Reicht die Uhr als Lehrplan?** So viele Nächte kommen bis dahin, ohne Talente und mit vier Plätzen (je 61 Nächte):
 
-- **Der kleine Anfang ist kein Nachteil.** Mit vier Zaubern und drei Linsen kommt man so weit wie mit allem. Regel 2 stimmt also: Mehr Auswahl macht nicht stärker.
-- **Level 1 gibt zu viel zu früh.** Die erste Evolution kommt nach knapp drei Minuten, drei sind es je Nacht. Das war zum Testen gewollt. Für die Progression gehört der erste
-  große Moment später, sonst hat man in der ersten Nacht schon alles erlebt.
-- **Die Level werden mit Talenten leichter statt schwerer.** Mitternacht und Schwarznacht müssen stärker anziehen.
-- **Gold kommt zu schnell.** Alle Talente voll auszubauen kostet 52 500 Gold. Bei diesem Verdienst wäre das schon in Level 3 geschafft. Ziel: etwa mit dem Ende von Level 4.
+| | Minute 3 | Minute 5 | Minute 8 | Minute 10 |
+|---|---|---|---|---|
+| ungeschickt | 97 % | 59 % | 8 % | 2 % |
+| geschickt | 100 % | 97 % | 62 % | 48 % |
 
-## Können und Talente
+Den ersten Anführer sieht also fast jeder in der ersten Nacht, das erste Fenster mehr als die Hälfte. Bis zum Endgegner ist es ein Weg.
 
-Ersetzen die Talente das Können? Dafür haben zwei Test-Spielerinnen 354 weitere Nächte gespielt, mit allen Zaubern und Linsen. Die ungeschickte entscheidet nur alle 0,8 Sekunden neu,
-wohin sie läuft, und achtet nicht auf Geschosse. Anteil der gewonnenen Nächte heute:
+**Ersetzen Talente das Können?** Gewonnene Nächte in Zwielicht:
 
 | | geschickt | ungeschickt |
 |---|---|---|
-| Zwielicht, ohne Talente | 50 % | 9 % |
-| Zwielicht, alle Talente | 100 % | 94 % |
-| Schwarznacht, ohne Talente | 15 % | 0 % |
-| Schwarznacht, alle Talente | 73 % | 50 % |
+| ohne Talente (6 Plätze, alles offen) | 50 % | 9 % |
+| alle 18 Talente voll (6 Plätze, alles offen) | 100 % | 94 % |
+| nur die sechs aus Level 1, voll (4 Plätze) | 46 % | 5 % |
 
-- **Ohne Talente stimmt es:** Können macht einen großen Unterschied, und ein guter Anfänger kann es schaffen.
-- **Voll ausgebaut wiegen Talente mehr als Können.** Ungeschickt mit allen Talenten gewinnt öfter als geschickt ohne. Wer lange genug Gold sammelt, gewinnt fast von allein.
+Mit allen Talenten gewinnt man fast von allein, mit den sechs aus Level 1 nicht. Das spricht für wenige Talente.
 
-**Ziel (Vorschlag):** Nicht die Talente schwächen, denn stärker zu werden soll sich gut anfühlen. Stattdessen wachsen die Level mit. Ein früheres Level darf später leicht sein, das zeigt, wie weit man gekommen ist.
-Gemessen wird immer das Level, an dem man gerade ist:
+**Macht Freischalten stärker?** Heute nicht immer (geschickt, ohne Talente, 4 Plätze, drei Linsen):
 
-- Wer ein Level neu betritt, gewinnt geschickt höchstens jede zweite Nacht, ungeschickt selten.
-- In Level 4 mit allen Talenten gewinnt man geschickt etwa zwei von drei Nächten, ungeschickt höchstens eine von fünf.
+| | mittlere Nacht |
+|---|---|
+| Start wie oben, ohne Frostwelle | 7,5 Minuten |
+| dazu Frostwelle | 12,2 Minuten |
+| dazu Kettenblitz | 10,7 Minuten |
+| alle acht aus Level 1 | 8,0 Minuten |
+| alle acht mit fünf Plätzen | 9,5 Minuten |
+
+Die Frostwelle ist mit Abstand die beste Hilfe, darum ist sie die erste Belohnung. Mondsichel und Weihwasser machen die Nächte im Schnitt sogar kürzer, weil man dann die besseren Zauber seltener bekommt.
+Das verstößt gegen Regel 4 und muss beim Ausbalancieren behoben werden.
+
+## Zielwerte für Level 1 (Vorschlag)
+
+- Erste Nacht, geschickt: der Endgegner ist möglich, aber die Ausnahme. Ungeschickt: Ende zwischen Minute 3 und 6.
+- Am Ende von Level 1 mit allem, was offen ist: geschickt etwa jede zweite Nacht gewonnen, ungeschickt höchstens jede zehnte.
+- Kein Zauber ist Pflicht, und keiner macht die Nacht kürzer.
 
 ## Nächste Schritte
 
-1. Diesen Fahrplan bestätigen.
+1. Diesen Aufbau bestätigen.
 2. Festlegen, **wie** man etwas freischaltet.
-3. Level 1 ausbalancieren: Länge der Nacht, Zahl der Gegner, Wellen, Tempo der Aufstiege, wann Fenster und Evolutionen kommen. Gemessen wird mit dem, was am Anfang und am Ende von
-   Level 1 wirklich offen ist, nicht mit allem.
-   Beide Test-Spielerinnen messen mit, die geschickte und die ungeschickte.
+3. Level 1 ausbalancieren: Zahl der Gegner, Wellen, Tempo der Aufstiege, Stärke der acht Zauber.
 4. Level 1 bauen und spielen. Dazu spielt es jemand, der Glutnacht noch nicht kennt, ohne Erklärung. Wo er stockt, muss das Spiel besser werden, nicht er.
-5. Erst wenn Level 1 für sich allein ein fertiges, gutes Spiel ist, folgen die Level 2 bis 4 nach demselben Muster. Neue Ideen werden bis dahin gesammelt, nicht gebaut.
+5. Erst wenn Level 1 für sich allein ein gutes Spiel ist, folgen Level 2 und 3. Neue Ideen werden bis dahin gesammelt, nicht gebaut.
 
-## Was andere Spiele und die Forschung sagen
+## Woher die Überlegungen kommen
 
-- **Vampire Survivors:** Jedes Level öffnet sich, wenn man im vorigen eine bestimmte Stufe erreicht, nicht erst durch einen Sieg. Das nimmt Druck heraus und ist eine Vorlage für den nächsten Schritt.
-- **Slay the Spire:** Neue Karten und Relikte bringen Auswahl, keine Kraft. Auch wer verliert, sammelt Punkte dafür, also bringt jede Runde etwas.
-- **20 Minutes Till Dawn:** Jede Runde bringt Währung, gewonnen oder verloren. Überlebt man eine Schwierigkeit, öffnet sich die nächste.
-- **Bleibender Fortschritt** (Marcus Vale, „How to Design a Roguelite Meta-Progression“, 2026): Er hält bei Laune, weil auch eine verlorene Runde etwas bringt. Wird er zu stark, gewinnt man durch
-  Ansammeln statt durch Können, und der Kern des Spiels geht verloren. Daraus kommen die Regeln 10 und 11.
-- **Lernen als Spaß** (Raph Koster, „A Theory of Fun“): Langweilig wird es, wenn nichts Neues mehr zu lernen ist, aber auch, wenn zu viel auf einmal kommt. Darum wenige Dinge am Start und stetiger Nachschub.
-- **Zu viel Auswahl:** Ob sie schadet, ist umstritten. Eine Auswertung von 2010 fand im Mittel keinen Effekt, eine von 2015 fand ihn vor allem, wenn die Dinge schwer zu vergleichen sind und man noch
-  keine Vorlieben hat. Genau das trifft auf Anfänger zu.
-- **Nähe zum Ziel** (Kivetz und andere, 2006): Je näher eine Belohnung ist, desto mehr strengt man sich an. Wer mit einem kleinen Vorsprung startet, bleibt eher dran (Nunes und Drèze, 2006). Beides
-  stammt aus Treueprogrammen, nicht aus Spielen. Darum ist früh etwas offen, und die nächste Belohnung sollte sichtbar sein.
-
-## Noch offen
-
-- **Wie** man sich die Dinge verdient (nächster Schritt). Fest steht: Linsen nie für Gold. Aus Regel 10 folgt: Freischalten darf nicht nur an Siegen hängen.
-- Der Name von Level 4 und wie sich die Level im Aussehen und bei den Gegnern unterscheiden.
-- Wie lang eine Nacht in jedem Level dauert.
-- Die Zahl der Nächte je Level ist geschätzt und wird beim Ausbalancieren überprüft.
-- Die Sonnenuhr ist auf Stufe 1 zu schwach. Bis sie in Level 3 eine Belohnung ist, muss das behoben sein.
+- **Plants vs. Zombies** (George Fan, Vortrag „How I Got My Mom to Play Through Plants vs. Zombies“): Man lernt beim Spielen, über das ganze Spiel verteilt, nicht aus Texten am Anfang.
+- **Vampire Survivors:** Ein Level öffnet sich, wenn man im vorigen eine bestimmte Stufe erreicht, nicht erst durch einen Sieg.
+- **Slay the Spire:** Neue Karten bringen Auswahl, keine Kraft. Punkte dafür sammelt auch, wer verliert.
+- **Bleibender Fortschritt** (Marcus Vale, „How to Design a Roguelite Meta-Progression“): Er hält bei Laune, darf das Können aber nicht ersetzen.
+- **Lernen als Spaß** (Raph Koster, „A Theory of Fun“): Langweilig wird es, wenn nichts Neues mehr zu lernen ist, aber auch, wenn zu viel auf einmal kommt.
+- **Nähe zum Ziel** (Kivetz und andere, 2006, Nunes und Drèze, 2006): Je näher eine Belohnung ist, desto mehr strengt man sich an. Beides stammt aus Treueprogrammen, nicht aus Spielen.
