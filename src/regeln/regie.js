@@ -137,7 +137,7 @@
       if (d < FENSTER.weck) {
         const k = Math.min(o.nr, FENSTER.leben.length - 1), e = gegnerNeu(S, FENSTER.waechter[k], o.x, o.y + 20, Z.waehle(S, EIGENART)); if (!e) continue;
         const w = S.W.gegner.waechter; e.waechter = true; e.voll *= FENSTER.leben[k] * w.leben; e.leben = e.voll; e.s *= w.schaden; e.v *= w.tempo; o.waechter = e.nr;
-        ev.push({ a: 'waechter', x: o.x, y: o.y });
+        ev.push({ a: 'waechter', x: o.x, y: o.y, art: e.art, eigenart: e.elite });
       }
     }
   }
@@ -203,7 +203,7 @@
       } else if (was === 'sarg') sargStellen(S, ev);
       else if (was === 'anfuehrer') {
         const [x, y] = rand(S), art = Z.waehle(S, m < 3 ? ['daemon'] : ['daemon', 'gargoyle', 'vampir']);
-        const e = gegnerNeu(S, art, x, y, Z.waehle(S, EIGENART)); if (e) ev.push({ a: 'anfuehrer', eigenart: e.elite });
+        const e = gegnerNeu(S, art, x, y, Z.waehle(S, EIGENART)); if (e) ev.push({ a: 'anfuehrer', art, eigenart: e.elite });
       } else {
         S.gegner = S.gegner.slice(0, MENGE - 1);   // für ihn ist immer Platz
         S.endgegner = gegnerNeu(S, 'engel', S.x, S.y - SICHT_Y * 0.9).nr;

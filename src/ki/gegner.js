@@ -8,8 +8,9 @@
     return [dx / d * v, dy / d * v, d];
   };
 
-  // Sprung eines Vampirs, der Anführer ist: so lange duckt er sich, so lange springt er. Wie schnell, steht in ANFUEHRER. Die Darstellung zeigt danach seine Bahn an
-  const SPRUNG = { ducken: 0.55, dauer: 0.6 };
+  // Sprung eines Vampirs, der Anführer oder Wächter ist: so lange duckt er sich, so lange springt er. Wie schnell, steht in ANFUEHRER. Die Darstellung zeigt danach seine Bahn an.
+  // Wohin er springt, steht fest, sobald er sich duckt (vom Nutzer): Die Warnung bleibt liegen, und wer sie sieht, kann ausweichen, auch verlangsamt
+  const SPRUNG = { ducken: 0.7, dauer: 0.6 };
 
   const VERHALTEN = {
     daemon: (S, e) => zu(S, e, e.v),
@@ -45,14 +46,14 @@
       if (!e.elite) { e.z = 0; return [vx, vy]; }
       e.t += dt;
       if (e.z === 1) {
-        if (e.t > SPRUNG.ducken) { e.z = 2; e.t = 0; e.w = Math.atan2(S.y - e.y, S.x - e.x); }
+        if (e.t > SPRUNG.ducken) { e.z = 2; e.t = 0; }
         return [0, 0];
       }
       if (e.z === 2) {
         if (e.t > SPRUNG.dauer) { e.z = 0; e.t = 0; }
         const v = S.W.gegner.anfuehrer.sprung; return [Math.cos(e.w) * v, Math.sin(e.w) * v];
       }
-      if (d < 200 && e.t > 2.4) { e.z = 1; e.t = 0; }
+      if (d < 200 && e.t > 2.4) { e.z = 1; e.t = 0; e.w = Math.atan2(S.y - e.y, S.x - e.x); }
       return [vx, vy];
     },
 

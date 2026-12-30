@@ -80,13 +80,13 @@ test('Die rote Spur zeigt genau, wohin ein Anführer springt, auch wenn er ausge
   try {
     const l = await s.lesen(() => [0, 9].map(lang => {
       const G = Glutnacht, st = G.Stand.neu(3); G.Nacht.neu(st, 4, 'feuerball'); const S = st.nacht; S.takt.feuerball = 1e4; Object.assign(S.regie, { naechste: 1e4, schrein: 1e4, i: 99 }); S.schon = 1e4;
-      const e = G.Nacht.gegnerNeu(S, 'vampir', 150, -110, 'eisig'); Object.assign(e, { t: 9, leben: 1e6, voll: 1e6, lang }); let schritte = 0, gewarnt = 0, bahn = null, von = null;
-      const vorher = G.Leinwand.sprungbahn(S, e); while (e.z !== 2 && schritte++ < 99) { G.Nacht.schritt(st, { x: 0, y: 0 }); if (e.z === 1) { gewarnt++; bahn = G.Leinwand.sprungbahn(S, e); von = [e.x, e.y]; } }
+      const e = G.Nacht.gegnerNeu(S, 'vampir', 150, -110, 'eisig'); Object.assign(e, { t: 9, leben: 1e6, voll: 1e6, lang }); let schritte = 0, gewarnt = 0, bahn = null, von = null; const winkel = new Set();
+      const vorher = G.Leinwand.sprungbahn(S, e); while (e.z !== 2 && schritte++ < 99) { G.Nacht.schritt(st, { x: 0, y: e.z === 1 ? 1 : 0 }); if (e.z === 1) { gewarnt++; bahn = G.Leinwand.sprungbahn(S, e); winkel.add(bahn[0]); von = [e.x, e.y]; } }   // sie läuft weg, die Spur bleibt liegen
       S.x = S.ax = 400; S.y = S.ay = 300;   // die Zauberin ist längst woanders, der Sprung geht trotzdem geradeaus
       while (e.z === 2) G.Nacht.schritt(st, { x: 0, y: 0 });
-      return { vorher, gewarnt, daneben: Math.hypot(von[0] + Math.cos(bahn[0]) * bahn[1] - e.x, von[1] + Math.sin(bahn[0]) * bahn[1] - e.y), danach: G.Leinwand.sprungbahn(S, e) };
+      return { vorher, gewarnt, winkel: winkel.size, daneben: Math.hypot(von[0] + Math.cos(bahn[0]) * bahn[1] - e.x, von[1] + Math.sin(bahn[0]) * bahn[1] - e.y), danach: G.Leinwand.sprungbahn(S, e) };
     }));
-    for (const x of l) { assert.equal(x.vorher, null); assert.equal(x.danach, null); assert.ok(x.gewarnt >= 15, 'eine halbe Sekunde Warnung: ' + x.gewarnt); assert.ok(x.daneben < 22, 'daneben ' + x.daneben); }
+    for (const x of l) { assert.equal(x.vorher, null); assert.equal(x.danach, null); assert.ok(x.gewarnt >= 20, '0,7 Sekunden Warnung: ' + x.gewarnt); assert.equal(x.winkel, 1, 'die Spur dreht sich nicht mit'); assert.ok(x.daneben < 22, 'daneben ' + x.daneben); }
     assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });

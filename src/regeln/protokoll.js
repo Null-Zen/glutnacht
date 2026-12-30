@@ -6,7 +6,7 @@
 //   z     jede Minute: [Sekunde, Stufe, Leben %, tiefstes Leben % seit der letzten Zeile, Gegner, besiegt, erlitten, Glut am Boden, { Zauber: Schaden }]
 //   k     Karten: [Sekunde, a = Aufstieg | t = Truhe | f = Fenster | w = Truhe mit freier Wahl zum Testen, nur die gewählte steht da, [angeboten], gewählt], gewählt -1 = neu gemischt
 //   h     Treffer: [Sekunde, wovon (siehe quelle in nacht.js), wie viel, Leben % danach]
-//   e     Ereignisse: [Sekunde, was, Zusatz]
+//   e     Ereignisse: [Sekunde, was, Zusatz]. Bei Anführern und Wächtern ist der Zusatz Art und Eigenart, etwa „vampir eisig“
 //   regler  Werte der Gegner, die der Spieler zum Testen umgestellt hat, wie sie zuletzt galten (regler.js). Fehlt, wenn alles Standard ist. Wann er in der Nacht etwas umstellte, steht unter e
 //   geht  wie viel Prozent der Zeit sie lief. trank: [wie viele, geheilt zusammen]
 //   rot   Sammelsteine: [wie viele eingesammelt, ihre Glut, alle eingesammelte Glut, Glut in roten Steinen, die zuletzt noch lagen, volle Steine unter den eingesammelten]
@@ -45,7 +45,8 @@
       else if (e.a === 'trank') { P.trank[0]++; P.trank[1] += e.n; }
       else if (e.a === 'glut') { P.rot[2] += e.n; if (e.rot) { P.rot[0]++; P.rot[1] += e.n; if (e.rot === 3) P.rot[4]++; } }
       else if (e.a === 'tod' && e.elite) dazu(P, 'e', [sek(S), 'besiegt', e.art]);
-      else if (['anfuehrer', 'waechter', 'endgegner', 'truhe', 'sog', 'wiederkehr', 'fensterwartet', 'sargweg'].includes(e.a)) dazu(P, 'e', [sek(S), e.a]);
+      else if (e.a === 'anfuehrer' || e.a === 'waechter') dazu(P, 'e', [sek(S), e.a, e.art + ' ' + e.eigenart]);
+      else if (['endgegner', 'truhe', 'sog', 'wiederkehr', 'fensterwartet', 'sargweg'].includes(e.a)) dazu(P, 'e', [sek(S), e.a]);
       else if (e.a === 'tat') dazu(P, 'e', [sek(S), 'tat', e.id]);
       else if (e.a === 'ansage' && e.was) dazu(P, 'e', [sek(S), e.was]);
       else if (e.a === 'tod' && e.art === 'sarg') dazu(P, 'e', [sek(S), 'sarg zerbrochen']);

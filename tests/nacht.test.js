@@ -338,6 +338,17 @@ test('Auswertung: weist darauf hin, wenn Wächter und Anführer zugleich da ware
   assert.deepEqual(zugleich(nacht([[180, 'anfuehrer'], [207, 'besiegt', 'gargoyle'], [213, 'waechter'], [253, 'besiegt', 'gargoyle'], [253, 'fenster', 'wahl'], [299, 'anfuehrer']])), [], 'nacheinander ist kein Hinweis');
   assert.deepEqual(zugleich(nacht([[180, 'anfuehrer'], [190, 'waechter'], [200, 'waechter'], [250, 'besiegt', 'gargoyle'], [250, 'fenster', 'wahl'], [260, 'besiegt', 'daemon']])), [[190, 250, 0]], 'der besiegte Wächter ist nicht der Anführer');
 });
+test('Sprung eines Vampirs: Die Richtung steht fest, sobald er sich duckt. Wer nach 0,3 Sekunden zur Seite läuft, entkommt auch aus der Nähe und verlangsamt', () => {
+  for (const eigenart of N.EIGENART) for (const weit of [80, 120, 160]) for (const waechter of [false, true]) {
+    const s = Stand.neu(3); N.neu(s, 4, 'feuerball'); const S = s.nacht; Object.assign(S.regie, { naechste: 1e4, schrein: 1e4, i: 99 }); S.zeit = 30 * 60 * 9; const e = N.gegnerNeu(S, 'vampir', weit, 0, eigenart); Object.assign(e, { waechter, t: 9, leben: 1e9, voll: 1e9 });
+    let seit = 0, w = null, sprang = false; for (let i = 0; i < 90 && !(sprang && e.z === 0); i++) { S.takt.feuerball = 99; S.gegner = [e]; S.feind = []; if (e.z) seit++; N.schritt(s, { x: 0, y: seit > 9 ? 1 : 0 }); if (e.z) { if (w == null) w = e.w; assert.equal(e.w, w, 'fest'); } if (e.z === 2) sprang = true; }
+    assert.ok(sprang); assert.equal(S.erlitten['vampir:' + (waechter ? 'waechter' : 'anfuehrer') + ':wucht'], undefined, `${eigenart} aus ${weit}`);
+  }
+});
+test('Protokoll: nennt bei Anführern und Wächtern Art und Eigenart', () => {
+  const s = Stand.neu(3); N.neu(s, 4, 'feuerball'); const P = G.Protokoll.neu(s, 'r', 'v1'), S = s.nacht; S.zeit = 30 * 125; for (let i = 0; i < 90; i++) { S.leben = S.W.leben; G.Protokoll.schritt(P, s, N.schritt(s, still)); } const z = P.e.find(e => e[1] === 'anfuehrer'); assert.match(z[2], /^daemon (flink|dornig|eisig)$/);
+  G.Protokoll.schritt(P, s, [{ a: 'waechter', x: 0, y: 0, art: 'vampir', eigenart: 'eisig' }]); assert.deepEqual(P.e[P.e.length - 1].slice(1), ['waechter', 'vampir eisig']);
+});
 test('Protokoll: zählt rote Steine, ihre Glut und was liegen blieb', () => {
   const s = stille(3), S = s.nacht; S.stufe = 200; S.funde = [[5, 40, 3], [6, 10], [9, 7, 1], [300, 25, 2]].map(([x, n, g]) => Object.assign({ art: 'glut', x: S.x + x, y: S.y, ax: x, ay: 0, zu: 0, n }, g ? { rot: true, groesse: g, bezug: 100 } : {}));
   const P = G.Protokoll.neu(s, 'r', 'v1'); for (let i = 0; i < 20; i++) G.Protokoll.schritt(P, s, N.schritt(s, still)); assert.deepEqual(G.Protokoll.ende(P, s, null).rot, [2, 47, 57, 25, 1]);

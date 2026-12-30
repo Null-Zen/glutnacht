@@ -230,8 +230,8 @@
   Weihrauch verlängert den Segen der Schreine um 3 Sekunden je Rang. Glückskind lässt Gegner auch öfter Gold verlieren, bringt aber deutlich weniger als die Goldene Hand (vom Nutzer).
 - **Gold kauft die Grundlage, nie das Beste (vom Nutzer).**
 - **Schwierigkeit:** Leben und Schaden der Gegner steigen mit der Zeit. Die Kleinen im Schwarm schlagen mild zu, hart trifft,
-  wen man kommen sieht. Springen und stürmen mit roter Warnung dürfen nur Anführer und der Endgegner, gewöhnliche Gegner
-  drängen einfach heran. Geschosse der Gegner bleiben die Ausnahme. Nach einem Treffer schützt eine kurze Schonfrist.
+  wen man kommen sieht. Springen und stürmen mit roter Warnung dürfen nur Anführer, Wächter und der Endgegner, gewöhnliche Gegner
+  drängen einfach heran. Die Warnung vor einem Sprung liegt sofort fest und dreht sich nicht mit, danach bleiben 0,7 Sekunden zum Ausweichen (vom Nutzer, 30.12.2026). Geschosse der Gegner bleiben die Ausnahme. Nach einem Treffer schützt eine kurze Schonfrist.
 - **Ausrüstung** gibt es nicht und ist nicht mehr geplant. Was Gegner fallen lassen, wirkt sofort und nur in dieser Nacht.
 
 Bevor eine neue Mechanik dazukommt (gilt nicht für Linsen, die sind frei): Tut eine vorhandene schon dasselbe? Dann lieber die ausbauen oder ersetzen.

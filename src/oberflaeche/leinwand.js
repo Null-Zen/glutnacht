@@ -308,7 +308,7 @@
   function sprungbahn(S, e) {
     if (e.art !== 'vampir' || !e.z || e.leben <= 0) return null;
     const P = G.KI.SPRUNG, v = S.W.gegner.anfuehrer.sprung * (e.lang > 0 ? G.Feld.LANGSAM : 1);
-    return e.z === 1 ? [Math.atan2(S.y - e.y, S.x - e.x), v * P.dauer, Math.min(1, e.t / P.ducken)] : [e.w, v * Math.max(0, P.dauer - e.t), 1];
+    return e.z === 1 ? [e.w, v * P.dauer, Math.min(1, e.t / P.ducken)] : [e.w, v * Math.max(0, P.dauer - e.t), 1];
   }
   const spurbild = () => vorrat('sprungspur', 200, 56, x => {   // nach rechts, vorne spitz. So breit wie der Treffer
     x.beginPath(); x.moveTo(-98, -25); x.lineTo(70, -25); x.lineTo(98, 0); x.lineTo(70, 25); x.lineTo(-98, 25); x.closePath();

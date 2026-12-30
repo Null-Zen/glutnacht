@@ -63,6 +63,9 @@ test('Version 38: Aus Scherben werden Taten. Was frei war, bleibt frei, Gezählt
 test('Version 39: Zauber merken sich, wohin ihr nächster Einsatz geht. Eine Nacht aus der Zeit davor geht weiter', () => {
   const alt = kopie(); alt.version = 39; delete alt.nacht.stelle; const r = Stand.lesen(JSON.stringify(alt), 1); assert.equal(r.meldung, ''); assert.deepEqual(r.stand.nacht.stelle, {}); N.schritt(r.stand, { x: 0, y: 0 }); assert.equal(Stand.lesen(JSON.stringify({ version: 39, profil: {}, nacht: null }), 1).meldung, '');
 });
+test('Version 40: Ein Vampir, der sich gerade duckte, holt neu aus. Seine Richtung stand damals noch nicht fest', () => {
+  const alt = kopie(); alt.version = 40; Object.assign(alt.nacht.gegner[0], { art: 'vampir', elite: 'flink', z: 1, t: 0.3 }); const r = Stand.lesen(JSON.stringify(alt), 1); assert.equal(r.meldung, ''); const v = r.stand.nacht.gegner.find(x => x.art === 'vampir' && x.elite); assert.equal(v.z, 0); assert.equal(v.t, 0);
+});
 test('Wirkungen merken sich je Gegner eine Sperre. Fehlt sie, geht es weiter, Unsinn verwirft die Nacht', () => {
   const lesen = bis => { const s = allesOffen(4); N.neu(s, 1, 'weihwasser'); const p = { art: 'becken', id: 'weihwasser', x: 0, y: 0, ax: 0, ay: 0, rest: 2, dauer: 2, t: 0.1, warte: 0 }; if (bis !== undefined) p.bis = bis; s.nacht.wirkungen = [p]; return Stand.lesen(Stand.schreiben(s), 1); };
   const { stand, meldung } = lesen(); assert.equal(meldung, ''); Object.assign(N.gegnerNeu(stand.nacht, 'gargoyle', 0, 0), { v: 0 }); N.schritt(stand, { x: 0, y: 0 }); assert.equal(Object.keys(stand.nacht.wirkungen[0].bis).length, 1); assert.equal(lesen({ 7: 30 }).meldung, '');

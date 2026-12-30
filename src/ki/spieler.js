@@ -24,7 +24,7 @@
       x += -vy / v * seite * k; y += vx / v * seite * k;
     };
     for (const p of S.feind) ausweichen(p.x, p.y, p.vx, p.vy, 110, 1.2);
-    for (const e of S.gegner) if (e.z === 2 && (e.art === 'vampir' || e.art === 'engel')) ausweichen(e.x, e.y, Math.cos(e.w), Math.sin(e.w), e.art === 'engel' ? 330 : 190, 2);
+    for (const e of S.gegner) if ((e.z === 2 && (e.art === 'vampir' || e.art === 'engel')) || (e.z === 1 && e.art === 'vampir')) ausweichen(e.x, e.y, Math.cos(e.w), Math.sin(e.w), e.art === 'engel' ? 330 : 190, 2);
     let ziel = null, best = 1e9;
     const ring = S.regie.ring;   // eingekreist holt sie nur, was drinnen liegt
     const naeher = (o, wert) => { if (ring && laenge(o.x - ring.x, o.y - ring.y) > ring.r - 70) return; if (wert < best) { best = wert; ziel = o; } };

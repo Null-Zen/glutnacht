@@ -2,7 +2,7 @@
 // beiseite: das andere Profil. Mit „Alles offen“ spielt man zum Testen auf einem eigenen, damit der echte Fortschritt unberührt bleibt, siehe tauschen
 (function (G) {
   'use strict';
-  const VERSION = 40;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 41;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 6;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const NEUANFANG = 12;      // Stände aus älteren Versionen beginnen von vorn, nur ihre Einstellungen bleiben
   const UMBAU = 38;          // seitdem gibt es das große Fenster. Wer von davor kommt, erfährt es einmal
@@ -31,7 +31,8 @@
       }
       return s;
     },
-    39: s => { if (objekt(s.nacht) && !objekt(s.nacht.stelle)) s.nacht.stelle = {}; return s; }   // Zauber merken sich, wohin ihr nächster Einsatz geht
+    39: s => { if (objekt(s.nacht) && !objekt(s.nacht.stelle)) s.nacht.stelle = {}; return s; },   // Zauber merken sich, wohin ihr nächster Einsatz geht
+    40: s => { if (objekt(s.nacht) && Array.isArray(s.nacht.gegner)) for (const e of s.nacht.gegner) if (objekt(e) && e.art === 'vampir' && e.z === 1) e.z = e.t = 0; return s; }   // Wer sich gerade duckte, kannte seine Richtung noch nicht
   };
 
   // evolutionen, linsenwahl und gratis gibt es nur, solange das Spiel entwickelt wird, und nur mit „Alles offen“ (vom Nutzer): alle Evolutionen zeigen, in Truhen Linse und Zauber selbst wählen, Talente umsonst
