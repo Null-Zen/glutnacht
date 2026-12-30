@@ -130,7 +130,7 @@
   - Der nächste Aufstieg kostet immer 24 Glut mehr als der vorige (`bedarf` in `src/regeln/funde.js`). Eine volle Nacht bringt rund 35 Aufstiege, genau genug für vier Zauber mit Evolution auf Stufe 10.
   - Solange ein Wächter zerspringt und solange nach der Wahl einer Evolution die Rosette blüht, steht das Spiel still. Die Verwandlung wirft alle ringsum zurück und schützt die Zauberin kurz.
 - **Scheitern gehört dazu (vom Nutzer, 30.12.2026):** Den Endgegner eines neuen Levels erreicht auch ein geübter Spieler in den ersten Nächten nicht. Es ist kein Spiel für Gelegenheitsspieler, muss aber nicht extrem hart sein.
-  - Richtwerte, aus einer Recherche in ähnlichen Spielen (`PROGRESSION.md`): Die ersten Nächte enden nach 3 bis 8 Minuten. Den Endgegner erreicht man nach etwa zwei bis drei Spielstunden, besiegt ist er nach etwa drei bis fünf.
+  - Richtwerte für Level 1 (vom Nutzer bestätigt, 30.12.2026), aus einer Recherche in ähnlichen Spielen (`PROGRESSION.md`): Die ersten Nächte enden nach 3 bis 8 Minuten. Den Endgegner erreicht man nach etwa zwei bis drei Spielstunden, besiegt ist er nach etwa drei bis fünf.
     Genau eingemessen wird nach den Nächten, die der Nutzer spielt.
   - `tests/schwierigkeit.test.js` überwacht es mit der Hand eines geübten Menschen (`hand` in `src/ki/spieler.js`). Die fehlerfreie Test-Spielerin taugt dafür nicht, sie spielt weit besser als ein Mensch.
   - Darum wirken Talente jetzt stärker (Zauberkraft 15 %, Lebenskraft 20, Genesung 0,4 je Rang), und die Gegner sind dafür härter. Der Abstand zwischen der ersten Nacht und einer ausgebauten Zauberin muss groß sein, sonst gewinnt man zu früh oder nie.

@@ -142,14 +142,16 @@ eine Berstlinse, die weiter reicht, oder eine, die öfter zündet. Es gilt nur f
 
 Vorgabe des Nutzers: Auch ein geübter Spieler erreicht den Endgegner eines neuen Levels in den ersten Nächten nicht, Scheitern gehört dazu. Extrem hart muss es nicht sein, für Gelegenheitsspieler ist es aber nicht gedacht.
 
-### Richtwerte für Level 1
+### Richtwerte für Level 1 (vom Nutzer bestätigt)
 
 - **Die ersten Nächte:** 3 bis 8 Minuten.
 - **Den Endgegner zum ersten Mal erreichen:** nach etwa zwei bis drei Spielstunden, das sind 10 bis 15 Nächte.
 - **Ihn zum ersten Mal besiegen:** nach etwa drei bis fünf Spielstunden, 15 bis 25 Nächte.
 - **Danach, mit vollem Fenster und guten Talenten:** Jede zweite bis dritte Nacht gelingt.
 
-Das sind Vorschläge aus der Recherche. Genau eingemessen wird nach den Nächten, die der Nutzer spielt.
+Die ersten drei Werte hat der Nutzer am 30.12.2026 bestätigt, der letzte ist ein Vorschlag. Genau eingemessen wird nach den Nächten, die er spielt.
+
+Noch offen: Die geübte Hand besiegt den Endgegner meist kurz nach dem ersten Erreichen, also früher als gewollt. Ob er mehr Biss braucht, zeigen die gespielten Nächte.
 
 ### Woher die Werte kommen
 
