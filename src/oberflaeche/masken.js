@@ -86,7 +86,7 @@
     const satz = P.alles ? 'Zum Testen ist alles offen, Taten zählen hier nicht. Unter „Mehr“ wechselst du zurück.' : Fo.voll(P) ? 'Alle Taten sind vollbracht.' : `Jede Scheibe verlangt eine Tat. <b>${frei} von ${Fo.SCHEIBEN.length}</b> leuchten.`;
     const flaeche = (x, ort) => `<button data-tat="scheibe:${x.id}" style="left:${ort[0]};top:${ort[1]};width:${ort[2]};height:${ort[3]}"${x.id === z.id ? ' aria-pressed="true"' : ''}${x === MOND ? ' class="mond"' : ''} aria-label="${x.name}, ${x.da === x.n ? 'frei' : 'verschlossen'}"></button>`;
     return `<header class="kopf mitte"><h2>${H.GRADE[0].name}</h2></header><p class="lage">${satz}</p>
-      <div class="gross">${Gr.grossfenster({ bahnen, mond })}${bahnen.flatMap((l, b) => l.map((x, i) => flaeche(x, Gr.grossort(b, i)))).join('')}${flaeche(MOND, Gr.grossort())}</div>
+      <div class="gross">${Gr.grossfenster({ bahnen, mond, wahl: z.id })}${bahnen.flatMap((l, b) => l.map((x, i) => flaeche(x, Gr.grossort(b, i)))).join('')}${flaeche(MOND, Gr.grossort())}</div>
       <div class="scheibe a-${ELEMENTE[z.farbe] ? z.farbe : 'gabe'}"><p class="aufgabe">${z === MOND ? 'Besiege den Endgegner.' : tat(z.id)}</p><p class="stand">${ganz ? '<b>Geschafft</b>' : z === MOND ? `Er kommt nach ${N.DAUER / 60} Minuten` : standDerTat(P, z.id)}</p><div class="zk"><h3>${z.name}</h3><span>${z.was}${ganz ? ', frei' : ''}</span></div><p>${z.text}</p></div>`;
   }
 

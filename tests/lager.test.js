@@ -113,7 +113,9 @@ for (const groesse of [IPHONE, { width: 375, height: 667 }]) test(`Darstellung b
     assert.deepEqual(f, [], name);
   };
   try {
-    for (const r of ['nacht', 'grossfenster', 'zauber', 'haendlerin', 'mehr']) { await tippen(`[data-tat="reiter:${r}"]`); await pruefen(r); if (r === 'grossfenster') for (const id of [...G.Fortschritt.SCHEIBEN, 'mond']) { await tippen(`[data-tat="scheibe:${id}"]`); await pruefen('scheibe ' + id); } }
+    for (const r of ['nacht', 'grossfenster', 'zauber', 'haendlerin', 'mehr']) { await tippen(`[data-tat="reiter:${r}"]`); await pruefen(r); if (r === 'grossfenster') for (const id of [...G.Fortschritt.SCHEIBEN, 'mond']) { await tippen(`[data-tat="scheibe:${id}"]`); await pruefen('scheibe ' + id);
+      // Der Rahmen der Auswahl bleibt in seiner Bahn, auch oben im Spitzbogen
+      assert.equal(await lesen(() => { const l = [...document.querySelectorAll('.gross .auswahl')], bahn = [0, 1].map(i => document.querySelector(`#gf${i} path`)); return l.filter(e => bahn.some(b => Array.from({ length: 60 }, (_, k) => e.getPointAtLength(e.getTotalLength() * k / 60)).every(p => b.isPointInFill(p)))).length + '/' + l.length; }), id === 'mond' ? '0/0' : '1/1', id); } }
     await tippen('[data-tat="unter:regeln"]'); await pruefen('regeln');
     for (const was of ['talente', 'neuanfang', 'umbau', 'unlesbar', 'nachtweg', 'berichte', 'loeschen', 'aufgeben']) { await lesen(`Glutnacht.App.A.blatt = { was: '${was}' }, Glutnacht.App.zeigen()`); await pruefen('blatt ' + was); } await tippen('.blatt [data-tat=zu]');
     for (const bekannt of [false, true]) { await lesen(`for (const w of Glutnacht.Zauber.EVOLISTE) Glutnacht.App.A.stand.profil.entdeckt[w] = ${bekannt}`); for (const id of [...G.Zauber.LISTE, ...G.Zauber.EVOLISTE, ...G.Linsen.LISTE]) { await lesen(`Glutnacht.App.A.reiter = 'zauber', Glutnacht.App.A.buch = '${G.Linsen.LINSEN[id] ? 'linsen' : 'zauber'}', Glutnacht.App.A['${G.Linsen.LINSEN[id] ? 'linse' : 'zauber'}'] = '${id}', Glutnacht.App.zeigen()`); await pruefen(id); } }
