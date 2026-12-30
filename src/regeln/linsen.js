@@ -26,11 +26,7 @@
   // Erntelinse: so viele Seelen fasst ein Zauber, so viel stärker macht ihn jede. gross: so viele ist die eines Anführers wert, leben und schluck: so viel heilen sie und jede weitere, wenn er voll ist
   const ERNTE = { zahl: 40, je: 0.01, gross: 5, leben: 0.2, schluck: 0.02 };
   const BUSCH = { wuchs: 5, hoechst: 1.8 };                                     // Rankenlinse: so viel wächst der Busch je Gefallenem, bis zum so Vielfachen
-  // Farben: Trägt ein Zauber die Katalyselinse oder die Essenzlinse, färbt jeder Treffer aller Zauber den Gegner so viele Schritte lang in seinem Element
-  const FARBE = { haelt: 120, nachbarn: 6, weit: 130, allein: 0.5 };
-  const MEHR = 0.3, ANFAELLIG = 120;                                            // Elementlinse: so viel mehr Schaden, so viele Schritte lang
-  // Was eine zersprungene Farbe bei den Nachbarn anrichtet. mal: Teil des Schadens
-  const FARBWIRKUNG = { feuer: { brand: 0.6 }, eis: { starr: 0.7, langsam: 2 }, blitz: { starr: 0.4 }, wasser: { weihe: 3 }, licht: { mal: 1.6 }, klinge: { stoss: 45 } };
+  const MEHR = { gleich: 0.3, andere: 0.15 }, ANFAELLIG = 120;                  // Elementlinse und Vielfaltlinse: so viel mehr Schaden, so viele Schritte lang. Andere Elemente hat man fast immer mehr, darum bringen sie weniger
 
   // Wo der Sog der Strudellinse wirkt, richtet sich danach, wie der Zauber seinen Ort findet. Wenige Gestalten weichen ab
   //   ziel: vor dem Einsatz am Ziel, voraus: auf seiner Bahn, ringsum: um die Zauberin, traegt: was sich bewegt, nimmt ihn mit
@@ -127,23 +123,17 @@
       aendern(w, r, W) { w.ranken = eigen(r, W, 3); w.rankenkreis = 82 * (1 + W.weite); w.rankendauer = 5 * (1 + W.dauer); w.linsentakt = 7 * (1 - W.zaubertempo); },
       zeilen: w => [['Umkreis', f0(w.rankenkreis) + ' bis ' + f0(w.rankenkreis * BUSCH.hoechst)], ['Dauer', s(w.rankendauer)], ['Alle', s(w.linsentakt)]]
     },
-    katalyselinse: {
-      name: 'Katalyselinse', text: 'Treffer aller Zauber färben Gegner in ihrem Element. Trifft dieser Zauber eine fremde Farbe, zerspringt sie, und beide Wirkungen springen auf die Nachbarn.',
-      bei: () => 'Jeder Zauber färbt, wen er trifft. Trifft dieser eine fremde Farbe, zerspringt sie, und beide Wirkungen springen auf die Nachbarn.',
-      aendern(w, r, W, form) { w.katalyse = eigen(r, W, 13) * (RUHIG[form] || 1); w.farbweite = FARBE.weit * (1 + W.weite); w.linsentakt = 1.1 * (1 - W.zaubertempo); },
-      zeilen: w => [['Schaden je Farbe', f0(w.katalyse)], ['Umkreis', f0(w.farbweite)], ['Höchstens alle', s(w.linsentakt)]]
-    },
-    essenzlinse: {
-      name: 'Essenzlinse', text: 'Treffer aller Zauber färben Gegner in ihrem Element. Dieser Zauber verbraucht alle Farben an ihnen und schlägt je Farbe härter zu.',
-      bei: () => 'Jeder Zauber färbt, wen er trifft. Dieser verbraucht alle Farben am Gegner und schlägt je Farbe härter zu, auch für seine eigene.',
-      aendern(w) { w.essenz = 0.25; },
-      zeilen: w => [['Je Farbe', '+' + prozent(w.essenz) + ' Schaden']]
-    },
     elementlinse: {
       name: 'Elementlinse', text: 'Wen der Zauber trifft, der nimmt kurz mehr Schaden von allem, was sein Element hat.',
       bei: form => 'Wen er trifft, der nimmt kurz mehr Schaden durch ' + Zb.ELEMENTE[Zb.FORMEN[form].element].name + ', von ihm und von jedem anderen Zauber.',
-      aendern(w, r, W) { w.anfaellig = MEHR; w.anfaelligdauer = ANFAELLIG / 30 * (1 + W.dauer); },
+      aendern(w, r, W) { w.anfaellig = MEHR.gleich; w.anfaelligdauer = ANFAELLIG / 30 * (1 + W.dauer); },
       zeilen: w => [['Schaden', '+' + prozent(w.anfaellig)], ['Dauer', s(w.anfaelligdauer)]]
+    },
+    vielfaltlinse: {
+      name: 'Vielfaltlinse', text: 'Wen der Zauber trifft, der nimmt kurz mehr Schaden von allen anderen Elementen.',
+      bei: form => 'Wen er trifft, der nimmt kurz mehr Schaden von allen Zaubern, die ein anderes Element haben als ' + Zb.ELEMENTE[Zb.FORMEN[form].element].name + '.',
+      aendern(w, r, W) { w.vielfalt = MEHR.andere; w.anfaelligdauer = ANFAELLIG / 30 * (1 + W.dauer); },
+      zeilen: w => [['Schaden', '+' + prozent(w.vielfalt)], ['Dauer', s(w.anfaelligdauer)]]
     }
   };
   const LISTE = Object.keys(LINSEN); for (const id of LISTE) LINSEN[id].id = id;
@@ -321,29 +311,20 @@
   }
   const reife = (S, id, w) => w.ernte ? 1 + w.ernte * (S.ladung[id] || 0) : 1;   // um so viel stärker trifft er schon
 
-  // ---------- Farben: Katalyselinse, Essenzlinse, Elementlinse ----------
-  // e.farben: je Element, bis zu welchem Zeitschritt der Gegner davon gefärbt ist. Es gibt sie nur, solange eine der beiden Linsen steckt (S.W.farbig)
-  const farben = (S, e) => e.farben ? Object.keys(e.farben).filter(f => e.farben[f] > S.zeit) : [];
-  // Vor dem Treffer: Was macht ihn härter? von: der Zauber, element: was gerade trifft
-  function haerter(S, e, menge, von, element, w, m, ev) {
-    if (e.anfaellig && e.anfaellig[element] > S.zeit) menge *= 1 + MEHR;
-    if (!w || !w.essenz || m.nach) return menge;
-    const l = farben(S, e); if (!l.length) return menge; e.farben = {}; if (l.length > 1) ev.push({ a: 'essenz', x: e.x, y: e.y, r: e.r, farben: l }); return menge * (1 + w.essenz * l.length);
+  // ---------- Elementlinse und Vielfaltlinse ----------
+  // e.anfaellig und e.vielfalt: je Element des Zaubers, bis zu welchem Zeitschritt es gilt. Mehrere gleiche Linsen zählen nur einmal
+  const gilt = (S, l, f) => l[f] > S.zeit;
+  // Um so viel härter trifft ihn dieses Element gerade
+  function haerter(S, e, element) {
+    let mal = 1; if (!Zb.ELEMENTE[element]) return mal;
+    if (e.anfaellig && gilt(S, e.anfaellig, element)) mal += MEHR.gleich;
+    if (e.vielfalt && Object.keys(e.vielfalt).some(f => f !== element && gilt(S, e.vielfalt, f))) mal += MEHR.andere;
+    return mal;
   }
-  // Nach dem Treffer: färben, anfällig machen, zerspringen lassen
-  function faerben(S, e, von, element, w, m, ev) {
-    if (m.nach || !Zb.ELEMENTE[element]) return;
-    if (w && w.katalyse && S.takt['linse:' + von] <= 0) katalysieren(S, e, von, Zb.ZAUBER[von].element, w, ev);
-    if (S.W.farbig && e.leben > 0) (e.farben || (e.farben = {}))[element] = S.zeit + FARBE.haelt;
-    if (w && w.anfaellig && e.leben > 0) (e.anfaellig || (e.anfaellig = {}))[Zb.ZAUBER[von].element] = S.zeit + Math.round(w.anfaelligdauer * 30);
-  }
-  // Eine fremde Farbe zerspringt, ihre Wirkung und die eigene springen auf die Nachbarn. Kommt eine Weile keine, springt nur die eigene, und schwächer
-  function katalysieren(S, e, von, eigene, w, ev) {
-    const k = 'linse:' + von, fremd = farben(S, e).filter(f => f !== eigene).sort((a, b) => e.farben[b] - e.farben[a])[0]; if (!fremd && S.takt[k] > -0.5) return;
-    let l = nachbarn(e.x, e.y, w.farbweite, FARBE.nachbarn, [e.nr]); if (!l.length && e.leben > 0) l = [e]; if (!l.length) return;   // steht niemand daneben, trifft es ihn selbst
-    S.takt[k] = w.linsentakt; if (fremd) delete e.farben[fremd]; const wirken = fremd ? [eigene, fremd] : [eigene];
-    ev.push({ a: 'katalyse', x: e.x, y: e.y, farben: wirken, zu: l.map(g => [g.x, g.y]) });
-    for (const g of l) for (const f of wirken) { const wirkt = FARBWIRKUNG[f]; F.schaden(S, g, w.katalyse * (wirkt.mal || 1) * (fremd ? 1 : FARBE.allein), von, ev, { nach: true, farbe: f, bringt: wirkt, x: e.x, y: e.y }); }
+  // Nach dem Treffer eines Zaubers. Was von einer Linse kommt (m.nach), zählt nicht
+  function schwaechen(S, e, von, w, m) {
+    if (m.nach || !w || !w.anfaelligdauer || e.leben <= 0) return; const k = w.anfaellig ? 'anfaellig' : 'vielfalt';
+    (e[k] || (e[k] = {}))[Zb.ZAUBER[von].element] = S.zeit + Math.round(w.anfaelligdauer * 30);
   }
 
   // ---------- Was sie ins Feld setzen ----------
@@ -414,5 +395,5 @@
   // Ein Gegner ist gefallen
   function gefallen(S, e, ev) { beseelen(S, e, ev); bersten(S, e); auferstehen(S, e, ev); ernten(S, e); wachsen(S, e); }
 
-  G.Linsen = { LINSEN, LISTE, LAUF, GEIST, HOECHSTENS, SIEGEL, FUNKEN, NOT, ZAEH, KUGEL, LICHT, FADEN, ERNTE, BUSCH, FARBE, MEHR, zonen, lockt, mitfuehlen, geerntet, reife, haerter, faerben, farben, gefallen, offen, sogart, reichweite, pause, aufgesammelt, nebenher, einschlag, offenerStrudel, tragen, strudeln, geistwerte, geistWirkt, siegeln, ruestung, inNot };
+  G.Linsen = { LINSEN, LISTE, LAUF, GEIST, HOECHSTENS, SIEGEL, FUNKEN, NOT, ZAEH, KUGEL, LICHT, FADEN, ERNTE, BUSCH, MEHR, zonen, lockt, mitfuehlen, geerntet, reife, haerter, schwaechen, gefallen, offen, sogart, reichweite, pause, aufgesammelt, nebenher, einschlag, offenerStrudel, tragen, strudeln, geistwerte, geistWirkt, siegeln, ruestung, inNot };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

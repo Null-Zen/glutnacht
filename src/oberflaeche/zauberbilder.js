@@ -117,13 +117,15 @@
       const rose = (a, b, g) => { x.save(); x.translate(a, b); x.scale(g, g); scheiben(x, 5, 12, 5, SPLITTER[f], a, 2); scheiben(x, 0.5, 6, 3, ['#fff8e0', SPLITTER[f][0]], b, 1.6); x.restore(); };
       for (let i = 0; i < 7; i++) { const [a, b] = ort(i, 0.94); rose(a, b, 1.15); const [c, d] = ort(i, 0.5); if (i % 2) rose(c, d, 0.95); } rose(0, 0, 1.4);
     });
-    // Farbpunkte der Katalyselinse und der Essenzlinse, und der Winkel, der zeigt, dass jemand mehr Schaden nimmt
-    const farbpunkt = f => vorrat('farbpunkt' + f, 14, 14, x => { x.beginPath(); x.arc(0, 0, 4.6, 0, VOLL); x.fillStyle = FENSTERLICHT[f]; x.fill(); x.strokeStyle = BLEI; x.lineWidth = 2; x.stroke(); x.fillStyle = '#ffffffc0'; x.beginPath(); x.arc(-1.4, -1.5, 1.3, 0, VOLL); x.fill(); });
-    const offen = f => vorrat('offen' + f, 22, 18, x => { for (const [c, d] of [[BLEI, 6.4], [FENSTERLICHT[f], 3]]) { x.strokeStyle = c; x.lineWidth = d; for (const y of [-4, 2]) { x.beginPath(); x.moveTo(-6, y - 1.5); x.lineTo(0, y + 3.5); x.lineTo(6, y - 1.5); x.stroke(); } } });
+    // Der doppelte Winkel über einem Gegner: Er nimmt mehr Schaden. In einer Farbe von der Elementlinse, bunt von der Vielfaltlinse
+    const BUNT = ['feuer', 'licht', 'wasser', 'blitz'], offen = f => vorrat('offen' + f, 22, 18, x => {
+      const arme = [[-6, -4], [6, -4], [-6, 2], [6, 2]]; x.lineCap = 'round';
+      for (const dick of [6.4, 3]) arme.forEach(([a, y], i) => { x.strokeStyle = dick > 5 ? BLEI : FENSTERLICHT[f === 'bunt' ? BUNT[i] : f]; x.lineWidth = dick; x.beginPath(); x.moveTo(a, y - 1.5); x.lineTo(0, y + 3.5); x.stroke(); });
+    });
     // x: Mitte der Figur, y: knapp über ihrem Kopf
     function marken(S, e, x, y) {
-      const l = Ln.farben(S, e), g = e.elite || e.art === 'engel' ? 1.5 : 1; l.forEach((f, i) => stDreh(farbpunkt(f), x + (i - (l.length - 1) / 2) * 9 * g, y, 0, g, g));
-      const a = e.anfaellig ? Object.keys(e.anfaellig).filter(f => e.anfaellig[f] > S.zeit) : []; a.forEach((f, i) => stDreh(offen(f), x + (i - (a.length - 1) / 2) * 14 * g, y - (l.length ? 11 * g : 1), 0, g * 0.85, g * 0.85));
+      const g = e.elite || e.art === 'engel' ? 1.5 : 1, l = Object.keys(e.anfaellig || {}).filter(f => e.anfaellig[f] > S.zeit); if (Object.values(e.vielfalt || {}).some(t => t > S.zeit)) l.push('bunt');
+      l.forEach((f, i) => stDreh(offen(f), x + (i - (l.length - 1) / 2) * 14 * g, y - 1, 0, g * 0.85, g * 0.85));
     }
     // Rosette, die bei einer Evolution unter der Zauberin aufblüht
     const rosette = f => vorrat('rosette' + f, 212, 212, x => { scheiben(x, 66, 98, 24, SPLITTER[f].concat('#ffcf45'), 0, 3.4); blaetter(x, 30, 72, 12, SPLITTER[f], 0.13, 0.95); scheiben(x, 12, 32, 12, GOLD, 0, 2.6); goldrand(x, 99); });
@@ -522,14 +524,6 @@
       schatten(e) { splittern(e.x, e.y, ['#241a3d', '#4a3a78'], 5, 90, 6); },
       schattenbruch(e) { const f = elementVon(e), b = schattenbruch(f); dazu(0.42, q => flach(b, e.x, e.y, e.r * (0.3 + 0.7 * Math.min(1, q * 3)), q * 0.3, 0.9 * (1 - q * q)), true); splittern(e.x, e.y, ['#241a3d', '#4a3a78', FENSTERLICHT[f]], 12, 250, 8); },
       aufbruch(e) { const f = elementVon(e), b = platten(f); dazu(0.36, q => { const k = Math.sin(Math.min(1, q * 1.6) * 3.14); flach(b, e.x, e.y - 9 * k, e.r * (0.94 + 0.08 * k), e.x, 0.95 * (1 - q ** 3)); }, true); splittern(e.x, e.y, ['#6d7896', SPLITTER[f][1]], 6, 190, 6); },
-      katalyse(e) {   // die Farbe zerspringt, von dort springen Tropfen zu den Nachbarn
-        const [a, b] = e.farben; splittern(e.x, e.y, [FENSTERLICHT[a], FENSTERLICHT[b || a], '#ffffff'], b ? 9 : 4, 170, 6);
-        dazu(0.22, q => { e.zu.forEach(([x, y], i) => e.farben.forEach((f, k) => { const s = k ? 1 : -1, px = e.x + (x - e.x) * q, py = e.y + (y - e.y) * q - Math.sin(q * 3.14) * (14 + 8 * s); cx.globalAlpha = 1 - q * q * 0.5; stDreh(farbpunkt(f), px + s * 4, py, 0, 1.7, 1.7); })); cx.globalAlpha = 1; });
-      },
-      essenz(e) {   // die Farben ziehen sich im Gegner zusammen und blitzen auf
-        const n = e.farben.length, R = e.r + 16; dazu(0.26, q => { const k = Math.min(1, q * 1.7); e.farben.forEach((f, i) => { const a = i / n * VOLL + q * 5; cx.globalAlpha = 1 - q * 0.5; stDreh(farbpunkt(f), e.x + Math.cos(a) * R * (1 - k), e.y + Math.sin(a) * R * (1 - k), 0, 1.5, 1.5); }); cx.globalAlpha = 1; });
-        dazu(0.4, q => { if (q > 0.35) { const k = (q - 0.35) / 0.65; cx.globalAlpha = 1 - k; stDreh(lichtstern(e.farben[0]), e.x, e.y, 0.4, R / 100 * (0.6 + k), R / 100 * (0.6 + k)); cx.globalAlpha = 1; } });
-      },
       glutfunke(e) { splittern(e.x, e.y, SPLITTER[elementVon(e)], 3, 120, 5); },
       gepanzert(e, S) { dazu(0.3, q => ruesten(S, S.x, S.y, 16 * q, 0.9 * (1 - q)), true); },   // die Rüstung hält etwas ab
       vergolten(e) { const b = vergeltungsbild(); dazu(0.45, q => flach(b, e.x, e.y, e.r * (0.25 + 0.75 * Math.min(1, q * 2.6)), q * 0.4, 0.95 * (1 - q * q)), true); splitterring(e.x, e.y, e.r * 1.15, ['#ff3b57', '#c21f45', '#ff8a9c'], 0.45, 16); },

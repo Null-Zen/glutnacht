@@ -11,7 +11,7 @@ test('Zufall ist wiederholbar und gleichmäßig', () => {
 });
 
 test('Zwölf Zauber aus sechs Elementen, jeder mit zwei eigenen Evolutionen. Nur ein Drittel sucht sich Gegner', () => {
-  assert.equal(Zb.LISTE.length, 12); assert.equal(Zb.EVOLISTE.length, 24); assert.equal(Ln.LISTE.length, 17);
+  assert.equal(Zb.LISTE.length, 12); assert.equal(Zb.EVOLISTE.length, 24); assert.equal(Ln.LISTE.length, 16);
   for (const e in Zb.ELEMENTE) assert.equal(Zb.LISTE.filter(id => Zb.ZAUBER[id].element === e).length, 2, e);
   for (const id of Zb.LISTE) { assert.equal(Zb.ZAUBER[id].evolutionen.length, 2); for (const e of Zb.ZAUBER[id].evolutionen) { assert.equal(Zb.EVOLUTIONEN[e].von, id); assert.equal(Zb.EVOLUTIONEN[e].element, Zb.ZAUBER[id].element); assert.equal(Zb.grundzauber(e), id); } }
   for (const l of [Zb.LISTE, Zb.EVOLISTE]) for (const a in Zb.ARTEN) { const n = l.filter(id => Zb.FORMEN[id].art === a).length / l.length; assert.ok(n >= 0.2 && n <= (a === 'sucht' ? 0.34 : 0.5), `${a}: ${n}`); }
@@ -69,7 +69,7 @@ test('Linsen: Jede passt in jede Gestalt und bringt dort etwas dazu', () => {
     }
   }
   // In der Testphase sind alle offen. Eine Linse mit ab bleibt zu, bis die Tat getan ist
-  const P = H.neu(1); assert.deepEqual(Ln.LISTE, ['bannlinse', 'strudellinse', 'seelenlinse', 'berstlinse', 'siegellinse', 'glutlinse', 'vergeltungslinse', 'querschlaegerlinse', 'jagdlinse', 'fadenlinse', 'schattenlinse', 'erntelinse', 'risslinse', 'rankenlinse', 'katalyselinse', 'essenzlinse', 'elementlinse']); assert.deepEqual(Ln.offen(P), Ln.LISTE);
+  const P = H.neu(1); assert.deepEqual(Ln.LISTE, ['bannlinse', 'strudellinse', 'seelenlinse', 'berstlinse', 'siegellinse', 'glutlinse', 'vergeltungslinse', 'querschlaegerlinse', 'jagdlinse', 'fadenlinse', 'schattenlinse', 'erntelinse', 'risslinse', 'rankenlinse', 'elementlinse', 'vielfaltlinse']); assert.deepEqual(Ln.offen(P), Ln.LISTE);
   Ln.LINSEN.glutlinse.ab = ['steine', 40, 'Hebe 40 rote Steine auf']; try { P.bilanz.steine = 39; assert.ok(!Ln.offen(P).includes('glutlinse')); P.bilanz.steine++; assert.ok(Ln.offen(P).includes('glutlinse')); } finally { delete Ln.LINSEN.glutlinse.ab; }
 });
 

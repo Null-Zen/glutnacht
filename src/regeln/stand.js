@@ -1,7 +1,7 @@
 // Spielstand: ein JSON-Objekt { version, profil, nacht, optionen, regler }. Lesen, prüfen, umwandeln.
 (function (G) {
   'use strict';
-  const VERSION = 36;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 37;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 4;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const NEUANFANG = 12;      // Stände aus älteren Versionen beginnen von vorn, nur ihre Einstellungen bleiben
   const UMBAU = 17;          // seitdem gibt es zwölf Zauber. Wer von davor kommt, erfährt es einmal
@@ -82,6 +82,13 @@
       if (Array.isArray(S.wahl) && S.wahl.some(fort)) { S.wahl = S.wahl.filter(k => !fort(k)); if (!S.wahl.length) S.wahl = ['*gold']; }
       if (Array.isArray(S.wirkungen)) S.wirkungen = S.wirkungen.filter(p => !objekt(p) || p.art !== 'blase');
       return s;
+    },
+    36: s => {   // Aus Katalyselinse und Essenzlinse wird die Vielfaltlinse. Farben gibt es nicht mehr
+      const S = s.nacht, neu = l => typeof l === 'string' ? l.replace(/^(katalyse|essenz)linse/, 'vielfaltlinse') : l; if (!objekt(S)) return s;
+      if (objekt(S.linse)) for (const id in S.linse) S.linse[id] = neu(S.linse[id]);
+      if (Array.isArray(S.wahl)) S.wahl = [...new Set(S.wahl.map(neu))];
+      if (Array.isArray(S.gegner)) for (const e of S.gegner) if (objekt(e)) delete e.farben;
+      return s;
     }
   };
 
@@ -132,8 +139,8 @@
     for (const k of ['gegner', 'feind', 'funde', 'orte', 'wirkungen']) if (S[k].length > 2000 || !S[k].every(e => objekt(e) && Number.isFinite(e.x) && Number.isFinite(e.y) && gross(e.r) && Object.values(e).every(n => typeof n !== 'number' || klein(n)))) return null;
     if (!S.gegner.every(e => kennt(N.ARTEN, e.art) && ['leben', 'voll', 'r', 'v', 's', 'starr', 'lang', 'weihe', 'brand'].every(k => Number.isFinite(e[k])))) return null;
     if (!S.gegner.every(e => e.siegel === undefined || (objekt(e.siegel) && alle(e.siegel, (id, a) => wach(id) && Array.isArray(a) && a.length === 2 && Number.isInteger(a[0]) && a[0] > 0 && a[0] < Linsen.SIEGEL && Number.isFinite(a[1]) && a[1] >= 0 && klein(a[1]))))) return null;   // je Zauber: Anzahl und Schaden
-    // Farben und Anfälligkeit je Element: bis zu welchem Zeitschritt. faden: Nummer des Bunds der Fadenlinse
-    if (!S.gegner.every(e => ['farben', 'anfaellig'].every(k => e[k] === undefined || (objekt(e[k]) && alle(e[k], (f, n) => kennt(Zauber.ELEMENTE, f) && Number.isFinite(n) && klein(n)))) && (e.faden === undefined || Number.isInteger(e.faden)))) return null;
+    // Elementlinse und Vielfaltlinse, je Element: bis zu welchem Zeitschritt. faden: Nummer des Bunds der Fadenlinse
+    if (!S.gegner.every(e => ['anfaellig', 'vielfalt'].every(k => e[k] === undefined || (objekt(e[k]) && alle(e[k], (f, n) => kennt(Zauber.ELEMENTE, f) && Number.isFinite(n) && klein(n)))) && (e.faden === undefined || Number.isInteger(e.faden)))) return null;
     if (!S.wirkungen.every(p => kennt(G.Wirken.LAUF, p.art) && wach(p.id) && ['rest', 't', 'warte'].every(k => Number.isFinite(p[k])) && (p.bis === undefined || (objekt(p.bis) && alle(p.bis, (_, n) => Number.isFinite(n)))) && (!['murmel', 'licht'].includes(p.art) || (Array.isArray(p.traf) && ['vx', 'vy', 'n', 'r'].every(k => Number.isFinite(p[k])))) && (p.art !== 'schatten' || kennt(N.ARTEN, p.bild)))) return null;
     if (!S.feind.every(p => N.quelleLesen(p.von) && Number.isFinite(p.s)) || (S.letzter !== '' && !N.quelleLesen(S.letzter))) return null;
     if (!S.funde.every(f => N.FUNDARTEN.includes(f.art) && Number.isFinite(f.n) && (f.art !== 'seele' || kennt(ZAUBER, f.von)) && (f.rot === undefined || (f.rot === true && f.art === 'glut' && [1, 2, 3].includes(f.groesse) && Number.isFinite(f.bezug) && f.bezug > 0)))) return null;

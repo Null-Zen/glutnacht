@@ -37,7 +37,6 @@
     const S = stand.nacht, alt = S.W && S.W.leben, W = S.W = Heldin.werte(stand.profil);
     W.zauber = {}; W.geist = {}; W.gegner = G.Regler.werte(stand.regler);
     for (const id of LISTE) if (S.raenge[id]) { W.zauber[id] = Karten.zauberwerte(S, W, id); W.geist[id] = Linsen.geistwerte(id, S.raenge[id], W); }
-    W.farbig = Object.values(W.zauber).some(w => w.katalyse || w.essenz);   // nur dann färben Treffer die Gegner
     if (alt && W.leben > alt) S.leben += W.leben - alt;
     S.leben = Math.min(S.leben, W.leben); if (!S.raenge.eispanzer) S.panzer = 0;
   }

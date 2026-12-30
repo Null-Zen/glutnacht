@@ -395,7 +395,7 @@
       else { w = Math.sin(u * 5.5 + e.nr) * 0.09; sy = 1 + Math.sin(u * 11 + e.nr) * 0.04; }
       const holt = S.W.gegner.anfuehrer.dornen - 1.4; if (e.elite === 'dornig' && e.tt > holt) { const q = 1 + 0.25 * Math.min(1, (e.tt - holt) / 0.5); sx *= q; sy *= q; }
       const my = y + fuss - hoehe / 2 * sy + dy;
-      stDreh(s, x, my, w, sx * wuchs * gross, sy * wuchs * gross); if (e.siegel) Zauberbild.siegel(e, x, my); if (e.farben || e.anfaellig) Zauberbild.marken(S, e, x, y + fuss - hoehe * wuchs - (e.elite ? 15 : 5));
+      stDreh(s, x, my, w, sx * wuchs * gross, sy * wuchs * gross); if (e.siegel) Zauberbild.siegel(e, x, my); if (e.anfaellig || e.vielfalt) Zauberbild.marken(S, e, x, y + fuss - hoehe * wuchs - (e.elite ? 15 : 5));
       if (e.brand > 1) { const q = uhr * 10 + e.nr; stDreh(B.flamme, x + Math.sin(q * 0.2) * e.r * 0.4, y - 1, 0.15 * Math.sin(q), 0.65, 0.7 + 0.15 * Math.sin(q * 1.3)); }
       if (e.weihe > 0) st(heiligenschein(), x, y - e.r - 6);
       if (e.art === 'succubus' && e.z === 1) {   // ihre Kugel leuchtet auf, bevor sie wirft

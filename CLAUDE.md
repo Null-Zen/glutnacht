@@ -80,10 +80,10 @@
   - Keine wird zur Pflichtwahl, und keine ist wirkungslos.
   - Keine verändert das Bild eines Zaubers dauerhaft. Darum gibt es keine Sammel-, Streu- und Zwillingslinse mehr. Kurze Änderungen, die sich deutlich unterscheiden, sind gut.
   - Man erkennt die Zauberin weiterhin gut.
-- **Die 17 Linsen von heute** (`src/regeln/linsen.js`). `bei` sagt auf der Karte, was eine Linse in dieser Gestalt tut.
+- **Die 16 Linsen von heute** (`src/regeln/linsen.js`). `bei` sagt auf der Karte, was eine Linse in dieser Gestalt tut.
   - Die ersten sieben: Bann schleudert fort, Strudel zieht heran, Seelen wirken den Zauber am Gegner noch einmal, Berst lässt Besiegte zerspringen, Siegel sammeln Treffer an einem Gegner und brechen auf,
     Glut antwortet aufs Sammeln, Vergeltung auf Treffer in der Not.
-  - Zehn neue (vom Nutzer ausgewählt, 29.12.2026), fast alle mit eigenem Takt (`linsentakt`, `TRIFFT`):
+  - Neun neue (vom Nutzer ausgewählt, 29.12.2026), fast alle mit eigenem Takt (`linsentakt`, `TRIFFT`):
     - Querschläger: Eine Kugel springt von Gegner zu Gegner und wird größer, schneller und härter. Sie springt lieber weit, damit man sie sieht.
     - Jagd: Ein Licht kriecht zum Stärksten, wächst an allen, die es streift, und zerspringt am Ziel.
     - Faden: Gegner hängen an goldenen Fäden, ein Treffer an einem trifft die anderen mit, egal von welchem Zauber. Nie in der Farbe des Elements, sonst hält man sie für einen Blitz.
@@ -91,9 +91,9 @@
     - Ernte: Manche Besiegte, nie alle (vom Nutzer), lassen eine Seele liegen. Sie stärkt den Zauber für diese Nacht bis zu einer Grenze, der Ring um sein Zeichen zeigt den Stand. Anführer lassen immer eine große liegen, die auch heilt.
     - Riss: Der Boden springt und bricht kurz darauf noch einmal auf. Er sammelt keinen Schaden, sondern hat seinen eigenen (vom Nutzer).
     - Ranken: Ein Busch hält fest, verletzt kaum und wächst mit jedem, der darin fällt. Je Zauber nur einer (vom Nutzer).
-    - Katalyse und Essenz brauchen Farben: Nur solange eine von beiden steckt, färbt jeder Treffer aller Zauber den Gegner vier Sekunden lang (`farbig`, kleine Punkte über ihm). Katalyse sprengt eine fremde Farbe auf die Nachbarn,
-      Essenz verbraucht alle und schlägt je Farbe härter zu.
-    - Element (Idee des Nutzers): Getroffene nehmen kurz mehr Schaden vom Element des Zaubers, zu sehen an Winkeln über ihnen.
+    - Element und Vielfalt (Idee des Nutzers), ein Gegenpaar: Getroffene nehmen vier Sekunden lang mehr Schaden, von demselben Element 30 %, von allen anderen 15 %. Andere hat man fast immer mehr, so bringen beide gleich viel.
+      Zu sehen ist nur ein Winkel über ihnen, in der Farbe des Elements oder bunt. Mit nur einem Element bringt Vielfalt nichts, das ist gewollt (vom Nutzer). Die Karte listet nicht auf, welche Zauber stärker werden (vom Nutzer).
+      Sie ersetzen Katalyse und Essenz, deren Farbpunkte zu unruhig waren (Code in Fassung 1.0.116).
   - Die Zeitlinse ist vorerst heraus (vom Nutzer, 30.12.2026), der Code steht in Fassung 1.0.115. Gemessen: Nur langsamere Gegner brachten kaum Schaden. Als Blase um die Zauberin (Umkreis 170, 3 s alle 5 s) hielt sie ein Viertel des Schadens ab.
   - Geplant (vom Nutzer): später eine Progression, mit der man sich Linsen verdient. Bis dahin sind alle offen.
 - **Ein Linsenplatz je Zauber**, nur für diese Nacht. Jede passt in jeden Zauber, eine neue ersetzt die alte. Entwickelt er sich,
