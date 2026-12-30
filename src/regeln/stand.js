@@ -2,7 +2,7 @@
 // beiseite: das andere Profil. Mit „Alles offen“ spielt man zum Testen auf einem eigenen, damit der echte Fortschritt unberührt bleibt, siehe tauschen
 (function (G) {
   'use strict';
-  const VERSION = 39;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 40;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 6;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const NEUANFANG = 12;      // Stände aus älteren Versionen beginnen von vorn, nur ihre Einstellungen bleiben
   const UMBAU = 38;          // seitdem gibt es das große Fenster. Wer von davor kommt, erfährt es einmal
@@ -30,7 +30,8 @@
         ALT.forEach((bahn, i) => { let rest = da[i]; for (const [id, n] of bahn) { if (rest >= n) t[id] = Fortschritt.TATEN[id].ziel; rest -= n; } }); delete P.scherben;
       }
       return s;
-    }
+    },
+    39: s => { if (objekt(s.nacht) && !objekt(s.nacht.stelle)) s.nacht.stelle = {}; return s; }   // Zauber merken sich, wohin ihr nächster Einsatz geht
   };
 
   // evolutionen, linsenwahl und gratis gibt es nur, solange das Spiel entwickelt wird, und nur mit „Alles offen“ (vom Nutzer): alle Evolutionen zeigen, in Truhen Linse und Zauber selbst wählen, Talente umsonst
@@ -69,11 +70,12 @@
     // Unsinnig große Zähler ließen das Spiel endlos nachrechnen
     if (Math.abs(S.erf) > 1e6 || S.stufe < 1 || S.stufe > 1000 || S.offen < 0 || S.offen > 100 || S.truhen < 0 || S.truhen > 100 || S.zeit < 0 || S.zeit > N.SCHRITTE * 86400) return null;
     if (!Heldin.GRADE[S.grad] || !['lauf', 'karten', 'ende'].includes(S.phase)) return null;
-    for (const k of ['raenge', 'evo', 'linse', 'takt', 'folge', 'ladung', 'seelen', 'segen', 'regie', 'schadenNach', 'erlitten', 'tat']) if (!objekt(S[k])) return null;
+    for (const k of ['raenge', 'evo', 'linse', 'takt', 'folge', 'stelle', 'ladung', 'seelen', 'segen', 'regie', 'schadenNach', 'erlitten', 'tat']) if (!objekt(S[k])) return null;
     // Zauber: höchstens so viele wach, wie Platz ist. Stufe, Evolution und Linse müssen zu ihnen passen
     const n = Object.keys(S.raenge).length;
     if (n < 1 || n > Heldin.GRADE[S.grad].plaetze || !alle(S.raenge, (id, r) => kennt(ZAUBER, id) && Number.isInteger(r) && r >= (S.evo[id] ? Zauber.REIF + 1 : 1) && r <= Zauber.grenze(S.evo[id]))) return null;
     if (!alle(S.evo, (id, e) => wach(id) && evo(e) && EVOLUTIONEN[e].von === id) || !alle(S.linse, (id, l) => wach(id) && kennt(Linsen.LINSEN, l))) return null;
+    if (!alle(S.stelle, (id, n) => kennt(ZAUBER, id) && Number.isFinite(n) && n >= 0 && n < 360)) return null;
     if (!(Number.isInteger(S.violett) && S.violett >= 0 && S.violett <= 1e6)) return null;
     const t = S.tat; if (!['geheilt', 'heil', 'ruhe', 'viele'].every(k => Number.isFinite(t[k]) && t[k] >= 0 && t[k] < 1e9) || !Array.isArray(t.schub) || !t.schub.length || t.schub.length > Fortschritt.SCHUB + 1 || !t.schub.every(n => Number.isInteger(n)) || !Array.isArray(t.getan) || !t.getan.every(id => kennt(Fortschritt.TATEN, id))) return null;
     const takte = Object.keys(ZAUBER).flatMap(id => [id, 'linse:' + id]).concat('panzer');

@@ -8,19 +8,23 @@
   // Feste Bahnen: dorthin, wohin die Zauberin läuft (vorn), oder einem Zeiger nach, der im Uhrzeigersinn um sie wandert.
   // BAHN: Abstand der Wolken, UMLAUF: ihr Tempo in Bogenmaß je Sekunde
   const BAHN = 185, UMLAUF = KREIS / 9;
-  // Alle Salven der Sonnenuhr beginnen genau auf einer der zwölf Stunden, die Strahlen des Prismas stehen darauf. Die erste ist oben. S.folge zählt die Einsätze,
-  // jeder rückt eine Stunde weiter. Fünf Sonnen je Salve füllen genau den Weg bis zur nächsten Stunde
-  const stunde = (S, id) => (S.folge[id] || 0) * KREIS / 12 - KREIS / 4;
+  // S.stelle: wohin der nächste Einsatz eines Zaubers geht, der reihum geht, in Grad von oben im Uhrzeigersinn. Sie bleibt bei jeder neuen Stufe und Evolution (vom Nutzer): Er macht dort weiter, wo er war.
+  // Ändert sich dabei der Schritt, gilt die nächste Stelle, die ins neue Muster passt, höchstens einen halben Schritt daneben. weiter: danach, schritt: um so viel
+  const stelle = (S, id, schritt) => Math.round((S.stelle[id] || 0) / schritt) * schritt, ab = grad => grad * KREIS / 360 - KREIS / 4;
+  const weiter = (S, id, schritt) => { S.stelle[id] = (stelle(S, id, schritt) + schritt) % 360; };
+  // Alle Salven der Sonnenuhr beginnen genau auf einer der zwölf Stunden, die Strahlen des Prismas stehen darauf. Die erste ist oben, jeder Einsatz rückt eine Stunde weiter.
+  // Fünf Sonnen je Salve füllen genau den Weg bis zur nächsten Stunde
+  const STUNDE = 30;
   // Das zweite Muster, der Sprung (welcher Zauber welches nimmt, steht in CLAUDE.md): Was zugleich losgeht, steht gleichmäßig ringsum, der nächste Einsatz genau in den Lücken dazwischen. Eines allein oder zwei
   // gegenüber gehen in Schritten von 45 Grad, sonst kämen sie nie in die Schrägen. Es zählen die Einsätze, nicht die Zeit, darum ändert kein Tempo die Stellen. n: wie viele zugleich
-  const sprung = n => n > 2 ? KREIS / n / 2 : KREIS / 8, reihum = (S, id, n) => (S.folge[id] || 0) * sprung(n) - KREIS / 4;
-  const wuerfe = (S, id, n, fn) => { const a = reihum(S, id, n); for (let i = 0; i < n; i++) fn(a + i / n * KREIS, i); };
+  const sprung = n => n > 2 ? 180 / n : 45;
+  const wuerfe = (S, id, n, fn) => { const a = ab(stelle(S, id, sprung(n))); weiter(S, id, sprung(n)); for (let i = 0; i < n; i++) fn(a + i / n * KREIS, i); };
   // Leuchtfeuer, ein Leuchtturm: Strahlen gibt es nur im Paar, einander gegenüber. Seine Kegel reichen bis zum Bildrand
   const strahlen = w => w.turm ? w.anzahl * 2 : 1;
   // Donnerschritt: Jeder Einsatz geht auf die nächste Diagonale im Uhrzeigersinn, zuerst nach rechts oben
   const diagonale = (S, id) => ((S.folge[id] || 0) % 4 * 2 - 1) * KREIS / 8;
   // Wohin der Donnerschritt, die Sonnenuhr und ihre Evolutionen als Nächstes gehen
-  const richtung = (S, w, id) => w.schritte ? diagonale(S, id) : w.turm ? reihum(S, id, strahlen(w)) : stunde(S, id);
+  const schritt = w => w.turm ? sprung(strahlen(w)) : STUNDE, richtung = (S, w, id) => w.schritte ? diagonale(S, id) : ab(stelle(S, id, schritt(w)));
   const bisZumRand = r => Math.min(SICHT_X / Math.max(0.01, Math.abs(Math.cos(r))), SICHT_Y / Math.max(0.01, Math.abs(Math.sin(r)))) + 45;
   const kegel = (w, weit) => w.radius * (0.4 + 0.6 * Math.max(0, weit) / SICHT_X);   // halbe Breite: schmal an der Lampe, am seitlichen Bildrand so breit wie der Umkreis
   // vorn: ihre Laufrichtung, gerundet auf 45 Grad. So gibt es nur acht Richtungen, keine ist frei wählbar
@@ -92,13 +96,13 @@
   // Zauberin geschlossen bleiben, ohne dass ihre Enden übereinander liegen. keil: um wie viel sie je Schritt Weg wachsen, 0: gar nicht. SCHMAL: so breit, als wären sie schon so weit gerollt
   const SCHMAL = 20, keil = n => n > 2 ? Math.tan(Math.PI / n) : 0, breite = (p, w) => p.keil ? Math.min(w.radius, Math.max(SCHMAL, (p.dauer - p.rest) * WOGE) * p.keil) : w.radius;
   // Wogen: Eine oder zwei folgen der Laufrichtung. Ab drei schließen sie sich zum Ring, dann zählt sie kaum noch, und sie gehen auf festen Bahnen, die erste nach oben, der nächste Einsatz in die Lücken
-  const wogen = (S, w, id, fn) => w.anzahl > 2 ? wuerfe(S, id, w.anzahl, fn) : nachVorn(S, w, fn);
+  const wogen = (S, w, id, fn) => { if (w.anzahl > 2) wuerfe(S, id, w.anzahl, fn); else { delete S.stelle[id]; nachVorn(S, w, fn); } };
   const nachVorn = (S, w, fn) => { for (let i = 0; i < w.anzahl; i++) fn(vorn(S) + i / w.anzahl * KREIS, i); };
   // Was um sie kreist, hat seinen Platz in der Runde (ab). Steht noch etwas von früheren Einsätzen, kommt das neue mitten in die größte Lücke, so
-  // sieht man jedes. Sonst geht es dort weiter, wo das letzte gerade endet. n: wie viele ein Einsatz bringt, sie teilen sich die Runde gleichmäßig
-  function luecke(S, art, n, bald = 0.3) {   // bald: Was in dieser Zeit endet, zählt nicht mehr mit
+  // sieht man jedes. Sonst geht es dort weiter, wo das letzte gerade endet. n: wie viele ein Einsatz bringt, sie teilen sich die Runde gleichmäßig. sonst: wo das allererste beginnt
+  function luecke(S, art, n, bald = 0.3, sonst = 0) {   // bald: Was in dieser Zeit endet, zählt nicht mehr mit
     const je = KREIS / n, da = S.wirkungen.filter(p => p.art === art && p.ab != null && !p.klein && p.rest > 0), steht = da.filter(p => p.rest > bald);
-    if (!steht.length) return da.length ? da[da.length - 1].ab : 0;
+    if (!steht.length) return da.length ? da[da.length - 1].ab : sonst;
     const l = steht.map(p => (p.ab % je + je) % je).sort((a, b) => a - b); let ab = 0, breit = 0;
     l.forEach((a, i) => { const d = (i + 1 < l.length ? l[i + 1] : l[0] + je) - a; if (d > breit + 1e-6) { breit = d; ab = a + d / 2; } });
     return ab % je;
@@ -132,7 +136,7 @@
       ev.push({ a: 'wurf', element: 'feuer' });
     },
     flammenkreis(S, w, id, ev) {
-      const ab = luecke(S, 'walze', w.anzahl); for (let i = 0; i < w.anzahl; i++) dazu(S, 'walze', id, { mx: S.x, my: S.y, ab, w: zeiger(S, ROLLT / w.kreis) + ab + i / w.anzahl * KREIS, rest: w.dauer, dauer: w.dauer });   // der Ring bleibt um diese Stelle
+      const z = zeiger(S, ROLLT / w.kreis), l = luecke(S, 'walze', w.anzahl, 0.3, ab(S.stelle[id] || 0) - z); for (let i = 0; i < w.anzahl; i++) dazu(S, 'walze', id, { mx: S.x, my: S.y, ab: l, w: z + l + i / w.anzahl * KREIS, rest: w.dauer, dauer: w.dauer });   // der Ring bleibt um diese Stelle
       ev.push({ a: 'wurf', element: 'feuer' });
     },
     // ---------- Eis ----------
@@ -209,18 +213,18 @@
     // ringsum, die zweite genau gegenüber. Die Dauer bestimmt, wie viele es sind. Ein Rest geht in die nächste Salve über, so zählt jedes bisschen
     sonnenuhr(S, w, id, ev) {
       const f = S.folge[id] || 0, je = w.dauer * G.Zauber.SALVE + 1e-9, n = Math.floor(je * (f + 1)) - Math.floor(je * f);
-      for (let i = 0; i < w.anzahl; i++) for (let k = 0; k < n; k++) dazu(S, 'sonne', id, Object.assign({ rest: 3, dauer: 3, mit: true, warte: k / G.Zauber.SALVE }, sonne(stunde(S, id) + i / w.anzahl * KREIS + k * SONNE.faecher, k, w)));
-      ev.push({ a: 'tick', tack: f % 2 });
+      for (let i = 0; i < w.anzahl; i++) for (let k = 0; k < n; k++) dazu(S, 'sonne', id, Object.assign({ rest: 3, dauer: 3, mit: true, warte: k / G.Zauber.SALVE }, sonne(richtung(S, w, id) + i / w.anzahl * KREIS + k * SONNE.faecher, k, w)));
+      weiter(S, id, STUNDE); ev.push({ a: 'tick', tack: f % 2 });
     },
     prisma(S, w, id, ev) {
       const n = strahlen(w), laden = w.laden || 0; for (let i = 0; i < n; i++) dazu(S, 'zeiger', id, { w: richtung(S, w, id) + i / n * KREIS, t: PULS * DT - laden, rest: w.dauer + laden, dauer: w.dauer + laden });
-      ev.push({ a: w.turm ? 'strahl' : 'tick', tack: (S.folge[id] || 0) % 2 });
+      weiter(S, id, schritt(w)); ev.push({ a: w.turm ? 'strahl' : 'tick', tack: (S.folge[id] || 0) % 2 });
     },
     sonnenrad(S, w, id, ev) {   // Fehlt durch Talente nur noch ein Augenblick bis zum nächsten Einsatz, bleibt es so lange stehen, sonst sähe man es flackern
       // Jeder Einsatz beginnt acht Stunden nach dem letzten, etwa dort, wo der aufgehört hat. So deckt auch ein einzelner Strahl nach und nach alles ab
-      const da = S.wirkungen.some(p => p.art === 'rad' && !p.klein && p.rest > 0), ab = da ? luecke(S, 'rad', w.anzahl) : ((S.folge[id] || 0) * 2 / 3 - 0.25) * KREIS - zeiger(S, RAD);
+      const da = S.wirkungen.some(p => p.art === 'rad' && !p.klein && p.rest > 0), l = da ? luecke(S, 'rad', w.anzahl) : ab(S.stelle[id] || 0) - zeiger(S, RAD); S.stelle[id] = ((S.stelle[id] || 0) + 240) % 360;
       const fehlt = w.takt - w.dauer, bleibt = fehlt >= 0 && fehlt < 0.13 ? w.takt + DT : w.dauer;
-      dazu(S, 'rad', id, { ab, w: zeiger(S, RAD) + ab, sinn: 1, rest: bleibt, dauer: bleibt });
+      dazu(S, 'rad', id, { ab: l, w: zeiger(S, RAD) + l, sinn: 1, rest: bleibt, dauer: bleibt });
       ev.push({ a: 'strahl' });
     },
     kaleidoskop(S, w, id, ev) {   // Jedes Muster beginnt in derselben Stellung, die erste Scherbe oben, und dreht sich dann langsam
@@ -246,7 +250,7 @@
       ev.push({ a: 'hieb' });
     },
     doppelmond(S, w, id, ev) {
-      const ab = luecke(S, 'mond', w.anzahl, 0.45); for (let i = 0; i < w.anzahl; i++) dazu(S, 'mond', id, { ab, w: zeiger(S, SCHNITT) + ab + i / w.anzahl * KREIS, r: mondInnen(w), gold: i % 2 === 1, rest: w.dauer, dauer: w.dauer });
+      const z = zeiger(S, SCHNITT), l = luecke(S, 'mond', w.anzahl, 0.45, ab(S.stelle[id] || 0) - z); for (let i = 0; i < w.anzahl; i++) dazu(S, 'mond', id, { ab: l, w: z + l + i / w.anzahl * KREIS, r: mondInnen(w), gold: i % 2 === 1, rest: w.dauer, dauer: w.dauer });
       ev.push({ a: 'hieb' });
     }
   };

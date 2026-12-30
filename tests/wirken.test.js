@@ -212,6 +212,29 @@ test('Sonnenuhr, Prisma und Leuchtfeuer teilen sich einen Zeitplan, und Boni tre
   for (const evo of ['prisma', 'leuchtfeuer']) [10.8, 9.6, 9.6, 8.4, 8.4].forEach((soll, i) => assert.ok(Math.abs(runde(evo, i + 6, 0) - soll) < 0.02, `${evo} Stufe ${i + 6} ${runde(evo, i + 6, 0)}`));
   for (const linse of [undefined, 'glutlinse', 'vergeltungslinse']) for (const tempo of [0, 0.04, 0.12, 0.2, 0.35]) { const a = runde('sonnenuhr', 5, tempo, linse); for (const evo of ['prisma', 'leuchtfeuer']) { const b = runde(evo, 6, tempo, linse); assert.ok(Math.abs(a - b) < 0.04, `${evo} ${linse} ${tempo}: ${a} ${b}`); } if (!linse) assert.ok(Math.abs(a - 10.8 * (1 - tempo)) < 0.03, `${tempo}: ${a}`); }
 });
+// Nach dem n-ten Einsatz kommt ein Aufstieg oder eine Evolution (karte), oder nichts. Liefert die Richtungen des nächsten Einsatzes in Grad
+const WOHIN = { walze: p => p.hin == null ? p.w : p.hin, wirbel: p => p.hin, sonne: p => Math.atan2(p.vy, p.vx), sichel: p => Math.atan2(p.vy, p.vx), flut: p => Math.atan2(p.vy, p.vx), zeiger: p => p.w, rad: p => p.w, mond: p => p.w };
+function danach(form, rang, geschosse, n, karte) {
+  const s = feld(form, { rang, talente: geschosse ? { geschosse } : {} }), S = s.nacht, id = Zb.grundzauber(form); let f = 0, da = new Set();
+  for (let i = 0; i < 3000; i++) {
+    N.schritt(s, ruhe); Object.assign(S, { erf: 0, gegner: [], funde: [] }); const neu = S.wirkungen.filter(p => !da.has(p) && WOHIN[p.art]); da = new Set(S.wirkungen); if ((S.folge[id] || 0) === f) continue; f = S.folge[id] || 0;
+    if (n-- === 0) return neu.map(p => WOHIN[p.art](p) * 180 / Math.PI);
+    if (n === 0 && karte) { const evo = !!Zb.EVOLUTIONEN[karte]; Object.assign(S, { phase: 'karten', wahl: [karte], aus: evo ? 'fenster' : 'aufstieg', offen: evo ? 0 : 1, orte: evo ? [{ art: 'fenster', x: 900, y: 0, segen: '', nr: 0, element: 'eis', birgt: '', waechter: 0, ganz: true, nah: false }] : [] }); assert.ok(N.waehlen(s, 0)); S.phase = 'lauf'; S.orte = []; f = S.folge[id] || 0; }
+  }
+  return assert.fail(form + ' wirkt nicht mehr');
+}
+const abstand = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180);
+test('Eine neue Stufe lässt keinen Zauber anderswo weitermachen: Der nächste Einsatz geht dorthin, wohin er ohnehin gegangen wäre, oder auf die nächste Stelle, die ins neue Muster passt', () => {
+  for (const form of ['feuerwalze', 'feuersturm', 'sonnenuhr', 'prisma', 'leuchtfeuer', 'sonnenrad', 'mittagssonne', 'mondsichel', 'mondsplitter']) for (const hand of [0, 1]) for (let r = Zb.FORMEN[form].von ? 6 : 1; r < (Zb.FORMEN[form].von ? 10 : 5); r++) for (const n of [1, 2, 3, 6]) {
+    const ohne = danach(form, r, hand, n), mit = danach(form, r, hand, n, Zb.grundzauber(form)), was = `${form} ${r} ${hand} ${n}: ${ohne[0]} ${mit[0]}`; assert.ok(abstand(ohne[0], mit[0]) <= (ohne.length === mit.length ? 1.5 : 30.01), was);
+  }
+});
+test('Auch die Evolution macht weiter, wo der Zauber war', () => {
+  for (const [form, evos] of [['feuerwalze', ['feuersturm', 'flammenkreis']], ['sonnenuhr', ['prisma', 'leuchtfeuer']], ['sonnenrad', ['mittagssonne']], ['mondsichel', ['mondsplitter', 'doppelmond']]]) for (const evo of evos) for (const hand of [0, 1]) for (const n of [1, 2, 3, 5]) {
+    const a = danach(form, 5, hand, n)[0], b = danach(form, 5, hand, n, evo)[0]; assert.ok(abstand(a, b) <= 30.01, `${evo} ${hand} ${n}: ${a} ${b}`);
+  }
+});
+test('Schließen sich die Wogen zum Ring, geht die erste nach oben, egal wie oft sie vorher gerollt sind', () => { for (const n of [1, 2, 5]) for (const [form, r] of [['flutwelle', 3], ['tsunami', 7]]) { const l = danach(form, r, 0, n, 'flutwelle'); assert.equal(l.length, 3); assert.ok(abstand(l[0], -90) < 1e-6, form + ' ' + l); } });
 // ---------- Linsen mit eigenem Takt ----------
 const erste = (s, art, sek = 6) => { s.nacht.erf = -1e9; for (let i = 0; i < sek * 30; i++) { N.schritt(s, ruhe); const p = s.nacht.wirkungen.find(p => p.art === art); if (p) return p; } assert.fail(art + ' kommt nicht'); };
 test('Querschlägerlinse: Die Kugel springt weiter, wird mit jedem Sprung größer und härter und zerplatzt. Ganz allein prallt sie ab', () => {

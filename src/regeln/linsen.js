@@ -139,7 +139,7 @@
   const LISTE = Object.keys(LINSEN); for (const id of LISTE) LINSEN[id].id = id;
 
   // ---------- Takt ----------
-  // Die Zeit bis zum nächsten Einsatz. S.folge zählt alle bisherigen: Daran hängt, wohin der nächste geht
+  // Die Zeit bis zum nächsten Einsatz. S.folge zählt alle bisherigen
   function pause(S, w, id) { S.folge[id] = (S.folge[id] || 0) + 1; return w.takt; }
   // Fast jede Linse hat ihren eigenen Takt, S.seelen zählt die Schritte bis zum nächsten Geist
   function nebenher(S, w, id) {

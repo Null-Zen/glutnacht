@@ -188,10 +188,12 @@
     Evolutionen 12 bis 8,4 Sekunden, Räder aus Licht und der Flammenkreis 5 (`RAD`), kreisende Klingen 4 (`SCHNITT`), die Gewitterwolke 9.
     Langsamer als 4 Sekunden bekommen die Klingen zu große Lücken.
     Bei jedem neuen oder geänderten Zauber die Umlaufzeit im laufenden Spiel nachmessen.
-  - Vorhersehbar (vom Nutzer): Bei Zaubern mit fester Bahn lässt sich einschätzen, wohin der nächste Einsatz geht, auch mit Talenten. Darum hängt die Richtung
-    eines Wurfs an der Zahl der Würfe (`S.folge`), nie an der Zeit, und rückt immer zur nächsten Stelle im Uhrzeigersinn. Dafür gibt es zwei Muster,
+  - Vorhersehbar (vom Nutzer): Bei Zaubern mit fester Bahn lässt sich einschätzen, wohin der nächste Einsatz geht, auch mit Talenten. Darum rückt die Richtung
+    mit jedem Wurf weiter, nie mit der Zeit, und immer zur nächsten Stelle im Uhrzeigersinn. Jeder Zauber merkt sich, wohin sein nächster Einsatz geht (`S.stelle`), und macht nach jeder neuen Stufe und
+    Evolution dort weiter (vom Nutzer, 30.12.2026). Passt die Stelle nicht ins neue Muster, gilt die nächstgelegene, höchstens einen halben Schritt daneben. Nur ein Ring aus Wogen beginnt immer oben, wenn er sich schließt.
+    Ein Test prüft das für alle Stufen und Evolutionen. Dafür gibt es zwei Muster,
     und bei jedem Zauber wird einzeln entschieden, welches passt (vom Nutzer). Keines ist die Vorgabe, die Wahl steht mit ihrem Grund hier:
-    - Uhrzeit (`stunde`): jeder Einsatz eine Stunde weiter, 30 Grad. Passt, wenn ein Zauber selbst streut oder den Kreis lückenlos nacheinander abgehen soll.
+    - Uhrzeit (`STUNDE`): jeder Einsatz eine Stunde weiter, 30 Grad. Passt, wenn ein Zauber selbst streut oder den Kreis lückenlos nacheinander abgehen soll.
       Sonnenuhr (ihre Salve füllt genau den Weg bis zur nächsten Stunde) und Prisma (ein einzelner schmaler Strahl, der wie ein Zeiger wandert).
     - Sprung (`sprung`): Was zugleich losgeht, steht gleichmäßig ringsum, der nächste Einsatz springt in die Mitte der Lücken. Eines allein oder zwei gegenüber gehen in
       Schritten von 45 Grad, sonst kämen sie nie in die Schrägen. Passt zu wenigen großen, breiten Wirkungen, die ein klares, symmetrisches Bild geben sollen.
@@ -199,7 +201,7 @@
       Er bleibt um die Stelle, an der er entstand, so unterscheidet er sich vom Doppelmond.
     Mit jeder Anzahl und jedem Tempo prüfen.
     Die Splitter des Eispanzers und seiner Evolutionen drehen sich gar nicht (vom Nutzer): immer dieselben Richtungen, der erste nach oben. Auf Stufe 1 sind es oben, rechts, unten und links.
-    Im Spiegelsaal laufen sie mit der Zauberin mit, wie die Spiegel (vom Nutzer). Jedes Muster des Kaleidoskops beginnt in derselben Stellung und ist nicht durchscheinend (vom Nutzer).
+    Im Spiegelsaal laufen sie mit der Zauberin mit, wie die Spiegel (vom Nutzer). Das Kaleidoskop ist nicht durchscheinend (vom Nutzer). Jedes seiner Muster beginnt in derselben Stellung (Vorschlag, vom Nutzer bestätigt).
   - Klinge: Geisterklinge nah, Mondsichel fern. Die Geisterklinge hat ohne Talent höchstens zwei Klingen (vom Nutzer). Dafür wachsen ihr Bogen
     (`bogen` in Grad), ihre Größe und mit dem Bogen die Dauer des Schwungs, bis beide auf Stufe 5 zusammen den ganzen Kreis abdecken.
     Einen Kranz um sie hat nur die Klingenmühle, der Klingensturm schießt geradeaus.
