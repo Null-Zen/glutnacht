@@ -141,6 +141,7 @@
 - **Fortschritt über die Nächte** (`src/regeln/fortschritt.js`, vom Nutzer bestätigt): Level 1 beginnt mit vier Zaubern, drei Linsen und drei Talenten und endet mit acht, sechs und sechs.
   - Freigeschaltet wird durch **Taten** (vom Nutzer, 30.12.2026, vorher durch Scherben je Phase, das war ohne Anleitung nicht zu verstehen). Im Lager steht das große Fenster mit zehn Scheiben. Jede verlangt eine Tat und schaltet dafür etwas frei.
     Alle sind von Anfang an offen und hängen nicht voneinander ab, nichts davon kostet Gold. Tippt man eine an, steht da die Tat, wie weit man ist und was es dafür gibt. Die Scheibe füllt sich mit dem Fortschritt.
+    Ist sie voll, brennt hinter ihrem Zeichen ein Licht mit goldenem Reif (vom Nutzer, 31.12.2026): So sind freie Scheiben auf einen Blick von fast vollen zu unterscheiden.
   - Ziele, Texte und was eine Nacht beiträgt, stehen nur in `TATEN`. Eine Tat zählt über alle Nächte zusammen (`alle`) oder muss in einer einzigen gelingen. Gelingt sie, leuchtet noch in der Nacht auf, was sie bringt, die Belohnung gibt es ab der nächsten.
     Bessere Zauber, Linsen und Talente liegen hinter schwereren Taten (vom Nutzer). Keine Tat soll zu einer Spielweise verleiten, die keinen Spaß macht. Ideen für weitere stehen in `VORBILD-TATEN.md`.
   - Die runde Scheibe oben leuchtet, wenn der Endgegner besiegt ist, und öffnet das nächste Level.
