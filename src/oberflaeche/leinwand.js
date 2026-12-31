@@ -269,7 +269,7 @@
         } });
         return;
       }
-      case 'tod': if (e.waechter) { gefallen = e; return; } if (e.art === 'sarg') { splitterring(e.x, e.y, 120, GOLD, 0.5, 22); splittern(e.x, e.y, FARBEN.sarg, 34, 260, 10); beben = Math.max(beben, 7); return; } splittern(e.x, e.y, FARBEN[e.art], e.art === 'engel' ? 60 : e.elite ? 26 : 6, e.art === 'engel' ? 340 : e.elite ? 220 : 130, e.elite || e.art === 'engel' ? 9 : 6); if (e.elite) beben = Math.max(beben, 5); if (e.art === 'engel') beben = 14; return;
+      case 'tod': if (e.waechter) { gefallen = e; return; } if (e.art === 'sarg') { splitterring(e.x, e.y, 120, GOLD, 0.5, 22); splittern(e.x, e.y, FARBEN.sarg, 34, 260, 10); beben = Math.max(beben, 7); return; } if (e.verbrannt) Zauberbild.verbrennen(e); splittern(e.x, e.y, FARBEN[e.art], e.art === 'engel' ? 60 : e.elite ? 26 : 6, e.art === 'engel' ? 340 : e.elite ? 220 : 130, e.elite || e.art === 'engel' ? 9 : 6); if (e.elite) beben = Math.max(beben, 5); if (e.art === 'engel') beben = 14; return;
       case 'phase': licht.stoss = 1; return;
       case 'sarg': splittern(e.x, e.y + 30, ['#3a4560', '#5a6186', '#2e374e'], 20, 170, 8); beben = Math.max(beben, 6); return;
       case 'sargweg': splittern(e.x, e.y + 40, ['#3a4560', '#5a6186', '#2e374e'], 14, 110, 7); return;
@@ -404,7 +404,7 @@
       const holt = S.W.gegner.anfuehrer.dornen - 1.4; if (e.elite === 'dornig' && e.tt > holt) { const q = 1 + 0.25 * Math.min(1, (e.tt - holt) / 0.5); sx *= q; sy *= q; }
       const my = y + fuss - hoehe / 2 * sy + dy;
       stDreh(s, x, my, w, sx * wuchs * gross, sy * wuchs * gross); if (e.siegel) Zauberbild.siegel(e, x, my); if (e.anfaellig || e.vielfalt) Zauberbild.marken(S, e, x, y + fuss - hoehe * wuchs - (e.elite ? 15 : 5));
-      if (e.brand > 1) { const q = uhr * 10 + e.nr; stDreh(B.flamme, x + Math.sin(q * 0.2) * e.r * 0.4, y - 1, 0.15 * Math.sin(q), 0.65, 0.7 + 0.15 * Math.sin(q * 1.3)); }
+      if (e.brand > 1) Zauberbild.brennt(e, x, y + fuss);
       if (e.weihe > 0) st(heiligenschein(), x, y - e.r - 6);
       if (e.art === 'succubus' && e.z === 1) {   // ihre Kugel leuchtet auf, bevor sie wirft
         const R = 12 + 26 * Math.min(1, e.t / 0.6); cx.globalCompositeOperation = 'lighter'; cx.drawImage(B.rosa.c, x + s.w * gross * 0.29 - R, my - hoehe * 0.25 - R, 2 * R, 2 * R); cx.globalCompositeOperation = 'source-over';

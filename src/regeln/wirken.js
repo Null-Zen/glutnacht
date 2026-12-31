@@ -279,6 +279,12 @@
   }
   // Was eine Sonne der Sonnenuhr mitbekommt. nummer: die wievielte ihrer Salve, e: aus wem sie kommt, den trifft sie nicht
   const sonne = (r, nummer, w, e) => ({ vx: Math.cos(r) * SONNE.tempo, vy: Math.sin(r) * SONNE.tempo, traf: e ? [e.nr] : [], durch: w.durch + 1, nummer });
+  // Wen eine Frostwelle schon getroffen hat, steht am Gegner: Jede laufende Welle hat dort ein eigenes Bit (e.wellen). Eine Liste der Getroffenen
+  // müsste sie im Gedränge für jeden Gegner in jedem Schritt durchsuchen, das kostet dort mehr als das Zehnfache
+  function zeichnen(S, p) {
+    let da = 0; for (const q of S.wirkungen) if (q.marke) da |= q.marke;
+    p.marke = (~da & (da + 1)) || 1; for (const e of S.gegner) e.wellen &= ~p.marke;
+  }
   const zumZiel = p => { const k = Math.min(1, DT / (p.rest + DT)); p.x += (p.zx - p.x) * k; p.y += (p.zy - p.y) * k; };
   const FARBTON = ['feuer', 'eis', 'blitz', 'wasser', 'licht'];   // Farben des Prismas der Reihe nach
   const faecher = (p, w, i) => p.w + (i - (w.anzahl - 1) / 2) * Math.min(0.3, 1.6 / w.anzahl);   // Richtung des i-ten gebrochenen Strahls
@@ -332,11 +338,12 @@
       zone(S, p.x, p.y, p.r, p, w, ev, { mal: p.mal, farbe: p.nass ? 'wasser' : 'feuer', nach: !p.nass, wirkt: { langsam: 1.2 } });
     },
     // ---------- Eis ----------
-    welle(S, p, w, ev) {   // trifft, wen ihr Rand gerade erreicht. Dornen darin zerspringen
-      const alt = p.r; p.r += WELLE * DT;
+    welle(S, p, w, ev) {   // trifft jeden in ihrem Kreis einmal, auch wer ihr entgegenläuft und so zwischen zwei Schritten durch ihren Rand schlüpft. Dornen darin zerspringen
+      if (!p.marke) zeichnen(S, p);
+      p.r += WELLE * DT;
       if (p.r >= w.radius) { p.r = w.radius; p.rest = 0; if (w.bruch) { const n = Math.max(0.2, Math.min(0.6, w.starr - p.r / WELLE - 0.07)); dazu(S, 'bruch', p.id, { x: p.x, y: p.y, r: p.r, rest: n, dauer: n }); } } else p.rest = 1;   // das Eis birst, bevor die Ersten auftauen
       dornen(S, d => laenge(d.x - p.x, d.y - p.y) < p.r + DORN, ev);
-      imKreis(p.x, p.y, p.r, e => { if (!alt || laenge(e.x - p.x, e.y - p.y) - e.r > alt) { p.n = (p.n || 0) + 1; treffen(S, e, p.id, w, ev); } });
+      imKreis(p.x, p.y, p.r, e => { if (!(e.wellen & p.marke)) { e.wellen |= p.marke; p.n = (p.n || 0) + 1; treffen(S, e, p.id, w, ev); } });
       if (!p.rest) einschlag(S, w, p.id, p.x, p.y, p.n, !p.fest);
     },
     bruch(S, p, w, ev) {   // Eisbruch: Was die Welle eingefroren hat, birst auf einen Schlag

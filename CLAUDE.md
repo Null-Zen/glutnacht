@@ -285,12 +285,15 @@ Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen
   alten Kirchenfenstern, also leuchtende Farbflächen mit kräftigen dunklen Konturen (Bleiruten)
   auf dunklem Grund. Kleine Figuren bestehen aus wenigen großen Flächen. Gemalt wird aus Bildern, die einmal aus dem SVG entstehen; häufige Effekte ebenso (`vorrat` in
   `src/oberflaeche/leinwand.js`), statt sie in jedem Bild als Linien zu zeichnen.
+  Wer brennt, dem lodern Flammen von den Füßen, wer verbrennt, vergeht in einem Auflodern. Dass das Feuer überspringt, braucht kein eigenes Bild (vom Nutzer), auch keine Zahl.
   Der Boden ist mittelhell, kühl und ruhig (weiche Fugen, kaum Moos, blasse Trümmer), damit sich die dunklen Umrisse der Gegner davon abheben.
   Flächen und alles Große liegen unter Gegnern und Zauberin, auch Geysire, Sicheln und die Eisfestung. Ausnahme (vom Nutzer): Wolken schweben über allen Gegnern und Funden, leicht durchscheinend, damit nahe Gegner erkennbar bleiben. Darüber nur Kleines, das fliegt, schmale Klingen, Blitze und Dornen der Gegner.
   Zweite Ausnahme (vom Nutzer): Ganz kurze Explosionen (`einschlag`: Feuerball, Phönixschwarm, Sternenfall) liegen am Boden und blitzen zugleich höchstens eine halbe Sekunde durchscheinend über den Gegnern auf, sonst sähe man sie im Gedränge nicht. Die Fläche der Zauberin sparen sie aus.
   Um die Zauberin bleibt Platz für die Hüllen des Eispanzers: Was rund um sie entsteht, beginnt außerhalb davon oder ist dort noch unsichtbar.
   Reihenfolge im Feld von unten nach oben: Boden mit dem Licht der Phase (`PHASENLICHT`), Eisfestung, Fenster, Glut und Münzen, Flächen, gewöhnliche Gegner, dann der Sarg, Truhen, Schreine,
   Tränke, Sog und Sammelsteine (ihr Schein bleibt unten), Anführer und Wächter, Endgegner, Wolken, rote Warnungen vor Sprüngen, Aufblitzen der Explosionen, Zauberin, Geschosse, Zahlen, Dornen der Gegner. Gegner tragen im Spiel keine Namen, sie sprechen für sich.
+- **Rechenlast (vom Nutzer):** Wirken zwei Lösungen gleich gut, nehmen wir die, die das Handy am wenigsten rechnen lässt. Das wird im dichten Gedränge gemessen, nicht geschätzt.
+  Die Regeln sind billig, teuer ist das Malen: Bilder eng beschneiden (auch leere Fläche kostet) und je Gegner möglichst nur ein Bild dazu.
 - **Vorbilder:** Nur Mechanik übernehmen. Alle Namen, Texte und Grafiken sind eigene, auch die
   Regeltexte; der Grafikstil imitiert kein Original.
 - **Sprache** in Spiel und Doku: Deutsch. Auch Bezeichner im Code sind deutsch.

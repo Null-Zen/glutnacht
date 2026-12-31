@@ -139,15 +139,14 @@
     for (const e of S.gegner) if (e.brand > 0 && e.leben > 0) {
       const n = e.brand < 1 ? e.brand : e.brand * BRAND.teil;
       S.schadenNach[e.brandvon] = (S.schadenNach[e.brandvon] || 0) + Math.min(n, e.leben);
-      e.leben -= n; e.brand = n === e.brand ? 0 : e.brand - n; if (e.leben <= 0) e.von = e.brandvon;
+      e.leben -= n; e.brand = n === e.brand ? 0 : e.brand - n; if (e.leben <= 0) { e.von = e.brandvon; e.verbrannt = true; }
     }
   }
   // Stirbt ein Brennender, springt der Rest des Feuers auf seine Nachbarn über
-  function ueberspringen(S, e, ev) {
+  function ueberspringen(S, e) {
     if (!(e.brand > 1)) return;
     const l = nachbarn(e.x, e.y, BRAND.weite, BRAND.nachbarn, [e.nr]);
     for (const g of l) { g.brand += e.brand / l.length; g.brandvon = e.brandvon; }
-    if (l.length) ev.push({ a: 'funkenflug', x: e.x, y: e.y, zu: l.map(g => [g.x, g.y]) });
   }
 
   G.Feld = { DT, laenge, BREITE, SICHT_X, SICHT_Y, VOLLTREFFER, WEIHE, LANGSAM, rastern, imKreis, auseinander, fest, sichtbar, zuSehen, naechste, nachbarn, gedraenge, bremsen, erstarren, stossen, treffen, schaden, brennen, ueberspringen };

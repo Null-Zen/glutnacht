@@ -134,6 +134,12 @@
       const rand = Array.from({ length: 9 }, (_, i) => { const a = i / 9 * VOLL + n * 1.3, r = 56 + 12 * Math.sin(i * 2.4 + n * 3); return [Math.cos(a) * r, Math.sin(a) * r]; }), m = [14 * Math.cos(n * 2), 12 * Math.sin(n * 2)]; x.lineJoin = 'round'; x.strokeStyle = BLEI; x.lineWidth = 3;
       for (let i = 0; i < 9; i += 2) { vieleck(x, [m, rand[i], rand[(i + 1) % 9], rand[Math.min(9, i + 2) % 9]]); x.fillStyle = ['#8a2410', '#5c160a', '#a83210', '#701c0b', '#b83c12'][(i / 2 + n) % 5]; x.fill(); x.stroke(); }
     });
+    // Drei Flammen nebeneinander, als ein Bild je Gegner und eng beschnitten: Auch leere Fläche kostet beim Malen, und im Gedränge brennen Hunderte. FUSS: so weit liegt ihr Fuß unter der Bildmitte
+    const FUSS = 15, lohe = () => vorrat('lohe', 42, 33, x => { x.translate(0, FUSS); for (const [f, k, w] of [[-12, 0.72, -0.16], [12, 0.8, 0.16], [0, 1.12, 0]]) { x.save(); x.translate(f, 0); x.rotate(w); x.drawImage(B.flamme.c, -B.flamme.w * k / 2, -B.flamme.h * k, B.flamme.w * k, B.flamme.h * k); x.restore(); } });
+    // Wer brennt, dem lodern Flammen von den Füßen herauf. (x, y): seine Füße
+    function brennt(e, x, y) { const q = uhr * 9 + e.nr, g = e.r / 15, h = g * (0.92 + 0.12 * Math.sin(q)); stDreh(lohe(), x, y - FUSS * h, 0.07 * Math.sin(q * 0.7), g, h); }
+    // Wer verbrennt, vergeht in einem Auflodern
+    function verbrennen(e) { const g = e.r / 15; dazu(0.42, q => { cx.globalAlpha = 1 - q * q; const h = g * (1.1 + 0.75 * Math.sin(Math.min(1, q * 1.5) * 1.571)); stDreh(lohe(), e.x, e.y + e.r - FUSS * h, 0, g * (1.25 - 0.45 * q), h); cx.globalAlpha = 1; }); }
     // Explosion aus Glas, so groß wie ihr Umkreis
     const knall = () => vorrat('knall', 212, 212, x => { blaetter(x, 52, 99, 14, ['#e8480f', '#ff9a2b', '#d93a10'], 0, 0.95); blaetter(x, 30, 74, 10, ['#ffc53d', '#ff9a2b'], 0.2, 0.9); scheiben(x, 2, 36, 7, ['#ffe08a', '#fff3b8'], 0.1, 3); });
     // Nimmt einem Bild die Mitte, damit man die Zauberin und nahe Gegner erkennt: innen bleibt nur ein Hauch, ab r1 ist es voll da
@@ -531,12 +537,11 @@
       zusammen(e) {   // zwei Wogen schlagen zusammen: Tropfen spritzen flach auseinander, so weit der Schlag trifft
         dazu(0.32, q => { const k = 1 - (1 - q) ** 2; cx.globalAlpha = 0.95 * (1 - q * q); kreis(e.x, e.y, e.r * (0.3 + 0.64 * k), ['#d9fff6', '#7df0d6', '#2bc4a6'], 22, 1.2, q); kreis(e.x, e.y, e.r * (0.12 + 0.45 * k), ['#7df0d6', '#d9fff6', '#1fae94'], 13, 1, q); cx.globalAlpha = 1; }, true);
       },
-      funkenflug(e) { for (const [x, y] of e.zu) dazu(0.24, p => { cx.globalAlpha = 1 - p * 0.6; FL(e.x + (x - e.x) * p, e.y + (y - e.y) * p - Math.sin(p * 3.14) * 16, 0, 0.7, 0.7); }); },
       entwickelt(e, S) {   // eine Rosette blüht unter ihr auf
         const r = rosette(e.element), schein = B[SCHEIN[e.element]]; dazu(e.dauer, q => { const k = 1 - (1 - q) ** 3; leuchten(schein, S.x, S.y, 330 * k, 1 - q); flach(r, S.x, S.y, 60 + 230 * k, q * 1.4, q < 0.55 ? 0.9 : 0.9 * (1 - (q - 0.55) / 0.45)); }, true);
         splitterring(S.x, S.y, 260, SPLITTER[e.element], 1, 46); splittern(S.x, S.y, SPLITTER[e.element].concat('#ffcf45'), 40, 330, 10); beben(7);
       }
     };
-    return { jetzt, malen, huelle, platzVon, flaeche, siegel, marken, GRUND, UNTEN, BODEN, HOCH, OBEN, EREIGNIS, SCHEIN };
+    return { jetzt, malen, huelle, platzVon, flaeche, siegel, marken, brennt, verbrennen, GRUND, UNTEN, BODEN, HOCH, OBEN, EREIGNIS, SCHEIN };
   };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

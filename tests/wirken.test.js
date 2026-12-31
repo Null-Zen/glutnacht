@@ -47,7 +47,21 @@ test('Keine Linse ist wirkungslos, in keiner Gestalt', () => {
 test('Feuer: Getroffene brennen nach. Stirbt ein Brennender, springt der Rest auf Nachbarn über', () => {
   const s = feld('feuerball', { gegner: [[200, 0], [260, 0]] }), S = s.nacht, [a, b] = S.gegner; S.takt.feuerball = 1e4; a.brand = 100; a.brandvon = 'feuerball';
   lauf(s, 5); assert.ok(weh(a) > 98 && weh(a) <= 100.001, 'brennt ganz ab: ' + weh(a)); assert.equal(weh(b), 0); assert.ok(Math.abs(S.schadenNach.feuerball - weh(a)) < 1e-6);
-  a.brand = 80; a.leben = 0; const ev = lauf(s, 0.05); assert.ok(b.brand > 0 && b.brand <= 80); assert.ok(ev.some(e => e.a === 'funkenflug'));
+  a.brand = 80; a.leben = 0; lauf(s, 0.05); assert.ok(b.brand > 0 && b.brand <= 80);
+  const tod = (leben, brand) => { const s = feld('feuerball', { gegner: [[200, 0]] }), e = s.nacht.gegner[0]; s.nacht.takt.feuerball = 1e4; Object.assign(e, { leben, brand, brandvon: 'feuerball' }); return lauf(s, 1).find(q => q.a === 'tod').verbrannt; }; assert.deepEqual([tod(5, 100), tod(0, 0)], [true, false], 'nur wer verbrennt, lodert auf');
+});
+test('Die Frostwelle hat keinen blinden Fleck: Wer ihr entgegenläuft, wird genau einmal getroffen, auch wenn mehrere Wellen zugleich laufen', () => {
+  for (const [form, rang] of [['frostwelle', 1], ['frostwelle', 4], ['scherbenfrost'], ['eisbruch']]) for (const v of [0, 60, 250, 420]) {
+    const s = feld(form, { rang, gegner: Array.from({ length: 60 }, (_, i) => { const a = i * 2.4, d = 50 + i * 2.3; return [Math.cos(a) * d, Math.sin(a) * d, leicht]; }) }), S = s.nacht, n = {}, da = {}; let wellen = 0, los = false;
+    for (let i = 0; i < 200; i++) {
+      for (const e of S.gegner) { const d = Math.hypot(e.x, e.y), k = d > 25 && los ? Math.max(0, 1 - v / 30 / d) : 1; e.x *= k; e.y *= k; e.starr = 0; }
+      const ev = N.schritt(s, ruhe), w = S.wirkungen.filter(p => p.art === 'welle'); if (w.length && !los) { los = true; wellen = w.length; S.takt[Zb.grundzauber(form)] = 1e4; } if (!los) continue;
+      for (const e of S.gegner) if (Math.hypot(e.x, e.y) - e.r < werte(s).radius - 25) da[e.nr] = 1;
+      for (const e of S.gegner) n[e.nr] = (n[e.nr] || 0) + ev.filter(q => q.a === 'schaden' && q.x === e.x && q.y === e.y - e.r).length;
+      if (!w.length) break;
+    }
+    assert.ok(Object.keys(da).length > 15, form); for (const nr in da) assert.ok(n[nr] >= 1 && n[nr] <= wellen, `${form} Stufe ${rang}, Tempo ${v}: Gegner ${nr} ${n[nr]} mal getroffen, ${wellen} Wellen`);
+  }
 });
 test('Eis: Die Frostwelle trifft jeden einmal, lässt erstarren und dann langsam werden', () => {
   const s = feld('frostwelle', { rang: 1, gegner: [[80, 0], [110, 0], [300, 0]] }), S = s.nacht; let starr = 0, lang = 0; const ev = lauf(s, 1, N => { starr = Math.max(starr, N.gegner[0].starr); lang = Math.max(lang, N.gegner[0].lang); });

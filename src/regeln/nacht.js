@@ -160,8 +160,8 @@
 
   function gestorben(stand, e, ev) {
     const S = stand.nacht; S.besiegt++;
-    ev.push({ a: 'tod', art: e.art, x: e.x, y: e.y, r: e.r, elite: !!e.elite, waechter: !!e.waechter });
-    F.ueberspringen(S, e, ev); Wirken.zerspringen(S, e, ev); Linsen.gefallen(S, e, ev);
+    ev.push({ a: 'tod', art: e.art, x: e.x, y: e.y, r: e.r, elite: !!e.elite, waechter: !!e.waechter, verbrannt: !!e.verbrannt });
+    F.ueberspringen(S, e); Wirken.zerspringen(S, e, ev); Linsen.gefallen(S, e, ev);
     if (e.art === 'engel') ende(stand, true, ev); else Funde.hinterlassen(S, e, ev);
   }
 
