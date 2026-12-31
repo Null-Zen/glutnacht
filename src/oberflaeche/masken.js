@@ -337,7 +337,7 @@
     const plaetze = N.plaetze(S), da = Object.keys(S.raenge), voll = id => { const w = S.W.zauber[id]; return w && w.ernte ? Math.round((S.ladung[id] || 0) / Ln.ERNTE.zahl * 100) : -1; }, was = plaetze + da.map(id => N.form(S, id) + S.raenge[id] + ':' + voll(id)).join(); if (was === gemerkt) return leistenbild; gemerkt = was;
     return leistenbild = Array.from({ length: Math.max(plaetze, da.length) }, (_, i) => {
       const id = da[i]; if (!id) return '<span class="frei"></span>'; const evo = S.evo[id], n = Math.min(REIF, S.raenge[id]), v = voll(id);
-      return `<span class="${evo ? 'evo' : n >= REIF ? 'reif' : ''}">${medaillon(N.form(S, id), 38)}${v < 0 ? '' : `<b class="ernte${v === 100 ? ' voll' : ''}" style="--v:${v}%"></b>`}<i>${'<u class="an"></u>'.repeat(n)}${'<u></u>'.repeat(REIF - n)}</i></span>`;
+      return `<span class="${evo ? 'evo' : n >= REIF ? 'reif' : ''}">${medaillon(N.form(S, id), 38)}${v < 0 ? '' : `<b class="ernte${v === 100 ? ' satt' : ''}" style="--v:${v}%"></b>`}<i>${'<u class="an"></u>'.repeat(n)}${'<u></u>'.repeat(REIF - n)}</i></span>`;
     }).join('');
   }
 

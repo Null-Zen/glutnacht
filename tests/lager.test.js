@@ -142,6 +142,14 @@ for (const groesse of [IPHONE, { width: 375, height: 667 }]) test(`Darstellung b
   } finally { await s.ende(); }
 });
 
+test('Erntelinse: Der Ring um den Zauber bleibt rund, leer, halb und voll', async () => {
+  const st = G.Stand.neu(4), S = G.Nacht.neu(st, 9, 'feuerball'); S.linse.feuerball = 'erntelinse'; const s = await starten({ stand: G.Stand.schreiben(st) });
+  try {
+    await s.p.addStyleTag({ content: ':root { --oben: 68px !important; --unten: 34px !important; }' }); await s.tippen('[data-tat=fortsetzen]');
+    for (const n of [0, 20, 40]) { await s.p.evaluate(n => { Glutnacht.App.A.stand.nacht.ladung.feuerball = n; }, n); await s.p.waitForFunction(v => document.querySelector('#h-zauber .ernte').style.getPropertyValue('--v') === v, n / 0.4 + '%', { timeout: 5000 }); assert.deepEqual(await s.lesen(() => { const r = document.querySelector('#h-zauber .ernte').getBoundingClientRect(); return [r.width, r.height]; }), [41, 41], `${n} Seelen`); if (process.env.BILD) await s.p.screenshot({ path: `${process.env.BILD}/ring-${n}.png`, clip: { x: 0, y: 60, width: 200, height: 160 } }); }
+  } finally { await s.ende(); }
+});
+
 test('Endbildschirm: Ist die Überschrift weggescrollt, passt auch die vollste Nacht auf ein einziges Bildschirmfoto', { timeout: 40000 }, async () => {
   const st = G.Stand.neu(4); for (const t of G.Talente.LISTE) st.profil.talente[t] = G.Talente.PREISE.length; G.Nacht.neu(st, 9, 'feuerball');
   const s = await starten({ stand: G.Stand.schreiben(st) });
