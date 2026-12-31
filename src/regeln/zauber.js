@@ -90,7 +90,7 @@
     },
     mondsichel: {
       name: 'Mondsichel', element: 'klinge', art: 'bahn', text: 'Sicheln wirbeln hinaus und kehren zurück. Sie treffen auf beiden Wegen.',
-      werte: zauber({ schaden: 48, takt: 1.9, anzahl: 1, radius: 48, stoss: 20, fern: 190 }, { schaden: 13, takt: -0.1 }, { schaden: 10, radius: 8, takt: -0.1 }, { anzahl: 1 }, { schaden: 18, takt: -0.2 }, { schaden: 36 }, { fern: 47 }, { schaden: 30, takt: -0.2 }),
+      werte: zauber({ schaden: 48, takt: 1.9, anzahl: 1, radius: 48, stoss: 20, fern: 190 }, { schaden: 8, radius: 8 }, { anzahl: 1 }, { schaden: 15, takt: -0.2, fern: 24 }, { schaden: 18, takt: -0.2 }, { schaden: 36 }, { fern: 23 }, { schaden: 30, takt: -0.2 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Sicheln', w.anzahl], ['Größe', f0(w.radius)], ['Fliegt weit', f0(w.fern)], ['Alle', s(w.takt)]]
     },
     // ---------- Bleiben rund um sie ----------

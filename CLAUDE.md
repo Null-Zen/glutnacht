@@ -234,7 +234,8 @@
   - Glut gibt nur Erfahrung, die Farbe löst nichts weiter aus. Auch für die Glutlinse zählt ein roter Stein wie jeder andere.
   - Ein Test rechnet über ganze Nächte nach, dass nichts verloren geht und nichts doppelt zählt.
 - **Was eine Stufe bringt (vom Nutzer):**
-  - Nie zwei Stufen hintereinander, die nur den Schaden erhöhen. Eine einzelne ist in Ordnung, bei den Stufen 6 bis 8 auch öfter (vom Nutzer, 30.12.2026). Sichtbares ist trotzdem immer besser. Ein Test prüft es.
+  - Jeder Zauber wird einzeln abgestimmt. Keine Stufe muss mehr ein fester Sprung sein, etwa Stufe 4 mit dem zweiten Geschoss, dafür gibt es zu viele Stufen (vom Nutzer, 31.12.2026).
+  - Nie zwei Stufen direkt hintereinander, die nur den Schaden erhöhen. Mit Abstand sind auch zwei in Ordnung, wie 6 und 8 bei der Flutwelle (vom Nutzer, 31.12.2026). Sichtbares ist trotzdem immer besser. Ein Test prüft es.
   - Sichtbar ändert sich ein Zauber dort, wo es zum Thema oder zur Mechanik passt, nicht nach festem Plan. Das darf schon auf Stufe 2 sein, wie bei der
     Peitsche in Vampire Survivors, aus der da zwei werden.
   - Stufe 1 zeigt so wenig wie möglich (vom Nutzer): eine Sonne, ein Strahl, eine Wolke mit wenigen Blitzen, vier Splitter, ein Kettenblitz für zwei Gegner. Bis Stufe 5 wächst
