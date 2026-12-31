@@ -8,7 +8,7 @@
 - Stetig stärker werden, in der Nacht und über die Nächte hinweg.
 - Auf Weiterentwicklungen arbeitet man hin. Woran, entscheidet der Spieler, was genau er bekommt, auch das Glück.
 - Was sich entwickelt, kommt aus dem Zauber selbst. Nie braucht es dafür einen bestimmten Gegenstand, eine bestimmte Linse oder eine zweite Fähigkeit, die man zufällig dabeihaben muss.
-  Irgendeine Linse gehört dazu, welche, ist egal (vom Nutzer, 30.12.2026).
+  Eine Linse gehört nicht mehr dazu (vom Nutzer, 31.12.2026).
 - Nie braucht man eine Liste neben sich (vom Nutzer, 30.12.2026): keine Rezepte. Was einem Zauber zur Evolution noch fehlt, steht unten auf seinen Karten, sonst nichts.
 
 - **Zwölf Zauber, 24 Evolutionen** (`src/regeln/zauber.js`): zwei Zauber je Element, zwei Evolutionen je Zauber, eine davon je Nacht.
@@ -107,7 +107,8 @@
 - **Vergeltungslinse (vom Nutzer):** Sie hilft nicht dauernd, sondern rettet in der Not. Unter der Hälfte des Lebens (`NOT`) trägt die Zauberin eine Rüstung aus rotem Glas,
   und was sie einsteckt, löst eine Welle aus. Rüstung und Welle gibt es nur einmal, egal wie viele dieser Linsen da sind. Gegner fliehen nie vor ihr, das hat er abgelehnt.
   Im Spiel heißt der Talentschaden der Dornenhaut „Dornen“, im Code weiter `vergeltung`.
-- **Stufen (vom Nutzer, 30.12.2026, vorher 5 und danach Evolutionen von 6 bis 10):** Ein Zauber geht von Stufe 1 bis 8 (`REIF`). Steht er dort und steckt irgendeine Linse darin, leuchtet ein Fenster für seine Evolution auf.
+- **Stufen (vom Nutzer, 30.12.2026, vorher 5 und danach Evolutionen von 6 bis 10):** Ein Zauber geht von Stufe 1 bis 8 (`REIF`). Steht er dort, leuchtet ein Fenster für seine Evolution auf.
+  Eine Linse ist dafür keine Voraussetzung mehr (vom Nutzer, 31.12.2026): Die Regel stand im luftleeren Raum, und Regeln sollen sich durch die Spielmechanik erklären, nicht durch eine Szene im Nachhinein.
   Die Evolution ist sofort fertig und hat keine Stufen, innen zählt sie als Rang 10 (`HOECHSTRANG`). So kommt sie später, muss erkämpft werden und fühlt sich wie die Rettung in großer Not an.
   Im Spiel heißt es Stufe, im Code `rang` und `raenge`, denn `stufe` ist dort die Zahl der Aufstiege. Nur Talente haben auch im Spiel Ränge.
   Jede Evolution ist deutlich mächtiger und prächtiger als ihr Zauber auf Stufe 8 (vom Nutzer). Im Zweifel nimmt man den Zauber optisch zurück, nicht die Evolution. Ausreißer unter den Evolutionen darf man heben.
@@ -115,15 +116,16 @@
 - **Plätze:** Vier in Level 1, fünf in Level 2, sechs in Level 3 (`plaetze` in `src/regeln/heldin.js`). Die Nacht beginnt immer mit vier. Darf es mehr geben, öffnen der zweite und der dritte
   besiegte Anführer je einen weiteren. Was erst dann erwacht, beginnt auf Stufe 2 oder 3.
 - **Drei Quellen, klar getrennt** (`src/regeln/karten.js`): Der Aufstieg weckt Zauber und hebt sie um eine Stufe. Truhen der Anführer geben Linsen.
-  Fenster geben Evolutionen, und es braucht dafür alle drei. Beim Aufstieg weckt mindestens eine Karte etwas Neues, solange ein Platz frei ist, und eine stärkt einen der
+  Fenster geben Evolutionen. Beim Aufstieg weckt mindestens eine Karte etwas Neues, solange ein Platz frei ist, und eine stärkt einen der
   beiden Zauber, die am weitesten sind. In einer Truhe liegen drei verschiedene Linsen.
 - **Eine Nacht** dauert in jedem Level 20 Minuten (vom Nutzer), dann kommt der Endgegner (`src/regeln/regie.js`). Der ganze Plan mit seinen Gründen steht in `PROGRESSION.md`.
   - Fünf deutlich verschiedene Phasen (`PHASEN`) ab Minute 0, 2, 5, 9 und 14: Stille, Jagd, Gedränge, Dornen, letzte Stunde. Jede bringt genau eine neue Gegnerart und dauert länger als die vorige.
     Mit jeder Phase wird es kurz leerer, dann voller als zuvor (`DICHTE`). Eine Glocke und anderes Licht zeigen den Wechsel, kein Text, keine Pause.
   - Die erste Minute ist ruhig (vom Nutzer): Höchstens 8 Gegner zu Beginn, damit Zeit bleibt, sich hinzustellen und Glut zu sammeln.
   - Der Takt (`REGIE`): Anführer mit Truhe in Minute 2, 7, 11,5 und 15,5. Zerbrochene Fenster haben keine festen Zeiten (vom Nutzer, 30.12.2026).
-  - Ein Fenster leuchtet auf, sobald ein Zauber Stufe 8 und eine Linse hat (`fensterWachen`), immer nur eines, in der Farbe des Zaubers. Kommt sie näher, erwacht dort ein Wächter, jeder stärker als der letzte. Er
+  - Ein Fenster leuchtet auf, sobald ein Zauber Stufe 8 hat (`fensterWachen`), immer nur eines, in der Farbe des Zaubers. Kommt sie näher, erwacht dort ein Wächter, jeder stärker als der letzte. Er
     verfolgt die Zauberin wie ein Anführer und kehrt nie zurück. Solange er wach ist, kommt nur halb so viel Nachschub (`WACHE`, vom Nutzer freigegeben), er selbst wird nicht schwächer.
+    Keine festen Obergrenzen für seine Zähigkeit (vom Nutzer, 31.12.2026): Das wäre zu leicht und nähme dem Spiel eine faire Wand.
     Ist er besiegt, setzt sich das Fenster zusammen, und man wählt: beide Evolutionen eines reifen Zaubers, dazu eine eines zweiten. Ist danach noch einer reif, leuchtet gleich das nächste auf. Fenster verfallen nie, sie rücken nach.
   - Ein Ereignis je Phase ab der zweiten (vom Nutzer): in Minute 3,5 der Schwarm, in Minute 18,5 die Einkreisung, in Minute 8 und 12,5 ausgelost, nie zweimal dasselbe in einer Nacht. Jedes verlangt etwas anderes:
     - Schwarm: ausweichen.
@@ -280,7 +282,7 @@ Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen
 - **Seite „Zauber“ (vom Nutzer):** Oben zwei Felder, links Zauber, rechts Linsen, jedes mit eigener Seite. Die Seiten im Lager nutzen den Platz bis oben, beginnen aber
   auf dem Home-Bildschirm erst unter der Unschärfe, die iOS dort zeichnet (`--lager` in `src/stil/spiel.css`): Auf dem iPhone 13 Pro Max ist erst ab Punkt 82 alles scharf. Im Browser sieht man sie nicht, darum bei jeder neuen Seite nachrechnen.
 - **Anzeige in der Nacht (vom Nutzer):** Oben stehen die Aufstiege als bloße Zahl vor dem Glutbalken, darunter die wachen Zauber (`leiste` in `src/oberflaeche/masken.js`)
-  mit acht Kästchen für die Stufe, daneben Zeit und Gold. Sind alle voll und steckt eine Linse darin, werden sie weiß, nach der Evolution ein goldener Streifen. Die Besiegten zählt erst der Endbildschirm.
+  mit acht Kästchen für die Stufe, daneben Zeit und Gold. Sind alle voll, werden sie weiß, nach der Evolution ein goldener Streifen. Die Besiegten zählt erst der Endbildschirm.
 - Zum Spiel gehört eine **Regelübersicht**. Ändern sich Regeln, ändert sie sich mit.
 - **Automatische Tests:** Regeln per Simulation vieler Nächte, Oberfläche per Finger-Wischen
   einer ganzen Nacht. Nach jeder Änderung laufen sie (`npm test`). Sie laufen auch in GitHub

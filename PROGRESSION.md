@@ -101,7 +101,7 @@ Jede Phase führt genau eine neue Gegnerart ein und verlangt etwas anderes. Jede
 Der Takt dazu:
 
 - **Anführer mit Truhe:** Minute 2, 7, 11,5 und 15,5
-- **Fenster mit Wächter:** keine festen Zeiten mehr. Eines leuchtet auf, sobald ein Zauber Stufe 8 erreicht hat und eine Linse in ihm steckt, siehe „Warum Evolutionen später kommen“
+- **Fenster mit Wächter:** keine festen Zeiten mehr. Eines leuchtet auf, sobald ein Zauber Stufe 8 erreicht hat, siehe „Warum Evolutionen später kommen“
 - **Ereignisse** (vom Nutzer bestätigt): eines je Phase, ab der zweiten
   - Phase 2, Minute 3,5: immer der Schwarm, damit man ihn kennenlernt
   - Phase 3, Minute 8, und Phase 4, Minute 12,5: ausgelost, nie zweimal dasselbe in einer Nacht
@@ -111,21 +111,20 @@ Der Takt dazu:
 **Drei Ereignisse, jedes verlangt etwas anderes:** Dem Schwarm weicht man aus. Aus der Einkreisung bricht man aus. Zum **Sarg** läuft man hin: Er steht irgendwo im Feld, und Fledermäuse strömen heraus, bis man
 ihn zerbricht. Darin liegt viel Glut. Hingehen oder abwarten ist die Entscheidung, und er kündigt den Vampir an.
 
-**Vier Plätze, vier Truhen, vier Fenster.** Wer bis zum Ende kommt, kann vier Zauber entwickelt haben, jeden mit einer Linse. Dafür braucht es 31 der rund 35 Aufstiege.
+**Vier Plätze, vier Truhen, vier Fenster.** Wer bis zum Ende kommt, kann vier Zauber entwickelt haben, jeden mit einer Linse darin. Dafür braucht es 31 der rund 35 Aufstiege.
 
 ### Warum Evolutionen später kommen
 
 Einwand des Nutzers (30.12.2026): Die Evolutionen kamen zu früh und fühlten sich nicht an wie Retter in großer Not. Vorher war ein Zauber auf Stufe 5 reif, die Fenster standen in Minute 5, 9, 14 und 17 bereit,
 und die Evolution begann auf Stufe 6 und musste bis 10 noch wachsen.
 
-- **Jetzt:** Zauber gehen bis Stufe 8. Dazu gehört irgendeine Linse. Erst dann leuchtet ein Fenster auf, und die Evolution ist sofort fertig.
+- **Jetzt:** Zauber gehen bis Stufe 8. Erst dann leuchtet ein Fenster auf, und die Evolution ist sofort fertig. Bis zum 31.12.2026 gehörte dazu irgendeine Linse, das hat der Nutzer gestrichen.
 - **Kein Rezept:** In ähnlichen Spielen verlangt eine Evolution oft einen bestimmten zweiten Gegenstand. Das ist schwer zu erreichen, braucht aber eine Übersicht neben dem Spiel, und das gefiel dem Nutzer dort nicht. Hier steht auf der Karte, was noch fehlt.
 - **Nachteile, dem Nutzer genannt:** Evolutionen sind seltener, manche Nacht endet ohne eine. Die Fenster eröffnen keine Phase mehr.
 - **Gemessen mit der Test-KI, zwölf Laufbahnen zu je acht Nächten, geübte Hand:** Die erste Evolution kommt in der Mitte in Minute 6,8 statt 5,7. Ohne eine enden 23 Nächte statt 4.
 - **Die Taten bleiben erreichbar** (geübte Hand, zwölf Laufbahnen zu je 24 Nächten): Flinke Finger gelingt in der Mitte in Nacht 4 (2–6), Weihwasser in Nacht 5 (4–7). Ihre Ziele sind darum unverändert.
 - **Keine Zeitschranke** (vom Nutzer, 30.12.2026): Ein Fenster, das erst ab einer bestimmten Minute aufleuchtet, wäre schlechtes Spieldesign. Kommt die erste Evolution noch zu früh, braucht es einen anderen Weg.
-- **Beobachten:** Linsen liegen nur in den Truhen der Anführer, und die kommen zu festen Zeiten. Mehr Evolutionen als Truhen gibt es darum nicht: die zweite selten vor Minute 7, die dritte selten vor 11,5. Gemessen stand der erste
-  Zauber in 39 von 91 Nächten auf Stufe 8, bevor er eine Linse hatte, der dritte in 42 von 56. Die Test-KI plant aber nicht, welchem Zauber sie Linse und Stufen gibt.
+- **Beobachten:** Ob Evolutionen ohne die Linse als Bedingung zu früh oder zu oft kommen. Gemessen steht unten bei den Nächten vom 31.12.2026.
 
 ### Am Anfang offen
 
@@ -231,16 +230,20 @@ Gespielt mit Fassung 1.0.129 und 1.0.130, 8:07, 8:47 und 18:55 Minuten. Anmerkun
 - **Der zweite Wächter** (Vampir, ab 15:16) fühlte sich an wie ein Schwamm. Er hielt 212 Sekunden durch und traf nur zweimal. Von 14:57 bis 18:12 gab es keinen Aufstieg. Eine Wand ist gut, sie soll sich aber weicher anfühlen.
 - **Taten:** zwei je Nacht. Mit den gestreckten Zielen von unten wären es 2, 0 und 3 gewesen.
 
-Stand der Überlegungen, **nichts davon ist freigegeben oder gebaut**:
+Entschieden vom Nutzer:
 
-- **Der Nutzer würde die Voraussetzung am liebsten streichen**, außer die Linse bekommt durch die Spielmechanik eine Rolle in der Progression. Eine Szene, in der sie das Licht des Fensters bündelt, hat er abgelehnt: Das erklärt nur im Nachhinein.
-- **Nur streichen**, Fenster ab Stufe 8 (acht Laufbahnen zu je zehn Nächten): 5 statt 22 von 80 Nächten ohne Evolution, die erste in der Mitte in Minute 6,1 statt 6,7. Der Endgegner kommt in den ersten drei Nächten weiter nie.
-- **Linse als Werkzeug:** Der Wächter trägt eine Rüstung aus Glas, die Zauber mit Linse schneller brechen. Im Nachbau 80 Sekunden mit drei Linsen, 159 ohne. Wirkt nur bei Wächtern, und der Endgegner kam in 3 von 24 frühen Nächten.
+- **Die Linse ist keine Voraussetzung mehr** (seit 1.0.133). Gemessen in acht Laufbahnen zu je zehn Nächten: 5 statt 22 von 80 Nächten ohne Evolution, die erste in der Mitte in Minute 6,1 statt 6,7. Der Endgegner kommt in den ersten drei Nächten weiter nie.
+  Der Vampir am zweiten Fenster käme damit in seiner Nacht schon gegen 11:45 und hielte nachgestellt rund 100 statt 226 Sekunden durch.
+- **Keine festen Obergrenzen für die Zähigkeit der Wächter:** Das wäre zu leicht und nähme dem Spiel eine faire Wand.
+- **Abgelehnt:** eine Szene, in der die Linse das Licht des Fensters bündelt. Das erklärt nur im Nachhinein.
+
+Überlegt, aber **nicht beschlossen**, falls der Linse in der Progression eine Rolle fehlt:
+
 - **Linse mit Stufen je Zauber** (Idee des Nutzers): Ein Zauber hat weiter acht Kästchen, die letzten drei gehören der Linse. Heute hebt Stufe 6 bei allen zwölf Zaubern nur den Schaden. Sind alle voll, leuchtet das Fenster auf.
-  Eigene Stufen obendrauf gehen nicht auf: Zwei mehr je Zauber wären 39 Aufstiege, eine volle Nacht bringt rund 35.
+  Linsen gäbe es dann auch beim Aufstieg. Eigene Stufen obendrauf gehen nicht auf: Zwei mehr je Zauber wären 39 Aufstiege, eine volle Nacht bringt rund 35.
+- **Linse als Werkzeug:** Der Wächter trägt eine Rüstung aus Glas, die Zauber mit Linse schneller brechen. Im Nachbau 80 Sekunden mit drei Linsen, 159 ohne. Wirkt nur bei Wächtern.
 - **Linsen mit Stufen für alle Zauber zugleich:** Dann fehlt der Bezug zu einem bestimmten Zauber, und es liefe auf Rezepte hinaus.
-- **Obergrenze für die Zähigkeit der Wächter** nach ihrer Nummer (wie in Minute 8,5, 11, 13,5 und 16): Der Vampir hielte nachgestellt 73 statt 226 Sekunden durch, ganze Nächte bleiben etwa gleich schwer.
-- Verworfen: das Leben aller Gegner gleichmäßiger steigen zu lassen. Der Vampir hielte dann noch 205 Sekunden durch, und in den Nächten der Test-KI ballen sich die Tode weiter in Minute 15 und 16.
+- **Das Leben aller Gegner gleichmäßiger steigen lassen:** Half kaum. Der Vampir hielte dann noch 205 Sekunden durch, und die Tode ballen sich weiter in Minute 15 und 16.
 
 ### Vorgemerkt: Ziele der Taten strecken
 

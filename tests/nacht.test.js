@@ -111,11 +111,11 @@ test('Alles zugleich: erst das Fenster, dann die Aufstiege, dann die Truhe', () 
   const s = stille(6), S = s.nacht; S.erf = N.bedarf(1) + N.bedarf(2); setzen(s, Object.assign(reif('feuerball'), { orte: [{ art: 'truhe', x: 0, y: 0, segen: '' }, offenesFenster()] })); N.schritt(s, still); const folge = []; while (S.phase === 'karten') { folge.push(S.aus); N.waehlen(s, 0); } assert.deepEqual(folge, ['fenster', 'aufstieg', 'aufstieg', 'truhe']); assert.equal(S.stufe, 3);
 });
 
-test('Ein Fenster leuchtet erst auf, wenn ein Zauber auf seiner letzten Stufe steht und irgendeine Linse darin steckt, nie zu festen Zeiten und nie zwei zugleich', () => {
+test('Ein Fenster leuchtet erst auf, wenn ein Zauber auf seiner letzten Stufe steht, mit oder ohne Linse, nie zu festen Zeiten und nie zwei zugleich', () => {
   assert.ok(N.REGIE.every(r => r[1] !== 'fenster')); assert.equal(N.FENSTER.waechter.length, N.FENSTER.leben.length);
   const s = stille(3, 'feuerball'), S = s.nacht, da = () => { N.schritt(s, still); return S.orte.filter(o => o.art === 'fenster' && !o.ganz).length; };
-  setzen(s, { raenge: { feuerball: Zb.REIF - 1, frostwelle: 1 }, linse: { feuerball: 'bannlinse' } }); assert.equal(da(), 0, 'eine Stufe fehlt'); setzen(s, { raenge: { feuerball: Zb.REIF, frostwelle: 1 }, linse: { frostwelle: 'bannlinse' } }); assert.equal(da(), 0, 'die Linse steckt im falschen');
-  for (const l of G.Linsen.LISTE) { S.orte = []; setzen(s, { linse: { feuerball: l } }); assert.equal(da(), 1, l); }
+  setzen(s, { raenge: { feuerball: Zb.REIF - 1, frostwelle: 1 }, linse: { feuerball: 'bannlinse' } }); assert.equal(da(), 0, 'eine Stufe fehlt');
+  for (const linse of [{}, { frostwelle: 'bannlinse' }, { feuerball: 'bannlinse' }]) { S.orte = []; setzen(s, { raenge: { feuerball: Zb.REIF, frostwelle: 1 }, linse }); assert.equal(da(), 1, JSON.stringify(linse)); }
   assert.equal(S.orte[0].element, 'feuer', 'es trägt die Farbe des Zaubers'); setzen(s, reif('feuerball', 'frostwelle', 'sonnenuhr')); for (let i = 0; i < 90; i++) assert.equal(da(), 1, 'immer nur eines');
   // Ist es ganz und die Wahl getroffen, leuchtet für den nächsten gleich ein neues auf. Ist keiner mehr reif, bleibt es dunkel
   for (const id of ['feuerball', 'frostwelle', 'sonnenuhr']) { S.orte.find(o => !o.birgt).ganz = true; S.phase = 'karten'; S.aus = 'fenster'; S.wahl = [Zb.ZAUBER[id].evolutionen[0]]; assert.ok(N.waehlen(s, 0)); assert.equal(da(), id === 'sonnenuhr' ? 0 : 1, id); }
@@ -140,13 +140,13 @@ test('Der Wächter erwacht in der Nähe, verfolgt sie überallhin und kehrt nie 
 
 test('Am Fenster: beide Evolutionen eines reifen Zaubers, dazu eine eines zweiten. Sie ist sofort fertig, die Linse bleibt, entdeckt ist für immer', () => {
   const s = stille(5, 'feuerball'), S = s.nacht, legen = () => { setzen(s, { orte: [offenesFenster()], offen: 0, truhen: 0 }); N.weiter(s); assert.equal(S.aus, 'fenster'); return S.wahl.slice(); }, von = e => Zb.EVOLUTIONEN[e].von;
-  setzen(s, { raenge: { feuerball: 8, frostwelle: 7, sonnenuhr: 8 }, linse: { feuerball: 'bannlinse', frostwelle: 'bannlinse' } }); for (let i = 0; i < 20; i++) assert.deepEqual(legen().sort(), Zb.ZAUBER.feuerball.evolutionen.slice().sort(), 'nur reife Zauber');
+  setzen(s, { raenge: { feuerball: 8, frostwelle: 7, sonnenuhr: 5 }, linse: { frostwelle: 'bannlinse' } }); for (let i = 0; i < 20; i++) assert.deepEqual(legen().sort(), Zb.ZAUBER.feuerball.evolutionen.slice().sort(), 'nur reife Zauber');
   setzen(s, reif('feuerball', 'frostwelle', 'sonnenuhr')); const da = new Set(); for (let i = 0; i < 200; i++) { const w = legen(); assert.equal(new Set(w).size, 3); const n = {}; w.forEach(e => { n[von(e)] = (n[von(e)] || 0) + 1; da.add(e); }); assert.deepEqual(Object.values(n).sort(), [1, 2]); } assert.equal(da.size, 6, 'alle kommen vor');
   setzen(s, { gold: 0, wirkungen: [{ art: 'ball', id: 'feuerball', x: 0, y: 0, rest: 1, t: 0, warte: 0 }] }); const e = stell(S, 'daemon', 60, 0, '', { leben: 1e6 }); legen(); S.wahl = ['sternenfall']; assert.ok(N.waehlen(s, 0));
   assert.deepEqual([S.evo, S.raenge.feuerball, S.linse.feuerball, N.form(S, 'feuerball'), S.W.zauber.feuerball.form, N.grenze(S, 'feuerball'), S.wirkungen.length], [{ feuerball: 'sternenfall' }, 10, 'bannlinse', 'sternenfall', 'sternenfall', 10, 0]); assert.equal(S.orte[0].birgt, 'sternenfall'); assert.ok(S.schon > 1 && e.sx > 50, 'die Verwandlung fegt alles fort');
   assert.deepEqual([S.entdeckt, S.gold], [['sternenfall'], 0]); for (let i = 0; i < 20; i++) assert.ok(!legen().some(x => von(x) === 'feuerball'), 'nur eine je Zauber und Nacht');
   N.aufgeben(s); assert.deepEqual(s.profil.entdeckt, { sternenfall: true }); s.nacht = null; N.neu(s, 2); assert.deepEqual([s.nacht.evo, s.nacht.linse, s.nacht.entdeckt], [{}, {}, []], 'aber jede Nacht beginnt neu');
-  const t = stille(5, 'feuerball', { entdeckt: { sternenfall: true } }); setzen(t, Object.assign(reif('feuerball'), { orte: [offenesFenster()] })); N.weiter(t); t.nacht.wahl = ['sternenfall']; N.waehlen(t, 0); assert.deepEqual(t.nacht.entdeckt, [], 'schon bekannt');
+  const t = stille(5, 'feuerball', { entdeckt: { sternenfall: true } }); setzen(t, Object.assign(reif('feuerball'), { orte: [offenesFenster()] })); N.weiter(t); t.nacht.linse = {}; t.nacht.wahl = ['sternenfall']; assert.ok(N.waehlen(t, 0), 'auch ohne Linse'); assert.deepEqual([t.nacht.evo, t.nacht.linse, t.nacht.entdeckt], [{ feuerball: 'sternenfall' }, {}, []], 'schon bekannt');
 });
 
 test('Sog zieht Glut und Gold heran, Tränke bleiben liegen', () => {

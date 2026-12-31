@@ -105,7 +105,7 @@ test('Truhe: Linse nehmen und später ersetzen. Die Karten sagen, was sich ände
     const knopf = () => lesen(() => { const k = document.querySelector('[data-tat=mischen]'); return [k.textContent, k.disabled]; }), [t, aus] = await knopf(); assert.match(t, /^Neu mischen \(\d\)$/); assert.equal(aus, false); await p.waitForTimeout(400); await tippen('[data-tat="karte:0"]');
     await tippen('[data-tat=pause]'); await tippen('[data-tat="unter:zauber"]'); assert.match(await p.textContent('.platz'), /Geisterklinge.*Stufe 8\/8.*Seelenlinse.*Bereit zur Evolution.*Klingensturm.*oder.*Unentdeckt/s); await tippen('.voll [data-tat="unter:"]'); await tippen('[data-tat=weiter]');
     // Alles reif und kein Platz frei: Es gibt Gaben, und mischen hilft nicht
-    await zeigen({ anfuehrer: 0, linse: {}, raenge: { feuerball: 8, sonnenuhr: 8, weihwasser: 8, geisterklinge: 8 } }, ['*gold', '*heilung', '*sog'], 'aufstieg'); assert.match(await p.textContent('.einleitung'), /nur mit einer Linse und einem Fenster/); assert.deepEqual(await knopf(), ['Keine anderen Karten', true]); assert.deepEqual(s.fehler, []);
+    await zeigen({ anfuehrer: 0, linse: {}, raenge: { feuerball: 8, sonnenuhr: 8, weihwasser: 8, geisterklinge: 8 } }, ['*gold', '*heilung', '*sog'], 'aufstieg'); assert.match(await p.textContent('.einleitung'), /Weiter geht es an einem Fenster/); assert.deepEqual(await knopf(), ['Keine anderen Karten', true]); assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });
 test('Effekte: Jeder läuft ab, auch Schadenszahlen. Sonst ist die Obergrenze bald voll, und Blitze und Explosionen bleiben unsichtbar', { timeout: 60000 }, async () => {
