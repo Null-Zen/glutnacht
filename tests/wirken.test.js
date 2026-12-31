@@ -95,7 +95,8 @@ test('Große Wirkungen folgen festen Bahnen oder bleiben bei ihr: Wo die Gegner 
 });
 test('Kein Zufall: Wohin ein Zauber geht und wen er trifft, hängt nie vom Glück ab', () => {
   const ablauf = (form, linse, zufall) => { const s = feld(form, { linse, gegner: ringsum.concat(haufen(), [[-150, 60, leicht], [-170, 80, leicht], [90, -150, leicht], [0, 210, leicht], [50, 50, { leben: 1 }], [-40, 90, { leben: 1 }], [140, 20, { leben: 1 }]]) }), S = s.nacht, l = []; S.zufall = zufall;
-    lauf(s, 9, Q => { l.push(Q.wirkungen.map(p => [p.art, p.x.toFixed(2), p.y.toFixed(2), p.w == null ? '' : p.w.toFixed(3)].join(' ')).join()); l.push(Q.gegner.map(e => e.leben.toFixed(1)).join()); }); return l; };
+    // Wen der Rückstoß aus dem Bild schiebt, den setzt das Spiel an zufälliger Stelle neu ein. Darum holt der Test ihn vorher zurück
+    lauf(s, 9, Q => { for (const e of Q.gegner) if (Math.abs(e.x) > 300 || Math.abs(e.y) > 600) { e.x /= 3; e.y /= 3; } l.push(Q.wirkungen.map(p => [p.art, p.x.toFixed(2), p.y.toFixed(2), p.w == null ? '' : p.w.toFixed(3)].join(' ')).join()); l.push(Q.gegner.map(e => e.leben.toFixed(1)).join()); }); return l; };
   for (const form of ALLE) for (const linse of [undefined, 'seelenlinse']) { const a = ablauf(form, linse, 1), b = ablauf(form, linse, 987654321), i = a.findIndex((x, k) => x !== b[k]); assert.equal(i, -1, `${form} ${linse || ''}: anders ab Schritt ${i >> 1}`); }
 });
 test('Prisma: Jeder dritte Treffer in Violett springt mit vollem Schaden auf den nächsten Nachbarn über', () => {
@@ -390,14 +391,17 @@ test('Geisterklinge: Der erste Hieb geht immer zu der Seite, zu der sie schaut, 
   // Dreht sie sich um, dreht sich der nächste Hieb mit. Senkrecht laufen ändert nichts
   assert.deepEqual(wohin('geisterklinge', 1, 'hieb', i => ({ x: i < 15 ? -1 : i < 60 ? 1 : 0, y: i < 60 ? 0 : 1 })), ['4', '0', '0', '0', '0', '0']); assert.deepEqual(wohin('geisterklinge', 5, 'hieb', () => ruhe, { talente: { geschosse: 1 } }, 3), ['0', '4', '6'], 'eine dritte nach oben');
 });
-test('Klingensturm: Ein breites Band aus drei Reihen fliegt dorthin, wohin sie läuft. Steht sie, gilt die letzte Richtung, und jede neue Reihe folgt ihr', () => {
+test('Klingensturm: Ein Strom einzelner Schwerter fliegt dorthin, wohin sie läuft. Steht sie, gilt die letzte Richtung. Er sieht wild aus und läuft doch immer gleich ab', () => {
   for (const geschosse of [0, 1, 2]) {
-    const s = feld('klingensturm', { talente: geschosse ? { geschosse } : {}, gegner: [[2000, 0]] }), S = s.nacht, n = werte(s).anzahl, da = new Set(), reihen = []; const los = weg => { N.schritt(s, weg); const neu = S.wirkungen.filter(p => p.art === 'schwert' && p.warte <= 0 && p.rest < p.dauer && !da.has(p)); neu.forEach(p => da.add(p)); if (neu.length) reihen.push(neu); };
-    for (const w of [0, 1.1, 2.6, -1.9]) {   // antippen, dann stehen: Alles, was danach losfliegt, geht dorthin
-      const weg = { x: Math.cos(w), y: Math.sin(w) }; los(weg); reihen.length = 0; for (let i = 0; i < 63; i++) los(ruhe); assert.ok(reihen.length >= 8, 'Reihen: ' + reihen.length);
-      for (const r of reihen) for (const p of r) assert.ok(Math.abs(Math.atan2(p.vy, p.vx) - w) < 1e-6);
-      const drei = reihen.slice(0, 3), quer = drei.map(r => r.map(p => p.quer)); assert.equal(quer.flat().length, n); assert.ok(Math.abs(Math.max(...quer.flat()) - 51) < 1e-6 && Math.abs(Math.min(...quer.flat()) + 51) < 1e-6, 'immer gleich breit'); for (const q of quer) assert.ok(Math.abs(q.reduce((a, b) => a + b, 0)) < 1e-6, 'die Mitte liegt in der Laufrichtung');
-    }
+    const film = () => {
+      const s = feld('klingensturm', { talente: geschosse ? { geschosse } : {}, gegner: [[2000, 0]] }), S = s.nacht, da = new Set(), n = werte(s).anzahl, alle = []; let i = 0;
+      const los = (weg, w) => { N.schritt(s, weg); i++; for (const p of S.wirkungen) if (p.art === 'schwert' && p.warte <= 0 && p.rest < p.dauer && !da.has(p)) { da.add(p); alle.push([i, p.quer, p.gross, Math.hypot(p.vx, p.vy)]); if (w != null) assert.ok(Math.abs(Math.atan2(p.vy, p.vx) - w) < 1e-6, 'jedes Schwert folgt ihr, auch mitten im Einsatz'); } };
+      los({ x: 1, y: 0 }); los(ruhe); for (const w of [0, 1.1, 2.6, -1.9]) { los({ x: Math.cos(w), y: Math.sin(w) }); los(ruhe); for (let k = 0; k < 63; k++) los(ruhe, w); }   // antippen, dann stehen
+      return { alle, n };
+    }, { alle, n } = film(), quer = alle.map(a => a[1]), gross = alle.map(a => a[2]); assert.deepEqual(film().alle, alle, 'kein Zufall');
+    assert.ok(alle.length > n * 10); assert.ok(quer.every(q => Math.abs(q) <= 50)); assert.ok(Math.abs(quer.reduce((a, b) => a + b, 0) / quer.length) < 2, 'die Mitte liegt in der Laufrichtung');
+    for (let i = 0; i + n <= quer.length; i += n) { const l = quer.slice(i, i + n); assert.ok(Math.min(...l) < -30 && Math.max(...l) > 30, 'jeder Einsatz füllt die ganze Breite'); }
+    assert.ok(Math.min(...gross) < 0.75 && Math.max(...gross) > 1.25, 'kleine und große'); assert.equal(new Set(quer.map(q => q.toFixed(3))).size, quer.length, 'kein Muster wiederholt sich');
   }
 });
 test('Strudellinse am Donnerschritt: Der Strudel öffnet sich auf der Diagonale, auf der gleich der Donner einschlägt', () => {

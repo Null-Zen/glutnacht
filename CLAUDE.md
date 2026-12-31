@@ -34,8 +34,11 @@
       die Seiten aber offen. Ab drei schließen sie sich zum Ring und gehen im Sprung, die erste nach oben (vom Nutzer).
       Polarlicht: ein Vorhang reihum nach oben, rechts, unten und links, zwei wie die Wogen.
   - **In Laufrichtung** (vom Nutzer, 31.12.2026): nur der Klingensturm, nach dem Vorbild von Thousand Edge aus Vampire Survivors. Stark gegen einzelne starke Gegner, dafür schützt er nicht rundum, das tut die Klingenmühle.
-    Ein breites Band aus parallelen Schwertern, drei Reihen gleichmäßig über den Cooldown. Jede Reihe fliegt dorthin, wohin sie gerade läuft. Steht sie, gilt die letzte Richtung. Im Code zählt er zu `bahn`, seine Karte nennt „In Laufrichtung“ (`wohin`).
-    Abgestimmt gegen die frühere Fassung, die selbst zielte: Zielt man ein Drittel der Zeit, trifft er einen Wächter etwa gleich stark, die Hälfte der Zeit rund 30 % stärker. Normale Gegner besiegt er immer etwas weniger.
+    Ein breiter Strom aus parallelen Schwertern, über den ganzen Cooldown verteilt. Jedes Schwert fliegt dorthin, wohin sie beim Abflug läuft. Steht sie, gilt die letzte Richtung (vom Nutzer bestätigt). Im Code zählt er zu `bahn`, seine Karte nennt „In Laufrichtung“ (`wohin`).
+    Er soll wild aussehen, ohne Zufall zu sein (vom Nutzer): Platz im Band, Abstand, Größe und Tempo folgen festen Zahlenreihen, die sich nie wiederholen und das Band trotzdem gleichmäßig füllen. Feste Reihen wie 4, 4, 3 fand der Nutzer langweilig.
+    Kleine Schwerter sind dunkler und schneller, große heller. So wirkt der Strom tief, obwohl alles flach gezeichnet ist.
+    Abgestimmt gegen die frühere Fassung, die selbst zielte: Zielt man ein Drittel der Zeit, trifft er einen Wächter etwa gleich stark, die Hälfte der Zeit rund 25 % stärker. Normale Gegner besiegt er immer etwas weniger.
+    Über ganze Nächte hält die Test-KI damit im Schnitt gleich lange durch, die Nächte streuen aber mehr: Sie fällt öfter früh und kommt öfter bis zum Endgegner.
     Vollständig freie Richtungswahl gibt es höchstens bei einer Evolution (vom Nutzer).
   - **Rund um dich:** der Standort der Zauberin. Zwei Formen, jede dauerhaft oder im Cooldown:
     - Aura: eine Fläche, eine Welle oder ein Ring um sie. Dauerhaft: Heiliger Gral, Auge des Sturms, Flammenkreis. Im Cooldown: Frostwelle, Scherbenfrost, Eisbruch, Eispanzer, Spiegelsaal,

@@ -477,7 +477,11 @@
         const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), k = w.radius * 1.15 / 100, frei = p.klein ? auftauchen(p, 6) : grenze((Math.hypot(x - M.x, y - M.y) - platz + 4 - k * 100) / 12); if (!frei || !da(x, y, 40)) return;
         cx.globalAlpha = frei; stDreh(kleinesonne(Math.min(4, p.nummer)), x, y, uhr * 4 + p.nummer, k, k);
       },
-      schwert(S, p, w, M, da) { const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), s = w.radius / 19; if (da(x, y, 70)) { cx.globalAlpha = auftauchen(p, 6) * grenze((Math.hypot(x - M.x, y - M.y) - huellen(S) - 20 * s) / 30); stDreh(B.schwert, x, y, richtung(p) + 1.571, s, s); } },
+// Klingensturm: Kleine sind dunkler und wirken weiter weg. Die Klinge liegt auf dem Treffer, die Splitter dahinter. Sichtbar erst, wenn auch sie ihre Fläche verlassen haben
+      schwert(S, p, w, M, da) {
+        const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), g = p.gross || 1, k = w.radius / 24 * g, r = richtung(p), b = g < 0.8 ? B.sturm1 : g < 1.06 ? B.sturm2 : B.sturm3, s = k * 84 / b.h; if (!da(x, y, 90)) return;
+        cx.globalAlpha = auftauchen(p, 6) * grenze((Math.hypot(x - M.x, y - M.y) - huellen(S) - 40 * k) / 26); stDreh(b, x - Math.cos(r) * 11 * k, y - Math.sin(r) * 11 * k, r + 1.571, s, s);
+      },
       hieb(S, p, w, M) {
         const [q, von, bis, um] = schwung(p, M, w), R = w.radius; cx.save(); cx.translate(M.x, M.y); cx.rotate(p.w);
         cx.globalAlpha = 1 - q ** 4; cx.rotate(bis); const s = (R - griff(S, p, R)) / 62; stDreh(B.schwert, R - 32 * s, 0, 1.571, s, s); cx.restore();

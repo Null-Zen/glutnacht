@@ -34,7 +34,7 @@
   const VORHANG = { ab: 250, tempo: 115, tief: 62 };      // Polarlicht: so weit hinter ihr beginnt es, Tempo, halbe Tiefe
   const SCHWUNG = 20;                                     // Geisterklinge: so viele Grad schwingt sie je Schritt, ein weiterer Bogen dauert also länger
   const SPIRALE = { ab: 40, hinaus: 66, tempo: 155 };     // Feuersturm: so weit weg beginnt ein Wirbel, so schnell zieht er hinaus, sein ganzes Tempo
-  const SCHWERT = { tempo: 520, breit: 102, reihen: 3 };  // Klingensturm: Tempo, so breit ist das Band, so viele Reihen hat ein Einsatz
+  const SCHWERT = { tempo: 520, breit: 100, klein: 0.66, riesig: 1.36 };  // Klingensturm: mittleres Tempo, so breit ist das Band, vom Kleinsten bis zum Größten
   // Kaleidoskop: je Muster drei Kränze aus Rauten, [Abstand, um wie viel versetzt, dazu gedreht um den Winkel, liegt sie quer, wie groß], Abstand und Versatz gemessen am Umkreis und an der Lücke.
   // Der Reihe nach: versetzt, Blüte im Kranz (vom Nutzer: Blätter, außen dazwischen Paare, deren Spitzen sich berühren), Spirale, Gabeln. SCHERBE: Größe einer jeden, nach außen wachsen sie ein wenig
   const MUSTER = [[[0.485, 0], [0.68, 0.5], [0.87, 0]], [[0.58, 0, 0, 0, 1.1], [0.85, 0.5, -0.188, 1, 1.05], [0.85, 0.5, 0.188, 1, 1.05]], [[0.485, 0], [0.68, 0.25], [0.87, 0.5]], [[0.485, 0], [0.86, 0.18], [0.86, -0.18]]], SCHERBE = 0.14;
@@ -53,7 +53,7 @@
     return p;
   };
   // Ein Schwert des Klingensturms, bevor es losfliegt: an seinem Platz im Band, quer zur Richtung, in die sie gerade läuft oder zuletzt lief
-  function ausrichten(S, p) { p.vx = S.lx * SCHWERT.tempo; p.vy = S.ly * SCHWERT.tempo; p.ax = p.x = S.x - S.ly * p.quer; p.ay = p.y = S.y + S.lx * p.quer; }
+  function ausrichten(S, p) { const v = p.v || SCHWERT.tempo; p.vx = S.lx * v; p.vy = S.ly * v; p.ax = p.x = S.x - S.ly * p.quer; p.ay = p.y = S.y + S.lx * p.quer; }
   // Trifft alle im Umkreis und sagt, wie viele es waren
   const flaeche = (S, x, y, r, id, w, ev, mehr) => { let n = 0; imKreis(x, y, r, e => { n++; treffen(S, e, id, w, ev, mehr); }); return n; };
   // Darf die Wirkung p den Gegner e jetzt treffen? Wenn ja, ist er danach für sie gesperrt. p.bis: bis zu welchem Zeitschritt, je Gegner
@@ -241,9 +241,10 @@
       const n = Math.round(w.bogen / SCHWUNG), dauer = n * DT, a = S.blick < 0 ? Math.PI : 0;
       for (let i = 0; i < w.anzahl; i++) dazu(S, 'hieb', id, { w: [a, a + Math.PI, -Math.PI / 2, Math.PI / 2][i % 4], seite: 1, warte: i * Math.ceil(n / 2) * DT, rest: dauer, dauer, los: false });
     },
-    klingensturm(S, w, id, ev) {   // Als Einziger dorthin, wohin sie läuft (vom Nutzer): ein Band aus drei Reihen gleichmäßig über den Cooldown. Eine Reihe steht auf Lücke, wenn die Anzahl nicht aufgeht
-      const n = SCHWERT.reihen, je = Math.floor(w.anzahl / n), uebrig = w.anzahl % n, reihe = k => je + (uebrig === 1 ? k === 1 : uebrig === 2 && k !== 1), abstand = SCHWERT.breit / Math.max(1, Math.max(reihe(0), reihe(1)) - 1);
-      for (let k = 0; k < n; k++) for (let i = 0; i < reihe(k); i++) ausrichten(S, dazu(S, 'schwert', id, { quer: (i - (reihe(k) - 1) / 2) * abstand, rest: w.dauer, dauer: w.dauer, traf: [], mit: true, warte: k * w.takt / n }));
+    klingensturm(S, w, id, ev) {   // Als Einziger dorthin, wohin sie läuft (vom Nutzer): ein Strom einzelner Schwerter. Er soll wild aussehen und ist doch fest (vom Nutzer):
+      // Platz, Abstand, Größe und Tempo folgen vier Reihen, die sich nie wiederholen und sich trotzdem gleichmäßig verteilen. Kleine sind schneller
+      const f = (S.folge[id] || 0) % 1e4 * w.anzahl, reihe = (i, k) => ((f + i + 1) * k) % 1;
+      for (let i = 0; i < w.anzahl; i++) { const g = reihe(i, 0.5698403) ** 1.6; ausrichten(S, dazu(S, 'schwert', id, { quer: (reihe(i, 0.6180340) - 0.5) * SCHWERT.breit, gross: SCHWERT.klein + g * (SCHWERT.riesig - SCHWERT.klein), v: SCHWERT.tempo * (1.14 - 0.24 * g), rest: w.dauer, dauer: w.dauer, traf: [], mit: true, warte: (i + reihe(i, 0.7548777)) * w.takt / w.anzahl })); }
       ev.push({ a: 'hieb' });
     },
     klingenmuehle(S, w, id, ev) {
@@ -477,7 +478,7 @@
       mitgehen(S, p); p.w += SCHNITT * p.sinn * DT; const r = w.radius * p.teil;
       let n = 0; for (let i = 0; i < w.anzahl; i++) { const a = p.w + i / w.anzahl * KREIS; n += zone(S, p.x + Math.cos(a) * r, p.y + Math.sin(a) * r, KLINGE, p, w, ev); } einschlag(S, w, p.id, p.x, p.y, n, true);
     },
-    schwert(S, p, w, ev) { const n = p.traf.length; flug(S, p, w.radius, w, ev); if (p.traf.length > n) einschlag(S, w, p.id, p.x, p.y, p.traf.length); },   // Klingensturm: geradeaus durch alle
+    schwert(S, p, w, ev) { const n = p.traf.length; flug(S, p, w.radius * (p.gross || 1), w, ev); if (p.traf.length > n) einschlag(S, w, p.id, p.x, p.y, p.traf.length); },   // Klingensturm: geradeaus durch alle
     sichel(S, p, w, ev) {
       if (p.splitter) { flug(S, p, w.radius * 0.62, w, ev, { x: p.x, y: p.y, mal: 0.62 }); return; }   // Splitter fliegen geradeaus fort und vergehen
       if (!p.zurueck) {

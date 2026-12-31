@@ -108,6 +108,10 @@
     return glas([['#f4f8ff', p([[0, -26], [-4, -19], [-3, 10], [0, 10]])], ['#a9bbdc', p([[0, -26], [4, -19], [3, 10], [0, 10]])]], blei, 1.2) +
       glas([['#ffcf45', p([[-8, 10], [8, 10], [6.5, 14], [-6.5, 14]])], ['#7a2ba8', p([[-2, 14], [2, 14], [2, 21], [-2, 21]])], ['#ffcf45', p([[0, 20], [3, 23], [0, 26], [-3, 23]])]], blei * 0.85, 1.1);
   };
+  // Schwert des Klingensturms: lange Klinge aus vier Scherben, geschwungene Parierstange, dahinter drei schmale Splitter. a bis d: die Klinge, e, f: die Splitter
+  const sturmschwert = (a, b, c, d, e, f) => glas([[e, '15,66 12.6,74 15,82 17.4,74']], 2.4, 0.9) + glas([[f, '8,57 6,64 8.6,71 10.4,63'], [e, '22,57 24,64 21.4,71 19.6,63']], 2.4, 0.9) +
+    glas([[a, '15,2 10,13 10.8,27 15,22'], [b, '15,2 20,13 19.2,27 15,22'], [c, '10.8,27 15,22 15,47 11.4,47'], [d, '19.2,27 15,22 15,47 18.6,47']], 4, 1.2) +
+    glas([['#ffcf45', '3,41 9,45 21,45 27,41 24.5,48.5 18,51 12,51 5.5,48.5'], ['#7a2ba8', '13,51 17,51 17,58 13,58'], ['#ffe08a', '15,57 18,60.5 15,64 12,60.5']], 3.2, 1);
   // Mondsichel, die Schneide zeigt nach links, r: Größe
   const sichel = (x, y, r, a, b) => {
     const p = (u, v) => (x + u * r).toFixed(1) + ' ' + (y + v * r).toFixed(1), R = (r * 0.896).toFixed(1);
@@ -147,6 +151,9 @@
       return glas(l, 5, 1.8);
     }],
     schwert: [24, 60, () => schwert(12, 30, 1.05)],
+    sturm1: [30, 84, () => sturmschwert('#9aa6d8', '#6f79b4', '#7c87c2', '#555e98', '#6a46c9', '#4a2f9a')],
+    sturm2: [30, 84, () => sturmschwert('#e3eaff', '#a9b8e4', '#c3cff2', '#8594c8', '#8a63e0', '#6440b8')],
+    sturm3: [30, 84, () => sturmschwert('#ffffff', '#c6d4f8', '#e6eeff', '#9fb0dc', '#c3a2ff', '#8a63e0')],
     geist: [34, 42, () => geist(17, 21, 1.05)],
     vogel: [76, 64, () => vogel()],
     // Riesenwoge: hinten tiefes Wasser, darüber der Kamm, vorn lange Finger aus Schaum. Zu den Enden hin läuft sie schmal aus, damit im Ring keine auf der anderen liegt

@@ -225,8 +225,8 @@
     },
     // ---------- Klinge ----------
     klingensturm: {
-      name: 'Klingensturm', von: 'geisterklinge', art: 'bahn', wohin: 'In Laufrichtung', text: 'Ein breites Band aus Schwertern fliegt durch alle Reihen dorthin, wohin du läufst. Stehst du, gilt die letzte Richtung.',
-      werte: evolution({ schaden: 80, takt: 0.7, anzahl: 11, radius: 32, dauer: 0.95, stoss: 10 }),
+      name: 'Klingensturm', von: 'geisterklinge', art: 'bahn', wohin: 'In Laufrichtung', text: 'Ein wilder Strom aus Schwertern fliegt durch alle Reihen dorthin, wohin du läufst. Stehst du, gilt die letzte Richtung.',
+      werte: evolution({ schaden: 80, takt: 0.7, anzahl: 11, radius: 33, dauer: 0.95, stoss: 10 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Schwerter', w.anzahl], ['Größe', f0(w.radius)], ['Fliegt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     klingenmuehle: {
