@@ -304,9 +304,15 @@ Gemessen mit den Taten, am 30.12.2026. Mit den Scherben davor waren es fast dies
 Vom Nutzer am 31.12.2026: Die Talente scheinen ihm später zu stark zu werden, an ihrem Umbau muss noch gefeilt werden. Wie, ist noch nicht beschlossen. Fällig ist es, bevor Level 2 an die Reihe kommt.
 
 - **Die sechs aus Level 1 passen**, solange die Gegner dort auf sie abgestimmt sind.
-- **Die Gegner halten später nicht mit:** In Level 3 haben sie 2,35-mal so viel Leben und machen 1,85-mal so viel Schaden wie in Level 1. Alle Talente zusammen bringen gegenüber den sechs 1,6- bis 2,9-mal so viel Schaden, und man hält 3,5- bis 5-mal so viel aus.
-- **Am meisten machen aus** (gemessen, jedes für sich): Wiederkehr 2,4- bis 3,4-mal so viel ausgehalten, Schutzschleier im Gedränge bis 1,9-mal, Volle Hände früh 2-mal so viel Schaden und spät 1,25-mal, Weiter Kreis 1,2- bis 1,3-mal.
-- **Wege, die zur Wahl stehen:** diese Talente abschwächen, sie später freischalten oder die Gegner in Level 2 und 3 härter machen.
+- **Warum es so viel mehr ist als in Vampire Survivors** (gemessen am 31.12.2026, je 64 Nächte, geübte Hand):
+  - Unsere Ränge sind größer: Zauberkraft bringt 75 statt 25 %, Lebenskraft 100 statt 30 %, Flinke Finger 20 statt 5 %, Weiter Kreis 25 statt 10 %. Die Schonfrist nach einem Treffer verdoppeln wir, dort gibt es das nicht zu kaufen.
+  - Am 30.12.2026 wurden Zauberkraft verdreifacht sowie Lebenskraft und Genesung verdoppelt, weil in Level 1 sechs Talente die Arbeit von achtzehn tun. Die übrigen zwölf blieben, wie sie waren, und kommen später obendrauf.
+  - Dort zählen dauerhafte Boni und die Gegenstände einer Runde zusammen, der dauerhafte Teil verblasst also. Bei uns gibt es solche Gegenstände nicht, die Talente wirken die ganze Nacht voll.
+- **Mit den Werten von Vampire Survivors in unserem Spiel** bringen alle Talente 1,8- bis 2,9-mal so viel Schaden statt 3,6- bis 6,3-mal, und man hält 2,9- bis 3,6-mal so viel aus statt 6,7- bis 12-mal. Den Endgegner erreichen damit 63 % in Level 1 und 58 % in Level 3, mit unseren 91 und 88 %.
+- **Es ist die Summe, kein einzelnes Talent** (Level 3, geübte und gewohnte Hand): alle 88 und 86 %, ohne Dornenhaut, Schutzschleier und Wiederkehr 88 und 73 %, ohne Weiter Kreis, Langer Atem und Volle Hände 72 und 61 %. Ohne Wiederkehr, Schutzschleier und Volle Hände sind es
+  bei der geübten Hand noch 81 %. Einzelne abzuschwächen reicht also nicht.
+- **Level 3 ist heute nicht schwerer als Level 1:** Mit den sechs Talenten erreichen in beiden rund 45 % den Endgegner. Die zwei zusätzlichen Plätze gleichen die stärkeren Gegner aus.
+- **Vorschlag, noch nicht bestätigt:** Es wirken nie mehr als sechs Talente zugleich, tauschen darf man bei der Händlerin frei. Neue Talente bringen dann Auswahl statt immer mehr Stärke. Mit den sechs stärksten sind es in Level 3 73 und 69 %, die Gegner müssen dort also trotzdem härter werden.
 - **Danach nachmessen:** Volle Talente in Level 3 dürfen es nicht leichter machen als Level 1 mit seinen sechs.
 
 ## Zielwerte für Level 1
