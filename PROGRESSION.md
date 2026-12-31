@@ -147,6 +147,16 @@ Beide werden erst geplant, wenn Level 1 Spaß macht.
 - Jedes Level bekommt sein eigenes großes Fenster. Der Anfang von Level 2 ist nicht viel schwerer als das Ende von Level 1.
 - Danach ist Platz für weitere Level, wenn es neue Ideen gibt.
 
+## Idee: Nachglühen
+
+Gefällt dem Nutzer, vorgemerkt am 31.12.2026, noch nicht gebaut. Lässt man beim Aufstieg die Karte eines wachen Zaubers liegen, glüht sie nach: Beim nächsten Mal bringt sie zwei Stufen statt einer. Mehr als eine zusätzliche Stufe wird es nie.
+
+- **Wozu:** Bei uns führt jede Entscheidung zu einer Evolution (vom Nutzer). In Vampire Survivors bremsen Karten, die zu keiner führen. Wir wollen das nicht nachbauen, sondern eine Stärke daraus machen.
+- **Das Problem, gemessen:** Heute gibt es beim Aufstieg fast immer eine richtige Karte. Stärkt die geübte Hand immer den Zauber, der am weitesten ist, erreicht sie in 23 % der Nächte den Endgegner, bei zufälliger Wahl in 2 %, wenn sie alle gleichmäßig stärkt, nie (je 160 Nächte).
+- **Mit Nachglühen, gemessen:** immer der weiteste 8 %, zufällig 13 %, gleichmäßig 17 %, abwägen 25 %, immer die glühende 27 % (je 128 Nächte, Aufstiege kosten dabei das 1,7-Fache an Glut). In zwei von drei Auswahlen glüht ein anderer Zauber als der, der am weitesten ist.
+- **Zu klären:** Der Preis der Aufstiege muss mit steigen. „Immer die glühende“ darf nicht die neue einzig richtige Antwort sein. Neu mischen zählt nicht als Liegenlassen.
+- **Vorbild:** In Puerto Rico sammelt jede Rolle, die keiner nimmt, eine Münze an.
+
 ## Idee: Linsen schleifen
 
 Vom Nutzer, noch nicht beschlossen. Vorschlag, wie es gehen könnte: Liegt in einer Truhe eine Linse, die der Zauber schon trägt, wird sie geschliffen. Man wählt einen von zwei Schliffen, zum Beispiel
