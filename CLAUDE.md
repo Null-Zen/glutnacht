@@ -235,7 +235,9 @@
   - Ein Test rechnet über ganze Nächte nach, dass nichts verloren geht und nichts doppelt zählt.
 - **Was eine Stufe bringt (vom Nutzer):**
   - Jeder Zauber wird einzeln abgestimmt. Keine Stufe muss mehr ein fester Sprung sein, etwa Stufe 4 mit dem zweiten Geschoss, dafür gibt es zu viele Stufen (vom Nutzer, 31.12.2026).
-  - Nie zwei Stufen direkt hintereinander, die nur den Schaden erhöhen. Mit Abstand sind auch zwei in Ordnung, wie 6 und 8 bei der Flutwelle (vom Nutzer, 31.12.2026). Sichtbares ist trotzdem immer besser. Ein Test prüft es.
+  - Jede Stufe muss man spüren. Am besten sieht man sie: mehr, größer, weiter, schneller oder anders. Reiner Schaden ist erlaubt, wenn Gegner dadurch merklich früher fallen, aber nie zweimal direkt hintereinander (vom Nutzer bestätigt, 31.12.2026).
+    Mit Abstand sind auch zwei in Ordnung, wie 6 und 8 bei der Flutwelle (vom Nutzer). Dass nie zwei aufeinander folgen, prüft ein Test. Ob Gegner früher fallen, rechnet man beim Abstimmen nach: Treffer bis zum Tod vorher und nachher,
+    zu der Minute, in der die Stufe meist kommt. Stand 1.0.137, Stufe 6 in Minute 7: Mittlere und zähe Gegner fallen bei allen zwölf Zaubern früher.
   - Sichtbar ändert sich ein Zauber dort, wo es zum Thema oder zur Mechanik passt, nicht nach festem Plan. Das darf schon auf Stufe 2 sein, wie bei der
     Peitsche in Vampire Survivors, aus der da zwei werden.
   - Stufe 1 zeigt so wenig wie möglich (vom Nutzer): eine Sonne, ein Strahl, eine Wolke mit wenigen Blitzen, vier Splitter, ein Kettenblitz für zwei Gegner. Bis Stufe 5 wächst
