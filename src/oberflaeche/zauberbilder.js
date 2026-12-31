@@ -529,7 +529,7 @@
           const p = [0.2, 1.5, 2.7, 3.7, 5].map((w, i) => { const c = Math.cos(w + e.x), s = Math.sin(w + e.x); return blitz([e.x + c * e.r * 0.25, e.y + s * e.r * 0.25], [e.x + c * e.r * (0.85 + i % 2 * 0.15), e.y + s * e.r * (0.85 + i % 2 * 0.15)], 2.4, 13); });
           dazu(0.42, q => { if (q < 0.12) return; const u = (q - 0.12) / 0.88; cx.globalAlpha = blass(u); for (const b of p) blitzen(b, u); }, true); return;
         }
-        const p = blitz([e.x + (e.x < S.x ? -1 : 1) * zufall(30, 80), e.y - 230], [e.x, e.y], 2.4, 15);   // Donnerschritt: der Blitz, von der Zauberin weg geneigt, und, was er am Boden trifft
+        const p = blitz([e.x + (e.x < S.x ? -1 : 1) * zufall(20, 55), e.y - 160], [e.x, e.y], 2.4, 15);   // Donnerschritt: der Blitz, von der Zauberin weg geneigt, und, was er am Boden trifft
         dazu(0.3, q => { cx.globalAlpha = blass(q); blitzen(p, q); }, 'mitte'); dazu(0.36, q => flach(blitzstern(), e.x, e.y, e.r * (0.7 + 0.3 * Math.min(1, q * 4)), e.x, 1 - q * q), true);
       },
       dornbruch(e) { splittern(e.x, e.y, SPLITTER.eis, 5, 150, 6); },   // ein Dorn zerspringt am Eis
