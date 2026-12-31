@@ -240,7 +240,7 @@
     zu der Minute, in der die Stufe meist kommt. Stand 1.0.137, Stufe 6 in Minute 7: Mittlere und zähe Gegner fallen bei allen zwölf Zaubern früher.
   - Sichtbar ändert sich ein Zauber dort, wo es zum Thema oder zur Mechanik passt, nicht nach festem Plan. Das darf schon auf Stufe 2 sein, wie bei der
     Peitsche in Vampire Survivors, aus der da zwei werden.
-  - Stufe 1 zeigt so wenig wie möglich (vom Nutzer): eine Sonne, ein Strahl, eine Wolke mit wenigen Blitzen, vier Splitter, ein Kettenblitz für zwei Gegner. Bis Stufe 5 wächst
+  - Stufe 1 zeigt so wenig wie möglich (vom Nutzer): eine Sonne, ein Strahl, eine Wolke mit wenigen Blitzen, vier Splitter, ein Blitz für einen Gegner. Bis Stufe 5 wächst
     der Zauber deutlich sichtbar, danach verhaltener, damit die Evolution sich abhebt. Ausgleichen soll das zuerst der Schaden, die Fläche nur, wenn es nicht reicht. Was nur in eine Richtung wirkt, muss dabei von selbst
     reihum gehen oder die Seite wechseln, sonst trifft es auf der Flucht nichts. Ausnahme: Die Flutwelle beginnt mit zwei Wogen, dafür schwächeren (Vorschlag, vom Nutzer bestätigt).
   - Das Ziel, auf das man hinarbeitet, ist die Evolution.
@@ -305,6 +305,8 @@ Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen
   auf dunklem Grund. Kleine Figuren bestehen aus wenigen großen Flächen. Gemalt wird aus Bildern, die einmal aus dem SVG entstehen; häufige Effekte ebenso (`vorrat` in
   `src/oberflaeche/leinwand.js`), statt sie in jedem Bild als Linien zu zeichnen.
   Wer brennt, dem lodern Flammen von den Füßen, wer verbrennt, vergeht in einem Auflodern. Dass das Feuer überspringt, braucht kein eigenes Bild (vom Nutzer), auch keine Zahl.
+  Blitze sehen überall gleich aus (`blitzen` in `src/oberflaeche/leinwand.js`): gezackte Glasscherben mit kurzem Knick zurück, eine Seite hell, eine violett, dazu kleine Äste und ein Funkenstern, wo sie einschlagen. Sie zucken, und der
+  Kettenblitz springt sichtbar von einem zum nächsten. Auffallen sollen sie durch ihre Form, nicht durch ihre Dicke (vom Nutzer). Sie laufen nicht über die Zauberin, der Donnerschritt neigt sich von ihr weg.
   Der Boden ist mittelhell, kühl und ruhig (weiche Fugen, kaum Moos, blasse Trümmer), damit sich die dunklen Umrisse der Gegner davon abheben.
   Flächen und alles Große liegen unter Gegnern und Zauberin, auch Geysire, Sicheln und die Eisfestung. Ausnahme (vom Nutzer): Wolken schweben über allen Gegnern und Funden, leicht durchscheinend, damit nahe Gegner erkennbar bleiben. Darüber nur Kleines, das fliegt, schmale Klingen, Blitze und Dornen der Gegner.
   Zweite Ausnahme (vom Nutzer): Ganz kurze Explosionen (`einschlag`: Feuerball, Phönixschwarm, Sternenfall) liegen am Boden und blitzen zugleich höchstens eine halbe Sekunde durchscheinend über den Gegnern auf, sonst sähe man sie im Gedränge nicht. Die Fläche der Zauberin sparen sie aus.

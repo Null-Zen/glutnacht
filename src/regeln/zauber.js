@@ -58,9 +58,9 @@
       zeilen: w => [['Schaden', f0(w.schaden)], ['Feuerbälle', w.anzahl], ['Umkreis', f0(w.radius)], ['Alle', s(w.takt)]]
     },
     kettenblitz: {
-      name: 'Kettenblitz', element: 'blitz', art: 'sucht', text: 'Schlägt in den nächsten Gegner ein und springt von ihm auf andere über.',
-      werte: zauber({ schaden: 20, takt: 1.35, anzahl: 1, radius: 100, spruenge: 1, starr: 0.2 }, { spruenge: 2, takt: -0.1 }, { schaden: 25, spruenge: 3, takt: -0.15 }, { anzahl: 1, schaden: 10 }, { schaden: 35, spruenge: 4 }, { schaden: 30 }, { spruenge: 2 }, { schaden: 35, starr: 0.2 }),
-      zeilen: w => [['Schaden', f0(w.schaden)], ['Blitze', w.anzahl], ['Sprünge', w.spruenge], ['Alle', s(w.takt)]]
+      name: 'Kettenblitz', element: 'blitz', art: 'sucht', text: 'Schlägt in den nächsten Gegner ein. Ab Stufe 2 springt er von ihm auf andere über.',
+      werte: zauber({ schaden: 20, takt: 1.35, anzahl: 1, radius: 100, spruenge: 0, starr: 0.2 }, { spruenge: 2, takt: -0.1 }, { schaden: 25, spruenge: 4, takt: -0.15 }, { anzahl: 1, schaden: 10 }, { schaden: 35, spruenge: 4 }, { schaden: 30 }, { spruenge: 2 }, { schaden: 35, starr: 0.2 }),
+      zeilen: w => [['Schaden', f0(w.schaden)], ['Blitze', w.anzahl], ['Trifft je Blitz', w.spruenge + 1], ['Alle', s(w.takt)]]
     },
     weihwasser: {
       name: 'Weihwasser', element: 'wasser', art: 'sucht', text: 'Fläschchen zerbrechen dort, wo Gegner dicht stehen. Wer hineinläuft, verätzt sich.',

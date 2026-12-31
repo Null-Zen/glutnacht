@@ -152,10 +152,14 @@ test('Die Gewitterwolken wandern in festem Abstand im Uhrzeigersinn um sie, jede
 
 // ---------- Zauber ----------
 test('Kettenblitz: Der erste Gegner muss bis auf 200 herankommen, jeder weitere höchstens 100 vom letzten entfernt stehen', () => {
-  const kette = gegner => lauf(feld('kettenblitz', { rang: 1, gegner }), 0.5).filter(e => e.a === 'kette').map(e => e.weg.length - 1);
+  const kette = gegner => lauf(feld('kettenblitz', { rang: 2, gegner }), 0.5).filter(e => e.a === 'kette').map(e => e.weg.length - 1);
   assert.deepEqual(kette([[205, 0, leicht]]), []); assert.deepEqual(kette([[195, 0, leicht], [195, 120, leicht]]), [1]); assert.deepEqual(kette([[195, 0, leicht], [195, 105, leicht]]), [2], 'bis an den Rand seines Körpers');
 });
-test('Kettenblitz: springt von einem zum nächsten, jeden nur einmal, auf Stufe 1 trifft er zwei', () => { for (const [rang, orte] of [[1, 3], [2, 4]]) { const s = feld('kettenblitz', { rang, gegner: [[100, 0], [140, 40], [180, 0], [400, 300]] }), k = lauf(s, 0.5).find(e => e.a === 'kette'); assert.equal(k.weg.length, orte, 'Zauberin und ' + (orte - 1) + ' Gegner'); assert.equal(new Set(k.weg.map(String)).size, orte); } });
+test('Kettenblitz: springt von einem zum nächsten, jeden nur einmal, auf Stufe 1 trifft er nur einen', () => { for (const [rang, orte] of [[1, 2], [2, 4]]) { const s = feld('kettenblitz', { rang, gegner: [[100, 0], [140, 40], [180, 0], [400, 300]] }), k = lauf(s, 0.5).find(e => e.a === 'kette'); assert.equal(k.weg.length, orte, 'Zauberin und ' + (orte - 1) + ' Gegner'); assert.equal(new Set(k.weg.map(String)).size, orte); } });
+test('Kettenblitz: Stufe 2 macht aus dem einzelnen Blitz eine Kette, die Karte zeigt es', () => {
+  const K = Zb.ZAUBER.kettenblitz, trifft = r => K.zeilen(K.werte(r)).find(([n]) => n === 'Trifft je Blitz')[1]; assert.deepEqual([1, 2, 3, 4].map(trifft), [1, 3, 7, 7]);
+  const a = K.werte(1), b = K.werte(2); assert.equal(a.schaden, b.schaden); assert.ok(b.takt < a.takt);
+});
 test('Weihwasser: Das erste Fläschchen fällt ins Gedränge, jedes weitere mit Abstand daneben, auch bei einem einzigen Gegner', () => {
   const flaschen = (gegner, rang) => { const s = feld('weihwasser', { gegner, rang }), S = s.nacht; S.takt.weihwasser = 0; for (let i = 0; i < 9 && !S.wirkungen.some(p => p.art === 'flasche'); i++) N.schritt(s, ruhe); return { S, l: S.wirkungen.filter(p => p.art === 'flasche') }; };
   const dicht = Array.from({ length: 12 }, (_, i) => [200 + i % 4 * 12, 100 + (i >> 2) * 12]), { l: [erste] } = flaschen(dicht.concat([[-90, 0], [0, -120]]), 1); assert.ok(Math.hypot(erste.zx - 218, erste.zy - 112) < 60, `${erste.zx}, ${erste.zy}`);

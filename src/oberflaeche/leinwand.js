@@ -165,19 +165,32 @@
     if (B.texte.size >= 150) B.texte.delete(B.texte.keys().next().value);
     B.texte.set(name, s); return s;
   }
-  // Blitze: gezackte Stücke in sechs Längen und drei Formen. Gezeichnet wird das passende, gedreht und leicht gestreckt.
+  // Blitze: gezackte Glasscherben, halb hell, halb violett, mit Ästen und schwachem Schein, in sechs Längen und drei Formen. Gezeichnet wird das passende Bild, gedreht und leicht gestreckt.
+  // q läuft von 0 bis 1, solange er steht. Dabei springt er zweimal in eine andere Form, so zuckt er
   const LAENGEN = [30, 60, 110, 190, 300, 430];
   function blitz(a, b, d, streu) { return { a, b, d, streu, form: Math.floor(Math.random() * 3), um: Math.random() < 0.5 ? -1 : 1 }; }
-  function blitzen({ a, b, d, streu, form, um }) {
+  function blitzen({ a, b, d, streu, form, um }, q) {
     const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.sqrt(dx * dx + dy * dy); if (l < 1) return;
-    const L = LAENGEN.reduce((x, y) => Math.abs(y - l) < Math.abs(x - l) ? y : x), rand = d * 2 + 1;
-    const s = vorrat('blitz' + d + '/' + L + '/' + form, L + 2 * rand, 2 * (streu + rand), x => {
-      const n = Math.max(2, Math.round(L / 22)), hoehe = k => (k % 2 ? 1 : -1) * (0.4 + 0.6 * ((k * 0.618 + form * 0.37) % 1)) * streu;
-      const zug = (f, w, alpha) => { x.globalAlpha = alpha; x.strokeStyle = f; x.lineWidth = w; x.beginPath(); for (let k = 0; k <= n; k++) x.lineTo(-L / 2 + L * k / n, k && k < n ? hoehe(k) : 0); x.stroke(); };
-      zug(BLEI, d * 2.3, 1); zug('#b9a0ff', d * 1.45, 1); zug('#fff6c9', d * 0.6, 1);
+    const L = LAENGEN.reduce((x, y) => Math.abs(y - l) < Math.abs(x - l) ? y : x), zuck = Math.min(2, Math.floor((q || 0) * 4)), f = (form + zuck) % 3, h = d * 1.1 + 0.5;
+    const s = vorrat('blitz' + d + '/' + L + '/' + f, L + 7 * h, 2 * (streu * 1.1 + h * 3.5 + 2), x => {
+      // Lange Schräge, kurzer steiler Knick zurück, so liest man ihn als Blitz. Die Ecken laufen spitz aus
+      const n = 2 * Math.max(1, Math.round(L / (24 + 1.9 * streu))) + 1, w = L / n, wert = (k, v) => (k * v + f * 0.37) % 1;
+      const P = Array.from({ length: n + 1 }, (_, k) => k && k < n ? [-L / 2 + w * (k + (k % 2 ? 0.34 : -0.34) + (wert(k, 0.755) - 0.5) * 0.3), (k % 2 ? -1 : 1) * (0.5 + 0.5 * wert(k, 0.618)) * streu] : [k ? L / 2 : -L / 2, 0]);
+      const quer = (p, r) => { const ex = r[0] - p[0], ey = r[1] - p[1], m = Math.sqrt(ex * ex + ey * ey) || 1; return [-ey / m, ex / m]; }, teile = [];
+      const ecke = P.map((p, k) => { if (!k || k === n) return [0, 0]; const u = quer(P[k - 1], p), v = quer(p, P[k + 1]), sx = u[0] + v[0], sy = u[1] + v[1], m = Math.max(0.55, sx * sx + sy * sy); return [sx * 2 * h / m, sy * 2 * h / m]; });
+      for (let k = 1; k < n; k++) if ((k + f) % 3 || n < 4) { const p = P[k - 1], r = P[k], [qx, qy] = quer(p, r), t = 0.45 + 0.4 * wert(k, 0.43), o = Math.min(1, streu * 0.9 / (Math.abs(r[1] - p[1]) * t + 0.1)) * t, z = [r[0] + (r[0] - p[0]) * o, r[1] + (r[1] - p[1]) * o], b = h * 0.6; teile.push(['#8a5cf0', [[r[0] - qx * b, r[1] - qy * b], [r[0] + qx * b, r[1] + qy * b], z]]); }
+      for (let k = 0; k < n; k++) { const p = P[k], r = P[k + 1], u = ecke[k], v = ecke[k + 1]; teile.push([k % 2 ? '#ffffff' : '#fff2a6', [p, [p[0] - u[0], p[1] - u[1]], [r[0] - v[0], r[1] - v[1]], r]], [k % 2 ? '#7a45e6' : '#a77bff', [p, [p[0] + u[0], p[1] + u[1]], [r[0] + v[0], r[1] + v[1]], r]]); }
+      x.lineJoin = 'round'; x.strokeStyle = '#a77bff'; x.globalAlpha = 0.045; for (let i = 7; i > 1; i--) { x.lineWidth = h * i; x.beginPath(); P.slice(1, -1).forEach(p => x.lineTo(p[0], p[1])); x.stroke(); } x.globalAlpha = 1;
+      x.lineJoin = 'miter'; x.miterLimit = 3; x.strokeStyle = BLEI; x.lineWidth = d * 0.4 + 2.2; for (const [, p] of teile) { vieleck(x, p); x.stroke(); } for (const [c, p] of teile) { vieleck(x, p); x.fillStyle = c; x.fill(); }
     });
-    stDreh(s, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(dy, dx), l / L, um);
+    stDreh(s, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(dy, dx), l / L, zuck % 2 ? -um : um);
   }
+  // Wo ein Blitz einschlägt: gelbe Raute im Kranz aus Funken, wie auf seiner Karte
+  const funkenstern = f => vorrat('funkenstern' + f, 64, 64, x => {
+    const n = 7, teile = []; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + f * 0.4, r = 15 + 14 * ((i * 0.618 + f * 0.37) % 1), p = (w, q) => [Math.cos(w) * q, Math.sin(w) * q]; teile.push(['#e4dcff', [[0, 0], p(a - 0.32, 9), p(a, r)]], ['#8f6bf0', [[0, 0], p(a + 0.32, 9), p(a, r)]]); }
+    teile.push(['#fff6c9', [[0, -9], [-9, 0], [0, 9]]], ['#ffd84a', [[0, -9], [9, 0], [0, 9]]]); x.lineJoin = 'round'; x.strokeStyle = BLEI; x.lineWidth = 3.2; for (const [c, p] of teile) { vieleck(x, p); x.stroke(); x.fillStyle = c; x.fill(); }
+  });
+  function einschlagen({ b, form, um }, q, gr) { const s = gr * (0.55 + 0.45 * Math.min(1, q * 6)); stDreh(funkenstern(form), b[0], b[1], um * (0.3 + form), s, s); }
   // Kreis aus n Splittern
   function kreis(x, y, R, farben, n, gross, dreh) {
     for (let i = 0; i < n; i++) { const a = i / n * 6.283 + (dreh || 0), s = (7 + (i % 3) * 3) * gross / 10; stDreh(rautenbild(farben[i % farben.length]), x + Math.cos(a) * R, y + Math.sin(a) * R, a, s, s); }
@@ -298,7 +311,7 @@
   }
 
   // ---------- Malen ----------
-  const Zauberbild = G.Zauberbilder({ BLEI, SPLITTER, FENSTERLICHT, vorrat, vieleck, rautenbild, leuchten, st: (...a) => st(...a), stDreh: (...a) => stDreh(...a), kreis, blitz, blitzen, dazu, splittern, splitterring, grenze, zufall, beben: b => { beben = Math.max(beben, b); } });
+  const Zauberbild = G.Zauberbilder({ BLEI, SPLITTER, FENSTERLICHT, vorrat, vieleck, rautenbild, leuchten, st: (...a) => st(...a), stDreh: (...a) => stDreh(...a), kreis, blitz, blitzen, einschlagen, dazu, splittern, splitterring, grenze, zufall, beben: b => { beben = Math.max(beben, b); } });
   // Kurzes Aufblitzen auf Münzen. q: Stelle im Umlauf von 0 bis 1, nur am Anfang ist etwas zu sehen
   function glanz(x, y, q) { if (q > 0.25) return; const r = 13 * Math.sin(q * 4 * Math.PI), k = r * 0.16; cx.fillStyle = '#fffdf0'; cx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * 0.7854, l = i % 2 ? k : r; cx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); } cx.fill(); }
   const st = (s, x, y) => cx.drawImage(s.c, x - s.w / 2, y - s.h / 2, s.w, s.h);

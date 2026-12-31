@@ -7,7 +7,7 @@
   'use strict';
   // P: der Pinsel aus leinwand.js, mit seinen Hilfen zum Malen
   G.Zauberbilder = P => {
-    const { BLEI, SPLITTER, FENSTERLICHT, vorrat, vieleck, leuchten, stDreh, kreis, blitz, blitzen, dazu, splittern, splitterring, grenze, zufall, beben } = P, N = G.Nacht, Wi = G.Wirken, Ln = G.Linsen;
+    const { BLEI, SPLITTER, FENSTERLICHT, vorrat, vieleck, leuchten, stDreh, kreis, blitz, blitzen, einschlagen, dazu, splittern, splitterring, grenze, zufall, beben } = P, N = G.Nacht, Wi = G.Wirken, Ln = G.Linsen;
     const { feuer: FEUER, eis: EIS, blitz: BLITZ, wasser: WASSER, licht: LICHT, klinge: KLINGE, gabe: GOLD } = SPLITTER, VOLL = 6.2832;
     const PRISMA = ['#ff5a72', '#6fa8ff', '#b48cf5', '#2fd6a0', '#ffb52e'];   // in der Reihenfolge, in der die Farben des Prismas wirken
     const SCHEIN = { feuer: 'glutschein', eis: 'eisschein', blitz: 'lila', wasser: 'gruen', licht: 'gelb', klinge: 'silber' }, elementVon = p => G.Zauber.ZAUBER[p.id].element;
@@ -511,17 +511,26 @@
     }
 
     // ---------- Ereignisse ----------
+    const blass = q => q < 0.5 ? 1 : 2 - 2 * q;   // Blitze stehen erst klar da und vergehen dann
     const EREIGNIS = {
-      kette(e) { const p = e.weg.slice(1).map((z, i) => blitz(e.weg[i], z, 2.2, 10)); dazu(0.24, q => { cx.globalAlpha = 1 - q; p.forEach(blitzen); }); },
-      zack(e) { const p = blitz([e.x, e.y], [e.zx, e.zy], e.stark ? 5 : 1.4, e.stark ? 16 : 7); dazu(e.stark ? 0.26 : 0.14, q => { cx.globalAlpha = e.stark ? 1 - q ** 3 : 1 - q; blitzen(p); }); },   // stark: im Auge des Sturms
-      donner(e) {
+      // Der Blitz springt sichtbar von einem zum anderen, höchstens eine Fünftelsekunde lang. Getroffen sind alle schon beim ersten. Er beginnt am Rand ihrer Fläche, spätere Sprünge laufen hinter ihr vorbei
+      kette(e, S) {
+        const weg = e.weg.slice(), [x, y] = weg[0], [zx, zy] = weg[1], l = Math.hypot(zx - x, zy - y); if (Math.hypot(x - S.x, y - S.y) < 20) { const k = Math.min(0.7, platzVon(S) / (l || 1)); weg[0] = [x + (zx - x) * k, y + (zy - y) * k]; }
+        const p = weg.slice(1).map((z, i) => blitz(weg[i], z, 2.4, 13)), n = p.length, je = Math.min(0.035, 0.2 / n), steht = 0.3, dauer = steht + je * (n - 1);
+        const zeigen = (von, bis) => q => { for (let i = von; i < bis; i++) { const u = (q * dauer - i * je) / steht; if (u < 0 || u >= 1) continue; cx.globalAlpha = blass(u); blitzen(p[i], u); einschlagen(p[i], u, 0.68); } };
+        dazu(dauer, zeigen(0, 1)); if (n > 1) dazu(dauer, zeigen(1, n), 'mitte');
+      },
+      zack(e) { const g = e.stark, p = blitz([e.x, e.y], [e.zx, e.zy], g ? 3.2 : 1.8, g ? 17 : 9); dazu(g ? 0.3 : 0.18, q => { cx.globalAlpha = blass(q); blitzen(p, q); einschlagen(p, q, g ? 0.95 : 0.55); }); },   // stark: im Auge des Sturms
+      donner(e, S) {
         if (!e.klein) {   // Donnerkeil: Der Keil fährt in den Boden und bricht ihn auf, so weit der Schlag trifft
           const k = e.r / 52, a = e.seite * 0.45;   // hoch wie ein Turm und von der Zauberin weg geneigt, damit er sie nicht verdeckt. Der Boden bricht genau so weit, wie der Schlag trifft
           dazu(0.42, q => { const fall = Math.max(0, 1 - q * 7); cx.globalAlpha = q < 0.6 ? 1 : (1 - q) / 0.4; const d = (80 + fall * 260) * k; stDreh(donnerkeil(), e.x + Math.sin(a) * d, e.y - Math.cos(a) * d, a, k, k); });
-          dazu(0.42, q => { if (q > 0.1) flach(keilbruch(), e.x, e.y, e.r * (0.8 + 0.2 * Math.min(1, (q - 0.1) * 8)), e.x, 0.75 * (1 - q * q)); }, true); return;
+          dazu(0.42, q => { if (q > 0.1) flach(keilbruch(), e.x, e.y, e.r * (0.8 + 0.2 * Math.min(1, (q - 0.1) * 8)), e.x, 0.75 * (1 - q * q)); }, true);
+          const p = [0.2, 1.5, 2.7, 3.7, 5].map((w, i) => { const c = Math.cos(w + e.x), s = Math.sin(w + e.x); return blitz([e.x + c * e.r * 0.25, e.y + s * e.r * 0.25], [e.x + c * e.r * (0.85 + i % 2 * 0.15), e.y + s * e.r * (0.85 + i % 2 * 0.15)], 2.4, 13); });
+          dazu(0.42, q => { if (q < 0.12) return; const u = (q - 0.12) / 0.88; cx.globalAlpha = blass(u); for (const b of p) blitzen(b, u); }, true); return;
         }
-        const p = blitz([e.x + zufall(-60, 60), e.y - 320], [e.x, e.y], 3.8, 17);   // Donnerschritt: der Blitz und, was er am Boden trifft
-        dazu(0.28, q => { cx.globalAlpha = 1 - q; blitzen(p); }); dazu(0.36, q => flach(blitzstern(), e.x, e.y, e.r * (0.7 + 0.3 * Math.min(1, q * 4)), e.x, 1 - q * q), true);
+        const p = blitz([e.x + (e.x < S.x ? -1 : 1) * zufall(30, 80), e.y - 230], [e.x, e.y], 2.4, 15);   // Donnerschritt: der Blitz, von der Zauberin weg geneigt, und, was er am Boden trifft
+        dazu(0.3, q => { cx.globalAlpha = blass(q); blitzen(p, q); }, 'mitte'); dazu(0.36, q => flach(blitzstern(), e.x, e.y, e.r * (0.7 + 0.3 * Math.min(1, q * 4)), e.x, 1 - q * q), true);
       },
       dornbruch(e) { splittern(e.x, e.y, SPLITTER.eis, 5, 150, 6); },   // ein Dorn zerspringt am Eis
       einschlag(e) {   // Die Explosion liegt am Boden und blitzt kurz durchscheinend über den Gegnern auf, sonst sähe man sie im Gedränge nicht
