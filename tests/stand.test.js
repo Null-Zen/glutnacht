@@ -68,6 +68,12 @@ test('Wirkungen merken sich je Gegner eine Sperre. Fehlt sie, geht es weiter, Un
   const { stand, meldung } = lesen(); assert.equal(meldung, ''); Object.assign(N.gegnerNeu(stand.nacht, 'gargoyle', 0, 0), { v: 0 }); N.schritt(stand, { x: 0, y: 0 }); assert.equal(Object.keys(stand.nacht.wirkungen[0].bis).length, 1); assert.equal(lesen({ 7: 30 }).meldung, '');
   for (const bis of [null, 5, [], { 7: 'x' }, { 7: null }]) assert.equal(lesen(bis).meldung, 'nacht', JSON.stringify(bis));
 });
+test('Scherbenfrost: Eine laufende Kette übersteht das Speichern. Alte fliegende Scherben fallen weg, die Nacht geht weiter, Unsinn verwirft sie', () => {
+  const mit = p => { const o = kopie(); o.nacht.wirkungen = [Object.assign({ id: 'frostwelle', x: 0, y: 0, ax: 0, ay: 0, t: 0.1, rest: 1, warte: 0 }, p)]; const r = Stand.lesen(JSON.stringify(o), 1); if (r.stand.nacht && r.stand.nacht.phase === 'lauf') for (let i = 0; i < 90; i++) N.schritt(r.stand, { x: 0, y: 0 }); return r; };
+  const kette = { art: 'kettenfrost', r: 165, marke: 1, gezuendet: true, fliegt: false, sprung: 1, uhr: 0.1, seit: 0.3, eis: [[1, 10, 10, 0, 0], [999999, 60, 10, 0, 0]], alt: [] };
+  assert.equal(mit(kette).meldung, ''); const alt = mit({ art: 'scherbe', vx: 1, vy: 1, durch: 2, traf: [] }); assert.equal(alt.meldung, ''); assert.ok(alt.stand.nacht, 'aus Fassung 131');
+  for (const unsinn of [{ eis: 5 }, { eis: [[1, 2]] }, { eis: [[1, 'x', 0, 0, 0]] }, { alt: undefined }, { uhr: 'x' }]) assert.equal(mit(Object.assign({}, kette, unsinn)).stand.nacht, null, JSON.stringify(unsinn));
+});
 test('Eine unpassende Nacht wird verworfen, der Rest bleibt', () => {
   const schlaeft = Zb.LISTE.find(id => !kopie().nacht.raenge[id]), kaputt = {
     fassung: n => { n.v = 0; }, gegner: n => { n.gegner[0].art = 'gibtsnicht'; }, gegnerwert: n => { delete n.gegner[0].brand; }, ort: n => { n.x = null; }, schonfrist: n => { n.schon = 'x'; }, panzer: n => { delete n.panzer; },

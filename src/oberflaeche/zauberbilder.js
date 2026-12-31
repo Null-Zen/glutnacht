@@ -155,6 +155,9 @@
     const sonnenbild = () => vorrat('sonne', 216, 216, x => { blaetter(x, 70, 99, 24, ['#ffe08a', '#ff9a2b', '#ffcf45', '#f07a1f'], 0, 0.86); x.globalAlpha = 0.72; scheiben(x, 50, 74, 24, ['#d9581f', '#f07a1f', '#ffb52e'], 0, 3); scheiben(x, 30, 50, 14, ['#ffb52e', '#ffcf45', '#f0a92c'], 0.1, 3); scheiben(x, 12, 30, 10, ['#ffe08a', '#ffd84a'], 0, 2.6); lichten(x, 22, 68, 0.78); });
     // Was der Tsunami stehen lässt: flaches Wasser ohne Bleiruten, damit die Flächen ineinanderlaufen, mit ein paar Kräuselungen
     const lache = () => vorrat('lache', 216, 216, x => { const g = x.createRadialGradient(0, 0, 0, 0, 0, 98); g.addColorStop(0, '#118797'); g.addColorStop(0.8, '#0d6577'); g.addColorStop(1, '#0d657766'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, 98, 0, VOLL); x.fill(); x.strokeStyle = '#a6f7e6'; x.lineCap = 'round'; x.lineWidth = 3.6; for (const [r, a, l] of [[74, 0.4, 0.6], [42, 1.9, 0.9], [66, 3.1, 0.7], [30, 4.6, 0.9], [80, 5.1, 0.45]]) { x.beginPath(); x.arc(0, 0, r, a, a + l); x.stroke(); } });
+    // Scherbenfrost: So birst das Eis um einen Gegner, ein Kranz aus Scherben
+    const eisstern = () => vorrat('eisstern', 212, 212, x => { const raute = (a, r0, r1, b, f) => { const c = Math.cos(a), n = Math.sin(a), m = r0 + (r1 - r0) * 0.36; for (const [k, i] of [[1, 0], [-1, 1]]) { vieleck(x, [[c * r0, n * r0], [c * m - n * b * k, n * m + c * b * k], [c * r1, n * r1]]); x.fillStyle = f[i]; x.fill(); x.strokeStyle = BLEI; x.lineWidth = 2.4; x.lineJoin = 'round'; x.stroke(); } };
+      for (let i = 0; i < 9; i++) raute(i / 9 * VOLL, 44, 98, 11, ['#d9f7ff', '#4fb8f0']); for (let i = 0; i < 9; i++) raute((i + 0.5) / 9 * VOLL, 24, 62, 9, ['#ffffff', '#8fe4ff']); });
     const eisblume = () => vorrat('eisblume', 216, 216, x => { x.globalAlpha = 0.85; blaetter(x, 44, 98, 12, ['#8fe4ff', '#4fb8f0'], 0, 0.62); blaetter(x, 18, 74, 12, ['#d9f7ff', '#a9e8ff'], 0.262, 0.5); scheiben(x, 2, 22, 6, ['#ffffff', '#d9f7ff'], 0, 2.4); });
     // Eisfläche aus Schollen, die gleich zerspringt
     const schollen = () => vorrat('schollen', 212, 212, x => { let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (const [r0, r1, n] of [[66, 98, 13], [34, 66, 9], [0, 34, 5]]) for (let i = 0; i < n; i++) { const a = i / n * VOLL + r0, b = a + VOLL / n, m = (a + b) / 2 + (r() - 0.5) * 0.2, p = (q, w) => [Math.cos(w) * q, Math.sin(w) * q]; vieleck(x, [p(r0 + r() * 8, a), p(r1, a), p(r1 * 1.02, m), p(r1, b), p(r0 + r() * 8, b)]); x.fillStyle = ['#8fe4ff', '#d9f7ff', '#4fb8f0', '#6cc9f5'][Math.floor(r() * 4)]; x.globalAlpha = 0.72; x.fill(); x.globalAlpha = 1; x.strokeStyle = BLEI; x.lineWidth = 3; x.stroke(); } });
@@ -264,11 +267,15 @@
       },
       welle(S, p, w, M, da) {
         const r = Math.max(6, p.r - Wi.WELLE * N.DT * (1 - M.a)), q = r / w.radius; if (!da(p.x, p.y, w.radius)) return;
-        const evo = w.form !== 'frostwelle' && !p.klein;
+        const evo = w.bruch && !p.klein;
         if (evo) flach(eisblume(), p.x, p.y, r, p.x + q * 0.5, 0.62 * (1 - q * 0.45));
         cx.globalAlpha = 1 - q * q * 0.45; kreis(p.x, p.y, r * 0.96, EIS, 26, 0.8 + 0.5 * q, p.x); if (r > 40) { cx.globalAlpha *= 0.6; kreis(p.x, p.y, r * 0.74, EIS, 16, 0.6, 1); }
         if (!evo) return;
-        const n = w.bruch ? 22 : 14, k = (w.bruch ? 1.5 : 1.1) * (0.5 + 0.5 * q); for (let i = 0; i < n; i++) { const a = i / n * VOLL + p.x; cx.globalAlpha = 0.95 - 0.35 * q; stDreh(B.scherbe, p.x + Math.cos(a) * r * 0.94, p.y + Math.sin(a) * r * 0.94, a, k, k); }
+        const n = 22, k = 1.5 * (0.5 + 0.5 * q); for (let i = 0; i < n; i++) { const a = i / n * VOLL + p.x; cx.globalAlpha = 0.95 - 0.35 * q; stDreh(B.scherbe, p.x + Math.cos(a) * r * 0.94, p.y + Math.sin(a) * r * 0.94, a, k, k); }
+      },
+      kettenfrost(S, p, w, M, da) {   // Scherbenfrost: erst die Welle, die zündet, danach birst das Eis dort, wo die Vereisten stehen
+        if (!p.gezuendet) { const r = Math.max(6, p.r - Wi.WELLE * N.DT * (1 - M.a)), q = r / w.radius; cx.globalAlpha = 1 - q * q * 0.6; kreis(p.x, p.y, r * 0.96, EIS, 26, 0.8 + 0.5 * q, p.x); return; }
+        const q = Math.max(0, p.seit - N.DT * (1 - M.a)) / Wi.EIS.nachbild; if (q < 1) for (const [nr, x, y] of p.alt) if (da(x, y, 70)) flach(eisstern(), x, y, 54 * (0.4 + 0.6 * (1 - (1 - q) ** 3)), nr, 1 - q ** 3);
       },
       bruch(S, p, w, M, da) {   // das Eis spannt sich, bevor es birst
         if (!da(p.x, p.y, p.r)) return;
@@ -450,7 +457,10 @@
         cx.globalAlpha = Math.min(1, (1 - q) * 5); stDreh(B.stern, x, y, uhr * 7, k, k);
       },
       funke(S, p, w, M, da) { const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a); if (da(x, y, 20)) { cx.globalAlpha = auftauchen(p, 6); FL(x, y, richtung(p) - 1.571, 0.85, 0.85); } },
-      scherbe(S, p, w, M, da) { const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a); if (da(x, y, 20)) stDreh(B.scherbe, x, y, richtung(p), 1.05, 1.05); },
+      kettenfrost(S, p, w, M, da) {   // zu jedem, der als Nächster vereist, fliegt genau eine Scherbe
+        if (!p.fliegt) return; const q = 1 - (p.uhr + N.DT * (1 - M.a)) / Wi.EIS.fliegt;
+        for (const [, x, y, vx, vy] of p.eis) { const X = vx + (x - vx) * q, Y = vy + (y - vy) * q; if (da(X, Y, 30)) stDreh(B.scherbe, X, Y, Math.atan2(y - vy, x - vx), 1.5, 1.5); }
+      },
       splitter(S, p, w, M, da) {
         const x = zw(p, 'x', M.a), y = zw(p, 'y', M.a), evo = !p.klein && w.form !== 'eispanzer', k = w.radius / 11 * (p.klein ? 0.9 : evo ? 1.4 : 1); if (!da(x, y, 30)) return;
         // Sichtbar erst außerhalb der Hüllen, die den Panzer zeigen: Von dort brechen sie hervor, und dort enden sie auf dem Rückweg

@@ -46,7 +46,7 @@
   //   schaden, takt: Sekunden bis zum nächsten Einsatz, anzahl: wie viele je Einsatz, radius: Umkreis oder Breite, dauer: Sekunden
   // Wirkungen auf Getroffene:
   //   brand: Anteil des Schadens, der nachbrennt, starr und langsam: Sekunden, weihe: Sekunden, stoss: wie weit zurück,
-  //   sprung: jeder wievielte Treffer als Funke auf den nächsten Nachbarn überspringt, frost: So lange er erstarrt ist, zerspringt er beim Sterben
+  //   sprung: jeder wievielte Treffer als Funke auf den nächsten Nachbarn überspringt, frost: So lange er erstarrt ist, kann sein Eis bersten, scherben: wie weit die Scherben des Scherbenfrosts fliegen
   // zeilen(w) beschreibt sie für die Oberfläche
   const FARBWIRKUNG = { feuer: ['brand', 0.45], eis: ['langsam', 2], blitz: ['sprung', 3], wasser: ['weihe', 2] };   // was eine Farbe des Prismas dazugibt
   const faerben = (w, element, d) => { const [k, n] = FARBWIRKUNG[element]; w[k] = (w[k] || 0) + n * (k === 'sprung' ? 1 : d || 1); return w; };
@@ -141,9 +141,9 @@
     },
     // ---------- Eis ----------
     scherbenfrost: {
-      name: 'Scherbenfrost', von: 'frostwelle', art: 'rund', text: 'Wer erstarrt stirbt, zerspringt, und seine Scherben lassen Nachbarn erstarren. Auch Dornen zerspringen.',
-      werte: evolution({ schaden: 142, takt: 2.65, anzahl: 2, radius: 182, starr: 0.5, langsam: 1, scherben: 6, frost: 1 }),
-      zeilen: w => [['Schaden', f0(w.schaden)], ['Wellen', w.anzahl], ['Scherben', w.scherben], ['Umkreis', f0(w.radius)], ['Erstarrt', s(w.starr)], ['Alle', s(w.takt)]]
+      name: 'Scherbenfrost', von: 'frostwelle', art: 'rund', text: 'Eine Welle vereist, wer dir nahe ist. Aus dem Eis brechen Scherben und vereisen die Nächsten, Sprung um Sprung durch die Menge.',
+      werte: evolution({ schaden: 230, takt: 1.8, anzahl: 3, radius: 165, starr: 0.8, langsam: 2, scherben: 90 }),
+      zeilen: w => [['Schaden', f0(w.schaden)], ['Sprünge', w.anzahl], ['Umkreis', f0(w.radius)], ['Scherben fliegen', f0(w.scherben)], ['Erstarrt', s(w.starr)], ['Alle', s(w.takt)]]
     },
     eisbruch: {
       name: 'Eisbruch', von: 'frostwelle', art: 'rund', text: 'Eine gewaltige Welle friert alles ein, und Dornen zerspringen. Gleich darauf bricht das Eis, überall zugleich.',
@@ -257,7 +257,7 @@
   function werte(form, rang, W, linse) {
     const w = FORMEN[form].werte(rang); w.form = form;
     w.schaden *= 1 + W.schaden; w.takt *= 1 - W.zaubertempo; w.anzahl += W.geschosse;
-    for (const k of ['radius', 'kreis', 'wallkreis']) if (w[k]) w[k] *= 1 + W.weite;
+    for (const k of ['radius', 'kreis', 'wallkreis', 'scherben']) if (w[k]) w[k] *= 1 + W.weite;
     if (linse) G.Linsen.LINSEN[linse].aendern(w, rang, W, form);
     for (const k of DAUERN) if (w[k]) w[k] *= 1 + W.dauer;
     return w;

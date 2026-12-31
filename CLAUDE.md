@@ -35,6 +35,7 @@
   - **Rund um dich:** der Standort der Zauberin. Zwei Formen, jede dauerhaft oder im Cooldown:
     - Aura: eine Fläche, eine Welle oder ein Ring um sie. Dauerhaft: Heiliger Gral, Auge des Sturms, Flammenkreis. Im Cooldown: Frostwelle, Scherbenfrost, Eisbruch, Eispanzer, Spiegelsaal,
       Eisfestung, Mittagssonne. Flammenkreis und Eisfestung bleiben liegen, wo sie entstehen, die übrigen gehen von ihr aus oder mit ihr mit.
+      Der Scherbenfrost zündet mit einer Welle um sie und springt dann von Gegner zu Gegner. Er sucht niemanden: Er beginnt immer bei ihr, wie weit er kommt, entscheidet, wie dicht sie stehen.
     - Kreisend: dreht sich um sie. Dauerhaft: Gewitterwolke, Klingenmühle. Im Cooldown: Sonnenrad, Kaleidoskop, Doppelmond.
   Höchstens gut ein Drittel der Gestalten sucht, sonst wird es unwichtig, wo man steht. Ein Test prüft das und dass den übrigen egal ist, wo Gegner stehen.
   Die Karten nennen weiter nur drei Arten (`art`), „Feste Bahn“ steht dort auch für den Flammenkreis und den Doppelmond.
@@ -168,6 +169,10 @@
     und trägt auf der Karte ein Schild. An den Wellen der Frostwelle zerspringen Dornen, der Eispanzer fängt Treffer ab, der Spiegelsaal
     wirft Dornen zurück, die einen Spiegel treffen, die Eisfestung hält alles draußen. Kein anderes Element friert ein: Gefroren sieht nur
     aus, wen Eis festhält, wen Blitz, Licht oder Wasser betäubt, der steht nur still.
+    Die drei Wellen: Die Frostwelle trifft ihren Kreis. Der Eisbruch friert alles ein und birst überall zugleich. Der Scherbenfrost ist eine Kettenreaktion (neu aufgebaut am 31.12.2026,
+    vorher war er fast dieselbe Doppelwelle wie die ausgebaute Frostwelle, der Nutzer wollte kein Flickwerk): Die Welle vereist, wer nahe ist, aus dem Eis brechen im festen Takt (`EIS`) Scherben und vereisen
+    jeden Nachbarn, Sprung um Sprung nach außen. Jeder kommt je Einsatz nur einmal dran, Volle Hände gibt einen Sprung mehr. Eine Kette dauert genau so lange wie ihr Cooldown.
+    Im Bild birst das Eis einmal um jeden Gegner, und zu jedem Nächsten fliegt genau eine Scherbe. Unter der Zauberin liegt nichts. Größere Kränze und Eisblumen am Boden machten ihn zur teuersten Evolution beim Zeichnen.
   - Blitz: Der Kettenblitz trifft sofort einzelne, die Gewitterwolke hält Abstand. Das Polarlicht zieht als Vorhang übers Feld.
   - Wasser: Weihwasser macht Boden gefährlich, die Flutwelle schafft Platz. Nur Weihwasser, Gral und Geysire weihen, Flutwelle, Tsunami und Sturmflut nicht mehr (vom Nutzer): Man merkte es kaum, sie hielt damit 6 % länger durch. Eis und Wasser sind auch im Aussehen klar getrennt.
   - Licht: Die Sonnenuhr reicht weit und rückt Schlag auf Schlag weiter, das Sonnenrad ist nah und dreht sich. Beide gehen an und aus.

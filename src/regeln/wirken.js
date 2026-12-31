@@ -45,7 +45,7 @@
   const ANSAUGEN = 0.45;                                  // so lange zieht ein Strudel, bevor der Zauber hineinschlägt
   const SONNE = { tempo: 360, faecher: KREIS / 60 };      // Sonnenuhr: Tempo einer Sonne, um so viel weiter fliegt jede als die vor ihr
   const PULS = 5, KLINGE = 27, SPALT = 0.4;               // Ein Strahl von Prisma und Leuchtfeuer trifft alle 5 Schritte, KLINGE: halbe Länge der kreisenden Schwerter, SPALT: so lange brodelt ein Geysir
-  const VOLL = 140;                                       // sind so viele Wirkungen im Feld, zerspringt keiner mehr
+  const VOLL = 140;                                       // sind so viele Wirkungen im Feld, wirft kein Wirbel mehr Glut
 
   const dazu = (S, art, id, mehr) => {
     const p = Object.assign({ art, id, x: S.x, y: S.y, ax: 0, ay: 0, t: 0, rest: 1, warte: 0 }, mehr);
@@ -146,6 +146,7 @@
       for (let i = 0; i < w.anzahl; i++) dazu(S, 'welle', id, { r: 0, warte: i * 0.35, mit: true });
       ev.push({ a: 'welle' });
     },
+    scherbenfrost(S, w, id, ev) { dazu(S, 'kettenfrost', id, { r: 0, sprung: 0, uhr: 0, eis: [], alt: [], seit: 9 }); ev.push({ a: 'welle' }); },
     eispanzer(S, w, id, ev) {
       splittern(S, id, S.x, S.y, w.anzahl, Object.assign({ rest: w.dauer, dauer: w.dauer, durch: 3, zurueck: false }, w.spiegel ? { mx: S.x, my: S.y } : null));
       if (w.wall) {   // Eisfestung: Es steht immer nur ein Wall, der alte schmilzt. Wer drinnen ist, wird hinausgeschleudert
@@ -258,7 +259,7 @@
     }
   };
   // Diese Evolutionen wirken wie ihr Zauber, der Unterschied zeigt sich erst im Feld
-  for (const [evo, id] of [['phoenixschwarm', 'feuerball'], ['scherbenfrost', 'frostwelle'], ['eisbruch', 'frostwelle'], ['spiegelsaal', 'eispanzer'], ['eisfestung', 'eispanzer'], ['tsunami', 'flutwelle'],
+  for (const [evo, id] of [['phoenixschwarm', 'feuerball'], ['eisbruch', 'frostwelle'], ['spiegelsaal', 'eispanzer'], ['eisfestung', 'eispanzer'], ['tsunami', 'flutwelle'],
     ['leuchtfeuer', 'prisma'], ['mittagssonne', 'sonnenrad'], ['mondsplitter', 'mondsichel']]) EINSATZ[evo] = EINSATZ[id];
 
   // Eine Wolke zieht in festem Abstand um die Zauberin. ab: ihr Vorsprung vor dem Zeiger, neu: steht eben erst da
@@ -285,6 +286,9 @@
     let da = 0; for (const q of S.wirkungen) if (q.marke) da |= q.marke;
     p.marke = (~da & (da + 1)) || 1; for (const e of S.gegner) e.wellen &= ~p.marke;
   }
+  // Takt des Scherbenfrosts in Sekunden: so lange steht das Eis, bis es birst, so lange fliegen die Scherben, so lange sieht man es nach dem letzten Sprung noch
+  const EIS = { steht: 0.25, fliegt: 0.15, nachbild: 0.2 };
+  const vereisen = (e, w) => { F.erstarren(e, w.starr); e.kalt = Math.max(e.kalt || 0, e.starr); F.bremsen(e, w.langsam); };
   const zumZiel = p => { const k = Math.min(1, DT / (p.rest + DT)); p.x += (p.zx - p.x) * k; p.y += (p.zy - p.y) * k; };
   const FARBTON = ['feuer', 'eis', 'blitz', 'wasser', 'licht'];   // Farben des Prismas der Reihe nach
   const faecher = (p, w, i) => p.w + (i - (w.anzahl - 1) / 2) * Math.min(0.3, 1.6 / w.anzahl);   // Richtung des i-ten gebrochenen Strahls
@@ -357,7 +361,32 @@
       if (w.spiegel && !p.klein && !p.zurueck && p.t > p.dauer / 2) { p.zurueck = true; p.vx = -p.vx; p.vy = -p.vy; p.traf = []; p.durch = 3; }   // Spiegelsaal: prallt ab
       const n = p.traf.length; flug(S, p, w.radius, w, ev, { mal: p.mal, x: p.x, y: p.y }); if (p.traf.length > n) einschlag(S, w, p.id, S.x, S.y, 1, true);
     },
-    scherbe(S, p, w, ev) { flug(S, p, 10, w, ev, { mal: 0.6, wirkt: { starr: w.starr * 0.5, langsam: w.langsam, frost: w.frost } }); },
+    // Scherbenfrost, eine Kettenreaktion: Die Welle vereist, wer nahe ist. Dann birst alles Eis zugleich, das verletzt, und die Scherben fliegen auf jeden Nachbarn, der in diesem
+    // Einsatz noch nicht vereist war. Alle Sprünge gehen im selben Takt. Jeder kommt nur einmal dran (e.wellen), darum endet es von selbst und kostet je Gegner nur eine Suche.
+    // Auch wer inzwischen an etwas anderem gestorben ist, birst dort, wo er stand. p.eis: [Nummer, x, y, von x, von y], p.fliegt: noch in der Luft, p.alt: was eben barst, nur fürs Bild
+    kettenfrost(S, p, w, ev) {
+      if (!p.marke) zeichnen(S, p);
+      p.rest = 1; p.seit += DT;
+      if (!p.gezuendet) {
+        p.r = Math.min(w.radius, p.r + WELLE * DT); dornen(S, d => laenge(d.x - p.x, d.y - p.y) < p.r + DORN, ev);
+        imKreis(p.x, p.y, p.r, e => { if (!(e.wellen & p.marke)) { e.wellen |= p.marke; vereisen(e, w); p.eis.push([e.nr, e.x, e.y, p.x, p.y]); } });
+        if (p.r < w.radius) return;
+        p.gezuendet = true; p.uhr = EIS.steht; einschlag(S, w, p.id, p.x, p.y, p.eis.length, true); if (!p.eis.length) p.rest = 0;
+        return;
+      }
+      if ((p.uhr -= DT) > 1e-9) return;
+      if (!p.eis.length) { p.rest = 0; return; }
+      const da = new Map(); for (const e of S.gegner) if (e.leben > 0 && e.wellen & p.marke) da.set(e.nr, e);
+      if (p.fliegt) {   // die Scherben sind da
+        p.eis = p.eis.filter(h => { const e = da.get(h[0]); if (e) { vereisen(e, w); h[1] = e.x; h[2] = e.y; } return e; });
+        p.fliegt = false; p.uhr = EIS.steht; return;
+      }
+      const neu = []; for (const h of p.eis) { const e = da.get(h[0]); if (e) { h[1] = e.x; h[2] = e.y; } }
+      if (p.sprung < w.anzahl) for (const [, x, y] of p.eis) imKreis(x, y, w.scherben, e => { if (!(e.wellen & p.marke) && F.sichtbar(S, e)) { e.wellen |= p.marke; neu.push([e.nr, e.x, e.y, x, y]); } });
+      for (const [nr] of p.eis) { const e = da.get(nr); if (e) treffen(S, e, p.id, w, ev, { wirkt: { langsam: w.langsam } }); }
+      ev.push({ a: 'frostsprung', x: p.eis[0][1], y: p.eis[0][2] });
+      p.alt = p.eis; p.seit = 0; p.eis = neu; p.sprung++; p.fliegt = true; p.uhr = neu.length ? EIS.fliegt : EIS.nachbild;
+    },
     wall(S, p, w, ev) {   // Eisfestung: Wer den Ring berührt, erstarrt
       imKreis(p.x, p.y, p.r + 12, e => { if (laenge(e.x - p.x, e.y - p.y) > p.r - 12 - e.r && frei(S, p, e)) treffen(S, e, p.id, w, ev, { mal: 0.5 }); });
     },
@@ -503,12 +532,6 @@
     const id = 'eispanzer', w = S.W.zauber[id]; if (!S.panzer || !w) return false;
     S.panzer--; S.takt.panzer = NEU; EINSATZ[w.form](S, w, id, ev); ev.push({ a: 'zerspringt', x: S.x, y: S.y, r: 110 }); return true;
   }
-  // Scherbenfrost: Wer erstarrt stirbt, zerspringt. Seine Scherben lassen die nächsten erstarren
-  function zerspringen(S, e, ev) {
-    const id = 'frostwelle', w = S.W.zauber[id]; if (!w || !w.scherben || !(e.eis > 0) || S.wirkungen.length > VOLL) return;
-    for (let i = 0; i < w.scherben; i++) { const r = (i / w.scherben - 0.25) * KREIS; dazu(S, 'scherbe', id, { x: e.x, y: e.y, vx: Math.cos(r) * SPLITTER, vy: Math.sin(r) * SPLITTER, rest: 0.42, durch: 2, traf: [e.nr] }); }
-    ev.push({ a: 'scherben', x: e.x, y: e.y });
-  }
 
   // Mit welchen Werten eine Wirkung rechnet: Was ein Geist gewirkt hat, ist kleiner
   const werteVon = (S, p) => (p.klein ? S.W.geist : S.W.zauber)[p.id];
@@ -527,5 +550,5 @@
     if (S.quellt) G.Funde.heilen(S, S.quellt * DT);
   }
 
-  G.Wirken = { WELLE, EINSATZ, LAUF, BAHN, KRISTALL, SONNE, SPALT, SPLITTER, NEU, VORHANG, MUSTER, sprung, richtung, sonne, bisZumRand, kegel, dazu, breite, kette, jaeger, splittern, spiegel, SPIEGEL, werteVon, faecher, scherben, zaubern, laufen, abfangen, zerspringen };
+  G.Wirken = { WELLE, EINSATZ, LAUF, BAHN, KRISTALL, SONNE, SPALT, SPLITTER, NEU, VORHANG, MUSTER, sprung, richtung, sonne, bisZumRand, kegel, dazu, breite, kette, jaeger, splittern, spiegel, SPIEGEL, werteVon, faecher, scherben, zaubern, laufen, abfangen, EIS };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

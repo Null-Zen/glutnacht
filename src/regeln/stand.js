@@ -81,6 +81,7 @@
     if (!alle(S.takt, (id, t) => takte.includes(id) && Number.isFinite(t)) || !['seelen', 'folge', 'ladung'].every(k => alle(S[k], (id, n) => kennt(ZAUBER, id) && Number.isInteger(n) && Math.abs(n) < 1e6))) return null;
     // Was im Feld ist
     for (const k of ['gegner', 'feind', 'funde', 'orte', 'wirkungen', 'entdeckt']) if (!Array.isArray(S[k])) return null;
+    S.wirkungen = S.wirkungen.filter(p => !(objekt(p) && p.art === 'scherbe'));   // flogen bis Fassung 131 beim alten Scherbenfrost, die Nacht geht ohne sie weiter
     // Riesige Orte oder Umkreise ließen die Suche nach Nachbarn nie enden
     const klein = n => !(Math.abs(n) > 1e7), gross = r => r === undefined || (Number.isFinite(r) && r >= 0 && r < 2000);
     if (!klein(S.x) || !klein(S.y)) return null;
@@ -89,7 +90,7 @@
     if (!S.gegner.every(e => e.siegel === undefined || (objekt(e.siegel) && alle(e.siegel, (id, a) => wach(id) && Array.isArray(a) && a.length === 2 && Number.isInteger(a[0]) && a[0] > 0 && a[0] < Linsen.SIEGEL && Number.isFinite(a[1]) && a[1] >= 0 && klein(a[1]))))) return null;   // je Zauber: Anzahl und Schaden
     // Elementlinse und Vielfaltlinse, je Element: bis zu welchem Zeitschritt. faden: Nummer des Bunds der Fadenlinse
     if (!S.gegner.every(e => ['anfaellig', 'vielfalt'].every(k => e[k] === undefined || (objekt(e[k]) && alle(e[k], (f, n) => kennt(Zauber.ELEMENTE, f) && Number.isFinite(n) && klein(n)))) && (e.faden === undefined || Number.isInteger(e.faden)))) return null;
-    if (!S.wirkungen.every(p => kennt(G.Wirken.LAUF, p.art) && wach(p.id) && ['rest', 't', 'warte'].every(k => Number.isFinite(p[k])) && (p.bis === undefined || (objekt(p.bis) && alle(p.bis, (_, n) => Number.isFinite(n)))) && (!['murmel', 'licht'].includes(p.art) || (Array.isArray(p.traf) && ['vx', 'vy', 'n', 'r'].every(k => Number.isFinite(p[k])))) && (p.art !== 'schatten' || kennt(N.ARTEN, p.bild)))) return null;
+    if (!S.wirkungen.every(p => kennt(G.Wirken.LAUF, p.art) && wach(p.id) && ['rest', 't', 'warte'].every(k => Number.isFinite(p[k])) && (p.bis === undefined || (objekt(p.bis) && alle(p.bis, (_, n) => Number.isFinite(n)))) && (!['murmel', 'licht'].includes(p.art) || (Array.isArray(p.traf) && ['vx', 'vy', 'n', 'r'].every(k => Number.isFinite(p[k])))) && (p.art !== 'schatten' || kennt(N.ARTEN, p.bild)) && (p.art !== 'kettenfrost' || (['r', 'sprung', 'uhr', 'seit'].every(k => Number.isFinite(p[k])) && ['eis', 'alt'].every(k => Array.isArray(p[k]) && p[k].length <= 2000 && p[k].every(h => Array.isArray(h) && h.length === 5 && h.every(n => Number.isFinite(n) && klein(n)))))))) return null;
     if (!S.feind.every(p => N.quelleLesen(p.von) && Number.isFinite(p.s)) || (S.letzter !== '' && !N.quelleLesen(S.letzter))) return null;
     if (!S.funde.every(f => N.FUNDARTEN.includes(f.art) && Number.isFinite(f.n) && (f.art !== 'seele' || kennt(ZAUBER, f.von)) && (f.rot === undefined || (f.rot === true && f.art === 'glut' && [1, 2, 3].includes(f.groesse) && Number.isFinite(f.bezug) && f.bezug > 0)))) return null;
     if (!S.orte.every(o => o.art === 'truhe' || (o.art === 'schrein' && kennt(N.SEGEN, o.segen)) || (o.art === 'fenster' && kennt(Zauber.ELEMENTE, o.element) && (o.birgt === '' || evo(o.birgt)) && ['nr', 'waechter'].every(k => Number.isFinite(o[k]))))) return null;

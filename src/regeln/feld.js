@@ -126,7 +126,7 @@
     if (w.weihe) e.weihe = Math.max(e.weihe, w.weihe);
     if (w.starr) { erstarren(e, w.starr); const Z0 = G.Zauber.ZAUBER[von]; if (Z0 && Z0.element === 'eis') e.kalt = Math.max(e.kalt || 0, e.starr); }   // kalt: so lange sieht er gefroren aus
     if (w.langsam) bremsen(e, w.langsam);
-    if (w.frost) e.eis = Math.max(e.eis, w.starr * (e.elite ? 0.35 : 1));   // so lange zerspringt, wer stirbt
+    if (w.frost) e.eis = Math.max(e.eis, w.starr * (e.elite ? 0.35 : 1));   // so lange kann sein Eis bersten
     if (w.stoss) stossen(e, m.x == null ? S.x : m.x, m.y == null ? S.y : m.y, w.stoss);
     if (w.sprung && ++S.violett >= w.sprung && spruenge < SPRUNG.hoechst) {   // S.violett zählt die Treffer seit dem letzten Funken
       S.violett = 0; const z = nachbarn(e.x, e.y, SPRUNG.weite, 1, [e.nr])[0];

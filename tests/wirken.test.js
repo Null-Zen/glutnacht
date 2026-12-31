@@ -51,7 +51,7 @@ test('Feuer: Getroffene brennen nach. Stirbt ein Brennender, springt der Rest au
   const tod = (leben, brand) => { const s = feld('feuerball', { gegner: [[200, 0]] }), e = s.nacht.gegner[0]; s.nacht.takt.feuerball = 1e4; Object.assign(e, { leben, brand, brandvon: 'feuerball' }); return lauf(s, 1).find(q => q.a === 'tod').verbrannt; }; assert.deepEqual([tod(5, 100), tod(0, 0)], [true, false], 'nur wer verbrennt, lodert auf');
 });
 test('Die Frostwelle hat keinen blinden Fleck: Wer ihr entgegenläuft, wird genau einmal getroffen, auch wenn mehrere Wellen zugleich laufen', () => {
-  for (const [form, rang] of [['frostwelle', 1], ['frostwelle', 4], ['scherbenfrost'], ['eisbruch']]) for (const v of [0, 60, 250, 420]) {
+  for (const [form, rang] of [['frostwelle', 1], ['frostwelle', 4], ['eisbruch']]) for (const v of [0, 60, 250, 420]) {
     const s = feld(form, { rang, gegner: Array.from({ length: 60 }, (_, i) => { const a = i * 2.4, d = 50 + i * 2.3; return [Math.cos(a) * d, Math.sin(a) * d, leicht]; }) }), S = s.nacht, n = {}, da = {}; let wellen = 0, los = false;
     for (let i = 0; i < 200; i++) {
       for (const e of S.gegner) { const d = Math.hypot(e.x, e.y), k = d > 25 && los ? Math.max(0, 1 - v / 30 / d) : 1; e.x *= k; e.y *= k; e.starr = 0; }
@@ -457,13 +457,26 @@ test('Aus Feuer: Vögel aus jeder Explosion, Wirbel, die Glut werfen, ein Ring a
 });
 test('Frostwelle, Scherbenfrost und Eisbruch laufen immer gleich schnell hinaus, mehr Umkreis heißt nur länger. Das Eis birst, bevor jemand auftaut', () => {
   for (const [form, rang] of [['frostwelle', 1], ['frostwelle', 5], ['scherbenfrost', 6], ['eisbruch', 6], ['eisbruch', 10]]) for (const weite of [0, 5]) {
-    const s = feld(form, { rang, talente: { weite }, gegner: [[30, 0, leicht], [90, 0, leicht]] }), r = []; const ev = lauf(s, 2, S => { const p = S.wirkungen.find(q => q.art === 'welle'); if (p && (!r.length || p.r > r[r.length - 1])) r.push(p.r); });
+    const s = feld(form, { rang, talente: { weite }, gegner: [[30, 0, leicht], [90, 0, leicht]] }), r = []; const ev = lauf(s, 2, S => { const p = S.wirkungen.find(q => q.art === 'welle' || q.art === 'kettenfrost'); if (p && (!r.length || p.r > r[r.length - 1])) r.push(p.r); });
     for (let i = 1; i < r.length - 1; i++) assert.ok(Math.abs((r[i] - r[i - 1]) * 30 - 490) < 1e-6, form + ' ' + weite); assert.ok(r.length >= Math.floor(werte(s).radius / 490 * 30 - 1e-6), form + ' läuft bis zum Rand');
     if (form === 'eisbruch') assert.equal(ev.filter(e => e.a === 'scherben').length, 2 * ev.filter(e => e.a === 'bruch').length, 'jeder birst');
   }
 });
-test('Aus Eis: Erstarrte zerspringen, das Eis birst überall zugleich, Splitter prallen zurück, ein Wall hält auf', () => {
-  const zerspringt = eis => { const s = feld('scherbenfrost', { gegner: [[200, 0], [230, 0]] }), S = s.nacht; S.takt.frostwelle = 1e4; S.gegner[0].eis = eis; S.gegner[0].leben = 0; const n = S.gegner[1]; return [lauf(s, 1).some(e => e.a === 'scherben'), weh(n) > 0]; }; assert.deepEqual(zerspringt(0.3), [true, true]); assert.deepEqual(zerspringt(0), [false, false]);
+test('Scherbenfrost, die Kettenreaktion: Die Welle vereist, das Eis birst im Takt, und seine Scherben vereisen die Nächsten, jeden nur einmal', () => {
+  // Eine Reihe nach rechts, alle 60 einer, und einer allein weit links. Ein Einsatz, dann ist Ruhe
+  const kette = (orte, mehr = {}) => { const s = feld('scherbenfrost', { gegner: orte.map(([x, y, m]) => [x, y, Object.assign({}, leicht, m)]), talente: mehr.talente }), S = s.nacht, da = S.gegner.slice(), kalt = da.map(() => 0), wann = da.map(() => []), leben = da.map(e => e.leben); S.takt.frostwelle = 0.01;
+    for (let i = 0; i < 120; i++) { if (mehr.bei) mehr.bei(S, i); N.schritt(s, ruhe); S.takt.frostwelle = 1e4; da.forEach((e, k) => { if (e.starr > 0 && !kalt[k]) kalt[k] = i; if (e.leben < leben[k]) { wann[k].push(i); leben[k] = e.leben; } }); } return { s, S, da, kalt, wann, w: werte(s) }; };
+  const reihe = [100, 150, 210, 270, 330].map(x => [x, 0]), a = kette(reihe.concat([[-300, 0], [0, 400], [0, 460]])), n = a.wann.map(l => l.length); assert.deepEqual(n, [1, 1, 1, 1, 1, 0, 0, 0], 'jeder in der Reihe genau einmal, wer allein steht, bleibt verschont');
+  assert.equal(a.wann[0][0], a.wann[1][0], 'alles Eis eines Sprungs birst zugleich'); const t = a.wann.slice(1, 5).map(l => l[0]), abstand = Math.round((Wi.EIS.steht + Wi.EIS.fliegt) * 30); t.slice(1).forEach((x, i) => assert.ok(Math.abs(x - t[i] - abstand) <= 1, 'immer im selben Takt: ' + t)); a.wann.slice(0, 5).forEach(([x], i) => assert.ok(a.kalt[i] < x, 'erst vereist, dann birst es'));
+  // So viele Sprünge, wie auf der Karte steht, Volle Hände gibt einen mehr
+  const lang = Array.from({ length: 9 }, (_, i) => [0, 150 + i * 60]), weit = talente => kette(lang, { talente }).wann.filter(l => l.length).length; assert.equal(weit({}), 1 + a.w.anzahl); assert.equal(weit({ geschosse: 1 }), 2 + a.w.anzahl);
+  // Eine Lücke, die breiter ist als die Scherben fliegen, hält ihn auf. Wer vereist stirbt, birst trotzdem und gibt es weiter
+  assert.deepEqual(kette([[150, 0], [150 + a.w.scherben + 40, 0]]).wann.map(l => l.length), [1, 0]);
+  const tot = kette([[150, 0], [210, 0]], { bei(S) { const e = S.gegner[0]; if (e && e.x === 150 && e.starr > 0) e.leben = 0; } }); assert.equal(tot.wann[1].length, 1);
+  // Kein Bild hinaus geht es nicht weiter, und dichtes Gedränge ändert nichts daran, dass jeder nur einmal drankommt
+  const rand = kette([[150, 0], [215, 0], [280, 0], [345, 0], [410, 0]]); assert.equal(rand.wann[4].length, 0, 'außerhalb des Bildes'); const dicht = kette(Array.from({ length: 150 }, (_, i) => [Math.cos(i * 2.4) * (40 + i * 1.7), Math.sin(i * 2.4) * (40 + i * 1.7)])); assert.ok(dicht.wann.every(l => l.length === 1), 'jeder genau einmal'); assert.equal(dicht.S.wirkungen.length, 0, 'und dann ist Schluss');
+});
+test('Aus Eis: Das Eis birst überall zugleich, Splitter prallen zurück, ein Wall hält auf', () => {
   const b = zaehlen('eisbruch', 1.7, p => p.art === 'bruch', [[80, 0], [-140, 0]]); assert.equal(b.ev.filter(e => e.a === 'bruch').length, werte(b.s).anzahl); assert.ok(b.ev.filter(e => e.a === 'schaden').length >= 4, 'jeder von Welle und Bruch');
   assert.ok(zaehlen('spiegelsaal', 2, p => p.art === 'splitter' && p.zurueck).n > 0); assert.equal(zaehlen('eispanzer', 2, p => p.art === 'splitter' && p.zurueck).n, 0);
   const s = feld('eisfestung', { gegner: [[15, 0, leicht], [230, 0, leicht]] }), S = s.nacht; lauf(s, 0.8); const wall = S.wirkungen.find(p => p.art === 'wall'), [a, e] = S.gegner; assert.ok(wall); assert.ok(fern(a, 0, 0) > wall.r, 'hinausgeschleudert'); let starr = 0; e.starr = 0; lauf(s, 0.5, () => { e.x = wall.r; e.y = 0; starr = Math.max(starr, e.starr); }); assert.ok(starr > 0.3); lauf(s, 8, Q => assert.ok(Q.wirkungen.filter(p => p.art === 'wall' && p.rest > 0.3).length <= 1, 'nur ein Wall'));
