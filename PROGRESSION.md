@@ -154,7 +154,9 @@ Gefällt dem Nutzer, vorgemerkt am 31.12.2026, noch nicht gebaut. Lässt man bei
 - **Wozu:** Bei uns führt jede Entscheidung zu einer Evolution (vom Nutzer). In Vampire Survivors bremsen Karten, die zu keiner führen. Wir wollen das nicht nachbauen, sondern eine Stärke daraus machen.
 - **Das Problem, gemessen:** Heute gibt es beim Aufstieg fast immer eine richtige Karte. Stärkt die geübte Hand immer den Zauber, der am weitesten ist, erreicht sie in 23 % der Nächte den Endgegner, bei zufälliger Wahl in 2 %, wenn sie alle gleichmäßig stärkt, nie (je 160 Nächte).
 - **Mit Nachglühen, gemessen:** immer der weiteste 8 %, zufällig 13 %, gleichmäßig 17 %, abwägen 25 %, immer die glühende 27 % (je 128 Nächte, Aufstiege kosten dabei das 1,7-Fache an Glut). In zwei von drei Auswahlen glüht ein anderer Zauber als der, der am weitesten ist.
-- **Zu klären:** Der Preis der Aufstiege muss mit steigen. „Immer die glühende“ darf nicht die neue einzig richtige Antwort sein. Neu mischen zählt nicht als Liegenlassen.
+- **Bevorzugte Fassung** (Vorschlag, noch nicht bestätigt): Nach jedem Aufstieg glüht nur eine Karte nach, und zwar von den liegen gelassenen die mit der höchsten Stufe. Glüht eine neue, erlischt die alte. Ab Stufe 5 glüht kein Zauber mehr nach, die letzten Stufen bis zur Evolution zählen immer einzeln. Aufstiege kosten dann das 1,4-Fache an Glut.
+- **Warum diese:** Gut 45 Fassungen liefen durch ein Kartenmodell ohne Gegner, die besten durch ganze Nächte (geübte Hand, alle zehn Taten, sechs Talente auf Rang 3, je 128 bis 384 Nächte). In der Grundform ist die glühende Karte im Modell in 96 % der Fälle die beste, hier in etwa der Hälfte. In ganzen Nächten erreichen „immer die glühende“ (32 %) und „abwägen“ (31 %) den Endgegner gleich oft, „immer die weiteste“ seltener (25 %), zufällig kaum (9 %). Wer nur die glühende nimmt, hat aber die erste Evolution erst nach 8,2 statt 6,8 Minuten.
+- **Noch offen:** Ein Weg, bei dem Abwägen in ganzen Nächten klar gewinnt, fand sich nicht. Zwei gleich gute Wege, früh eine Evolution oder später mehrere, sind aber auch eine Wahl. Neue Zauber zählten beim Messen wie Stufe 3 bis 4. Neu mischen zählt nicht als Liegenlassen.
 - **Vorbild:** In Puerto Rico sammelt jede Rolle, die keiner nimmt, eine Münze an.
 
 ## Idee: Linsen schleifen
@@ -288,6 +290,13 @@ Gemessen mit den Taten, am 30.12.2026. Mit den Scherben davor waren es fast dies
 - **Die Frostwelle war ein Ausreißer:** Mit Talenten hielt sie Gegner fast ohne Pause fest. Sie kommt jetzt seltener und trifft dafür härter. Vorn liegt nun die Flutwelle, der Feuerball hinten.
 
 **Ersetzen Talente das Können?** Vor dem Umbau gemessen: Mit allen 18 Talenten gewann man fast von allein, mit den sechs aus Level 1 nicht. Das spricht für wenige Talente, die man dafür spürt.
+
+**Bringen die Talente genug?** Gemessen am 31.12.2026, je 128 Nächte mit geübter Hand und allen zehn Taten:
+
+- **Die sechs aus Level 1, voll ausgebaut:** 2,2-mal so viel Schaden, und man hält etwa 2- bis 2,4-mal so viel aus. Eine Nacht dauert in der Mitte 18,8 statt 6,7 Minuten, den Endgegner erreichen 48 statt 0 %.
+- **Nur Überleben oder nur Schaden:** je etwa 15 Minuten, 10 und 15 % erreichen den Endgegner. Beides zusammen zählt weit mehr als jedes für sich.
+- **Alle außer Fluch:** 3,6- bis 6,3-mal so viel Schaden, 7- bis 12-mal so viel ausgehalten. Das ist für Level 2 und 3 viel und muss dort über härtere Gegner oder späteres Freischalten aufgefangen werden.
+- **Zum Vergleich Vampire Survivors**, aus den Werten der Wikis selbst gerechnet: etwa 2,8-mal so viel Schaden am Anfang einer Runde, 1,7-mal am Ende, und knapp 2-mal so viel Überleben, mit dem Aufstehen 2,5- bis 3-mal.
 
 ## Zielwerte für Level 1
 
