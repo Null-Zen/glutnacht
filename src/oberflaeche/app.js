@@ -103,6 +103,11 @@
     abgang = L.ABGANG[sieg ? 'sieg' : 'tot']; stickAus(); $('anzeige').classList.add('fort'); $('ansage').className = '';
     protokollieren(); speichern();   // Gold und Evolutionen sind schon sicher
   }
+  function vergehen(dt) {
+    const vor = abgang; L.malen(A.stand, 1, dt); abgang -= dt;
+    const bruch = L.ABGANG.sieg - L.ABGANG.fall; if (A.stand.nacht.ergebnis.sieg && vor > bruch && abgang <= bruch) { T.spielen('zerspringt'); T.spielen('sieg'); ansagen('Endgegner besiegt', 'sieg'); }
+    if (abgang <= 0) { abgang = 0; $('ansage').className = ''; oeffnen('ende'); }
+  }
   // Zählt die gemalten Bilder je Sekunde. Das steht am Ende der Nacht und entscheidet, ob gröber gezeichnet wird.
   let zaehler = 0, dauer = 0, zaeh = 0, beste = 0;   // beste: so viele schafft das Gerät. Im Stromsparmodus des iPhones sind es nie mehr als 30
   function bilderZaehlen(echt, gegner) {
@@ -127,7 +132,7 @@
     if (A.ansicht !== 'nacht' || !A.stand.nacht || !L.bereit()) return;
     try {
       const S = A.stand.nacht;
-      if (abgang) { L.malen(A.stand, 1, dt); abgang -= dt; if (abgang <= 0) { abgang = 0; oeffnen('ende'); } return; }
+      if (abgang) { vergehen(dt); return; }
       if (!A.fenster) ansageAltern(dt);
       if (A.fund && !A.fenster) { if (A.fund.a === 'entwickelt') bluehen(dt); else fallen(dt); return; }
       if (!A.fenster && quer.matches) pausieren();

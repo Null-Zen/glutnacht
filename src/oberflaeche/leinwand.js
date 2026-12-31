@@ -15,7 +15,7 @@
   const EIS = ['#d9f7ff', '#8fe4ff', '#4fb8f0'], FEUER = ['#ffe08a', '#ff9a2b', '#e8480f', '#ffc53d'], GOLD = ['#ffcf45', '#ffe08a', '#c9762f'], ROT = ['#ff8fa0', '#ff2f4f', '#fff0d8'];
   const SPLITTER = { feuer: FEUER, eis: EIS, blitz: ['#fff6c9', '#b9a0ff', '#8f7bff'], wasser: ['#d9fff6', '#7df0d6', '#1fae94'], licht: ['#fffbe0', '#ffe97a', '#f0a92c'], klinge: ['#f4f8ff', '#a9bbdc', '#ffcf45'], gabe: GOLD };
   const fensterart = o => o.birgt ? G.Zauber.FORMEN[o.birgt].element : o.element;
-  let cv, cx, px = 2, breit = 428, hoch = 926, zoom = 1, B = {}, fx = [], scherben = [], uhr = 0, beben = 0, schmerz = 0, bereit = false, abgang = null, fall = null, gefallen = null;   // gefallen: der zuletzt besiegte Wächter
+  let cv, cx, px = 2, breit = 428, hoch = 926, zoom = 1, B = {}, fx = [], scherben = [], uhr = 0, beben = 0, schmerz = 0, bereit = false, abgang = null, fall = null, gefallen = null;   // gefallen: der zuletzt besiegte Wächter oder der Endgegner
   const stick = { an: false, x: 0, y: 0, kx: 0, ky: 0 };
 
   // ---------- Bilder vorbereiten ----------
@@ -200,12 +200,16 @@
     dazu(dauer, p => { cx.globalAlpha = 1 - p * p; kreis(x, y, r * (0.35 + 0.65 * (1 - (1 - p) ** 3)), farben, n, 1); }, true);
   }
   const leuchten = (s, x, y, r, a) => { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = a; cx.drawImage(s.c, x - r, y - r, 2 * r, 2 * r); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; };
-  // Ende der Nacht: Die Zauberin zerspringt und das Licht zieht sich zu, oder der Morgen fegt die Gegner fort
-  const ABGANG = { tot: 2.5, sieg: 2 }, BRUCH = 0.45, GLAS = ['#ff9a2b', '#e8480f', '#ffe08a', '#b4283c', '#fff6d0'];
+  // Ende der Nacht: Die Zauberin zerspringt und das Licht zieht sich zu. Oder der Endgegner bekommt Risse und zerspringt, und von dort fegt der Morgen die Gegner fort.
+  // Sekunden: wann das Ergebnis erscheint, fall: wann der Endgegner zerspringt
+  const ABGANG = { tot: 2.5, sieg: 3.8, fall: 0.9 }, BRUCH = 0.45, GLAS = ['#ff9a2b', '#e8480f', '#ffe08a', '#b4283c', '#fff6d0'];
   const grenze = v => Math.max(0, Math.min(1, v));
   function abgangWelt(S, X, Y, dt) {
     abgang.t += dt;
-    if (abgang.sieg) { abgang.r = 40 + Math.max(0, abgang.t - 0.15) * 620; return; }
+    if (abgang.sieg) {
+      const a = abgang; a.r = Math.max(0, a.t - ABGANG.fall) * 700; if (a.bruch || a.t < ABGANG.fall) return;
+      a.bruch = true; beben = 10; const n = scherben.length; splittern(a.x, a.y, FARBEN.engel, 44, 380, 17); splittern(a.x, a.y, FARBEN.engel, 36, 200, 10); for (const s of scherben.slice(n)) s.l *= 1.7; splitterring(a.x, a.y, 210, GOLD, 0.7, 36); return;
+    }
     if (abgang.bruch || abgang.t < BRUCH) return;
     abgang.bruch = true; beben = 7; scherben = []; fx = [];
     splittern(X, Y, GLAS, 34, 330, 15); splittern(X, Y, GLAS, 30, 170, 9); for (const s of scherben) s.l *= 1.7; splitterring(X, Y, 150, FEUER, 0.55, 28);
@@ -215,15 +219,18 @@
   // Sekunden: wann er zerspringt, wann das Fenster ganz ist, wann alles vorbei ist. app.js hält das Spiel so lange an
   const FALL = { bruch: 0.6, ganz: 1.35, dauer: 1.9 };
   const RISSE = Array.from({ length: 9 }, (_, i) => { let w = i / 9 * 6.283 + (i % 2) * 0.25, x = 0, y = 0; return Array.from({ length: 4 }, (_, k) => { w += ((i * 7 + k * 5) % 5 - 2) * 0.2; x += Math.cos(w) * 11; y += Math.sin(w) * 12; return [x, y]; }); });
+  // Risse laufen von der Mitte aus durch die Figur, q von 0 bis 1
+  function risse(x, y, q, k) {
+    cx.lineJoin = cx.lineCap = 'round';
+    for (const [farbe, b] of [[BLEI, 5], ['#fffbe8', 2.2]]) { cx.strokeStyle = farbe; cx.lineWidth = b * Math.sqrt(k); cx.beginPath(); for (const r of RISSE) { cx.moveTo(x, y); const n = grenze(q * 1.25) * r.length; r.forEach(([a, c], j) => { if (j < n) cx.lineTo(x + a * k * Math.min(1, n - j), y + c * k * Math.min(1, n - j)); }); } cx.stroke(); }
+  }
   function fallBild(X, Y, hb, ho, hu, dt) {
     const f = fall, vor = f.t; f.t += dt; const t = f.t, farben = SPLITTER[f.element].concat(FARBEN[f.art].slice(0, 2)), schein = B[Zauberbild.SCHEIN[f.element]] || B.goldschein;
     cx.fillStyle = `rgba(6,7,13,${0.5 * Math.min(grenze(t / 0.25), grenze((FALL.dauer - t) / 0.3))})`; cx.fillRect(X - hb - 20, Y - ho - 20, 2 * hb + 40, ho + hu + 40);
     if (t < FALL.bruch) {
       const q = t / FALL.bruch, x = f.x + zufall(-2.5, 2.5) * q, y = f.y + zufall(-2, 2) * q;
       leuchten(schein, x, y, 60 + 70 * q, 0.9 * q); st(B[f.art + (q > 0.75 ? '!_w' : '!')], x, y);
-      cx.lineJoin = cx.lineCap = 'round';
-      for (const [farbe, b] of [[BLEI, 5], ['#fffbe8', 2.2]]) { cx.strokeStyle = farbe; cx.lineWidth = b; cx.beginPath(); for (const r of RISSE) { cx.moveTo(x, y); const n = grenze(q * 1.25) * r.length; r.forEach(([a, c], k) => { if (k < n) cx.lineTo(x + a * Math.min(1, n - k), y + c * Math.min(1, n - k)); }); } cx.stroke(); }
-      return;
+      risse(x, y, q, 1); return;
     }
     if (vor < FALL.bruch) {
       beben = 8; const n = scherben.length; splittern(f.x, f.y, farben, 30, 300, 14); splittern(f.x, f.y, farben, 26, 150, 9); for (const s of scherben.slice(n)) s.l *= 1.5;
@@ -253,13 +260,21 @@
     const r = abgang.bruch ? 190 : 80, g = cx.createRadialGradient(X, Y, 0, X, Y, r); g.addColorStop(0, `rgba(255,236,180,${b})`); g.addColorStop(0.4, `rgba(255,140,50,${0.5 * b})`); g.addColorStop(1, 'rgba(255,110,30,0)');
     cx.globalCompositeOperation = 'lighter'; cx.fillStyle = g; cx.fillRect(X - r, Y - r, 2 * r, 2 * r); cx.globalCompositeOperation = 'source-over';
   }
-  function abgangBild() {
+  // Der Endgegner fällt: Alles andere tritt zurück, er bebt, bekommt Risse und zerspringt
+  function siegVor(X, Y, hb, ho, hu) {
+    const { t, x, y } = abgang, q = t / ABGANG.fall;
+    cx.fillStyle = `rgba(6,7,13,${0.6 * Math.min(grenze(t / 0.25), grenze((ABGANG.fall + 0.4 - t) / 0.4))})`; cx.fillRect(X - hb - 20, Y - ho - 20, 2 * hb + 40, ho + hu + 40);
+    if (abgang.bruch) { leuchten(B.goldschein, x, y, 300, grenze(1 - (t - ABGANG.fall) / 0.6)); return; }
+    const u = x + zufall(-4, 4) * q, v = y + zufall(-3, 3) * q; leuchten(B.goldschein, u, v, 110 + 110 * q, 0.9 * q); st(B[q > 0.8 ? 'engel_w' : 'engel'], u, v); risse(u, v, q, 1.9);
+  }
+  function abgangBild(X, Y) {
     const t = abgang.t, x = breit / 2, y = hoch * MITTE;
     if (abgang.sieg) {
-      const r = Math.max(1, abgang.r * zoom), g = cx.createRadialGradient(x, y, 0, x, y, r), a = grenze(t / 0.4);
+      if (!abgang.bruch) return;
+      const u = x + (abgang.x - X) * zoom, v = y + (abgang.y - Y) * zoom, r = Math.max(1, abgang.r * zoom), g = cx.createRadialGradient(u, v, 0, u, v, r), a = grenze((t - ABGANG.fall) / 0.4);
       g.addColorStop(0, `rgba(255,214,130,${0.5 * a})`); g.addColorStop(0.85, `rgba(255,150,70,${0.34 * a})`); g.addColorStop(1, 'rgba(255,150,70,0)');
       cx.fillStyle = g; cx.fillRect(0, 0, breit, hoch);
-      const h = grenze((t - 1.2) / 0.9); if (h) { cx.fillStyle = `rgba(74,33,80,${0.92 * h})`; cx.fillRect(0, 0, breit, hoch); }
+      const h = grenze((t - ABGANG.sieg + 0.9) / 0.8); if (h) { cx.fillStyle = `rgba(74,33,80,${0.92 * h})`; cx.fillRect(0, 0, breit, hoch); }
       return;
     }
     const q = grenze((t - 0.9) / 1.4), r = Math.max(1, hoch * 0.75 * (1 - q) ** 1.3), g = cx.createRadialGradient(x, y, r * 0.35, x, y, r), a = grenze((t - 0.3) / 0.9);
@@ -282,11 +297,16 @@
         } });
         return;
       }
-      case 'tod': if (e.waechter) { gefallen = e; return; } if (e.art === 'sarg') { splitterring(e.x, e.y, 120, GOLD, 0.5, 22); splittern(e.x, e.y, FARBEN.sarg, 34, 260, 10); beben = Math.max(beben, 7); return; } if (e.verbrannt) Zauberbild.verbrennen(e); splittern(e.x, e.y, FARBEN[e.art], e.art === 'engel' ? 60 : e.elite ? 26 : 6, e.art === 'engel' ? 340 : e.elite ? 220 : 130, e.elite || e.art === 'engel' ? 9 : 6); if (e.elite) beben = Math.max(beben, 5); if (e.art === 'engel') beben = 14; return;
+      case 'tod': if (e.waechter || e.art === 'engel') { gefallen = e; return; } if (e.art === 'sarg') { splitterring(e.x, e.y, 120, GOLD, 0.5, 22); splittern(e.x, e.y, FARBEN.sarg, 34, 260, 10); beben = Math.max(beben, 7); return; } if (e.verbrannt) Zauberbild.verbrennen(e); splittern(e.x, e.y, FARBEN[e.art], e.elite ? 26 : 6, e.elite ? 220 : 130, e.elite ? 9 : 6); if (e.elite) beben = Math.max(beben, 5); if (e.art === 'engel') beben = 14; return;
       case 'phase': licht.stoss = 1; return;
       case 'sarg': splittern(e.x, e.y + 30, ['#3a4560', '#5a6186', '#2e374e'], 20, 170, 8); beben = Math.max(beben, 6); return;
       case 'sargweg': splittern(e.x, e.y + 40, ['#3a4560', '#5a6186', '#2e374e'], 14, 110, 7); return;
-      case 'ende': abgang = { t: 0, sieg: e.sieg, r: 0, weg: new Set() }; schmerz = e.sieg ? 0 : 1; return;
+      case 'ende': {
+        abgang = { t: 0, sieg: e.sieg, r: 0, weg: new Set() }; schmerz = e.sieg ? 0 : 1; if (!e.sieg) return;
+        // Fällt er außerhalb des Bildes, zerspringt er am Rand. So sieht man immer, wer besiegt ist
+        const f = gefallen || S, hb = breit / zoom / 2, zwischen = (v, a, b) => Math.max(a, Math.min(b, v)); fall = null;
+        abgang.x = zwischen(f.x, S.x - hb + 75, S.x + hb - 75); abgang.y = zwischen(f.y, S.y - hoch * MITTE / zoom + 190, S.y + hoch * (1 - MITTE) / zoom - 130); return;
+      }
       case 'verletzt': schmerz = 1; beben = Math.max(beben, 3 + Math.min(5, e.n / 6)); return;
       case 'vergeltung': splitterring(e.x, e.y, 46, ['#e6edf9', '#a9b9d8', '#ffcf45'], 0.28, 14); return;
       case 'wiederkehr': splitterring(e.x, e.y, 210, GOLD, 0.9, 40); splittern(e.x, e.y, FEUER, 26, 260, 9); beben = 8; return;
@@ -341,7 +361,7 @@
   function malen(stand, a, dt) {
     if (!bereit) return;
     const S = stand.nacht, k = px * zoom;
-    if (abgang) { abgangWelt(S, S.x, S.y, dt); dt *= abgang.sieg ? 0.7 : 0.5; }   // die Welt läuft langsamer aus
+    if (abgang) { abgangWelt(S, S.x, S.y, dt); dt *= !abgang.sieg ? 0.5 : abgang.bruch ? 0.7 : 0.2; }   // die Welt läuft langsamer aus
     uhr += dt; beben *= Math.pow(0.002, dt); schmerz = Math.max(0, schmerz - dt * 3);
     const ip = (o, n) => o['a' + n] + (o[n] - o['a' + n]) * a;
     const X = ip(S, 'x'), Y = ip(S, 'y'), hb = breit / zoom / 2, ho = hoch * MITTE / zoom, hu = hoch * (1 - MITTE) / zoom;
@@ -391,7 +411,7 @@
     reihe.length = 0; const springer = S.gegner.filter(e => e.z && !abgang && da(e.x, e.y, 70)).map(e => [e, sprungbahn(S, e)]).filter(p => p[1]).sort((p, q) => Math.hypot(p[0].x - S.x, p[0].y - S.y) - Math.hypot(q[0].x - S.x, q[0].y - S.y));
     for (const [e, b] of springer) spur(ip(e, 'x'), ip(e, 'y'), b, 1);
     for (const e of S.gegner) {
-      if (abgang && abgang.sieg && (abgang.weg.has(e.nr) || Math.hypot(e.x - X, e.y - Y) < abgang.r)) { if (!abgang.weg.has(e.nr)) { abgang.weg.add(e.nr); splittern(e.x, e.y, FARBEN[e.art], 4, 120, 6); } continue; }
+      if (abgang && abgang.sieg && (abgang.weg.has(e.nr) || Math.hypot(e.x - abgang.x, e.y - abgang.y) < abgang.r)) { if (!abgang.weg.has(e.nr)) { abgang.weg.add(e.nr); splittern(e.x, e.y, FARBEN[e.art], 4, 120, 6); } continue; }
       e.art === 'engel' || da(ip(e, 'x'), ip(e, 'y'), 70) ? reihe.push(e) : 0; }
     reihe.sort((p, q) => vorn(p) - vorn(q) || p.y - q.y);
     let gelegt = false;
@@ -432,11 +452,11 @@
       const x = ip(e, 'x'), y = ip(e, 'y'), R = 34 + 26 * b[2]; if (i < 6) spur(x, y, b, 0.4);
       cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.95; cx.drawImage(B.rot.c, x - R, y - R, 2 * R, 2 * R); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
     });
-    if (abgang && !abgang.sieg) abgangVor(X, Y, hb, ho, hu);
+    if (abgang) { (abgang.sieg ? siegVor : abgangVor)(X, Y, hb, ho, hu); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
     if (fall && !abgang) { fallBild(X, Y, hb, ho, hu, dt); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
     // Explosionen blitzen über den Gegnern auf, die Fläche der Zauberin bleibt frei
     if (fx.some(f => f.boden === 'mitte')) { cx.save(); cx.beginPath(); cx.rect(X - hb - 40, Y - ho - 40, 2 * hb + 80, ho + hu + 80); Zauberbild.flaeche(S, X, Y); cx.clip('evenodd'); effekte('mitte', dt); cx.restore(); }
-    if (!abgang || !abgang.bruch) zauberin(S, X, Y);   // immer obenauf, damit sie im Gedränge sichtbar bleibt
+    if (!abgang || abgang.sieg || !abgang.bruch) zauberin(S, X, Y);   // immer obenauf, damit sie im Gedränge sichtbar bleibt
     Zauberbild.malen(Zauberbild.OBEN, S, mitte, da);
     // Scherben und Effekte
     for (const s of scherben) {
@@ -455,7 +475,7 @@
     // Bildschirmebene
     cx.setTransform(px, 0, 0, px, 0, 0);
     cx.drawImage(B.dunkel, 0, 0, breit, hoch);
-    if (abgang) { abgangBild(); return; }
+    if (abgang) { abgangBild(X, Y); return; }
     const not = S.leben / S.W.leben < 0.3 ? 0.16 + 0.08 * Math.sin(uhr * 6) : 0, rot = Math.max(not, schmerz * 0.28);
     if (rot > 0.01) { const g = cx.createRadialGradient(breit / 2, hoch * MITTE, breit * 0.4, breit / 2, hoch * MITTE, hoch * 0.6); g.addColorStop(0, 'rgba(220,20,50,0)'); g.addColorStop(1, 'rgba(220,20,50,' + rot + ')'); cx.fillStyle = g; cx.fillRect(0, 0, breit, hoch); }
     zeiger(S, X, Y, ho);

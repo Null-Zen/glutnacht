@@ -74,7 +74,7 @@ test('Ableben: erst zerspringt die Zauberin, dann kommt das Ergebnis', { timeout
   } finally { await s.ende(); }
 });
 
-test('Der letzte Kampf: Sieg, Morgen, nächste Nacht wird frei', { timeout: 120000 }, async () => {
+test('Der letzte Kampf: Der Endgegner zerspringt, das Spiel sagt den Sieg groß an, das nächste Level wird frei', { timeout: 120000 }, async () => {
   // Starke Zauberin kurz vor Mitternacht ihrer ersten Nacht
   const st = G.Stand.neu(3), P = st.profil; for (const id of G.Talente.LISTE) if (id !== 'fluch') P.talente[id] = G.Talente.TALENTE[id].preise.length;
   G.Nacht.neu(st, 4); Object.assign(st.nacht, { raenge: { feuerball: 10, kettenblitz: 10, geisterklinge: 10, frostwelle: 10 }, evo: { feuerball: 'sternenfall', kettenblitz: 'donnerkeil', geisterklinge: 'klingenmuehle', frostwelle: 'eisbruch' }, linse: { feuerball: 'strudellinse' } }); G.Nacht.werteNeu(st); st.nacht.zeit = 30 * (G.Nacht.DAUER - 63); st.nacht.regie.i = G.Nacht.REGIE.length - 2;
@@ -87,7 +87,8 @@ test('Der letzte Kampf: Sieg, Morgen, nächste Nacht wird frei', { timeout: 1200
       if (f === 'karten') { await p.waitForTimeout(380); await tippen('[data-tat="karte:0"]'); continue; }
       balken = balken || await p.locator('#h-gegner').isVisible(); w += 0.7; await finger.wischen(214, 640, 214 + Math.cos(w) * 130, 640 + Math.sin(w) * 130, 120);
     }
-    assert.ok(balken, 'Lebensbalken war zu sehen'); assert.match(await p.textContent('.ende h2'), /Morgen/); assert.match(await p.textContent('.ende'), /Neu geöffnet: Mitternacht/);
+    assert.ok(balken, 'Lebensbalken war zu sehen'); assert.equal(await p.textContent('#ansage'), 'Endgegner besiegt', 'schon im Spiel, bevor das Ergebnis erscheint'); assert.equal(await p.locator('#ansage').isVisible(), false);
+    assert.equal(await p.textContent('.ende h2'), 'Endgegner besiegt'); assert.match(await p.textContent('.ende .geschafft'), /gewonnen.*Level 2 ist offen: Mitternacht/);
     await p.waitForTimeout(400); await tippen('[data-tat=abschluss]'); await tippen('[data-tat="reiter:nacht"]'); await tippen('[data-tat="grad:1"]'); assert.equal(await lesen(() => Glutnacht.App.A.stand.profil.grad), 1);
     assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }

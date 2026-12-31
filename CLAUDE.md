@@ -295,6 +295,8 @@ Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen
   auf dem Home-Bildschirm erst unter der Unschärfe, die iOS dort zeichnet (`--lager` in `src/stil/spiel.css`): Auf dem iPhone 13 Pro Max ist erst ab Punkt 82 alles scharf. Im Browser sieht man sie nicht, darum bei jeder neuen Seite nachrechnen.
 - **Anzeige in der Nacht (vom Nutzer):** Oben stehen die Aufstiege als bloße Zahl vor dem Glutbalken, darunter die wachen Zauber (`leiste` in `src/oberflaeche/masken.js`)
   mit acht Kästchen für die Stufe, daneben Zeit und Gold. Sind alle voll, werden sie weiß, nach der Evolution ein goldener Streifen. Die Besiegten zählt erst der Endbildschirm.
+- **Der Sieg ist nicht zu übersehen (vom Nutzer):** Der Endgegner bekommt Risse und zerspringt, „Endgegner besiegt“ steht groß im Spiel (`vergehen` in `src/oberflaeche/app.js`) und noch einmal über dem Ergebnis, darunter golden das neue Level.
+  Fällt er außerhalb des Bildes, zerspringt er an dessen Rand.
 - Zum Spiel gehört eine **Regelübersicht**. Ändern sich Regeln, ändert sie sich mit.
 - **Automatische Tests:** Regeln per Simulation vieler Nächte, Oberfläche per Finger-Wischen
   einer ganzen Nacht. Nach jeder Änderung laufen sie (`npm test`). Sie laufen auch in GitHub

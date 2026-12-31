@@ -103,7 +103,7 @@
   }
   const NACH = { platz: 'schrein', bruch: 'zerspringt', zusammen: 'flut', splittert: 'scherben', frostsprung: 'scherben', dornbruch: 'scherben', kette: 'blitz', sog: 'schrein', anfuehrer: 'ansage', waechter: 'ansage', wiederkehr: 'schrein' };
   function ereignis(e) {
-    if (e.a === 'ende') return spielen(e.sieg ? 'sieg' : 'tot');
+    if (e.a === 'ende') { if (!e.sieg) spielen('tot'); return; }   // beim Sieg erst, wenn der Endgegner zerspringt, siehe app.js
     spielen(NACH[e.a] || e.a, e);
   }
   G.Ton = { NAMEN: Object.keys(TOENE), wecken, spielen, ereignis, schalten(x) { an = x; if (!x && ac) ac.suspend().catch(() => {}); else if (x) wecken(); } };
