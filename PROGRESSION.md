@@ -312,7 +312,9 @@ Vom Nutzer am 31.12.2026: Die Talente scheinen ihm später zu stark zu werden, a
 - **Es ist die Summe, kein einzelnes Talent** (Level 3, geübte und gewohnte Hand): alle 88 und 86 %, ohne Dornenhaut, Schutzschleier und Wiederkehr 88 und 73 %, ohne Weiter Kreis, Langer Atem und Volle Hände 72 und 61 %. Ohne Wiederkehr, Schutzschleier und Volle Hände sind es
   bei der geübten Hand noch 81 %. Einzelne abzuschwächen reicht also nicht.
 - **Level 3 ist heute nicht schwerer als Level 1:** Mit den sechs Talenten erreichen in beiden rund 45 % den Endgegner. Die zwei zusätzlichen Plätze gleichen die stärkeren Gegner aus.
-- **Vorschlag, noch nicht bestätigt:** Es wirken nie mehr als sechs Talente zugleich, tauschen darf man bei der Händlerin frei. Neue Talente bringen dann Auswahl statt immer mehr Stärke. Mit den sechs stärksten sind es in Level 3 73 und 69 %, die Gegner müssen dort also trotzdem härter werden.
+- **Abgelehnt vom Nutzer (31.12.2026):** eine Grenze, nach der höchstens sechs Talente zugleich wirken.
+- **Die Änderung vom 30.12.2026 war nicht abgesprochen**, der Nutzer erfuhr davon nur in einem Halbsatz. Je Rang: Zauberkraft 5 auf 15 %, Lebenskraft 10 auf 20, Genesung 0,2 auf 0,4. Alle fünf Ränge eines Talents kosten seitdem 1.740 statt 3.160 Gold.
+  Mit den alten Werten erreichen die sechs in Level 1 bei der geübten Hand 34 statt 45 % den Endgegner, bei der gewohnten 14 statt 27 %. Ob sie bleibt, entscheidet der Nutzer.
 - **Danach nachmessen:** Volle Talente in Level 3 dürfen es nicht leichter machen als Level 1 mit seinen sechs.
 
 ## Zielwerte für Level 1

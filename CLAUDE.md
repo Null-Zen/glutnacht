@@ -251,6 +251,7 @@
 - Keine Stufe, keine Linse und kein Talent darf wirkungslos sein.
 - **Talente** sind das einzige, was dauerhaft stärker macht: passiv, für Gold, jedes für sich, jederzeit kostenlos
   zurückzusetzen. In der Nacht geben Karten nur Zauber und Linsen.
+  **Talente nie ändern, ohne den Nutzer vorher zu fragen** (vom Nutzer, 31.12.2026): weder Werte noch Preise, Ränge oder Regeln. Die Frage nennt alte und neue Zahl und steht für sich, nicht als Halbsatz in einem Bericht.
   Weihrauch verlängert den Segen der Schreine um 3 Sekunden je Rang. Glückskind lässt Gegner auch öfter Gold verlieren, bringt aber deutlich weniger als die Goldene Hand (vom Nutzer).
 - **Gold kauft die Grundlage, nie das Beste (vom Nutzer).**
 - **Schwierigkeit:** Leben und Schaden der Gegner steigen mit der Zeit. Die Kleinen im Schwarm schlagen mild zu, hart trifft,
