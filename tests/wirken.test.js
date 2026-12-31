@@ -67,7 +67,8 @@ test('Eis: Die Frostwelle trifft jeden einmal, lässt erstarren und dann langsam
   const s = feld('frostwelle', { rang: 1, gegner: [[80, 0], [110, 0], [300, 0]] }), S = s.nacht; let starr = 0, lang = 0; const ev = lauf(s, 1, N => { starr = Math.max(starr, N.gegner[0].starr); lang = Math.max(lang, N.gegner[0].lang); });
   assert.equal(ev.filter(e => e.a === 'schaden').length, 2); assert.equal(weh(S.gegner[2]), 0); assert.ok(starr > 0.3 && lang > starr);
 });
-test('Wasser: Geweihte schlagen schwächer zu', () => {
+test('Wasser: Geweihte schlagen schwächer zu. Weihwasser, Gral und Geysire weihen, die Wogen schwemmen nur fort', () => {
+  for (const form of ALLE.filter(f => Zb.FORMEN[f].element === 'wasser')) { const s = feld(form, { gegner: ringsum }); let n = 0; lauf(s, 4, S => { if (S.gegner.some(e => e.weihe > 0)) n++; }); assert.equal(n > 0, Zb.grundzauber(form) === 'weihwasser', form); }
   const s = feld('weihwasser', { gegner: [[70, 0]] }), S = s.nacht; lauf(s, 2); assert.ok(S.gegner[0].weihe > 0);
   const treffer = weihe => { const q = feld('feuerball', { gegner: [[15, 0, { s: 40, weihe }]] }), Q = q.nacht; Q.schon = 0; Q.takt.feuerball = 1e4; Q.W.regen = 0; N.schritt(q, ruhe); return 100 - Q.leben; }; assert.ok(Math.abs(treffer(5) / treffer(0) - F.WEIHE) < 1e-9);
 });

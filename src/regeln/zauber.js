@@ -10,7 +10,7 @@
     feuer: { name: 'Feuer', merkmal: 'Getroffene brennen nach. Stirbt ein Brennender, springt der Rest auf Nachbarn über.' },
     eis: { name: 'Eis', merkmal: 'Schützt dich: Erstarrte Gegner können dich nicht verletzen. Danach sind sie langsam.', schutz: 'Eis schützt: Erstarrte Gegner können dich nicht verletzen.' },   // tauscht Kraft gegen Schutz
     blitz: { name: 'Blitz', merkmal: 'Trifft sofort und betäubt kurz.' },
-    wasser: { name: 'Wasser', merkmal: 'Getroffene sind geweiht und schlagen schwächer zu.' },
+    wasser: { name: 'Wasser', merkmal: 'Schwemmt Gegner fort oder weiht sie. Geweihte schlagen schwächer zu.' },
     licht: { name: 'Licht', merkmal: 'Kommt und geht in festem Takt.' },
     klinge: { name: 'Klinge', merkmal: 'Stößt Gegner zurück.' }
   };
@@ -80,7 +80,7 @@
     },
     flutwelle: {
       name: 'Flutwelle', element: 'wasser', art: 'bahn', text: 'Zwei breite Wogen schwemmen Gegner fort, im Wechsel zu den Seiten und nach oben und unten. Ab drei schließen sie sich zum Ring um dich.',
-      werte: zauber({ schaden: 21, takt: 3.3, anzahl: 2, radius: 74, dauer: 1.1, weihe: 1.5 }, { schaden: 17, takt: -0.3 }, { radius: 14, dauer: 0.2, takt: -0.1 }, { anzahl: 1 }, { schaden: 8, takt: -0.2 }, { schaden: 22 }, { dauer: 0.2, takt: -0.3 }, { schaden: 24, weihe: 1 }),
+      werte: zauber({ schaden: 21, takt: 3.3, anzahl: 2, radius: 74, dauer: 1.1 }, { schaden: 17, takt: -0.3 }, { radius: 14, dauer: 0.2, takt: -0.1 }, { anzahl: 1 }, { schaden: 8, takt: -0.2 }, { schaden: 22 }, { dauer: 0.2, takt: -0.3 }, { schaden: 24 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Wogen', w.anzahl], ['Breite', f0(w.radius * 2)], ['Rollt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     sonnenuhr: {
@@ -194,12 +194,12 @@
     },
     tsunami: {
       name: 'Tsunami', von: 'flutwelle', art: 'bahn', text: 'Eine Riesenwoge reißt Gegner mit und betäubt sie. Dahinter bleibt Wasser stehen, durch das sie nur langsam waten.',
-      werte: evolution({ schaden: 224, takt: 2.5, anzahl: 3, radius: 116, dauer: 1.75, weihe: 2, starr: 0.9, lache: 2.4 }),
+      werte: evolution({ schaden: 224, takt: 2.5, anzahl: 3, radius: 116, dauer: 1.75, starr: 0.9, lache: 2.4 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Wogen', w.anzahl], ['Breite', f0(w.radius * 2)], ['Betäubt', s(w.starr)], ['Wasser bleibt', s(w.lache)], ['Alle', s(w.takt)]]
     },
     sturmflut: {
       name: 'Sturmflut', von: 'flutwelle', art: 'bahn', text: 'Links und rechts schlagen je zwei Wogen wie eine Zange zusammen, beim nächsten Mal über und unter dir.',
-      werte: evolution({ schaden: 172, takt: 2.05, anzahl: 2, radius: 126, dauer: 0.8, weihe: 2, zange: 1.6 }),
+      werte: evolution({ schaden: 172, takt: 2.05, anzahl: 2, radius: 126, dauer: 0.8, zange: 1.6 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Beim Zusammenschlagen', f0(w.schaden * w.zange)], ['Paare', w.anzahl], ['Breite', f0(w.radius * 2)], ['Alle', s(w.takt)]]
     },
     // ---------- Licht ----------

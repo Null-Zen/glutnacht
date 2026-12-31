@@ -167,6 +167,14 @@ Idee des Nutzers für Level 2 (30.12.2026), noch nicht beschlossen: Die Anführe
 - **Bevorzugte Fassung** (Vorschlag, gefällt dem Nutzer besser, 30.12.2026): Sie schlafen wie die Wächter, bis man näher kommt. Jeder hat seine feste Stärke, vom leichten bis zum sehr schweren, und man sieht von weitem, welcher es ist
   und welche Linsen er bewacht.
 
+## Idee: Weihlinse
+
+Vom Nutzer (31.12.2026), kann warten: Wen der Zauber trifft, der ist geweiht und schlägt schwächer zu. Die Flutwelle und ihre Evolutionen weihen seitdem nicht mehr, als Linse wählt man es bewusst, und es passt zu jedem Zauber.
+
+- **Stärke:** Mit den bisherigen 30 % wäre sie zu schwach. Gemessen in je 90 Nächten: Jeder achte Treffer war gemildert, das ersparte 8 % Schaden und brachte eine halbe Minute. Vorschlag: mit 50 % beginnen.
+- **Sichtbarkeit:** Schutz, den man nicht sieht, fühlt sich nicht gut an. Der Heiligenschein müsste deutlicher werden.
+- **Abgrenzung:** Schutz gibt schon die Vergeltungslinse, aber erst unter halbem Leben. In Weihwasser, Gral und Geysiren, die selbst weihen, darf die Linse nicht wirkungslos sein.
+
 ## Idee: Jedes Level verdient Linsen anders
 
 Überlegung des Nutzers (30.12.2026), noch nicht beschlossen: Die Level unterscheiden sich auch darin, wie man an Linsen kommt. Irgendwann sind alle Evolutionen entdeckt, und alte Level sollen sich trotzdem lohnen, im Zweifel in härteren Sondermodi.

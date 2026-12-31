@@ -169,7 +169,7 @@
     wirft Dornen zurück, die einen Spiegel treffen, die Eisfestung hält alles draußen. Kein anderes Element friert ein: Gefroren sieht nur
     aus, wen Eis festhält, wen Blitz, Licht oder Wasser betäubt, der steht nur still.
   - Blitz: Der Kettenblitz trifft sofort einzelne, die Gewitterwolke hält Abstand. Das Polarlicht zieht als Vorhang übers Feld.
-  - Wasser: Weihwasser macht Boden gefährlich, die Flutwelle schafft Platz. Eis und Wasser sind auch im Aussehen klar getrennt.
+  - Wasser: Weihwasser macht Boden gefährlich, die Flutwelle schafft Platz. Nur Weihwasser, Gral und Geysire weihen, Flutwelle, Tsunami und Sturmflut nicht mehr (vom Nutzer): Man merkte es kaum, sie hielt damit 6 % länger durch. Eis und Wasser sind auch im Aussehen klar getrennt.
   - Licht: Die Sonnenuhr reicht weit und rückt Schlag auf Schlag weiter, das Sonnenrad ist nah und dreht sich. Beide gehen an und aus.
     Die Sonnenuhr schießt Salven kleiner Sonnen, keine Strahlen, sonst ist sie ihren Evolutionen zu ähnlich (vom Nutzer). Eine Salve beginnt genau auf ihrer Stunde,
     jede Sonne fliegt 6 Grad weiter im Uhrzeigersinn und bis zum Bildrand. Die Dauer bestimmt, wie viele Sonnen eine Salve hat (`SALVE` je Sekunde), ein Rest geht
