@@ -231,10 +231,15 @@ Gespielt mit Fassung 1.0.129 und 1.0.130, 8:07, 8:47 und 18:55 Minuten. Anmerkun
 - **Der zweite Wächter** (Vampir, ab 15:16) fühlte sich an wie ein Schwamm. Er hielt 212 Sekunden durch und traf nur zweimal. Von 14:57 bis 18:12 gab es keinen Aufstieg. Eine Wand ist gut, sie soll sich aber weicher anfühlen.
 - **Taten:** zwei je Nacht. Mit den gestreckten Zielen von unten wären es 2, 0 und 3 gewesen.
 
-Vorschläge dazu, **noch nicht freigegeben und nicht gebaut**:
+Stand der Überlegungen, **nichts davon ist freigegeben oder gebaut**:
 
-- Das Fenster leuchtet schon ab Stufe 8 auf. Fällt der Wächter, bleibt eine seiner Scherben übrig und wird zur Linse, falls dem Zauber eine fehlt. Das Licht des Fensters fällt durch sie auf die Zauberin.
-- Wie zäh ein Wächter höchstens ist, hängt daran, der wievielte er ist (wie in Minute 8,5, 11, 13,5 und 16). Der Vampir hielte nachgestellt 73 statt 226 Sekunden durch, ganze Nächte bleiben gleich schwer (acht Laufbahnen zu je zehn Nächten).
+- **Der Nutzer würde die Voraussetzung am liebsten streichen**, außer die Linse bekommt durch die Spielmechanik eine Rolle in der Progression. Eine Szene, in der sie das Licht des Fensters bündelt, hat er abgelehnt: Das erklärt nur im Nachhinein.
+- **Nur streichen**, Fenster ab Stufe 8 (acht Laufbahnen zu je zehn Nächten): 5 statt 22 von 80 Nächten ohne Evolution, die erste in der Mitte in Minute 6,1 statt 6,7. Der Endgegner kommt in den ersten drei Nächten weiter nie.
+- **Linse als Werkzeug:** Der Wächter trägt eine Rüstung aus Glas, die Zauber mit Linse schneller brechen. Im Nachbau 80 Sekunden mit drei Linsen, 159 ohne. Wirkt nur bei Wächtern, und der Endgegner kam in 3 von 24 frühen Nächten.
+- **Linse mit Stufen je Zauber** (Idee des Nutzers): Ein Zauber hat weiter acht Kästchen, die letzten drei gehören der Linse. Heute hebt Stufe 6 bei allen zwölf Zaubern nur den Schaden. Sind alle voll, leuchtet das Fenster auf.
+  Eigene Stufen obendrauf gehen nicht auf: Zwei mehr je Zauber wären 39 Aufstiege, eine volle Nacht bringt rund 35.
+- **Linsen mit Stufen für alle Zauber zugleich:** Dann fehlt der Bezug zu einem bestimmten Zauber, und es liefe auf Rezepte hinaus.
+- **Obergrenze für die Zähigkeit der Wächter** nach ihrer Nummer (wie in Minute 8,5, 11, 13,5 und 16): Der Vampir hielte nachgestellt 73 statt 226 Sekunden durch, ganze Nächte bleiben etwa gleich schwer.
 - Verworfen: das Leben aller Gegner gleichmäßiger steigen zu lassen. Der Vampir hielte dann noch 205 Sekunden durch, und in den Nächten der Test-KI ballen sich die Tode weiter in Minute 15 und 16.
 
 ### Vorgemerkt: Ziele der Taten strecken
