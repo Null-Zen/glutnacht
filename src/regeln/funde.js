@@ -12,8 +12,8 @@
   const FUNDARTEN = ['glut', 'gold', 'trank', 'sog', 'seele'];   // seele: nur mit der Erntelinse, von nennt ihren Zauber
   const FUNDE = { gold: 0.0125, trank: 0.0055, sog: 0.001 };   // Chance je besiegtem Gegner
   const ERSTES = 40;         // der wievielte Gegner sicher Gold fallen lässt, damit keine Nacht leer ausgeht
-  // So viel Glut braucht der nächste Aufstieg: Jeder kostet 24 mehr als der vorige. In 20 Minuten werden daraus etwa 35, vier Zauber brauchen 31 bis Stufe 8
-  const AUFSTIEG = { erster: 4, mehr: 24 }, bedarf = stufe => AUFSTIEG.erster + AUFSTIEG.mehr * (stufe - 1);
+  // So viel Glut braucht der nächste Aufstieg: Jeder kostet 34 mehr als der vorige. Bis zum Nachglühen (siehe karten.js) waren es 24, seitdem bringt mancher Aufstieg zwei Stufen
+  const AUFSTIEG = { erster: 4, mehr: 34 }, bedarf = stufe => AUFSTIEG.erster + AUFSTIEG.mehr * (stufe - 1);
 
   // ---------- Glut ----------
   // Glut fällt immer als gewöhnliches Stück, bleibt liegen und verfällt nie. Liegen mehr als erlaubt, geht das am weitesten entfernte Stück in den roten Stein.

@@ -67,7 +67,7 @@ Die Ziele stehen in `TATEN` in `src/regeln/fortschritt.js`. Die beiden letzten S
 
 | Woher | Was | Wofür | Bleibt es? |
 |---|---|---|---|
-| gewöhnliche Gegner | Glut | Aufstieg: neuer Zauber oder eine Stufe | diese Nacht |
+| gewöhnliche Gegner | Glut | Aufstieg: neuer Zauber, eine Stufe oder zwei, wenn die Karte nachglüht | diese Nacht |
 | Anführer | Truhe | eine Linse | diese Nacht |
 | Wächter am Fenster | Fenster | eine Evolution | diese Nacht |
 | Taten | Scheiben am großen Fenster | neue Zauber, Linsen und Talente | für immer |
@@ -76,7 +76,7 @@ Die Ziele stehen in `TATEN` in `src/regeln/fortschritt.js`. Die beiden letzten S
 - Die Wächter an den Fenstern bleiben, wie sie sind (vom Nutzer: sie gefallen).
 - Für entdeckte Evolutionen gibt es kein Gold, sie zählen für eine Tat.
 - Vom ersten Anführer an kommt alle ein bis zweieinhalb Minuten etwas, auf das man sich freut oder vor dem man sich fürchtet.
-- **Jeder Aufstieg kostet 24 Glut mehr als der vorige**, der erste vier. Eine einzige Regel für die ganze Nacht, sie passt genau zu 35 Aufstiegen.
+- **Jeder Aufstieg kostet 34 Glut mehr als der vorige**, der erste vier. Eine einzige Regel für die ganze Nacht. Bis zum Nachglühen waren es 24.
 - Schreine, Tränke und Sog liegen wie bisher am Weg.
 
 ### Eine Nacht in fünf Phasen
@@ -111,7 +111,7 @@ Der Takt dazu:
 **Drei Ereignisse, jedes verlangt etwas anderes:** Dem Schwarm weicht man aus. Aus der Einkreisung bricht man aus. Zum **Sarg** läuft man hin: Er steht irgendwo im Feld, und Fledermäuse strömen heraus, bis man
 ihn zerbricht. Darin liegt viel Glut. Hingehen oder abwarten ist die Entscheidung, und er kündigt den Vampir an.
 
-**Vier Plätze, vier Truhen, vier Fenster.** Wer bis zum Ende kommt, kann vier Zauber entwickelt haben, jeden mit einer Linse darin. Dafür braucht es 31 der rund 35 Aufstiege.
+**Vier Plätze, vier Truhen, vier Fenster.** Wer bis zum Ende kommt, kann vier Zauber entwickelt haben, jeden mit einer Linse darin. Dafür braucht es rund 24 der 33 Aufstiege, wenn man das Nachglühen nutzt, sonst 31.
 
 ### Warum Evolutionen später kommen
 
@@ -125,6 +125,19 @@ und die Evolution begann auf Stufe 6 und musste bis 10 noch wachsen.
 - **Die Taten bleiben erreichbar** (geübte Hand, zwölf Laufbahnen zu je 24 Nächten): Flinke Finger gelingt in der Mitte in Nacht 4 (2–6), Weihwasser in Nacht 5 (4–7). Ihre Ziele sind darum unverändert.
 - **Keine Zeitschranke** (vom Nutzer, 30.12.2026): Ein Fenster, das erst ab einer bestimmten Minute aufleuchtet, wäre schlechtes Spieldesign. Kommt die erste Evolution noch zu früh, braucht es einen anderen Weg.
 - **Beobachten:** Ob Evolutionen ohne die Linse als Bedingung zu früh oder zu oft kommen. Gemessen steht unten bei den Nächten vom 31.12.2026.
+
+### Nachglühen: Keine Wahl ist verloren
+
+Freigegeben und gebaut am 31.12.2026. Der Einwand des Nutzers: Bei uns führt jede Entscheidung zu einer Evolution. In Vampire Survivors bremsen Karten, die zu keiner führen. Das bauen wir nicht nach, wir machen eine Stärke daraus.
+
+- **Die Regel:** Von den Karten, die beim Aufstieg liegen bleiben, glüht die mit der höchsten Stufe nach. Nimmt man sie später, bringt sie zwei Stufen auf einmal. Es glüht immer nur eine: Glüht eine neue, erlischt die alte.
+- **Ab Stufe 5 glüht nichts mehr nach.** Die letzten Schritte zur Evolution zählen immer einzeln. Sonst wäre die glühende Karte fast immer die richtige.
+- **Der Preis:** Jeder Aufstieg kostet 34 statt 24 Glut mehr als der vorige, sonst würde alles leichter.
+- **Warum diese Fassung:** Gut 45 liefen durch ein Kartenmodell ohne Gegner, die besten durch ganze Nächte. In der einfachsten Fassung, in der alles Liegengelassene nachglüht, ist die glühende Karte im Modell in 96 % der Fälle die beste, hier in etwa der Hälfte.
+- **Gemessen im fertigen Spiel** (geübte Hand, alle zehn Taten, sechs Talente auf Rang 3, je 256 Nächte): Abwägen bringt in 29 % der Nächte zum Endgegner, „immer die glühende“ in 27 %, „immer die weiteste“ in 19 %, zufällig in 13 %. Die erste Evolution kommt beim Abwägen nach 6,5 Minuten, bei „immer die glühende“ nach 7,4. Vor dem Umbau kam die beste Spielweise auf 27 %, es ist also gleich schwer geblieben.
+- **Die ersten Nächte sind etwas leichter geworden** (geübte Hand, 96 Laufbahnen): Den Endgegner erreichen in Nacht 1 bis 4 jetzt 3, 10, 16 und 23 %, vorher 1, 7, 7 und 13 %. Mit 42 statt 34 Glut mehr je Aufstieg wäre es wie vorher (0, 4, 8, 11 %). Mit vollen Talenten sind alle vier Zauber in Minute 13 statt 16 reif. Entschieden wird das nach den nächsten gespielten Nächten.
+- **Noch offen:** Ein Weg, bei dem Abwägen klar gewinnt, fand sich nicht. Zwei gleich gute Wege, früh eine Evolution oder später mehrere, sind aber auch eine Wahl. Die Nachtberichte zeigen, wie oft der Nutzer die glühende nimmt.
+- **Vorbild:** In Puerto Rico sammelt jede Rolle, die keiner nimmt, eine Münze an.
 
 ### Am Anfang offen
 
@@ -146,18 +159,6 @@ Beide werden erst geplant, wenn Level 1 Spaß macht.
 - **Level 3, Schwarznacht:** der sechste Platz, Eispanzer und Sonnenuhr. Alles zusammen, dazu ein Wagnis wie der Fluch.
 - Jedes Level bekommt sein eigenes großes Fenster. Der Anfang von Level 2 ist nicht viel schwerer als das Ende von Level 1.
 - Danach ist Platz für weitere Level, wenn es neue Ideen gibt.
-
-## Idee: Nachglühen
-
-Gefällt dem Nutzer, vorgemerkt am 31.12.2026, noch nicht gebaut. Lässt man beim Aufstieg die Karte eines wachen Zaubers liegen, glüht sie nach: Beim nächsten Mal bringt sie zwei Stufen statt einer. Mehr als eine zusätzliche Stufe wird es nie.
-
-- **Wozu:** Bei uns führt jede Entscheidung zu einer Evolution (vom Nutzer). In Vampire Survivors bremsen Karten, die zu keiner führen. Wir wollen das nicht nachbauen, sondern eine Stärke daraus machen.
-- **Das Problem, gemessen:** Heute gibt es beim Aufstieg fast immer eine richtige Karte. Stärkt die geübte Hand immer den Zauber, der am weitesten ist, erreicht sie in 23 % der Nächte den Endgegner, bei zufälliger Wahl in 2 %, wenn sie alle gleichmäßig stärkt, nie (je 160 Nächte).
-- **Mit Nachglühen, gemessen:** immer der weiteste 8 %, zufällig 13 %, gleichmäßig 17 %, abwägen 25 %, immer die glühende 27 % (je 128 Nächte, Aufstiege kosten dabei das 1,7-Fache an Glut). In zwei von drei Auswahlen glüht ein anderer Zauber als der, der am weitesten ist.
-- **Bevorzugte Fassung** (Vorschlag, noch nicht bestätigt): Nach jedem Aufstieg glüht nur eine Karte nach, und zwar von den liegen gelassenen die mit der höchsten Stufe. Glüht eine neue, erlischt die alte. Ab Stufe 5 glüht kein Zauber mehr nach, die letzten Stufen bis zur Evolution zählen immer einzeln. Aufstiege kosten dann das 1,4-Fache an Glut.
-- **Warum diese:** Gut 45 Fassungen liefen durch ein Kartenmodell ohne Gegner, die besten durch ganze Nächte (geübte Hand, alle zehn Taten, sechs Talente auf Rang 3, je 128 bis 384 Nächte). In der Grundform ist die glühende Karte im Modell in 96 % der Fälle die beste, hier in etwa der Hälfte. In ganzen Nächten erreichen „immer die glühende“ (32 %) und „abwägen“ (31 %) den Endgegner gleich oft, „immer die weiteste“ seltener (25 %), zufällig kaum (9 %). Wer nur die glühende nimmt, hat aber die erste Evolution erst nach 8,2 statt 6,8 Minuten.
-- **Noch offen:** Ein Weg, bei dem Abwägen in ganzen Nächten klar gewinnt, fand sich nicht. Zwei gleich gute Wege, früh eine Evolution oder später mehrere, sind aber auch eine Wahl. Neue Zauber zählten beim Messen wie Stufe 3 bis 4. Neu mischen zählt nicht als Liegenlassen.
-- **Vorbild:** In Puerto Rico sammelt jede Rolle, die keiner nimmt, eine Münze an.
 
 ## Idee: Linsen schleifen
 
@@ -252,7 +253,7 @@ Entschieden vom Nutzer:
 Überlegt, aber **nicht beschlossen**, falls der Linse in der Progression eine Rolle fehlt:
 
 - **Linse mit Stufen je Zauber** (Idee des Nutzers): Ein Zauber hat weiter acht Kästchen, die letzten drei gehören der Linse. Heute hebt Stufe 6 bei allen zwölf Zaubern nur den Schaden. Sind alle voll, leuchtet das Fenster auf.
-  Linsen gäbe es dann auch beim Aufstieg. Eigene Stufen obendrauf gehen nicht auf: Zwei mehr je Zauber wären 39 Aufstiege, eine volle Nacht bringt rund 35.
+  Linsen gäbe es dann auch beim Aufstieg. Eigene Stufen obendrauf gehen nicht auf: Zwei mehr je Zauber wären 39 Aufstiege, eine volle Nacht brachte damals rund 35.
 - **Linse als Werkzeug:** Der Wächter trägt eine Rüstung aus Glas, die Zauber mit Linse schneller brechen. Im Nachbau 80 Sekunden mit drei Linsen, 159 ohne. Wirkt nur bei Wächtern.
 - **Linsen mit Stufen für alle Zauber zugleich:** Dann fehlt der Bezug zu einem bestimmten Zauber, und es liefe auf Rezepte hinaus.
 - **Das Leben aller Gegner gleichmäßiger steigen lassen:** Half kaum. Der Vampir hielte dann noch 205 Sekunden durch, und die Tode ballen sich weiter in Minute 15 und 16.
@@ -295,7 +296,7 @@ Gemessen mit den Taten, am 30.12.2026. Mit den Scherben davor waren es fast dies
 
 - **Die sechs aus Level 1, voll ausgebaut:** 2,2-mal so viel Schaden, und man hält etwa 2- bis 2,4-mal so viel aus. Eine Nacht dauert in der Mitte 18,8 statt 6,7 Minuten, den Endgegner erreichen 48 statt 0 %.
 - **Nur Überleben oder nur Schaden:** je etwa 15 Minuten, 10 und 15 % erreichen den Endgegner. Beides zusammen zählt weit mehr als jedes für sich.
-- **Alle außer Fluch:** 3,6- bis 6,3-mal so viel Schaden, 7- bis 12-mal so viel ausgehalten. Das ist für Level 2 und 3 viel und muss dort über härtere Gegner oder späteres Freischalten aufgefangen werden.
+- **Alle außer Fluch:** 3,6- bis 6,3-mal so viel Schaden, 7- bis 12-mal so viel ausgehalten. Damit gewinnt die geübte Hand 91 % der Nächte in Level 1 und 2 und 84 % in Level 3 (je 32 Nächte, alles offen). Das ist zu viel und muss gelöst sein, bevor Level 2 und 3 an die Reihe kommen.
 - **Zum Vergleich Vampire Survivors**, aus den Werten der Wikis selbst gerechnet: etwa 2,8-mal so viel Schaden am Anfang einer Runde, 1,7-mal am Ende, und knapp 2-mal so viel Überleben, mit dem Aufstehen 2,5- bis 3-mal.
 
 ## Zielwerte für Level 1

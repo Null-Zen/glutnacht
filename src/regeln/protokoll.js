@@ -53,8 +53,11 @@
     }
     if (S.zeit % (60 * N.SCHRITTE) === 0) zeile(P, S);
   }
-  // aus und wahl: woher die Karten kamen und welche es waren. i: gewählte Karte, -1 = gemischt
-  const karte = (P, stand, aus, wahl, i) => { const frei = N.freieTruhe({ aus, wahl }); dazu(P, 'k', [Math.round(stand.nacht.zeit / N.SCHRITTE), frei ? 'w' : aus[0], frei ? [wahl[i]] : wahl.slice(), frei ? 0 : i]); };
+  // aus und wahl: woher die Karten kamen und welche es waren. i: gewählte Karte, -1 = gemischt. glueht: der Zauber, der dabei nachglühte. Lag er bei einem Aufstieg dabei, steht am Ende, die wievielte Karte er war
+  const karte = (P, stand, aus, wahl, i, glueht) => {
+    const frei = N.freieTruhe({ aus, wahl }), g = aus === 'aufstieg' ? wahl.indexOf(glueht) : -1;
+    dazu(P, 'k', [Math.round(stand.nacht.zeit / N.SCHRITTE), frei ? 'w' : aus[0], frei ? [wahl[i]] : wahl.slice(), frei ? 0 : i].concat(g < 0 ? [] : g));
+  };
   // In der Nacht umgestellt. was: '' für „alles auf Standard“, sonst eine Seite oder ein Regler
   function regler(P, stand, was) {
     const w = Object.hasOwn(G.Regler.REGLER, was) ? was + '=' + G.Regler.wert(stand.regler, was) : (was || 'alles') + '=standard', t = sek(stand.nacht), l = P.e[P.e.length - 1];

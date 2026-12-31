@@ -74,6 +74,8 @@
     const n = Object.keys(S.raenge).length;
     if (n < 1 || n > Heldin.GRADE[S.grad].plaetze || !alle(S.raenge, (id, r) => kennt(ZAUBER, id) && Number.isInteger(r) && (S.evo[id] ? r === Zauber.HOECHSTRANG : r >= 1 && r <= Zauber.REIF))) return null;
     if (!alle(S.evo, (id, e) => wach(id) && evo(e) && EVOLUTIONEN[e].von === id) || !alle(S.linse, (id, l) => wach(id) && kennt(Linsen.LINSEN, l))) return null;
+    if (S.glueht === undefined) S.glueht = '';   // Nächte bis Fassung 144 kannten das Nachglühen nicht, sie gehen ohne weiter
+    if (S.glueht !== '' && !(kennt(ZAUBER, S.glueht) && !S.evo[S.glueht] && (S.raenge[S.glueht] || 0) < N.GLUEHT_BIS)) return null;
     if (!alle(S.stelle, (id, n) => kennt(ZAUBER, id) && Number.isFinite(n) && n >= 0 && n < 360)) return null;
     if (!(Number.isInteger(S.violett) && S.violett >= 0 && S.violett <= 1e6)) return null;
     const t = S.tat; if (!['geheilt', 'heil', 'ruhe', 'viele'].every(k => Number.isFinite(t[k]) && t[k] >= 0 && t[k] < 1e9) || !Array.isArray(t.schub) || !t.schub.length || t.schub.length > Fortschritt.SCHUB + 1 || !t.schub.every(n => Number.isInteger(n)) || !Array.isArray(t.getan) || !t.getan.every(id => kennt(Fortschritt.TATEN, id))) return null;

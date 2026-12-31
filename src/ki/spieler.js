@@ -47,13 +47,13 @@
     return l < 0.05 ? { x: 0, y: 0 } : { x: x / l, y: y / l };
   }
 
-  // Am Fenster entwickelt sie den Zauber mit dem höchsten Rang, in Truhen setzt sie zuerst dem eine Linse ein, der am weitesten ist und noch keine hat. Beim Aufstieg weckt sie früh und stärkt sonst am liebsten den Zauber, der schon weit ist. Bei Gleichstand wechselt sie je Nacht
+  // Am Fenster entwickelt sie den Zauber mit dem höchsten Rang, in Truhen setzt sie zuerst dem eine Linse ein, der am weitesten ist und noch keine hat. Beim Aufstieg weckt sie früh und stärkt sonst am liebsten den Zauber, der schon weit ist. Was nachglüht, zählt drei Stufen mehr. Bei Gleichstand wechselt sie je Nacht
   function karte(stand) {
     const S = stand.nacht, glatt = stand.profil.bilanz.naechte % S.wahl.length;
     let best = 0, bw = -1;
     S.wahl.forEach((id, i) => {
       const k = Nacht.karteLesen(id), r = S.raenge[k.von] || 0;
-      const w = { evo: 90 + r, linse: (S.linse[k.von] ? 5 : 40) + r, rang: r ? 10 + r : 14, gabe: 0 }[k.art] + (i === glatt ? 0.5 : 0);
+      const w = { evo: 90 + r, linse: (S.linse[k.von] ? 5 : 40) + r, rang: (r ? 10 + r : 14) + (S.glueht === id ? 3 : 0), gabe: 0 }[k.art] + (i === glatt ? 0.5 : 0);
       if (w > bw) { bw = w; best = i; }
     });
     return best;

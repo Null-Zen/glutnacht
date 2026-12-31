@@ -63,6 +63,7 @@ function bericht(l, voll) {
     if (n.regler) aus.push('  UMGESTELLT: ' + Regler.text(n.regler).join(', '));
     const wann = n.e.filter(e => e[1] === 'regler'); if (wann.length) aus.push('  In der Nacht umgestellt: ' + wann.map(e => min(e[0]) + ' ' + e[2]).join(', '));
     const evo = n.k.filter(k => k[1] === 'f' && k[3] >= 0); if (evo.length) aus.push('  Evolutionen: ' + evo.map(k => min(k[0]) + ' ' + k[2][k[3]]).join(', '));
+    const glut = n.k.filter(k => k[4] >= 0 && k[3] >= 0); if (glut.length) aus.push(`  Nachglühen: lag bei ${glut.length} von ${n.k.filter(k => k[1] === 'a' && k[3] >= 0).length} Aufstiegen dabei, ${glut.filter(k => k[3] === k[4]).length}-mal genommen`);
     aus.push('  Erlitten: ' + anteile(Object.fromEntries(Object.entries(s).map(([q, x]) => [q, x[1]]))), '  Zuletzt:  ' + letzte);
     aus.push(`  Schreine ${geholt} von ${sch}, liegen geblieben: Truhen ${n.liegt.truhe}, Fenster ${n.liegt.fenster} | getrunken: ${n.trank[0]} Tränke (${n.trank[1]} Leben) | gemischt ${n.k.filter(k => k[3] < 0).length}`);
     aus.push('  Talente:  ' + (Object.entries(n.tal).map(([t, r]) => t + ' ' + r).join(', ') || 'keine') + (n.fps ? `  |  Bilder ${n.fps[0]}/s, tiefst ${n.fps[1]} bei ${n.fps[2]} Gegnern` : ''));

@@ -244,8 +244,8 @@
     aufgeben() { N.aufgeben(A.stand); protokollieren(); A.blatt = null; A.ansicht = 'nacht'; oeffnen('ende'); speichern(); },
     karte(i) {
       const S = A.stand.nacht; if (performance.now() - oeffnung < 350 || !S.wahl) return;
-      const id = S.wahl[+i], neu = G.Zauber.EVOLUTIONEN[id], { wahl, aus } = S; if (!N.waehlen(A.stand, +i)) return; A.ziel = '';
-      if (A.protokoll) Pr.karte(A.protokoll, A.stand, aus, wahl, +i);
+      const id = S.wahl[+i], neu = G.Zauber.EVOLUTIONEN[id], { wahl, aus, glueht } = S; if (!N.waehlen(A.stand, +i)) return; A.ziel = '';
+      if (A.protokoll) Pr.karte(A.protokoll, A.stand, aus, wahl, +i, glueht);
       T.spielen(neu ? 'verwandlung' : 'karte');
       if (neu) {
         const e = A.fund = { a: 'entwickelt', element: neu.element, dauer: BLUETE, rest: BLUETE };
@@ -253,7 +253,7 @@
       } else if (S.phase === 'karten') oeffnen('karten'); else { A.fenster = null; letzte = performance.now(); zeigen(); }
       speichern();
     },
-    mischen() { const { wahl, aus } = A.stand.nacht || {}; if (N.mischen(A.stand)) { if (A.protokoll) Pr.karte(A.protokoll, A.stand, aus, wahl, -1); T.spielen('schrein'); oeffnen('karten'); speichern(); } },
+    mischen() { const { wahl, aus, glueht } = A.stand.nacht || {}; if (N.mischen(A.stand)) { if (A.protokoll) Pr.karte(A.protokoll, A.stand, aus, wahl, -1, glueht); T.spielen('schrein'); oeffnen('karten'); speichern(); } },
     zu() { A.blatt = null; speichern(); zeigen(); },   // speichern, damit ein gelesener Hinweis nicht wiederkommt
     frage(was) { T.spielen('tippen'); A.blatt = { was }; zeigen(); },
     zauber(id) { T.spielen('tippen'); if (G.Linsen.LINSEN[id]) A.linse = id; else A.zauber = id; zeigen(); },
