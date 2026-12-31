@@ -222,6 +222,21 @@ Gespielt mit Fassung 1.0.125, 12:39, 7:23, 9:44 und 15:48 Minuten. Er hat schon 
 - **Taten:** Genau das Richtige. Sie brauchen nur Feinabstimmung, teilweise kamen viele auf einmal.
 - **Abwechslung** hat ihm noch nicht gefehlt, er kam aber auch schnell durch. Bei den nächsten Nächten weiter beobachten.
 
+### Nächte 1 bis 3 nach dem Neubeginn, 31.12.2026
+
+Gespielt mit Fassung 1.0.129 und 1.0.130, 8:07, 8:47 und 18:55 Minuten. Anmerkungen des Nutzers:
+
+- **Spielgefühl** ist schon besser, man freut sich auf eine Evolution. Die erste kam in Nacht 3 bei 10:55, die zweite bei 18:48.
+- **Linse als Bedingung der Evolution:** So nicht zielführend. Vor allem stört ihn, dass sie im luftleeren Raum steht, ohne Grund in der Welt. Die Flutwelle war um 11:24 auf Stufe 8, das nächste Fenster leuchtete erst um 14:57.
+- **Der zweite Wächter** (Vampir, ab 15:16) fühlte sich an wie ein Schwamm. Er hielt 212 Sekunden durch und traf nur zweimal. Von 14:57 bis 18:12 gab es keinen Aufstieg. Eine Wand ist gut, sie soll sich aber weicher anfühlen.
+- **Taten:** zwei je Nacht. Mit den gestreckten Zielen von unten wären es 2, 0 und 3 gewesen.
+
+Vorschläge dazu, **noch nicht freigegeben und nicht gebaut**:
+
+- Das Fenster leuchtet schon ab Stufe 8 auf. Fällt der Wächter, bleibt eine seiner Scherben übrig und wird zur Linse, falls dem Zauber eine fehlt. Das Licht des Fensters fällt durch sie auf die Zauberin.
+- Wie zäh ein Wächter höchstens ist, hängt daran, der wievielte er ist (wie in Minute 8,5, 11, 13,5 und 16). Der Vampir hielte nachgestellt 73 statt 226 Sekunden durch, ganze Nächte bleiben gleich schwer (acht Laufbahnen zu je zehn Nächten).
+- Verworfen: das Leben aller Gegner gleichmäßiger steigen zu lassen. Der Vampir hielte dann noch 205 Sekunden durch, und in den Nächten der Test-KI ballen sich die Tode weiter in Minute 15 und 16.
+
 ### Vorgemerkt: Ziele der Taten strecken
 
 Vorschlag, vom Nutzer zurückgestellt (30.12.2026): „Behalten wir im Hinterkopf, erinner mich daran.“ Also bei der nächsten Auswertung wieder ansprechen.
