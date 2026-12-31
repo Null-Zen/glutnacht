@@ -142,6 +142,17 @@ for (const groesse of [IPHONE, { width: 375, height: 667 }]) test(`Darstellung b
   } finally { await s.ende(); }
 });
 
+test('Nachglühen: Das Symbol oben links glimmt, solange der Zauber nachglüht, und die Karte sagt es', async () => {
+  const st = G.Stand.neu(4), S = G.Nacht.neu(st, 9, 'feuerball'); Object.assign(S.raenge, { feuerball: 3, flutwelle: 2, sonnenrad: 4 }); S.glueht = 'flutwelle'; const s = await starten({ stand: G.Stand.schreiben(st) });
+  try {
+    await s.tippen('[data-tat=fortsetzen]'); const glimmt = l => s.p.waitForFunction(l => [...document.querySelectorAll('#h-zauber span')].map(e => e.classList.contains('glueht') ? 1 : 0).join('') === l, l, { timeout: 5000 });
+    await glimmt('0100'); assert.equal(await s.lesen(() => getComputedStyle(document.querySelector('#h-zauber .glueht img')).borderRadius), '50%', 'rund, kein Kasten');
+    await s.p.evaluate(() => { const A = Glutnacht.App.A, n = A.stand.nacht; n.offen = 1; Glutnacht.Karten.aufstiegLegen(A.stand); n.wahl = ['feuerball', 'flutwelle', 'sonnenrad']; }); await s.p.waitForSelector('.karte.glueht');
+    assert.match(await s.p.textContent('.karte.glueht'), /Flutwelle.*Stufe 2 → 4.*Glüht nach: zwei Stufen auf einmal/s); assert.equal(await s.p.locator('.karte.glueht').count(), 1);
+    await s.p.waitForTimeout(700); await s.tippen('.karte.glueht'); await glimmt('0010'); assert.equal(await s.lesen(() => Glutnacht.App.A.stand.nacht.raenge.flutwelle), 4); assert.deepEqual(s.fehler, []);
+  } finally { await s.ende(); }
+});
+
 test('Erntelinse: Der Ring um den Zauber bleibt rund, leer, halb und voll', async () => {
   const st = G.Stand.neu(4), S = G.Nacht.neu(st, 9, 'feuerball'); S.linse.feuerball = 'erntelinse'; const s = await starten({ stand: G.Stand.schreiben(st) });
   try {

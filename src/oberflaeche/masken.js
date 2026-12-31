@@ -212,7 +212,7 @@
       <h3>Sechs Elemente</h3><ul class="arten">${Object.keys(ELEMENTE).map(e => m(LISTE.find(id => ZAUBER[id].element === e), `<b>${ELEMENTE[e].name}.</b> ${ELEMENTE[e].merkmal}`)).join('')}</ul>
       <h3>Aufstieg</h3><p>Besiegte Gegner lassen Glut fallen. Ist der Balken oben voll, steigst du auf und wählst eine von drei Karten: Sie weckt einen neuen Zauber oder hebt einen wachen um eine Stufe. Jede Stufe bringt etwas anderes, die Karte zeigt, was sich ändert.</p>
       <p>Ein Zauber geht bis Stufe ${REIF}. Danach hilft ihm nur noch eine Evolution. Was ihm dafür fehlt, steht unten auf seinen Karten.</p><p>Oben links siehst du deine wachen Zauber. Die ${wort(REIF)} Kästchen darunter zeigen die Stufe. Nach der Evolution wird daraus ein goldener Streifen. Gestrichelte Kreise sind freie Plätze.</p><p>Gibt es nichts mehr zu stärken, bringt der Aufstieg Heilung, Gold oder einen Sog.</p>
-      <h3>Nachglühen</h3><p>Von den Karten, die du beim Aufstieg liegen lässt, glüht die mit der höchsten Stufe nach. Nimmst du sie später, bringt sie zwei Stufen auf einmal. Es glüht immer nur eine: Glüht eine neue, erlischt die alte. Ab Stufe ${N.GLUEHT_BIS} glüht kein Zauber mehr nach. Neu mischen zählt nicht als Liegenlassen.</p>
+      <h3>Nachglühen</h3><p>Von den Karten, die du beim Aufstieg liegen lässt, glüht die mit der höchsten Stufe nach. Nimmst du sie später, bringt sie zwei Stufen auf einmal. Solange glimmt das Symbol des Zaubers oben links. Es glüht immer nur eine: Glüht eine neue, erlischt die alte. Ab Stufe ${N.GLUEHT_BIS} glüht kein Zauber mehr nach. Neu mischen zählt nicht als Liegenlassen.</p>
       <h3>Zerbrochene Fenster</h3><p>Hat ein Zauber Stufe ${REIF} erreicht, leuchtet in der Ferne ein zerbrochenes Fenster auf. Kommst du näher, erwacht der Wächter des Fensters. Er verfolgt dich, bis einer von euch fällt. Solange er wach ist, kommen nur halb so viele neue Gegner nach.</p>
       <p>Besiegst du ihn, setzt sich das Fenster zusammen, und der Zauber entwickelt sich. Wozu, wählst du. Jeder hat zwei Evolutionen, in einer Nacht geht nur eine davon. Sie ist sofort ganz da und hat keine Stufen mehr. Welche du schon entdeckt hast, zeigt das Zauberbuch.</p>
       <p>Das Fenster wartet, bis du kommst. Läufst du sehr weit fort, leuchtet es anderswo wieder auf. Es gibt immer nur eines zugleich. Sind zwei Zauber so weit, wählst du am ersten, welcher sich entwickelt, danach leuchtet das nächste auf.</p>
@@ -337,10 +337,10 @@
   // ein Fenster. Nach der Evolution wird daraus ein goldener Streifen. Wird in jedem Bild gefragt und darum gemerkt, bis sich etwas ändert
   let gemerkt = '', leistenbild = '';
   function leiste(S) {
-    const plaetze = N.plaetze(S), da = Object.keys(S.raenge), voll = id => { const w = S.W.zauber[id]; return w && w.ernte ? Math.round((S.ladung[id] || 0) / Ln.ERNTE.zahl * 100) : -1; }, was = plaetze + da.map(id => N.form(S, id) + S.raenge[id] + ':' + voll(id)).join(); if (was === gemerkt) return leistenbild; gemerkt = was;
+    const plaetze = N.plaetze(S), da = Object.keys(S.raenge), voll = id => { const w = S.W.zauber[id]; return w && w.ernte ? Math.round((S.ladung[id] || 0) / Ln.ERNTE.zahl * 100) : -1; }, was = plaetze + S.glueht + da.map(id => N.form(S, id) + S.raenge[id] + ':' + voll(id)).join(); if (was === gemerkt) return leistenbild; gemerkt = was;
     return leistenbild = Array.from({ length: Math.max(plaetze, da.length) }, (_, i) => {
       const id = da[i]; if (!id) return '<span class="frei"></span>'; const evo = S.evo[id], n = Math.min(REIF, S.raenge[id]), v = voll(id);
-      return `<span class="${evo ? 'evo' : n >= REIF ? 'reif' : ''}">${medaillon(N.form(S, id), 38)}${v < 0 ? '' : `<b class="ernte${v === 100 ? ' satt' : ''}" style="--v:${v}%"></b>`}<i>${'<u class="an"></u>'.repeat(n)}${'<u></u>'.repeat(REIF - n)}</i></span>`;
+      return `<span class="${evo ? 'evo' : n >= REIF ? 'reif' : S.glueht === id ? 'glueht' : ''}">${medaillon(N.form(S, id), 38)}${v < 0 ? '' : `<b class="ernte${v === 100 ? ' satt' : ''}" style="--v:${v}%"></b>`}<i>${'<u class="an"></u>'.repeat(n)}${'<u></u>'.repeat(REIF - n)}</i></span>`;
     }).join('');
   }
 

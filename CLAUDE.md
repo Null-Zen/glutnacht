@@ -129,7 +129,7 @@
 - **Nachglühen (vom Nutzer, 31.12.2026)** (`nachgluehen` in `src/regeln/karten.js`): Von den Karten, die beim Aufstieg liegen bleiben, glüht die mit der höchsten Stufe nach, bei Gleichstand die obere. Nimmt man sie später, bringt sie zwei Stufen auf einmal, nie mehr.
   - Es glüht immer nur eine. Glüht eine neue, erlischt die alte. Ab Stufe 5 (`GLUEHT_BIS`) glüht kein Zauber mehr nach, die letzten Schritte zur Evolution zählen einzeln. Neu mischen zählt nicht als Liegenlassen.
   - **Wozu:** Bei uns führt jede Karte zu einer Evolution. Statt mit verschwendeten Karten zu bremsen wie Vampire Survivors, arbeitet die abgelehnte Karte für einen weiter, und jeder Aufstieg kostet dafür mehr.
-  - Die Karte trägt einen weichen warmen Schein ohne harte Kante und sagt „Glüht nach: zwei Stufen auf einmal“. Der Nachtbericht zählt mit, wie oft die glühende dabeilag und genommen wurde.
+  - Die Karte trägt einen weichen warmen Schein ohne harte Kante und sagt „Glüht nach: zwei Stufen auf einmal“. Solange glimmt das Symbol des Zaubers oben links (vom Nutzer), ein schlafender Zauber hat dort noch keines. Das Glimmen steht still, das spart Rechenarbeit. Der Nachtbericht zählt mit, wie oft die glühende dabeilag und genommen wurde.
 - **Eine Nacht** dauert in jedem Level 20 Minuten (vom Nutzer), dann kommt der Endgegner (`src/regeln/regie.js`). Der ganze Plan mit seinen Gründen steht in `PROGRESSION.md`.
   - Fünf deutlich verschiedene Phasen (`PHASEN`) ab Minute 0, 2, 5, 9 und 14: Stille, Jagd, Gedränge, Dornen, letzte Stunde. Jede bringt genau eine neue Gegnerart und dauert länger als die vorige.
     Mit jeder Phase wird es kurz leerer, dann voller als zuvor (`DICHTE`). Eine Glocke und anderes Licht zeigen den Wechsel, kein Text, keine Pause.

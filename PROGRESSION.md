@@ -296,8 +296,18 @@ Gemessen mit den Taten, am 30.12.2026. Mit den Scherben davor waren es fast dies
 
 - **Die sechs aus Level 1, voll ausgebaut:** 2,2-mal so viel Schaden, und man hält etwa 2- bis 2,4-mal so viel aus. Eine Nacht dauert in der Mitte 18,8 statt 6,7 Minuten, den Endgegner erreichen 48 statt 0 %.
 - **Nur Überleben oder nur Schaden:** je etwa 15 Minuten, 10 und 15 % erreichen den Endgegner. Beides zusammen zählt weit mehr als jedes für sich.
-- **Alle außer Fluch:** 3,6- bis 6,3-mal so viel Schaden, 7- bis 12-mal so viel ausgehalten. Damit gewinnt die geübte Hand 91 % der Nächte in Level 1 und 2 und 84 % in Level 3 (je 32 Nächte, alles offen). Das ist zu viel und muss gelöst sein, bevor Level 2 und 3 an die Reihe kommen.
+- **Alle außer Fluch:** 3,6- bis 6,3-mal so viel Schaden, 7- bis 12-mal so viel ausgehalten. Damit gewinnt die geübte Hand 91 % der Nächte in Level 1 und 2 und 84 % in Level 3 (je 32 Nächte, alles offen). Das ist zu viel, siehe „Vorgemerkt: Talente umbauen“.
 - **Zum Vergleich Vampire Survivors**, aus den Werten der Wikis selbst gerechnet: etwa 2,8-mal so viel Schaden am Anfang einer Runde, 1,7-mal am Ende, und knapp 2-mal so viel Überleben, mit dem Aufstehen 2,5- bis 3-mal.
+
+### Vorgemerkt: Talente umbauen
+
+Vom Nutzer am 31.12.2026: Die Talente scheinen ihm später zu stark zu werden, an ihrem Umbau muss noch gefeilt werden. Wie, ist noch nicht beschlossen. Fällig ist es, bevor Level 2 an die Reihe kommt.
+
+- **Die sechs aus Level 1 passen**, solange die Gegner dort auf sie abgestimmt sind.
+- **Die Gegner halten später nicht mit:** In Level 3 haben sie 2,35-mal so viel Leben und machen 1,85-mal so viel Schaden wie in Level 1. Alle Talente zusammen bringen gegenüber den sechs 1,6- bis 2,9-mal so viel Schaden, und man hält 3,5- bis 5-mal so viel aus.
+- **Am meisten machen aus** (gemessen, jedes für sich): Wiederkehr 2,4- bis 3,4-mal so viel ausgehalten, Schutzschleier im Gedränge bis 1,9-mal, Volle Hände früh 2-mal so viel Schaden und spät 1,25-mal, Weiter Kreis 1,2- bis 1,3-mal.
+- **Wege, die zur Wahl stehen:** diese Talente abschwächen, sie später freischalten oder die Gegner in Level 2 und 3 härter machen.
+- **Danach nachmessen:** Volle Talente in Level 3 dürfen es nicht leichter machen als Level 1 mit seinen sechs.
 
 ## Zielwerte für Level 1
 
@@ -311,7 +321,7 @@ Gemessen mit den Taten, am 30.12.2026. Mit den Scherben davor waren es fast dies
 1. Level 1 spielen. Danach wird genau eingemessen, denn wie stark ein Zauber ist, hängt von den Gegnern, den Plätzen und dem Tempo ab. Es spielt auch jemand, der Glutnacht noch nicht kennt, ohne Erklärung. Wo er stockt,
    muss das Spiel besser werden, nicht er.
 2. Prüfen, ob Level 1 abwechslungsreich genug ist (Hinweis des Nutzers): Andere Spiele haben am Anfang mehr zu entdecken, oft auch mehrere Figuren. Fehlt etwas, kommen neue Mechaniken dazu, Level 1 muss nicht mit dem heutigen Material auskommen.
-3. Erst wenn Level 1 für sich allein ein gutes Spiel ist, folgen Level 2 und 3. Neue Ideen werden bis dahin gesammelt, nicht gebaut.
+3. Erst wenn Level 1 für sich allein ein gutes Spiel ist, folgen Level 2 und 3. Vorher werden die Talente umgebaut (siehe „Vorgemerkt: Talente umbauen“). Neue Ideen werden bis dahin gesammelt, nicht gebaut.
 
 ## Lehren aus drei Spielen mit 20 Minuten
 
