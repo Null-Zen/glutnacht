@@ -169,8 +169,8 @@
       const sog = offenerStrudel(S, id); if (sog) { const m = nachbarn(sog.x, sog.y, sog.r, 99, []).sort((a, b) => b.leben - a.leben)[0]; if (m) l[0] = m; }
       for (let i = 0; i < w.anzahl; i++) dazu(S, 'keil', id, { nr: l[i % l.length].nr, warte: i * 0.13 });
     },
-    donnerschritt(S, w, id) {   // zwei Spuren teilen sich eine Diagonale, vier gehen in alle Ecken. Eine fünfte läuft hinterher
-      [0, 2, 1, 3, 0].slice(0, w.anzahl).forEach((v, i) => { const r = diagonale(S, id) + v * KREIS / 4; for (let k = 0; k < w.schritte; k++) { const d = 50 + k * w.radius * 1.2, a = r + (k % 2 ? 0.1 : -0.1); dazu(S, 'schritt', id, { x: S.x + Math.cos(a) * d, y: S.y + Math.sin(a) * d, warte: 0.02 + k * 0.11 + (i > 3 ? 0.5 : 0), nummer: k }); } });
+    donnerschritt(S, w, id) {   // zwei Spuren teilen sich eine Diagonale, vier gehen in alle Ecken. Eine fünfte läuft hinterher. Der erste Schlag liegt so weit außen, dass die vier Sterne einzeln stehen und die Zauberin frei bleibt
+      [0, 2, 1, 3, 0].slice(0, w.anzahl).forEach((v, i) => { const r = diagonale(S, id) + v * KREIS / 4; for (let k = 0; k < w.schritte; k++) { const d = 80 + k * w.radius * 1.2, a = r + (k % 2 ? 0.1 : -0.1); dazu(S, 'schritt', id, { x: S.x + Math.cos(a) * d, y: S.y + Math.sin(a) * d, warte: 0.02 + k * 0.11 + (i > 3 ? 0.5 : 0), nummer: k }); } });
     },
     gewitterwolke(S, w, id) {
       const l = luecke(S, 'wolke', w.anzahl); for (let i = 0; i < w.anzahl; i++) kreisen(S, dazu(S, 'wolke', id, { ab: l + i / w.anzahl * KREIS, rest: w.dauer, dauer: w.dauer }), true);
