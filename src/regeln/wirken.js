@@ -24,7 +24,7 @@
   // Donnerschritt: Jeder Einsatz geht auf die nächste Diagonale im Uhrzeigersinn, zuerst nach rechts oben
   const diagonale = (S, id) => ((S.folge[id] || 0) % 4 * 2 - 1) * KREIS / 8;
   // Wohin der Donnerschritt, die Sonnenuhr und ihre Evolutionen als Nächstes gehen
-  const schritt = w => w.turm ? sprung(strahlen(w)) : STUNDE, richtung = (S, w, id) => w.schritte ? diagonale(S, id) : ab(stelle(S, id, schritt(w)));
+  const schritt = w => w.turm ? sprung(strahlen(w)) : STUNDE, richtung = (S, w, id) => w.form === 'klingensturm' ? Math.atan2(S.ly, S.lx) : w.schritte ? diagonale(S, id) : ab(stelle(S, id, schritt(w)));
   const bisZumRand = r => Math.min(SICHT_X / Math.max(0.01, Math.abs(Math.cos(r))), SICHT_Y / Math.max(0.01, Math.abs(Math.sin(r)))) + 45;
   const kegel = (w, weit) => w.radius * (0.4 + 0.6 * Math.max(0, weit) / SICHT_X);   // halbe Breite: schmal an der Lampe, am seitlichen Bildrand so breit wie der Umkreis
   const zeiger = (S, tempo) => S.zeit * DT * tempo;
@@ -34,7 +34,7 @@
   const VORHANG = { ab: 250, tempo: 115, tief: 62 };      // Polarlicht: so weit hinter ihr beginnt es, Tempo, halbe Tiefe
   const SCHWUNG = 20;                                     // Geisterklinge: so viele Grad schwingt sie je Schritt, ein weiterer Bogen dauert also länger
   const SPIRALE = { ab: 40, hinaus: 66, tempo: 155 };     // Feuersturm: so weit weg beginnt ein Wirbel, so schnell zieht er hinaus, sein ganzes Tempo
-  const SCHWERT = { tempo: 520, faecher: 0.17 };          // Klingensturm: Tempo, Winkel zwischen zwei Schwertern
+  const SCHWERT = { tempo: 520, breit: 102, reihen: 3 };  // Klingensturm: Tempo, so breit ist das Band, so viele Reihen hat ein Einsatz
   // Kaleidoskop: je Muster drei Kränze aus Rauten, [Abstand, um wie viel versetzt, dazu gedreht um den Winkel, liegt sie quer, wie groß], Abstand und Versatz gemessen am Umkreis und an der Lücke.
   // Der Reihe nach: versetzt, Blüte im Kranz (vom Nutzer: Blätter, außen dazwischen Paare, deren Spitzen sich berühren), Spirale, Gabeln. SCHERBE: Größe einer jeden, nach außen wachsen sie ein wenig
   const MUSTER = [[[0.485, 0], [0.68, 0.5], [0.87, 0]], [[0.58, 0, 0, 0, 1.1], [0.85, 0.5, -0.188, 1, 1.05], [0.85, 0.5, 0.188, 1, 1.05]], [[0.485, 0], [0.68, 0.25], [0.87, 0.5]], [[0.485, 0], [0.86, 0.18], [0.86, -0.18]]], SCHERBE = 0.14;
@@ -52,6 +52,8 @@
     p.ax = p.x; p.ay = p.y; S.wirkungen.push(p);
     return p;
   };
+  // Ein Schwert des Klingensturms, bevor es losfliegt: an seinem Platz im Band, quer zur Richtung, in die sie gerade läuft oder zuletzt lief
+  function ausrichten(S, p) { p.vx = S.lx * SCHWERT.tempo; p.vy = S.ly * SCHWERT.tempo; p.ax = p.x = S.x - S.ly * p.quer; p.ay = p.y = S.y + S.lx * p.quer; }
   // Trifft alle im Umkreis und sagt, wie viele es waren
   const flaeche = (S, x, y, r, id, w, ev, mehr) => { let n = 0; imKreis(x, y, r, e => { n++; treffen(S, e, id, w, ev, mehr); }); return n; };
   // Darf die Wirkung p den Gegner e jetzt treffen? Wenn ja, ist er danach für sie gesperrt. p.bis: bis zu welchem Zeitschritt, je Gegner
@@ -235,14 +237,13 @@
       ev.push({ a: 'strahl' });
     },
     // ---------- Klinge ----------
-    geisterklinge(S, w, id) {   // Nur waagerecht (vom Nutzer): Der allererste Hieb geht zu der Seite, zu der sie schaut, danach fest im Wechsel, die zweite Klinge gegenüber. Auf Stufe 5 schließt sich der Kreis. Weitere durch Volle Hände schlagen nach oben und unten
-      if (S.stelle[id] == null) S.stelle[id] = S.blick < 0 ? 270 : 90;
-      const n = Math.round(w.bogen / SCHWUNG), dauer = n * DT, rechts = S.stelle[id] < 180, a = rechts ? 0 : Math.PI; if (w.anzahl === 1) S.stelle[id] = rechts ? 270 : 90;
+    geisterklinge(S, w, id) {   // Nur waagerecht (vom Nutzer): Der erste Hieb geht immer zu der Seite, zu der sie schaut, die zweite Klinge danach gegenüber. Auf Stufe 5 schließt sich der Kreis. Weitere durch Volle Hände schlagen nach oben und unten
+      const n = Math.round(w.bogen / SCHWUNG), dauer = n * DT, a = S.blick < 0 ? Math.PI : 0;
       for (let i = 0; i < w.anzahl; i++) dazu(S, 'hieb', id, { w: [a, a + Math.PI, -Math.PI / 2, Math.PI / 2][i % 4], seite: 1, warte: i * Math.ceil(n / 2) * DT, rest: dauer, dauer, los: false });
     },
-    klingensturm(S, w, id, ev) {
-      const z = offenerStrudel(S, id) || naechste(S, 1, 420)[0]; if (!z) return false;
-      for (let i = 0; i < w.anzahl; i++) { const k = i - (w.anzahl - 1) / 2, r = zu(S, z) + k * SCHWERT.faecher; dazu(S, 'schwert', id, { vx: Math.cos(r) * SCHWERT.tempo, vy: Math.sin(r) * SCHWERT.tempo, rest: w.dauer, dauer: w.dauer, traf: [], mit: true, warte: Math.abs(k) * 0.035 }); }
+    klingensturm(S, w, id, ev) {   // Als Einziger dorthin, wohin sie läuft (vom Nutzer): ein Band aus drei Reihen gleichmäßig über den Cooldown. Eine Reihe steht auf Lücke, wenn die Anzahl nicht aufgeht
+      const n = SCHWERT.reihen, je = Math.floor(w.anzahl / n), uebrig = w.anzahl % n, reihe = k => je + (uebrig === 1 ? k === 1 : uebrig === 2 && k !== 1), abstand = SCHWERT.breit / Math.max(1, Math.max(reihe(0), reihe(1)) - 1);
+      for (let k = 0; k < n; k++) for (let i = 0; i < reihe(k); i++) ausrichten(S, dazu(S, 'schwert', id, { quer: (i - (reihe(k) - 1) / 2) * abstand, rest: w.dauer, dauer: w.dauer, traf: [], mit: true, warte: k * w.takt / n }));
       ev.push({ a: 'hieb' });
     },
     klingenmuehle(S, w, id, ev) {
@@ -541,7 +542,7 @@
     for (let i = 0; i < n; i++) {
       const p = S.wirkungen[i], w = werteVon(S, p);
       if (!w) { p.rest = 0; continue; }
-      if (p.warte > 0) { p.warte -= DT; if (p.mit || p.zx != null) { p.x = S.x; p.y = S.y; } p.ax = p.x; p.ay = p.y; continue; }
+      if (p.warte > 0) { p.warte -= DT; if (p.mit || p.zx != null) { p.x = S.x; p.y = S.y; if (p.quer != null) ausrichten(S, p); } p.ax = p.x; p.ay = p.y; continue; }
       p.ax = p.x; p.ay = p.y; if (p.w != null) p.aw = p.w;
       p.rest -= DT; p.t += DT; LAUF[p.art](S, p, w, ev);
     }

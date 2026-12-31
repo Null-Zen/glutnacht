@@ -367,8 +367,9 @@ test('Leuchtfeuer: Wie an einem Leuchtturm stehen sich immer zwei Lichtkegel geg
 test('Flutwelle: schwemmt Gegner fort', () => { const s = feld('flutwelle', { gegner: [[90, 0, leicht]] }); lauf(s, 1.5); assert.ok(s.nacht.gegner[0].x > 200, 'weit weg: ' + s.nacht.gegner[0].x); });
 // Je Einsatz die Richtungen in Achteln: 0 rechts, 2 unten, 4 links, 6 oben
 const wohin = (form, rang, art, weg, wie = {}, zahl = 6) => { const s = feld(form, { rang, gegner: [[2000, 0]], talente: wie.talente }), S = s.nacht, da = new Set(), l = []; S.takt[Zb.grundzauber(form)] = 0.3; Object.assign(S, wie.nacht); for (let i = 0; i < 30 * 40 && l.length < zahl; i++) { S.leben = S.W.leben; N.schritt(s, weg(i)); const neu = S.wirkungen.filter(p => p.art === art && p.los !== false && !da.has(p)); if (neu.length) l.push(neu.map(p => { da.add(p); return (Math.round((p.vx == null ? p.w : Math.atan2(p.vy, p.vx)) / (Math.PI / 4)) + 16) % 8; }).join()); } return l; };
-test('Wohin die Zauberin läuft, ändert bei keinem Zauber die Richtung, auch nicht mit der Strudellinse. Nur der allererste Hieb der Geisterklinge geht zu der Seite, zu der sie schaut', () => {
-  for (const form of ALLE.filter(f => Zb.FORMEN[f].art !== 'sucht')) for (const linse of [undefined, 'strudellinse']) for (const rang of Zb.FORMEN[form].von ? [Zb.HOECHSTRANG] : [1, 3, 5, 8]) {
+test('Wohin die Zauberin läuft, ändert bei keinem Zauber die Richtung, auch nicht mit der Strudellinse. Nur der Klingensturm folgt ihr, und die Geisterklinge schlägt zuerst zu der Seite, zu der sie schaut', () => {
+  assert.deepEqual(ALLE.filter(f => Zb.FORMEN[f].wohin), ['klingensturm'], 'die einzige Ausnahme');
+  for (const form of ALLE.filter(f => Zb.FORMEN[f].art !== 'sucht' && f !== 'klingensturm')) for (const linse of [undefined, 'strudellinse']) for (const rang of Zb.FORMEN[form].von ? [Zb.HOECHSTRANG] : [1, 3, 5, 8]) {
     // Sie läuft kurz, bleibt dann stehen, wo sie begann, und zaubert von dort. Nur ihre letzte Richtung ist eine andere
     const bild = weg => { const s = feld(form, { rang, linse, gegner: [[2000, 0]] }), S = s.nacht, l = []; Object.assign(S, { lx: weg[0], ly: weg[1] }); lauf(s, 6, Q => l.push(Q.wirkungen.map(p => [p.art, p.x.toFixed(2), p.y.toFixed(2), (p.w || 0).toFixed(3)].join(' ')).join())); return l.join('|'); };
     const erst = bild([1, 0]); for (const weg of [[0, -1], [-1, 0], [0.6, 0.8]]) assert.ok(bild(weg) === erst, `${form} ${rang} ${linse || ''} ${weg}`);
@@ -384,10 +385,20 @@ test('Wogen: Zwei gehen im Wechsel nach rechts und links, dann nach unten und ob
   // Die Zange der Sturmflut steht zuerst neben ihr, dann über und unter ihr
   const s = feld('sturmflut', { gegner: [[2000, 0]] }), da = new Set(), l = []; lauf(s, 6, S => { for (const p of S.wirkungen) if (p.art === 'flut' && p.schluss && !da.has(p)) { da.add(p); l.push(Math.abs(p.vy) > Math.abs(p.vx) ? 'seitlich' : 'oben und unten'); } }); assert.deepEqual(l.slice(0, 4), ['seitlich', 'seitlich', 'oben und unten', 'oben und unten']);
 });
-test('Geisterklinge: schlägt auf Stufe 1 fest im Wechsel rechts und links, ab Stufe 2 zu beiden Seiten. Nur der allererste Hieb richtet sich nach ihr', () => {
-  for (const [blick, erst, dann] of [[1, '0', '4'], [-1, '4', '0']]) for (const weg of [() => ruhe, () => ({ x: 0, y: 1 }), () => ({ x: 0, y: -1 })]) for (const rang of [1, 2, 3, 5, 8]) assert.deepEqual(wohin('geisterklinge', rang, 'hieb', weg, { nacht: { blick } }), [erst, dann, erst, dann, erst, dann], `${blick} ${rang}`);
-  // Danach darf sie laufen, wohin sie will. Eine neue Stufe ändert nichts daran
-  assert.deepEqual(wohin('geisterklinge', 1, 'hieb', i => ({ x: i < 15 ? -1 : 1, y: 0 })), ['4', '0', '4', '0', '4', '0']); assert.deepEqual(wohin('geisterklinge', 5, 'hieb', () => ruhe, { talente: { geschosse: 1 } }, 3), ['0', '4', '6'], 'eine dritte nach oben');
+test('Geisterklinge: Der erste Hieb geht immer zu der Seite, zu der sie schaut, ab Stufe 2 folgt die Gegenseite', () => {
+  for (const [blick, erst, dann] of [[1, '0', '4'], [-1, '4', '0']]) for (const weg of [() => ruhe, () => ({ x: 0, y: 1 }), () => ({ x: 0, y: -1 })]) for (const rang of [1, 2, 3, 5, 8]) assert.deepEqual(wohin('geisterklinge', rang, 'hieb', weg, { nacht: { blick } }), rang === 1 ? [erst, erst, erst, erst, erst, erst] : [erst, dann, erst, dann, erst, dann], `${blick} ${rang}`);
+  // Dreht sie sich um, dreht sich der nächste Hieb mit. Senkrecht laufen ändert nichts
+  assert.deepEqual(wohin('geisterklinge', 1, 'hieb', i => ({ x: i < 15 ? -1 : i < 60 ? 1 : 0, y: i < 60 ? 0 : 1 })), ['4', '0', '0', '0', '0', '0']); assert.deepEqual(wohin('geisterklinge', 5, 'hieb', () => ruhe, { talente: { geschosse: 1 } }, 3), ['0', '4', '6'], 'eine dritte nach oben');
+});
+test('Klingensturm: Ein breites Band aus drei Reihen fliegt dorthin, wohin sie läuft. Steht sie, gilt die letzte Richtung, und jede neue Reihe folgt ihr', () => {
+  for (const geschosse of [0, 1, 2]) {
+    const s = feld('klingensturm', { talente: geschosse ? { geschosse } : {}, gegner: [[2000, 0]] }), S = s.nacht, n = werte(s).anzahl, da = new Set(), reihen = []; const los = weg => { N.schritt(s, weg); const neu = S.wirkungen.filter(p => p.art === 'schwert' && p.warte <= 0 && p.rest < p.dauer && !da.has(p)); neu.forEach(p => da.add(p)); if (neu.length) reihen.push(neu); };
+    for (const w of [0, 1.1, 2.6, -1.9]) {   // antippen, dann stehen: Alles, was danach losfliegt, geht dorthin
+      const weg = { x: Math.cos(w), y: Math.sin(w) }; los(weg); reihen.length = 0; for (let i = 0; i < 63; i++) los(ruhe); assert.ok(reihen.length >= 8, 'Reihen: ' + reihen.length);
+      for (const r of reihen) for (const p of r) assert.ok(Math.abs(Math.atan2(p.vy, p.vx) - w) < 1e-6);
+      const drei = reihen.slice(0, 3), quer = drei.map(r => r.map(p => p.quer)); assert.equal(quer.flat().length, n); assert.ok(Math.abs(Math.max(...quer.flat()) - 51) < 1e-6 && Math.abs(Math.min(...quer.flat()) + 51) < 1e-6, 'immer gleich breit'); for (const q of quer) assert.ok(Math.abs(q.reduce((a, b) => a + b, 0)) < 1e-6, 'die Mitte liegt in der Laufrichtung');
+    }
+  }
 });
 test('Strudellinse am Donnerschritt: Der Strudel öffnet sich auf der Diagonale, auf der gleich der Donner einschlägt', () => {
   const s = feld('donnerschritt', { linse: 'strudellinse', gegner: [[2000, 0]] }), S = s.nacht, da = new Set(), grad = p => Math.round(Math.atan2(p.y - S.y, p.x - S.x) * 180 / Math.PI); let auf = null, n = 0;

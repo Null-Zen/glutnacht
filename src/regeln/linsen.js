@@ -30,7 +30,7 @@
 
   // Wo der Sog der Strudellinse wirkt, richtet sich danach, wie der Zauber seinen Ort findet. Wenige Gestalten weichen ab
   //   ziel: vor dem Einsatz am Ziel, voraus: auf seiner Bahn, ringsum: um die Zauberin, traegt: was sich bewegt, nimmt ihn mit
-  const SOG = { sucht: 'ziel', bahn: 'traegt', rund: 'ringsum' }, ABWEICHEND = { gewitterwolke: 'traegt', donnerschritt: 'voraus', sonnenuhr: 'voraus', prisma: 'voraus', leuchtfeuer: 'voraus', polarlicht: 'ringsum', geisterklinge: 'ringsum' };
+  const SOG = { sucht: 'ziel', bahn: 'traegt', rund: 'ringsum' }, ABWEICHEND = { gewitterwolke: 'traegt', donnerschritt: 'voraus', sonnenuhr: 'voraus', prisma: 'voraus', leuchtfeuer: 'voraus', polarlicht: 'ringsum', geisterklinge: 'ringsum', klingensturm: 'voraus' };
   const sogart = form => ABWEICHEND[form] || SOG[Zb.FORMEN[form].art];
   // Wer Gegner auf Abstand hält, braucht ein größeres Pentagramm, sonst stünde keiner darin
   const HAELT_FERN = { eisfestung: 'wallkreis', klingenmuehle: 'radius' };

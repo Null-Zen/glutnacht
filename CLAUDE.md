@@ -22,23 +22,28 @@
   - Klinge: Geisterklinge (Klingensturm, Klingenmühle), Mondsichel (Doppelmond, Mondsplitter)
 - **Arten zu wirken (vom Nutzer):** Eingeordnet wird nach einer einzigen Frage: Was bestimmt, wo ein Zauber trifft?
   - **Sucht Gegner:** die Gegner. Zielt auf den nächsten oder den stärksten.
-    Feuerball, Sternenfall, Phönixschwarm, Kettenblitz, Donnerkeil, Weihwasser, Geysire, Klingensturm.
+    Feuerball, Sternenfall, Phönixschwarm, Kettenblitz, Donnerkeil, Weihwasser, Geysire.
   - **Feste Bahn:** ein fester Ablauf, egal wohin sie läuft und wo Gegner stehen. Kein Zauber folgt der Laufrichtung (vom Nutzer, 30.12.2026, vorher taten es
-    Geisterklinge, Flutwelle, Tsunami, Sturmflut und Polarlicht). Ein Test prüft es. Zwei Formen:
+    Geisterklinge, Flutwelle, Tsunami, Sturmflut und Polarlicht). Seitdem spielt es sich taktischer, weil es zählt, wo man steht (vom Nutzer, 31.12.2026). Ein Test prüft es.
+    Einzige Ausnahme ist der Klingensturm, siehe „In Laufrichtung“. Zwei Formen:
     - Reihum: jeder Einsatz rückt im Uhrzeigersinn weiter (Muster siehe „Vorhersehbar“). Feuerwalze, Feuersturm, Sonnenuhr, Prisma, Leuchtfeuer, Mondsichel, Mondsplitter.
     - Feste Richtungen: immer dieselben, zum Beispiel links und rechts, oben und unten oder die Diagonalen. Donnerschritt (vom Nutzer): Jeder Einsatz geht auf beide Diagonalen zugleich.
-      Geisterklinge (vom Nutzer): nur waagerecht, auf Stufe 1 im Wechsel rechts und links, ab Stufe 2 zu beiden Seiten. Nur der allererste Hieb geht zu der Seite, zu der die Zauberin schaut.
-      Weitere Klingen durch Volle Hände schlagen nach oben und unten.
+      Geisterklinge (vom Nutzer, 31.12.2026): nur waagerecht. Der erste Hieb geht immer zu der Seite, zu der die Zauberin schaut, ab Stufe 2 folgt die Gegenseite. So lernt man, dass ihr Blick zählt,
+      und der Klingensturm macht daraus freies Zielen. Weitere Klingen durch Volle Hände schlagen nach oben und unten.
       Flutwelle, Tsunami und Sturmflut (Vorschlag, vom Nutzer bestätigt): zwei Wogen im Wechsel waagerecht und senkrecht. Nur waagerecht träfen sie im Hochformat 13 % weniger, nur senkrecht 13 % mehr, dann blieben
       die Seiten aber offen. Ab drei schließen sie sich zum Ring und gehen im Sprung, die erste nach oben (vom Nutzer).
       Polarlicht: ein Vorhang reihum nach oben, rechts, unten und links, zwei wie die Wogen.
+  - **In Laufrichtung** (vom Nutzer, 31.12.2026): nur der Klingensturm, nach dem Vorbild von Thousand Edge aus Vampire Survivors. Stark gegen einzelne starke Gegner, dafür schützt er nicht rundum, das tut die Klingenmühle.
+    Ein breites Band aus parallelen Schwertern, drei Reihen gleichmäßig über den Cooldown. Jede Reihe fliegt dorthin, wohin sie gerade läuft. Steht sie, gilt die letzte Richtung. Im Code zählt er zu `bahn`, seine Karte nennt „In Laufrichtung“ (`wohin`).
+    Abgestimmt gegen die frühere Fassung, die selbst zielte: Zielt man ein Drittel der Zeit, trifft er einen Wächter etwa gleich stark, die Hälfte der Zeit rund 30 % stärker. Normale Gegner besiegt er immer etwas weniger.
+    Vollständig freie Richtungswahl gibt es höchstens bei einer Evolution (vom Nutzer).
   - **Rund um dich:** der Standort der Zauberin. Zwei Formen, jede dauerhaft oder im Cooldown:
     - Aura: eine Fläche, eine Welle oder ein Ring um sie. Dauerhaft: Heiliger Gral, Auge des Sturms, Flammenkreis. Im Cooldown: Frostwelle, Scherbenfrost, Eisbruch, Eispanzer, Spiegelsaal,
       Eisfestung, Mittagssonne. Flammenkreis und Eisfestung bleiben liegen, wo sie entstehen, die übrigen gehen von ihr aus oder mit ihr mit.
       Der Scherbenfrost zündet mit einer Welle um sie und springt dann von Gegner zu Gegner. Er sucht niemanden: Er beginnt immer bei ihr, wie weit er kommt, entscheidet, wie dicht sie stehen.
     - Kreisend: dreht sich um sie. Dauerhaft: Gewitterwolke, Klingenmühle. Im Cooldown: Sonnenrad, Kaleidoskop, Doppelmond.
   Höchstens gut ein Drittel der Gestalten sucht, sonst wird es unwichtig, wo man steht. Ein Test prüft das und dass den übrigen egal ist, wo Gegner stehen.
-  Die Karten nennen weiter nur drei Arten (`art`), „Feste Bahn“ steht dort auch für den Flammenkreis und den Doppelmond.
+  Die Karten nennen weiter nur drei Arten (`art`), „Feste Bahn“ steht dort auch für den Flammenkreis und den Doppelmond. Nur beim Klingensturm steht „In Laufrichtung“.
 - **Kein Zufall (vom Nutzer):** Wohin ein Zauber geht und wen er trifft, ist nie Zufall. Entweder folgt er einem festen Ablauf und einer Bahn, oder er sucht Gegner
   nach einer klaren Regel. Das ersetzt die frühere Regel, dass große Wirkungen nie springen dürfen. Ein Test prüft es für jede Gestalt.
   - **Suche (vom Nutzer):** So wenige Sonderregeln wie möglich. Suchende Zauber nehmen nur noch den nächsten oder den stärksten Gegner, je nach Fähigkeit, bei Gleichstand den ältesten.
@@ -47,7 +52,7 @@
   - Im Code noch nicht umgebaut: Weihwasser und Geysire suchen bis dahin das dichteste Gedränge (`gedraenge`), Feuervögel und Geister lassen aus, wen schon ein
     anderer jagt. Aufteilung für den Umbau (vom Nutzer bestätigt): Weihwasser und Geysire nehmen den Nächsten. Mehrere Geschosse eines
     Einsatzes gehen der Reihe nach auf den Nächsten, den Zweitnächsten und so weiter. Danach neu abstimmen.
-  - Schon so: Klingensturm, Kettenblitz (der zweite Blitz trifft den Zweitnächsten) und die Blitze der Gewitterwolke und des Auges des Sturms (unter ihren Wolken)
+  - Schon so: Kettenblitz (der zweite Blitz trifft den Zweitnächsten) und die Blitze der Gewitterwolke und des Auges des Sturms (unter ihren Wolken)
     nehmen den Nächsten, Donnerkeil und Sternenfall den Stärksten.
   - Donnerkeil und Sternenfall haben verschiedene Aufgaben (vom Nutzer) und werden zusammen abgestimmt: Der Donnerkeil schlägt mit wenigen schweren Hieben einzelne Starke nieder, jeden Keil in einen
     anderen, im ganzen Bild, und betäubt sie. Die Nachbarn trifft nur ein Viertel, sonst wäre er auch der bessere Flächenzauber. Der Sternenfall verwüstet die Fläche um den einen Stärksten in ihrer Nähe (220): der erste Stern auf ihn, die übrigen im Kranz um ihn, alle gleich groß. Ein Test vergleicht beide.
@@ -213,7 +218,7 @@
     Alle vier bestehen aus denselben Rauten, kleine Unterschiede in der Größe sind in Ordnung, und keine zwei sind gleich, auch nicht gedreht oder gespiegelt (vom Nutzer, 30.12.2026). Das cremefarbene ist die Blüte im Kranz, vom Nutzer ausgesucht.
   - Klinge: Geisterklinge nah, Mondsichel fern. Die Geisterklinge hat ohne Talent höchstens zwei Klingen (vom Nutzer). Dafür wachsen ihr Bogen
     (`bogen` in Grad), ihre Größe und mit dem Bogen die Dauer des Schwungs, bis beide ab Stufe 5 zusammen den ganzen Kreis abdecken.
-    Einen Kranz um sie hat nur die Klingenmühle, der Klingensturm schießt geradeaus.
+    Einen Kranz um sie hat nur die Klingenmühle, der Klingensturm schießt in Laufrichtung.
 - **Entdecken:** Eine Evolution gilt als entdeckt, sobald man sie einmal gewählt hat. Man braucht das nicht, um sie wieder zu bekommen, es
   füllt das Zauberbuch und zählt für eine Tat am großen Fenster, Gold gibt es dafür keines. Unentdeckte liegen etwas öfter auf den Karten. Lager und Pause verraten sie nicht. Im Lager
   wird nichts festgelegt, was die Wahl in der Nacht einschränkt.

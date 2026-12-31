@@ -94,7 +94,7 @@
   // Zwei Seiten, oben umzuschalten: links die Zauber, rechts die Linsen (vom Nutzer).
   // Zauber: ein rundes Fenster, innen die zwölf Zauber, nach Elementen geordnet, außen ihre Evolutionen. Was entdeckt ist, leuchtet
   const RUND = Object.keys(ELEMENTE).flatMap(e => LISTE.filter(id => ZAUBER[id].element === e));
-  const artzeile = z => `<i class="art">${ARTEN[z.art].name}</i>`;
+  const artname = z => z.wohin || ARTEN[z.art].name, artzeile = z => `<i class="art">${artname(z)}</i>`;
   function buchkopf(stand, seite) {
     const feld = (id, name, klein) => `<button data-tat="buch:${id}"${seite === id ? ' aria-current="page"' : ''}><b>${name}</b><small>${klein}</small></button>`;
     return `<header class="kopf felder">${feld('zauber', 'Zauber', `${EVOLISTE.filter(e => H.kennt(stand, e)).length} von ${EVOLISTE.length} Evolutionen`)}${feld('linsen', 'Linsen', `${Fo.offen(stand.profil, 'linse').length} von ${Ln.LISTE.length} in Truhen`)}</header>`;
@@ -251,9 +251,9 @@
     // Was sich an den Werten ändert, solange die Gestalt dieselbe bleibt
     const anders = () => { const alt = z.zeilen(vorher); return neu.map(([n, v], j) => [n, alt[j][1], v]).filter(x => String(x[1]) !== String(x[2])).slice(0, 4); };
     const aussicht = r => fehlt(r) || `Bereit zur Evolution. ${S.orte.some(o => o.art === 'fenster' && !o.ganz) ? 'Ein Fenster wartet schon.' : 'Ein Fenster leuchtet auf.'}`;
-    if (k.art === 'rang' && !vorher) return karte({ tat, bild: medaillon(form, 76), element, name: z.name, marke: rang > 1 ? `Neu, Stufe ${rang}` : 'Neu', art: ARTEN[z.art].name, text: z.text });
+    if (k.art === 'rang' && !vorher) return karte({ tat, bild: medaillon(form, 76), element, name: z.name, marke: rang > 1 ? `Neu, Stufe ${rang}` : 'Neu', art: artname(z), text: z.text });
     if (k.art === 'rang') return karte({ tat, bild: medaillon(form, 76), element, name: z.name, marke: `Stufe ${rang - 1} → ${rang}`, zeilen: anders(), hinweis: aussicht(rang) });
-    if (k.art === 'evo') return karte({ tat, bild: medaillon(form, 88), element, kl: 'evo', name: z.name, marke: H.kennt(stand, id) ? '' : 'Neu', art: `<u>aus ${ZAUBER[k.von].name}</u>${ARTEN[z.art].name}`, text: z.text, zeilen: neu.slice(0, 3).map(([n, v]) => [n, null, v]), hinweis: linse ? `Die ${LINSEN[linse].name} bleibt darin.` : '' });
+    if (k.art === 'evo') return karte({ tat, bild: medaillon(form, 88), element, kl: 'evo', name: z.name, marke: H.kennt(stand, id) ? '' : 'Neu', art: `<u>aus ${ZAUBER[k.von].name}</u>${artname(z)}`, text: z.text, zeilen: neu.slice(0, 3).map(([n, v]) => [n, null, v]), hinweis: linse ? `Die ${LINSEN[linse].name} bleibt darin.` : '' });
     const L = LINSEN[k.id];
     return karte({ tat, element, kl: 'mitlinse', bild: medaillon(k.id, 62) + `<span class="fuer">${medaillon(form, 40)}</span>`, name: L.name, marke: 'für ' + z.name, text: L.bei(form), zeilen: L.zeilen ? L.zeilen(nachher).map(([n, v]) => [n, null, v]) : anders(), warnung: linse ? `Ersetzt die ${LINSEN[linse].name}.` : '' });
   }

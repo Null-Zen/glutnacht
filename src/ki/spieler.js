@@ -41,6 +41,8 @@
       const dx = ziel.x - S.x, dy = ziel.y - S.y, d = laenge(dx, dy) || 1, k = druck > 1.6 ? 0.25 : 0.9;
       x += dx / d * k; y += dy / d * k;
     }
+    // Der Klingensturm fliegt, wohin sie läuft: Ist es ruhig genug, dreht sie sich immer wieder kurz zum Stärksten und bleibt so stehen
+    const uhr = S.zeit % 60; if (uhr < 24 && druck < 0.6 && Object.values(S.W.zauber).some(w => w.form === 'klingensturm')) { const m = G.Feld.zuSehen(S, 420).reduce((a, e) => !a || e.leben > a.leben ? e : a, null); if (m) { const d = laenge(m.x - S.x, m.y - S.y) || 1; return uhr < 8 ? { x: (m.x - S.x) / d, y: (m.y - S.y) / d } : { x: 0, y: 0 }; } }
     const l = laenge(x, y);
     return l < 0.05 ? { x: 0, y: 0 } : { x: x / l, y: y / l };
   }

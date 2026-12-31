@@ -68,7 +68,7 @@
       zeilen: w => [[je('becken'), f0(w.schaden)], ['Fläschchen', w.anzahl], ['Umkreis', f0(w.radius)], ['Bleibt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     geisterklinge: {
-      name: 'Geisterklinge', element: 'klinge', art: 'bahn', text: 'Ein Schwert schlägt im Bogen, im Wechsel rechts und links, ab Stufe 2 zu beiden Seiten. Ab Stufe 5 schließen die Hiebe den Kreis.',
+      name: 'Geisterklinge', element: 'klinge', art: 'bahn', text: 'Ein Schwert schlägt zu der Seite, zu der du schaust, ab Stufe 2 danach auch zur anderen. Ab Stufe 5 schließen die Hiebe den Kreis.',
       werte: zauber({ schaden: 54, takt: 1.3, anzahl: 1, radius: 106, bogen: 120, stoss: 18 }, { anzahl: 1, takt: -0.1 }, { radius: 26, bogen: 30 }, { schaden: 20, radius: 10, takt: -0.1 }, { schaden: 24, radius: 8, bogen: 30 }, { schaden: 36 }, { radius: 6, stoss: 10 }, { schaden: 40, takt: -0.2 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Klingen', w.anzahl], ['Reichweite', f0(w.radius)], ['Bogen je Klinge', f0(w.bogen) + '°'], ['Alle', s(w.takt)]]
     },
@@ -225,8 +225,8 @@
     },
     // ---------- Klinge ----------
     klingensturm: {
-      name: 'Klingensturm', von: 'geisterklinge', art: 'sucht', text: 'Fächer aus Schwertern schießen auf den Nächsten zu und geradeaus weiter, durch alle Reihen dahinter.',
-      werte: evolution({ schaden: 80, takt: 0.7, anzahl: 7, radius: 32, dauer: 0.95, stoss: 10 }),
+      name: 'Klingensturm', von: 'geisterklinge', art: 'bahn', wohin: 'In Laufrichtung', text: 'Ein breites Band aus Schwertern fliegt durch alle Reihen dorthin, wohin du läufst. Stehst du, gilt die letzte Richtung.',
+      werte: evolution({ schaden: 80, takt: 0.7, anzahl: 11, radius: 32, dauer: 0.95, stoss: 10 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Schwerter', w.anzahl], ['Größe', f0(w.radius)], ['Fliegt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     klingenmuehle: {
