@@ -74,9 +74,10 @@
   function nachtPruefen(S) {
     const N = G.Nacht, { ZAUBER, EVOLUTIONEN } = Zauber, evo = e => kennt(EVOLUTIONEN, e), alle = (o, fn) => Object.entries(o).every(([k, x]) => fn(k, x)), wach = id => kennt(S.raenge, id);
     if (!objekt(S) || S.v !== NACHTVERSION) return null;
-    for (const k of ['zufall', 'nr', 'zeit', 'grad', 'x', 'y', 'leben', 'schon', 'lang', 'panzer', 'stufe', 'erf', 'offen', 'truhen', 'mischen', 'endgegner', 'besiegt', 'anfuehrer', 'waechter', 'steine', 'gold']) if (!Number.isFinite(S[k])) return null;
+    if (S.beute === undefined) S.beute = 0;   // kam mit Fassung 161 dazu
+    for (const k of ['zufall', 'nr', 'zeit', 'grad', 'x', 'y', 'leben', 'schon', 'lang', 'panzer', 'stufe', 'erf', 'offen', 'truhen', 'beute', 'mischen', 'endgegner', 'besiegt', 'anfuehrer', 'waechter', 'steine', 'gold']) if (!Number.isFinite(S[k])) return null;
     // Unsinnig große Zähler ließen das Spiel endlos nachrechnen
-    if (Math.abs(S.erf) > 1e6 || S.stufe < 1 || S.stufe > 1000 || S.offen < 0 || S.offen > 100 || S.truhen < 0 || S.truhen > 100 || S.zeit < 0 || S.zeit > N.SCHRITTE * 86400) return null;
+    if (Math.abs(S.erf) > 1e6 || S.stufe < 1 || S.stufe > 1000 || S.offen < 0 || S.offen > 100 || S.truhen < 0 || S.truhen > 100 || S.beute < 0 || S.beute > 100 || S.zeit < 0 || S.zeit > N.SCHRITTE * 86400) return null;
     if (!Heldin.GRADE[S.grad] || !['lauf', 'karten', 'ende'].includes(S.phase)) return null;
     for (const k of ['raenge', 'evo', 'linse', 'takt', 'folge', 'stelle', 'ladung', 'seelen', 'segen', 'regie', 'schadenNach', 'erlitten', 'tat']) if (!objekt(S[k])) return null;
     // Zauber: höchstens so viele wach, wie Platz ist. Stufe, Evolution und Linse müssen zu ihnen passen
@@ -105,8 +106,8 @@
     if (!S.funde.every(f => N.FUNDARTEN.includes(f.art) && Number.isFinite(f.n) && (f.art !== 'seele' || kennt(ZAUBER, f.von)) && (f.rot === undefined || (f.rot === true && f.art === 'glut' && [1, 2, 3].includes(f.groesse) && Number.isFinite(f.bezug) && f.bezug > 0)))) return null;
     if (!S.orte.every(o => o.art === 'truhe' || (o.art === 'schrein' && kennt(N.SEGEN, o.segen)) || (o.art === 'fenster' && kennt(Zauber.ELEMENTE, o.element) && (o.birgt === '' || evo(o.birgt)) && ['nr', 'waechter'].every(k => Number.isFinite(o[k]))))) return null;
     if (!S.entdeckt.every(evo) || !alle(S.segen, (id, t) => kennt(N.SEGEN, id) && Number.isFinite(t))) return null;
-    if (!['naechste', 'i', 'phase', 'schrein', 'fenster'].every(k => Number.isFinite(S.regie[k]) && Math.abs(S.regie[k]) < 1e5) || !(Number.isInteger(S.regie.phase) && S.regie.phase >= 0 && S.regie.phase <= N.PHASEN.length) || !['', ...N.EREIGNISSE].includes(S.regie.los)) return null;
-    if (!S.gegner.every(e => e.art !== 'sarg' || (Number.isFinite(e.rest) && Number.isFinite(e.t)))) return null;
+    if (!['naechste', 'i', 'phase', 'schrein', 'fenster'].every(k => Number.isFinite(S.regie[k]) && Math.abs(S.regie[k]) < 1e5) || !(Number.isInteger(S.regie.phase) && S.regie.phase >= 0 && S.regie.phase <= N.PHASEN.length)) return null;
+    if (!S.gegner.every(e => (e.art !== 'sarg' && e.elite !== N.GLUEHEND.art) || (Number.isFinite(e.rest) && Number.isFinite(e.t)))) return null;
     const wache = S.regie.wache; if (wache !== undefined && !(Number.isFinite(wache) && wache >= 0 && wache <= S.zeit)) return null;
     const ring = S.regie.ring; if (ring !== undefined && !(objekt(ring) && ['x', 'y', 'r'].every(k => Number.isFinite(ring[k]) && klein(ring[k])))) return null;
     if (!S.gegner.every(e => e.ring === undefined || Number.isFinite(e.ring))) return null;

@@ -4,7 +4,7 @@
 //   tat   was diese Nacht zu jeder Tat beitrug, auch zu schon geschafften, damit man die Ziele einstellen kann. neu: was sie freischaltete. Wann eine Tat gelang, steht unter e
 //   ab    ab welcher Sekunde mitgeschrieben wurde. Mehr als 0, wenn die Nacht schon lief
 //   z     jede Minute: [Sekunde, Stufe, Leben %, tiefstes Leben % seit der letzten Zeile, Gegner, besiegt, erlitten, Glut am Boden, { Zauber: Schaden }]
-//   k     Karten: [Sekunde, a = Aufstieg | t = Truhe | f = Fenster | w = Truhe mit freier Wahl zum Testen, nur die gewählte steht da, [angeboten], gewählt], gewählt -1 = neu gemischt
+//   k     Karten: [Sekunde, a = Aufstieg | t = Truhe | f = Fenster | b = Beute eines glühenden Anführers | w = Truhe mit freier Wahl zum Testen, nur die gewählte steht da, [angeboten], gewählt], gewählt -1 = neu gemischt
 //   h     Treffer: [Sekunde, wovon (siehe quelle in nacht.js), wie viel, Leben % danach]
 //   e     Ereignisse: [Sekunde, was, Zusatz]. Bei Anführern und Wächtern ist der Zusatz Art und Eigenart, etwa „vampir eisig“
 //   regler  Werte der Gegner, die der Spieler zum Testen umgestellt hat, wie sie zuletzt galten (regler.js). Fehlt, wenn alles Standard ist. Wann er in der Nacht etwas umstellte, steht unter e
@@ -46,7 +46,7 @@
       else if (e.a === 'glut') { P.rot[2] += e.n; if (e.rot) { P.rot[0]++; P.rot[1] += e.n; if (e.rot === 3) P.rot[4]++; } }
       else if (e.a === 'tod' && e.elite) dazu(P, 'e', [sek(S), 'besiegt', e.art]);
       else if (e.a === 'anfuehrer' || e.a === 'waechter') dazu(P, 'e', [sek(S), e.a, e.art + ' ' + e.eigenart]);
-      else if (['endgegner', 'truhe', 'sog', 'wiederkehr', 'sargweg'].includes(e.a)) dazu(P, 'e', [sek(S), e.a]);
+      else if (['endgegner', 'truhe', 'sog', 'wiederkehr', 'sargweg', 'erloschen', 'entkommen'].includes(e.a)) dazu(P, 'e', [sek(S), e.a]);
       else if (e.a === 'tat') dazu(P, 'e', [sek(S), 'tat', e.id]);
       else if (e.a === 'ansage' && e.was) dazu(P, 'e', [sek(S), e.was]);
       else if (e.a === 'tod' && e.art === 'sarg') dazu(P, 'e', [sek(S), 'sarg zerbrochen']);

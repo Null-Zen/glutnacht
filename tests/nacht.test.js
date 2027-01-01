@@ -53,11 +53,12 @@ test('Aufstieg: drei verschiedene Karten. Solange Platz ist, weckt mindestens ei
 
 test('Nachglühen: Hebt eine Karte einen Zauber auf die letzte Stufe, glühen die anderen und bringen zwei Stufen', () => {
   const s = stille(6, 'feuerball'), S = s.nacht, vor = Zb.REIF - 1, liegt = (wahl, aus = 'aufstieg') => { Object.assign(S, { offen: 1, truhen: 1, phase: 'karten', aus, wahl }); return N.gluehende(S).map(i => wahl[i]); }, nimm = id => { assert.ok(N.waehlen(s, S.wahl.indexOf(id))); S.phase = 'lauf'; return S.raenge[id]; };
-  const wach = r => setzen(s, { raenge: Object.assign({ feuerball: vor, frostwelle: 4, kettenblitz: 2, weihwasser: 6 }, r) });
+  const wach = r => setzen(s, { raenge: Object.assign({ feuerball: vor, frostwelle: 4, kettenblitz: 2, weihwasser: 5 }, r) });
   wach(); assert.deepEqual(liegt(['frostwelle', 'kettenblitz', 'weihwasser']), [], 'ohne eine solche Karte glüht nichts'); assert.equal(N.vorschau(s, 'frostwelle').rang, 5);
   assert.deepEqual(liegt(['frostwelle', 'feuerball', 'kettenblitz', 'weihwasser']), ['frostwelle', 'kettenblitz', 'weihwasser']); assert.equal(N.vorschau(s, 'frostwelle').rang, 6, 'die Karte zeigt es vorher'); assert.equal(N.vorschau(s, 'feuerball').rang, Zb.REIF);
-  assert.equal(nimm('kettenblitz'), 4); assert.equal(S.raenge.feuerball, vor, 'die andere wartet weiter'); liegt(['feuerball', 'weihwasser']); assert.equal(nimm('weihwasser'), Zb.REIF, 'nie weiter als bis zur letzten Stufe'); liegt(['feuerball', 'frostwelle']); assert.equal(nimm('feuerball'), Zb.REIF); assert.equal(S.raenge.frostwelle, 4, 'was liegen bleibt, ändert sich nicht');
+  assert.equal(nimm('kettenblitz'), 4); assert.equal(S.raenge.feuerball, vor, 'die andere wartet weiter'); liegt(['feuerball', 'weihwasser']); assert.equal(nimm('weihwasser'), vor, 'nie weiter als bis vor die letzte Stufe'); liegt(['feuerball', 'frostwelle']); assert.equal(nimm('feuerball'), Zb.REIF); assert.equal(S.raenge.frostwelle, 4, 'was liegen bleibt, ändert sich nicht');
   assert.deepEqual(liegt(['frostwelle', 'kettenblitz']), [], 'danach ist es vorbei'); wach({ frostwelle: vor }); assert.deepEqual(liegt(['feuerball', 'frostwelle', 'kettenblitz']), ['kettenblitz'], 'wer selbst so weit ist, glüht nicht'); assert.deepEqual(liegt(['feuerball', '*gold', '*sog']), [], 'Gaben glühen nie'); assert.deepEqual(liegt(['bannlinse:feuerball', 'glutlinse:kettenblitz'], 'truhe'), [], 'Linsen auch nicht');
+  wach({ frostwelle: vor - 1, kettenblitz: vor - 2 }); assert.deepEqual(liegt(['feuerball', 'frostwelle', 'kettenblitz']), ['kettenblitz'], 'auf Stufe 6 glüht er nicht mehr, sonst spränge er selbst auf 8');
   // Dann liegt alles da, was noch steigen kann, und solange ein Platz frei ist, ein schlafender Zauber. Er erwacht eine Stufe höher
   const legen = () => { S.offen = 1; N.aufstiegLegen(s); return S.wahl.slice().sort(); }, alle = Object.keys(S.raenge).sort(); wach(); for (let i = 0; i < 60; i++) { const l = legen(); if (l.includes('feuerball')) assert.deepEqual(l, alle); else assert.equal(l.length, 3); }
   wach({ frostwelle: vor }); S.raenge.kettenblitz = Zb.REIF; for (let i = 0; i < 20; i++) assert.deepEqual(legen(), ['feuerball', 'frostwelle', 'weihwasser']);
@@ -349,6 +350,7 @@ test('Auswertung: weist darauf hin, wenn Wächter und Anführer zugleich da ware
   assert.deepEqual(zugleich(nacht([[173, 'waechter'], [180, 'anfuehrer']], [[190, 'vampir:anfuehrer:nah', 25], [191, 'daemon::nah', 8]])), [[180, 300, 25]]);
   assert.deepEqual(zugleich(nacht([[180, 'anfuehrer'], [207, 'besiegt', 'gargoyle'], [213, 'waechter'], [253, 'besiegt', 'gargoyle'], [253, 'fenster', 'wahl'], [299, 'anfuehrer']])), [], 'nacheinander ist kein Hinweis');
   assert.deepEqual(zugleich(nacht([[180, 'anfuehrer'], [190, 'waechter'], [200, 'waechter'], [250, 'besiegt', 'gargoyle'], [250, 'fenster', 'wahl'], [260, 'besiegt', 'daemon']])), [[190, 250, 0]], 'der besiegte Wächter ist nicht der Anführer');
+  assert.deepEqual(zugleich(nacht([[180, 'anfuehrer', 'daemon gluehend'], [225, 'erloschen'], [230, 'waechter']])), [], 'der erloschene ist fort');
 });
 test('Sprung eines Vampirs: Die Richtung steht fest, sobald er sich duckt. Wer nach 0,3 Sekunden zur Seite läuft, entkommt auch aus der Nähe und verlangsamt', () => {
   for (const eigenart of N.EIGENART) for (const weit of [80, 120, 160]) for (const waechter of [false, true]) {
@@ -385,7 +387,7 @@ test('Protokoll: liest nur mit, stimmt mit der Nacht überein und kommt beim Aus
   assert.ok(n.k.filter(k => k[3] >= 0).length >= S.stufe - 1); assert.ok(n.k.every(k => k[3] === -1 || k[2][k[3]])); assert.ok(n.k.some(k => k[3] === -1)); assert.equal(n.aus, S.ergebnis.sieg ? 'sieg' : 'tot'); assert.ok(n.geht > 50 && n.geht <= 100);
   const { auspacken, bericht } = require('../werkzeuge/auswertung'), zlib = require('zlib'), text = 'x\nglutnacht-1:' + zlib.deflateRawSync(JSON.stringify([n])).toString('base64url') + '\n';
   assert.deepEqual(auspacken(text + text), [JSON.parse(JSON.stringify(n))], 'doppelt gesendet zählt einmal'); assert.deepEqual(auspacken('glutnacht-0:' + Buffer.from(JSON.stringify([n])).toString('base64url')).length, 1); assert.deepEqual(auspacken('nichts da'), []); assert.match(bericht([n], true), /Nacht 1 .*Zauber:.*Nachglühen: lag bei \d+ von \d+ Aufstiegen dabei, \d+-mal genommen, sonst Stufe 8.*Karten:.*1 Nächte/s);
-  const glut = n.k.filter(k => k.length > 4); assert.ok(glut.length); assert.ok(glut.every(k => k[1] === 'a' && k.slice(4).every(i => k[2][i])), 'nennt die Karten, die glühten');
+  const glut = n.k.filter(k => k.length > 4); assert.ok(glut.length); assert.ok(glut.every(k => 'ab'.includes(k[1]) && k.slice(4).every(i => k[2][i])), 'nennt die Karten, die glühten');
   // Ein laufendes Protokoll gilt nur für seine Nacht
   const t = Stand.neu(1); assert.equal(G.Protokoll.lesen(P, t), null); N.neu(t, 5, 'feuerball'); assert.equal(G.Protokoll.lesen(P, t), null, 'ist schon weiter als die Nacht'); const f = G.Protokoll.neu(t, 'x', 'v1'); assert.equal(G.Protokoll.lesen(f, t), f);
   for (const k of [null, 5, {}, { art: 2 }, Object.assign({}, f, { z: 3 })]) assert.equal(G.Protokoll.lesen(k, t), null);

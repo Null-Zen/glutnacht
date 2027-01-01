@@ -13,7 +13,7 @@ function spielen(i) {
   // Zwei von drei Nächten mit allem, die dritte mit dem, was mitten in Level 1 offen ist
   const echt = i % 3 === 2, formen = new Set(), stand = echt ? Stand.neu(i) : allesOffen(i), P = stand.profil; if (echt) { P.bilanz.naechte = 1; Fo.SCHEIBEN.forEach((id, k) => { P.taten[id] = Math.floor(Fo.TATEN[id].ziel * Math.min(1, ((i * 7 + k * 3) % 10) / 6)); }); } P.gold = 40 * (i % 20) * (i % 3 ? 1 : 20); P.freierGrad = P.grad = i % 4 === 3 ? 1 + (i >> 2) % 2 : 0; if (i % 2) for (const e of Zb.EVOLISTE) P.entdeckt[e] = true;
   const darf = Fo.offen(P, 'zauber'), linsen = Fo.offen(P, 'linse'), taten = Object.assign({}, P.taten), da = Fo.fertig(P); KI.spieler.lager(stand, darf[i % darf.length]); const gold = P.gold, kannte = Object.keys(P.entdeckt), naechte = P.bilanz.naechte; let k = 0;
-  let nach = 0; const waehlen = N.waehlen; N.waehlen = (s, n) => { if (N.glueht(s.nacht, s.nacht.wahl[n])) nach++; return waehlen(s, n); };   // zählt mit, wie oft sie eine glühende Karte nimmt
+  let nach = 0; const waehlen = N.waehlen; N.waehlen = (s, n) => { if (N.glueht(s.nacht, s.nacht.wahl[n])) nach += s.nacht.aus === 'beute' ? 2 : 1; return waehlen(s, n); };   // zählt mit, wie oft sie eine glühende Karte nimmt
   const S = KI.spieler.nacht(stand, i * 31 + 5, s => { if (++k % 400 === 0) { pruefen(s); for (const id in s.nacht.raenge) formen.add(N.form(s.nacht, id)); } }); N.waehlen = waehlen;
   assert.equal(S.phase, 'ende', 'Nacht ' + i + ' endet'); assert.ok(S.ergebnis); assert.equal(P.gold, gold + S.gold); assert.equal(P.bilanz.naechte, naechte + 1);
   // Jede Stufe stammt aus dem Aufstieg, dem Nachglühen, dem Beginn oder einem Fenster, wer spät erwacht, bringt welche mit. Evolutionen kommen nur von Wächtern, Linsen nur aus Truhen

@@ -104,14 +104,15 @@ Der Takt dazu:
 - **Fenster mit Wächter:** keine festen Zeiten mehr. Eines leuchtet auf, sobald ein Zauber Stufe 8 erreicht hat, siehe „Warum Evolutionen später kommen“
 - **Ereignisse** (vom Nutzer bestätigt): eines je Phase, ab der zweiten
   - Phase 2, Minute 3,5: immer der Schwarm, damit man ihn kennenlernt
-  - Phase 3, Minute 8, und Phase 4, Minute 12,5: ausgelost, nie zweimal dasselbe in einer Nacht
+  - Phase 3, Minute 8: immer der glühende Anführer
+  - Phase 4, Minute 12,5: ausgelost unter Schwarm, Einkreisung und Sarg
   - Phase 5, Minute 18,5: immer die Einkreisung, der letzte Prüfstein vor dem Endgegner
 - **Endgegner:** Minute 20
 
-**Drei Ereignisse, jedes verlangt etwas anderes:** Dem Schwarm weicht man aus. Aus der Einkreisung bricht man aus. Zum **Sarg** läuft man hin: Er steht irgendwo im Feld, und Fledermäuse strömen heraus, bis man
-ihn zerbricht. Darin liegt viel Glut. Hingehen oder abwarten ist die Entscheidung, und er kündigt den Vampir an.
+**Vier Ereignisse, jedes verlangt etwas anderes:** Dem Schwarm weicht man aus. Aus der Einkreisung bricht man aus. Zum **Sarg** läuft man hin: Er steht irgendwo im Feld, und Fledermäuse strömen heraus, bis man
+ihn zerbricht. Darin liegt viel Glut. Hingehen oder abwarten ist die Entscheidung, und er kündigt den Vampir an. Vor dem **glühenden Anführer** flieht man, oder man stellt sich ihm.
 
-**Vier Plätze, vier Truhen, vier Fenster.** Wer bis zum Ende kommt, kann vier Zauber entwickelt haben, jeden mit einer Linse darin. Dafür braucht es 31 der rund 36 Aufstiege, jedes genommene Nachglühen spart einen.
+**Vier Plätze, vier Truhen, vier Fenster.** Wer bis zum Ende kommt, kann vier Zauber entwickelt haben, jeden mit einer Linse darin. Dafür braucht es 31 der rund 36 Aufstiege, jedes genommene Nachglühen spart einen, der glühende Anführer zwei.
 
 ### Warum Evolutionen später kommen
 
@@ -137,7 +138,20 @@ Der Einwand des Nutzers (31.12.2026): Bei uns führt jede Entscheidung zu einer 
 - **Gemessen** (geübte Hand, alle zehn Taten, sechs Talente auf Rang 3, je gut 400 Nächte): Den Endgegner erreicht, wer fast immer Stufe 8 nimmt, in 13 % der Nächte, wer immer die zwei Stufen nimmt, in 17 %, und wer erst eine Evolution holt und dann die zwei Stufen nimmt, auch in 17 %. Der Unterschied liegt am Rand der Messgenauigkeit, kein Weg ist klar der beste. Mit der ersten Fassung waren es gut gespielt 18 %. Es glüht zwei- bis achtmal je Nacht, ab etwa Minute 5.
 - **In den ersten Nächten ohne Talente** (je 192 Nächte) lebt, wer erst eine Evolution holt und dann die zwei Stufen nimmt, im Mittel 8,3 Minuten, mit einem der beiden festen Wege 7,4. Mit der ersten Fassung waren es 8,8, sie hatte die ersten Nächte leichter gemacht. Wer immer die zwei Stufen nimmt, kommt nur auf 0,25 statt 0,55 Evolutionen.
 - **Ein stärkerer Wächter als Preis** (Idee des Nutzers, nicht gebaut): Er wächst ohnehin mit der Zeit, der erste hat in Minute 6 rund 5.000 Leben, in Minute 8 rund 12.200 und in Minute 10 rund 23.600. Mit einem Viertel mehr Leben je genommenem Nachglühen sank die Zahl der Evolutionen von 2,7 auf 1,9 je Nacht, der Endgegner kam gleich oft. Wieder ansprechen, falls die Berichte zeigen, dass der Nutzer immer die zwei Stufen nimmt.
-- **Beobachten:** Ein Zauber auf Stufe 6 springt glühend auch auf 8. Liegt er neben einem auf Stufe 7, ist er immer die bessere Karte.
+- **Nur bis Stufe 5** (vom Nutzer, ab Fassung 161): Ein Zauber auf Stufe 6 sprang glühend auch auf 8 und war neben einem auf Stufe 7 immer die bessere Karte. Sein Einwand dazu, das bestrafe gleichmäßiges Bauen, trifft kaum zu: Wer erst eine Evolution holt und dann die zwei Stufen nimmt, für den ändert sich gemessen nichts. Wer immer die zwei Stufen nimmt, kommt auf 2,2 statt 2,7 Evolutionen.
+
+### Der glühende Anführer: kämpfen oder fliehen
+
+Der Nutzer wollte an zweiter Stelle noch eine solche Entscheidung (01.01.2027). Vorgeschlagen war eine glühende Karte in der Truhe, neben den Linsen. Besser ist seine Idee: ein Ereignis, vor dem man fliehen kann.
+
+- **Die Regel:** In Minute 8 kommt ein Anführer, der glüht. Besiegt bringt er einem wachen Zauber bis Stufe 5 zwei Stufen, welchem, wählt man. Gibt es keinen, heilt er ganz. Sobald er ganz aus dem Bild verschwunden ist, ist man ihm entkommen (vom Nutzer). Bleibt er in der Nähe, ist seine Glut nach 45 Sekunden erloschen und er vergeht.
+- **Warum so:** Man zahlt mit Gefahr und nicht mit einer Linse, die Linsenwahl bleibt für sich. Entschieden wird mit den Füßen. Er trägt keine der drei Eigenarten: Einem flinken Vampir könnte man nicht davonlaufen, ein eisiger bremst.
+- **Gemessen** (geübte Hand, je 160 Nächte mit sechs Talenten auf Rang 3, in Klammern je 320 erste Nächte ohne Talente):
+  - Wer in seiner Nähe bleibt, besiegt ihn in 81 % (76 %) der Fälle, nach rund 20 Sekunden.
+  - In den 45 Sekunden ab seinem Auftritt fällt, wer kämpft, in 12 % (27 %), wer flieht, in 5 % (24 %). Ohne ihn wären es 4 % (15 %).
+  - Auf der Flucht kommt fast aller Schaden von der Menge, nicht von ihm. Als nur die 45 Sekunden zählten, lohnte sich die Flucht kaum: 10 % statt 12 %. Die Regel des Nutzers mit dem Bildrand hat das gelöst, außer in den ersten Nächten.
+  - In die ersten Nächte kommt er selten: Minute 8 erreicht man dort in gut 40 % der Fälle. Wie lange die Nächte dauern und wie oft man den Endgegner erreicht, ändert sich nicht messbar.
+- **Beobachten:** Wie oft der Nutzer kämpft, flieht oder dabei fällt. Der Nachtbericht nennt es unter „Glühender Anführer“. Stellschrauben sind sein Leben und die 45 Sekunden.
 
 ### Am Anfang offen
 

@@ -83,10 +83,43 @@ test('Fünf Phasen: Jede bringt genau eine neue Art und dauert länger als die v
   for (const [von, erlaubt] of [[1, ['daemon']], [3, ['daemon', 'fledermaus']], [7.5, ['daemon', 'fledermaus', 'gargoyle']]]) { const s = allesOffen(5); N.neu(s, 2); s.nacht.regie.schrein = 1e9; const da = new Set(); lauf(s, von, von + 0.4, S => { S.gegner.forEach(e => { if (!e.elite && e.art !== 'sarg') da.add(e.art); }); }); assert.deepEqual([...da].sort(), erlaubt); }
 });
 
-test('Ereignisse: in jeder Phase ab der zweiten eines, zweimal ausgelost, nie zweimal dasselbe. Alle drei kommen vor', () => {
-  const zeiten = N.REGIE.filter(r => ['schwarm', 'los', 'kreis'].includes(r[1])).map(r => N.phase(r[0])); assert.deepEqual(zeiten, [1, 2, 3, 4]); const da = new Set();
-  for (let seed = 1; seed <= 24; seed++) { const s = allesOffen(seed); N.neu(s, seed); const l = []; for (const m of [7.99, 12.49]) lauf(s, m, m + 0.03, (S, ev) => ev.forEach(e => { if (e.a === 'ansage' && R.EREIGNISSE.includes(e.was)) l.push(e.was); })); assert.equal(l.length, 2); assert.notEqual(l[0], l[1]); l.forEach(x => da.add(x)); }
+test('Ereignisse: in jeder Phase ab der zweiten eines, in Minute 12,5 ausgelost. Alle drei kommen vor', () => {
+  const zeiten = N.REGIE.filter(r => ['schwarm', 'gluehend', 'los', 'kreis'].includes(r[1])).map(r => N.phase(r[0])); assert.deepEqual(zeiten, [1, 2, 3, 4]); const da = new Set();
+  for (let seed = 1; seed <= 24; seed++) { const s = allesOffen(seed); N.neu(s, seed); const l = []; lauf(s, 12.49, 12.52, (S, ev) => ev.forEach(e => { if (e.a === 'ansage' && R.EREIGNISSE.includes(e.was)) l.push(e.was); })); assert.equal(l.length, 1); da.add(l[0]); }
   assert.deepEqual([...da].sort(), R.EREIGNISSE.slice().sort());
+});
+
+test('Der glühende Anführer: Er kommt in Minute 8, ist langsamer als die Zauberin, bremst sie nicht und vergeht in ihrer Nähe nach 45 Sekunden ohne Beute', () => {
+  const arten = new Set();
+  for (let seed = 1; seed <= 16; seed++) {
+    const s = allesOffen(seed), S = N.neu(s, seed); let kam = null; lauf(s, 7.99, 8.01, (S, ev) => { kam = ev.find(e => e.a === 'anfuehrer') || kam; }); const e = S.gegner.find(e => e.elite); arten.add(e.art); assert.deepEqual([kam.eigenart, e.elite], ['gluehend', 'gluehend']); assert.ok(e.v < N.LAUF * 0.85, 'man kann ihm davonlaufen');
+    const soll = N.gegnerNeu(S, e.art, 0, 0, 'eisig'); assert.ok(Math.abs(e.voll / soll.voll - 1) < 0.02, 'so zäh wie jeder Anführer');
+    if (seed > 2) continue;
+    S.gegner = [e]; Object.assign(S.regie, { naechste: 1e9, schrein: 1e9 }); let t = 0, weg = false; while (!weg && t < 1800) { S.leben = S.W.leben; weg = N.schritt(s, still).some(x => x.a === 'erloschen'); t++; assert.equal(S.lang, 0); }
+    assert.ok(Math.abs(t / 30 - R.GLUEHEND.dauer) < 1); assert.deepEqual([S.gegner.length, S.phase, S.anfuehrer, S.orte.length], [0, 'lauf', 0, 0]);
+  }
+  assert.deepEqual([...arten].sort(), R.FUEHREN.slice().sort());
+});
+
+test('Die Flucht vor ihm zählt sofort, wenn er aus dem Bild verschwunden ist, aber erst, nachdem er darin war', () => {
+  for (const art of R.FUEHREN) for (const [x, y] of [[1, 0], [0, 1], [0, -1]]) {
+    const s = allesOffen(2), S = N.neu(s, 2); Object.assign(S.regie, { i: 99, naechste: 1e9, schrein: 1e9 }); S.W.zauber = {}; S.stufe = 900; const e = N.gegnerNeu(S, art, S.x - x * 150, S.y - y * 150, 'gluehend'); e.rest = 45; let t = 0, ende = '';
+    while (!ende && t < 1800) { S.leben = S.W.leben; const da = Math.abs(e.x - S.x) < N.BREITE / 2 && Math.abs(e.y - S.y) < N.SICHT_Y; for (const k of N.schritt(s, { x, y })) if (['erloschen', 'entkommen'].includes(k.a)) { ende = k.a; assert.ok(!da, 'solange man ihn sieht, jagt er'); } t++; }
+    assert.equal(ende, 'entkommen', `${art} ${x} ${y}`); assert.ok(t / 30 < (x ? 10 : 25), art + ' nach ' + t / 30); assert.deepEqual([S.gegner.length, S.beute, S.anfuehrer], [0, 0, 0]);
+  }
+  const s = allesOffen(2), S = N.neu(s, 2); Object.assign(S.regie, { i: 99, naechste: 1e9, schrein: 1e9 }); S.W.zauber = {}; N.gegnerNeu(S, 'daemon', S.x + N.SICHT_X + 60, S.y, 'gluehend').rest = 45; N.schritt(s, still); assert.equal(S.gegner.length, 1, 'er ist noch unterwegs ins Bild');
+});
+
+test('Seine Beute: zwei Stufen für einen wachen Zauber bis Stufe 5, noch vor dem Aufstieg und ohne Neumischen. Gibt es keinen, heilt sie ganz', () => {
+  const beginnen = raenge => { const s = allesOffen(3), S = N.neu(s, 5, 'feuerball'); Object.assign(S.regie, { i: 99, naechste: 1e9, schrein: 1e9 }); S.raenge = raenge; N.werteNeu(s); S.W.zauber = {}; S.stufe = 30; S.leben = 20; S.offen = 1; S.mischen = 2; N.gegnerNeu(S, 'vampir', 300, 0, 'gluehend').leben = 0; return [s, S, N.schritt(s, still)]; };
+  const [s, S] = beginnen({ feuerball: 7, frostwelle: 6, kettenblitz: 5, sonnenrad: 1 }); assert.deepEqual([S.phase, S.aus, S.wahl.slice().sort(), S.anfuehrer], ['karten', 'beute', ['kettenblitz', 'sonnenrad'], 1]); assert.equal(N.gluehende(S).length, 2); assert.ok(!S.orte.some(o => o.art === 'truhe'), 'keine Truhe');
+  assert.equal(N.mischen(s), false); assert.equal(S.mischen, 2); N.waehlen(s, S.wahl.indexOf('kettenblitz')); assert.deepEqual([S.raenge.kettenblitz, S.beute, S.offen, S.aus], [7, 0, 1, 'aufstieg'], 'der Aufstieg kommt danach');
+  const [, V, ev] = beginnen({ feuerball: 7, frostwelle: 6 }); assert.equal(V.aus, 'aufstieg'); assert.equal(V.beute, 0); assert.ok(V.leben > V.W.leben * 0.99); assert.ok(ev.some(e => e.a === 'ansage' && /heilt/.test(e.text)));
+});
+
+test('Auswertung: sagt, wie die Jagd des glühenden Anführers ausging', () => {
+  const s = allesOffen(1); N.neu(s, 1); const n = JSON.parse(JSON.stringify(G.Protokoll.ende(G.Protokoll.neu(s, 'jagd', 'v1.0.161'), s, null))), { bericht } = require('../werkzeuge/auswertung'), text = (e, k = []) => bericht([Object.assign({}, n, { t: 700, e: [[480, 'anfuehrer', 'vampir gluehend']].concat(e), k })]);
+  assert.match(text([[525, 'erloschen']]), /Glühender Anführer: vampir ab 8:00, erloschen nach 8:45/); assert.match(text([[490, 'entkommen']]), /entkommen nach 8:10/); assert.match(text([[500, 'besiegt', 'vampir']], [[500, 'b', ['feuerball', 'sonnenrad'], 1, 0, 1]]), /besiegt 8:20, zwei Stufen für sonnenrad/); assert.match(text([[500, 'besiegt', 'vampir']]), /besiegt 8:20, geheilt/); assert.match(text([]), /bis zum Ende da/); assert.ok(!/Nachglühen/.test(text([[500, 'besiegt', 'vampir']], [[500, 'b', ['feuerball'], 0, 0]])));
 });
 
 test('Sarg: Er steht in Sichtweite, entlässt Schübe von Fledermäusen ohne Glut und versinkt nach einer Weile', () => {

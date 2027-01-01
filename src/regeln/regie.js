@@ -59,15 +59,19 @@
     engel: { leben: 52000, v: 50, s: 28, r: 36, glut: 0, wucht: 1.6, pause: 2.4, eile: 1.6, sturm: 380, dornen: 10, ruf: 5 }
   };
   // Anführer tragen eine Eigenart. Namen haben Gegner im Spiel nicht, ihr Aussehen genügt.
+  const FUEHREN = ['daemon', 'gargoyle', 'vampir'];   // wer Anführer sein kann
   const EIGENART = ['flink', 'dornig', 'eisig'];
+  // Der glühende Anführer (vom Nutzer) ist ein Ereignis, vor dem man fliehen kann: Er ist weder schneller als sie noch bremst er sie. War er im Bild und ist
+  // ganz daraus verschwunden, ist sie sofort entkommen (vom Nutzer). Bleibt er in der Nähe, ist seine Glut nach dauer Sekunden erloschen und er vergeht. rand: so weit neben dem Bild ist er ganz fort. Besiegt bringt er statt einer Truhe zwei Stufen für einen Zauber, siehe beuteLegen in karten.js
+  const GLUEHEND = { art: 'gluehend', dauer: 45, rand: [45, 120] };
   // innehalten: so lange bleiben sie nach ihrem Treffer stehen, damit die Zauberin entkommen kann. sprung: Tempo, dornen: Sekunden zwischen den Würfen der Dornigen
   const ANFUEHRER = { leben: 15, schaden: 1.7, tempo: 1.1, flink: 1.7, groesse: 1.6, innehalten: 1, sprung: 310, dornen: 5.2 };
   const WAECHTER = { leben: 1, schaden: 1, tempo: 1 }, ALLE = { menge: 1, nachschub: 1, leben: 1, schaden: 1, tempo: 1 };   // nur zum Umstellen
   const VERGESSEN = 2 * BREITE;   // so weit weg verschwinden Schreine und ganze Fenster. Ein neuer Schrein verdrängt nie einen alten
   // Der Takt der Nacht: [Minute, was]. Fenster stehen nicht darin, sie leuchten auf, sobald ein Zauber so weit ist, siehe fensterWachen.
-  // Zu den Anführern mit ihren Truhen kommt ein Ereignis je Phase ab der zweiten: erst der Schwarm, am Ende die Einkreisung, dazwischen zweimal ausgelost (los), nie zweimal dasselbe
-  const REGIE = [[2, 'anfuehrer'], [3.5, 'schwarm'], [7, 'anfuehrer'], [8, 'los'], [11.5, 'anfuehrer'], [12.5, 'los'], [15.5, 'anfuehrer'], [18.5, 'kreis'], [DAUER / 60, 'endgegner']];
-  // Jedes Ereignis verlangt etwas anderes: Dem Schwarm weicht man aus, aus der Einkreisung bricht man aus, zum Sarg läuft man hin
+  // Zu den Anführern mit ihren Truhen kommt ein Ereignis je Phase ab der zweiten: erst der Schwarm, dann der glühende Anführer, dann wird ausgelost (los), am Ende die Einkreisung
+  const REGIE = [[2, 'anfuehrer'], [3.5, 'schwarm'], [7, 'anfuehrer'], [8, 'gluehend'], [11.5, 'anfuehrer'], [12.5, 'los'], [15.5, 'anfuehrer'], [18.5, 'kreis'], [DAUER / 60, 'endgegner']];
+  // Jedes Ereignis verlangt etwas anderes: Dem Schwarm weicht man aus, aus der Einkreisung bricht man aus, zum Sarg läuft man hin. Vor dem glühenden Anführer flieht man, oder man stellt sich ihm
   const EREIGNISSE = ['schwarm', 'kreis', 'sarg'];
   // Einkreisung: Gargoyles stehen Schulter an Schulter im Kreis, der sich langsam zuzieht. Sie lassen sich nicht beiseiteschieben, die
   // Zauberin muss sich eine Lücke schlagen. Ist sie draußen oder der Kreis eng, löst er sich auf und jeder läuft wieder für sich.
@@ -149,8 +153,13 @@
     const e = gegnerNeu(S, 'sarg', S.x + Math.cos(w) * weit, S.y + Math.sin(w) * weit); if (!e) return;
     Object.assign(e, { rest: S.W.gegner.sarg.dauer, t: 0 }); ev.push({ a: 'ansage', was: 'sarg', text: 'Ein Sarg geht auf, zerbrich ihn!' }, { a: 'sarg', x: e.x, y: e.y });
   }
-  function sarg(S, ev) {
+  function vergaengliche(S, ev) {
     const A = S.W.gegner.sarg;
+    for (const e of S.gegner) if (e.elite === GLUEHEND.art && e.leben > 0) {
+      e.rest -= DT; e.gesehen = e.gesehen || F.sichtbar(S, e);
+      const fort = e.gesehen && (Math.abs(e.x - S.x) > SICHT_X + GLUEHEND.rand[0] || Math.abs(e.y - S.y) > SICHT_Y + GLUEHEND.rand[1]);
+      if (fort || e.rest <= 0) { e.weg = true; ev.push({ a: fort ? 'entkommen' : 'erloschen', x: e.x, y: e.y }); }
+    }
     for (const e of S.gegner) if (e.art === 'sarg' && e.leben > 0) {
       e.rest -= DT; e.t += DT; if (e.rest <= 0) { e.weg = true; ev.push({ a: 'sargweg', x: e.x, y: e.y }); continue; }
       if (e.t < A.takt) continue; e.t = 0;
@@ -182,7 +191,7 @@
       }
     }
     while (R.i < REGIE.length && m >= REGIE[R.i][0]) {
-      let was = REGIE[R.i++][1]; if (was === 'los') was = R.los = Z.waehle(S, EREIGNISSE.filter(x => x !== R.los));
+      let was = REGIE[R.i++][1]; if (was === 'los') was = Z.waehle(S, EREIGNISSE);
       if (was === 'schwarm') {
         const w = Z.zwischen(S, 0, Math.PI * 2);
         for (let i = 0; i < (16 + m * 3) * mehr; i++) gegnerNeu(S, 'fledermaus', S.x + Math.cos(w) * 560 + Z.zwischen(S, -150, 150), S.y + Math.sin(w) * 800 + Z.zwischen(S, -150, 150));
@@ -197,16 +206,17 @@
         }
         ev.push({ a: 'ansage', was: 'kreis', text: 'Sie kreisen dich ein, brich durch!' });
       } else if (was === 'sarg') sargStellen(S, ev);
-      else if (was === 'anfuehrer') {
-        const [x, y] = rand(S), art = Z.waehle(S, m < 3 ? ['daemon'] : ['daemon', 'gargoyle', 'vampir']);
-        const e = gegnerNeu(S, art, x, y, Z.waehle(S, EIGENART)); if (e) ev.push({ a: 'anfuehrer', art, eigenart: e.elite });
+      else if (was === 'anfuehrer' || was === GLUEHEND.art) {
+        const [x, y] = rand(S), art = Z.waehle(S, m < 3 ? ['daemon'] : FUEHREN);
+        const e = gegnerNeu(S, art, x, y, was === GLUEHEND.art ? was : Z.waehle(S, EIGENART)); if (!e) continue;
+        if (was === GLUEHEND.art) e.rest = GLUEHEND.dauer; ev.push({ a: 'anfuehrer', art, eigenart: e.elite });
       } else {
         S.gegner = S.gegner.slice(0, MENGE - 1);   // für ihn ist immer Platz
         S.endgegner = gegnerNeu(S, 'engel', S.x, S.y - SICHT_Y * 0.9).nr;
         ev.push({ a: 'endgegner' });
       }
     }
-    sarg(S, ev);
+    vergaengliche(S, ev);
     // Schreine: immer höchstens einer, außerhalb des Bildes. Truhen gibt es nur von Anführern
     if (!S.orte.some(o => o.art === 'schrein')) {
       R.schrein -= DT;
@@ -218,5 +228,5 @@
     }
   }
 
-  G.Regie = { SCHRITTE, DAUER, MENGE, PHASEN, DORNEN, VERLAUF, DICHTE, WACHE, EREIGNISSE, SARG, ARTEN, ANFUEHRER, WAECHTER, ALLE, EIGENART, RING, REGIE, FENSTER, VERGESSEN, minute, phase, phasenende, verlauf, staerke, gegnerNeu, sargStellen, rand, reif, fensterLegen, fensterWachen, fensterFrei, truheLegen, regie };
+  G.Regie = { SCHRITTE, DAUER, MENGE, PHASEN, DORNEN, VERLAUF, DICHTE, WACHE, EREIGNISSE, SARG, ARTEN, ANFUEHRER, WAECHTER, ALLE, FUEHREN, EIGENART, GLUEHEND, RING, REGIE, FENSTER, VERGESSEN, minute, phase, phasenende, verlauf, staerke, gegnerNeu, sargStellen, rand, reif, fensterLegen, fensterWachen, fensterFrei, truheLegen, regie };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

@@ -159,6 +159,9 @@
   function ereignis(e, S) {
     L.ereignis(e, S, A.stand.optionen); T.ereignis(e);
     if (e.a === 'ansage') ansagen(e.text); else if (e.a === 'tat') tatZeigen(e.id);
+    else if (e.a === 'anfuehrer' && e.eigenart === N.GLUEHEND.art) ansagen('Ein glühender Anführer: besieg ihn oder flieh!', 'gefahr');
+    else if (e.a === 'entkommen') ansagen('Du bist ihm entkommen');
+    else if (e.a === 'erloschen') ansagen('Seine Glut ist erloschen');
     else if (e.a === 'anfuehrer') ansagen(`Ein ${{ flink: 'flinker', dornig: 'dorniger', eisig: 'eisiger' }[e.eigenart]} Anführer naht`, 'gefahr');
     else if (e.a === 'endgegner') ansagen('Der Himmel reißt auf', 'gross');
     else if (e.a === 'waechter') ansagen('Der Wächter erwacht', 'gefahr');

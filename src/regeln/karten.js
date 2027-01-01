@@ -1,10 +1,10 @@
-// Was die Zauberin in der Nacht wählt. Drei Quellen, jede gibt etwas anderes:
-//   Aufstieg: weckt einen Zauber oder hebt ihn eine Stufe     Truhe: setzt eine Linse in einen Zauber     Fenster: entwickelt einen reifen Zauber
+// Was die Zauberin in der Nacht wählt. Vier Quellen, jede gibt etwas anderes:
+//   Aufstieg: weckt einen Zauber oder hebt ihn eine Stufe     Truhe: setzt eine Linse in einen Zauber     Fenster: entwickelt einen reifen Zauber     Beute eines glühenden Anführers: zwei Stufen für einen Zauber
 // Mögliche Karten in S.wahl: feuerball: wecken oder Stufe     sternenfall: Evolution     bannlinse:feuerball: Linse     *heilung, *gold, *sog: Gaben
 (function (G) {
   'use strict';
   const Z = G.Zufall, F = G.Feld, { Zauber, Linsen, Regie, Funde, Heldin, Fortschritt } = G, { ZAUBER, LISTE, EVOLUTIONEN, PLAETZE } = Zauber;
-  const GABEN = ['*heilung', '*gold', '*sog'], AUS = ['aufstieg', 'truhe', 'fenster'];
+  const GABEN = ['*heilung', '*gold', '*sog'], AUS = ['aufstieg', 'truhe', 'fenster', 'beute'];
   function karteLesen(id) {
     if (typeof id !== 'string') return null;
     if (GABEN.includes(id)) return { art: 'gabe', id };
@@ -67,16 +67,20 @@
     ziehen(S, l, wahl, alt, neu); const von = EVOLUTIONEN[wahl[0]].von, andere = l.filter(e => EVOLUTIONEN[e].von !== von); wahl.push(l.find(e => EVOLUTIONEN[e].von === von)); if (andere.length) ziehen(S, andere, wahl, alt, neu);
     auslegen(S, wahl, 'fenster', false);
   }
-  // Steht noch eine Auswahl aus? Erst das Fenster, dann Aufstiege, dann Truhen
+  // Beute des glühenden Anführers: alle wachen Zauber, die noch glühen können
+  const beuteLegen = stand => { const S = stand.nacht; auslegen(S, gluehbar(S), 'beute', false); };
+  // Steht noch eine Auswahl aus? Erst das Fenster, dann die Beute, damit kein Aufstieg sie vorher entwertet, dann Aufstiege, dann Truhen
   function weiter(stand) {
     const S = stand.nacht;
-    if (amFenster(S)) fensterLegenKarten(stand); else if (S.offen > 0) aufstiegLegen(stand); else if (S.truhen > 0) truheLegenKarten(stand); else { S.wahl = null; S.aus = ''; S.phase = 'lauf'; }
+    if (amFenster(S)) fensterLegenKarten(stand); else if (S.beute > 0 && gluehbar(S).length) beuteLegen(stand); else if (S.offen > 0) aufstiegLegen(stand); else if (S.truhen > 0) truheLegenKarten(stand); else { S.wahl = null; S.aus = ''; S.phase = 'lauf'; }
   }
 
   // ---------- Wählen ----------
   // Nachglühen (vom Nutzer): Liegt beim Aufstieg eine Karte da, die einen Zauber auf die letzte Stufe hebt, glühen die anderen Zauber und bringen zwei Stufen. So wählt man zwischen
-  // einer Evolution jetzt und zwei Stufen für einen anderen. Wer selbst eine Stufe davor steht, glüht nicht. Es ergibt sich aus den Karten, die daliegen, und endet mit der Wahl
-  const vorReif = (S, id) => S.raenge[id] === Zauber.REIF - 1, glueht = (S, id) => S.aus === 'aufstieg' && !!ZAUBER[id] && (S.raenge[id] || 0) < Zauber.REIF - 1 && (S.wahl || []).some(x => vorReif(S, x));
+  // einer Evolution jetzt und zwei Stufen für einen anderen. Glühen kann ein Zauber nur bis Stufe 5 (vom Nutzer), sonst spränge er selbst auf die letzte Stufe und wäre immer die bessere Karte. Es ergibt sich aus den Karten, die daliegen, und endet mit der Wahl
+  // Die Beute eines glühenden Anführers glüht immer
+  const vorReif = (S, id) => S.raenge[id] === Zauber.REIF - 1, kannGluehen = (S, id) => !!ZAUBER[id] && (S.raenge[id] || 0) + 2 < Zauber.REIF, gluehbar = S => wach(S).filter(id => kannGluehen(S, id));
+  const glueht = (S, id) => kannGluehen(S, id) && (S.aus === 'beute' || S.aus === 'aufstieg' && (S.wahl || []).some(x => vorReif(S, x)));
   const gluehende = S => (S.wahl || []).map((_, i) => i).filter(i => glueht(S, S.wahl[i]));
   // Stufen, Evolutionen und Linsen, wie sie nach Wahl der Karte wären. Eine Evolution ist sofort fertig
   function mitKarte(S, id) {
@@ -103,13 +107,13 @@
     if (k.art === 'evo') {   // räumt auf, was die alte Gestalt noch im Feld hat
       S.wirkungen = S.wirkungen.filter(p => p.id !== k.von); S.takt[k.von] = 0.3; S.folge[k.von] = 0; amFenster(S).birgt = id; verwandelt(S);
       if (!P.entdeckt[id]) { P.entdeckt[id] = true; S.entdeckt.push(id); }
-    } else if (S.aus === 'truhe') { S.truhen--; if (k.art === 'linse') S.ladung[k.von] = 0; } else S.offen--;   // die alte Linse nimmt ihre Funken mit
+    } else if (S.aus === 'truhe') { S.truhen--; if (k.art === 'linse') S.ladung[k.von] = 0; } else if (S.aus === 'beute') S.beute--; else S.offen--;   // die alte Linse nimmt ihre Funken mit
     G.Nacht.werteNeu(stand); weiter(stand);
     return true;
   }
   // Gibt es andere Karten als die, die gerade daliegen? Sonst lässt sich nicht mischen
   function andereKarten(stand) {
-    const S = stand.nacht, l = S.aus === 'fenster' ? Regie.reif(S).flatMap(id => ZAUBER[id].evolutionen) : S.aus === 'truhe' ? passend(stand) : staerkbar(S).concat(weckbar(stand));
+    const S = stand.nacht, l = S.aus === 'beute' ? [] : S.aus === 'fenster' ? Regie.reif(S).flatMap(id => ZAUBER[id].evolutionen) : S.aus === 'truhe' ? passend(stand) : staerkbar(S).concat(weckbar(stand));
     return l.some(id => !S.wahl.includes(id));
   }
   function mischen(stand) {
@@ -120,5 +124,5 @@
     return true;
   }
 
-  G.Karten = { GABEN, AUS, glueht, gluehende, karteLesen, wach, plaetze, platzFrei, beginnrang, grenze, form, zauberwerte, amFenster, staerkbar, weckbar, aufstiegLegen, truheLegenKarten, freieTruhe, fensterLegenKarten, weiter, mitKarte, vorschau, waehlen, andereKarten, mischen };
+  G.Karten = { GABEN, AUS, glueht, gluehende, gluehbar, karteLesen, wach, plaetze, platzFrei, beginnrang, grenze, form, zauberwerte, amFenster, staerkbar, weckbar, aufstiegLegen, truheLegenKarten, freieTruhe, fensterLegenKarten, weiter, mitKarte, vorschau, waehlen, andereKarten, mischen };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

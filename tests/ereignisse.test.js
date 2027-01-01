@@ -56,6 +56,17 @@ test('Ein Anführer wird angekündigt, und die Ansage wartet, solange eine Auswa
   } finally { await s.ende(); }
 });
 
+test('Der glühende Anführer: Die Ansage nennt beide Wege, besiegt liegen glühende Karten da, ohne Knopf zum Mischen', { timeout: 40000 }, async () => {
+  const st = stille('sonnenrad', { raenge: { sonnenrad: 5, flutwelle: 2, feuerball: 7 } }); const s = await starten({ stand: G.Stand.schreiben(st) }), { p, tippen, lesen } = s, ansage = t => p.waitForFunction(t => new RegExp(t).test(document.querySelector('#ansage').textContent), t, { timeout: 8000 });
+  try {
+    await tippen('[data-tat=fortsetzen]'); await lesen(() => { const N = Glutnacht.Nacht, S = Glutnacht.App.A.stand.nacht; S.schon = 1e4; S.zeit = 8 * 1800 - 5; S.regie.i = N.REGIE.findIndex(r => r[1] === 'gluehend'); }); await ansage('glühender Anführer: besieg ihn oder flieh');
+    await lesen(() => { Glutnacht.App.A.stand.nacht.gegner.find(e => e.elite === 'gluehend').leben = -1; }); await p.waitForSelector('.karte.glueht'); assert.match(await p.textContent('.tafel h2'), /Glut des Anführers/); assert.equal(await p.locator('.karte').count(), 2); assert.equal(await p.locator('.karte.glueht').count(), 2); assert.equal(await p.locator('[data-tat=mischen]').count(), 0);
+    await p.waitForTimeout(700); await tippen('.karte:has-text("Sonnenrad")'); assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht.raenge.sonnenrad), 7);
+    await lesen(() => { const N = Glutnacht.Nacht, S = Glutnacht.App.A.stand.nacht; N.gegnerNeu(S, 'daemon', S.x + 200, S.y, 'gluehend').rest = 0.1; }); await ansage('Seine Glut ist erloschen');
+    await lesen(() => { const N = Glutnacht.Nacht, S = Glutnacht.App.A.stand.nacht; Object.assign(N.gegnerNeu(S, 'daemon', S.x + N.SICHT_X + 60, S.y, 'gluehend'), { rest: 45, gesehen: true }); }); await ansage('Du bist ihm entkommen'); assert.deepEqual(s.fehler, []);
+  } finally { await s.ende(); }
+});
+
 test('Ableben: erst zerspringt die Zauberin, dann kommt das Ergebnis', { timeout: 60000 }, async () => {
   const st = G.Stand.neu(3); G.Nacht.neu(st, 4); st.nacht.zeit = 30 * 100;
   const s = await starten({ stand: G.Stand.schreiben(st) }), { p, tippen, lesen } = s;

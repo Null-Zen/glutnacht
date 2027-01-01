@@ -38,6 +38,14 @@
     x.drawImage(s.c, 0, 0); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = a; x.fillStyle = farbe; x.fillRect(0, 0, c.width, c.height);
     return { c, w: s.w, h: s.h };
   }
+  // Glut, die von unten durch die Figur schlägt. Sie behält ihre Zeichnung
+  function durchgluehen(s) {
+    const c = leer(s.c.width, s.c.height), x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, c.height); g.addColorStop(0, '#d8330c'); g.addColorStop(0.55, '#ff7a1c'); g.addColorStop(1, '#ffd23f');
+    x.drawImage(s.c, 0, 0); x.fillStyle = g;
+    for (const [art, a] of [['hard-light', 0.45], ['lighter', 0.3]]) { x.globalCompositeOperation = art; x.globalAlpha = a; x.fillRect(0, 0, c.width, c.height); }
+    x.globalCompositeOperation = 'destination-in'; x.globalAlpha = 1; x.drawImage(s.c, 0, 0);
+    return { c, w: s.w, h: s.h };
+  }
   function umranden(s, farbe, d) {
     const k = px * zoom, D = d * k, sil = toenen(s, farbe, 1).c, c = leer(s.c.width + 2 * D, s.c.height + 2 * D), x = c.getContext('2d');
     for (let i = 0; i < 16; i++) x.drawImage(sil, D + Math.cos(i / 16 * 6.283) * D, D + Math.sin(i / 16 * 6.283) * D);
@@ -107,11 +115,14 @@
     for (const f in FENSTERLICHT) for (const g of [0, 1]) nimm('fenster_' + f + g, backen(Gr.ruinenfenster(f, g), Gr.RUINE[0] * 1.7, Gr.RUINE[1] * 1.7, FENSTERLICHT[f], g ? 16 : 9));
     for (const f of ['truhe', 'schrein', 'engel', 'sarg']) nimm('rand_' + f, backen(Gr.randzeichen(f), 44, 44)); for (const f in FENSTERLICHT) nimm('rand_' + f, backen(Gr.randzeichen('fenster', FENSTERLICHT[f]), 48, 48));
     await Promise.all(auf);
+    const grosse = (n, u, treffer = '#ffffff') => { T[n] = u; T[n + '_w'] = toenen(u, treffer, 0.6); T[n + '_e'] = toenen(u, '#8fe4ff', 0.45); T[n + '_k'] = toenen(u, '#5fb8ff', 0.2); };   // Anführer und Wächter in allen Zuständen
     for (const a in Gr.FIGUREN) {
       T[a + '_w'] = toenen(T[a], '#ffffff', 0.7); T[a + '_e'] = toenen(T[a], '#8fe4ff', 0.55); T[a + '_k'] = toenen(T[a], '#5fb8ff', 0.22);
-      if (T[a + '!']) { const u = umranden(T[a + '!'], '#ffcf45', 2.2); T[a + '!'] = u; T[a + '!_w'] = toenen(u, '#ffffff', 0.6); T[a + '!_e'] = toenen(u, '#8fe4ff', 0.45); T[a + '!_k'] = toenen(u, '#5fb8ff', 0.2); }
+      const gross = T[a + '!']; if (!gross) continue;
+      if (G.Regie.FUEHREN.includes(a)) grosse(a + '!!', umranden(durchgluehen(gross), '#ffa53c', 3), '#ffb04a');   // der glühende
+      grosse(a + '!', umranden(gross, '#ffcf45', 2.2));
     }
-    T.boden = boden(); T.licht = schein('#ff9a3a', 230); T.glutschein = schein('#ff7a1c', 60); T.goldschein = schein('#ffb52e', 90);
+    T.boden = boden(); T.licht = schein('#ff9a3a', 230); T.glutschein = schein('#ff7a1c', 60); T.jagdschein = schein('#ff6a1a', 120); T.goldschein = schein('#ffb52e', 90);
     T.eisschein = schein('#5fd0ff', 60); T.lila = schein('#8a6bff', 70); T.rosa = schein('#ff5fb4', 40); T.gruen = schein('#2fd6b0', 60); T.gelb = schein('#ffe14d', 90); T.rot = schein('#ff2440', 60); T.silber = schein('#b9c9ee', 60); T.schatten = schein('#000000', 26);
     T.schwert_g = toenen(T.schwert, '#ffcf45', 0.5); T.sichel_g = toenen(T.sichel, '#ffc53d', 0.62); T.wolke_d = toenen(T.wolke, '#1c1140', 0.5);
     for (const f in Zauberbild.SCHEIN) T['geist_' + f] = toenen(T.geist, FENSTERLICHT[f], 0.38);
@@ -300,6 +311,7 @@
       case 'tod': if (e.waechter || e.art === 'engel') { gefallen = e; return; } if (e.art === 'sarg') { splitterring(e.x, e.y, 120, GOLD, 0.5, 22); splittern(e.x, e.y, FARBEN.sarg, 34, 260, 10); beben = Math.max(beben, 7); return; } if (e.verbrannt) Zauberbild.verbrennen(e); splittern(e.x, e.y, FARBEN[e.art], e.elite ? 26 : 6, e.elite ? 220 : 130, e.elite ? 9 : 6); if (e.elite) beben = Math.max(beben, 5); if (e.art === 'engel') beben = 14; return;
       case 'phase': licht.stoss = 1; return;
       case 'sarg': splittern(e.x, e.y + 30, ['#3a4560', '#5a6186', '#2e374e'], 20, 170, 8); beben = Math.max(beben, 6); return;
+      case 'erloschen': splittern(e.x, e.y, ['#4a3a38', '#6b4a3c', '#ff7a1c'], 22, 120, 8); return;
       case 'sargweg': splittern(e.x, e.y + 40, ['#3a4560', '#5a6186', '#2e374e'], 14, 110, 7); return;
       case 'ende': {
         abgang = { t: 0, sieg: e.sieg, r: 0, weg: new Set() }; schmerz = e.sieg ? 0 : 1; if (!e.sieg) return;
@@ -417,11 +429,12 @@
     for (const e of reihe) {
       if (!gelegt && vorn(e)) { schaetze(); gelegt = true; }
       const [x, y] = druck(ip(e, 'x'), ip(e, 'y'), X, Y);
-      const bild = e.art + (e.elite ? '!' : ''), s = B[bild + (e.starr > 0 && e.kalt > 0 ? '_e' : e.wund ? '_w' : e.starr > 0 || e.lang > 0 ? '_k' : '')];   // gefroren sieht nur aus, wen Eis festhält
+      const glut = e.elite === G.Regie.GLUEHEND.art, bild = e.art + (glut ? '!!' : e.elite ? '!' : ''), s = B[bild + (e.starr > 0 && e.kalt > 0 ? '_e' : e.wund ? '_w' : e.starr > 0 || e.lang > 0 ? '_k' : '')];   // gefroren sieht nur aus, wen Eis festhält
       const { ARTEN, ANFUEHRER } = G.Regie, gross = e.r / (ARTEN[e.art].r * (e.elite ? ANFUEHRER.groesse : 1)), hoehe = s.h * gross;   // zum Testen lässt sich die Größe umstellen, dann wächst das Bild mit
       const fuss = Math.max(e.r + 3, hoehe * 0.44);   // so weit reicht die Figur unter ihre Mitte, der Trefferkreis sitzt im Körper
       cx.globalAlpha = 0.5; cx.drawImage(B.schatten.c, x - e.r * 1.4, y + fuss - e.r * 0.65, e.r * 2.8, e.r * 1.1); cx.globalAlpha = 1;
-      if (e.elite) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.5; const m = { eisig: B.eisschein, dornig: B.lila }[e.elite] || B.goldschein; const R = e.elite === 'eisig' ? 138 : 62; cx.drawImage(m.c, x - R, y - R, 2 * R, 2 * R); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
+      // Der Schein des glühenden Anführers wird kleiner, je weniger Zeit ihm bleibt. So sieht man, wie lange er noch jagt
+      if (e.elite) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = glut ? 1 : 0.5; const m = glut ? B.jagdschein : { eisig: B.eisschein, dornig: B.lila }[e.elite] || B.goldschein; const R = glut ? (50 + 110 * e.rest / G.Regie.GLUEHEND.dauer) * (1 + 0.05 * Math.sin(uhr * 5)) : e.elite === 'eisig' ? 138 : 62; cx.drawImage(m.c, x - R, y - R, 2 * R, 2 * R); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
       if (e.art === 'engel' && e.z === 1) {
         cx.save(); cx.translate(x, y); cx.rotate(e.w); cx.globalAlpha = 0.18 + 0.3 * Math.min(1, e.t); cx.fillStyle = '#ff3b30'; cx.fillRect(0, -30, 350 * S.W.gegner.engel.sturm / G.Regie.ARTEN.engel.sturm, 60); cx.restore(); cx.globalAlpha = 1;
       }

@@ -61,6 +61,8 @@
 
   // Gold, wie es bei der Zauberin ankommt: Schwerere Nächte lohnen mehr
   const lohn = (S, n) => Math.round(n * (1 + S.W.gold) * Heldin.GRADE[S.grad].lohn);
+  // Die Glut eines glühenden Anführers geht in einen ihrer Zauber über. Ist keiner mehr so niedrig, heilt sie
+  const beute = (S, ev) => { if (G.Karten.gluehbar(S).length) S.beute++; else { heilen(S, S.W.leben); ev.push({ a: 'ansage', text: 'Seine Glut heilt dich ganz' }); } };
   // Was ein Besiegter fallen lässt
   function hinterlassen(S, e, ev) {
     const streu = () => Z.zwischen(S, -26, 26), glut = (x, y, n) => fund(S, 'glut', x, y, n);
@@ -70,7 +72,7 @@
       // Der Weg zum Fenster kostet Zeit. Sein Wächter lässt darum mehr Glut zurück
       for (let i = 0; i < (e.waechter ? 10 : 6); i++) glut(e.x + streu(), e.y + streu(), e.waechter ? 6 + Math.floor(minute(S) * 3) : 5 + Math.floor(minute(S)));
       if (e.waechter) { Regie.fensterFrei(S, e, ev); return; }
-      const plaetze = G.Karten.plaetze(S); S.anfuehrer++; truheLegen(S, e.x, e.y); if (G.Karten.plaetze(S) > plaetze) ev.push({ a: 'platz', n: G.Karten.plaetze(S) });
+      const plaetze = G.Karten.plaetze(S); S.anfuehrer++; if (e.elite === Regie.GLUEHEND.art) beute(S, ev); else truheLegen(S, e.x, e.y); if (G.Karten.plaetze(S) > plaetze) ev.push({ a: 'platz', n: G.Karten.plaetze(S) });
       if (Z.chance(S, 0.5)) fund(S, 'trank', e.x + streu(), e.y + streu());
       return;
     }

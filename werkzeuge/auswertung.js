@@ -44,12 +44,18 @@ function jeSekunde(n) {
 const vonBossen = q => /:(anfuehrer|waechter):/.test(q);
 function zugleich(n) {
   const fenster = n.e.filter(e => e[1] === 'fenster' && e[2] !== 'zu').map(e => e[0]), spanne = (was, enden) => n.e.filter(e => e[1] === was).map(e => [e[0], enden.find(t => t >= e[0]) ?? n.t]);
-  const besiegt = n.e.filter(e => e[1] === 'besiegt' && !fenster.some(t => Math.abs(t - e[0]) < 0.2)).map(e => e[0]), aus = [];
+  const besiegt = n.e.filter(e => ['besiegt', 'erloschen', 'entkommen'].includes(e[1]) && !fenster.some(t => Math.abs(t - e[0]) < 0.2)).map(e => e[0]), aus = [];
   const w = spanne('waechter', fenster).filter(([, bis], i, l) => i === 0 || bis !== l[i - 1][1]);   // mehrmals geweckt zählt einmal
   for (const [a, b] of w) for (const [c, d] of spanne('anfuehrer', besiegt)) {
     const von = Math.max(a, c), bis = Math.min(b, d); if (bis > von) aus.push([von, bis, n.h.filter(h => h[0] >= von && h[0] <= bis && vonBossen(h[1])).reduce((s, h) => s + h[2], 0)]);
   }
   return aus;
+}
+// Der glühende Anführer: wie die Jagd ausging
+function gluehender(n) {
+  const da = n.e.find(e => e[1] === 'anfuehrer' && / gluehend$/.test(e[2])); if (!da) return '';
+  const weg = n.e.find(e => e[1] === 'erloschen' || e[1] === 'entkommen'), wahl = n.k.find(k => k[1] === 'b' && k[3] >= 0), art = da[2].split(' ')[0], tot = n.e.find(e => e[1] === 'besiegt' && e[2] === art && e[0] >= da[0]);
+  return `${art} ab ${min(da[0])}, ` + (weg ? weg[1] + ' nach ' + min(weg[0]) : wahl ? `besiegt ${min(wahl[0])}, zwei Stufen für ${wahl[2][wahl[3]]}` : tot ? `besiegt ${min(tot[0])}, geheilt` : 'bis zum Ende da');
 }
 function bericht(l, voll) {
   const aus = [], wovon = {}, gewaehlt = {}, angeboten = {};
@@ -63,7 +69,8 @@ function bericht(l, voll) {
     if (n.regler) aus.push('  UMGESTELLT: ' + Regler.text(n.regler).join(', '));
     const wann = n.e.filter(e => e[1] === 'regler'); if (wann.length) aus.push('  In der Nacht umgestellt: ' + wann.map(e => min(e[0]) + ' ' + e[2]).join(', '));
     const evo = n.k.filter(k => k[1] === 'f' && k[3] >= 0); if (evo.length) aus.push('  Evolutionen: ' + evo.map(k => min(k[0]) + ' ' + k[2][k[3]]).join(', '));
-    const glut = n.k.filter(k => k.length > 4 && k[3] >= 0); if (glut.length) aus.push(`  Nachglühen: lag bei ${glut.length} von ${n.k.filter(k => k[1] === 'a' && k[3] >= 0).length} Aufstiegen dabei, ${glut.filter(k => k.indexOf(k[3], 4) > 0).length}-mal genommen${fassung > 159 ? ', sonst Stufe 8' : ''}`);
+    const glut = n.k.filter(k => k[1] === 'a' && k.length > 4 && k[3] >= 0); if (glut.length) aus.push(`  Nachglühen: lag bei ${glut.length} von ${n.k.filter(k => k[1] === 'a' && k[3] >= 0).length} Aufstiegen dabei, ${glut.filter(k => k.indexOf(k[3], 4) > 0).length}-mal genommen${fassung > 159 ? ', sonst Stufe 8' : ''}`);
+    const jagd = gluehender(n); if (jagd) aus.push('  Glühender Anführer: ' + jagd);
     aus.push('  Erlitten: ' + anteile(Object.fromEntries(Object.entries(s).map(([q, x]) => [q, x[1]]))), '  Zuletzt:  ' + letzte);
     aus.push(`  Schreine ${geholt} von ${sch}, liegen geblieben: Truhen ${n.liegt.truhe}, Fenster ${n.liegt.fenster} | getrunken: ${n.trank[0]} Tränke (${n.trank[1]} Leben) | gemischt ${n.k.filter(k => k[3] < 0).length}`);
     aus.push('  Talente:  ' + (Object.entries(n.tal).map(([t, r]) => t + ' ' + r).join(', ') || 'keine') + (n.fps ? `  |  Bilder ${n.fps[0]}/s, tiefst ${n.fps[1]} bei ${n.fps[2]} Gegnern` : ''));
