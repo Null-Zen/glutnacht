@@ -86,7 +86,7 @@ test('Glückskind: manchmal eine vierte Karte, die beim Mischen bleibt, und manc
   setzen(s, { raenge: Object.fromEntries(Zb.LISTE.slice(0, 4).map(id => [id, Zb.REIF])) }); S.W.vierte = 1; S.offen = 1; N.aufstiegLegen(s); assert.deepEqual(S.wahl.slice().sort(), ['*gold', '*heilung', '*sog']); N.waehlen(s, 0);
   for (const [doppelt, wieoft] of [[0, 1], [1, 2]]) { const q = stille(6), Q = q.nacht; Q.W.doppelt = doppelt; Q.orte = [{ art: 'truhe', x: 0, y: 0, segen: '' }]; N.schritt(q, still); let n = 0; while (Q.phase === 'karten') { assert.equal(Q.aus, 'truhe'); assert.equal(Q.wahl.length, 3); n++; N.waehlen(q, 0); } assert.equal(n, wieoft); }
   // Ohne das Talent nie, mit ihm so oft, wie es dasteht
-  const oft = r => { const q = stille(6); q.profil.talente.glueck = r; N.werteNeu(q); let n = 0; for (let i = 0; i < 2000; i++) { N.aufstiegLegen(q); if (q.nacht.wahl.length > 3) n++; } return n / 2000; }; assert.equal(oft(0), 0); assert.ok(Math.abs(oft(5) - 0.25) < 0.04);
+  const oft = r => { const q = stille(6); q.profil.talente.glueck = r; N.werteNeu(q); let n = 0; for (let i = 0; i < 2000; i++) { N.aufstiegLegen(q); if (q.nacht.wahl.length > 3) n++; } return n / 2000; }; assert.equal(oft(0), 0); assert.ok(Math.abs(oft(3) - 0.15) < 0.04);
 });
 
 test('Truhe: Sie bietet nur Linsen, drei verschiedene, am ehesten für Zauber ohne Linse. Eine neue ersetzt die alte', () => {
@@ -311,19 +311,21 @@ test('Einkreisung: dichter Kreis, zieht sich langsam zu, hält sie auf und löst
   // Wer nichts tut, steht am Ende im engen Kreis, dann läuft jeder wieder für sich
   const b = beginnen(); let zeit = 0; while (b.S.regie.ring) { b.S.leben = b.S.W.leben; N.schritt(b.s, still); zeit++; } assert.ok(zeit > 300 && zeit < 420); for (let i = 0; i < 150; i++) { b.S.leben = b.S.W.leben; N.schritt(b.s, still); } assert.ok(b.im().some(e => Math.hypot(e.x - b.S.x, e.y - b.S.y) < 60), 'rücken nach');
 });
-test('Talente in der Nacht: Schutzschleier, Dornenhaut, Freie Wahl, Goldene Hand, Langer Arm, Wissensdurst, Leichtfuß', () => {
+test('Talente in der Nacht: Schutzschleier, Dicke Haut, Freie Wahl, Goldene Hand, Langer Arm, Wissensdurst, Leichtfuß', () => {
   const s = umringt(12, { schonfrist: 0.25 }), S = s.nacht, wann = []; for (let t = 0; t < 60; t++) { const vor = S.leben; N.schritt(s, still); if (S.leben < vor) wann.push(t); }
   assert.ok(wann.length >= 3 && wann.length <= 5, wann.join()); for (let i = 1; i < wann.length; i++) assert.ok((wann[i] - wann[i - 1]) * N.DT >= N.SCHONFRIST + 0.25 - 1e-9);
-  const d = umringt(3, { vergeltung: 2, schutz: 0.2 }), D = d.nacht; D.W.krit = 0; N.schritt(d, still); assert.ok(Math.abs(1000 - D.leben - 8) < 1e-9); assert.ok(D.gegner.every(e => Math.abs(e.voll - e.leben - 20) < 1e-9), 'alle, die sie berühren, bekommen den Treffer doppelt zurück'); assert.ok(D.schadenNach.vergeltung > 0);
+  // Dicke Haut nimmt jedem Treffer einen festen Betrag, mindestens eins kommt durch, und ganz schwache werden nie stärker. Dornen hat sie keine
+  const treffer = (schutz, kraft) => { const d = umringt(3, { schutz }), D = d.nacht; for (const e of D.gegner) e.s = kraft; N.schritt(d, still); assert.ok(D.gegner.every(e => e.leben === e.voll)); assert.deepEqual(D.schadenNach, {}); return Math.round((1000 - D.leben) * 1e6) / 1e6; };
+  assert.deepEqual([[0, 10], [3, 10], [3, 3], [3, 0.5]].map(x => treffer(...x)), [10, 7, 1, 0.5]);
   const mit = talente => stille(3, '', { talente }), m = mit({ mischen: 3 }); assert.equal(m.nacht.mischen, N.MISCHEN + 3);
   const geh = (talente, art, x, n) => { const q = mit(talente), Q = q.nacht; Q.funde = [{ art, x, y: 0, ax: x, ay: 0, zu: 0, n, seit: 0 }]; for (let i = 0; i < 30; i++) N.schritt(q, still); return Q; };
-  assert.equal(geh({}, 'gold', 5, 100).gold, 100); assert.equal(geh({ gold: 5 }, 'gold', 5, 100).gold, 150); assert.equal(geh({}, 'glut', 80, 2).erf, 0); assert.equal(geh({ sammeln: 5 }, 'glut', 80, 2).erf, 2); assert.ok(Math.abs(geh({ erfahrung: 5 }, 'glut', 5, 2).erf - 2.4) < 1e-9);
-  const t = mit({ tempo: 5 }); N.schritt(t, { x: 1, y: 0 }); assert.ok(Math.abs(t.nacht.x - N.LAUF / 30 * 1.15) < 1e-9);
+  assert.equal(geh({}, 'gold', 5, 100).gold, 100); assert.equal(geh({ gold: 5 }, 'gold', 5, 100).gold, 150); assert.equal(geh({}, 'glut', 80, 2).erf, 0); assert.equal(geh({ sammeln: 2 }, 'glut', 80, 2).erf, 2); assert.ok(Math.abs(geh({ erfahrung: 5 }, 'glut', 5, 2).erf - 2.3) < 1e-9);
+  const t = mit({ tempo: 2 }); N.schritt(t, { x: 1, y: 0 }); assert.ok(Math.abs(t.nacht.x - N.LAUF / 30 * 1.1) < 1e-9);
 });
 
-test('Wiederkehr: einmal je Nacht aufstehen, mit halbem oder ganzem Leben', () => {
-  for (const [r, teil] of [[1, 0.5], [2, 1]]) {
-    const s = stille(9, '', { talente: { wiederkehr: r } }), S = s.nacht; S.leben = -5; const ev = N.schritt(s, still); assert.ok(ev.some(e => e.a === 'wiederkehr')); assert.equal(S.leben, S.W.leben * teil); assert.ok(S.schon > 1);
+test('Wiederkehr: einmal je Nacht aufstehen, mit halbem Leben', () => {
+  {
+    const s = stille(9, '', { talente: { wiederkehr: 1 } }), S = s.nacht; S.leben = -5; const ev = N.schritt(s, still); assert.ok(ev.some(e => e.a === 'wiederkehr')); assert.equal(S.leben, S.W.leben * 0.5); assert.ok(S.schon > 1);
     S.leben = -5; N.schritt(s, still); assert.equal(S.phase, 'ende'); assert.equal(S.ergebnis.sieg, false);
   }
   const s = stille(9), S = s.nacht; S.leben = -5; N.schritt(s, still); assert.equal(S.phase, 'ende', 'ohne Talent ist es aus');

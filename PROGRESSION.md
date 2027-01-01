@@ -48,7 +48,7 @@ Die Ziele stehen in `TATEN` in `src/regeln/fortschritt.js`. Die beiden letzten S
 | Zauber **Kettenblitz**: das sechste Element, die Auswahl wird größer als die vier Plätze | 3.000 Gegner besiegen | alle Nächte | 2 (1–3) | 2 (1–2) |
 | Talent **Genesung**: Die Nächte werden länger, kleine Treffer summieren sich | 1.000 Leben heilen | alle Nächte | 4 (3–6) | 3 (2–4) |
 | **Strudellinse**: zieht zusammen, was andere treffen | 150 Gegner in 10 Sekunden besiegen | eine Nacht | 6 (2–9) | 3 (1–4) |
-| Talent **Flinke Finger**: spürbares Tempo für den Endspurt | 3 Evolutionen erreichen | eine Nacht | 9 (ab 3) | 5 (4–9) |
+| Talent **Flinke Finger**: etwas mehr Tempo für den Endspurt | 3 Evolutionen erreichen | eine Nacht | 9 (ab 3) | 5 (4–9) |
 | Zauber **Weihwasser**: macht Boden gefährlich, belohnt gutes Hinstellen | 6 verschiedene Evolutionen entdecken | alle Nächte | 8 (4–10) | 5 (4–8) |
 | **Risslinse**: hält das Hinstellen weiter wach | ab Minute 5 zwei Minuten lang keinen Schaden nehmen | eine Nacht | 10 (ab 3) | 6 (1–11) |
 
@@ -186,6 +186,14 @@ Vom Nutzer (31.12.2026), kann warten: Wen der Zauber trifft, der ist geweiht und
 - **Stärke:** Mit den bisherigen 30 % wäre sie zu schwach. Gemessen in je 90 Nächten: Jeder achte Treffer war gemildert, das ersparte 8 % Schaden und brachte eine halbe Minute. Vorschlag: mit 50 % beginnen.
 - **Sichtbarkeit:** Schutz, den man nicht sieht, fühlt sich nicht gut an. Der Heiligenschein müsste deutlicher werden.
 - **Abgrenzung:** Schutz gibt schon die Vergeltungslinse, aber erst unter halbem Leben. In Weihwasser, Gral und Geysiren, die selbst weihen, darf die Linse nicht wirkungslos sein.
+
+## Zurückgestellt: Dornenschaden
+
+Vom Nutzer am 01.01.2027: Dornen, die Schaden auf Angreifer zurückwerfen, sind aus dem Talent gestrichen. Die Idee wäre etwas für eine Linse.
+
+- **Erst wieder ansprechen, wenn Fähigkeiten mit Dornenschaden gebaut werden.** Bis dahin nicht daran erinnern (vom Nutzer).
+- **Vorbild:** In Vampire Survivors verstärkt Armor nebenbei einen versteckten Wert, der nur bei bestimmter Ausrüstung mit solchem Schaden wirkt.
+- **Nicht verwechseln:** Die Vergeltungslinse gibt es schon. Sie speichert eingesteckten Schaden und löst in der Not eine Welle aus.
 
 ## Idee: Jedes Level verdient Linsen anders
 

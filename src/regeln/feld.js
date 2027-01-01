@@ -100,12 +100,12 @@
     e.sx = dx / d * k; e.sy = dy / d * k;
   }
 
-  // von: Grundzauber oder „vergeltung“, w: Werte des Zaubers. mehr: { mal: Teil des Schadens, farbe: Element für die Anzeige, wirkt: andere Wirkungen, nach: löst nichts weiter aus, x, y: Mitte für den Rückstoß,
+  // von: Grundzauber, w: Werte des Zaubers. mehr: { mal: Teil des Schadens, farbe: Element für die Anzeige, wirkt: andere Wirkungen, nach: löst nichts weiter aus, x, y: Mitte für den Rückstoß,
   // faden: über einen Lichtfaden mitgefühlt, kein eigener Treffer mehr }
   function treffen(S, e, von, w, ev, mehr) { const m = mehr || {}; schaden(S, e, w.schaden * (m.mal || 1) * G.Linsen.reife(S, von, w), von, ev, m, w); }
   function schaden(S, e, menge, von, ev, m, werte) {
     if (e.leben <= 0) return;
-    const L = G.Linsen, Z0 = G.Zauber.ZAUBER[von], farbe = m.farbe || (Z0 ? Z0.element : 'vergeltung'); let krit = false;
+    const L = G.Linsen, farbe = m.farbe || G.Zauber.ZAUBER[von].element; let krit = false;
     if (!m.faden) {
       if (S.segen.wut) menge *= 1.5;
       krit = Z.chance(S, S.W.krit); if (krit) menge *= VOLLTREFFER;
@@ -117,14 +117,14 @@
     if (e.faden && !m.faden) L.mitfuehlen(S, e, kommt, ev);
     const w = m.wirkt || werte;
     if (w && !m.nach) wirken(S, e, menge, w, von, ev, m);
-    if (Z0) L.schwaechen(S, e, von, werte, m);
+    L.schwaechen(S, e, von, werte, m);
     if (werte && werte.siegel && !m.nach) L.siegeln(S, e, menge, werte, von, ev);
   }
   // Was ein Treffer außer Schaden anrichtet
   function wirken(S, e, menge, w, von, ev, m) {
     if (w.brand) { e.brand += menge * w.brand; e.brandvon = von; }
     if (w.weihe) e.weihe = Math.max(e.weihe, w.weihe);
-    if (w.starr) { erstarren(e, w.starr); const Z0 = G.Zauber.ZAUBER[von]; if (Z0 && Z0.element === 'eis') e.kalt = Math.max(e.kalt || 0, e.starr); }   // kalt: so lange sieht er gefroren aus
+    if (w.starr) { erstarren(e, w.starr); if (G.Zauber.ZAUBER[von].element === 'eis') e.kalt = Math.max(e.kalt || 0, e.starr); }   // kalt: so lange sieht er gefroren aus
     if (w.langsam) bremsen(e, w.langsam);
     if (w.frost) e.eis = Math.max(e.eis, w.starr * (e.elite ? 0.35 : 1));   // so lange kann sein Eis bersten
     if (w.stoss) stossen(e, m.x == null ? S.x : m.x, m.y == null ? S.y : m.y, w.stoss);

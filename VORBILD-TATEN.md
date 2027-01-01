@@ -83,34 +83,38 @@ Die häufigste Art bei Waffen und Figuren. Stufe 4 öffnet Leichtes, Stufe 7 St�
 
 Vom Nutzer am 01.01.2027 mitgebracht, aus der [Übersicht im Wiki](https://vampire-survivors.fandom.com/wiki/PowerUps), hier übersetzt, gekürzt und nachgerechnet. Im Spiel heißen sie PowerUps, unser Gegenstück sind die Talente.
 
+**Unser Maßstab ist das Grundspiel** (vom Nutzer, 01.01.2027). Seitdem haben unsere Talente dessen Werte und Ränge, wo es ein Gegenstück gibt. Omni und Defang kamen erst später dazu, sie zählen nicht mit.
+
 | Name dort | Wirkung | Ränge | Je Rang | Höchstens | Anfangspreis | Bei uns, voll ausgebaut |
 |---|---|---|---|---|---|---|
-| Might | mehr Schaden | 5 | +5 % | +25 % | 200 | Zauberkraft +75 % |
-| Armor | jeder Treffer schadet um einen festen Betrag weniger | 3 | 1 | 3 | 600 | Dornenhaut −20 %, dazu Dornen |
-| Max Health | mehr Leben | 3 | +10 % | +30 % | 200 | Lebenskraft +100 % |
-| Recovery | Leben je Sekunde | 5 | +0,1 | +0,5 | 200 | Genesung +2 |
-| Cooldown | Waffen feuern öfter | 2 | −2,5 % | −5 % | 900 | Flinke Finger −20 % |
-| Area | größere Angriffe | 2 | +5 % | +10 % | 300 | Weiter Kreis +25 % |
+| Might | mehr Schaden | 5 | +5 % | +25 % | 200 | Zauberkraft, gleich |
+| Armor | jeder Treffer schadet um einen festen Betrag weniger | 3 | 1 | 3 | 600 | Dicke Haut, gleich |
+| Max Health | mehr Leben | 3 | +10 % | +30 % | 200 | Lebenskraft, gleich (+30 bei 100 Leben) |
+| Recovery | Leben je Sekunde | 5 | +0,1 | +0,5 | 200 | Genesung, gleich |
+| Cooldown | Waffen feuern öfter | 2 | −2,5 % | −5 % | 900 | Flinke Finger, gleich |
+| Area | größere Angriffe | 2 | +5 % | +10 % | 300 | Weiter Kreis, gleich |
 | Speed | schnellere Geschosse | 2 | +10 % | +20 % | 300 | keines, mit Absicht |
-| Duration | Wirkungen halten länger | 2 | +15 % | +30 % | 300 | Langer Atem +30 % |
-| Amount | ein Geschoss mehr bei jeder Waffe | 1 | +1 | +1 | 5.000 | Volle Hände +1 |
-| Move Speed | schneller laufen | 2 | +5 % | +10 % | 300 | Leichtfuß +15 % |
-| Magnet | weiter einsammeln | 2 | +25 % | +50 % | 300 | Langer Arm +50 % |
-| Luck | mehr Glück | 3 | +10 % | +30 % | 600 | Glückskind, anders gebaut |
-| Growth | mehr Erfahrung | 5 | +3 % | +15 % | 900 | Wissensdurst +20 % |
-| Greed | mehr Münzen | 5 | +10 % | +50 % | 200 | Goldene Hand +50 % |
-| Curse | Gegner schneller, zäher, mehr und öfter | 5 | +10 % | +50 % | 1.666 | Fluch +10 % |
-| Revival | einmal aufstehen mit halbem Leben | 1 | 1 | 1 | 10.000 | Wiederkehr, mit vollem Leben |
+| Duration | Wirkungen halten länger | 2 | +15 % | +30 % | 300 | Langer Atem, gleich |
+| Amount | ein Geschoss mehr bei jeder Waffe | 1 | +1 | +1 | 5.000 | Volle Hände, gleich |
+| Move Speed | schneller laufen | 2 | +5 % | +10 % | 300 | Leichtfuß, gleich |
+| Magnet | weiter einsammeln | 2 | +25 % | +50 % | 300 | Langer Arm, gleich |
+| Luck | mehr Glück | 3 | +10 % | +30 % | 600 | Glückskind, 3 Ränge, anders gebaut |
+| Growth | mehr Erfahrung | 5 | +3 % | +15 % | 900 | Wissensdurst, gleich |
+| Greed | mehr Münzen | 5 | +10 % | +50 % | 200 | Goldene Hand, gleich |
+| Curse | Gegner schneller, zäher, mehr und öfter | 5 | +10 % | +50 % | 1.666 | Fluch, 2 Ränge zu 5 %, dafür mehr Gold |
+| Revival | einmal aufstehen mit halbem Leben | 1 | 1 | 1 | 10.000 | Wiederkehr, gleich |
 | Omni | Schaden, Geschosstempo, Dauer und Größe zugleich | 5 | +2 % | +10 % | 1.000 | keines |
 | Charm | mehr Gegner auf einmal | 5 | +20 | +100 | 10.000 | keines |
 | Defang | ein Teil der Gegner kann nicht verletzen | 5 | 3 % | 15 % | 10 | keines |
-| Reroll | beim Aufstieg neu mischen | 5 | +2 | +10 | 1.000 | Freie Wahl +5 |
+| Reroll | beim Aufstieg neu mischen | 5 | +2 | +10 | 1.000 | Freie Wahl, 5 Ränge zu +1, dazu zweimal je Nacht umsonst |
 | Skip | Auswahl auslassen, dafür Erfahrung | 5 | +2 | +10 | 100 | keines |
 | Banish | etwas für den Rest der Runde aus der Auswahl streichen | 5 | +2 | +10 | 100 | keines |
 | Seal I, II, III | vor der Runde Dinge aus Auswahl und Lichtquellen streichen, in der Sammlung | je 10 | +1, +2, +3 | +10, +20, +30 | je 10.000 | keines |
 
 **Länger unverwundbar nach einem Treffer** gibt es dort nicht zu kaufen, nur als Gegenstand während der Runde: Parm Aegis, aus Erweiterungen (Hinweis des Nutzers). Je Stufe 0,05 Sekunden, höchstens 0,25 ([Rogue Ranker](https://rogueranker.com/parm-aegis-vampire-survivors/)).
 Das sind genau die Werte unseres Schutzschleiers, der aber dauerhaft ist und keinen Platz kostet.
+
+**Dornenschaden:** Armor verstärkt dort nebenbei einen versteckten Wert, der nur bei bestimmter Ausrüstung wirkt, die Schaden zurückwirft (Hinweis des Nutzers). Unser Talent warf bis zum 01.01.2027 bei jedem Treffer Schaden zurück, das ist gestrichen.
 
 ### Was ein Rang kostet
 

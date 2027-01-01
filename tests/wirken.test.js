@@ -88,7 +88,7 @@ test('Große Wirkungen folgen festen Bahnen oder bleiben bei ihr: Wo die Gegner 
   // Splitter und Scherben fliegen im festen Muster los
   for (const form of ['eispanzer', 'spiegelsaal', 'eisfestung']) { const los = g => { const s = feld(form, { gegner: g }); let l = null; lauf(s, 1, S => { const p = S.wirkungen.filter(p => p.art === 'splitter'); if (!l && p.length) l = p.map(q => [Math.round(q.vx), Math.round(q.vy)]); }); return l; }; const a = los([[80, 0]]); assert.equal(a.length, werte(feld(form)).anzahl); assert.deepEqual(a, los([[-60, 50], [30, 150]]), form); }
   // Splitter drehen sich nicht: Jeder Einsatz geht in dieselben Richtungen, auch wenn eine Hülle zerspringt. Auf Stufe 1 sind es oben, rechts, unten und links
-  for (const [form, raenge] of [['eispanzer', [1, 2, 3, 4, 5]], ['spiegelsaal', [6, 10]], ['eisfestung', [6, 10]]]) for (const rang of raenge) for (const talente of [{}, { geschosse: 1, zaubertempo: 3 }]) {
+  for (const [form, raenge] of [['eispanzer', [1, 2, 3, 4, 5]], ['spiegelsaal', [6, 10]], ['eisfestung', [6, 10]]]) for (const rang of raenge) for (const talente of [{}, { geschosse: 1, zaubertempo: 1 }]) {
     const s = feld(form, { rang, talente }), S = s.nacht, da = new Set(), l = []; const sieh = () => { const p = S.wirkungen.filter(p => p.art === 'splitter' && !da.has(p) && !p.zurueck); if (p.length) l.push(p.map(q => { da.add(q); return [Math.round(q.vx), Math.round(q.vy)].join(' '); }).join()); };
     lauf(s, 14, sieh); S.panzer = 1; Wi.abfangen(S, []); sieh(); assert.ok(l.length >= 5, form + ' ' + l.length); assert.equal(new Set(l).size, 1, `${form} ${rang}`); assert.ok(l[0].startsWith('0 -330'), l[0]); if (rang === 1 && !talente.geschosse) assert.equal(l[0], '0 -330,330 0,0 330,-330 0');
   }
@@ -125,10 +125,10 @@ test('Spiegelsaal: Die Splitter laufen mit ihr mit und kehren genau an den Spieg
   const e = feld('eispanzer'), S = e.nacht; let p = null; for (let i = 0; i < 40 && !p; i++) { N.schritt(e, { x: 1, y: 0 }); p = S.wirkungen.find(q => q.art === 'splitter' && q.vx === 0 || q.art === 'splitter' && Math.abs(q.vx) < 1e-6); } const x = p.x; N.schritt(e, { x: 1, y: 0 }); assert.ok(Math.abs(p.x - x) < 1e-6, 'beim Eispanzer fliegen sie geradeaus fort');
 });
 test('Eisfestung: Der Wall steht ohne Pause, auf jeder Stufe', () => {
-  for (let rang = 6; rang <= 10; rang++) for (const talente of [{}, { zaubertempo: 5 }, { dauer: 5 }]) { const s = feld('eisfestung', { rang, talente }); let da = false; lauf(s, 20, S => { const l = S.wirkungen.filter(p => p.art === 'wall'); if (da) assert.ok(l.length >= 1, 'Stufe ' + rang); assert.ok(l.length <= 2); if (l.length) da = true; }); assert.ok(da); }
+  for (let rang = 6; rang <= 10; rang++) for (const talente of [{}, { zaubertempo: 2 }, { dauer: 2 }]) { const s = feld('eisfestung', { rang, talente }); let da = false; lauf(s, 20, S => { const l = S.wirkungen.filter(p => p.art === 'wall'); if (da) assert.ok(l.length >= 1, 'Stufe ' + rang); assert.ok(l.length <= 2); if (l.length) da = true; }); assert.ok(da); }
 });
 test('Doppelmond und Kaleidoskop lassen der Zauberin ihren Platz, und jedes Muster beginnt immer in derselben Stellung', () => {
-  for (const talente of [{}, { weite: 5, geschosse: 1 }]) for (const rang of [6, 10]) {
+  for (const talente of [{}, { weite: 2, geschosse: 1 }]) for (const rang of [6, 10]) {
     const m = feld('doppelmond', { rang, talente }); lauf(m, 8, S => { for (const p of S.wirkungen) if (p.art === 'mond') assert.ok(Math.hypot(p.x - S.x, p.y - S.y) - werte(m).radius >= 69.9, 'ein Mond liegt auf den Hüllen'); });
     const k = feld('kaleidoskop', { rang, talente }), beginn = {}, da = new Set(); k.nacht.zeit = 77; lauf(k, 60, S => { for (const p of S.wirkungen) if (p.art === 'muster') { for (const [, d, r] of Wi.scherben(p, werte(k), p.w)) assert.ok(d - r >= 70, 'eine Scherbe liegt auf den Hüllen: ' + (d - r)); if (!da.has(p)) { da.add(p); (beginn[p.nummer] = beginn[p.nummer] || new Set()).add(p.w.toFixed(4)); } } });
     assert.equal(Object.keys(beginn).length, Wi.MUSTER.length); assert.equal(new Set(Object.values(beginn).flatMap(x => [...x])).size, 1);
@@ -291,7 +291,7 @@ test('Elementlinse: Getroffene nehmen kurz mehr Schaden von allem, was dieses El
 });
 test('Vielfaltlinse: Getroffene nehmen kurz mehr Schaden von allen anderen Elementen. Zwei davon zählen nicht doppelt, mit der Elementlinse zusammen schon', () => {
   const s = feld('feuerball', { rang: 1, linse: 'vielfaltlinse', gegner: [[300, 0]] }), S = s.nacht, e = S.gegner[0], nimmt = id => { e.leben = 1e6; F.schaden(S, e, 100, id, [], { nach: true }); return Math.round(weh(e)); }; assert.equal(nimmt('frostwelle'), 100); F.treffen(S, e, 'feuerball', werte(s), []);
-  assert.deepEqual(['feuerwalze', 'feuerball', 'frostwelle', 'mondsichel', 'vergeltung'].map(nimmt), [100, 100, 115, 115, 100]); e.vielfalt.eis = S.zeit + 50; assert.deepEqual(['feuerball', 'frostwelle', 'mondsichel'].map(nimmt), [115, 115, 115]); e.anfaellig = { eis: S.zeit + 50 }; assert.equal(nimmt('frostwelle'), 145); S.zeit += 200; assert.equal(nimmt('frostwelle'), 100);
+  assert.deepEqual(['feuerwalze', 'feuerball', 'frostwelle', 'mondsichel'].map(nimmt), [100, 100, 115, 115]); e.vielfalt.eis = S.zeit + 50; assert.deepEqual(['feuerball', 'frostwelle', 'mondsichel'].map(nimmt), [115, 115, 115]); e.anfaellig = { eis: S.zeit + 50 }; assert.equal(nimmt('frostwelle'), 145); S.zeit += 200; assert.equal(nimmt('frostwelle'), 100);
 });
 
 test('Wie schnell etwas fliegt, ändert kein Talent und keine Linse', () => {
@@ -312,14 +312,14 @@ test('Was sich um sie dreht, braucht je Thema gleich lang für eine Runde: Räde
 // Alle Einsätze einer Art, die gerade wirken, je Einsatz der Platz in der Runde (ab). Beim Auge des Sturms gibt es keinen
 const einsaetze = (S, art) => [...new Map(S.wirkungen.filter(p => p.art === art && !p.klein).map(p => [p.rest.toFixed(3), p])).values()], KREISEND = { gewitterwolke: 'wolke', sturmauge: 'auge', klingenmuehle: 'kranz', flammenkreis: 'walze' };
 test('Doppelmond: Die neuen Monde kommen mitten in die Lücken der vorigen, mit jedem Talent, und nie liegen zwei aufeinander', () => {
-  for (const talente of [{}, { dauer: 5 }, { zaubertempo: 5 }, { dauer: 3, zaubertempo: 5 }, { dauer: 5, zaubertempo: 3 }, { dauer: 5, zaubertempo: 5 }, { geschosse: 1 }]) for (const rang of [6, 9, 10]) {
+  for (const talente of [{}, { dauer: 2 }, { zaubertempo: 2 }, { dauer: 1, zaubertempo: 2 }, { dauer: 2, zaubertempo: 1 }, { dauer: 2, zaubertempo: 2 }, { geschosse: 1 }]) for (const rang of [6, 9, 10]) {
     const s = feld('doppelmond', { rang, talente, gegner: [[90, 0]] }), n = werte(s).anzahl, je = Math.PI * 2 / n; let zwei = 0;
     lauf(s, 30, S => { const l = S.wirkungen.filter(p => p.art === 'mond' && !p.klein && p.rest > 0), ab = [...new Set(l.map(p => p.ab))]; if (ab.length === 2) { zwei++; const d = (((ab[1] - ab[0]) % je) + je) % je; assert.ok(Math.abs(d - je / 2) < 1e-6, `${rang} ${JSON.stringify(talente)}: ${d} von ${je}`); } });
     assert.ok(zwei > 60, `${rang} ${JSON.stringify(talente)}: ${zwei}`);
   }
 });
 test('Doppelmond: Die Monde ziehen mit jedem Talent gleich schnell hinaus und kehren am Rand um, solange ihre Dauer reicht', () => {
-  for (const talente of [{}, { dauer: 5 }, { dauer: 5, zaubertempo: 5, weite: 5, geschosse: 1 }]) for (const rang of [6, 10]) {
+  for (const talente of [{}, { dauer: 2 }, { dauer: 2, zaubertempo: 2, weite: 2, geschosse: 1 }]) for (const rang of [6, 10]) {
     const s = feld('doppelmond', { rang, talente }), wer = `${rang} ${JSON.stringify(talente)}`, vor = new Map(); let weit = 0, zurueck = 0, nah = 1e9;
     lauf(s, 12, S => { for (const p of S.wirkungen) if (p.art === 'mond') {
       const alt = vor.get(p); if (alt && p.r !== 330 && alt.r !== 330) { assert.ok(Math.abs(Math.abs(p.r - alt.r) * 30 - 60) < 1e-6, wer); if (p.r < alt.r) { zurueck++; nah = Math.min(nah, p.r); } else assert.ok(!alt.um, wer + ': kehrt nur einmal um'); }
@@ -335,13 +335,13 @@ test('Cooldown und Dauer: Vier Zauber dauern ohne Talente genau so lange wie ihr
   }
 });
 test('Langer Atem lässt sie überlappen: Der neue Einsatz steht genau in der Mitte der Lücken, auch nach vielen Einsätzen', () => {
-  for (const [form, art] of Object.entries(KREISEND)) for (const talente of [{ dauer: 5 }, { dauer: 5, zaubertempo: 5 }, { dauer: 5, zaubertempo: 5, geschosse: 1 }]) {
+  for (const [form, art] of Object.entries(KREISEND)) for (const talente of [{ dauer: 2 }, { dauer: 2, zaubertempo: 2 }, { dauer: 2, zaubertempo: 2, geschosse: 1 }]) {
     const s = feld(form, { talente, gegner: ringsum.concat([[150, 0], [-150, 0]]) }), je = Math.PI * 2 / werte(s).anzahl; let doppelt = 0;
     lauf(s, 40, S => { const l = einsaetze(S, art).filter(p => p.rest > 0.4); if (l.length < 2) return; doppelt++; assert.equal(l.length, 2, form); if (art === 'auge') return; const d = (((l[1].ab - l[0].ab) % je) + je) % je; assert.ok(Math.abs(d - je / 2) < 1e-6, `${form}: ${d} von ${je}`); });
     assert.ok(doppelt > 200, `${form} ${JSON.stringify(talente)}: ${doppelt}`);
   }
   // Drei zugleich: Der dritte nimmt die nächstgrößte Lücke, nie den Platz eines anderen
-  const s = feld('klingenmuehle', { talente: { dauer: 5, zaubertempo: 5 }, gegner: ringsum }); let drei = 0; const id = Zb.grundzauber('klingenmuehle'); s.nacht.W.zauber[id].takt /= 1.6; lauf(s, 30, S => { const l = einsaetze(S, 'kranz').filter(p => p.rest > 0.4).map(p => p.ab); if (l.length > 2) drei++; assert.equal(new Set(l.map(a => a.toFixed(4))).size, l.length); }); assert.ok(drei > 50, 'drei: ' + drei);
+  const s = feld('klingenmuehle', { talente: { dauer: 2, zaubertempo: 2 }, gegner: ringsum }); let drei = 0; const id = Zb.grundzauber('klingenmuehle'); s.nacht.W.zauber[id].takt /= 1.9; lauf(s, 30, S => { const l = einsaetze(S, 'kranz').filter(p => p.rest > 0.4).map(p => p.ab); if (l.length > 2) drei++; assert.equal(new Set(l.map(a => a.toFixed(4))).size, l.length); }); assert.ok(drei > 50, 'drei: ' + drei);
 });
 test('Trefferabstand: Wer hineinkommt, wird sofort getroffen, danach zählt für jeden Gegner und jeden Einsatz eine eigene Sperre', () => {
   const s = feld('weihwasser', { rang: 1 }), S = s.nacht, p = Wi.dazu(S, 'becken', 'weihwasser', { x: 0, y: 200, rest: 1e3, dauer: 1e3 }); S.takt.weihwasser = 1e5; const setze = (e, drin) => { e.x = drin ? 0 : 400; e.y = 200; }, [a, b] = [0, 1].map(() => Object.assign(N.gegnerNeu(S, 'gargoyle', 400, 200), { leben: 1e6, voll: 1e6, v: 0, s: 0, t: -1e4 }));
@@ -353,7 +353,7 @@ test('Trefferabstand: Wer hineinkommt, wird sofort getroffen, danach zählt für
 });
 test('Würfe gehen reihum: einer oder zwei in Schritten von 45 Grad, mehr immer in die Mitte der Lücken, gleich mit welchem Talent', () => {
   const winkel = p => p.hin != null ? p.hin : Math.atan2(p.vy, p.vx);
-  for (const [form, art] of [['feuerwalze', 'walze'], ['feuersturm', 'wirbel'], ['mondsichel', 'sichel'], ['mondsplitter', 'sichel']]) for (const talente of [{}, { zaubertempo: 3 }, { geschosse: 1 }, { zaubertempo: 5, geschosse: 1 }]) for (const rang of Zb.FORMEN[form].von ? [6, 10] : [1, 4]) {
+  for (const [form, art] of [['feuerwalze', 'walze'], ['feuersturm', 'wirbel'], ['mondsichel', 'sichel'], ['mondsplitter', 'sichel']]) for (const talente of [{}, { zaubertempo: 1 }, { geschosse: 1 }, { zaubertempo: 2, geschosse: 1 }]) for (const rang of Zb.FORMEN[form].von ? [6, 10] : [1, 4]) {
     const s = feld(form, { rang, talente, gegner: [[90, 0]] }), S = s.nacht, n = werte(s).anzahl, da = new Set(), wuerfe = [];
     lauf(s, 24, () => { const neu = S.wirkungen.filter(p => p.art === art && !p.splitter && !p.klein && !da.has(p)); neu.forEach(p => da.add(p)); if (neu.length) wuerfe.push(neu.map(winkel)); });
     const was = `${form} ${rang} ${JSON.stringify(talente)}`; assert.ok(wuerfe.length > 6, was);
@@ -451,10 +451,10 @@ test('Sonnenuhr: Langer Atem macht die Salve länger, ein Bruchteil geht nicht v
 test('Sonnenrad: leuchtet auf, trifft rundum und macht Pause', () => {
   const s = feld('sonnenrad', { rang: 1, gegner: ringsum }); let an = 0; lauf(s, 20, S => { an += S.wirkungen.some(p => p.art === 'rad') / 600; }); assert.ok(s.nacht.gegner.every(e => weh(e) > 0)); assert.ok(an > 0.5 && an < 0.7, 'leuchtet nicht dauernd: ' + an);
 });
-test('Sonnenrad und Mittagssonne: Ohne Talente eine klare Pause, mit vollen gar keine, und nie eine so kurze, dass sie flackern', () => {
-  for (const [form, rang] of [['sonnenrad', 1], ['sonnenrad', 4], ['mittagssonne', 4], ['mittagssonne', 8]]) for (const zaubertempo of [0, 1, 2, 3, 4, 5]) for (const dauer of [0, 1, 2, 3, 4, 5]) {
+test('Sonnenrad und Mittagssonne: Ohne Talente eine klare Pause, mit vollen scheint die Mittagssonne durch und das Sonnenrad fast, und nie ist sie so kurz, dass sie flackern', () => {
+  for (const [form, rang] of [['sonnenrad', 1], ['sonnenrad', 4], ['mittagssonne', 4], ['mittagssonne', 8]]) for (const zaubertempo of [0, 1, 2]) for (const dauer of [0, 1, 2]) {
     const s = feld(form, { rang, talente: { zaubertempo, dauer } }), pausen = new Set(); let leer = 0; lauf(s, 1); lauf(s, 24, S => { if (S.wirkungen.some(p => p.art === 'rad')) { if (leer) pausen.add(leer); leer = 0; } else leer++; });
-    const kurz = Math.min(...pausen), was = `${form} ${rang} ${zaubertempo} ${dauer}: ${[...pausen]}`; assert.ok(kurz > 3, was); if (zaubertempo + dauer === 0) assert.ok(kurz > 30, was); if (zaubertempo + dauer === 10) assert.equal(pausen.size, 0, was);
+    const kurz = Math.min(...pausen), was = `${form} ${rang} ${zaubertempo} ${dauer}: ${[...pausen]}`; assert.ok(kurz > 3, was); if (zaubertempo + dauer === 0) assert.ok(kurz > 30, was); if (zaubertempo + dauer === 4) { if (form === 'mittagssonne') assert.equal(pausen.size, 0, was); else assert.ok(kurz > 12 && kurz < 24, was); }
   }
 });
 test('Geisterklinge: Eine Klinge deckt auf einer Seite ein Drittel, zwei ab Stufe 2 auch die andere, auf Stufe 5 schließen sie den Kreis und treffen jeden genau einmal', () => {
@@ -507,7 +507,7 @@ test('Aus Blitz: Der Keil sucht den Stärksten, Schritte gehen immer weiter hina
   s = feld('sturmauge', { gegner: [[20, 0]] }); const { kreis } = werte(s); s.nacht.gegner[0].x = 20; Object.assign(N.gegnerNeu(s.nacht, 'gargoyle', kreis, 0), { leben: 1e6, voll: 1e6, v: 0, s: 0 }); lauf(s, 3); assert.equal(weh(s.nacht.gegner[0]), 0, 'im Auge ist es still'); assert.ok(weh(s.nacht.gegner[1]) > 0);
 });
 test('Aus Wasser: Der Gral heilt und geht mit, Geysire hinterlassen Weihwasser, der Tsunami betäubt und lässt Wasser stehen, die Zange schlägt zusammen', () => {
-  const q = feld('gral'), Q = q.nacht; Q.W.regen = 0; Q.leben = 20; lauf(q, 1); const l = Q.leben; assert.ok(l > 20.5, 'heilt: ' + l); Q.x += 400; lauf(q, 0.5); assert.ok(Q.leben > l + 0.2, 'auch nach dem Weglaufen'); const g = feld('gral', { talente: { zaubertempo: 5, dauer: 5 } }); lauf(g, 1); lauf(g, 14, S => assert.equal(S.wirkungen.filter(p => p.art === 'quelle').length, 1, 'versiegt nie und liegt nie doppelt'));
+  const q = feld('gral'), Q = q.nacht; Q.W.regen = 0; Q.leben = 20; lauf(q, 1); const l = Q.leben; assert.ok(l > 20.5, 'heilt: ' + l); Q.x += 400; lauf(q, 0.5); assert.ok(Q.leben > l + 0.2, 'auch nach dem Weglaufen'); const g = feld('gral', { talente: { zaubertempo: 2, dauer: 2 } }); lauf(g, 1); lauf(g, 14, S => assert.equal(S.wirkungen.filter(p => p.art === 'quelle').length, 1, 'versiegt nie und liegt nie doppelt'));
   const y = zaehlen('geysire', 2, p => p.art === 'becken'); assert.ok(y.ev.some(e => e.a === 'geysir')); assert.ok(y.n >= 2);
   const e = feld('tsunami', { gegner: [[90, 0]] }); let starr = 0, nass = false; lauf(e, 1.2, S => { starr = Math.max(starr, S.gegner[0].starr); nass = nass || S.wirkungen.some(p => p.art === 'feld' && p.nass); assert.ok(!(S.gegner[0].kalt > 0), 'gefroren sieht nur aus, wen Eis trifft'); }); assert.ok(starr > 0.8); assert.ok(nass);
   const f = feld('sturmflut', { gegner: [[157, 110, leicht], [157, -110, leicht], [157, 0, leicht]] }); let nah = 1e3; assert.ok(lauf(f, 2, S => { nah = Math.min(nah, Math.abs(S.gegner[0].y - S.gegner[1].y)); }).some(e => e.a === 'zusammen')); assert.ok(nah < 120, 'zusammengeschoben: ' + nah);
@@ -571,7 +571,7 @@ test('Strudellinse: Der Strudel reißt auf, wo der Zauber wirkt, oder der Zauber
 });
 test('Seelenlinse: Immer wieder steigt ein Besiegter auf und wirkt den Zauber beim nächsten Gegner noch einmal, kleiner', () => {
   for (const form of ALLE) {
-    const id = Zb.grundzauber(form), s = feld(form, { linse: 'seelenlinse', gegner: [[150, 0, { leben: 0, von: id }], [150, 10, { leben: 0, von: id }], [150, 20, { leben: 0, von: 'vergeltung' }], [210, 0], [230, 20], [230, -20]] }), S = s.nacht; S.takt[id] = 1e4; S.panzer = 0;
+    const id = Zb.grundzauber(form), s = feld(form, { linse: 'seelenlinse', gegner: [[150, 0, { leben: 0, von: id }], [150, 10, { leben: 0, von: id }], [150, 20, { leben: 0, von: id === 'feuerball' ? 'frostwelle' : 'feuerball' }], [210, 0], [230, 20], [230, -20]] }), S = s.nacht; S.takt[id] = 1e4; S.panzer = 0;
     let ev = lauf(s, 0.1); assert.equal(ev.filter(e => e.a === 'seele').length, 1, form + ': einer auf einmal, fremde zählen nicht'); ev = lauf(s, 3.5); assert.ok(S.gegner.some(e => weh(e) > 0), form + ' trifft'); assert.ok(!S.wirkungen.some(p => p.wirkt), form + ' vergeht'); assert.equal(Object.keys(S.schadenNach).join(), id);
     assert.ok(Wi.werteVon(S, { id, klein: true }).radius < Zb.werte(id, 4, S.W).radius);
   }
@@ -586,7 +586,7 @@ test('Berstlinse: Wen der Zauber besiegt, der zerspringt und verletzt alle rings
   }
   // Auch wenn ständig welche fallen: eine je Sekunde. Fremde Tote und Tote ohne Nachbarn zählen nicht
   const oft = (von, x, linse = 'berstlinse') => { const v = feld('kettenblitz', { linse, gegner: [[200, 0]] }); v.nacht.takt.kettenblitz = 1e4; let n = 0; for (let i = 0; i < 300; i++) { Object.assign(N.gegnerNeu(v.nacht, 'daemon', x, 0), { leben: 0, von }); n += N.schritt(v, ruhe).filter(e => e.a === 'berst').length; v.nacht.erf = 0; } return n; };
-  const n = oft('kettenblitz', 150); assert.ok(n >= 8 && n <= 10, String(n)); assert.equal(oft('vergeltung', 150), 0); assert.equal(oft('kettenblitz', 400), 0, 'niemand steht daneben'); assert.equal(oft('kettenblitz', 150, null), 0);
+  const n = oft('kettenblitz', 150); assert.ok(n >= 8 && n <= 10, String(n)); assert.equal(oft('feuerball', 150), 0); assert.equal(oft('kettenblitz', 400), 0, 'niemand steht daneben'); assert.equal(oft('kettenblitz', 150, null), 0);
   const feuer = feld('feuerball', { linse: 'berstlinse', gegner: [[400, 0, { leben: 0, von: 'feuerball' }], [440, 0]] }); feuer.nacht.takt['linse:feuerball'] = 0; feuer.nacht.takt.feuerball = 1e4; lauf(feuer, 0.3); assert.ok(feuer.nacht.gegner[0].brand > 0, 'trägt das Element');
 });
 test('Siegellinse: Jeder fünfte Treffer lässt die Siegel aufbrechen und wiederholt einen Teil ihres Schadens', () => {

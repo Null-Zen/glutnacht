@@ -4,7 +4,7 @@
 (function (G) {
   'use strict';
   const Z = G.Zufall, F = G.Feld, { Zauber, Heldin, Fortschritt, Linsen, Wirken, Regie, Funde, Karten } = G, { LISTE } = Zauber;
-  const { DT, laenge, BREITE, SICHT_X, SICHT_Y, rastern, imKreis, erstarren, schaden } = F, { SCHRITTE, ARTEN, RING, gegnerNeu, rand } = Regie, { GOLD, bedarf, lohn, heilen } = Funde;
+  const { DT, laenge, BREITE, SICHT_X, SICHT_Y, rastern, erstarren } = F, { SCHRITTE, ARTEN, RING, gegnerNeu, rand } = Regie, { GOLD, bedarf, lohn, heilen } = Funde;
   // Trefferzone der Zauberin für Geschosse: ein Kreis genau in der Mitte der Figur, bewusst viel kleiner als sie
   // (gut 40 % ihrer Höhe). Die Oberfläche zeichnet sie um denselben Punkt
   const TREFFER = 15;
@@ -48,19 +48,13 @@
     const [art, rang, weise, mehr] = String(q).split(':');
     return Object.hasOwn(ARTEN, art) && RAENGE.includes(rang) && WEISEN.includes(weise) && mehr === undefined ? { art, rang, weise } : null;
   }
-  // von: siehe quelle. e: der Angreifer, wenn er sie berührt, sonst null
-  function verletzen(S, menge, von, e, ev) {
+  // von: siehe quelle
+  function verletzen(S, menge, von, ev) {
     if (S.phase !== 'lauf' || S.schon > 0) return;
     const W = S.W;
-    // Dornenhaut: Ihre Dornen (vergeltung) treffen den Angreifer und alle, die sie gerade berühren
-    if (e && W.vergeltung) {
-      const mehr = { nach: true };
-      schaden(S, e, menge * W.vergeltung, 'vergeltung', ev, mehr); imKreis(S.x, S.y, 15, g => { if (g !== e) schaden(S, g, menge * W.vergeltung, 'vergeltung', ev, mehr); });
-      ev.push({ a: 'vergeltung', x: S.x, y: S.y });
-    }
     S.schon = SCHONFRIST + W.schonfrist;
     if (Wirken.abfangen(S, ev)) return;
-    menge = Linsen.ruestung(S, menge * (1 - W.schutz) * (S.segen.schutz ? 0.5 : 1), ev);
+    menge = Linsen.ruestung(S, Math.max(Math.min(1, menge), menge - W.schutz) * (S.segen.schutz ? 0.5 : 1), ev);
     S.leben -= menge; S.tat.heil = 0;
     const l = S.erlitten[von] = S.erlitten[von] || { n: 0, summe: 0, max: 0 };
     l.n++; l.summe += menge; l.max = Math.max(l.max, menge); S.letzter = von;
@@ -123,7 +117,7 @@
     if (hieb && S.schon <= 0) {
       const von = quelle(hieb, hieb.z === 2 && ARTEN[hieb.art].wucht ? 'wucht' : 'nah');
       if (hieb.elite) { hieb.hieb = S.W.gegner.anfuehrer.innehalten; hieb.z = hieb.t = 0; } else hieb.hieb = 0.8;   // ein Sprung endet mit dem Treffer
-      verletzen(S, wucht, von, hieb, ev);
+      verletzen(S, wucht, von, ev);
     }
     S.lang = kalt ? 0.3 : Math.max(0, S.lang - DT);
     F.auseinander(S, n);
@@ -131,7 +125,7 @@
   function feindeFliegen(S, ev) {
     for (const p of S.feind) {
       p.ax = p.x; p.ay = p.y; p.x += p.vx * DT; p.y += p.vy * DT; p.rest -= DT;
-      if ((p.x - S.x) ** 2 + (p.y - S.y) ** 2 < TREFFER ** 2) { p.rest = 0; verletzen(S, p.s, p.von, null, ev); }
+      if ((p.x - S.x) ** 2 + (p.y - S.y) ** 2 < TREFFER ** 2) { p.rest = 0; verletzen(S, p.s, p.von, ev); }
     }
     S.feind = S.feind.filter(p => p.rest > 0);
   }

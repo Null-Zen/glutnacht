@@ -63,7 +63,7 @@
 - **Einsatz (vom Nutzer):** alles, was ein Zauber bei einem Auslösen hervorbringt, auch wenn es mehrere Geschosse sind oder sie im Intervall nacheinander kommen. Zusätzliche Geschosse,
   etwa durch Volle Hände, gehören zum selben Einsatz und ändern den Cooldown nicht.
 - **Zeiten eines Zaubers (vom Nutzer):** Jeder hat bis zu vier, jede mit einer einzigen Quelle.
-  - Cooldown (`takt`, auf der Karte „Alle“): von Einsatz zu Einsatz. Er läuft immer ab dem Einsatz, egal wie lange der noch wirkt. Flinke Finger verkürzt ihn, je Rang um 4 % des Grundwerts.
+  - Cooldown (`takt`, auf der Karte „Alle“): von Einsatz zu Einsatz. Er läuft immer ab dem Einsatz, egal wie lange der noch wirkt. Flinke Finger verkürzt ihn, je Rang um 2,5 % des Grundwerts.
     Ruhiger Anfang (vom Nutzer): Auf Stufe 1 sind Startzauber deutlich langsamer als am Ende und treffen dafür härter. Die Stufen danach holen Tempo
     zurück. So spürt man, dass Tempo verdient ist. Schmale Zauber (Mondsichel) brauchen dafür mehr Fläche, denn am Anfang tötet jeder Treffer ohnehin.
     Zauber ruhen nie (vom Nutzer): Sie wirken im Cooldown weiter, auch wenn kein Gegner da ist, das macht den Reiz solcher Spiele aus. Nur die Art
@@ -76,7 +76,7 @@
     ziehen darum immer gleich schnell hinaus und kehren am Rand um, wenn ihre Dauer noch reicht (vom Nutzer). Kürzer als der Cooldown: Der Zauber macht Pause. Gleich lang: Er ist ohne
     Pause da, so Gewitterwolke, Auge des Sturms, Klingenmühle und Flammenkreis, ihre Grundwerte sind darum genau gleich. Der Wall der Eisfestung steht etwas länger als ihr Cooldown, damit der neue den alten ablöst. Länger: Einsätze überlappen.
     Bei Dauerangriffen ist eine Pause entweder gar nicht da oder deutlich, ohne Talente ab etwa einer Sekunde. Winzige sehen wie ein Fehler aus. Beim Sonnenrad und der
-    Mittagssonne schließen Langer Atem und Flinke Finger sie nach und nach, voll ausgebaut (3,2 s Dauer, 5 s Cooldown) scheinen sie ohne Pause.
+    Mittagssonne verkürzen Langer Atem und Flinke Finger sie: Voll ausgebaut bleiben dem Sonnenrad 0,6 Sekunden, die Mittagssonne scheint ohne Pause.
   - Trefferabstand (`SPERRE` in `src/regeln/zauber.js`, auf der Karte „Schaden je“): Wer eine Fläche berührt, wird sofort getroffen, danach ist er so lange sicher.
     Jeder Gegner und jeder Einsatz zählt für sich, nie setzt etwas alle zugleich zurück. Kein Talent ändert ihn.
   - Was überlappt, muss man sehen: Der neue Einsatz kreist mitten in der größten Lücke (`luecke`). Gibt es keine Lücken wie beim Auge des Sturms, sieht man
@@ -114,7 +114,6 @@
   Sie lässt sich nur in ganzen Nächten beurteilen: Mit sechs Zaubern hebt man rund 430 Glut in der Minute auf, mit einem allein nur ein Sechstel davon.
 - **Vergeltungslinse (vom Nutzer):** Sie hilft nicht dauernd, sondern rettet in der Not. Unter der Hälfte des Lebens (`NOT`) trägt die Zauberin eine Rüstung aus rotem Glas,
   und was sie einsteckt, löst eine Welle aus. Rüstung und Welle gibt es nur einmal, egal wie viele dieser Linsen da sind. Gegner fliehen nie vor ihr, das hat er abgelehnt.
-  Im Spiel heißt der Talentschaden der Dornenhaut „Dornen“, im Code weiter `vergeltung`.
 - **Stufen (vom Nutzer, 30.12.2026, vorher 5 und danach Evolutionen von 6 bis 10):** Ein Zauber geht von Stufe 1 bis 8 (`REIF`). Steht er dort, leuchtet ein Fenster für seine Evolution auf.
   Eine Linse ist dafür keine Voraussetzung mehr (vom Nutzer, 31.12.2026): Die Regel stand im luftleeren Raum, und Regeln sollen sich durch die Spielmechanik erklären, nicht durch eine Szene im Nachhinein.
   Die Evolution ist sofort fertig und hat keine Stufen, innen zählt sie als Rang 10 (`HOECHSTRANG`). So kommt sie später, muss erkämpft werden und fühlt sich wie die Rettung in großer Not an.
@@ -149,7 +148,7 @@
   - Richtwerte für Level 1 (vom Nutzer bestätigt, 30.12.2026), aus einer Recherche in ähnlichen Spielen (`PROGRESSION.md`): Die ersten Nächte enden nach 3 bis 8 Minuten. Den Endgegner erreicht man nach etwa zwei bis drei Spielstunden, besiegt ist er nach etwa drei bis fünf.
     Genau eingemessen wird nach den Nächten, die der Nutzer spielt.
   - `tests/schwierigkeit.test.js` überwacht es mit der Hand eines geübten Menschen (`hand` in `src/ki/spieler.js`). Die fehlerfreie Test-Spielerin taugt dafür nicht, sie spielt weit besser als ein Mensch.
-  - Darum wirken Talente jetzt stärker (Zauberkraft 15 %, Lebenskraft 20, Genesung 0,4 je Rang), und die Gegner sind dafür härter. Der Abstand zwischen der ersten Nacht und einer ausgebauten Zauberin muss groß sein, sonst gewinnt man zu früh oder nie.
+  - Am 30.12.2026 wurden die Gegner härter, zusammen mit stärkeren Talenten. Die Talente sind seit dem 01.01.2027 wieder schwächer, die Gegner noch nicht angepasst. Was das ausmacht, steht in `PROGRESSION.md`.
 - **Fortschritt über die Nächte** (`src/regeln/fortschritt.js`, vom Nutzer bestätigt): Level 1 beginnt mit vier Zaubern, drei Linsen und drei Talenten und endet mit acht, sechs und sechs.
   - Freigeschaltet wird durch **Taten** (vom Nutzer, 30.12.2026, vorher durch Scherben je Phase, das war ohne Anleitung nicht zu verstehen). Im Lager steht das große Fenster mit zehn Scheiben. Jede verlangt eine Tat und schaltet dafür etwas frei.
     Alle sind von Anfang an offen und hängen nicht voneinander ab, nichts davon kostet Gold. Tippt man eine an, steht da die Tat, wie weit man ist und was es dafür gibt. Die Scheibe füllt sich mit dem Fortschritt.
@@ -252,6 +251,8 @@
 - **Talente** sind das einzige, was dauerhaft stärker macht: passiv, für Gold, jedes für sich, jederzeit kostenlos
   zurückzusetzen. In der Nacht geben Karten nur Zauber und Linsen.
   **Talente nie ändern, ohne den Nutzer vorher zu fragen** (vom Nutzer, 31.12.2026): weder Werte noch Preise, Ränge oder Regeln. Die Frage nennt alte und neue Zahl und steht für sich, nicht als Halbsatz in einem Bericht.
+  Werte und Ränge richten sich nach dem Grundspiel von Vampire Survivors, wo es dort ein Gegenstück gibt (vom Nutzer, 01.01.2027, Liste in `VORBILD-TATEN.md`), ohne das, was erst später dazukam. Die Preise sind unsere eigenen von vor dem 30.12.2026.
+  Dicke Haut (`ruestung`) nimmt jedem Treffer einen festen Betrag, mindestens 1 kommt durch. Dornen hat sie nicht mehr (vom Nutzer). Werden Fähigkeiten mit Dornenschaden gebaut, den Nutzer an die Idee dazu erinnern, vorher nicht (`PROGRESSION.md`, „Zurückgestellt: Dornenschaden“).
   Weihrauch verlängert den Segen der Schreine um 3 Sekunden je Rang. Glückskind lässt Gegner auch öfter Gold verlieren, bringt aber deutlich weniger als die Goldene Hand (vom Nutzer).
 - **Gold kauft die Grundlage, nie das Beste (vom Nutzer).**
 - **Schwierigkeit:** Leben und Schaden der Gegner steigen mit der Zeit. Die Kleinen im Schwarm schlagen mild zu, hart trifft,

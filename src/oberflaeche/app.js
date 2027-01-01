@@ -26,7 +26,7 @@
     try { text = localStorage.getItem(SCHLUESSEL); } catch (e) { /* kein Speicher verfügbar */ }
     const { stand, meldung } = Stand.lesen(text, same());
     A.stand = stand;
-    if (meldung === 'neuanfang' || meldung === 'umbau') A.blatt = { was: meldung };
+    if (['neuanfang', 'umbau', 'talenteNeu'].includes(meldung)) A.blatt = { was: meldung };
     if (meldung === 'defekt' || meldung === 'zukunft') {
       // Den unlesbaren Stand aufheben, statt ihn zu überschreiben
       try { localStorage.setItem(ALT, text); } catch (e) { /* egal */ }

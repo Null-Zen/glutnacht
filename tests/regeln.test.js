@@ -74,7 +74,7 @@ test('Linsen: Jede passt in jede Gestalt und bringt dort etwas dazu', () => {
 });
 
 test('Flinke Finger nennt den Cooldown so, wie er wirklich kürzer wird', () => {
-  const t = Ta.TALENTE.zaubertempo.werte[0]; for (let r = 1; r <= 5; r++) { const P = H.neu(1); P.talente.zaubertempo = r; const kurz = 1 - Zb.werte('feuerball', 1, H.werte(P)).takt / Zb.werte('feuerball', 1, H.werte(H.neu(1))).takt; assert.deepEqual(Ta.zeilen('zaubertempo', r), [[t.was, '−' + Math.round(kurz * 100) + '\u00a0%']]); nah(kurz, 0.04 * r, 'jeder Rang kürzt um 4 % des Grundwerts'); } assert.match(t.was, /Cooldown/);
+  const t = Ta.TALENTE.zaubertempo.werte[0]; for (let r = 1; r <= 2; r++) { const P = H.neu(1); P.talente.zaubertempo = r; const kurz = 1 - Zb.werte('feuerball', 1, H.werte(P)).takt / Zb.werte('feuerball', 1, H.werte(H.neu(1))).takt; assert.deepEqual(Ta.zeilen('zaubertempo', r), [[t.was, '−' + String(Math.round(kurz * 1000) / 10).replace('.', ',') + '\u00a0%']]); nah(kurz, 0.025 * r, 'jeder Rang kürzt um 2,5 % des Grundwerts'); } assert.match(t.was, /Cooldown/);
 });
 test('Talente: Kaufen kostet Gold, wirkt auf den richtigen Wert und endet beim letzten Rang', () => {
   assert.equal(Ta.LISTE.length, 18); assert.ok(!Ta.TALENTE.krit); assert.deepEqual(Ta.TALENTE.glueck.werte.map(w => w.stat), ['krit', 'fund', 'vierte', 'doppelt'], 'Glück'); assert.ok(Ta.LISTE.every(id => Ta.GRUPPEN[Ta.TALENTE[id].gruppe]));

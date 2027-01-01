@@ -2,7 +2,7 @@
 // beiseite: das andere Profil. Mit „Alles offen“ spielt man zum Testen auf einem eigenen, damit der echte Fortschritt unberührt bleibt, siehe tauschen
 (function (G) {
   'use strict';
-  const VERSION = 41;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 42;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 7;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const NEUANFANG = 12;      // Stände aus älteren Versionen beginnen von vorn, nur ihre Einstellungen bleiben
   const UMBAU = 38;          // seitdem gibt es das große Fenster. Wer von davor kommt, erfährt es einmal
@@ -29,6 +29,15 @@
         const da = objekt(P.scherben) && Array.isArray(P.scherben.da) ? P.scherben.da : [0, 0], b = objekt(P.bilanz) ? P.bilanz : {}, t = P.taten = { frostwelle: b.laengste, tempo: b.laengste, kettenblitz: b.besiegt, weihwasser: objekt(P.entdeckt) ? Object.keys(P.entdeckt).length : 0 };
         ALT.forEach((bahn, i) => { let rest = da[i]; for (const [id, n] of bahn) { if (rest >= n) t[id] = Fortschritt.TATEN[id].ziel; rest -= n; } }); delete P.scherben;
       }
+      return s;
+    },
+    41: s => {   // Talente haben jetzt Werte, Ränge und Preise wie im Grundspiel von Vampire Survivors. Alle sind zurückgesetzt, das bezahlte Gold ist zum alten Preis wieder da
+      const PREISE = [50, 110, 230, 450, 900], EIGENE = { wiederkehr: [800, 2400], geschosse: [3000], weihrauch: PREISE.slice(0, 3), fluch: [500, 1000] }; let weg = false;
+      for (const P of [s.profil, s.beiseite]) if (objekt(P) && objekt(P.talente)) {
+        const wert = Talente.LISTE.reduce((g, id) => g + (EIGENE[id] || PREISE).slice(0, zahl(P.talente[id], 0)).reduce((a, b) => a + b, 0), 0); weg = weg || (P === s.profil && wert > 0);
+        P.gold = zahl(P.gold, 0) + Math.max(0, wert - zahl(P.geschenkt, 0)); P.talente = {}; P.geschenkt = 0;
+      }
+      s.talenteNeu = weg; if (objekt(s.nacht) && objekt(s.nacht.schadenNach)) delete s.nacht.schadenNach.vergeltung;   // die Dornen der Dornenhaut gibt es nicht mehr
       return s;
     }
   };
@@ -113,7 +122,7 @@
     // Die berechneten Werte W entstehen beim Laden neu
     return JSON.stringify(stand, function (k, v) { return k === 'W' ? undefined : v; });
   }
-  // Liefert immer einen spielbaren Stand. meldung: '' | 'neu' | 'defekt' | 'zukunft' | 'nacht' | 'neuanfang' | 'umbau'
+  // Liefert immer einen spielbaren Stand. meldung: '' | 'neu' | 'defekt' | 'zukunft' | 'nacht' | 'neuanfang' | 'umbau' | 'talenteNeu'
   function lesen(text, seed) {
     if (text == null || text === '') return { stand: neu(seed), meldung: 'neu' };
     let roh;
@@ -126,7 +135,7 @@
       if (von < NEUANFANG) return { stand, meldung: 'neuanfang', von };
       while (roh.version < VERSION) { const n = roh.version; if (UMWANDELN[n]) roh = UMWANDELN[n](roh); roh.version = n + 1; }
       stand.profil = profilPruefen(roh.profil, seed); if (objekt(roh.beiseite)) { stand.beiseite = profilPruefen(roh.beiseite, seed); if (stand.beiseite.alles === stand.profil.alles) stand.beiseite = null; } stand.regler = G.Regler.pruefen(roh.regler);
-      let meldung = '';
+      let meldung = roh.talenteNeu ? 'talenteNeu' : '';
       try { stand.nacht = nachtPruefen(roh.nacht); if (stand.nacht) { stand.nacht.W = null; G.Nacht.werteNeu(stand); } } catch (e) { stand.nacht = null; }
       if (roh.nacht && !stand.nacht) meldung = 'nacht';
       if (von < UMBAU) meldung = 'umbau';

@@ -308,7 +308,6 @@
         abgang.x = zwischen(f.x, S.x - hb + 75, S.x + hb - 75); abgang.y = zwischen(f.y, S.y - hoch * MITTE / zoom + 190, S.y + hoch * (1 - MITTE) / zoom - 130); return;
       }
       case 'verletzt': schmerz = 1; beben = Math.max(beben, 3 + Math.min(5, e.n / 6)); return;
-      case 'vergeltung': splitterring(e.x, e.y, 46, ['#e6edf9', '#a9b9d8', '#ffcf45'], 0.28, 14); return;
       case 'wiederkehr': splitterring(e.x, e.y, 210, GOLD, 0.9, 40); splittern(e.x, e.y, FEUER, 26, 260, 9); beben = 8; return;
       case 'glut': if (e.rot) { splitterring(e.x, e.y, 40 + 22 * e.rot, ROT, 0.45, 8 + 5 * e.rot); splittern(e.x, e.y, ROT, 2 + 4 * e.rot, 120 + 35 * e.rot, 7); } return;
       case 'glutstein': splitterring(e.x, e.y, 34 + 12 * (e.groesse || 1), ROT, 0.5, 14); return;   // gewachsen oder ins Bild gesprungen
