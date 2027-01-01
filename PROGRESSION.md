@@ -364,13 +364,23 @@ Anlass: ein Video, das der Nutzer geschickt hat ([FFM TV](https://youtu.be/lSi4Y
   Bei uns hat derselbe Dämon am Anfang 7 und in Minute 12 über 600 Leben und sieht gleich aus.
 - **Besiegt je Minute:** im Video rund 200 bis Minute 7:41 (Stufe 17), danach im Schnitt 780 (Stufe 56 bei 18:27). In den 14 Nächten des Nutzers ab Fassung 125: 511 in Minute 4, rund 600 in Minute 12 und 13, danach 300 bis 400. Aufstiege je Minute: 2,2 in Minute 2 bis 4, ab Minute 14 weniger als einer.
 - **Takt:** Jede Minute eine neue Mischung, volle und fast leere Minuten wechseln sich ab (10, 300, 20, 150, 20). Zähe neue Arten kommen zuerst in einer leeren Minute.
-- **Schwärme** fliegen fünfmal so schnell wie Fledermäuse geradeaus über das Feld, mehrmals hintereinander, und schieben andere mit. Unserer fliegt wie jede Fledermaus auf die Zauberin zu und fällt neben den vielen anderen kaum auf.
+- **Schwärme** fliegen als dichte Wolke geradeaus über das Feld, mehrmals hintereinander. Im zweiten Video (siehe unten) queren sie das Bild in gut vier Sekunden, rund zweieinhalbmal so schnell wie die Figur. Unserer fliegt wie jede Fledermaus auf die Zauberin zu und fällt neben den vielen anderen kaum auf.
 - **Die Blütenmauer** kommt in Minute 5, 10 und 15 wieder. An demselben Ereignis merkt man, wie stark man geworden ist.
 - **Das nächste Level** öffnet sich mit Stufe 20, nicht mit einem Sieg.
 - **Versuch „Flut“** (je 96 Nächte, geübte Hand): In Minute 10, 13 und 16,5 kommen eine Minute lang bis zu 200 Dämonen und Fledermäuse, so zäh wie in Minute 3, die anderen pausieren fast. In dieser Minute fallen 1.600 bis 2.000 Gegner statt rund 500.
   Bis Minute 10 ändert sich nichts, den Endgegner erreichen 8 bis 10 statt 3 von 96. In der Flut selbst steckt sie nur 9 statt 51 Leben ein, das wäre zu harmlos. Leere Minuten ohne Flut bringen das nicht.
 - **Wann Level 2 aufginge** (je zwölf Laufbahnen zu zwölf Nächten): Mit dem Sieg bei 5 (geübt) und 1 (gewohnt), mit vier überstandenen Phasen bei 12 und 9, geübt in der Mitte in Nacht 5.
 - **Nicht übernehmen:** Evolutionen aus Truhen, einen Boss fast jede Minute, 30 Minuten.
+
+### Wellen und Gegner nach dem zweiten Video, 01.01.2027
+
+Der Nutzer hat ein ganzes Video einer Nacht in Mad Forest mit neuem Spielstand geschickt. Ihm geht es um Wellen und Gegnerverhalten: „Bei unserem Spiel kommt wegen Mitwachsens kein Bullet-Heaven-Feeling auf.“ Die Vorschläge Flut, frühere Level und Strom in der Form von oben hat er abgelehnt. **Gebaut ist auch hiervon nichts**, der Versuch lief in einer Kopie.
+
+- **Besiegt je Minute im Video,** ab Minute 0: 69, 142, 365, 217, 197, 79, 127, 472, 424, 147, 103, 1.107, 830, 1.075, 544, 197, 215, 40, 210, 376. Mühe und Machtgefühl wechseln sich ab. Bei uns liegt jede Minute ab der dritten zwischen 300 und 630.
+- **Beim ersten Treffer fallen** bei uns (Test-KI, geübte Hand) 93 % in Minute 2, 48 % in Minute 5, 8 % in Minute 11 und keiner ab Minute 14. Dann braucht es 14 Treffer, in Minute 18 fast 40. Daran liegt es, dass man sich nie stark fühlt.
+- **Bewegung:** Fast alle laufen stur geradeaus und schieben sich zu einer Masse zusammen, mit klarem Rand und klaren Lücken. Die Masse steht meist auf einer Seite, dort schlägt man Schneisen. Bei uns tröpfeln die Gegner gleichmäßig von allen Seiten.
+- **Versuch „Festes Leben“** (je 96 Nächte): Jede Art behält ihr Leben, Dämon 20, Fledermaus 10, Succubus 500, Gargoyle 800, Vampir 7.000. Jede Minute hat ihre eigene Mischung und Menge. In vollen Minuten kommen bis zu drei Viertel von einer Seite. Zähere Gestalten von Dämon, Fledermaus und Gargoyle kommen ab Minute 10 dazu. Der Schaden der Gegner wächst weiter mit der Zeit.
+  Besiegt je Minute 190 bis 2.255, in der Flut in Minute 11 fallen 91 % beim ersten Treffer. Die erste Evolution kommt wie bisher (Minute 7,2 statt 7,1), die mittlere Nacht dauert 9,6 statt 8,7 Minuten. Den Endgegner erreichen 10 statt 3, das ist noch zu leicht.
 
 ### Für später: die Einkreisung ausbauen
 
