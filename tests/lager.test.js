@@ -198,6 +198,19 @@ test('Jeder Ton ist zu hören und keiner übersteuert', { timeout: 40000 }, asyn
   } finally { await s.ende(); }
 });
 
+test('Ton nach dem Minimieren: Die erste Berührung danach öffnet eine frische Ausgabe, und jeder Ton spielt sofort wieder', { timeout: 40000 }, async () => {
+  const s = await starten();
+  try {
+    await s.lesen(() => { const E = window.AudioContext || window.webkitAudioContext; globalThis.auf = []; globalThis.toene = 0; window.AudioContext = window.webkitAudioContext = class extends E { constructor() { super(); auf.push(this); } createOscillator() { toene++; return super.createOscillator(); } }; });
+    const sicht = weg => s.p.evaluate(weg => { Object.defineProperty(document, 'hidden', { configurable: true, value: weg }); document.dispatchEvent(new Event('visibilitychange')); }, weg), stand = () => s.lesen(() => auf.map(a => a.state)), laeuft = n => s.p.waitForFunction(n => auf.length === n && auf[n - 1].state === 'running', n, { timeout: 8000 });
+    const spielt = () => s.lesen(() => { const vor = toene; Glutnacht.Ton.spielen('tot'); return toene - vor; });
+    await sicht(true); await sicht(false); await s.tippen('[data-tat="reiter:mehr"]'); await laeuft(1);   // die erste Ausgabe ist älter als das Zählen
+    await s.p.waitForTimeout(600); assert.equal(await spielt(), 4);
+    await sicht(true); await s.p.waitForFunction(() => auf[0].state === 'closed'); assert.equal(await spielt(), 0, 'im Hintergrund still'); await sicht(false); assert.equal((await stand()).length, 1, 'erst die Berührung weckt');
+    await s.tippen('[data-tat="reiter:nacht"]'); await laeuft(2); assert.equal(await spielt(), 4, 'sofort, obwohl die Uhr neu beginnt'); assert.deepEqual(s.fehler, []);
+  } finally { await s.ende(); }
+});
+
 test('Auswertung: Nächte werden gemerkt, überstehen ein Neuladen und gehen als fertiger Eintrag oder kopiert hinaus', { timeout: 60000 }, async () => {
   const { auspacken } = require('../werkzeuge/auswertung'), s = await starten(), { p, lesen, tippen } = s, gemerkt = () => lesen(() => Glutnacht.Auswertung.alle().map(x => [x.n.nr, x.weg]));
   try {

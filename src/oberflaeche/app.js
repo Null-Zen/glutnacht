@@ -199,7 +199,7 @@
     window.addEventListener('keydown', e => { tasten[e.key.toLowerCase()] = true; if (e.key === 'Escape') { if (A.blatt) TATEN.zu(); else if (A.fenster === 'pause') TATEN.weiter(); else pausieren(); } });
     window.addEventListener('keyup', e => { delete tasten[e.key.toLowerCase()]; });
     window.addEventListener('blur', () => { for (const k in tasten) delete tasten[k]; });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) { pausieren(); speichern(); } else pruefen(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { pausieren(); speichern(); T.schlafen(); } else pruefen(); });
     window.addEventListener('pagehide', speichern);
     window.addEventListener('resize', messen);
   }

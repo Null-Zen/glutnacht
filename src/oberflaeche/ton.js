@@ -15,6 +15,11 @@
       if (ac.state !== 'running') ac.resume().catch(() => {});
     } catch (e) { ac = null; }
   }
+  // Die App verschwindet vom Bildschirm: iOS gibt danach oft vor, der Ton liefe, und bleibt stumm. Darum beginnt die nächste Berührung mit einer frischen Ausgabe, deren Uhr wieder bei null steht
+  function schlafen() {
+    if (!ac) return; const alt = ac; ac = aus = null; for (const n in zuletzt) delete zuletzt[n];
+    try { alt.close().catch(() => {}); } catch (e) { /* schon zu */ }
+  }
   function klang(f, dauer, laut, art, nach, wann) {
     const t = ac.currentTime + (wann || 0), o = ac.createOscillator(), g = ac.createGain();
     o.type = art || 'triangle'; o.frequency.setValueAtTime(f, t); if (nach) o.frequency.exponentialRampToValueAtTime(nach, t + dauer);
@@ -105,5 +110,5 @@
     if (e.a === 'ende') { if (!e.sieg) spielen('tot'); return; }   // beim Sieg erst, wenn der Endgegner zerspringt, siehe app.js
     spielen(NACH[e.a] || e.a, e);
   }
-  G.Ton = { NAMEN: Object.keys(TOENE), wecken, spielen, ereignis, schalten(x) { an = x; if (!x && ac) ac.suspend().catch(() => {}); else if (x) wecken(); } };
+  G.Ton = { NAMEN: Object.keys(TOENE), wecken, schlafen, spielen, ereignis, schalten(x) { an = x; if (!x && ac) ac.suspend().catch(() => {}); else if (x) wecken(); } };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});
