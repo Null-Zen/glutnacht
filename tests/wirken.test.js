@@ -340,6 +340,11 @@ test('Langer Atem lässt sie überlappen: Der neue Einsatz steht genau in der Mi
     lauf(s, 40, S => { const l = einsaetze(S, art).filter(p => p.rest > 0.4); if (l.length < 2) return; doppelt++; assert.equal(l.length, 2, form); if (art === 'auge') return; const d = (((l[1].ab - l[0].ab) % je) + je) % je; assert.ok(Math.abs(d - je / 2) < 1e-6, `${form}: ${d} von ${je}`); });
     assert.ok(doppelt > 200, `${form} ${JSON.stringify(talente)}: ${doppelt}`);
   }
+  // Der weite Kranz der Klingenmühle trägt vier Schwerter mehr. Auch sie stehen beim Überlappen mitten in den Lücken
+  for (const geschosse of [0, 1]) {
+    const m = feld('klingenmuehle', { talente: { dauer: 2, geschosse }, gegner: ringsum }); let zwei = 0;
+    lauf(m, 20, S => { for (const sinn of [1, -1]) { const l = S.wirkungen.filter(p => p.art === 'kranz' && p.sinn === sinn && p.rest > 0.4); if (l.length !== 2) continue; zwei++; const zahl = Wi.schwerter(l[0], werte(m)), je = Math.PI * 2 / zahl; assert.equal(zahl, (sinn > 0 ? 9 : 5) + geschosse); const d = (((l[1].ab - l[0].ab) % je) + je) % je; assert.ok(Math.abs(d - je / 2) < 1e-6); } }); assert.ok(zwei > 100, String(zwei));
+  }
   // Drei zugleich: Der dritte nimmt die nächstgrößte Lücke, nie den Platz eines anderen
   const s = feld('klingenmuehle', { talente: { dauer: 2, zaubertempo: 2 }, gegner: ringsum }); let drei = 0; const id = Zb.grundzauber('klingenmuehle'); s.nacht.W.zauber[id].takt /= 1.9; lauf(s, 30, S => { const l = einsaetze(S, 'kranz').filter(p => p.rest > 0.4).map(p => p.ab); if (l.length > 2) drei++; assert.equal(new Set(l.map(a => a.toFixed(4))).size, l.length); }); assert.ok(drei > 50, 'drei: ' + drei);
 });

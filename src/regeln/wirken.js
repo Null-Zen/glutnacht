@@ -104,13 +104,14 @@
   const wogen = (S, w, id, fn) => { if (S.stelle[id] == null) S.stelle[id] = w.anzahl > 2 ? 0 : 90; kreuz(S, id, w.anzahl, fn); if (w.anzahl === 2) S.stelle[id] %= 180; };
   // Was um sie kreist, hat seinen Platz in der Runde (ab). Steht noch etwas von früheren Einsätzen, kommt das neue mitten in die größte Lücke, so
   // sieht man jedes. Sonst geht es dort weiter, wo das letzte gerade endet. n: wie viele ein Einsatz bringt, sie teilen sich die Runde gleichmäßig. sonst: wo das allererste beginnt
-  function luecke(S, art, n, bald = 0.3, sonst = 0) {   // bald: Was in dieser Zeit endet, zählt nicht mehr mit
-    const je = KREIS / n, da = S.wirkungen.filter(p => p.art === art && p.ab != null && !p.klein && p.rest > 0), steht = da.filter(p => p.rest > bald);
+  function luecke(S, art, n, bald = 0.3, sonst = 0, nur = () => true) {   // bald: Was in dieser Zeit endet, zählt nicht mehr mit. nur: welche davon zählen
+    const je = KREIS / n, da = S.wirkungen.filter(p => p.art === art && p.ab != null && !p.klein && p.rest > 0 && nur(p)), steht = da.filter(p => p.rest > bald);
     if (!steht.length) return da.length ? da[da.length - 1].ab : sonst;
     const l = steht.map(p => (p.ab % je + je) % je).sort((a, b) => a - b); let ab = 0, breit = 0;
     l.forEach((a, i) => { const d = (i + 1 < l.length ? l[i + 1] : l[0] + je) - a; if (d > breit + 1e-6) { breit = d; ab = a + d / 2; } });
     return ab % je;
   }
+  const schwerter = (p, w) => w.anzahl + (p.teil < 1 ? 0 : w.aussen);   // so viele trägt ein Kranz der Klingenmühle
   // Ein Blitz springt vom Gegner e aus weiter. weg: woher er kommt
   function kette(S, w, id, e, weg, ev) {
     const traf = [];
@@ -248,7 +249,10 @@
       ev.push({ a: 'hieb' });
     },
     klingenmuehle(S, w, id, ev) {
-      const ab = luecke(S, 'kranz', w.anzahl); for (const k of [1, -1]) dazu(S, 'kranz', id, { ab, w: k * zeiger(S, SCHNITT) + ab, sinn: k, teil: k > 0 ? 1 : w.innen, rest: w.dauer, dauer: w.dauer });
+      for (const k of [1, -1]) {
+        const teil = k > 0 ? 1 : w.innen, ab = luecke(S, 'kranz', schwerter({ teil }, w), 0.3, 0, p => p.sinn === k);
+        dazu(S, 'kranz', id, { ab, w: k * zeiger(S, SCHNITT) + ab, sinn: k, teil, rest: w.dauer, dauer: w.dauer });
+      }
       ev.push({ a: 'hieb' });
     },
     mondsichel(S, w, id, ev) {
@@ -475,8 +479,8 @@
       if (n) einschlag(S, w, p.id, x / n, y / n, n);
     },
     kranz(S, p, w, ev) {   // teil: wie weit draußen er kreist, gemessen am Umkreis
-      mitgehen(S, p); p.w += SCHNITT * p.sinn * DT; const r = w.radius * p.teil;
-      let n = 0; for (let i = 0; i < w.anzahl; i++) { const a = p.w + i / w.anzahl * KREIS; n += zone(S, p.x + Math.cos(a) * r, p.y + Math.sin(a) * r, KLINGE, p, w, ev); } einschlag(S, w, p.id, p.x, p.y, n, true);
+      mitgehen(S, p); p.w += SCHNITT * p.sinn * DT; const r = w.radius * p.teil, zahl = schwerter(p, w);
+      let n = 0; for (let i = 0; i < zahl; i++) { const a = p.w + i / zahl * KREIS; n += zone(S, p.x + Math.cos(a) * r, p.y + Math.sin(a) * r, KLINGE, p, w, ev); } einschlag(S, w, p.id, p.x, p.y, n, true);
     },
     schwert(S, p, w, ev) { const n = p.traf.length; flug(S, p, w.radius * (p.gross || 1), w, ev); if (p.traf.length > n) einschlag(S, w, p.id, p.x, p.y, p.traf.length); },   // Klingensturm: geradeaus durch alle
     sichel(S, p, w, ev) {
@@ -552,5 +556,5 @@
     if (S.quellt) G.Funde.heilen(S, S.quellt * DT);
   }
 
-  G.Wirken = { WELLE, EINSATZ, LAUF, BAHN, KRISTALL, SONNE, SPALT, SPLITTER, NEU, VORHANG, MUSTER, sprung, richtung, sonne, bisZumRand, kegel, dazu, breite, kette, jaeger, splittern, spiegel, SPIEGEL, werteVon, faecher, scherben, zaubern, laufen, abfangen, EIS };
+  G.Wirken = { schwerter, WELLE, EINSATZ, LAUF, BAHN, KRISTALL, SONNE, SPALT, SPLITTER, NEU, VORHANG, MUSTER, sprung, richtung, sonne, bisZumRand, kegel, dazu, breite, kette, jaeger, splittern, spiegel, SPIEGEL, werteVon, faecher, scherben, zaubern, laufen, abfangen, EIS };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

@@ -487,8 +487,8 @@
         cx.globalAlpha = 1 - q ** 4; cx.rotate(bis); const s = (R - griff(S, p, R)) / 62; stDreh(B.schwert, R - 32 * s, 0, 1.571, s, s); cx.restore();
       },
       kranz(S, p, w, M) {
-        const g = winkel(p, M.a), q = dabei(S, p, 5, 4), r = w.radius * p.teil, s = p.teil < 1 ? B.schwert_g : B.schwert;
-        for (let i = 0; i < w.anzahl; i++) { const b = g + i / w.anzahl * VOLL; cx.globalAlpha = q; stDreh(s, M.x + Math.cos(b) * r, M.y + Math.sin(b) * r, b + (p.sinn > 0 ? 3.1416 : 0), 1.7, 1.3); }
+        const g = winkel(p, M.a), q = dabei(S, p, 5, 4), r = w.radius * p.teil, s = p.teil < 1 ? B.schwert_g : B.schwert, zahl = Wi.schwerter(p, w);
+        for (let i = 0; i < zahl; i++) { const b = g + i / zahl * VOLL; cx.globalAlpha = q; stDreh(s, M.x + Math.cos(b) * r, M.y + Math.sin(b) * r, b + (p.sinn > 0 ? 3.1416 : 0), 1.7, 1.3); }
       }
     };
 

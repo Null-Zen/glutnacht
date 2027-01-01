@@ -231,8 +231,8 @@
     },
     klingenmuehle: {
       name: 'Klingenmühle', von: 'geisterklinge', art: 'rund', text: 'Zwei Kränze aus Schwertern drehen sich gegeneinander, ein enger und ein weiter. Dazwischen bleibt nichts heil.',
-      werte: evolution({ schaden: 128, takt: 4.6, anzahl: 5, radius: 156, dauer: 4.6, stoss: 8, innen: 0.55 }),
-      zeilen: w => [[je('kranz'), f0(w.schaden)], ['Schwerter', w.anzahl * 2], ['Kreis', f0(w.radius)], ['Mahlt', s(w.dauer)], ['Alle', s(w.takt)]]
+      werte: evolution({ schaden: 128, takt: 4.6, anzahl: 5, radius: 156, dauer: 4.6, stoss: 8, innen: 0.55, aussen: 4 }),   // innen: Anteil des Umkreises, aussen: so viele Schwerter mehr trägt der weite Kranz, damit sie dort so dicht stehen wie innen (vom Nutzer)
+      zeilen: w => [[je('kranz'), f0(w.schaden)], ['Schwerter', w.anzahl * 2 + w.aussen], ['Kreis', f0(w.radius)], ['Mahlt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     doppelmond: {
       name: 'Doppelmond', von: 'mondsichel', art: 'bahn', text: 'Riesige Monde ziehen in immer weiteren Bahnen um dich.',
