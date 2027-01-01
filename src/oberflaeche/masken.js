@@ -241,6 +241,8 @@
     const gruppe = (titel, text, l) => l.length ? `<h3>${titel}</h3>${text ? `<p class="einleitung">${text}</p>` : ''}<div class="karten viele">${l.map(eine).join('')}</div>` : '';
     return `<div class="voll beginn"><header class="kopf"><h2>Womit beginnst du?</h2>${knopf('weiter', 'Zurück', 'still klein')}</header><div class="rollen">${gruppe('Wie letztes Mal', '', da.filter(id => id === P.beginn))}${Object.keys(ARTEN).map(a => gruppe(ARTEN[a].name, ARTEN[a].text, da.filter(id => ZAUBER[id].art === a && id !== P.beginn))).join('')}</div></div>`;
   }
+  // Ein Kästchen je Stufe, in der Nacht oben und an der Truhe unter dem Zauber
+  const stufen = (S, id) => { const n = Math.min(REIF, S.raenge[id]); return `<i class="stufen${S.evo[id] ? ' evo' : n >= REIF ? ' reif' : ''}" role="img" aria-label="${S.evo[id] ? 'Evolution' : 'Stufe ' + n}">${'<u class="an"></u>'.repeat(n)}${'<u></u>'.repeat(REIF - n)}</i>`; };
   // zeilen: [Beschriftung, vorher oder null, nachher], art: wie der Zauber seinen Ort findet, rechts: kleine Bilder in der oberen Ecke
   const schild = () => klein('schild', 19);
   // Eiskarten tragen ein Schild. Bei einem neuen Zauber steht dabei, wie Eis schützt
@@ -259,12 +261,12 @@
     if (k.art === 'rang') return karte({ tat, bild: medaillon(form, 76), element, kl, name: z.name, marke: `Stufe ${S.raenge[id]} → ${rang}`, zeilen: anders(), hinweis: (nach && nach + '<br>') + aussicht(rang) });
     if (k.art === 'evo') return karte({ tat, bild: medaillon(form, 88), element, kl: 'evo', name: z.name, marke: H.kennt(stand, id) ? '' : 'Neu', art: `<u>aus ${ZAUBER[k.von].name}</u>${artname(z)}`, text: z.text, zeilen: neu.slice(0, 3).map(([n, v]) => [n, null, v]), hinweis: linse ? `Die ${LINSEN[linse].name} bleibt darin.` : '' });
     const L = LINSEN[k.id];
-    return karte({ tat, element, kl: 'mitlinse', bild: medaillon(k.id, 62) + `<span class="fuer">${medaillon(form, 40)}</span>`, name: L.name, marke: 'für ' + z.name, text: L.bei(form), zeilen: L.zeilen ? L.zeilen(nachher).map(([n, v]) => [n, null, v]) : anders(), warnung: linse ? `Ersetzt die ${LINSEN[linse].name}.` : '' });
+    return karte({ tat, element, kl: 'mitlinse', bild: medaillon(k.id, 62) + `<span class="fuer">${medaillon(form, 40)}${stufen(S, k.von)}</span>`, name: L.name, marke: 'für ' + z.name, text: L.bei(form), zeilen: L.zeilen ? L.zeilen(nachher).map(([n, v]) => [n, null, v]) : anders(), warnung: linse ? `Ersetzt die ${LINSEN[linse].name}.` : '' });
   }
   // Truhe zum Testen: oben der Zauber, darunter alle Linsen, dann die Karte, wie sie sonst daläge
   function freieTruhe(stand, A) {
     const S = stand.nacht, wach = N.wach(S), ziel = wach.includes(A.ziel) ? A.ziel : wach.find(id => !S.linse[id]) || wach[0], linse = LINSEN[A.linse] ? A.linse : Ln.LISTE[0], i = S.wahl.indexOf(linse + ':' + ziel), gabe = S.wahl.findIndex(id => id[0] === '*');
-    const zauber = wach.map(id => { const f = N.form(S, id), l = S.linse[id]; return `<button class="ziel" data-tat="ziel:${id}"${id === ziel ? ' aria-pressed="true"' : ''} aria-label="${FORMEN[f].name}${l ? ', mit ' + LINSEN[l].name : ''}">${medaillon(f, 46)}${l ? `<span class="fuer">${medaillon(l, 24)}</span>` : ''}</button>`; }).join('');
+    const zauber = wach.map(id => { const f = N.form(S, id), l = S.linse[id]; return `<button class="ziel" data-tat="ziel:${id}"${id === ziel ? ' aria-pressed="true"' : ''} aria-label="${FORMEN[f].name}, ${S.evo[id] ? 'Evolution' : 'Stufe ' + S.raenge[id]}${l ? ', mit ' + LINSEN[l].name : ''}">${medaillon(f, 46)}${l ? `<span class="fuer">${medaillon(l, 24)}</span>` : ''}${stufen(S, id)}</button>`; }).join('');
     return `<div class="tafel unten rollen frei aus-truhe"><h2>Truhe</h2><p class="einleitung">${S.truhen > 1 ? '<b>Doppelter Fund!</b> ' : ''}Wähle Zauber und Linse.</p><div class="ziele">${zauber}</div>${linsenraster(Fo.offen(stand.profil, 'linse'), linse, 38)}
       ${i < 0 ? `<p class="einleitung steckt">Die ${LINSEN[linse].name} steckt schon in diesem Zauber.</p>` : `<div class="karten">${auswahl(stand, S.wahl[i], i)}</div>`}
       <div class="knoepfe">${gabe < 0 ? '' : knopf('karte:' + gabe, 'Lieber Heilung', 'still')}${knopf('karte:' + i, 'Einsetzen', 'glut', i < 0)}</div></div>`;
@@ -340,8 +342,8 @@
   function leiste(S) {
     const plaetze = N.plaetze(S), da = Object.keys(S.raenge), voll = id => { const w = S.W.zauber[id]; return w && w.ernte ? Math.round((S.ladung[id] || 0) / Ln.ERNTE.zahl * 100) : -1; }, was = plaetze + S.glueht + da.map(id => N.form(S, id) + S.raenge[id] + ':' + voll(id)).join(); if (was === gemerkt) return leistenbild; gemerkt = was;
     return leistenbild = Array.from({ length: Math.max(plaetze, da.length) }, (_, i) => {
-      const id = da[i]; if (!id) return '<span class="frei"></span>'; const evo = S.evo[id], n = Math.min(REIF, S.raenge[id]), v = voll(id);
-      return `<span class="${evo ? 'evo' : n >= REIF ? 'reif' : S.glueht === id ? 'glueht' : ''}">${medaillon(N.form(S, id), 38)}${v < 0 ? '' : `<b class="ernte${v === 100 ? ' satt' : ''}" style="--v:${v}%"></b>`}<i>${'<u class="an"></u>'.repeat(n)}${'<u></u>'.repeat(REIF - n)}</i></span>`;
+      const id = da[i]; if (!id) return '<span class="frei"></span>'; const v = voll(id);
+      return `<span class="${S.glueht === id ? 'glueht' : ''}">${medaillon(N.form(S, id), 38)}${v < 0 ? '' : `<b class="ernte${v === 100 ? ' satt' : ''}" style="--v:${v}%"></b>`}${stufen(S, id)}</span>`;
     }).join('');
   }
 
