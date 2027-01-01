@@ -102,3 +102,10 @@ test('Solange ein Wächter wach ist, kommt nur halb so viel nach und das Feld wi
   const kommt = wach => { const s = allesOffen(4), S = N.neu(s, 3); Object.assign(S.regie, { i: 99, schrein: 1e9, phase: 2 }); S.W.zauber = {}; S.stufe = 900; S.zeit = Math.round(8 * 1800); if (wach) Object.assign(N.gegnerNeu(S, 'gargoyle', 100, 0, 'flink'), { waechter: 1, v: 0, leben: 1e9, voll: 1e9 }); for (let i = 0; i < 30 * 45; i++) { S.leben = S.W.leben; S.erf = 0; N.schritt(s, still); } return S.gegner.length; };
   const mit = kommt(true), ohne = kommt(false); assert.ok(mit < 0.7 * ohne && mit > 0.45 * ohne, `${mit} statt ${ohne}`);
 });
+test('Fällt der Wächter, steigt der Nachschub über 20 Sekunden wieder auf das volle Maß, statt auf einen Schlag', () => {
+  // Wie viele in einem Augenblick nachkommen, wenn das Feld leer ist: seit = Sekunden, seit zuletzt einer wach war
+  const neue = seit => { const s = allesOffen(4), S = N.neu(s, 3); Object.assign(S.regie, { i: 99, schrein: 1e9, phase: 4, naechste: 0 }); S.W.zauber = {}; S.stufe = 900; S.zeit = 16 * 1800; if (seit !== null) S.regie.wache = S.zeit - seit * 30; S.gegner = []; N.schritt(s, still); return S.gegner.length; };
+  const voll = neue(null), l = [0, 5, 10, 15, 20, 60].map(neue); assert.ok(voll >= 4); assert.ok(Math.abs(l[0] / voll - N.WACHE.neue) < 0.15, l + ' von ' + voll); l.forEach((n, i) => assert.ok(!i || n >= l[i - 1], 'nie weniger: ' + l)); assert.ok(l[2] > l[0] && l[2] < voll, l + ' von ' + voll); assert.deepEqual(l.slice(4), [voll, voll]);
+  // Steht im Spielstand, sonst käme nach dem Fortsetzen alles auf einen Schlag
+  const s = allesOffen(4), S = N.neu(s, 3); S.zeit = 9000; S.regie.wache = 8800; assert.equal(Stand.lesen(Stand.schreiben(s), 1).stand.nacht.regie.wache, 8800); for (const kaputt of ['x', -5, 9001]) { S.regie.wache = kaputt; assert.equal(Stand.lesen(Stand.schreiben(s), 1).stand.nacht, null, String(kaputt)); }
+});

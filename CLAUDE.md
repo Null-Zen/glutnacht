@@ -73,6 +73,8 @@
     zurück. So spürt man, dass Tempo verdient ist. Schmale Zauber (Mondsichel) brauchen dafür mehr Fläche, denn am Anfang tötet jeder Treffer ohnehin.
     Zauber ruhen nie (vom Nutzer): Sie wirken im Cooldown weiter, auch wenn kein Gegner da ist, das macht den Reiz solcher Spiele aus. Nur die Art
     „Sucht Gegner“ ist ausgenommen, sie wartet auf ein Ziel in Reichweite. Für den Strudel der Strudellinse gilt dasselbe wie für seinen Zauber.
+    Strudellinse bei Zaubern rund um die Zauberin (vom Nutzer, 01.01.2027): nie ein großer Strudel unter ihr, der alle zu ihr zieht, sondern vier am Rand der Reichweite (`strudelmitten`). Sie ziehen Gegner auch von ihr weg.
+    Die Geisterklinge hat zwei, links und rechts, denn nur dort schlägt sie. Gemessen kostete der große Strudel beim Auge des Sturms, der Klingenmühle und dem Gral mehr Leben, als ganz ohne Linse zu spielen.
   - Geschwindigkeit ist keine dieser Zeiten (vom Nutzer): Wie schnell Schüsse, Wellen (`WELLE`: Frostwelle und ihre Evolutionen) und andere Objekte sind, ändert kein Talent, denn das kann einem
     Zauber auch schaden. Eine Linse darf es für kurze Zeit (vom Nutzer). Man stimmt es je Zauber nur ab, wo es etwas bringt. Der Cooldown darf aber bestimmen, wie schnell ein Zauber reihum geht. Ein Test misst es.
   - Intervall (`warte`): Abstand innerhalb einer Salve. Er ist fest, kein Talent ändert ihn.
@@ -142,6 +144,7 @@
   - Der Takt (`REGIE`): Anführer mit Truhe in Minute 2, 7, 11,5 und 15,5. Zerbrochene Fenster haben keine festen Zeiten (vom Nutzer, 30.12.2026).
   - Ein Fenster leuchtet auf, sobald ein Zauber Stufe 8 hat (`fensterWachen`), immer nur eines, in der Farbe des Zaubers. Kommt sie näher, erwacht dort ein Wächter, jeder stärker als der letzte. Er
     verfolgt die Zauberin wie ein Anführer und kehrt nie zurück. Solange er wach ist, kommt nur halb so viel Nachschub (`WACHE`, vom Nutzer freigegeben), er selbst wird nicht schwächer.
+    Fällt er, steigt der Nachschub über 20 Sekunden wieder auf das volle Maß (vom Nutzer, 01.01.2027, „erstmal“). Vorher kam alles auf einen Schlag zurück, beim vierten Wächter mitten in die letzte Phase.
     Keine festen Obergrenzen für seine Zähigkeit (vom Nutzer, 31.12.2026): Das wäre zu leicht und nähme dem Spiel eine faire Wand.
     Ist er besiegt, setzt sich das Fenster zusammen, und man wählt: beide Evolutionen eines reifen Zaubers, dazu eine eines zweiten. Ist danach noch einer reif, leuchtet gleich das nächste auf. Fenster verfallen nie, sie rücken nach.
   - Ein Ereignis je Phase ab der zweiten (vom Nutzer): in Minute 3,5 der Schwarm, in Minute 18,5 die Einkreisung, in Minute 8 und 12,5 ausgelost, nie zweimal dasselbe in einer Nacht. Jedes verlangt etwas anderes:

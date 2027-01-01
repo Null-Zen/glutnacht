@@ -96,7 +96,7 @@ Jede Phase führt genau eine neue Gegnerart ein und verlangt etwas anderes. Jede
 - **Phasenwechsel:** ein Glockenschlag, und das Licht ändert sich. Kein Text, keine Pause.
 - **Gargoyles** kommen am Anfang der dritten Phase einzeln und schlagen ein Drittel schwächer zu. Vorher waren sie für Ungeübte eine Mauer.
 - **Succubus:** in der vierten Phase bis zu vier zugleich, sonst zwei. Es fliegen aber nie mehr als zwei Dornen.
-- **Solange ein Wächter wach ist**, kommt nur halb so viel Nachschub. Der Wächter selbst wird nicht schwächer.
+- **Solange ein Wächter wach ist**, kommt nur halb so viel Nachschub. Der Wächter selbst wird nicht schwächer. Ist er besiegt, steigt der Nachschub über 20 Sekunden wieder auf das volle Maß.
 
 Der Takt dazu:
 
@@ -273,7 +273,7 @@ Gespielt mit Fassung 1.0.147 ohne Talente, 9:57, 14:44 und 11:44 Minuten. Anlass
 - **Nacht 2:** Die vierte Evolution kam um 14:40, vier Sekunden später war die Nacht zu Ende. Eine Fledermaus (15) und zwei gewöhnliche Vampire (je 43) trafen in gut einer Sekunde, zusammen 101 von 100 Leben.
 - **Drei Dinge fallen zusammen:** Solange ein Wächter wach ist, kommt nur halb so viel nach. Fällt er, gilt sofort wieder alles. Beim vierten Fenster läuft da schon die letzte Phase: Die Ruhe an ihrem Anfang ist vorbei, und die Vampire sind neu.
 - **Gemessen in 107 Nächten der Test-KI ohne Talente:** Zehn Sekunden nach dem vierten Wächter stehen 137 statt 79 Gegner im Feld, nach den ersten dreien nur 15 bis 25 mehr als davor. In den 45 Sekunden danach enden 15 % der Nächte, bei der zweiten und dritten Evolution höchstens 2 %.
-- **Vorschlag, noch nicht beschlossen:** Der Nachschub steigt nach jedem Wächter über 30 Sekunden auf das volle Maß. Gemessen sind es beim vierten nach zehn Sekunden 96 statt 137 Gegner, nach 40 Sekunden gleich viele wie heute. Den Endgegner erreichen gleich viele Nächte. Die Wand bleibt, sie kommt nur nicht mehr auf einen Schlag.
+- **Umgesetzt (vom Nutzer, „erstmal über 20 Sekunden“):** Der Nachschub steigt nach jedem Wächter über 20 Sekunden auf das volle Maß. Gemessen in 107 Nächten sind es beim vierten nach zehn Sekunden 104 statt 137 Gegner, nach 40 Sekunden gleich viele wie vorher. In den 45 Sekunden danach enden 7 statt 15 % der Nächte, den Endgegner erreichen wie vorher rund 25 %. Die Wand bleibt, sie kommt nur nicht mehr auf einen Schlag.
 - **Wächter und Anführer zugleich:** in Nacht 3 von 11:30 bis 11:44, sie endete damit.
 
 ### Vorgemerkt: Ziele der Taten strecken

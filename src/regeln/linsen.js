@@ -35,7 +35,11 @@
   // Wer Gegner auf Abstand hält, braucht ein größeres Pentagramm, sonst stünde keiner darin
   const HAELT_FERN = { eisfestung: 'wallkreis', klingenmuehle: 'radius' };
   // Wie weit eine Gestalt rund um die Zauberin reicht
-  const reichweite = w => w.schichten ? 170 : w.kreis || w.radius;
+  const reichweite = w => w.wallkreis ? w.wallkreis + 20 : w.schichten ? 145 : w.form === 'geysire' ? w.kreis * Math.sqrt(3) : w.kreis || w.radius;
+  // Rund um die Zauberin öffnet die Strudellinse vier Strudel am Rand dieser Reichweite, oben, rechts, unten und links (vom Nutzer). Ein großer unter ihr zöge alle zu ihr hin.
+  // Die Geisterklinge schlägt nur zu den Seiten, darum hat sie nur dort zwei. Ihre Mitten, von der Zauberin aus: knapp innerhalb, damit der Zauber die Versammelten auch trifft,
+  // und nie so weit draußen, dass sie Gegner bei ihr nicht mehr erreichen
+  const SEITEN = [[1, 0], [-1, 0], [0, -1], [0, 1]], strudelmitten = w => { const r = Math.min(reichweite(w) * 0.85, w.strudelkreis * 1.4); return (w.form === 'geisterklinge' ? SEITEN.slice(0, 2) : SEITEN).map(([a, b]) => [a * r, b * r]); };
 
   const LINSEN = {
     bannlinse: {
@@ -46,9 +50,9 @@
     },
     strudellinse: {
       name: 'Strudellinse', text: 'Ein Sog zieht Gegner dort zusammen, wo der Zauber wirkt.',
-      bei: form => ({ ziel: 'Vor dem Einsatz reißt ein Strudel auf und zieht Gegner zusammen. Dann schlägt er mitten hinein.', voraus: 'Auf seiner Bahn reißt ein Strudel auf und zieht Gegner hinein.', traegt: 'Was über das Feld zieht, reißt Gegner an sich und nimmt sie mit.', ringsum: 'Ein großer Strudel zieht Gegner von weit her in seine Reichweite, aber nie bis zu dir.' })[sogart(form)],
+      bei: form => ({ ziel: 'Vor dem Einsatz reißt ein Strudel auf und zieht Gegner zusammen. Dann schlägt er mitten hinein.', voraus: 'Auf seiner Bahn reißt ein Strudel auf und zieht Gegner hinein.', traegt: 'Was über das Feld zieht, reißt Gegner an sich und nimmt sie mit.', ringsum: (form === 'geisterklinge' ? 'Links und rechts von dir reißen zwei Strudel auf.' : 'Am Rand seiner Reichweite reißen vier Strudel auf.') + ' Sie ziehen Gegner dort zusammen, auch von dir weg.' })[sogart(form)],
       aendern(w, r, W, form) { w.sog = sogart(form); w.strudel = eigen(r, W, 3); w.strudelkreis = 120 * (1 + W.weite); w.strudeldauer = 1.6 * (1 + W.dauer); w.strudeltakt = 5 * (1 - W.zaubertempo); },
-      zeilen: w => w.sog === 'traegt' ? [['Sog', f0(w.radius + 75)]] : [['Schaden je 0,4 s', f0(w.strudel)], ['Umkreis', f0(w.sog === 'ringsum' ? reichweite(w) + 100 : w.strudelkreis)], ['Alle', s(w.strudeltakt)]]
+      zeilen: w => w.sog === 'traegt' ? [['Sog', f0(w.radius + 75)]] : [['Schaden je 0,4 s', f0(w.strudel)], ['Umkreis', f0(w.strudelkreis)], ['Alle', s(w.strudeltakt)]]
     },
     seelenlinse: {
       name: 'Seelenlinse', text: 'Wen der Zauber besiegt, der wird zum Geist und wirkt ihn beim nächsten Gegner noch einmal, nur kleiner.',
@@ -170,7 +174,7 @@
   function strudeln(S, w, id, ev) {
     const k = 'linse:' + id; if (!w.strudel || w.sog === 'traegt' || S.takt[k] > 0) return;
     const auf = mehr => { S.takt[k] = w.strudeltakt; G.Wirken.dazu(S, 'strudel', id, Object.assign({ rest: w.strudeldauer, dauer: w.strudeldauer }, mehr)); ev.push({ a: 'strudel' }); };
-    if (w.sog === 'ringsum') { const r = reichweite(w); auf({ r: r + 100, nah: Math.min(130, r * 0.6), folgt: true }); return; }
+    if (w.sog === 'ringsum') { auf({ r: w.strudelkreis, folgt: true }); return; }
     // voraus: dorthin, wohin er gleich zielt
     if (w.sog === 'voraus') { const r = G.Wirken.richtung(S, w, id), weit = w.form === 'weihwasser' ? G.Wirken.guss(S, w, id).weit : 170, x = S.x + Math.cos(r) * weit, y = S.y + Math.sin(r) * weit; auf({ x, y, r: w.strudelkreis }); return; }
     const o = w.form === 'donnerkeil' || w.form === 'sternenfall' ? zuSehen(S, w.form === 'donnerkeil' ? 620 : 220).reduce((a, e) => !a || e.leben > a.leben ? e : a, null) : gedraenge(S, 1, w.strudelkreis, 340)[0]; if (!o) return;
@@ -325,6 +329,16 @@
     (e[k] || (e[k] = {}))[Zb.ZAUBER[von].element] = S.zeit + Math.round(w.anfaelligdauer * 30);
   }
 
+  // Alle im Umkreis r eines Strudels, mit dessen Mitte. Von denen am Rand zählt für jeden nur der nächste: So zieht und trifft ihn immer nur einer
+  function imSog(S, p, w, r, fn) {
+    if (!p.folgt) { imKreis(p.x, p.y, r, e => { fn(e, p.x, p.y); }); return; }
+    const mitten = strudelmitten(w);
+    imKreis(S.x, S.y, mitten[0][0] + r, e => {
+      const dx = e.x - S.x, dy = e.y - S.y; let m = mitten[0], nah = Infinity; for (const o of mitten) { const d = laenge(dx - o[0], dy - o[1]); if (d < nah) { nah = d; m = o; } }
+      if (nah <= r + e.r) fn(e, S.x + m[0], S.y + m[1]);
+    });
+  }
+
   // ---------- Was sie ins Feld setzen ----------
   const ohneStoss = w => Object.assign({}, w, { stoss: 0 });
   const LAUF = {
@@ -383,8 +397,8 @@
     },
     strudel(S, p, w, ev) {
       if (p.folgt) { p.x = S.x; p.y = S.y; }
-      imKreis(p.x, p.y, p.r * 1.15, e => { ziehen(e, p.x, p.y, 135, p.nah || 16); });
-      if (p.t >= 0.4) { p.t = 0; const wirkt = Object.assign({}, w, { stoss: 0 }); imKreis(p.x, p.y, p.r, e => { F.schaden(S, e, w.strudel || 0, p.id, ev, { wirkt }); }); }
+      imSog(S, p, w, p.r * 1.15, (e, x, y) => { ziehen(e, x, y, 135, 16); });
+      if (p.t >= 0.4) { p.t = 0; const wirkt = Object.assign({}, w, { stoss: 0 }); imSog(S, p, w, p.r, e => { F.schaden(S, e, w.strudel || 0, p.id, ev, { wirkt }); }); }
     }
   };
 
@@ -393,5 +407,5 @@
   // Ein Gegner ist gefallen
   function gefallen(S, e, ev) { beseelen(S, e, ev); bersten(S, e); auferstehen(S, e, ev); ernten(S, e); wachsen(S, e); }
 
-  G.Linsen = { LINSEN, LISTE, LAUF, GEIST, HOECHSTENS, SIEGEL, FUNKEN, NOT, ZAEH, KUGEL, LICHT, FADEN, ERNTE, BUSCH, MEHR, zonen, lockt, mitfuehlen, geerntet, reife, haerter, schwaechen, gefallen, sogart, reichweite, pause, aufgesammelt, nebenher, einschlag, offenerStrudel, tragen, strudeln, geistwerte, geistWirkt, siegeln, ruestung, inNot };
+  G.Linsen = { LINSEN, LISTE, LAUF, strudelmitten, GEIST, HOECHSTENS, SIEGEL, FUNKEN, NOT, ZAEH, KUGEL, LICHT, FADEN, ERNTE, BUSCH, MEHR, zonen, lockt, mitfuehlen, geerntet, reife, haerter, schwaechen, gefallen, sogart, reichweite, pause, aufgesammelt, nebenher, einschlag, offenerStrudel, tragen, strudeln, geistwerte, geistWirkt, siegeln, ruestung, inNot };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

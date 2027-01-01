@@ -108,6 +108,7 @@
     if (!S.entdeckt.every(evo) || !alle(S.segen, (id, t) => kennt(N.SEGEN, id) && Number.isFinite(t))) return null;
     if (!['naechste', 'i', 'phase', 'schrein', 'fenster'].every(k => Number.isFinite(S.regie[k]) && Math.abs(S.regie[k]) < 1e5) || !(Number.isInteger(S.regie.phase) && S.regie.phase >= 0 && S.regie.phase <= N.PHASEN.length) || !['', ...N.EREIGNISSE].includes(S.regie.los)) return null;
     if (!S.gegner.every(e => e.art !== 'sarg' || (Number.isFinite(e.rest) && Number.isFinite(e.t)))) return null;
+    const wache = S.regie.wache; if (wache !== undefined && !(Number.isFinite(wache) && wache >= 0 && wache <= S.zeit)) return null;
     const ring = S.regie.ring; if (ring !== undefined && !(objekt(ring) && ['x', 'y', 'r'].every(k => Number.isFinite(ring[k]) && klein(ring[k])))) return null;
     if (!S.gegner.every(e => e.ring === undefined || Number.isFinite(e.ring))) return null;
     if (!alle(S.erlitten, (q, l) => N.quelleLesen(q) && objekt(l) && ['n', 'summe', 'max'].every(k => Number.isFinite(l[k])))) return null;

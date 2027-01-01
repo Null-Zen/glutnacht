@@ -590,6 +590,13 @@ test('Strudellinse: Der Strudel reißt auf, wo der Zauber wirkt, oder der Zauber
     const s = feld(form, { linse: 'strudellinse', gegner: weit }), S = s.nacht, w = werte(s), o = feld(form, { gegner: weit }); lauf(o, 6); const n = lauf(s, 6).filter(e => e.a === 'strudel').length; assert.ok(['ziel', 'voraus', 'traegt', 'ringsum'].includes(w.sog));
     assert.ok(w.sog === 'traegt' ? n === 0 : n >= 1 && n <= 2, form + ' ' + n); assert.notDeepEqual(S.gegner.map(e => [e.x, e.y]), o.nacht.gegner.map(e => [e.x, e.y]), form + ' zieht'); assert.ok(S.gegner.every(e => fern(e, 0, 0) > 34), form + ': nie bis zur Zauberin ' + Math.min(...S.gegner.map(e => fern(e, 0, 0))));
   }
+  // Rund um die Zauberin sind es vier am Rand, nie ein großer unter ihr: Wer bei ihr steht, wird nach außen gezogen, und jeden trifft nur einer. Die Geisterklinge hat zwei, links und rechts
+  const ringsum = ALLE.filter(f => werte(feld(f, { linse: 'strudellinse' })).sog === 'ringsum'); assert.ok(ringsum.length >= 12);
+  for (const form of ringsum) {
+    const s = feld(form, { linse: 'strudellinse', gegner: [[50, 0, { leben: 1e6, voll: 1e6 }], [-50, 0, { leben: 1e6, voll: 1e6 }], [320, 0, { leben: 1e6, voll: 1e6 }]] }), S = s.nacht, id = Zb.grundzauber(form), w = werte(s), mitten = G.Linsen.strudelmitten(w), r = Math.hypot(...mitten[0]); S.takt[id] = 1e4; S.panzer = 0;
+    assert.equal(mitten.length, form === 'geisterklinge' ? 2 : 4, form); assert.ok(r > 100 && r < w.strudelkreis * 1.41, `${form}: ${r}`); assert.deepEqual(mitten.slice(0, 2).map(m => m.map(Math.abs)), [[r, 0], [r, 0]]);
+    Wi.dazu(S, 'strudel', id, { r: w.strudelkreis, rest: 1.6, dauer: 1.6, folgt: true }); lauf(s, 1.5); const [a, b] = S.gegner; assert.ok(a.x > 75 && b.x < -75, `${form}: zieht beide nach außen ${a.x}, ${b.x}`); assert.ok(Math.abs(a.x) <= r + 1);
+  }
   // Der Feuerball fliegt mitten hinein und trifft alle, die sonst zu weit auseinander stünden
   const treffer = linse => { const s = feld('feuerball', { rang: 1, linse, gegner: [[150, 0, leicht], [150, 95, leicht], [150, -95, leicht], [235, 0, leicht]] }); s.nacht.takt['linse:feuerball'] = 0; s.nacht.takt.feuerball = 1.2; lauf(s, 2.4); return s.nacht.gegner.filter(e => e.brand > 0).length; }; assert.ok(treffer('strudellinse') > treffer());
   // Der Keil trifft im Strudel alle mit voller Wucht

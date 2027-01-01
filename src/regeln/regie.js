@@ -34,7 +34,8 @@
   //  Minute, höchstens zugleich, neue je Welle
   const DICHTE = [[0, 8, 1.6], [1.8, 26, 3.5], [2, 14, 1], [2.3, 40, 5], [4.7, 85, 7.5], [5, 40, 2.5], [5.6, 80, 7], [8.7, 150, 10.5], [9, 60, 4], [9.7, 90, 7], [13.7, 155, 11], [14, 60, 4], [15.2, 125, 9], [19.6, 270, 18], [20, 110, 9]];
   const WELLE = 0.8;         // Sekunden zwischen zwei Wellen
-  const WACHE = { hoechst: 0.6, neue: 0.5 };   // Solange ein Wächter wach ist, kommt nur halb so viel nach (vom Nutzer). Er selbst wird nicht schwächer
+  // Solange ein Wächter wach ist, kommt nur halb so viel nach (vom Nutzer). Er selbst wird nicht schwächer. Fällt er, steigt der Nachschub über so viele Sekunden wieder auf das volle Maß, statt auf einen Schlag (vom Nutzer)
+  const WACHE = { hoechst: 0.6, neue: 0.5, zurueck: 20 };
   function ablesen(tafel, m) {
     let i = 1; while (i < tafel.length - 1 && m > tafel[i][0]) i++;
     const a = tafel[i - 1], b = tafel[i], k = Math.max(0, Math.min(1, (m - a[0]) / (b[0] - a[0]))); return a.map((x, j) => x + (b[j] - x) * k);
@@ -161,7 +162,8 @@
 
   function regie(S, ev) {
     const m = minute(S), R = S.regie, V = verlauf(m), W = S.W.gegner;
-    if (S.gegner.some(e => e.waechter)) { V.hoechst *= WACHE.hoechst; V.neue *= WACHE.neue; }
+    if (S.gegner.some(e => e.waechter)) R.wache = S.zeit;   // R.wache: bis hierhin war zuletzt einer wach
+    if (R.wache !== undefined) { const q = Math.min(1, (S.zeit - R.wache) / (WACHE.zurueck * SCHRITTE)); V.hoechst *= WACHE.hoechst + (1 - WACHE.hoechst) * q; V.neue *= WACHE.neue + (1 - WACHE.neue) * q; }
     // Eine Phase ist überstanden. Der Glockenschlag dazu kommt aus der Oberfläche
     while (R.phase < PHASEN.length && m >= phasenende(R.phase)) { R.phase++; ev.push({ a: 'phase', n: R.phase }); }
     const mehr = 1 + S.W.fluch;   // der Fluch lockt mehr an, außer Anführern und dem Endgegner

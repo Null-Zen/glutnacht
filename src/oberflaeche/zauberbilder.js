@@ -306,8 +306,8 @@
         const q = 1 - Math.max(0, p.rest / p.dauer), f = elementVon(p); flach(drudenfuss(f), x, y, p.r * (0.55 + 0.45 * Math.sqrt(q)), (1 - q) * 0.9, 0.25 + 0.6 * q);
       },
       strudel(S, p, w, M, da) {
-        const x = p.folgt ? M.x : p.x, y = p.folgt ? M.y : p.y; if (!da(x, y, p.r)) return;
-        const q = auftauchen(p, 4) * beginnen(p, 5), f = elementVon(p); flach(strudelbild(f), x, y, p.r * (0.7 + 0.3 * q), uhr * 5, (p.folgt ? 0.32 : 0.75) * q);
+        const q = auftauchen(p, 4) * beginnen(p, 5), f = elementVon(p), malen = (x, y) => { if (da(x, y, p.r)) flach(strudelbild(f), x, y, p.r * (0.7 + 0.3 * q), uhr * 5, (p.folgt ? 0.4 : 0.75) * q); };   // mehrere zugleich sind zarter, sonst übertönten sie den Zauber
+        if (p.folgt) for (const [a, b] of Ln.strudelmitten(w)) malen(M.x + a, M.y + b); else malen(p.x, p.y);
       },
       riss(S, p, w, M, da) { if (!da(p.x, p.y, p.r)) return; const q = 1 - Math.max(0, p.rest / p.dauer); flach(sprungnetz(elementVon(p)), p.x, p.y, p.r * (0.35 + 0.65 * Math.min(1, q * 2.4)), p.x, 0.95); },   // springt schnell auf, dann wartet es
       busch(S, p, w, M, da) { if (!da(p.x, p.y, p.r)) return; const q = auftauchen(p, 2.5) * beginnen(p, 3.5); flach(rosenbusch(elementVon(p)), p.x, p.y, p.r * (0.3 + 0.7 * q), p.x + (1 - q) * 0.8, 0.92 * q); },
