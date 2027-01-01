@@ -121,7 +121,8 @@
 
   // ---------- Fenster ----------
   // Reif für eine Evolution ist ein Zauber auf seiner letzten Stufe. Eine Linse braucht er dafür nicht (vom Nutzer)
-  const reif = S => Zauber.LISTE.filter(id => S.raenge[id] >= Zauber.REIF && !S.evo[id]);
+  // Was schon eine Evolution in der Hand hat, braucht kein Fenster mehr
+  const reif = S => Zauber.LISTE.filter(id => S.raenge[id] >= Zauber.REIF && !S.evo[id] && !S.hand.some(e => Zauber.EVOLUTIONEN[e].von === id));
   // element: nur sein Aussehen, das des Zaubers, für den es aufleuchtet. birgt: die Evolution, die sie dort gewählt hat
   const irgendwo = S => { const w = Z.zwischen(S, 0, Math.PI * 2), d = Z.zwischen(S, FENSTER.von, FENSTER.bis); return { x: S.x + Math.cos(w) * d, y: S.y + Math.sin(w) * d }; };
   function fensterLegen(S, ev) {

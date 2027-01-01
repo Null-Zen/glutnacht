@@ -22,7 +22,7 @@ test('Leer, kaputt oder fremd ergibt einen neuen Stand', () => {
 test('Stände aus der Zeit vor den neuen Zaubern beginnen von vorn, nur die Einstellungen bleiben', () => {
   for (let v = 1; v < Stand.NEUANFANG; v++) {
     const alt = { version: v, profil: { gold: 900, stufe: 12, rucksack: [{ nr: 1 }], wege: { zunder: true }, talente: { leben: 3 } }, nacht: { karten: { funken: 3 }, gegner: [] }, optionen: { ton: false, zahlen: true, verwerten: 2 } };
-    const { stand, meldung, von } = Stand.lesen(JSON.stringify(alt), 1); assert.equal(meldung, 'neuanfang'); assert.equal(von, v); assert.deepEqual(stand.profil, G.Heldin.neu(1)); assert.equal(stand.nacht, null); assert.deepEqual(stand.optionen, { ton: false, zahlen: true, akku: false, evolutionen: false, linsenwahl: false, gratis: false }); assert.equal(Stand.lesen(Stand.schreiben(stand), 1).meldung, '', 'der Hinweis kommt nur einmal');
+    const { stand, meldung, von } = Stand.lesen(JSON.stringify(alt), 1); assert.equal(meldung, 'neuanfang'); assert.equal(von, v); assert.deepEqual(stand.profil, G.Heldin.neu(1)); assert.equal(stand.nacht, null); assert.deepEqual(stand.optionen, { ton: false, zahlen: true, akku: false, zuenden: false, evolutionen: false, linsenwahl: false, gratis: false }); assert.equal(Stand.lesen(Stand.schreiben(stand), 1).meldung, '', 'der Hinweis kommt nur einmal');
   }
 });
 
@@ -161,6 +161,12 @@ test('Schalter zum Testen, geschenkte Talente und was Linsen im Feld lassen, üb
   Object.assign(s.optionen, { gratis: true, evolutionen: true }); s.profil.geschenkt = 90; const e = N.gegnerNeu(S, 'gargoyle', 90, 0); Object.assign(e, { vielfalt: { eis: 50 }, anfaellig: { feuer: 60 }, faden: 7 }); S.funde.push({ art: 'seele', x: 9, y: 0, ax: 9, ay: 0, zu: 0, n: 5, von: 'feuerball' }); S.linse.feuerball = 'erntelinse'; S.ladung.feuerball = 12;
   a = lesen(); assert.deepEqual([a.optionen.gratis, a.optionen.evolutionen, a.profil.geschenkt, a.nacht.ladung.feuerball], [true, true, 90, 12]); assert.deepEqual([a.nacht.gegner[0].vielfalt, a.nacht.gegner[0].anfaellig, a.nacht.gegner[0].faden, a.nacht.funde[0].von], [{ eis: 50 }, { feuer: 60 }, 7, 'feuerball']);
   for (const [was, falsch] of [['vielfalt', { quatsch: 5 }], ['vielfalt', 5], ['anfaellig', { feuer: 'x' }], ['faden', 'x']]) { const gut = e[was]; e[was] = falsch; assert.equal(Stand.lesen(Stand.schreiben(s), 1).stand.nacht, null, was); e[was] = gut; } S.funde[0].von = 'quatsch'; assert.equal(Stand.lesen(Stand.schreiben(s), 1).stand.nacht, null);
+});
+test('Evolutionen in der Hand überstehen das Speichern. Ältere Nächte gehen ohne weiter, Unfug nicht', () => {
+  const s = Stand.neu(4), S = N.neu(s, 1, 'feuerball'), lesen = () => Stand.lesen(Stand.schreiben(s), 1).stand; S.raenge = { feuerball: 8, frostwelle: 8, sonnenrad: 3 }; S.hand = ['sternenfall', 'scherbenfrost']; s.optionen.zuenden = true;
+  let a = lesen(); assert.deepEqual([a.nacht.hand, a.optionen.zuenden], [['sternenfall', 'scherbenfrost'], true]); delete S.hand; delete s.optionen.zuenden; a = lesen(); assert.deepEqual([a.nacht.hand, a.optionen.zuenden], [[], false]);
+  for (const hand of ['sternenfall', ['quatsch'], ['prisma'], ['mittagssonne'], ['sternenfall', 'sternenfall'], ['sternenfall', 'phoenixschwarm'], [5]]) { S.hand = hand; assert.equal(lesen().nacht, null, JSON.stringify(hand)); }
+  S.hand = ['sternenfall']; S.raenge.feuerball = 10; S.evo.feuerball = 'phoenixschwarm'; assert.equal(lesen().nacht, null, 'hat sich schon entwickelt');
 });
 test('Eine Truhe, in der alles liegt, übersteht das Speichern', () => {
   const s = allesOffen(4), S = N.neu(s, 1, 'feuerball'); s.optionen.linsenwahl = true; S.truhen = 1; N.truheLegenKarten(s); const r = Stand.lesen(Stand.schreiben(s), 1); assert.equal(r.stand.optionen.linsenwahl, true); assert.deepEqual(r.stand.nacht.wahl, S.wahl); r.stand.optionen.linsenwahl = false; assert.ok(N.freieTruhe(r.stand.nacht)); assert.ok(N.waehlen(r.stand, 0)); assert.equal(r.stand.nacht.phase, 'lauf');

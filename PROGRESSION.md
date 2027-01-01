@@ -166,9 +166,24 @@ Der Nutzer wollte an zweiter Stelle noch eine solche Entscheidung (01.01.2027). 
 - Der sechste Platz, Neu mischen, der Fluch.
 - Goldene Hand und Wissensdurst. Sie sollte man überdenken: Wer sie nicht zuerst kauft, macht einen Fehler, und in der Nacht spürt man sie kaum.
 
+### Evolutionen selbst zünden, als Versuch
+
+Vorschlag vom 01.01.2027, vom Nutzer als Schalter zum Testen freigegeben. Nach dem Fenster hält man die Evolution in der Hand und zündet sie, wann man will. Dabei fallen die gewöhnlichen Gegner ringsum, danach gilt sie für den Rest der Nacht. Zwanzig Minuten, acht Stufen und das Fenster mit Wächter bleiben.
+
+- **Wozu:** Evolutionen sollen die Rettung in großer Not sein. Bisher kam sie genau dann, wenn der Wächter schon besiegt und die Not vorbei war. Jetzt entscheidet man: gleich stärker sein oder sie für den Notfall aufheben.
+- **Bedingung des Nutzers:** Man muss am Anfang auf Evolutionen hinarbeiten und früh scheitern dürfen. Sie dürfen nicht zu früh zu zünden sein, sonst sind sie kein Lohn für die Mühe. Darum ist der Weg bis dahin unverändert.
+- **Gemessen** (Test-KI, geübte Hand, je 200 Nächte, sie zündet in Not): Die Nacht dauert 13,3 statt 13,5 Minuten, den Endgegner erreichen in beiden Fällen 17 %, besiegt wird er in 14 statt 15 %. Die erste Evolution wirkt ab Minute 7,3 statt 6,0. Je Zündung fallen im Schnitt 27 Gegner.
+- **Zu prüfen beim Spielen:** Hebt man sie wirklich auf, oder zündet man immer sofort? Dann wäre der Knopf nur ein Griff mehr.
+
 ## Level 2 und 3, nur grob
 
 Beide werden erst geplant, wenn Level 1 Spaß macht.
+
+**Richtung (01.01.2027, für den Nutzer interessant, noch nicht beschlossen):** Jedes Level stellt eine neue Frage. Level 1 fragt „Wann?“, man zündet seine Evolution selbst. Level 2 fragt „Wohin?“, Anführer schlafen verstreut, und man sieht von weitem, wie stark sie sind und welche Linse sie bewachen.
+Level 3 fragt „Wie viel wage ich?“, man ruft die Anführer selbst, und jeder Ruf macht den nächsten stärker. Linsen, die auf benachbarte Zauber wirken, frühestens in Level 2.
+
+- **Vom Nutzer dazu:** Das Spiel besteht nicht nur aus Level 1. Dort muss man nicht so schnell übermächtig werden. Die meisten Nächte der ersten Spiele enden früh.
+- **Verworfen:** Nächte von zwölf Minuten und vier statt acht Stufen. Jede Stufe ist selbst schon eine kleine Belohnung (vom Nutzer).
 
 - **Level 2, Mitternacht:** der fünfte Platz schon nach dem zweiten Anführer, Feuerwalze und Gewitterwolke, Elementlinse und Vielfaltlinse. Neue Mechanik: Linsen schleifen (siehe unten). Eigene Phasen. Welcher Gegner dort neu ist, ist offen.
 - **Level 3, Schwarznacht:** der sechste Platz, Eispanzer und Sonnenuhr. Alles zusammen, dazu ein Wagnis wie der Fluch.
@@ -313,6 +328,13 @@ Geprüft und verworfen:
 **Was es an der Schwierigkeit ändert:** In ganzen Laufbahnen mit geübter Hand (16 zu je 24 Nächten) kaum etwas. Den Endgegner erreichen 16 statt 15 % der Nächte, besiegt wird er in 12 statt 11 %, zum ersten Mal erreicht nach 1,7 statt 1,8 Spielstunden.
 Wer gezielt auf Evolutionen spielt und einige Talente hat, merkt mehr: Den Endgegner erreichen dann 25 statt 13 % der Nächte, besiegt wird er in 19 statt 10 %, leer bleiben zwei statt acht Aufstiege.
 1,7 Spielstunden sind früher als der Richtwert von zwei bis drei, das war auch vorher schon so. Gegner werden deswegen nicht ungefragt geändert, erst zählen gespielte Nächte.
+
+### Lehren aus Artikeln über verwandte Spiele, 01.01.2027
+
+- **Zu frühe Allmacht nutzt sich ab.** Wer schon in der ersten Woche alles wegfegt, dem fehlt bald der Grund weiterzuspielen. Das spricht für den weiten Weg bis zur ersten Evolution.
+- **Den eigenen Rekord zu schlagen ist ein Moment für sich,** auch wenn die Nacht verloren geht. Darum schlägt jetzt die Glocke.
+- **Eine Truhe wirkt, weil sie verdient ist,** weil dabei alles anhält und weil Ton und Bild auf den Punkt zusammenpassen. Darum geht sie jetzt auf.
+- **Nicht übernommen:** gestellte Beinahe-Treffer, tägliche Serien, Zeitdruck und Käufe. Der Nutzer möchte kein Casino.
 
 Für später notiert: eine Vorwarnung, welches Ereignis in Minute 12,5 kommt, und einmal je Nacht an einer Truhe einen Zauber tauschen.
 

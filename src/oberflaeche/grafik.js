@@ -96,6 +96,12 @@
       kranz(115, 115, 14, 39, 8, ['#423117', '#411a24', '#352817'], 0)), 4, 2.6)]
   };
 
+  // Die Truhe groß und in zwei Teilen, damit ihr Deckel aufgehen kann. Beide liegen genau übereinander
+  const TRUHENTEIL = {
+    kiste: () => glas([['#fff0b8', '5,24 7,13 26,10 26,24'], ['#ffd45c', '26,10 45,13 47,24 26,24']], 4, 1.2) + glas([['#b0662a', '5,24 26,24 26,43 7,42'], ['#8a4818', '26,24 47,24 45,42 26,43']], 4.4) + glas([['#ffcf45', '4,23 48,23 48,28 4,28']], 3, 1.5),
+    deckel: () => glas([['#c9762f', '5,19 8,7 26,4 26,19'], ['#a85a20', '26,4 44,7 47,19 26,19']], 4.4) + glas([['#ffcf45', '4,17 48,17 48,22 4,22'], ['#ffe08a', '20,14 32,14 32,30 26,34 20,30']], 3, 1.5) + glas([['#ff3b57', '26,17 30,22 26,28 22,22']], 1.5, 1.2)
+  };
+
   // ---------- Bausteine für Zauber ----------
   const flamme = (x, y, k, a, b, c) => [[a, `${x},${y - 14 * k} ${x - 9 * k},${y} ${x},${y + 2 * k}`], [b, `${x},${y - 14 * k} ${x + 9 * k},${y} ${x},${y + 2 * k}`], [c, `${x - 9 * k},${y} ${x},${y + 2 * k} ${x + 9 * k},${y} ${x},${y + 11 * k}`]];
   const blitz = (x, y, k) => [['#fff6c9', `${x + 3 * k},${y - 17 * k} ${x - 9 * k},${y + 2 * k} ${x},${y + 2 * k}`], ['#ffd84a', `${x + 3 * k},${y - 17 * k} ${x + 1 * k},${y - 4 * k} ${x + 9 * k},${y - 4 * k} ${x},${y + 2 * k}`], ['#b48cf5', `${x},${y + 2 * k} ${x + 9 * k},${y - 4 * k} ${x - 5 * k},${y + 18 * k}`]];
@@ -391,6 +397,7 @@
     buch: () => huelle(64, 64, BUCH()),
     wirkung: n => huelle(WIRKUNG[n][0], WIRKUNG[n][1], WIRKUNG[n][2]()),
     klein: n => huelle(32, 32, KLEIN[n]()),
+    truhenteil: n => huelle(60, 54, TRUHENTEIL[n](), '-4 -4 60 54'),
     ort: n => huelle(ORTE[n][0] + 8, ORTE[n][1] + 8, ORTE[n][2](), '-4 -4 ' + (ORTE[n][0] + 8) + ' ' + (ORTE[n][1] + 8)),
     medaillon: (id, element, matt, prunk) => huelle(72, 72, medaillon(id, element, matt, prunk)),
     grossfenster, grossort, fensterzeichen: () => huelle(34, 34, fensterzeichen(), '-31 -3 162 162'),

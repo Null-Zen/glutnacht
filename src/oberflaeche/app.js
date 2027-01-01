@@ -4,7 +4,7 @@
   const { Heldin: H, Nacht: N, Leinwand: L, Ton: T, Masken: M, Stand, Protokoll: Pr, Auswertung: Aw, Fortschritt: Fo } = G;
   const SCHLUESSEL = 'glutnacht.stand', ALT = 'glutnacht.alt';
   const $ = id => document.getElementById(id);
-  // ansicht: lager | nacht. fenster: null | beginn | pause | karten | ende. fund: der Wächter ist gefallen, solange steht das Spiel still
+  // ansicht: lager | nacht. fenster: null | beginn | pause | truhe | karten | ende. fund: der Wächter ist gefallen, solange steht das Spiel still
   const A = { stand: null, ansicht: 'lager', reiter: 'nacht', fenster: null, unter: '', blatt: null, zauber: 'feuerball', linse: 'bannlinse', ziel: '', buch: 'zauber', messung: null, fassungNeu: false, tempo: 1, fund: null, protokoll: null, paket: undefined, scheibe: '', tatenAlt: null };
   // scheibe: am großen Fenster angetippt. tatenAlt: wie weit die Taten vor der letzten Nacht waren, was seitdem dazukam, leuchtet einmal auf
   const same = () => (crypto.getRandomValues(new Int32Array(1))[0]);
@@ -43,7 +43,7 @@
     $('lager').hidden = !lager; $('anzeige').hidden = lager; $('feld').style.visibility = lager ? 'hidden' : 'visible';
     $('lager').innerHTML = lager ? M.lager(A.stand, A) : '';
     $('fenster').innerHTML = A.fenster ? M[A.fenster](A.stand, A) : '';
-    $('fenster').hidden = !A.fenster; $('ansage').hidden = lager || !!A.fenster;
+    $('fenster').hidden = !A.fenster; $('ansage').hidden = $('hand').hidden = lager || !!A.fenster;
     $('blatt').innerHTML = M.blatt(A.stand, A); $('blatt').hidden = !$('blatt').innerHTML;
     document.querySelectorAll('.rollen').forEach((e, i) => { e.scrollTop = rollen[(e.dataset.rolle || '') + A.reiter + A.unter + i] || 0; });
     if (!lager) anzeige(true); else if (A.reiter === 'grossfenster') A.tatenAlt = null;
@@ -65,6 +65,7 @@
     setzen('h-erf', Math.min(1, S.erf / N.bedarf(S.stufe)).toFixed(3), 'breite');
     setzen('h-stufe', String(S.stufe)); setzen('h-zauber', M.leiste(S), 'html'); setzen('h-zeit', M.zeit(S.zeit / N.SCHRITTE)); setzen('h-gold', M.zahl(S.gold));
     const k = S.endgegner && S.gegner.find(e => e.nr === S.endgegner);
+    setzen('hand', M.hand(S), 'html');
     setzen('h-gegner', !k, 'weg'); if (k) setzen('h-gegnerleben', Math.max(0, k.leben / k.voll).toFixed(3), 'breite');
     setzen('h-segen', Object.keys(S.segen).map(s => `<span>${N.SEGEN[s].text} <b>${Math.ceil(S.segen[s])}</b></span>`).join(''), 'html');
     // Die Zeichen am Rand bleiben unter der Anzeige. Gemessen wird nur, wenn sich ihre Höhe ändert
@@ -83,20 +84,34 @@
     if (!A.stand.nacht.ergebnis) N.werteNeu(A.stand);   // im Lager kann sich etwas geändert haben
     if (!A.protokoll && !A.stand.nacht.ergebnis) A.protokoll = Pr.neu(A.stand, (same() >>> 0).toString(36), G.FASSUNG || 'Entwicklung');
     const f = A.stand.nacht.phase; A.fenster = f === 'karten' ? 'karten' : f === 'ende' ? 'ende' : null; oeffnung = performance.now();
-    rest = 0; zeigen(); messen(); speichern();
+    rest = 0; neueTruhe = false; zeigen(); messen(); speichern();
   }
   function pausieren() { if (A.ansicht === 'nacht' && !A.fenster && !abgang && !A.fund && A.stand.nacht) { A.fenster = 'pause'; A.unter = ''; stickAus(); zeigen(); speichern(); } }
 
   let gefallen = 0;   // Sekunden, seit der Wächter am Fenster besiegt ist. So lange steht alles still, dann erscheinen die Karten
-  const BLUETE = 1.5;   // auch nach der Wahl einer Evolution steht alles still, bis die Rosette verblüht ist
+  // Auch nach der Wahl einer Evolution steht alles still, bis die Rosette verblüht ist. Zündet man sie selbst, mitten im Lauf, nur einen Augenblick
+  const BLUETE = 1.5, ZUENDUNG = 0.6;
   function bluehen(dt) {
     L.malen(A.stand, 1, dt); A.fund.rest -= dt;
-    if (A.fund.rest <= 0) { A.fund = null; letzte = performance.now(); if (A.stand.nacht.phase === 'karten') oeffnen('karten'); }
+    if (A.fund.rest <= 0) { A.fund = null; letzte = performance.now(); if (A.stand.nacht.phase === 'karten') auswaehlen(); }
   }
   function fallen(dt) {
     const vor = gefallen, nach = gefallen += dt, bei = (t, ton) => { if (vor < t && nach >= t) T.spielen(ton); };
     bei(L.FALL.bruch, 'zerspringt'); bei(L.FALL.ganz, 'fenster'); L.malen(A.stand, 1, dt);
-    if (nach >= L.FALL.dauer) { A.fund = null; letzte = performance.now(); if (A.stand.nacht.phase === 'karten') oeffnen('karten'); }
+    if (nach >= L.FALL.dauer) { A.fund = null; letzte = performance.now(); if (A.stand.nacht.phase === 'karten') auswaehlen(); }
+  }
+  // Liegt die Auswahl einer Truhe da, die eben gefunden wurde, geht sie erst auf. Was wann geschieht, steht bei TRUHE in masken.js. Ein Tipp kürzt ab.
+  // Gemessen wird an der Uhr und nicht an den Bildern, damit der Ton auch dann zum Bild passt, wenn es ruckelt
+  let neueTruhe = false, truheAb = 0, truheBis = 0; const ruhig = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function auswaehlen() {
+    if (!neueTruhe || A.stand.nacht.aus !== 'truhe') { oeffnen('karten'); return; }
+    neueTruhe = false; if (ruhig.matches) { T.spielen('truheganz'); oeffnen('karten'); return; }
+    oeffnen('truhe'); truheAb = performance.now(); truheBis = 0;
+  }
+  function aufgehen() {
+    const vor = truheBis, nach = truheBis = (performance.now() - truheAb) / 1000, Z = M.TRUHE, bei = (t, ton, n) => { if (vor < t && nach >= t && nach < t + 0.3) T.spielen(ton, { n }); };
+    Z.pocht.forEach((t, i) => bei(t, 'pocht', i)); bei(Z.auf, 'truheauf'); M.truhenfund(A.stand.nacht).forEach((_, i) => bei(Z.linse + i * Z.je, 'linse', i)); bei(Z.ganz, 'truheganz');
+    if (nach >= Z.dauer) oeffnen('karten');
   }
   let abgang = 0;   // Sekunden, bis nach dem Ende der Nacht das Ergebnis erscheint
   function abgehen(sieg) {
@@ -123,7 +138,7 @@
     zaehler = dauer = 0;
   }
   let rest = 0, letzte = 0, seitSpeichern = 0, oeffnung = 0, hudUhr = 0;
-  const eingabe = { x: 0, y: 0 }, tasten = {};
+  const eingabe = { x: 0, y: 0, zuenden: '' }, tasten = {};
   const quer = window.matchMedia('(orientation: landscape) and (max-height: 500px) and (pointer: coarse)');
   function schleife(t) {
     requestAnimationFrame(schleife);
@@ -134,19 +149,20 @@
       const S = A.stand.nacht;
       if (abgang) { vergehen(dt); return; }
       if (!A.fenster) ansageAltern(dt);
-      if (A.fund && !A.fenster) { if (A.fund.a === 'entwickelt') bluehen(dt); else fallen(dt); return; }
+      if (A.fund && !A.fenster) { if (A.fund.a === 'fensterfrei') fallen(dt); else bluehen(dt); return; }
+      if (A.fenster === 'truhe') aufgehen();
       if (!A.fenster && quer.matches) pausieren();
       if (!A.fenster) {
         rest += dt * A.tempo; let n = Math.floor(rest / N.DT); rest -= n * N.DT;
         tastatur();
-        while (n-- > 0 && S.phase === 'lauf' && !A.fund) { const ev = N.schritt(A.stand, eingabe, L.freiraum()); if (A.protokoll) Pr.schritt(A.protokoll, A.stand, ev); for (const e of ev) ereignis(e, S); }
+        while (n-- > 0 && S.phase === 'lauf' && !A.fund) { const ev = N.schritt(A.stand, eingabe, L.freiraum(S.hand.length)); eingabe.zuenden = ''; if (A.protokoll) Pr.schritt(A.protokoll, A.stand, ev); for (const e of ev) ereignis(e, S); }
         if (S.phase === 'ende') { A.fund = null; abgehen(S.ergebnis.sieg); return; }
-        if (!A.fund && S.phase === 'karten') oeffnen('karten');
+        if (!A.fund && S.phase === 'karten') auswaehlen();
         seitSpeichern += dt; if (seitSpeichern > 4) { seitSpeichern = 0; speichern(); }
         bilderZaehlen(echt, S.gegner.length);
         hudUhr += dt; if (hudUhr > 0.1) { hudUhr = 0; anzeige(); }
       }
-      if (!A.fenster || A.fenster === 'karten') L.malen(A.stand, A.fenster ? 1 : rest / N.DT, dt);
+      if (!A.fenster || A.fenster === 'karten' || A.fenster === 'truhe') L.malen(A.stand, A.fenster ? 1 : rest / N.DT, dt);
     } catch (e) {
       // Ein Fehler in der Nacht darf nie das Spiel kosten: nur die Nacht wird beendet
       console.error(e); A.fehler = String(e && e.stack || e); protokollieren(A.fehler);
@@ -167,6 +183,9 @@
     else if (e.a === 'endgegner') ansagen('Der Himmel reißt auf', 'gross');
     else if (e.a === 'waechter') ansagen('Der Wächter erwacht', 'gefahr');
     else if (e.a === 'fensterfrei') { A.fund = e; gefallen = 0; stickAus(); anzeige(); speichern(); }
+    else if (e.a === 'gezuendet') { A.fund = { a: 'gezuendet', rest: ZUENDUNG }; ansagen(G.Zauber.EVOLUTIONEN[e.id].name, 'gross'); if (e.platz) danach = NEUERPLATZ; anzeige(); speichern(); }   // der Finger lenkt weiter
+    else if (e.a === 'truhe') neueTruhe = true;
+    else if (e.a === 'rekord') ansagen('So lange hast du noch nie überlebt');
     else if (e.a === 'platz') ansagen(e.n > G.Zauber.PLAETZE.anfang + 1 ? 'Noch ein Platz für einen Zauber' : NEUERPLATZ);
     else if (e.a === 'schrein') ansagen(N.SEGEN[e.segen].name + ': ' + N.SEGEN[e.segen].text);
     else if (e.a === 'glut' && e.rot) { rotSumme = $('ansage').className === 'an rot' ? rotSumme + e.n : e.n; ansagen(`+${M.zahl(rotSumme)} Glut`, 'rot'); }   // zählt kurz nacheinander Geholtes zusammen. Geht gleich eine Auswahl auf, wartet der Text
@@ -176,8 +195,16 @@
   // ---------- Eingabe: ein Finger irgendwo aufs Feld ----------
   // Nur die Richtung zählt, gelaufen wird immer mit vollem Tempo. ANLAUF: so weit muss sich der Finger mindestens bewegen.
   // WEITE: so dicht folgt der Kreis dem Finger. Je kleiner, desto schneller wirkt eine Kehrtwende.
-  const st = L.stick, WEITE = 24, ANLAUF = 4; let finger = null;
-  function stickAus() { st.an = false; finger = null; eingabe.x = eingabe.y = 0; }
+  const st = L.stick, WEITE = 24, ANLAUF = 4; let finger = null, tipp = null;
+  function stickAus() { st.an = false; finger = tipp = null; eingabe.x = eingabe.y = 0; }
+  const gesperrt = () => !!(A.fenster || abgang || A.fund);
+  function greifen(e) { finger = e.pointerId; try { $('feld').setPointerCapture(finger); } catch (x) { /* egal */ } const [x, y] = stelle(e); st.an = true; st.x = st.kx = x; st.y = st.ky = y; eingabe.x = eingabe.y = 0; }
+  // Evolution unten rechts: Lenkt schon ein Finger, zündet der zweite sofort. Sonst könnte es der Daumen sein, der gleich lenken will: Dann zündet nur ein kurzer Tipp,
+  // und wer zieht, läuft los wie überall. So zündet man nie aus Versehen. tipp: was ein kurzer Tipp zünden würde
+  function zuenden(id) { if (!gesperrt() && A.stand.nacht.hand.includes(id)) eingabe.zuenden = id; }
+  const TIPP = { dauer: 350, weit: 12 };
+  function anfassen(e) { const b = e.target.closest('[data-zuenden]'); T.wecken(); if (!b || gesperrt()) return; const id = b.dataset.zuenden; if (finger != null) { zuenden(id); return; } greifen(e); tipp = { id, t: performance.now(), x: e.clientX, y: e.clientY }; }
+  function loslassen(e) { const z = tipp; stickAus(); if (z && performance.now() - z.t < TIPP.dauer && Math.hypot(e.clientX - z.x, e.clientY - z.y) < TIPP.weit) zuenden(z.id); }
   function stelle(e) { const r = $('feld').getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
   function fuehren(e) {
     const [x, y] = stelle(e); let dx = x - st.x, dy = y - st.y; const d = Math.hypot(dx, dy);
@@ -187,9 +214,13 @@
   }
   function eingaben() {
     const f = $('feld');
-    f.addEventListener('pointerdown', e => { T.wecken(); if (A.fenster || abgang || A.fund || finger != null) return; finger = e.pointerId; try { f.setPointerCapture(finger); } catch (x) { /* egal */ } const [x, y] = stelle(e); st.an = true; st.x = st.kx = x; st.y = st.ky = y; eingabe.x = eingabe.y = 0; if ($('ansage').className === 'an lang') setTimeout(() => { if ($('ansage').className === 'an lang') $('ansage').className = ''; }, 900); });
-    f.addEventListener('pointermove', e => { if (e.pointerId === finger) fuehren(e); });
-    for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) f.addEventListener(n, e => { if (e.pointerId === finger) stickAus(); });
+    f.addEventListener('pointerdown', e => { T.wecken(); if (gesperrt() || finger != null) return; greifen(e); if ($('ansage').className === 'an lang') setTimeout(() => { if ($('ansage').className === 'an lang') $('ansage').className = ''; }, 900); });
+    $('hand').addEventListener('pointerdown', anfassen);
+    // Am ganzen Spiel statt nur am Feld: So lenkt auch ein Finger weiter, der auf einer Evolution aufgesetzt hat
+    $('spiel').addEventListener('pointermove', e => { if (e.pointerId === finger) fuehren(e); });
+    $('spiel').addEventListener('pointerup', e => { if (e.pointerId === finger) loslassen(e); });
+    $('spiel').addEventListener('pointercancel', e => { if (e.pointerId === finger) stickAus(); });
+    f.addEventListener('lostpointercapture', e => { if (e.pointerId === finger) stickAus(); });
     document.addEventListener('click', e => {
       T.wecken(); if (A.fenster === 'ende' && performance.now() - oeffnung < 350) return; const b = e.target.closest('[data-tat]'); if (!b || b.disabled) return;
       const [tat, ...w] = b.dataset.tat.split(':');
@@ -200,7 +231,7 @@
     document.addEventListener('gesturestart', e => e.preventDefault());
     // Nur Listen dürfen rollen, sonst zieht iOS die ganze Seite
     document.addEventListener('touchmove', e => { if (!e.target.closest('.rollen')) e.preventDefault(); }, { passive: false });
-    window.addEventListener('keydown', e => { tasten[e.key.toLowerCase()] = true; if (e.key === 'Escape') { if (A.blatt) TATEN.zu(); else if (A.fenster === 'pause') TATEN.weiter(); else pausieren(); } });
+    window.addEventListener('keydown', e => { tasten[e.key.toLowerCase()] = true; if (e.key === ' ' && A.ansicht === 'nacht' && A.stand.nacht && A.stand.nacht.hand.length) zuenden(A.stand.nacht.hand[0]); if (e.key === 'Escape') { if (A.blatt) TATEN.zu(); else if (A.fenster === 'pause') TATEN.weiter(); else pausieren(); } });
     window.addEventListener('keyup', e => { delete tasten[e.key.toLowerCase()]; });
     window.addEventListener('blur', () => { for (const k in tasten) delete tasten[k]; });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { pausieren(); speichern(); T.schlafen(); } else pruefen(); });
@@ -250,14 +281,15 @@
       const S = A.stand.nacht; if (performance.now() - oeffnung < 350 || !S.wahl) return;
       const id = S.wahl[+i], neu = G.Zauber.EVOLUTIONEN[id], { wahl, aus } = S, glut = N.gluehende(S), plaetze = N.plaetze(S); if (!N.waehlen(A.stand, +i)) return; A.ziel = '';
       if (A.protokoll) Pr.karte(A.protokoll, A.stand, aus, wahl, +i, glut);
-      T.spielen(neu ? 'verwandlung' : 'karte');
-      if (neu) {
+      const bereit = S.hand.includes(id); T.spielen(neu && !bereit ? 'verwandlung' : 'karte'); if (bereit) ansagen(`Zünde ${neu.name}, wann du willst`);
+      if (neu && !bereit) {
         const e = A.fund = { a: 'entwickelt', element: neu.element, dauer: BLUETE, rest: BLUETE };
         ansagen(neu.name, 'gross'); if (N.plaetze(S) > plaetze) danach = NEUERPLATZ; L.ereignis(e, S, A.stand.optionen); stickAus(); A.fenster = null; zeigen();
-      } else if (S.phase === 'karten') oeffnen('karten'); else { A.fenster = null; letzte = performance.now(); zeigen(); }
+      } else if (S.phase === 'karten') auswaehlen(); else { A.fenster = null; letzte = performance.now(); zeigen(); }
       speichern();
     },
     mischen() { const S = A.stand.nacht || {}, { wahl, aus } = S, glut = N.gluehende(S); if (N.mischen(A.stand)) { if (A.protokoll) Pr.karte(A.protokoll, A.stand, aus, wahl, -1, glut); T.spielen('schrein'); oeffnen('karten'); speichern(); } },
+    truhe() { if (A.fenster === 'truhe' && truheBis > 0.15) { if (truheBis < M.TRUHE.ganz) T.spielen('truheganz'); oeffnen('karten'); } },   // abgekürzt
     zu() { A.blatt = null; speichern(); zeigen(); },   // speichern, damit ein gelesener Hinweis nicht wiederkommt
     frage(was) { T.spielen('tippen'); A.blatt = { was }; zeigen(); },
     zauber(id) { T.spielen('tippen'); if (G.Linsen.LINSEN[id]) A.linse = id; else A.zauber = id; zeigen(); },

@@ -313,8 +313,12 @@ Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen
   im Bericht auf GitHub (`regler`) und am Ende der Nacht. Ein Tipp ohne Rückfrage setzt alles auf Standard. Ein neuer Wert für Gegner bekommt
   eine Zeile in `ZEILEN`, ein Test prüft, dass jeder Regler etwas bewirkt. Wer Werte misst oder abstimmt, geht immer vom Standard aus.
 - **Schalter zum Testen (vom Nutzer, nur solange das Spiel entsteht):** Vor der fertigen Fassung kommen alle wieder heraus.
+  - Unter „Mehr“: „Evolutionen selbst zünden“ (vom Nutzer freigegeben, 01.01.2027) gilt als einziger auch im echten Fortschritt. Nach dem Fenster liegt die gewählte Evolution in `S.hand` und wartet unten rechts, der Zauber bleibt auf Stufe 8.
+    `zuenden` in `src/regeln/karten.js` entwickelt ihn und lässt alle gewöhnlichen Gegner im Umkreis der Wucht fallen. Anführer, Wächter, Endgegner und Sarg werden nur gestoßen. Man darf mehrere halten, der nächste reife Zauber bekommt sein Fenster trotzdem.
+    Was am Ende der Nacht noch wartet, ist verloren. Entdeckt ist sie schon mit der Wahl. Ein kurzer Tipp zündet, Ziehen ab dem Knopf lenkt, ein zweiter Finger zündet sofort (`TIPP` in `src/oberflaeche/app.js`).
+    Ohne den Schalter entwickelt sich der Zauber wie bisher gleich am Fenster. Der Bericht vermerkt jede Zündung und was übrig blieb.
   - Unter „Mehr“: „Alles offen“ wechselt auf ein eigenes Profil mit allen Zaubern, Linsen, Talenten und Leveln (`tauschen` in `src/regeln/stand.js`, `P.alles`). Der echte Fortschritt in Level 1 bleibt unberührt. Taten zählen dort nicht.
-    Geht nur ohne angefangene Nacht. Alle folgenden Schalter gibt es nur in diesem Profil.
+    Geht nur ohne angefangene Nacht. Die folgenden Schalter gibt es nur in diesem Profil.
   - Unter „Mehr“: „Alle Evolutionen entdeckt“ zeigt alle im Zauberbuch und auf den Karten (`kennt` in `src/regeln/heldin.js`). Was man wirklich entdeckt hat, läuft unberührt mit.
   - Unter „Mehr“: „Linsen frei wählen“ legt in Truhen jede Linse für jeden wachen Zauber hin (`freieTruhe` in `src/regeln/karten.js`). Sonst bleiben es drei zufällige Karten.
   - Bei der Händlerin: „Talente gratis“. `geschenkt` merkt sich ihren Goldwert, Zurücksetzen gibt nur bezahltes Gold wieder.
@@ -324,6 +328,9 @@ Vorbilder für die Mechanik: Überlebens-Roguelites mit selbsttätigen Angriffen
   mit acht Kästchen für die Stufe, daneben Zeit und Gold. Sind alle voll, werden sie weiß, nach der Evolution ein goldener Streifen. Die Besiegten zählt erst der Endbildschirm.
 - **Der Sieg ist nicht zu übersehen (vom Nutzer):** Der Endgegner bekommt Risse und zerspringt, „Endgegner besiegt“ steht groß im Spiel (`vergehen` in `src/oberflaeche/app.js`) und noch einmal über dem Ergebnis, darunter golden das neue Level.
   Fällt er außerhalb des Bildes, zerspringt er an dessen Rand.
+- **Eine Truhe geht auf (vom Nutzer freigegeben, 01.01.2027):** Alles steht still, zwei Sekunden lang pocht sie, springt auf, und die Linsen steigen heraus und kreisen. Dann liegen sie auf den Karten. Es kreist nur, was wirklich darin liegt, nichts wird vorgetäuscht.
+  Bild und Ton lesen dieselben Zeiten (`TRUHE` in `src/oberflaeche/masken.js`). Ein Tipp kürzt ab, ohne etwas zu wählen. Wer am Gerät weniger Bewegung eingestellt hat, sieht gleich die Karten.
+- **Rekord (vom Nutzer freigegeben, 01.01.2027):** Überlebt sie länger als in jeder Nacht zuvor, schlägt eine Glocke, und das Spiel sagt es an, genau einmal. In der ersten Nacht nicht, und nicht mehr, wenn man schon einmal beim Endgegner war (`zaehltRekord` in `src/regeln/nacht.js`).
 - Zum Spiel gehört eine **Regelübersicht**. Ändern sich Regeln, ändert sie sich mit.
 - **Automatische Tests:** Regeln per Simulation vieler Nächte, Oberfläche per Finger-Wischen
   einer ganzen Nacht. Nach jeder Änderung laufen sie (`npm test`). Sie laufen auch in GitHub

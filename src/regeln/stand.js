@@ -48,7 +48,8 @@
   };
 
   // evolutionen, linsenwahl und gratis gibt es nur, solange das Spiel entwickelt wird, und nur mit „Alles offen“ (vom Nutzer): alle Evolutionen zeigen, in Truhen Linse und Zauber selbst wählen, Talente umsonst
-  const optionen = () => ({ ton: true, zahlen: true, akku: false, evolutionen: false, linsenwahl: false, gratis: false });
+  // zuenden gilt zum Testen auch im echten Fortschritt (vom Nutzer): Evolutionen warten in der Hand, bis man sie zündet, siehe karten.js
+  const optionen = () => ({ ton: true, zahlen: true, akku: false, zuenden: false, evolutionen: false, linsenwahl: false, gratis: false });
   const neu = seed => ({ version: VERSION, profil: Heldin.neu(seed), nacht: null, optionen: optionen(), regler: {}, beiseite: null });
   // Wechselt zwischen dem echten Profil und dem zum Testen, in dem alles offen ist. Geht nur zwischen zwei Nächten
   function tauschen(stand) {
@@ -80,7 +81,7 @@
   function nachtPruefen(S) {
     const N = G.Nacht, { ZAUBER, EVOLUTIONEN } = Zauber, evo = e => kennt(EVOLUTIONEN, e), alle = (o, fn) => Object.entries(o).every(([k, x]) => fn(k, x)), wach = id => kennt(S.raenge, id);
     if (!objekt(S) || S.v !== NACHTVERSION) return null;
-    if (S.beute === undefined) S.beute = 0; if (objekt(S.tat) && S.tat.erste === undefined) S.tat.erste = 0;   // kamen mit Fassung 161 und 163 dazu
+    if (S.beute === undefined) S.beute = 0; if (objekt(S.tat) && S.tat.erste === undefined) S.tat.erste = 0; if (S.hand === undefined) S.hand = [];   // kamen mit Fassung 161, 163 und 164 dazu
     for (const k of ['zufall', 'nr', 'zeit', 'grad', 'x', 'y', 'leben', 'schon', 'lang', 'panzer', 'stufe', 'erf', 'offen', 'truhen', 'beute', 'mischen', 'endgegner', 'besiegt', 'anfuehrer', 'waechter', 'steine', 'gold']) if (!Number.isFinite(S[k])) return null;
     // Unsinnig große Zähler ließen das Spiel endlos nachrechnen
     if (Math.abs(S.erf) > 1e6 || S.stufe < 1 || S.stufe > 1000 || S.offen < 0 || S.offen > 100 || S.truhen < 0 || S.truhen > 100 || S.beute < 0 || S.beute > 100 || S.zeit < 0 || S.zeit > N.SCHRITTE * 86400) return null;
@@ -90,6 +91,7 @@
     const n = Object.keys(S.raenge).length;
     if (n < 1 || n > Heldin.GRADE[S.grad].plaetze || !alle(S.raenge, (id, r) => kennt(ZAUBER, id) && Number.isInteger(r) && (S.evo[id] ? r === Zauber.HOECHSTRANG : r >= 1 && r <= Zauber.REIF))) return null;
     if (!alle(S.evo, (id, e) => wach(id) && evo(e) && EVOLUTIONEN[e].von === id) || !alle(S.linse, (id, l) => wach(id) && kennt(Linsen.LINSEN, l))) return null;
+    if (!Array.isArray(S.hand) || new Set(S.hand.map(e => evo(e) && EVOLUTIONEN[e].von)).size !== S.hand.length || !S.hand.every(e => evo(e) && S.raenge[EVOLUTIONEN[e].von] === Zauber.REIF)) return null;   // je Zauber höchstens eine Evolution in der Hand
     delete S.glueht;   // von Fassung 145 bis 159 glühte ein Zauber bis zu einem späteren Aufstieg nach, solche Nächte gehen ohne weiter
     if (!alle(S.stelle, (id, n) => kennt(ZAUBER, id) && Number.isFinite(n) && n >= 0 && n < 360)) return null;
     if (!(Number.isInteger(S.violett) && S.violett >= 0 && S.violett <= 1e6)) return null;

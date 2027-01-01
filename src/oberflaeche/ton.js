@@ -44,6 +44,8 @@
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(laut, t + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, t + dauer); s.start(t); s.stop(t + dauer);
   }
   const glas = (f, laut, wann) => { klang(f, 0.35, laut, 'sine', 0, wann); klang(f * 2.76, 0.2, laut * 0.4, 'sine', 0, wann); klang(f * 5.4, 0.1, laut * 0.2, 'sine', 0, wann); };
+  // Glocke auf dem Ton f, mit den Teiltönen einer gegossenen: Der tiefste summt am längsten nach
+  const glocke = (f, laut, wann) => { [[0.5, 0.2, 3.2], [1, 0.13, 2.4], [1.19, 0.09, 2], [1.5, 0.07, 1.6], [2.01, 0.05, 1.1], [3, 0.03, 0.7]].forEach(([k, l, d]) => klang(f * k, d, l * laut, 'sine', f * k * 0.997, wann)); zischen(0.05, 0.05 * laut, 2600, 900, wann); };
   let glutTon = 0;
   // [Mindestabstand in s, Klang]
   const TOENE = {
@@ -83,15 +85,23 @@
     trank: [0.2, () => { klang(392, 0.15, 0.1, 'sine', 784); klang(523, 0.2, 0.08, 'sine', 1047, 0.08); }],
     aufstieg: [0.3, () => [523, 659, 784, 1047].forEach((f, i) => klang(f, 0.3, 0.1, 'triangle', 0, i * 0.07))],
     karte: [0.1, () => { glas(880, 0.12); zischen(0.2, 0.06, 1500, 4000); }],
-    truhe: [0.2, () => { klang(160, 0.12, 0.15, 'square', 110); [659, 880, 1175].forEach((f, i) => glas(f, 0.1, 0.1 + i * 0.07)); }],
+    truhe: [0.2, () => { klang(160, 0.12, 0.15, 'square', 110); }],
+    // Die Truhe geht auf. Wann was erklingt, steht bei TRUHE in masken.js: Sie pocht, springt auf, jede Linse hat ihren Ton, und am Ende klingen sie zusammen
+    pocht: [0.1, e => { klang(98, 0.2, 0.12 + 0.06 * (e.n || 0), 'sine', 52); zischen(0.06, 0.05, 900, 300); }],
+    truheauf: [0.5, () => { klang(150, 0.16, 0.12, 'square', 90); zischen(0.7, 0.07, 700, 4200); [392, 587, 784].forEach((f, i) => streichen(f, 1.3, 0.03, i * 0.04)); }],
+    linse: [0.03, e => { glas([659, 784, 988, 1175, 1319, 1568][Math.min(5, e.n || 0)], 0.1); }],
+    truheganz: [0.3, () => { klang(131, 0.7, 0.14, 'triangle', 128); [784, 988, 1175, 1568].forEach((f, i) => glas(f, 0.11, i * 0.02)); }],
     schrein: [0.2, () => [440, 554, 659, 880].forEach((f, i) => klang(f, 0.7, 0.07, 'sine', 0, i * 0.05))],
     verwandlung: [0.5, () => { klang(131, 1.3, 0.16, 'triangle', 262); [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => glas(f, 0.13, i * 0.06)); hauch(2600, 1.2, 0.03); }],
     glutstein: [0.5, () => { klang(330, 0.4, 0.05, 'sine', 495); glas(988, 0.03, 0.12); }],
     geysir: [0.12, () => { zischen(0.45, 0.1, 500, 2600); klang(140, 0.3, 0.07, 'sine', 70); }],
     fenster: [0.5, () => { for (let i = 0; i < 7; i++) glas(1200 + Math.random() * 1400, 0.05, i * 0.07); [392, 523, 659, 784, 1047].forEach((f, i) => glas(f, 0.15, 0.5 + i * 0.11)); }],
     ansage: [0.5, () => { klang(98, 0.9, 0.2, 'triangle', 82); klang(147, 0.9, 0.12, 'triangle', 123, 0.02); }],
-    // Eine Phase ist überstanden: ein einzelner Schlag der Turmglocke
-    phase: [1, () => { [[131, 0.2, 3.2], [262, 0.13, 2.4], [312, 0.09, 2], [392, 0.07, 1.6], [527, 0.05, 1.1], [786, 0.03, 0.7]].forEach(([f, l, d]) => klang(f, d, l, 'sine', f * 0.997)); zischen(0.05, 0.05, 2600, 900); }],
+    // Eine Phase ist überstanden: ein einzelner, tiefer Schlag der Turmglocke. So lange überlebt wie nie: zwei helle Schläge einer kleineren
+    phase: [1, () => glocke(262, 1)],
+    rekord: [1, () => { glocke(523, 0.62); glocke(784, 0.62, 0.42); }],
+    // Eine Evolution aus der Hand: erst der Schlag, dann steigt das Glas auf
+    gezuendet: [0.5, () => { klang(82, 0.9, 0.3, 'sine', 30); zischen(0.6, 0.2, 400, 5200); [523, 784, 1047, 1568].forEach((f, i) => glas(f, 0.13, 0.08 + i * 0.06)); }],
     tat: [0.2, () => { [1319, 1760, 2349].forEach((f, i) => glas(f, 0.05, 0.25 + i * 0.09)); }],
     sarg: [0.5, () => { klang(73, 1.1, 0.2, 'sawtooth', 52); zischen(0.9, 0.09, 260, 900); }],
     sargweg: [0.5, () => { klang(60, 0.8, 0.14, 'sine', 38); zischen(0.7, 0.06, 700, 200); }],

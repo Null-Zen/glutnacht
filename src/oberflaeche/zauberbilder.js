@@ -560,6 +560,10 @@
       zusammen(e) {   // zwei Wogen schlagen zusammen: Tropfen spritzen flach auseinander, so weit der Schlag trifft
         dazu(0.32, q => { const k = 1 - (1 - q) ** 2; cx.globalAlpha = 0.95 * (1 - q * q); kreis(e.x, e.y, e.r * (0.3 + 0.64 * k), ['#d9fff6', '#7df0d6', '#2bc4a6'], 22, 1.2, q); kreis(e.x, e.y, e.r * (0.12 + 0.45 * k), ['#7df0d6', '#d9fff6', '#1fae94'], 13, 1, q); cx.globalAlpha = 1; }, true);
       },
+      gezuendet(e, S) {   // dieselbe Rosette, dazu eine Welle aus Glas, die genau so weit reicht, wie das Feld frei wird
+        const f = SPLITTER[e.element]; this.entwickelt({ element: e.element, dauer: 1.2 }, S); beben(11);
+        for (const [n, r, d] of [[64, e.weit, 0.5], [44, e.weit * 0.72, 0.62]]) splitterring(S.x, S.y, r, f.concat('#fffbe0'), d, n);
+      },
       entwickelt(e, S) {   // eine Rosette blüht unter ihr auf
         const r = rosette(e.element), schein = B[SCHEIN[e.element]]; dazu(e.dauer, q => { const k = 1 - (1 - q) ** 3; leuchten(schein, S.x, S.y, 330 * k, 1 - q); flach(r, S.x, S.y, 60 + 230 * k, q * 1.4, q < 0.55 ? 0.9 : 0.9 * (1 - (q - 0.55) / 0.45)); }, true);
         splitterring(S.x, S.y, 260, SPLITTER[e.element], 1, 46); splittern(S.x, S.y, SPLITTER[e.element].concat('#ffcf45'), 40, 330, 10); beben(7);

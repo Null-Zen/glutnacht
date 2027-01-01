@@ -7,9 +7,11 @@
 //   k     Karten: [Sekunde, a = Aufstieg | t = Truhe | f = Fenster | b = Beute eines glühenden Anführers | w = Truhe mit freier Wahl zum Testen, nur die gewählte steht da, [angeboten], gewählt], gewählt -1 = neu gemischt
 //   h     Treffer: [Sekunde, wovon (siehe quelle in nacht.js), wie viel, Leben % danach]
 //   e     Ereignisse: [Sekunde, was, Zusatz]. Bei Anführern und Wächtern ist der Zusatz Art und Eigenart, etwa „vampir eisig“
+//         „gezündet“: eine Evolution aus der Hand, Zusatz ist ihr Name. Wann sie am Fenster verdient war, steht unter k
 //   regler  Werte der Gegner, die der Spieler zum Testen umgestellt hat, wie sie zuletzt galten (regler.js). Fehlt, wenn alles Standard ist. Wann er in der Nacht etwas umstellte, steht unter e
 //   geht  wie viel Prozent der Zeit sie lief. trank: [wie viele, geheilt zusammen]
 //   rot   Sammelsteine: [wie viele eingesammelt, ihre Glut, alle eingesammelte Glut, Glut in roten Steinen, die zuletzt noch lagen, volle Steine unter den eingesammelten]
+//   liegt was liegen blieb. hand: Evolutionen, die sie nicht mehr gezündet hat, fehlt bei keiner
 //   Am Ende: aus (sieg, tot, auf = aufgegeben, fehler), t, stufe, besiegt, anf, gold, form, rang, linse, scha, erl, liegt, fps
 (function (G) {
   'use strict';
@@ -46,7 +48,8 @@
       else if (e.a === 'glut') { P.rot[2] += e.n; if (e.rot) { P.rot[0]++; P.rot[1] += e.n; if (e.rot === 3) P.rot[4]++; } }
       else if (e.a === 'tod' && e.elite) dazu(P, 'e', [sek(S), 'besiegt', e.art]);
       else if (e.a === 'anfuehrer' || e.a === 'waechter') dazu(P, 'e', [sek(S), e.a, e.art + ' ' + e.eigenart]);
-      else if (['endgegner', 'truhe', 'sog', 'wiederkehr', 'sargweg', 'erloschen', 'entkommen'].includes(e.a)) dazu(P, 'e', [sek(S), e.a]);
+      else if (['endgegner', 'truhe', 'sog', 'wiederkehr', 'sargweg', 'erloschen', 'entkommen', 'rekord'].includes(e.a)) dazu(P, 'e', [sek(S), e.a]);
+      else if (e.a === 'gezuendet') dazu(P, 'e', [sek(S), 'gezündet', e.id]);
       else if (e.a === 'tat') dazu(P, 'e', [sek(S), 'tat', e.id]);
       else if (e.a === 'ansage' && e.was) dazu(P, 'e', [sek(S), e.was]);
       else if (e.a === 'tod' && e.art === 'sarg') dazu(P, 'e', [sek(S), 'sarg zerbrochen']);
@@ -76,6 +79,7 @@
     };
     if (G.Regler.geaendert(stand.regler).length) l.regler = Object.assign({}, stand.regler);
     if (bilder) l.fps = bilder.map(Math.round);
+    if (S.hand.length) l.liegt.hand = S.hand.length;
     if (fehler) l.fehler = String(fehler).slice(0, 400);
     return l;
   }

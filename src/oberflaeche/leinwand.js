@@ -334,6 +334,7 @@
         fall = { t: 0, x: gefallen.x, y: gefallen.y, art: gefallen.art, fx: e.x, fy: e.y, zx, zy, element: S.orte.find(o => o.art === 'fenster' && o.x === e.x && o.y === e.y).element }; return;
       }
       case 'aufstieg': splitterring(S.x, S.y, 110, FEUER, 0.7, 24); return;
+      case 'rekord': splitterring(S.x, S.y, 170, GOLD, 0.9, 34); return;
     }
   }
   function schrift(t, x, y, g, f, a) {
@@ -539,10 +540,11 @@
     }
   }
   // Der freie Teil des Bildes, in den ein ferner roter Stein springt, von der Zauberin aus in Welteinheiten: ohne Anzeige oben, Rand und Leiste unten. Zeichen am Rand und der Finger sind zu meiden
+  // hand: so viele Evolutionen liegen unten rechts bereit
   const RAND = 12, LEISTE = 34;
-  function freiraum() {
+  function freiraum(hand = 0) {
     const mx = breit / 2, my = hoch * MITTE, um = (x, y, r) => ({ x: (x - mx) / zoom, y: (y - my) / zoom, r: r / zoom }), oben = randZiel - PFEIL - 6;
-    return { l: (RAND - mx) / zoom, r: (mx - RAND) / zoom, o: (oben + RAND - my) / zoom, u: (hoch - LEISTE - RAND - my) / zoom, meiden: zeichen.map(z => um(z[0], z[1], 34)).concat(stick.an ? [um(stick.kx, stick.ky, 44)] : []) };
+    return { l: (RAND - mx) / zoom, r: (mx - RAND) / zoom, o: (oben + RAND - my) / zoom, u: (hoch - LEISTE - RAND - my) / zoom, meiden: zeichen.map(z => um(z[0], z[1], 34)).concat(stick.an ? [um(stick.kx, stick.ky, 44)] : [], Array.from({ length: hand }, (_, i) => um(breit - 50, hoch - 92 - 78 * i, 46))) };
   }
   const leeren = () => { zeichen = []; licht.stoss = 0; licht.nacht = null; fx = []; scherben = []; beben = 0; schmerz = 0; abgang = fall = gefallen = null; };
 

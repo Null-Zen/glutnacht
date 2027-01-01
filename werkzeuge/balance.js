@@ -1,10 +1,11 @@
 // Spielt Laufbahnen in Level 1 von der ersten Nacht an und zeigt, wie weit sie kommen und was die Zauber leisten. Rechnet auf allen Kernen.
 // Aufruf: node werkzeuge/balance.js [Laufbahnen] [Nächte] [Wörter …]
 //   geuebt (Vorgabe), gewohnt, fehlerfrei: wie gut die Hand ist, siehe hand in src/ki/spieler.js. ohne: läuft nicht zu den Fenstern der Ruine. alles: alles offen, mit 3500 Gold für Talente
+//   zuenden: zündet ihre Evolutionen selbst, siehe zuendet in src/ki/spieler.js
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads'), os = require('os');
 const G = require('./regeln-laden'), { spieler } = G.KI;
 if (!isMainThread) {
-  const { b, naechte, worte } = workerData, alles = worte.includes('alles'), stand = G.Stand.neu(1000 * b + 7), P = stand.profil, reihe = []; spieler.sucht.fenster = !worte.includes('ohne');
+  const { b, naechte, worte } = workerData, alles = worte.includes('alles'), stand = G.Stand.neu(1000 * b + 7), P = stand.profil, reihe = []; spieler.sucht.fenster = !worte.includes('ohne'); stand.optionen.zuenden = worte.includes('zuenden');
   if (alles) { stand.profil = G.Heldin.neu(1000 * b + 7, true); stand.profil.gold = 3500; }
   for (let n = 0; n < naechte; n++) {
     const Q = alles ? stand.profil : P, da = G.Fortschritt.beginn(Q); spieler.lager(stand, da[(b + n) % da.length]);

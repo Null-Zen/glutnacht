@@ -59,6 +59,12 @@
     return best;
   }
 
+  // Hält sie eine Evolution in der Hand, zündet sie, wenn es eng wird, oder sobald die nächste verdient ist
+  function zuendet(S) {
+    if (!S.hand.length) return ''; const eng = S.leben < S.W.leben * 0.5 || S.gegner.filter(e => laenge(e.x - S.x, e.y - S.y) < 130).length >= 14;
+    return eng || S.hand.length > 1 ? S.hand[0] : '';
+  }
+
   // Zwischen den Nächten: Startzauber festlegen und Talente kaufen, das billigste zuerst
   function lager(stand, beginn) {
     const P = stand.profil;
@@ -87,7 +93,7 @@
     const S = stand.nacht;
     for (let i = 0; i < 30 * 60 * 25 && S.phase !== 'ende'; i++) {
       if (S.phase === 'karten') { Nacht.waehlen(stand, karte(stand)); continue; }
-      const ev = Nacht.schritt(stand, weg(S));
+      const ev = Nacht.schritt(stand, Object.assign({ zuenden: zuendet(S) }, weg(S)));
       if (bei) bei(stand, ev);
     }
     return S;

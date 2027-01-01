@@ -156,3 +156,40 @@ test('Roter Stein: Aus zwei Bildschirmbreiten springt er ins freie Bild, ohne Pf
     } finally { await s.ende(); }
   }
 });
+
+test('Eine Truhe geht auf: Alles steht still, ihre Linsen kreisen, dann liegen genau diese auf den Karten. Ein Tipp kürzt ab, ohne etwas zu wählen', { timeout: 60000 }, async () => {
+  const st = stille('feuerball', { raenge: { feuerball: 5, frostwelle: 4 } }); st.nacht.orte = [{ art: 'truhe', x: 20, y: 0, segen: '' }]; const s = await starten({ stand: G.Stand.schreiben(st) }), { p, tippen, lesen } = s;
+  const lage = () => lesen(() => { const { A } = Glutnacht.App, S = A.stand.nacht; return { f: A.fenster, zeit: S.zeit, linse: Object.keys(S.linse).length, kreist: document.querySelectorAll('.kreist').length, da: document.querySelectorAll('.karte').length, ids: S.wahl ? Glutnacht.Masken.truhenfund(S) : [], wahl: S.wahl }; });
+  try {
+    await p.evaluate(() => { const T = Glutnacht.Ton; globalThis.toene = []; const alt = T.spielen; T.spielen = (n, e) => { toene.push([n, e && e.n]); alt(n, e); }; }); await tippen('[data-tat=fortsetzen]'); await p.waitForSelector('.fund'); const a = await lage();
+    assert.equal(a.f, 'truhe'); assert.equal(a.kreist, new Set(a.wahl.map(k => k.split(':')[0])).size, 'es kreist nur, was es gleich gibt'); assert.ok(a.kreist >= 3); await p.waitForSelector('.aus-truhe .karte', { timeout: 9000 }); const b = await lage(); assert.equal(b.zeit, a.zeit, 'die Nacht steht still'); assert.deepEqual([b.f, b.da, b.linse, b.wahl], ['karten', 3, 0, a.wahl]);
+    assert.deepEqual(await lesen(() => toene.slice(toene.findIndex(t => t[0] === 'pocht'))), [['pocht', 0], ['pocht', 1], ['truheauf', undefined], ...a.ids.map((_, i) => ['linse', i]), ['truheganz', undefined]]);
+    await p.waitForTimeout(400); await tippen('.karte'); assert.equal((await lage()).f, null); await lesen(() => { const S = Glutnacht.App.A.stand.nacht; S.orte = [{ art: 'truhe', x: S.x + 20, y: S.y, segen: '' }]; }); await p.waitForSelector('.fund'); await p.waitForTimeout(250);
+    await p.touchscreen.tap(214, 800); await p.touchscreen.tap(214, 800); const c = await lage(); assert.deepEqual([c.f, c.linse], ['karten', 1], 'auch ein doppelter Tipp wählt nichts'); assert.deepEqual(s.fehler, []);
+  } finally { await s.ende(); }
+});
+
+test('Selbst zünden: Die Evolution wartet unten rechts. Ziehen lenkt, ein kurzer Tipp zündet, und ein zweiter Finger zündet sofort, während der erste weiterlenkt', { timeout: 60000 }, async t => {
+  const st = stille('feuerball', { raenge: { feuerball: 8, frostwelle: 7 } }); st.optionen.zuenden = true; st.nacht.orte = [Object.assign(fensterBei(60), { ganz: true })]; G.Nacht.weiter(st); st.nacht.wahl = ['sternenfall', 'phoenixschwarm']; const s = await starten({ stand: G.Stand.schreiben(st) }), { p, finger, tippen, lesen } = s;
+  const lage = () => lesen(() => { const { A } = Glutnacht.App, S = A.stand.nacht; return { hand: S.hand, evo: S.evo, geht: S.geht, x: S.x }; }), knopf = async i => { const b = await p.locator('#hand button').nth(i).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+  try {
+    await tippen('[data-tat=fortsetzen]'); assert.match(await p.textContent('#fenster'), /sobald du es willst/); await p.waitForTimeout(400); await tippen('.karte:has-text("Sternenfall")'); assert.match(await p.textContent('#ansage'), /Zünde Sternenfall, wann du willst/); await p.waitForSelector('#hand button'); assert.deepEqual(await lage().then(l => [l.hand, l.evo]), [['sternenfall'], {}]);
+    await lesen(() => { const S = Glutnacht.App.A.stand.nacht; S.orte = []; S.raenge.frostwelle = 8; S.hand = ['sternenfall', 'scherbenfrost']; for (let i = 0; i < 8; i++) Glutnacht.Nacht.gegnerNeu(S, 'daemon', S.x + 160, S.y + i * 9); S.schon = 1e4; }); await p.waitForFunction(() => document.querySelectorAll('#hand button').length === 2);
+    const [x, y] = await knopf(0), [, y2] = await knopf(1); assert.ok(y2 < y - 70, 'die nächste steht darüber'); await finger.runter(x, y); await finger.zu(x - 50, y); await finger.zu(x - 90, y); await p.waitForTimeout(400); const l = await lage(); assert.ok(l.geht && l.x < -10, 'ziehen lenkt'); await finger.hoch(); await p.waitForTimeout(150); assert.deepEqual(await lage().then(l => [l.hand.length, l.geht]), [2, false]);
+    await finger.runter(x, y); await p.waitForTimeout(600); await finger.hoch(); await p.waitForTimeout(150); assert.equal((await lage()).hand.length, 2, 'auch langes Halten zündet nicht');
+    await finger.runter(x, y); await finger.hoch(); await p.waitForFunction(() => Glutnacht.App.A.stand.nacht.evo.feuerball === 'sternenfall'); assert.match(await p.textContent('#ansage'), /^Sternenfall$/); assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht.gegner.length), 0); await p.waitForFunction(() => !Glutnacht.App.A.fund);
+    await tippen('[data-tat=pause]'); assert.ok(await p.locator('#hand').isHidden()); await tippen('[data-tat="unter:zauber"]'); assert.match(await p.textContent('.plaetze'), /Liegt bereit\. Zünde sie, wann du willst/); await tippen('.voll [data-tat="unter:"]'); await tippen('[data-tat=weiter]');
+    if (process.env.BROWSER === 'webkit') { t.diagnostic('zwei Finger nur in Chromium'); return; }
+    const cdp = await s.c.newCDPSession(p), [a, b] = await knopf(0), finger2 = (type, punkte) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: punkte.map(([x, y], id) => ({ x, y, id })) });
+    await finger2('touchStart', [[150, 600]]); await finger2('touchMove', [[90, 600]]); await finger2('touchStart', [[90, 600], [a, b]]); await p.waitForFunction(() => Glutnacht.App.A.stand.nacht.evo.frostwelle === 'scherbenfrost'); await finger2('touchMove', [[88, 600]]); await p.waitForFunction(() => !Glutnacht.App.A.fund); const v = await lage(); await p.waitForTimeout(300); const n = await lage();
+    assert.ok(n.geht && n.x < v.x - 10, 'der erste lenkt weiter'); await finger2('touchEnd', []); await p.waitForTimeout(200); assert.equal((await lage()).geht, false); assert.equal(await p.locator('#hand button').count(), 0); assert.deepEqual(s.fehler, []);
+  } finally { await s.ende(); }
+});
+
+test('Rekord: Das Spiel sagt es an, und am Ende steht es dabei. Was sie nicht mehr gezündet hat, auch', { timeout: 40000 }, async () => {
+  const st = stille('feuerball', { zeit: 30 * 99, raenge: { feuerball: 8 }, hand: ['sternenfall'] }); st.profil.bilanz.laengste = 100; const s = await starten({ stand: G.Stand.schreiben(st) }), { p, tippen, lesen } = s;
+  try {
+    await tippen('[data-tat=fortsetzen]'); await p.waitForFunction(() => document.querySelector('#ansage').classList.contains('an') && /So lange hast du noch nie überlebt/.test(document.querySelector('#ansage').textContent), null, { timeout: 15000 });
+    await lesen(() => Glutnacht.App.TATEN.aufgeben()); const text = await p.textContent('.voll.ende'); assert.match(text, /Deine bisher längste Nacht/); assert.match(text, /Nicht mehr gezündet: Sternenfall/); assert.deepEqual(s.fehler, []);
+  } finally { await s.ende(); }
+});

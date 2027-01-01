@@ -94,23 +94,39 @@
     const S = stand.nacht, k = karteLesen(id), n = mitKarte(S, id);
     return { form: form(n, k.von), rang: n.raenge[k.von], vorher: S.W.zauber[k.von] || null, nachher: zauberwerte(n, S.W, k.von) };
   }
-  // Der Augenblick der Verwandlung fegt alles um sie herum fort und schützt sie kurz
+  // Der Augenblick der Verwandlung stößt alles um sie herum fort und schützt sie kurz
   const WUCHT = { weit: 290, stoss: 110, schutz: 1.2 };
   function verwandelt(S) { S.schon = Math.max(S.schon, WUCHT.schutz); for (const e of S.gegner) if (e.leben > 0 && F.laenge(e.x - S.x, e.y - S.y) < WUCHT.weit) F.stossen(e, S.x, S.y, WUCHT.stoss); }
+  // Aus einem Zauber wird seine Evolution. Räumt auf, was die alte Gestalt noch im Feld hat
+  function entwickeln(stand, id) {
+    const S = stand.nacht, P = stand.profil, { von } = EVOLUTIONEN[id], vorher = S.W.zauber[von];
+    Object.assign(S, mitKarte(S, id)); S.wirkungen = S.wirkungen.filter(p => p.id !== von); S.folge[von] = 0; verwandelt(S);
+    if (Object.keys(S.evo).length === 1 && !P.erste[von]) { P.erste[von] = true; S.tat.erste = 1; }
+    G.Nacht.werteNeu(stand); G.Wirken.gleich(S, von, vorher);
+  }
+  // Zum Testen, Schalter „Evolutionen selbst zünden“: Die Evolution vom Fenster wartet in S.hand, bis die Spielerin sie zündet. Das fegt das Feld frei. Gewöhnliche Gegner fallen wie sonst auch,
+  // Anführer, Wächter, Endgegner und Sarg bleiben. Ihr Leben zählt nicht als Schaden des Zaubers, sonst sähe er in der Auswertung stärker aus, als er ist
+  function zuenden(stand, id, ev) {
+    const S = stand.nacht, i = S.hand.indexOf(id), vorher = plaetze(S); if (i < 0) return;
+    S.hand.splice(i, 1); entwickeln(stand, id);
+    const nah = o => F.laenge(o.x - S.x, o.y - S.y) < WUCHT.weit; for (const e of S.gegner) if (e.leben > 0 && !e.elite && e.art !== 'engel' && e.art !== 'sarg' && nah(e)) e.leben = 0;
+    S.feind = S.feind.filter(p => !nah(p)); ev.push({ a: 'gezuendet', id, element: EVOLUTIONEN[id].element, weit: WUCHT.weit, platz: plaetze(S) > vorher });
+  }
   function waehlen(stand, i) {
     const S = stand.nacht, P = stand.profil;
     if (!S || S.phase !== 'karten' || !S.wahl[i]) return false;
     const id = S.wahl[i], k = karteLesen(id), vorher = S.W.zauber[k.von];
+    if (k.art === 'evo') {
+      amFenster(S).birgt = id; if (!P.entdeckt[id]) { P.entdeckt[id] = true; S.entdeckt.push(id); }
+      if (stand.optionen.zuenden) S.hand.push(id); else entwickeln(stand, id);
+      weiter(stand); return true;
+    }
     if (id === '*heilung') Funde.heilen(S, S.W.leben);
     else if (id === '*gold') S.gold += Funde.lohn(S, Funde.GOLD.gabe);
     else if (id === '*sog') Funde.heranziehen(S);
     else Object.assign(S, mitKarte(S, id));
-    if (k.art === 'evo') {   // räumt auf, was die alte Gestalt noch im Feld hat
-      S.wirkungen = S.wirkungen.filter(p => p.id !== k.von); S.folge[k.von] = 0; amFenster(S).birgt = id; verwandelt(S);
-      if (!P.entdeckt[id]) { P.entdeckt[id] = true; S.entdeckt.push(id); }
-      if (Object.keys(S.evo).length === 1 && !P.erste[k.von]) { P.erste[k.von] = true; S.tat.erste = 1; }
-    } else if (S.aus === 'truhe') { S.truhen--; if (k.art === 'linse') S.ladung[k.von] = 0; } else if (S.aus === 'beute') S.beute--; else S.offen--;   // die alte Linse nimmt ihre Funken mit
-    G.Nacht.werteNeu(stand); if (k.art === 'rang' || k.art === 'evo') G.Wirken.gleich(S, k.von, vorher); weiter(stand);
+    if (S.aus === 'truhe') { S.truhen--; if (k.art === 'linse') S.ladung[k.von] = 0; } else if (S.aus === 'beute') S.beute--; else S.offen--;   // die alte Linse nimmt ihre Funken mit
+    G.Nacht.werteNeu(stand); if (k.art === 'rang') G.Wirken.gleich(S, k.von, vorher); weiter(stand);
     return true;
   }
   // Gibt es andere Karten als die, die gerade daliegen? Sonst lässt sich nicht mischen
@@ -126,5 +142,5 @@
     return true;
   }
 
-  G.Karten = { GABEN, AUS, glueht, gluehende, gluehbar, karteLesen, wach, plaetze, platzFrei, beginnrang, grenze, form, zauberwerte, amFenster, staerkbar, weckbar, aufstiegLegen, truheLegenKarten, freieTruhe, fensterLegenKarten, weiter, mitKarte, vorschau, waehlen, andereKarten, mischen };
+  G.Karten = { GABEN, AUS, glueht, gluehende, gluehbar, karteLesen, wach, plaetze, platzFrei, beginnrang, grenze, form, zauberwerte, amFenster, staerkbar, weckbar, aufstiegLegen, truheLegenKarten, freieTruhe, fensterLegenKarten, weiter, mitKarte, vorschau, waehlen, zuenden, andereKarten, mischen };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

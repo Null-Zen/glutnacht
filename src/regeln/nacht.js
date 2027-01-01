@@ -24,6 +24,7 @@
       raenge: { [beginn]: 1 }, evo: {}, linse: {}, takt: {}, folge: {}, stelle: {}, ladung: {}, seelen: {}, violett: 0, panzer: 0, quellt: 0, wirkungen: [],
       // Aufstieg: offen, truhen und beute zählen Auswahlen, die noch ausstehen. aus: woher die Karten in wahl stammen.
       stufe: 1, erf: 0, offen: 0, truhen: 0, beute: 0, wahl: null, aus: '', mischen: 0, entdeckt: [],
+      hand: [],   // verdiente Evolutionen, die noch zu zünden sind, siehe zuenden in karten.js
       gegner: [], feind: [], funde: [], orte: [],
       regie: { naechste: 1, i: 0, phase: 0, schrein: 35, fenster: 0 }, endgegner: 0,   // phase: so viele sind überstanden
       besiegt: 0, anfuehrer: 0, waechter: 0, steine: 0, tat: Fortschritt.zaehler(), gold: 0, schadenNach: {}, erlitten: {}, letzter: '', W: null, ergebnis: null
@@ -131,6 +132,8 @@
   }
 
   // ---------- Ende ----------
+  // Die längste Nacht zählt als Rekord, solange noch keine bis zum Endgegner reichte. Danach hieße länger nur, länger gegen ihn zu kämpfen
+  const zaehltRekord = P => P.bilanz.laengste > 0 && P.bilanz.laengste < Regie.DAUER;
   function ende(stand, sieg, ev) {
     const S = stand.nacht, P = stand.profil;
     if (S.ergebnis) return;
@@ -145,10 +148,10 @@
     P.gold += S.gold; const vorher = Object.assign({}, P.taten), frei = Fortschritt.gutschreiben(P, S);
     P.bilanz.naechte++; for (const k of ['besiegt', 'waechter', 'steine']) P.bilanz[k] += S[k];
     Fortschritt.merken(P, S.grad, Fortschritt.startzauber(S), sieg ? Fortschritt.SIEG : S.regie.phase);
-    P.bilanz.laengste = Math.max(P.bilanz.laengste, Math.floor(S.zeit / SCHRITTE));
+    const rekord = zaehltRekord(P) && S.zeit > P.bilanz.laengste * SCHRITTE; P.bilanz.laengste = Math.max(P.bilanz.laengste, Math.floor(S.zeit / SCHRITTE));
     let neuerGrad = false;
     if (sieg) { P.bilanz.siege++; if (!P.alles && S.grad === P.freierGrad && P.freierGrad < Heldin.GRADE.length - 1) { P.freierGrad++; neuerGrad = true; } }
-    S.ergebnis = { sieg, neuerGrad, frei, vorher };   // frei: was die Taten dieser Nacht freigeschaltet haben, vorher: wie weit sie bis dahin war
+    S.ergebnis = { sieg, neuerGrad, frei, vorher, rekord };   // frei: was die Taten dieser Nacht freigeschaltet haben, vorher: wie weit sie bis dahin war
     if (ev) ev.push({ a: 'ende', sieg });
   }
   const aufgeben = stand => { if (stand.nacht && !stand.nacht.ergebnis) ende(stand, false, null); };
@@ -161,6 +164,7 @@
   }
 
   // ---------- Ein Zeitschritt ----------
+  // eingabe: wohin sie läuft (x, y), und welche Evolution aus S.hand sie gerade zündet (zuenden)
   // bild: welcher Teil des Bildes frei ist, siehe BILD in funde.js. Fehlt es, gilt das iPhone 13 Pro Max
   function schritt(stand, eingabe, bild) {
     const S = stand.nacht, ev = [];
@@ -187,6 +191,7 @@
     Regie.regie(S, ev); Regie.fensterWachen(S, ev);
     rastern(S);   // erst jetzt, damit auch die Neuen darin stehen
     gegnerZiehen(S, ev); feindeFliegen(S, ev);
+    if (eingabe.zuenden) Karten.zuenden(stand, eingabe.zuenden, ev);
     rastern(S);
     Wirken.zaubern(S, ev); Wirken.laufen(S, ev); F.brennen(S);
 
@@ -205,6 +210,7 @@
     }
     while (S.erf >= bedarf(S.stufe)) { S.erf -= bedarf(S.stufe); S.stufe++; S.offen++; }
     if (S.offen > 0) ev.push({ a: 'aufstieg' });
+    if (S.zeit === stand.profil.bilanz.laengste * SCHRITTE + 1 && zaehltRekord(stand.profil)) ev.push({ a: 'rekord' });
     Fortschritt.messen(stand, ev);
     Karten.weiter(stand);
     return ev;
