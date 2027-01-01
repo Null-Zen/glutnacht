@@ -3,7 +3,7 @@
 // Schaden und Umkreis lesen sie immer frisch aus S.W, eine neue Stufe gilt also sofort. Was nur Linsen tun, steht in linsen.js.
 (function (G) {
   'use strict';
-  const F = G.Feld, L = G.Linsen, { DT, SICHT_X, SICHT_Y, laenge, imKreis, naechste, nachbarn, gedraenge, zuSehen, stossen, treffen } = F, { einschlag, tragen, offenerStrudel } = L;
+  const F = G.Feld, L = G.Linsen, { DT, SICHT_X, SICHT_Y, laenge, imKreis, naechste, nachbarn, zuSehen, stossen, treffen } = F, { einschlag, tragen, offenerStrudel } = L;
   const KREIS = Math.PI * 2, KRISTALL = 110;   // so weit draußen steht der Kristall des Prismas
   // Feste Bahnen: immer dieselben Richtungen, Einsatz für Einsatz reihum. Wohin die Zauberin läuft, spielt keine Rolle (vom Nutzer).
   // BAHN: Abstand der Wolken, UMLAUF: ihr Tempo in Bogenmaß je Sekunde
@@ -24,7 +24,7 @@
   // Donnerschritt: Jeder Einsatz geht auf die nächste Diagonale im Uhrzeigersinn, zuerst nach rechts oben
   const diagonale = (S, id) => ((S.folge[id] || 0) % 4 * 2 - 1) * KREIS / 8;
   // Wohin der Donnerschritt, die Sonnenuhr und ihre Evolutionen als Nächstes gehen
-  const schritt = w => w.turm ? sprung(strahlen(w)) : STUNDE, richtung = (S, w, id) => w.form === 'klingensturm' ? Math.atan2(S.ly, S.lx) : w.schritte ? diagonale(S, id) : ab(stelle(S, id, schritt(w)));
+  const schritt = w => w.turm ? sprung(strahlen(w)) : STUNDE, richtung = (S, w, id) => w.form === 'klingensturm' ? Math.atan2(S.ly, S.lx) : w.form === 'weihwasser' ? ab(stelle(S, id, guss(S, w, id).schritt)) : w.schritte ? diagonale(S, id) : ab(stelle(S, id, schritt(w)));
   const bisZumRand = r => Math.min(SICHT_X / Math.max(0.01, Math.abs(Math.cos(r))), SICHT_Y / Math.max(0.01, Math.abs(Math.sin(r)))) + 45;
   const kegel = (w, weit) => w.radius * (0.4 + 0.6 * Math.max(0, weit) / SICHT_X);   // halbe Breite: schmal an der Lampe, am seitlichen Bildrand so breit wie der Umkreis
   const zeiger = (S, tempo) => S.zeit * DT * tempo;
@@ -88,8 +88,13 @@
   // Eissplitter nach allen Seiten, immer in dieselben Richtungen, der erste nach oben: So weiß man vor jedem Einsatz, wo man stehen muss
   function splittern(S, id, x, y, n, mehr) { for (let i = 0; i < n; i++) { const w = (i / n - 0.25) * KREIS; dazu(S, 'splitter', id, Object.assign({ x, y, vx: Math.cos(w) * SPLITTER, vy: Math.sin(w) * SPLITTER, traf: [], mal: 1 }, mehr)); } }
 
-  // Steht ein Strudel dieses Zaubers, zielt er dort hinein
-  function ziele(S, id, n, radius, weite) { const l = gedraenge(S, n, radius, weite), o = offenerStrudel(S, id); if (o && l.length) l[0] = o; return l; }
+  // Weihwasser (vom Nutzer): Ein Fläschchen allein geht reihum nach oben, rechts, unten und links, immer nah. Ab zweien wechseln zwei feste Kreise,
+  // einer nah, der nächste in dessen Lücken und weiter draußen. FERN: so oft der Abstand des nahen
+  const FERN = 1.6;
+  const guss = (S, w, id) => { const schritt = w.anzahl > 1 ? sprung(w.anzahl) : 90; return { schritt, weit: w.kreis * (w.anzahl > 1 && stelle(S, id, schritt) / schritt % 2 ? FERN : 1) }; };
+  // Geysire (vom Nutzer): drei feste Kreise um die Zauberin, reihum von innen nach außen. Zusammen liegen sie wie Bienenwaben und decken die ganze Fläche.
+  // [wie oft der Abstand des innersten, um welchen Teil einer Lücke gedreht], der erste Geysir jedes Kreises steht oben oder gleich rechts davon
+  const QUELLEN = [[1, 0], [Math.sqrt(3), 0.5], [2, 0]];
   const WELLE = 490;   // so schnell läuft jede Frostwelle hinaus. Mehr Umkreis heißt: Sie läuft länger, nicht schneller
   // Der Nächste, der Zweitnächste und so weiter. Sind es weniger als n, beginnt es von vorn
   function nahe(S, id, n, weite) { const da = naechste(S, n, weite), l = da.length ? Array.from({ length: n }, (_, i) => da[i % da.length]) : [], o = offenerStrudel(S, id); if (o && l.length) l[0] = o; return l; }
@@ -182,15 +187,8 @@
     sturmauge(S, w, id) { dazu(S, 'auge', id, { rest: w.dauer, dauer: w.dauer, t: 0.1 }); },
     // ---------- Wasser ----------
     weihwasser(S, w, id, ev) {
-      const orte = ziele(S, id, w.anzahl, w.radius, 330), da = []; if (!orte.length) return false;
-      const heim = o => Math.atan2(S.y - o[1], S.x - o[0]);
-      orte.forEach((e, i) => {   // ins Gedränge, knapp vor die Füße, damit sie hineinlaufen
-        const d = laenge(e.x - S.x, e.y - S.y) || 1, k = Math.max(0, d - 26) / d; let x = S.x + (e.x - S.x) * k, y = S.y + (e.y - S.y) * k;
-        // Liegt dort schon eines, zerbricht es im Kreis um das erste, am liebsten auf der Seite der Zauberin: Dorthin laufen sie.
-        // So deckt jedes Fläschchen eigenen Boden ab
-        for (let n = 0; n < 6 && da.some(z => laenge(z[0] - x, z[1] - y) < w.radius * 1.2); n++) { const a = heim(da[0]) + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * KREIS / 6; x = da[0][0] + Math.cos(a) * w.radius * 1.4; y = da[0][1] + Math.sin(a) * w.radius * 1.4; }
-        da.push([x, y]); dazu(S, 'flasche', id, { zx: x, zy: y, rest: 0.42, dauer: 0.42, warte: i * 0.09 });
-      });
+      const { schritt, weit } = guss(S, w, id);
+      wuerfe(S, id, w.anzahl, (a, i) => { dazu(S, 'flasche', id, { zx: S.x + Math.cos(a) * weit, zy: S.y + Math.sin(a) * weit, rest: 0.42, dauer: 0.42, warte: i * 0.09 }); }, schritt);
       ev.push({ a: 'wurf', element: 'wasser' });
     },
     // Der Gral versiegt nie. Jeder Einsatz schickt Wellen durch ihn hindurch
@@ -200,8 +198,8 @@
       for (let i = 0; i < w.anzahl; i++) dazu(S, 'puls', id, { warte: i * 0.2, rest: 0.45, dauer: 0.45, los: false });
     },
     geysire(S, w, id) {
-      const orte = ziele(S, id, w.anzahl, w.radius, 380); if (!orte.length) return false;
-      orte.forEach((e, i) => { dazu(S, 'geysir', id, { x: e.x, y: e.y, rest: SPALT + 0.6, dauer: SPALT + 0.6, warte: i * 0.12, los: false }); });
+      const [weit, dreh] = QUELLEN[stelle(S, id, 360 / QUELLEN.length) * QUELLEN.length / 360 % QUELLEN.length]; weiter(S, id, 360 / QUELLEN.length);
+      for (let i = 0; i < w.anzahl; i++) { const a = (i + dreh) / w.anzahl * KREIS - KREIS / 4, r = weit * w.kreis; dazu(S, 'geysir', id, { x: S.x + Math.cos(a) * r, y: S.y + Math.sin(a) * r, rest: SPALT + 0.6, dauer: SPALT + 0.6, warte: i * 0.06, los: false }); }
     },
     flutwelle(S, w, id, ev) {
       wogen(S, w, id, r => { dazu(S, 'flut', id, { vx: Math.cos(r) * WOGE, vy: Math.sin(r) * WOGE, rest: w.dauer, dauer: w.dauer, traf: [], keil: keil(w.anzahl) }); });
@@ -428,9 +426,9 @@
     },
     quelle(S, p, w) { mitgehen(S, p); S.quellt = w.heilung || 0; },
     puls(S, p, w, ev) { mitgehen(S, p); if (p.los) return; p.los = true; einschlag(S, w, p.id, S.x, S.y, flaeche(S, S.x, S.y, w.radius, p.id, w, ev), true); },
-    geysir(S, p, w, ev) {
+    geysir(S, p, w, ev) {   // stößt alle von der Zauberin weg, nie auf sie zu
       if (p.los || p.t < SPALT) return;
-      p.los = true; einschlag(S, w, p.id, p.x, p.y, flaeche(S, p.x, p.y, w.radius, p.id, w, ev, { x: p.x, y: p.y })); ev.push({ a: 'geysir', x: p.x, y: p.y, r: w.radius });
+      p.los = true; einschlag(S, w, p.id, p.x, p.y, flaeche(S, p.x, p.y, w.radius, p.id, w, ev)); ev.push({ a: 'geysir', x: p.x, y: p.y, r: w.radius });
       dazu(S, 'becken', p.id, { x: p.x, y: p.y, rest: w.dauer, dauer: w.dauer, mal: 0.25 });
     },
     flut(S, p, w, ev) {
@@ -556,5 +554,5 @@
     if (S.quellt) G.Funde.heilen(S, S.quellt * DT);
   }
 
-  G.Wirken = { schwerter, WELLE, EINSATZ, LAUF, BAHN, KRISTALL, SONNE, SPALT, SPLITTER, NEU, VORHANG, MUSTER, sprung, richtung, sonne, bisZumRand, kegel, dazu, breite, kette, jaeger, splittern, spiegel, SPIEGEL, werteVon, faecher, scherben, zaubern, laufen, abfangen, EIS };
+  G.Wirken = { schwerter, QUELLEN, guss, WELLE, EINSATZ, LAUF, BAHN, KRISTALL, SONNE, SPALT, SPLITTER, NEU, VORHANG, MUSTER, sprung, richtung, sonne, bisZumRand, kegel, dazu, breite, kette, jaeger, splittern, spiegel, SPIEGEL, werteVon, faecher, scherben, zaubern, laufen, abfangen, EIS };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

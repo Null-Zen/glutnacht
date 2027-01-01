@@ -160,10 +160,21 @@ test('Kettenblitz: Stufe 2 macht aus dem einzelnen Blitz eine Kette, die Karte z
   const K = Zb.ZAUBER.kettenblitz, trifft = r => K.zeilen(K.werte(r)).find(([n]) => n === 'Trifft je Blitz')[1]; assert.deepEqual([1, 2, 3, 4].map(trifft), [1, 3, 7, 7]);
   const a = K.werte(1), b = K.werte(2); assert.equal(a.schaden, b.schaden); assert.ok(b.takt < a.takt);
 });
-test('Weihwasser: Das erste Fläschchen fällt ins Gedränge, jedes weitere mit Abstand daneben, auch bei einem einzigen Gegner', () => {
-  const flaschen = (gegner, rang) => { const s = feld('weihwasser', { gegner, rang }), S = s.nacht; S.takt.weihwasser = 0; for (let i = 0; i < 9 && !S.wirkungen.some(p => p.art === 'flasche'); i++) N.schritt(s, ruhe); return { S, l: S.wirkungen.filter(p => p.art === 'flasche') }; };
-  const dicht = Array.from({ length: 12 }, (_, i) => [200 + i % 4 * 12, 100 + (i >> 2) * 12]), { l: [erste] } = flaschen(dicht.concat([[-90, 0], [0, -120]]), 1); assert.ok(Math.hypot(erste.zx - 218, erste.zy - 112) < 60, `${erste.zx}, ${erste.zy}`);
-  for (const gegner of [[[90, 0]], dicht, dicht.concat([[-90, 0], [0, -120], [-200, 200]])]) { const { S, l } = flaschen(gegner, 5), w = S.W.zauber.weihwasser; assert.equal(l.length, w.anzahl); assert.ok(l.length >= 3); l.forEach((a, i) => l.slice(0, i).forEach(b => assert.ok(Math.hypot(a.zx - b.zx, a.zy - b.zy) >= w.radius * 1.19, 'zu nah beieinander'))); }
+test('Weihwasser: Ein Fläschchen geht reihum nah um die Zauberin, ab zweien wechseln zwei feste Kreise, nah und in den Lücken weiter draußen', () => {
+  for (const geschosse of [0, 1]) for (const rang of [1, 2, 3, 4, 5, 6, 7, 8]) {
+    const s = feld('weihwasser', { rang, talente: { geschosse }, gegner: [[90, 0]] }), S = s.nacht, w = werte(s), n = w.anzahl, da = new Set(), l = []; lauf(s, w.takt * 8 + 0.9, Q => { for (const p of Q.wirkungen) if (p.art === 'flasche' && !da.has(p)) { da.add(p); l.push([p.zx - S.x, p.zy - S.y]); } });
+    const was = `Stufe ${rang}, ${n}`, schritt = n === 1 ? 90 : n === 2 ? 45 : 180 / n; assert.ok(l.length >= 8 * n, was);
+    for (let k = 0; k < 8; k++) for (let i = 0; i < n; i++) {
+      const [x, y] = l[k * n + i], grad = Math.atan2(y, x) / Math.PI * 180 + 90, soll = k * schritt + i * 360 / n, weit = w.kreis * (n > 1 && k % 2 ? 1.6 : 1);
+      assert.ok(Math.abs(Math.sin((grad - soll) * Math.PI / 360)) < 1e-6, `${was}: Einsatz ${k} auf ${grad} statt ${soll}`); assert.ok(Math.abs(Math.hypot(x, y) - weit) < 1e-6, was);
+    }
+    assert.ok(w.kreis - w.radius >= 24, 'sie selbst steht frei');
+    // Alle Plätze zusammen schließen den Ring um sie ohne Lücke
+    for (let g = 0; g < 6.28; g += 0.05) assert.ok(l.some(([x, y]) => Math.hypot(x - Math.cos(g) * w.kreis, y - Math.sin(g) * w.kreis) < w.radius + 10), `${was}: Lücke bei ${g.toFixed(2)}`);
+  }
+  // Der Strudel der Strudellinse reißt genau dort auf, wo das nächste Fläschchen fällt
+  const s = feld('weihwasser', { rang: 1, linse: 'strudellinse', gegner: [[90, 0]] }), S = s.nacht; let strudel, flasche; lauf(s, 9, Q => { strudel = strudel || Q.wirkungen.find(p => p.art === 'strudel'); if (strudel) flasche = flasche || Q.wirkungen.find(p => p.art === 'flasche'); });
+  assert.ok(Math.hypot(strudel.x - flasche.zx, strudel.y - flasche.zy) < 1e-6);
 });
 test('Eispanzer: fängt einen Treffer ganz ab, zerspringt in Splitter und wächst nach', () => {
   for (const form of ['eispanzer', 'spiegelsaal', 'eisfestung']) {
@@ -516,6 +527,16 @@ test('Aus Wasser: Der Gral heilt und geht mit, Geysire hinterlassen Weihwasser, 
   const y = zaehlen('geysire', 2, p => p.art === 'becken'); assert.ok(y.ev.some(e => e.a === 'geysir')); assert.ok(y.n >= 2);
   const e = feld('tsunami', { gegner: [[90, 0]] }); let starr = 0, nass = false; lauf(e, 1.2, S => { starr = Math.max(starr, S.gegner[0].starr); nass = nass || S.wirkungen.some(p => p.art === 'feld' && p.nass); assert.ok(!(S.gegner[0].kalt > 0), 'gefroren sieht nur aus, wen Eis trifft'); }); assert.ok(starr > 0.8); assert.ok(nass);
   const f = feld('sturmflut', { gegner: [[157, 110, leicht], [157, -110, leicht], [157, 0, leicht]] }); let nah = 1e3; assert.ok(lauf(f, 2, S => { nah = Math.min(nah, Math.abs(S.gegner[0].y - S.gegner[1].y)); }).some(e => e.a === 'zusammen')); assert.ok(nah < 120, 'zusammengeschoben: ' + nah);
+});
+test('Geysire: Drei feste Kreise im Wechsel, von innen nach außen, liegen wie Bienenwaben und decken die Fläche um die Zauberin ohne Lücke', () => {
+  for (const geschosse of [0, 1]) {
+    const s = feld('geysire', { talente: { geschosse }, gegner: [[90, 0]] }), S = s.nacht, w = werte(s), da = new Set(), kreise = []; lauf(s, w.takt * 4 + 0.3, Q => { for (const p of Q.wirkungen) if (p.art === 'geysir' && !da.has(p)) { da.add(p); kreise.push([p.x - S.x, p.y - S.y]); } });
+    const n = w.anzahl, runde = k => kreise.slice(k * n, k * n + n), weit = k => runde(k).map(([x, y]) => Math.round(Math.hypot(x, y))); assert.equal(n, 6 + geschosse); assert.ok(kreise.length >= 4 * n);
+    for (const k of [0, 1, 2]) assert.equal(new Set(weit(k)).size, 1); assert.ok(weit(0)[0] < weit(1)[0] && weit(1)[0] < weit(2)[0]); assert.deepEqual(weit(3), weit(0), 'dann wieder innen'); assert.ok(Math.abs(kreise[0][0]) < 1e-6 && kreise[0][1] < 0, 'der erste steht oben');
+    const alle = kreise.slice(0, 3 * n); for (let r = 50; r <= 270; r += 10) for (let a = 0; a < 6.28; a += 0.05) { const x = Math.cos(a) * r, y = Math.sin(a) * r; assert.ok(alle.some(([u, v]) => Math.hypot(u - x, v - y) < w.radius + 10), `Lücke bei ${r}, ${a.toFixed(2)}`); }
+    assert.ok(alle.every(([u, v]) => Math.hypot(u, v) > w.radius + 25), 'sie selbst steht frei');
+  }
+  const s = feld('geysire', { gegner: [[0, -70, leicht]] }), e = s.nacht.gegner[0]; lauf(s, 0.9); assert.ok(weh(e) > 0); assert.ok(e.y < -80, 'stößt nie auf sie zu: ' + e.y);
 });
 test('Kein Muster des Kaleidoskops gleicht einem anderen, auch nicht gedreht oder gespiegelt, und keine Scherbe verdeckt eine andere', () => {
   for (const anzahl of [3, 4, 5, 6]) {

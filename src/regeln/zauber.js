@@ -63,8 +63,8 @@
       zeilen: w => [['Schaden', f0(w.schaden)], ['Blitze', w.anzahl], ['Trifft je Blitz', w.spruenge + 1], ['Alle', s(w.takt)]]
     },
     weihwasser: {
-      name: 'Weihwasser', element: 'wasser', art: 'sucht', text: 'Fläschchen zerbrechen dort, wo Gegner dicht stehen. Wer hineinläuft, verätzt sich.',
-      werte: zauber({ schaden: 8, takt: 2.8, anzahl: 1, radius: 54, dauer: 3.4, weihe: 1.5 }, { schaden: 3, takt: -0.2 }, { radius: 8, takt: -0.2 }, { anzahl: 1 }, { schaden: 2, anzahl: 1 }, { schaden: 5 }, { radius: 8 }, { anzahl: 1, schaden: 4 }),
+      name: 'Weihwasser', element: 'wasser', art: 'bahn', text: 'Fläschchen zerbrechen reihum um dich, ab Stufe 4 abwechselnd nah und weiter draußen. Wer hineinläuft, verätzt sich.',
+      werte: zauber({ schaden: 14, takt: 2.6, anzahl: 1, radius: 60, dauer: 4.4, weihe: 1.5, kreis: 84 }, { schaden: 3, takt: -0.2 }, { radius: 6, kreis: 6, takt: -0.2 }, { anzahl: 1 }, { anzahl: 1 }, { schaden: 5 }, { radius: 6, kreis: 6 }, { anzahl: 1 }),
       zeilen: w => [[je('becken'), f0(w.schaden)], ['Fläschchen', w.anzahl], ['Umkreis', f0(w.radius)], ['Bleibt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     geisterklinge: {
@@ -188,8 +188,8 @@
       zeilen: w => [['Schaden', f0(w.schaden)], ['Heilt je s', f1(w.heilung)], ['Umkreis', f0(w.radius)], ['Alle', s(w.takt)]]
     },
     geysire: {
-      name: 'Geysire', von: 'weihwasser', art: 'sucht', text: 'Wo Gegner am dichtesten stehen, bricht der Boden auf. Heilige Quellen schießen empor und schleudern alle auseinander.',
-      werte: evolution({ schaden: 128, takt: 1.45, anzahl: 6, radius: 62, weihe: 2, stoss: 34, dauer: 1.8 }),
+      name: 'Geysire', von: 'weihwasser', art: 'bahn', text: 'Heilige Quellen schießen im Kreis um dich empor, erst nah, dann immer weiter draußen. Sie schleudern alle von dir fort.',
+      werte: evolution({ schaden: 150, takt: 1.1, anzahl: 6, radius: 74, weihe: 2, stoss: 34, dauer: 2.4, kreis: 118 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Geysire', w.anzahl], ['Umkreis', f0(w.radius)], ['Pfütze bleibt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     tsunami: {

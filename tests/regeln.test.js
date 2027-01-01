@@ -10,11 +10,11 @@ test('Zufall ist wiederholbar und gleichmäßig', () => {
   assert.ok(Math.abs(s / 20000 - 0.5) < 0.01);
 });
 
-test('Zwölf Zauber aus sechs Elementen, jeder mit zwei eigenen Evolutionen. Nur ein Drittel sucht sich Gegner', () => {
+test('Zwölf Zauber aus sechs Elementen, jeder mit zwei eigenen Evolutionen. Höchstens ein Drittel sucht sich Gegner', () => {
   assert.equal(Zb.LISTE.length, 12); assert.equal(Zb.EVOLISTE.length, 24); assert.equal(Ln.LISTE.length, 16);
   for (const e in Zb.ELEMENTE) assert.equal(Zb.LISTE.filter(id => Zb.ZAUBER[id].element === e).length, 2, e);
   for (const id of Zb.LISTE) { assert.equal(Zb.ZAUBER[id].evolutionen.length, 2); for (const e of Zb.ZAUBER[id].evolutionen) { assert.equal(Zb.EVOLUTIONEN[e].von, id); assert.equal(Zb.EVOLUTIONEN[e].element, Zb.ZAUBER[id].element); assert.equal(Zb.grundzauber(e), id); } }
-  for (const l of [Zb.LISTE, Zb.EVOLISTE]) for (const a in Zb.ARTEN) { const n = l.filter(id => Zb.FORMEN[id].art === a).length / l.length; assert.ok(n >= 0.16 && n <= (a === 'sucht' ? 0.34 : 0.55), `${a}: ${n}`); }
+  for (const l of [Zb.LISTE, Zb.EVOLISTE]) for (const a in Zb.ARTEN) { const n = l.filter(id => Zb.FORMEN[id].art === a).length / l.length; assert.ok(n >= (a === 'sucht' ? 0.12 : 0.16) && n <= (a === 'sucht' ? 0.34 : 0.6), `${a}: ${n}`); }
   assert.ok(1 < Zb.REIF && Zb.REIF < Zb.HOECHSTRANG && Zb.PLAETZE.anfang < Zb.PLAETZE.hoechst);
   const namen = [Zb.FORMEN, Ln.LINSEN, Ta.TALENTE].flatMap(l => Object.values(l).map(x => x.name)); assert.equal(new Set(namen).size, namen.length, 'jeder Name nur einmal'); for (const z of Object.values(Zb.FORMEN)) assert.ok(z.text.length > 20 && z.text.length < 140, z.id + ': ' + z.text.length);
 });

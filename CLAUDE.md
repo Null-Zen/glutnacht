@@ -22,7 +22,7 @@
   - Klinge: Geisterklinge (Klingensturm, Klingenmühle), Mondsichel (Doppelmond, Mondsplitter)
 - **Arten zu wirken (vom Nutzer):** Eingeordnet wird nach einer einzigen Frage: Was bestimmt, wo ein Zauber trifft?
   - **Sucht Gegner:** die Gegner. Zielt auf den nächsten oder den stärksten.
-    Feuerball, Sternenfall, Phönixschwarm, Kettenblitz, Donnerkeil, Weihwasser, Geysire.
+    Feuerball, Sternenfall, Phönixschwarm, Kettenblitz, Donnerkeil.
   - **Feste Bahn:** ein fester Ablauf, egal wohin sie läuft und wo Gegner stehen. Kein Zauber folgt der Laufrichtung (vom Nutzer, 30.12.2026, vorher taten es
     Geisterklinge, Flutwelle, Tsunami, Sturmflut und Polarlicht). Seitdem spielt es sich taktischer, weil es zählt, wo man steht (vom Nutzer, 31.12.2026). Ein Test prüft es.
     Einzige Ausnahme ist der Klingensturm, siehe „In Laufrichtung“. Zwei Formen:
@@ -33,6 +33,12 @@
       Flutwelle, Tsunami und Sturmflut (Vorschlag, vom Nutzer bestätigt): zwei Wogen im Wechsel waagerecht und senkrecht. Nur waagerecht träfen sie im Hochformat 13 % weniger, nur senkrecht 13 % mehr, dann blieben
       die Seiten aber offen. Ab drei schließen sie sich zum Ring und gehen im Sprung, die erste nach oben (vom Nutzer).
       Polarlicht: ein Vorhang reihum nach oben, rechts, unten und links, zwei wie die Wogen.
+    - Wechselndes Bild (vom Nutzer, 01.01.2027): Weihwasser und Geysire. Das Weihwasser ist die einfache Form davon (`guss`): Ein Fläschchen allein geht reihum nach oben, rechts, unten und links, immer nah.
+      Ab zweien (Stufe 4) wechseln zwei feste Kreise, einer nah, der nächste in dessen Lücken und weiter draußen (`FERN`). Auf Stufe 8 schließt sich die Fläche um sie.
+      Weil feste Plätze seltener treffen als gesuchte, bleiben die Becken länger liegen und sind anfangs größer. Gemessen ist es auf Stufe 1 bis 3 so stark wie vorher oder knapp darunter, danach 10 bis 20 % stärker. Vorher war es einer der drei schwächsten Grundzauber.
+      Geysire: drei feste Kreise um die Zauberin (`QUELLEN`), reihum von innen nach außen. Zusammen liegen sie wie Bienenwaben und decken die Fläche ohne Lücke.
+      Das dichteste Gedränge zu suchen gefiel ihm nicht. Ihre Aufgabe sind kleine, schwache und mittelstarke Gegner, für einzelne starke gibt es andere Zauber. Sie stoßen immer von der Zauberin weg, sonst schöbe der innere Kreis Nahe auf sie zu.
+      Gemessen an laufenden Horden: gegen schwache Gegner ein Drittel über der Mitte aller Evolutionen, in dichten Horden in der Mitte, gegen wenige sehr zähe knapp darunter.
   - **In Laufrichtung** (vom Nutzer, 31.12.2026): nur der Klingensturm, nach dem Vorbild von Thousand Edge aus Vampire Survivors. Stark gegen einzelne starke Gegner, dafür schützt er nicht rundum, das tut die Klingenmühle.
     Ein breiter Strom aus parallelen Schwertern, über den ganzen Cooldown verteilt. Jedes Schwert fliegt dorthin, wohin sie beim Abflug läuft. Steht sie, gilt die letzte Richtung (vom Nutzer bestätigt). Im Code zählt er zu `bahn`, seine Karte nennt „In Laufrichtung“ (`wohin`).
     Er soll wild aussehen, ohne Zufall zu sein (vom Nutzer): Platz im Band, Abstand, Größe und Tempo folgen festen Zahlenreihen, die sich nie wiederholen und das Band trotzdem gleichmäßig füllen. Feste Reihen wie 4, 4, 3 fand der Nutzer langweilig.
@@ -50,10 +56,9 @@
 - **Kein Zufall (vom Nutzer):** Wohin ein Zauber geht und wen er trifft, ist nie Zufall. Entweder folgt er einem festen Ablauf und einer Bahn, oder er sucht Gegner
   nach einer klaren Regel. Das ersetzt die frühere Regel, dass große Wirkungen nie springen dürfen. Ein Test prüft es für jede Gestalt.
   - **Suche (vom Nutzer):** So wenige Sonderregeln wie möglich. Suchende Zauber nehmen nur noch den nächsten oder den stärksten Gegner, je nach Fähigkeit, bei Gleichstand den ältesten.
-    Im Einzelfall darf man davon abweichen oder einen Angriff anders bauen, zum Beispiel die Geysire auf eine feste Bahn legen (vom Nutzer).
+    Im Einzelfall darf man davon abweichen oder einen Angriff anders bauen, so liegen Weihwasser und Geysire auf festen Kreisen (vom Nutzer).
   - Der Feuerball und der Phönixschwarm nehmen den Nächsten, weitere Bälle den Zweitnächsten und so weiter. Sie fliegen geradeaus, ohne Bogen: Sie werden gezaubert, nicht geworfen (vom Nutzer).
-  - Im Code noch nicht umgebaut: Weihwasser und Geysire suchen bis dahin das dichteste Gedränge (`gedraenge`), Feuervögel und Geister lassen aus, wen schon ein
-    anderer jagt. Aufteilung für den Umbau (vom Nutzer bestätigt): Weihwasser und Geysire nehmen den Nächsten. Mehrere Geschosse eines
+  - Im Code noch nicht umgebaut: Feuervögel und Geister lassen aus, wen schon ein anderer jagt. Aufteilung für den Umbau (vom Nutzer bestätigt): Mehrere Geschosse eines
     Einsatzes gehen der Reihe nach auf den Nächsten, den Zweitnächsten und so weiter. Danach neu abstimmen.
   - Schon so: Kettenblitz (der zweite Blitz trifft den Zweitnächsten) und die Blitze der Gewitterwolke und des Auges des Sturms (unter ihren Wolken)
     nehmen den Nächsten, Donnerkeil und Sternenfall den Stärksten.

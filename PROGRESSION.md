@@ -266,6 +266,16 @@ Entschieden vom Nutzer:
 - **Linsen mit Stufen für alle Zauber zugleich:** Dann fehlt der Bezug zu einem bestimmten Zauber, und es liefe auf Rezepte hinaus.
 - **Das Leben aller Gegner gleichmäßiger steigen lassen:** Half kaum. Der Vampir hielte dann noch 205 Sekunden durch, und die Tode ballen sich weiter in Minute 15 und 16.
 
+### Nächte 1 bis 3 vom 01.01.2027
+
+Gespielt mit Fassung 1.0.147 ohne Talente, 9:57, 14:44 und 11:44 Minuten. Anlass: Der Sprung in der Schwierigkeit nach der vierten Evolution kommt sehr unvermittelt.
+
+- **Nacht 2:** Die vierte Evolution kam um 14:40, vier Sekunden später war die Nacht zu Ende. Eine Fledermaus (15) und zwei gewöhnliche Vampire (je 43) trafen in gut einer Sekunde, zusammen 101 von 100 Leben.
+- **Drei Dinge fallen zusammen:** Solange ein Wächter wach ist, kommt nur halb so viel nach. Fällt er, gilt sofort wieder alles. Beim vierten Fenster läuft da schon die letzte Phase: Die Ruhe an ihrem Anfang ist vorbei, und die Vampire sind neu.
+- **Gemessen in 107 Nächten der Test-KI ohne Talente:** Zehn Sekunden nach dem vierten Wächter stehen 137 statt 79 Gegner im Feld, nach den ersten dreien nur 15 bis 25 mehr als davor. In den 45 Sekunden danach enden 15 % der Nächte, bei der zweiten und dritten Evolution höchstens 2 %.
+- **Vorschlag, noch nicht beschlossen:** Der Nachschub steigt nach jedem Wächter über 30 Sekunden auf das volle Maß. Gemessen sind es beim vierten nach zehn Sekunden 96 statt 137 Gegner, nach 40 Sekunden gleich viele wie heute. Den Endgegner erreichen gleich viele Nächte. Die Wand bleibt, sie kommt nur nicht mehr auf einen Schlag.
+- **Wächter und Anführer zugleich:** in Nacht 3 von 11:30 bis 11:44, sie endete damit.
+
 ### Vorgemerkt: Ziele der Taten strecken
 
 Vorschlag, vom Nutzer zurückgestellt (30.12.2026): „Behalten wir im Hinterkopf, erinner mich daran.“ Also bei der nächsten Auswertung wieder ansprechen.
