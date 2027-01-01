@@ -38,11 +38,13 @@
   // Aufstieg: Solange ein Platz frei ist, weckt mindestens eine Karte einen Zauber. Eine weitere stärkt sicher einen der beiden, die schon am
   // weitesten sind, damit man auf eine Evolution hinarbeiten kann. Der Rest ist Glück. n: wie viele, mit Glück vier
   function aufstiegLegen(stand, n, alt = []) {
-    const S = stand.nacht, wahl = [], wecken = weckbar(stand), staerker = staerkbar(S).sort((a, b) => S.raenge[b] - S.raenge[a]);
-    n = n || (Z.chance(S, S.W.vierte) ? 4 : 3);
+    const S = stand.nacht, wecken = weckbar(stand), staerker = staerkbar(S).sort((a, b) => S.raenge[b] - S.raenge[a]);
+    let wahl = []; n = n || (Z.chance(S, S.W.vierte) ? 4 : 3);
     ziehen(S, wecken, wahl, alt);
     if (staerker.length) { const id = Z.waehle(S, frisch(staerker.slice(0, 2), alt)); staerker.splice(staerker.indexOf(id), 1); wahl.push(id); }
     while (wahl.length < n && (staerker.length || wecken.length)) ziehen(S, staerker.length && (!wecken.length || Z.chance(S, 0.6)) ? staerker : wecken, wahl, alt);
+    // Hebt eine Karte einen Zauber auf die letzte Stufe, glühen die anderen, siehe unten. Dann liegt alles da, was noch steigen kann, und ein schlafender Zauber, wenn ein Platz frei ist
+    if (wahl.some(id => vorReif(S, id))) { const alle = staerkbar(S); wahl = alle.concat(wahl.filter(id => !S.raenge[id])).slice(0, Math.max(n, alle.length + 1)); }
     auslegen(S, wahl, 'aufstieg', true);
   }
   // Jede offene Linse für jeden wachen Zauber, außer der, die schon darin steckt
@@ -72,18 +74,14 @@
   }
 
   // ---------- Wählen ----------
-  // Nachglühen (vom Nutzer): Von den Karten, die beim Aufstieg liegen bleiben, glüht die mit der höchsten Stufe nach, bei Gleichstand die obere. Nimmt man sie später, bringt
-  // sie zwei Stufen. Es glüht immer nur eine: Glüht eine neue, erlischt die alte. Ab dieser Stufe glüht keine mehr, die letzten Schritte zur Evolution zählen einzeln
-  const GLUEHT_BIS = 5;
-  function nachgluehen(S, id) {
-    let glut = S.glueht === id ? '' : S.glueht, hoch = -1;
-    for (const x of S.wahl) { const r = S.raenge[x] || 0; if (x !== id && ZAUBER[x] && r < GLUEHT_BIS && r > hoch) { hoch = r; glut = x; } }
-    return glut;
-  }
+  // Nachglühen (vom Nutzer): Liegt beim Aufstieg eine Karte da, die einen Zauber auf die letzte Stufe hebt, glühen die anderen Zauber und bringen zwei Stufen. So wählt man zwischen
+  // einer Evolution jetzt und zwei Stufen für einen anderen. Wer selbst eine Stufe davor steht, glüht nicht. Es ergibt sich aus den Karten, die daliegen, und endet mit der Wahl
+  const vorReif = (S, id) => S.raenge[id] === Zauber.REIF - 1, glueht = (S, id) => S.aus === 'aufstieg' && !!ZAUBER[id] && (S.raenge[id] || 0) < Zauber.REIF - 1 && (S.wahl || []).some(x => vorReif(S, x));
+  const gluehende = S => (S.wahl || []).map((_, i) => i).filter(i => glueht(S, S.wahl[i]));
   // Stufen, Evolutionen und Linsen, wie sie nach Wahl der Karte wären. Eine Evolution ist sofort fertig
   function mitKarte(S, id) {
     const k = karteLesen(id), n = {}; for (const f of ['raenge', 'evo', 'linse']) n[f] = Object.assign({}, S[f]);
-    if (k.art === 'rang') n.raenge[id] = (n.raenge[id] ? n.raenge[id] + 1 : beginnrang(S)) + (S.glueht === id ? 1 : 0); else if (k.art === 'evo') { n.evo[k.von] = id; n.raenge[k.von] = Zauber.HOECHSTRANG; } else if (k.art === 'linse') n.linse[k.von] = k.id;
+    if (k.art === 'rang') n.raenge[id] = (n.raenge[id] ? n.raenge[id] + 1 : beginnrang(S)) + (glueht(S, id) ? 1 : 0); else if (k.art === 'evo') { n.evo[k.von] = id; n.raenge[k.von] = Zauber.HOECHSTRANG; } else if (k.art === 'linse') n.linse[k.von] = k.id;
     return n;
   }
   // Für die Oberfläche: Werte des Zaubers vor und nach der Wahl. vorher ist null, wenn er noch schläft
@@ -97,12 +95,11 @@
   function waehlen(stand, i) {
     const S = stand.nacht, P = stand.profil;
     if (!S || S.phase !== 'karten' || !S.wahl[i]) return false;
-    const id = S.wahl[i], k = karteLesen(id), glut = S.aus === 'aufstieg' ? nachgluehen(S, id) : S.glueht;
+    const id = S.wahl[i], k = karteLesen(id);
     if (id === '*heilung') Funde.heilen(S, S.W.leben);
     else if (id === '*gold') S.gold += Funde.lohn(S, Funde.GOLD.gabe);
     else if (id === '*sog') Funde.heranziehen(S);
     else Object.assign(S, mitKarte(S, id));
-    S.glueht = glut;
     if (k.art === 'evo') {   // räumt auf, was die alte Gestalt noch im Feld hat
       S.wirkungen = S.wirkungen.filter(p => p.id !== k.von); S.takt[k.von] = 0.3; S.folge[k.von] = 0; amFenster(S).birgt = id; verwandelt(S);
       if (!P.entdeckt[id]) { P.entdeckt[id] = true; S.entdeckt.push(id); }
@@ -123,5 +120,5 @@
     return true;
   }
 
-  G.Karten = { GABEN, AUS, GLUEHT_BIS, karteLesen, wach, plaetze, platzFrei, beginnrang, grenze, form, zauberwerte, amFenster, staerkbar, weckbar, aufstiegLegen, truheLegenKarten, freieTruhe, fensterLegenKarten, weiter, mitKarte, vorschau, waehlen, andereKarten, mischen };
+  G.Karten = { GABEN, AUS, glueht, gluehende, karteLesen, wach, plaetze, platzFrei, beginnrang, grenze, form, zauberwerte, amFenster, staerkbar, weckbar, aufstiegLegen, truheLegenKarten, freieTruhe, fensterLegenKarten, weiter, mitKarte, vorschau, waehlen, andereKarten, mischen };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

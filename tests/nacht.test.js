@@ -51,19 +51,18 @@ test('Aufstieg: drei verschiedene Karten. Solange Platz ist, weckt mindestens ei
   setzen(s, { evo: { weihwasser: 'gral' }, raenge: { feuerball: 7, frostwelle: 5, kettenblitz: 8, weihwasser: 10 } }); for (let i = 0; i < 50; i++) assert.deepEqual(legen().filter(id => id[0] !== '*').sort(), ['feuerball', 'frostwelle'], 'eine Evolution hat keine Stufen');
 });
 
-test('Nachglühen: Von den liegen gelassenen Karten glüht eine, die mit der höchsten Stufe bis 4. Sie bringt später zwei Stufen', () => {
-  const s = stille(6, 'feuerball'), S = s.nacht, waehle = (wahl, id, aus = 'aufstieg') => { S.offen = S.truhen = 1; S.phase = 'karten'; S.aus = aus; S.wahl = wahl; assert.ok(N.waehlen(s, wahl.indexOf(id))); S.phase = 'lauf'; return S.glueht; };
-  const wach = r => setzen(s, { raenge: Object.assign({ feuerball: 3, frostwelle: 4, kettenblitz: 2, weihwasser: 5 }, r), glueht: '' }); assert.equal(S.glueht, '');
-  wach(); assert.equal(waehle(['feuerball', 'frostwelle', 'kettenblitz'], 'kettenblitz'), 'frostwelle'); assert.equal(S.raenge.kettenblitz, 3, 'was nicht glüht, bringt eine Stufe');
-  assert.equal(N.vorschau(s, 'frostwelle').rang, 6, 'die Karte zeigt es vorher'); assert.equal(waehle(['frostwelle', 'feuerball', 'weihwasser'], 'frostwelle'), 'feuerball', 'die nächste glüht'); assert.equal(S.raenge.frostwelle, 6);
-  wach({ frostwelle: 5 }); assert.equal(waehle(['weihwasser', 'frostwelle', 'kettenblitz'], 'weihwasser'), 'kettenblitz', 'ab Stufe 5 glüht nichts mehr'); assert.equal(waehle(['weihwasser', 'frostwelle'], 'frostwelle'), 'kettenblitz', 'es bleibt, bis etwas anderes glüht');
-  assert.equal(waehle(['kettenblitz', 'feuerball', 'weihwasser'], 'weihwasser'), 'feuerball', 'nur eine glüht'); assert.equal(waehle(['feuerball', 'weihwasser'], 'feuerball'), '', 'genommen erlischt sie'); assert.equal(S.raenge.feuerball, 5);
-  wach({ feuerball: 2 }); assert.equal(waehle(['kettenblitz', 'feuerball', 'weihwasser'], 'weihwasser'), 'kettenblitz', 'bei Gleichstand die obere'); assert.equal(waehle(['bannlinse:feuerball', 'glutlinse:frostwelle'], 'bannlinse:feuerball', 'truhe'), 'kettenblitz', 'Truhen ändern nichts');
-  // Schlafende Zauber glühen, wenn sonst nichts dafür da ist, und erwachen dann eine Stufe höher. Gaben glühen nie
-  setzen(s, { raenge: { feuerball: 5 }, glueht: '' }); assert.equal(waehle(['feuerball', 'frostwelle', 'sonnenuhr'], 'feuerball'), 'frostwelle'); waehle(['feuerball', 'frostwelle'], 'frostwelle'); assert.equal(S.raenge.frostwelle, 2);
-  setzen(s, { raenge: { feuerball: 7, frostwelle: 8, kettenblitz: 8, weihwasser: 8 }, glueht: '' }); assert.equal(waehle(['feuerball', '*gold', '*sog'], '*gold'), '');
-  // Neu mischen zählt nicht als Liegenlassen
-  wach({ weihwasser: 3 }); S.glueht = 'kettenblitz'; S.mischen = 2; S.offen = 1; N.aufstiegLegen(s); assert.ok(N.mischen(s)); assert.equal(S.glueht, 'kettenblitz');
+test('Nachglühen: Hebt eine Karte einen Zauber auf die letzte Stufe, glühen die anderen und bringen zwei Stufen', () => {
+  const s = stille(6, 'feuerball'), S = s.nacht, vor = Zb.REIF - 1, liegt = (wahl, aus = 'aufstieg') => { Object.assign(S, { offen: 1, truhen: 1, phase: 'karten', aus, wahl }); return N.gluehende(S).map(i => wahl[i]); }, nimm = id => { assert.ok(N.waehlen(s, S.wahl.indexOf(id))); S.phase = 'lauf'; return S.raenge[id]; };
+  const wach = r => setzen(s, { raenge: Object.assign({ feuerball: vor, frostwelle: 4, kettenblitz: 2, weihwasser: 6 }, r) });
+  wach(); assert.deepEqual(liegt(['frostwelle', 'kettenblitz', 'weihwasser']), [], 'ohne eine solche Karte glüht nichts'); assert.equal(N.vorschau(s, 'frostwelle').rang, 5);
+  assert.deepEqual(liegt(['frostwelle', 'feuerball', 'kettenblitz', 'weihwasser']), ['frostwelle', 'kettenblitz', 'weihwasser']); assert.equal(N.vorschau(s, 'frostwelle').rang, 6, 'die Karte zeigt es vorher'); assert.equal(N.vorschau(s, 'feuerball').rang, Zb.REIF);
+  assert.equal(nimm('kettenblitz'), 4); assert.equal(S.raenge.feuerball, vor, 'die andere wartet weiter'); liegt(['feuerball', 'weihwasser']); assert.equal(nimm('weihwasser'), Zb.REIF, 'nie weiter als bis zur letzten Stufe'); liegt(['feuerball', 'frostwelle']); assert.equal(nimm('feuerball'), Zb.REIF); assert.equal(S.raenge.frostwelle, 4, 'was liegen bleibt, ändert sich nicht');
+  assert.deepEqual(liegt(['frostwelle', 'kettenblitz']), [], 'danach ist es vorbei'); wach({ frostwelle: vor }); assert.deepEqual(liegt(['feuerball', 'frostwelle', 'kettenblitz']), ['kettenblitz'], 'wer selbst so weit ist, glüht nicht'); assert.deepEqual(liegt(['feuerball', '*gold', '*sog']), [], 'Gaben glühen nie'); assert.deepEqual(liegt(['bannlinse:feuerball', 'glutlinse:kettenblitz'], 'truhe'), [], 'Linsen auch nicht');
+  // Dann liegt alles da, was noch steigen kann, und solange ein Platz frei ist, ein schlafender Zauber. Er erwacht eine Stufe höher
+  const legen = () => { S.offen = 1; N.aufstiegLegen(s); return S.wahl.slice().sort(); }, alle = Object.keys(S.raenge).sort(); wach(); for (let i = 0; i < 60; i++) { const l = legen(); if (l.includes('feuerball')) assert.deepEqual(l, alle); else assert.equal(l.length, 3); }
+  wach({ frostwelle: vor }); S.raenge.kettenblitz = Zb.REIF; for (let i = 0; i < 20; i++) assert.deepEqual(legen(), ['feuerball', 'frostwelle', 'weihwasser']);
+  setzen(s, { raenge: { feuerball: vor, frostwelle: 3, weihwasser: 1 } }); let neue = 0; for (let i = 0; i < 60; i++) { const l = legen(); if (!l.includes('feuerball')) continue; neue++; assert.equal(l.length, 4); assert.ok(['feuerball', 'frostwelle', 'weihwasser'].every(id => l.includes(id))); } assert.ok(neue > 10);
+  liegt(['feuerball', 'sonnenuhr']); assert.equal(nimm('sonnenuhr'), 2);
 });
 
 test('Plätze: vier von Anfang an. Ab Level 2 öffnet der zweite Anführer einen fünften, ab Level 3 der dritte einen sechsten. Was dort erwacht, beginnt höher', () => {
@@ -373,9 +372,9 @@ test('Auswertung: Nächte aus der Zeit mit zwei Linsen bleiben lesbar', () => {
 });
 test('Protokoll: liest nur mit, stimmt mit der Nacht überein und kommt beim Auswerten unverändert an', () => {
   const spielen = mit => {
-    const s = Stand.neu(11); s.profil.talente = { schaden: 2, regen: 1 }; N.neu(s, 77, 'feuerball'); const P = mit && G.Protokoll.neu(s, 'abc', 'v1'), S = s.nacht;
+    const s = Stand.neu(11); s.profil.talente = { schaden: 2, regen: 1 }; N.neu(s, 77, 'feuerball'); s.nacht.raenge.feuerball = 6; N.werteNeu(s); const P = mit && G.Protokoll.neu(s, 'abc', 'v1'), S = s.nacht;
     for (let i = 0; i < 30 * 60 * 20 && S.phase !== 'ende'; i++) {
-      if (S.phase === 'karten') { if (S.mischen && i % 3 === 0) { const { wahl, aus, glueht } = S; N.mischen(s); if (P) G.Protokoll.karte(P, s, aus, wahl, -1, glueht); } const { wahl, aus, glueht } = S, n = i % wahl.length; assert.ok(N.waehlen(s, n)); if (P) G.Protokoll.karte(P, s, aus, wahl, n, glueht); continue; }
+      if (S.phase === 'karten') { if (S.mischen && i % 3 === 0) { const { wahl, aus } = S, glut = N.gluehende(S); N.mischen(s); if (P) G.Protokoll.karte(P, s, aus, wahl, -1, glut); } const { wahl, aus } = S, glut = N.gluehende(S), n = i % wahl.length; assert.ok(N.waehlen(s, n)); if (P) G.Protokoll.karte(P, s, aus, wahl, n, glut); continue; }
       const ev = N.schritt(s, G.KI.spieler.bewegung(S)); if (P) G.Protokoll.schritt(P, s, ev);
     }
     return { s, P };
@@ -385,8 +384,8 @@ test('Protokoll: liest nur mit, stimmt mit der Nacht überein und kommt beim Aus
   assert.equal(n.t, Math.round(S.zeit / 30)); assert.equal(n.besiegt, S.besiegt); assert.equal(n.h.length, summe, 'jeder Treffer'); assert.equal(n.z.length, Math.floor(S.zeit / 1800) + 1); assert.deepEqual(n.fps, [60, 41, 150]);
   assert.ok(n.k.filter(k => k[3] >= 0).length >= S.stufe - 1); assert.ok(n.k.every(k => k[3] === -1 || k[2][k[3]])); assert.ok(n.k.some(k => k[3] === -1)); assert.equal(n.aus, S.ergebnis.sieg ? 'sieg' : 'tot'); assert.ok(n.geht > 50 && n.geht <= 100);
   const { auspacken, bericht } = require('../werkzeuge/auswertung'), zlib = require('zlib'), text = 'x\nglutnacht-1:' + zlib.deflateRawSync(JSON.stringify([n])).toString('base64url') + '\n';
-  assert.deepEqual(auspacken(text + text), [JSON.parse(JSON.stringify(n))], 'doppelt gesendet zählt einmal'); assert.deepEqual(auspacken('glutnacht-0:' + Buffer.from(JSON.stringify([n])).toString('base64url')).length, 1); assert.deepEqual(auspacken('nichts da'), []); assert.match(bericht([n], true), /Nacht 1 .*Zauber:.*Nachglühen: lag bei \d+ von \d+ Aufstiegen dabei, \d+-mal genommen.*Karten:.*1 Nächte/s);
-  const glut = n.k.filter(k => k.length > 4); assert.ok(glut.length); assert.ok(glut.every(k => k[1] === 'a' && k[2][k[4]]), 'nennt die Karte, die nachglühte');
+  assert.deepEqual(auspacken(text + text), [JSON.parse(JSON.stringify(n))], 'doppelt gesendet zählt einmal'); assert.deepEqual(auspacken('glutnacht-0:' + Buffer.from(JSON.stringify([n])).toString('base64url')).length, 1); assert.deepEqual(auspacken('nichts da'), []); assert.match(bericht([n], true), /Nacht 1 .*Zauber:.*Nachglühen: lag bei \d+ von \d+ Aufstiegen dabei, \d+-mal genommen, sonst Stufe 8.*Karten:.*1 Nächte/s);
+  const glut = n.k.filter(k => k.length > 4); assert.ok(glut.length); assert.ok(glut.every(k => k[1] === 'a' && k.slice(4).every(i => k[2][i])), 'nennt die Karten, die glühten');
   // Ein laufendes Protokoll gilt nur für seine Nacht
   const t = Stand.neu(1); assert.equal(G.Protokoll.lesen(P, t), null); N.neu(t, 5, 'feuerball'); assert.equal(G.Protokoll.lesen(P, t), null, 'ist schon weiter als die Nacht'); const f = G.Protokoll.neu(t, 'x', 'v1'); assert.equal(G.Protokoll.lesen(f, t), f);
   for (const k of [null, 5, {}, { art: 2 }, Object.assign({}, f, { z: 3 })]) assert.equal(G.Protokoll.lesen(k, t), null);

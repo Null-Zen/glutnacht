@@ -22,8 +22,8 @@
       leben: 1, schon: 0, lang: 0, wiederkehr: false, segen: {},
       // Zauber: raenge nennt die wachen mit ihrem Rang, evo ihre Evolution, linse die Linse in ihnen. folge zählt ihre Einsätze, stelle: wohin der nächste geht, siehe wirken.js
       raenge: { [beginn]: 1 }, evo: {}, linse: {}, takt: {}, folge: {}, stelle: {}, ladung: {}, seelen: {}, violett: 0, panzer: 0, quellt: 0, wirkungen: [],
-      // Aufstieg: offen und truhen zählen Auswahlen, die noch ausstehen. aus: woher die Karten in wahl stammen. glueht: der Zauber, der gerade nachglüht, siehe karten.js
-      stufe: 1, erf: 0, offen: 0, truhen: 0, wahl: null, aus: '', glueht: '', mischen: 0, entdeckt: [],
+      // Aufstieg: offen und truhen zählen Auswahlen, die noch ausstehen. aus: woher die Karten in wahl stammen.
+      stufe: 1, erf: 0, offen: 0, truhen: 0, wahl: null, aus: '', mischen: 0, entdeckt: [],
       gegner: [], feind: [], funde: [], orte: [],
       regie: { naechste: 1, i: 0, phase: 0, los: '', schrein: 35, fenster: 0 }, endgegner: 0,   // phase: so viele sind überstanden, los: das zuletzt ausgeloste Ereignis
       besiegt: 0, anfuehrer: 0, waechter: 0, steine: 0, tat: Fortschritt.zaehler(), gold: 0, schadenNach: {}, erlitten: {}, letzter: '', W: null, ergebnis: null

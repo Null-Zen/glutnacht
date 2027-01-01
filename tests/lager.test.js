@@ -131,9 +131,9 @@ for (const groesse of [IPHONE, { width: 375, height: 667 }]) test(`Darstellung b
       for (const k of [0, 1]) { await alleKarten({ raenge: je(() => 10), evo: je(z => z.evolutionen[k]), linse: je(() => 'vergeltungslinse') }, teil.concat(linsen.filter(l => !l.startsWith('vergeltung'))), 'aufstieg'); await lesen(() => { const A = Glutnacht.App.A; A.fenster = 'pause'; A.unter = 'zauber'; Glutnacht.App.zeigen(); }); await pruefen('diese Nacht ' + k); }
     }
     // Beim Aufstieg steht es auch dort, dazu grün, was die Karte bringt, und die Linse, die darin steckt. Was noch schläft, hat beides nicht
-    await legen({ raenge: { feuerball: 3, geisterklinge: 7 }, linse: { geisterklinge: 'bannlinse' }, glueht: 'feuerball' }, ['feuerball', 'geisterklinge', 'frostwelle'], 'aufstieg');
+    await legen({ raenge: { feuerball: 3, geisterklinge: 7 }, linse: { geisterklinge: 'bannlinse' } }, ['feuerball', 'geisterklinge', 'frostwelle'], 'aufstieg');
     assert.deepEqual(await lesen(() => [...document.querySelectorAll('.karte')].map(k => [k.querySelectorAll('.stufen .an').length, k.querySelectorAll('.stufen .dazu').length, k.querySelector('.drin')?.getAttribute('aria-label') || ''])), [[3, 2, ''], [7, 1, 'mit Bannlinse'], [0, 0, '']]);
-    assert.deepEqual(await lesen(() => [...document.querySelectorAll('.karte em strong')].map(e => [e.textContent, getComputedStyle(e).color === getComputedStyle(document.querySelector('.kz strong')).color])), [['5', true], ['8', true]]);
+    assert.deepEqual(await lesen(() => [...document.querySelectorAll('.karte em strong')].map(e => [e.textContent, getComputedStyle(e).color === getComputedStyle(document.querySelector('.kz strong')).color])), [['5', true], ['8', true], ['2', true]], 'neben einer Karte auf Stufe 8 bringen die anderen zwei Stufen');
     // An der Truhe steht unter jedem Zauber, wie weit er ist: ein Kästchen je Stufe, nach der Evolution ein goldener Balken
     await legen({ raenge: { feuerball: 3, geisterklinge: 8, frostwelle: 10 }, evo: { frostwelle: 'scherbenfrost' } }, ['berstlinse:feuerball', 'bannlinse:geisterklinge', 'glutlinse:frostwelle'], 'truhe');
     assert.deepEqual(await lesen(() => [...document.querySelectorAll('.karte .fuer .stufen')].map(e => [e.querySelectorAll('.an').length, e.getAttribute('aria-label'), e.className])), [[3, 'Stufe 3', 'stufen'], [8, 'Stufe 8', 'stufen reif'], [8, 'Evolution', 'stufen evo']]);
@@ -149,14 +149,13 @@ for (const groesse of [IPHONE, { width: 375, height: 667 }]) test(`Darstellung b
   } finally { await s.ende(); }
 });
 
-test('Nachglühen: Das Symbol oben links glimmt, solange der Zauber nachglüht, und die Karte sagt es', async () => {
-  const st = G.Stand.neu(4), S = G.Nacht.neu(st, 9, 'feuerball'); Object.assign(S.raenge, { feuerball: 3, flutwelle: 2, sonnenrad: 4 }); S.glueht = 'flutwelle'; const s = await starten({ stand: G.Stand.schreiben(st) });
+test('Nachglühen: Führt eine Karte auf Stufe 8, glühen die anderen und sagen es, danach ist es vorbei', async () => {
+  const st = G.Stand.neu(4), S = G.Nacht.neu(st, 9, 'feuerball'); Object.assign(S.raenge, { feuerball: 7, flutwelle: 2, sonnenrad: 4, geisterklinge: 7 }); const s = await starten({ stand: G.Stand.schreiben(st) });
   try {
-    await s.tippen('[data-tat=fortsetzen]'); const glimmt = l => s.p.waitForFunction(l => [...document.querySelectorAll('#h-zauber span')].map(e => e.classList.contains('glueht') ? 1 : 0).join('') === l, l, { timeout: 5000 });
-    await glimmt('0100'); assert.equal(await s.lesen(() => getComputedStyle(document.querySelector('#h-zauber .glueht img')).borderRadius), '50%', 'rund, kein Kasten');
-    await s.p.evaluate(() => { const A = Glutnacht.App.A, n = A.stand.nacht; n.offen = 1; Glutnacht.Karten.aufstiegLegen(A.stand); n.wahl = ['feuerball', 'flutwelle', 'sonnenrad']; }); await s.p.waitForSelector('.karte.glueht');
-    assert.match(await s.p.textContent('.karte.glueht'), /Flutwelle.*Stufe 2 → 4.*Glüht nach: zwei Stufen auf einmal/s); assert.equal(await s.p.locator('.karte.glueht').count(), 1);
-    await s.p.waitForTimeout(700); await s.tippen('.karte.glueht'); await glimmt('0010'); assert.equal(await s.lesen(() => Glutnacht.App.A.stand.nacht.raenge.flutwelle), 4); assert.deepEqual(s.fehler, []);
+    await s.tippen('[data-tat=fortsetzen]'); await s.p.evaluate(() => { const A = Glutnacht.App.A; A.stand.nacht.offen = 1; Glutnacht.Karten.aufstiegLegen(A.stand); }); await s.p.waitForSelector('.karte.glueht');
+    const t = await s.p.locator('.karte').allTextContents(), glut = await s.p.locator('.karte.glueht').allTextContents(); assert.equal(t.length, 4, 'alle wachen Zauber liegen da'); assert.match(await s.p.textContent('.einleitung'), /^Evolution oder zwei Stufen/);
+    assert.equal(glut.length, 2); assert.ok(glut.every(x => /Glüht: zwei Stufen auf einmal/.test(x))); assert.ok(glut.some(x => /Flutwelle.*Stufe 2 → 4/s.test(x)) && glut.some(x => /Sonnenrad.*Stufe 4 → 6/s.test(x))); assert.equal(t.filter(x => /Stufe 7 → 8.*Bereit zur Evolution/s.test(x)).length, 2);
+    await s.p.waitForTimeout(700); await s.tippen('.karte.glueht:has-text("Flutwelle")'); assert.equal(await s.lesen(() => Glutnacht.App.A.stand.nacht.raenge.flutwelle), 4); assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });
 

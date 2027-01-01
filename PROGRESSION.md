@@ -67,7 +67,7 @@ Die Ziele stehen in `TATEN` in `src/regeln/fortschritt.js`. Die beiden letzten S
 
 | Woher | Was | Wofür | Bleibt es? |
 |---|---|---|---|
-| gewöhnliche Gegner | Glut | Aufstieg: neuer Zauber, eine Stufe oder zwei, wenn die Karte nachglüht | diese Nacht |
+| gewöhnliche Gegner | Glut | Aufstieg: neuer Zauber, eine Stufe oder zwei, wenn die Karte glüht | diese Nacht |
 | Anführer | Truhe | eine Linse | diese Nacht |
 | Wächter am Fenster | Fenster | eine Evolution | diese Nacht |
 | Taten | Scheiben am großen Fenster | neue Zauber, Linsen und Talente | für immer |
@@ -76,7 +76,7 @@ Die Ziele stehen in `TATEN` in `src/regeln/fortschritt.js`. Die beiden letzten S
 - Die Wächter an den Fenstern bleiben, wie sie sind (vom Nutzer: sie gefallen).
 - Für entdeckte Evolutionen gibt es kein Gold, sie zählen für eine Tat.
 - Vom ersten Anführer an kommt alle ein bis zweieinhalb Minuten etwas, auf das man sich freut oder vor dem man sich fürchtet.
-- **Jeder Aufstieg kostet 34 Glut mehr als der vorige**, der erste vier. Eine einzige Regel für die ganze Nacht. Bis zum Nachglühen waren es 24.
+- **Jeder Aufstieg kostet 24 Glut mehr als der vorige**, der erste vier. Eine einzige Regel für die ganze Nacht. Von Fassung 145 bis 159 waren es 34.
 - Schreine, Tränke und Sog liegen wie bisher am Weg.
 
 ### Eine Nacht in fünf Phasen
@@ -111,7 +111,7 @@ Der Takt dazu:
 **Drei Ereignisse, jedes verlangt etwas anderes:** Dem Schwarm weicht man aus. Aus der Einkreisung bricht man aus. Zum **Sarg** läuft man hin: Er steht irgendwo im Feld, und Fledermäuse strömen heraus, bis man
 ihn zerbricht. Darin liegt viel Glut. Hingehen oder abwarten ist die Entscheidung, und er kündigt den Vampir an.
 
-**Vier Plätze, vier Truhen, vier Fenster.** Wer bis zum Ende kommt, kann vier Zauber entwickelt haben, jeden mit einer Linse darin. Dafür braucht es rund 24 der 33 Aufstiege, wenn man das Nachglühen nutzt, sonst 31.
+**Vier Plätze, vier Truhen, vier Fenster.** Wer bis zum Ende kommt, kann vier Zauber entwickelt haben, jeden mit einer Linse darin. Dafür braucht es 31 der rund 36 Aufstiege, jedes genommene Nachglühen spart einen.
 
 ### Warum Evolutionen später kommen
 
@@ -126,18 +126,18 @@ und die Evolution begann auf Stufe 6 und musste bis 10 noch wachsen.
 - **Keine Zeitschranke** (vom Nutzer, 30.12.2026): Ein Fenster, das erst ab einer bestimmten Minute aufleuchtet, wäre schlechtes Spieldesign. Kommt die erste Evolution noch zu früh, braucht es einen anderen Weg.
 - **Beobachten:** Ob Evolutionen ohne die Linse als Bedingung zu früh oder zu oft kommen. Gemessen steht unten bei den Nächten vom 31.12.2026.
 
-### Nachglühen: Keine Wahl ist verloren
+### Nachglühen: Evolution jetzt oder zwei Stufen für einen anderen
 
-Freigegeben und gebaut am 31.12.2026. Der Einwand des Nutzers: Bei uns führt jede Entscheidung zu einer Evolution. In Vampire Survivors bremsen Karten, die zu keiner führen. Das bauen wir nicht nach, wir machen eine Stärke daraus.
+Der Einwand des Nutzers (31.12.2026): Bei uns führt jede Entscheidung zu einer Evolution. In Vampire Survivors bremsen Karten, die zu keiner führen. Das bauen wir nicht nach, wir machen eine Stärke daraus.
 
-- **Die Regel:** Von den Karten, die beim Aufstieg liegen bleiben, glüht die mit der höchsten Stufe nach. Nimmt man sie später, bringt sie zwei Stufen auf einmal. Es glüht immer nur eine: Glüht eine neue, erlischt die alte.
-- **Ab Stufe 5 glüht nichts mehr nach.** Die letzten Schritte zur Evolution zählen immer einzeln. Sonst wäre die glühende Karte fast immer die richtige.
-- **Der Preis:** Jeder Aufstieg kostet 34 statt 24 Glut mehr als der vorige, sonst würde alles leichter.
-- **Warum diese Fassung:** Gut 45 liefen durch ein Kartenmodell ohne Gegner, die besten durch ganze Nächte. In der einfachsten Fassung, in der alles Liegengelassene nachglüht, ist die glühende Karte im Modell in 96 % der Fälle die beste, hier in etwa der Hälfte.
-- **Gemessen im fertigen Spiel** (geübte Hand, alle zehn Taten, sechs Talente auf Rang 3, je 256 Nächte): Abwägen bringt in 29 % der Nächte zum Endgegner, „immer die glühende“ in 27 %, „immer die weiteste“ in 19 %, zufällig in 13 %. Die erste Evolution kommt beim Abwägen nach 6,5 Minuten, bei „immer die glühende“ nach 7,4. Vor dem Umbau kam die beste Spielweise auf 27 %, es ist also gleich schwer geblieben.
-- **Die ersten Nächte sind etwas leichter geworden** (geübte Hand, 96 Laufbahnen): Den Endgegner erreichen in Nacht 1 bis 4 jetzt 3, 10, 16 und 23 %, vorher 1, 7, 7 und 13 %. Mit 42 statt 34 Glut mehr je Aufstieg wäre es wie vorher (0, 4, 8, 11 %). Mit vollen Talenten sind alle vier Zauber in Minute 13 statt 16 reif. Entschieden wird das nach den nächsten gespielten Nächten.
-- **Noch offen:** Ein Weg, bei dem Abwägen klar gewinnt, fand sich nicht. Zwei gleich gute Wege, früh eine Evolution oder später mehrere, sind aber auch eine Wahl. Die Nachtberichte zeigen, wie oft der Nutzer die glühende nimmt.
-- **Vorbild:** In Puerto Rico sammelt jede Rolle, die keiner nimmt, eine Münze an.
+- **Erste Fassung (145 bis 159):** Die liegen gelassene Karte mit der höchsten Stufe glühte nach und brachte beim nächsten Mal zwei Stufen. Das kam bei gut der Hälfte aller Aufstiege vor und war selten eine Entscheidung. Ein Aufstieg kostete dafür 34 statt 24 Glut mehr als der vorige.
+- **Der Einwand des Nutzers (01.01.2027):** Es soll kommen, wenn es wichtig wird, also erst, wenn ein Zauber auf Stufe 8 steigen könnte. In seinen drei Nächten mit Fassung 147 gab es acht solche Momente mit Auswahl, siebenmal nahm er Stufe 8.
+- **Die Regel jetzt (160):** Liegt eine Karte da, die auf Stufe 8 führt, glühen die anderen Zauber und bringen sofort zwei Stufen. Alle wachen Zauber, die noch steigen können, liegen dann da. Wer selbst auf Stufe 7 steht, glüht nicht.
+- **Warum sofort:** Glüht die liegen gelassene Karte erst beim nächsten Mal, gibt es nichts abzuwägen. Man nimmt Stufe 8 und bekommt das Nachglühen geschenkt.
+- **Gemessen** (geübte Hand, alle zehn Taten, sechs Talente auf Rang 3, je gut 400 Nächte): Den Endgegner erreicht, wer fast immer Stufe 8 nimmt, in 13 % der Nächte, wer immer die zwei Stufen nimmt, in 17 %, und wer erst eine Evolution holt und dann die zwei Stufen nimmt, auch in 17 %. Der Unterschied liegt am Rand der Messgenauigkeit, kein Weg ist klar der beste. Mit der ersten Fassung waren es gut gespielt 18 %. Es glüht zwei- bis achtmal je Nacht, ab etwa Minute 5.
+- **In den ersten Nächten ohne Talente** (je 192 Nächte) lebt, wer erst eine Evolution holt und dann die zwei Stufen nimmt, im Mittel 8,3 Minuten, mit einem der beiden festen Wege 7,4. Mit der ersten Fassung waren es 8,8, sie hatte die ersten Nächte leichter gemacht. Wer immer die zwei Stufen nimmt, kommt nur auf 0,25 statt 0,55 Evolutionen.
+- **Ein stärkerer Wächter als Preis** (Idee des Nutzers, nicht gebaut): Er wächst ohnehin mit der Zeit, der erste hat in Minute 6 rund 5.000 Leben, in Minute 8 rund 12.200 und in Minute 10 rund 23.600. Mit einem Viertel mehr Leben je genommenem Nachglühen sank die Zahl der Evolutionen von 2,7 auf 1,9 je Nacht, der Endgegner kam gleich oft. Wieder ansprechen, falls die Berichte zeigen, dass der Nutzer immer die zwei Stufen nimmt.
+- **Beobachten:** Ein Zauber auf Stufe 6 springt glühend auch auf 8. Liegt er neben einem auf Stufe 7, ist er immer die bessere Karte.
 
 ### Am Anfang offen
 

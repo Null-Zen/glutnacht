@@ -137,10 +137,11 @@
   Fenster geben Evolutionen. Beim Aufstieg weckt mindestens eine Karte etwas Neues, solange ein Platz frei ist, und eine stärkt einen der
   beiden Zauber, die am weitesten sind. In einer Truhe liegen drei verschiedene Linsen. Unter dem Zauber auf der Karte zeigen dieselben Kästchen wie oben in der Nacht seine Stufe (vom Nutzer).
   Beim Aufstieg ebenso, was die Karte dazubringt, ist grün, auch die neue Stufe als Zahl, und rechts unten am Zauber sitzt klein die Linse, die darin steckt (vom Nutzer).
-- **Nachglühen (vom Nutzer, 31.12.2026)** (`nachgluehen` in `src/regeln/karten.js`): Von den Karten, die beim Aufstieg liegen bleiben, glüht die mit der höchsten Stufe nach, bei Gleichstand die obere. Nimmt man sie später, bringt sie zwei Stufen auf einmal, nie mehr.
-  - Es glüht immer nur eine. Glüht eine neue, erlischt die alte. Ab Stufe 5 (`GLUEHT_BIS`) glüht kein Zauber mehr nach, die letzten Schritte zur Evolution zählen einzeln. Neu mischen zählt nicht als Liegenlassen.
-  - **Wozu:** Bei uns führt jede Karte zu einer Evolution. Statt mit verschwendeten Karten zu bremsen wie Vampire Survivors, arbeitet die abgelehnte Karte für einen weiter, und jeder Aufstieg kostet dafür mehr.
-  - Die Karte trägt einen weichen warmen Schein ohne harte Kante und sagt „Glüht nach: zwei Stufen auf einmal“. Solange glimmt das Symbol des Zaubers oben links (vom Nutzer), ein schlafender Zauber hat dort noch keines. Das Glimmen steht still, das spart Rechenarbeit. Der Nachtbericht zählt mit, wie oft die glühende dabeilag und genommen wurde.
+- **Nachglühen (vom Nutzer, 31.12.2026, neu gefasst am 01.01.2027)** (`glueht` in `src/regeln/karten.js`): Liegt beim Aufstieg eine Karte da, die einen Zauber auf Stufe 8 hebt, glühen die anderen Zauber und bringen sofort zwei Stufen. Die Wahl lautet: jetzt eine Evolution oder zwei Stufen für einen anderen.
+  - Dann liegen alle wachen Zauber da, die noch steigen können, und ein schlafender, wenn ein Platz frei ist, damit nicht der Zufall entscheidet. Wer selbst auf Stufe 7 steht, glüht nicht, Gaben auch nicht. Mit der Wahl ist es vorbei, gespeichert wird dafür nichts.
+  - **Wozu:** Bei uns führt jede Karte zu einer Evolution. Das Nachglühen soll kommen, wenn es wichtig wird (vom Nutzer). Bis Fassung 159 glühte eine liegen gelassene Karte bis zum nächsten Mal nach, das war oft und selten eine Entscheidung.
+  - Der Wächter wird dafür nicht eigens stärker: Er wächst ohnehin mit der Zeit, wer wartet, zahlt also schon. Nimmt der Nutzer laut Berichten immer die zwei Stufen, wieder ansprechen.
+  - Die Karte trägt einen weichen warmen Schein ohne harte Kante und sagt „Glüht: zwei Stufen auf einmal“. Der Nachtbericht zählt mit, wie oft geglüht und was genommen wurde.
 - **Eine Nacht** dauert in jedem Level 20 Minuten (vom Nutzer), dann kommt der Endgegner (`src/regeln/regie.js`). Der ganze Plan mit seinen Gründen steht in `PROGRESSION.md`.
   - Fünf deutlich verschiedene Phasen (`PHASEN`) ab Minute 0, 2, 5, 9 und 14: Stille, Jagd, Gedränge, Dornen, letzte Stunde. Jede bringt genau eine neue Gegnerart und dauert länger als die vorige.
     Mit jeder Phase wird es kurz leerer, dann voller als zuvor (`DICHTE`). Eine Glocke und anderes Licht zeigen den Wechsel, kein Text, keine Pause.
@@ -155,7 +156,7 @@
     - Schwarm: ausweichen.
     - Einkreisung: ausbrechen. Ein dichter Kreis aus Gargoyles zieht sich langsam zu. Sie lassen sich als einzige Gegner nicht beiseiteschieben. Ist die Zauberin draußen oder der Kreis eng, löst er sich auf.
     - Sarg: hinlaufen. Fledermäuse strömen heraus, bis man ihn zerbricht. Darin liegt viel Glut. Er verschwindet nach 45 Sekunden von selbst.
-  - Der nächste Aufstieg kostet immer 34 Glut mehr als der vorige (`bedarf` in `src/regeln/funde.js`), bis zum Nachglühen waren es 24. Eine volle Nacht bringt rund 33 Aufstiege. Rund 24 braucht es, um vier Zauber zu wecken und auf Stufe 8 zu bringen, wenn man das Nachglühen nutzt, sonst 31.
+  - Der nächste Aufstieg kostet immer 24 Glut mehr als der vorige (`bedarf` in `src/regeln/funde.js`). Eine volle Nacht bringt rund 36 Aufstiege. 31 braucht es, um vier Zauber zu wecken und auf Stufe 8 zu bringen, jedes genommene Nachglühen spart einen.
   - Solange ein Wächter zerspringt und solange nach der Wahl einer Evolution die Rosette blüht, steht das Spiel still. Die Verwandlung wirft alle ringsum zurück und schützt die Zauberin kurz.
 - **Scheitern gehört dazu (vom Nutzer, 30.12.2026):** Den Endgegner eines neuen Levels erreicht auch ein geübter Spieler in den ersten Nächten nicht. Es ist kein Spiel für Gelegenheitsspieler, muss aber nicht extrem hart sein.
   - Richtwerte für Level 1 (vom Nutzer bestätigt, 30.12.2026), aus einer Recherche in ähnlichen Spielen (`PROGRESSION.md`): Die ersten Nächte enden nach 3 bis 8 Minuten. Den Endgegner erreicht man nach etwa zwei bis drei Spielstunden, besiegt ist er nach etwa drei bis fünf.
