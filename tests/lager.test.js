@@ -133,6 +133,7 @@ for (const groesse of [IPHONE, { width: 375, height: 667 }]) test(`Darstellung b
     // Beim Aufstieg steht es auch dort, dazu grün, was die Karte bringt, und die Linse, die darin steckt. Was noch schläft, hat beides nicht
     await legen({ raenge: { feuerball: 3, geisterklinge: 7 }, linse: { geisterklinge: 'bannlinse' }, glueht: 'feuerball' }, ['feuerball', 'geisterklinge', 'frostwelle'], 'aufstieg');
     assert.deepEqual(await lesen(() => [...document.querySelectorAll('.karte')].map(k => [k.querySelectorAll('.stufen .an').length, k.querySelectorAll('.stufen .dazu').length, k.querySelector('.drin')?.getAttribute('aria-label') || ''])), [[3, 2, ''], [7, 1, 'mit Bannlinse'], [0, 0, '']]);
+    assert.deepEqual(await lesen(() => [...document.querySelectorAll('.karte em strong')].map(e => [e.textContent, getComputedStyle(e).color === getComputedStyle(document.querySelector('.kz strong')).color])), [['5', true], ['8', true]]);
     // An der Truhe steht unter jedem Zauber, wie weit er ist: ein Kästchen je Stufe, nach der Evolution ein goldener Balken
     await legen({ raenge: { feuerball: 3, geisterklinge: 8, frostwelle: 10 }, evo: { frostwelle: 'scherbenfrost' } }, ['berstlinse:feuerball', 'bannlinse:geisterklinge', 'glutlinse:frostwelle'], 'truhe');
     assert.deepEqual(await lesen(() => [...document.querySelectorAll('.karte .fuer .stufen')].map(e => [e.querySelectorAll('.an').length, e.getAttribute('aria-label'), e.className])), [[3, 'Stufe 3', 'stufen'], [8, 'Stufe 8', 'stufen reif'], [8, 'Evolution', 'stufen evo']]);

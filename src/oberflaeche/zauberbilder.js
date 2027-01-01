@@ -361,9 +361,9 @@
 
     // ---------- Rollt oder streicht über den Boden ----------
     const BODEN = {
-      geysir(S, p, w, M, da) {   // die Säule schießt empor und fällt in sich zusammen
+      geysir(S, p, w, M, da) {   // die Säule schießt empor und fällt in sich zusammen. Sie bleibt niedrig, denn Schaden macht nur ihr Becken am Boden (vom Nutzer)
         if (!p.los || !da(p.x, p.y, 200)) return;
-        const q = grenze((p.t - Wi.SPALT) / 0.6), h = Math.sin(Math.PI * Math.min(1, 0.18 + q * 0.82)) * (0.75 + w.radius / 260), b = (0.55 + w.radius / 200) * (1 - q * 0.35), s = saeule();
+        const q = grenze((p.t - Wi.SPALT) / 0.6), h = Math.sin(Math.PI * Math.min(1, 0.18 + q * 0.82)) * w.radius / 135, b = w.radius / 74 * (1 - q * 0.2), s = saeule();
         cx.globalAlpha = 0.9 * (1 - q ** 4); stDreh(s, p.x, p.y - 125 * h, 0, b, h);
       },
       sichel(S, p, w, M, da) {

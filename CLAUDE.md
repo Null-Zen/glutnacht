@@ -125,7 +125,7 @@
 - **Drei Quellen, klar getrennt** (`src/regeln/karten.js`): Der Aufstieg weckt Zauber und hebt sie um eine Stufe. Truhen der Anführer geben Linsen.
   Fenster geben Evolutionen. Beim Aufstieg weckt mindestens eine Karte etwas Neues, solange ein Platz frei ist, und eine stärkt einen der
   beiden Zauber, die am weitesten sind. In einer Truhe liegen drei verschiedene Linsen. Unter dem Zauber auf der Karte zeigen dieselben Kästchen wie oben in der Nacht seine Stufe (vom Nutzer).
-  Beim Aufstieg ebenso, was die Karte dazubringt, ist grün, und rechts unten am Zauber sitzt klein die Linse, die darin steckt (vom Nutzer).
+  Beim Aufstieg ebenso, was die Karte dazubringt, ist grün, auch die neue Stufe als Zahl, und rechts unten am Zauber sitzt klein die Linse, die darin steckt (vom Nutzer).
 - **Nachglühen (vom Nutzer, 31.12.2026)** (`nachgluehen` in `src/regeln/karten.js`): Von den Karten, die beim Aufstieg liegen bleiben, glüht die mit der höchsten Stufe nach, bei Gleichstand die obere. Nimmt man sie später, bringt sie zwei Stufen auf einmal, nie mehr.
   - Es glüht immer nur eine. Glüht eine neue, erlischt die alte. Ab Stufe 5 (`GLUEHT_BIS`) glüht kein Zauber mehr nach, die letzten Schritte zur Evolution zählen einzeln. Neu mischen zählt nicht als Liegenlassen.
   - **Wozu:** Bei uns führt jede Karte zu einer Evolution. Statt mit verschwendeten Karten zu bremsen wie Vampire Survivors, arbeitet die abgelehnte Karte für einen weiter, und jeder Aufstieg kostet dafür mehr.
