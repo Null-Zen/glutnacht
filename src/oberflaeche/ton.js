@@ -115,7 +115,7 @@
     const t = ac.currentTime; if (t - (zuletzt[n] || -9) < TOENE[n][0]) return;
     zuletzt[n] = t; try { TOENE[n][1](e || {}); } catch (e) { /* Ton ist entbehrlich */ }
   }
-  const NACH = { platz: 'schrein', bruch: 'zerspringt', zusammen: 'flut', splittert: 'scherben', frostsprung: 'scherben', dornbruch: 'scherben', kette: 'blitz', sog: 'schrein', anfuehrer: 'ansage', waechter: 'ansage', wiederkehr: 'schrein', erloschen: 'sargweg', entkommen: 'glutstein' };
+  const NACH = { platz: 'schrein', bruch: 'zerspringt', zusammen: 'flut', splittert: 'scherben', frostsprung: 'scherben', dornbruch: 'scherben', kette: 'blitz', sog: 'schrein', anfuehrer: 'ansage', waechter: 'ansage', wiederkehr: 'schrein', entkommen: 'glutstein' };
   function ereignis(e) {
     if (e.a === 'ende') { if (!e.sieg) spielen('tot'); return; }   // beim Sieg erst, wenn der Endgegner zerspringt, siehe app.js
     spielen(NACH[e.a] || e.a, e);

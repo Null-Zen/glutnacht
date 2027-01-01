@@ -106,8 +106,8 @@
     // ---------- Bleiben rund um sie ----------
     frostwelle: {
       name: 'Frostwelle', element: 'eis', art: 'rund', text: 'Eine Welle aus Kälte läuft von dir aus. Alles in der Nähe erstarrt, und Dornen zerspringen.',
-      werte: zauber({ schaden: 40, takt: 3.6, anzahl: 1, radius: 110, starr: 0.6, langsam: 1 }, { radius: 26, takt: -0.2 }, { schaden: 14, radius: 26, takt: -0.2 }, { anzahl: 1 }, { schaden: 10, radius: 10, takt: -0.2 }, { schaden: 28 }, { takt: -0.4 }, { schaden: 28, starr: 0.2 }),
-      neu: (v, w) => [mehr(v, w, 'anzahl', n => `Jetzt laufen ${n} Wellen hintereinander.`)],
+      werte: zauber({ schaden: 40, takt: 3.6, anzahl: 1, radius: 110, starr: 0.5, langsam: 1 }, { radius: 26, takt: -0.2 }, { schaden: 14, radius: 26, takt: -0.2 }, { anzahl: 1 }, { schaden: 10, radius: 10, takt: -0.2 }, { schaden: 28 }, { takt: -0.4 }, { schaden: 28 }),
+      neu: (v, w) => [mehr(v, w, 'anzahl', n => `Jetzt laufen ${n} Wellen, immer im gleichen Abstand.`)],
       zeilen: w => [['Schaden', f0(w.schaden)], ['Wellen', w.anzahl], ['Umkreis', f0(w.radius)], ['Erstarrt', s(w.starr)], ['Alle', s(w.takt)]]
     },
     eispanzer: {
@@ -156,7 +156,7 @@
     // ---------- Eis ----------
     scherbenfrost: {
       name: 'Scherbenfrost', von: 'frostwelle', art: 'rund', text: 'Eine Welle vereist, wer dir nahe ist. Aus dem Eis brechen Scherben und vereisen die Nächsten, Sprung um Sprung durch die Menge.',
-      werte: evolution({ schaden: 230, takt: 1.8, anzahl: 3, radius: 165, starr: 0.8, langsam: 2, scherben: 90 }),
+      werte: evolution({ schaden: 365, takt: 3.2, anzahl: 3, radius: 205, starr: 1.5, langsam: 2, scherben: 90 }),
       zeilen: w => [['Schaden', f0(w.schaden)], ['Sprünge', w.anzahl], ['Umkreis', f0(w.radius)], ['Scherben fliegen', f0(w.scherben)], ['Erstarrt', s(w.starr)], ['Alle', s(w.takt)]]
     },
     eisbruch: {

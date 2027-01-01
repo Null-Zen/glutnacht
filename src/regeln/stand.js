@@ -115,7 +115,7 @@
     if (!S.orte.every(o => o.art === 'truhe' || (o.art === 'schrein' && kennt(N.SEGEN, o.segen)) || (o.art === 'fenster' && kennt(Zauber.ELEMENTE, o.element) && (o.birgt === '' || evo(o.birgt)) && ['nr', 'waechter'].every(k => Number.isFinite(o[k]))))) return null;
     if (!S.entdeckt.every(evo) || !alle(S.segen, (id, t) => kennt(N.SEGEN, id) && Number.isFinite(t))) return null;
     if (!['naechste', 'i', 'phase', 'schrein', 'fenster'].every(k => Number.isFinite(S.regie[k]) && Math.abs(S.regie[k]) < 1e5) || !(Number.isInteger(S.regie.phase) && S.regie.phase >= 0 && S.regie.phase <= N.PHASEN.length)) return null;
-    if (!S.gegner.every(e => (e.art !== 'sarg' && e.elite !== N.GLUEHEND.art) || (Number.isFinite(e.rest) && Number.isFinite(e.t)))) return null;
+    if (!S.gegner.every(e => e.art !== 'sarg' || (Number.isFinite(e.rest) && Number.isFinite(e.t)))) return null;
     const wache = S.regie.wache; if (wache !== undefined && !(Number.isFinite(wache) && wache >= 0 && wache <= S.zeit)) return null;
     const ring = S.regie.ring; if (ring !== undefined && !(objekt(ring) && ['x', 'y', 'r'].every(k => Number.isFinite(ring[k]) && klein(ring[k])))) return null;
     if (!S.gegner.every(e => e.ring === undefined || Number.isFinite(e.ring))) return null;

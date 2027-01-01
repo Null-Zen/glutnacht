@@ -62,8 +62,8 @@
   const FUEHREN = ['daemon', 'gargoyle', 'vampir'];   // wer Anführer sein kann
   const EIGENART = ['flink', 'dornig', 'eisig'];
   // Der glühende Anführer (vom Nutzer) ist ein Ereignis, vor dem man fliehen kann: Er ist weder schneller als sie noch bremst er sie. War er im Bild und ist
-  // ganz daraus verschwunden, ist sie sofort entkommen (vom Nutzer). Bleibt er in der Nähe, ist seine Glut nach dauer Sekunden erloschen und er vergeht. rand: so weit neben dem Bild ist er ganz fort. Besiegt bringt er statt einer Truhe zwei Stufen für einen Zauber, siehe beuteLegen in karten.js
-  const GLUEHEND = { art: 'gluehend', dauer: 45, rand: [45, 120] };
+  // ganz daraus verschwunden, ist sie sofort entkommen (vom Nutzer). Eine Frist hat er nicht (vom Nutzer): Er jagt sie, bis er fällt oder sie ihn abhängt. rand: so weit neben dem Bild ist er ganz fort. Besiegt bringt er statt einer Truhe zwei Stufen für einen Zauber, siehe beuteLegen in karten.js
+  const GLUEHEND = { art: 'gluehend', rand: [45, 120] };
   // innehalten: so lange bleiben sie nach ihrem Treffer stehen, damit die Zauberin entkommen kann. sprung: Tempo, dornen: Sekunden zwischen den Würfen der Dornigen
   const ANFUEHRER = { leben: 15, schaden: 1.7, tempo: 1.1, flink: 1.7, groesse: 1.6, innehalten: 1, sprung: 310, dornen: 5.2 };
   const WAECHTER = { leben: 1, schaden: 1, tempo: 1 }, ALLE = { menge: 1, nachschub: 1, leben: 1, schaden: 1, tempo: 1 };   // nur zum Umstellen
@@ -157,9 +157,8 @@
   function vergaengliche(S, ev) {
     const A = S.W.gegner.sarg;
     for (const e of S.gegner) if (e.elite === GLUEHEND.art && e.leben > 0) {
-      e.rest -= DT; e.gesehen = e.gesehen || F.sichtbar(S, e);
-      const fort = e.gesehen && (Math.abs(e.x - S.x) > SICHT_X + GLUEHEND.rand[0] || Math.abs(e.y - S.y) > SICHT_Y + GLUEHEND.rand[1]);
-      if (fort || e.rest <= 0) { e.weg = true; ev.push({ a: fort ? 'entkommen' : 'erloschen', x: e.x, y: e.y }); }
+      e.gesehen = e.gesehen || F.sichtbar(S, e);
+      if (e.gesehen && (Math.abs(e.x - S.x) > SICHT_X + GLUEHEND.rand[0] || Math.abs(e.y - S.y) > SICHT_Y + GLUEHEND.rand[1])) { e.weg = true; ev.push({ a: 'entkommen', x: e.x, y: e.y }); }
     }
     for (const e of S.gegner) if (e.art === 'sarg' && e.leben > 0) {
       e.rest -= DT; e.t += DT; if (e.rest <= 0) { e.weg = true; ev.push({ a: 'sargweg', x: e.x, y: e.y }); continue; }
@@ -210,7 +209,7 @@
       else if (was === 'anfuehrer' || was === GLUEHEND.art) {
         const [x, y] = rand(S), art = Z.waehle(S, m < 3 ? ['daemon'] : FUEHREN);
         const e = gegnerNeu(S, art, x, y, was === GLUEHEND.art ? was : Z.waehle(S, EIGENART)); if (!e) continue;
-        if (was === GLUEHEND.art) e.rest = GLUEHEND.dauer; ev.push({ a: 'anfuehrer', art, eigenart: e.elite });
+        ev.push({ a: 'anfuehrer', art, eigenart: e.elite });
       } else {
         S.gegner = S.gegner.slice(0, MENGE - 1);   // für ihn ist immer Platz
         S.endgegner = gegnerNeu(S, 'engel', S.x, S.y - SICHT_Y * 0.9).nr;

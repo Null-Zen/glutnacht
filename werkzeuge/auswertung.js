@@ -31,7 +31,7 @@ function tatenverlauf(l) {
   const m = l.filter(mitTaten); if (!m.length) return [];
   return ['', `Taten in den Nächten ${m.map(n => n.nr).join(', ')}:`].concat(Fo.SCHEIBEN.map(id => { const n = m.find(n => n.neu.includes(id)), T = Fo.TATEN[id]; return `  ${Fo.name(id).padEnd(13)} ${T.text(T.ziel)} ${n ? `Gelungen in Nacht ${n.nr}` : (m[0].offen[id] || 0) >= T.ziel ? 'Schon vorher gelungen' : 'Noch offen'}. Je Nacht: ${m.map(n => wert(id, n.tat[id] || 0)).join(', ')}`; }));
 }
-const min = s => Math.floor(s / 60) + ':' + String(Math.round(s) % 60).padStart(2, '0');
+const min = s => Math.floor(Math.round(s) / 60) + ':' + String(Math.round(s) % 60).padStart(2, '0');
 const anteile = o => { const g = Object.values(o).reduce((a, b) => a + b, 0) || 1; return Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${Math.round(v / g * 100)}%`).join(', '); };
 // Schaden je Sekunde, seit der Zauber wach ist
 function jeSekunde(n) {

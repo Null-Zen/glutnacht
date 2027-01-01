@@ -72,6 +72,12 @@
     const lage = Object.keys(S.segen).length + (k ? 'e' : ''); if (lage !== hudLage) { L.frei(Math.max(...[...$('anzeige').querySelectorAll('#h-zauber, .rechts button, #h-gegner, #h-segen')].map(e => e.getBoundingClientRect().bottom)) - $('spiel').getBoundingClientRect().top, !hudLage); hudLage = lage; }
   }
 
+  // Nach der Glut eines Anführers: welcher Zauber gestiegen ist (vom Nutzer). Das Spiel sagt es an, und oben leuchtet sein Zeichen auf
+  function gestiegen(S, id) {
+    ansagen(`${G.Zauber.ZAUBER[id].name} steigt auf Stufe ${S.raenge[id]}`); anzeige();
+    const e = $('h-zauber').children[Object.keys(S.raenge).indexOf(id)]; if (e) e.classList.add('steigt');
+  }
+
   // ---------- Nacht ----------
   function nachtBeginnen(beginn) {
     const P = A.stand.profil;
@@ -178,7 +184,6 @@
     if (e.a === 'ansage') ansagen(e.text); else if (e.a === 'tat') tatZeigen(e.id);
     else if (e.a === 'anfuehrer' && e.eigenart === N.GLUEHEND.art) ansagen(`Ein glühender Anführer: Besieg ihn für ${N.gluehbar(S).length ? 'zwei Stufen' : 'volle Heilung'} oder häng ihn ab!`, 'gefahr');
     else if (e.a === 'entkommen') ansagen('Du bist ihm entkommen');
-    else if (e.a === 'erloschen') ansagen('Seine Glut ist erloschen');
     else if (e.a === 'anfuehrer') ansagen(`Ein ${{ flink: 'flinker', dornig: 'dorniger', eisig: 'eisiger' }[e.eigenart]} Anführer naht`, 'gefahr');
     else if (e.a === 'endgegner') ansagen('Der Himmel reißt auf', 'gross');
     else if (e.a === 'waechter') ansagen('Der Wächter erwacht', 'gefahr');
@@ -286,6 +291,7 @@
         const e = A.fund = { a: 'entwickelt', element: neu.element, dauer: BLUETE, rest: BLUETE };
         ansagen(neu.name, 'gross'); if (N.plaetze(S) > plaetze) danach = NEUERPLATZ; L.ereignis(e, S, A.stand.optionen); stickAus(); A.fenster = null; zeigen();
       } else if (S.phase === 'karten') auswaehlen(); else { A.fenster = null; letzte = performance.now(); zeigen(); }
+      if (aus === 'beute') gestiegen(S, id);
       speichern();
     },
     mischen() { const S = A.stand.nacht || {}, { wahl, aus } = S, glut = N.gluehende(S); if (N.mischen(A.stand)) { if (A.protokoll) Pr.karte(A.protokoll, A.stand, aus, wahl, -1, glut); T.spielen('schrein'); oeffnen('karten'); speichern(); } },

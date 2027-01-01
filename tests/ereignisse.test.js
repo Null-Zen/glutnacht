@@ -70,9 +70,8 @@ test('Der glühende Anführer: Die Ansage nennt beide Wege, besiegt liegen glüh
   try {
     await tippen('[data-tat=fortsetzen]'); await lesen(() => { const N = Glutnacht.Nacht, S = Glutnacht.App.A.stand.nacht; S.schon = 1e4; S.zeit = 8 * 1800 - 5; S.regie.i = N.REGIE.findIndex(r => r[1] === 'gluehend'); }); await ansage('glühender Anführer: Besieg ihn für zwei Stufen oder häng ihn ab!');
     await lesen(() => { Glutnacht.App.A.stand.nacht.gegner.find(e => e.elite === 'gluehend').leben = -1; }); await p.waitForSelector('.karte.glueht'); assert.match(await p.textContent('.tafel h2'), /Glut des Anführers/); assert.equal(await p.locator('.karte').count(), 2); assert.equal(await p.locator('.karte.glueht').count(), 2); assert.equal(await p.locator('[data-tat=mischen]').count(), 0);
-    await p.waitForTimeout(700); await tippen('.karte:has-text("Sonnenrad")'); assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht.raenge.sonnenrad), 7);
-    await lesen(() => { const N = Glutnacht.Nacht, S = Glutnacht.App.A.stand.nacht; N.gegnerNeu(S, 'daemon', S.x + 200, S.y, 'gluehend').rest = 0.1; }); await ansage('Seine Glut ist erloschen');
-    await lesen(() => { const N = Glutnacht.Nacht, S = Glutnacht.App.A.stand.nacht; Object.assign(N.gegnerNeu(S, 'daemon', S.x + N.SICHT_X + 60, S.y, 'gluehend'), { rest: 45, gesehen: true }); }); await ansage('Du bist ihm entkommen'); assert.deepEqual(s.fehler, []);
+    await p.waitForTimeout(700); await tippen('.karte:has-text("Sonnenrad")'); assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht.raenge.sonnenrad), 7); assert.equal(await p.textContent('#ansage'), 'Sonnenrad steigt auf Stufe 7'); assert.equal(await lesen(() => [...document.querySelectorAll('#h-zauber span')].findIndex(e => e.classList.contains('steigt'))), 0, 'sein Zeichen oben leuchtet auf');
+    await lesen(() => { const N = Glutnacht.Nacht, S = Glutnacht.App.A.stand.nacht; Object.assign(N.gegnerNeu(S, 'daemon', S.x + N.SICHT_X + 60, S.y, 'gluehend'), { gesehen: true }); }); await ansage('Du bist ihm entkommen'); assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });
 

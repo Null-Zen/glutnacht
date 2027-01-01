@@ -48,7 +48,7 @@
       else if (e.a === 'glut') { P.rot[2] += e.n; if (e.rot) { P.rot[0]++; P.rot[1] += e.n; if (e.rot === 3) P.rot[4]++; } }
       else if (e.a === 'tod' && e.elite) dazu(P, 'e', [sek(S), 'besiegt', e.art]);
       else if (e.a === 'anfuehrer' || e.a === 'waechter') dazu(P, 'e', [sek(S), e.a, e.art + ' ' + e.eigenart]);
-      else if (['endgegner', 'truhe', 'sog', 'wiederkehr', 'sargweg', 'erloschen', 'entkommen', 'rekord'].includes(e.a)) dazu(P, 'e', [sek(S), e.a]);
+      else if (['endgegner', 'truhe', 'sog', 'wiederkehr', 'sargweg', 'entkommen', 'rekord'].includes(e.a)) dazu(P, 'e', [sek(S), e.a]);
       else if (e.a === 'gezuendet') dazu(P, 'e', [sek(S), 'gezündet', e.id]);
       else if (e.a === 'tat') dazu(P, 'e', [sek(S), 'tat', e.id]);
       else if (e.a === 'ansage' && e.was) dazu(P, 'e', [sek(S), e.was]);

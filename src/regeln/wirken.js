@@ -156,8 +156,7 @@
     },
     // ---------- Eis ----------
     frostwelle(S, w, id, ev) {
-      for (let i = 0; i < w.anzahl; i++) dazu(S, 'welle', id, { r: 0, warte: i * 0.35, mit: true });
-      ev.push({ a: 'welle' });
+      for (let i = 0; i < w.anzahl; i++) dazu(S, 'welle', id, { r: 0, warte: i * w.takt / w.anzahl, mit: true });   // gleichmäßig über den Cooldown verteilt (vom Nutzer), dicht hintereinander sah man nur eine
     },
     scherbenfrost(S, w, id, ev) { dazu(S, 'kettenfrost', id, { r: 0, sprung: 0, uhr: 0, eis: [], alt: [], seit: 9 }); ev.push({ a: 'welle' }); },
     eispanzer(S, w, id, ev) {
@@ -356,7 +355,7 @@
     },
     // ---------- Eis ----------
     welle(S, p, w, ev) {   // trifft jeden in ihrem Kreis einmal, auch wer ihr entgegenläuft und so zwischen zwei Schritten durch ihren Rand schlüpft. Dornen darin zerspringen
-      if (!p.marke) zeichnen(S, p);
+      if (!p.marke) { zeichnen(S, p); ev.push({ a: 'welle' }); }
       p.r += WELLE * DT;
       if (p.r >= w.radius) { p.r = w.radius; p.rest = 0; if (w.bruch) { const n = Math.max(0.2, Math.min(0.6, w.starr - p.r / WELLE - 0.07)); dazu(S, 'bruch', p.id, { x: p.x, y: p.y, r: p.r, rest: n, dauer: n }); } } else p.rest = 1;   // das Eis birst, bevor die Ersten auftauen
       dornen(S, d => laenge(d.x - p.x, d.y - p.y) < p.r + DORN, ev);
@@ -542,6 +541,7 @@
     const w = S.W.zauber[id], da = S.wirkungen.filter(p => p.id === id && !p.klein && p.rest > GLEICH), wolken = da.filter(p => p.art === 'wolke'), wartet = da.filter(p => p.art === 'flasche' && p.warte > 0).length;
     if (da.some(p => p.art === 'rad') || (wolken.length && vorher.anzahl >= w.anzahl)) return;
     for (const p of wolken) p.rest = GLEICH;
+    S.wirkungen = S.wirkungen.filter(p => !(p.id === id && p.art === 'welle' && !p.klein && p.warte > 0));   // die neuen Wellen zählen ab jetzt ihren eigenen Abstand
     if (wartet) { S.wirkungen = S.wirkungen.filter(p => !(p.id === id && p.art === 'flasche' && p.warte > 0)); S.stelle[id] = ((S.stelle[id] - wartet * PLATZ) % 360 + 360) % 360; }
     S.takt[id] = Math.min(S.takt[id] == null ? GLEICH : S.takt[id], GLEICH);
   }

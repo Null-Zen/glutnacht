@@ -194,7 +194,7 @@
     flutwelle: { text: 'rollt er als kleine Woge los.', los(S, w, id, x, y, a, d) { mini(S, 'flut', id, x, y, d, { vx: Math.cos(a) * 235, vy: Math.sin(a) * 235, traf: [] }); } },
     sonnenuhr: { text: 'vergeht er in drei kleinen Sonnen.', los(S, w, id, x, y, a, d, e) { for (const k of [-1, 0, 1]) mini(S, 'sonne', id, x, y, 0.8 * d, G.Wirken.sonne(a + k * 0.5, k + 1, w, e)); } },
     mondsichel: { text: 'wirft er eine kleine Sichel, die zu dir zurückkehrt.', los(S, w, id, x, y, a) { mini(S, 'sichel', id, x, y, 3, { vx: Math.cos(a) * 340, vy: Math.sin(a) * 340, t: 0.4, zurueck: false, traf: [] }); } },
-    frostwelle: { text: 'löst er eine kleine Frostwelle aus.', los(S, w, id, x, y, a, d, e, ev) { mini(S, 'welle', id, x, y, 1, { r: 0 }); ev.push({ a: 'welle' }); } },
+    frostwelle: { text: 'löst er eine kleine Frostwelle aus.', los(S, w, id, x, y, a, d, e, ev) { mini(S, 'welle', id, x, y, 1, { r: 0 }); } },
     eispanzer: { text: 'zerspringt er in Splitter.', los(S, w, id, x, y) { G.Wirken.splittern(S, id, x, y, 6, { rest: 0.4, durch: 2, klein: true }); } },
     gewitterwolke: { text: 'wird er zu einer kleinen Wolke.', los(S, w, id, x, y, a, d) { mini(S, 'wolke', id, x, y, 1.6 * d); } },
     sonnenrad: { text: 'wird er zu einem kleinen Sonnenrad.', los(S, w, id, x, y, a, d) { mini(S, 'rad', id, x, y, d, { w: a, sinn: 1 }); } }

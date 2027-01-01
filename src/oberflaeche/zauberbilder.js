@@ -158,6 +158,19 @@
     // Scherbenfrost: So birst das Eis um einen Gegner, ein Kranz aus Scherben
     const eisstern = () => vorrat('eisstern', 212, 212, x => { const raute = (a, r0, r1, b, f) => { const c = Math.cos(a), n = Math.sin(a), m = r0 + (r1 - r0) * 0.36; for (const [k, i] of [[1, 0], [-1, 1]]) { vieleck(x, [[c * r0, n * r0], [c * m - n * b * k, n * m + c * b * k], [c * r1, n * r1]]); x.fillStyle = f[i]; x.fill(); x.strokeStyle = BLEI; x.lineWidth = 2.4; x.lineJoin = 'round'; x.stroke(); } };
       for (let i = 0; i < 9; i++) raute(i / 9 * VOLL, 44, 98, 11, ['#d9f7ff', '#4fb8f0']); for (let i = 0; i < 9; i++) raute((i + 0.5) / 9 * VOLL, 24, 62, 9, ['#ffffff', '#8fe4ff']); });
+    // Die Welle des Scherbenfrosts: ein hoher Kristall aus drei Flächen. Seine Spitze liegt 62 neben der Mitte des Bildes, sie zeigt den Rand der Welle
+    const eiszacke = n => vorrat('eiszacke' + n, 132, 52, x => {
+      const [hell, mitte, dunkel] = [['#ffffff', '#8fe4ff', '#2c8bd0'], ['#d9f7ff', '#4fb8f0', '#2377bd'], ['#f2fdff', '#a9e8ff', '#4fb8f0']][n]; x.translate(62, 0); x.lineJoin = 'round'; x.strokeStyle = BLEI; x.lineWidth = 4.5;
+      for (const [f, p] of [[dunkel, [[0, 0], [-46, 19], [-124, 0], [-60, 4]]], [mitte, [[0, 0], [-60, 4], [-124, 0], [-58, -6]]], [hell, [[0, 0], [-58, -6], [-124, 0], [-46, -19]]]]) { vieleck(x, p); x.fillStyle = f; x.fill(); x.stroke(); }
+    });
+    // Ein Kranz aus Kristallen wächst mit der Welle, steht, solange das Eis hält, und zerspringt mit ihm. bruch: 0 heil bis 1 zersprungen. Sie wachsen erst außerhalb der Hüllen des Eispanzers und reichen nie hinein
+    function eiskranz(x, y, r, dreh, bruch) {
+      const n = 22, lang = Math.min(1, Math.max(0, r - 47) / 97); if (!lang) return;
+      for (const [um, k, tief, art] of [[0.5, 0.62, 0.9, 1], [0, 1, 1, 0]]) for (let i = 0; i < n; i++) {
+        const a = (i + um) / n * VOLL + dreh, s = lang * k * (0.5 + 0.14 * ((i * 7) % 3)) * (1 - 0.5 * bruch), R = r * tief - 62 * s - bruch * 26 * ((i * 5) % 3) / 2; cx.globalAlpha = 1 - bruch * bruch;
+        stDreh(eiszacke(art), x + Math.cos(a) * R, y + Math.sin(a) * R, a + bruch * 0.7 * ((i % 2) * 2 - 1), s, s);
+      }
+    }
     const eisblume = () => vorrat('eisblume', 216, 216, x => { x.globalAlpha = 0.85; blaetter(x, 44, 98, 12, ['#8fe4ff', '#4fb8f0'], 0, 0.62); blaetter(x, 18, 74, 12, ['#d9f7ff', '#a9e8ff'], 0.262, 0.5); scheiben(x, 2, 22, 6, ['#ffffff', '#d9f7ff'], 0, 2.4); });
     // Eisfläche aus Schollen, die gleich zerspringt
     const schollen = () => vorrat('schollen', 212, 212, x => { let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (const [r0, r1, n] of [[66, 98, 13], [34, 66, 9], [0, 34, 5]]) for (let i = 0; i < n; i++) { const a = i / n * VOLL + r0, b = a + VOLL / n, m = (a + b) / 2 + (r() - 0.5) * 0.2, p = (q, w) => [Math.cos(w) * q, Math.sin(w) * q]; vieleck(x, [p(r0 + r() * 8, a), p(r1, a), p(r1 * 1.02, m), p(r1, b), p(r0 + r() * 8, b)]); x.fillStyle = ['#8fe4ff', '#d9f7ff', '#4fb8f0', '#6cc9f5'][Math.floor(r() * 4)]; x.globalAlpha = 0.72; x.fill(); x.globalAlpha = 1; x.strokeStyle = BLEI; x.lineWidth = 3; x.stroke(); } });
@@ -274,8 +287,9 @@
         const n = 22, k = 1.5 * (0.5 + 0.5 * q); for (let i = 0; i < n; i++) { const a = i / n * VOLL + p.x; cx.globalAlpha = 0.95 - 0.35 * q; stDreh(B.scherbe, p.x + Math.cos(a) * r * 0.94, p.y + Math.sin(a) * r * 0.94, a, k, k); }
       },
       kettenfrost(S, p, w, M, da) {   // Scherbenfrost: erst die Welle, die zündet, danach birst das Eis dort, wo die Vereisten stehen
-        if (!p.gezuendet) { const r = Math.max(6, p.r - Wi.WELLE * N.DT * (1 - M.a)), q = r / w.radius; cx.globalAlpha = 1 - q * q * 0.6; kreis(p.x, p.y, r * 0.96, EIS, 26, 0.8 + 0.5 * q, p.x); return; }
+        if (!p.gezuendet || !p.sprung) { if (da(p.x, p.y, w.radius)) eiskranz(p.x, p.y, p.gezuendet ? p.r : Math.max(6, p.r - Wi.WELLE * N.DT * (1 - M.a)), p.x, 0); return; }
         const q = Math.max(0, p.seit - N.DT * (1 - M.a)) / Wi.EIS.nachbild; if (q < 1) for (const [nr, x, y] of p.alt) if (da(x, y, 70)) flach(eisstern(), x, y, 54 * (0.4 + 0.6 * (1 - (1 - q) ** 3)), nr, 1 - q ** 3);
+        if (q < 1 && p.sprung === 1 && da(p.x, p.y, w.radius)) eiskranz(p.x, p.y, p.r, p.x, q);
       },
       bruch(S, p, w, M, da) {   // das Eis spannt sich, bevor es birst
         if (!da(p.x, p.y, p.r)) return;

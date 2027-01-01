@@ -311,7 +311,6 @@
       case 'tod': if (e.waechter || e.art === 'engel') { gefallen = e; return; } if (e.art === 'sarg') { splitterring(e.x, e.y, 120, GOLD, 0.5, 22); splittern(e.x, e.y, FARBEN.sarg, 34, 260, 10); beben = Math.max(beben, 7); return; } if (e.verbrannt) Zauberbild.verbrennen(e); splittern(e.x, e.y, FARBEN[e.art], e.elite ? 26 : 6, e.elite ? 220 : 130, e.elite ? 9 : 6); if (e.elite) beben = Math.max(beben, 5); if (e.art === 'engel') beben = 14; return;
       case 'phase': licht.stoss = 1; return;
       case 'sarg': splittern(e.x, e.y + 30, ['#3a4560', '#5a6186', '#2e374e'], 20, 170, 8); beben = Math.max(beben, 6); return;
-      case 'erloschen': splittern(e.x, e.y, ['#4a3a38', '#6b4a3c', '#ff7a1c'], 22, 120, 8); return;
       case 'sargweg': splittern(e.x, e.y + 40, ['#3a4560', '#5a6186', '#2e374e'], 14, 110, 7); return;
       case 'ende': {
         abgang = { t: 0, sieg: e.sieg, r: 0, weg: new Set() }; schmerz = e.sieg ? 0 : 1; if (!e.sieg) return;
@@ -434,8 +433,7 @@
       const { ARTEN, ANFUEHRER } = G.Regie, gross = e.r / (ARTEN[e.art].r * (e.elite ? ANFUEHRER.groesse : 1)), hoehe = s.h * gross;   // zum Testen lässt sich die Größe umstellen, dann wächst das Bild mit
       const fuss = Math.max(e.r + 3, hoehe * 0.44);   // so weit reicht die Figur unter ihre Mitte, der Trefferkreis sitzt im Körper
       cx.globalAlpha = 0.5; cx.drawImage(B.schatten.c, x - e.r * 1.4, y + fuss - e.r * 0.65, e.r * 2.8, e.r * 1.1); cx.globalAlpha = 1;
-      // Der Schein des glühenden Anführers wird kleiner, je weniger Zeit ihm bleibt. So sieht man, wie lange er noch jagt
-      if (e.elite) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = glut ? 1 : 0.5; const m = glut ? B.jagdschein : { eisig: B.eisschein, dornig: B.lila }[e.elite] || B.goldschein; const R = glut ? (50 + 110 * e.rest / G.Regie.GLUEHEND.dauer) * (1 + 0.05 * Math.sin(uhr * 5)) : e.elite === 'eisig' ? 138 : 62; cx.drawImage(m.c, x - R, y - R, 2 * R, 2 * R); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
+      if (e.elite) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = glut ? 1 : 0.5; const m = glut ? B.jagdschein : { eisig: B.eisschein, dornig: B.lila }[e.elite] || B.goldschein; const R = glut ? 160 * (1 + 0.05 * Math.sin(uhr * 5)) : e.elite === 'eisig' ? 138 : 62; cx.drawImage(m.c, x - R, y - R, 2 * R, 2 * R); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
       if (e.art === 'engel' && e.z === 1) {
         cx.save(); cx.translate(x, y); cx.rotate(e.w); cx.globalAlpha = 0.18 + 0.3 * Math.min(1, e.t); cx.fillStyle = '#ff3b30'; cx.fillRect(0, -30, 350 * S.W.gegner.engel.sturm / G.Regie.ARTEN.engel.sturm, 60); cx.restore(); cx.globalAlpha = 1;
       }

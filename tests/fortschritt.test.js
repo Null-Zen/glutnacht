@@ -112,25 +112,25 @@ test('Ereignisse: in jeder Phase ab der zweiten eines, in Minute 12,5 ausgelost.
   assert.deepEqual([...da].sort(), R.EREIGNISSE.slice().sort());
 });
 
-test('Der glühende Anführer: Er kommt in Minute 8, ist langsamer als die Zauberin, bremst sie nicht und vergeht in ihrer Nähe nach 45 Sekunden ohne Beute', () => {
+test('Der glühende Anführer: Er kommt in Minute 8, ist langsamer als die Zauberin, bremst sie nicht und jagt ohne Frist, solange sie in seiner Nähe bleibt', () => {
   const arten = new Set();
   for (let seed = 1; seed <= 16; seed++) {
     const s = allesOffen(seed), S = N.neu(s, seed); let kam = null; lauf(s, 7.99, 8.01, (S, ev) => { kam = ev.find(e => e.a === 'anfuehrer') || kam; }); const e = S.gegner.find(e => e.elite); arten.add(e.art); assert.deepEqual([kam.eigenart, e.elite], ['gluehend', 'gluehend']); assert.ok(e.v < N.LAUF * 0.85, 'man kann ihm davonlaufen');
     const soll = N.gegnerNeu(S, e.art, 0, 0, 'eisig'); assert.ok(Math.abs(e.voll / soll.voll - 1) < 0.02, 'so zäh wie jeder Anführer');
     if (seed > 2) continue;
-    S.gegner = [e]; Object.assign(S.regie, { naechste: 1e9, schrein: 1e9 }); let t = 0, weg = false; while (!weg && t < 1800) { S.leben = S.W.leben; weg = N.schritt(s, still).some(x => x.a === 'erloschen'); t++; assert.equal(S.lang, 0); }
-    assert.ok(Math.abs(t / 30 - R.GLUEHEND.dauer) < 1); assert.deepEqual([S.gegner.length, S.phase, S.anfuehrer, S.orte.length], [0, 'lauf', 0, 0]);
+    S.gegner = [e]; Object.assign(S.regie, { naechste: 1e9, schrein: 1e9 }); for (let t = 0; t < 2700; t++) { S.leben = S.W.leben; N.schritt(s, still); assert.equal(S.lang, 0); }
+    assert.ok(S.gegner.includes(e), 'nach anderthalb Minuten ist er noch da'); assert.deepEqual([S.phase, S.anfuehrer, S.orte.length], ['lauf', 0, 0]);
   }
   assert.deepEqual([...arten].sort(), R.FUEHREN.slice().sort());
 });
 
 test('Die Flucht vor ihm zählt sofort, wenn er aus dem Bild verschwunden ist, aber erst, nachdem er darin war', () => {
   for (const art of R.FUEHREN) for (const [x, y] of [[1, 0], [0, 1], [0, -1]]) {
-    const s = allesOffen(2), S = N.neu(s, 2); Object.assign(S.regie, { i: 99, naechste: 1e9, schrein: 1e9 }); S.W.zauber = {}; S.stufe = 900; const e = N.gegnerNeu(S, art, S.x - x * 150, S.y - y * 150, 'gluehend'); e.rest = 45; let t = 0, ende = '';
-    while (!ende && t < 1800) { S.leben = S.W.leben; const da = Math.abs(e.x - S.x) < N.BREITE / 2 && Math.abs(e.y - S.y) < N.SICHT_Y; for (const k of N.schritt(s, { x, y })) if (['erloschen', 'entkommen'].includes(k.a)) { ende = k.a; assert.ok(!da, 'solange man ihn sieht, jagt er'); } t++; }
+    const s = allesOffen(2), S = N.neu(s, 2); Object.assign(S.regie, { i: 99, naechste: 1e9, schrein: 1e9 }); S.W.zauber = {}; S.stufe = 900; const e = N.gegnerNeu(S, art, S.x - x * 150, S.y - y * 150, 'gluehend'); let t = 0, ende = '';
+    while (!ende && t < 1800) { S.leben = S.W.leben; const da = Math.abs(e.x - S.x) < N.BREITE / 2 && Math.abs(e.y - S.y) < N.SICHT_Y; for (const k of N.schritt(s, { x, y })) if (k.a === 'entkommen') { ende = k.a; assert.ok(!da, 'solange man ihn sieht, jagt er'); } t++; }
     assert.equal(ende, 'entkommen', `${art} ${x} ${y}`); assert.ok(t / 30 < (x ? 10 : 25), art + ' nach ' + t / 30); assert.deepEqual([S.gegner.length, S.beute, S.anfuehrer], [0, 0, 0]);
   }
-  const s = allesOffen(2), S = N.neu(s, 2); Object.assign(S.regie, { i: 99, naechste: 1e9, schrein: 1e9 }); S.W.zauber = {}; N.gegnerNeu(S, 'daemon', S.x + N.SICHT_X + 60, S.y, 'gluehend').rest = 45; N.schritt(s, still); assert.equal(S.gegner.length, 1, 'er ist noch unterwegs ins Bild');
+  const s = allesOffen(2), S = N.neu(s, 2); Object.assign(S.regie, { i: 99, naechste: 1e9, schrein: 1e9 }); S.W.zauber = {}; N.gegnerNeu(S, 'daemon', S.x + N.SICHT_X + 60, S.y, 'gluehend'); N.schritt(s, still); assert.equal(S.gegner.length, 1, 'er ist noch unterwegs ins Bild');
 });
 
 test('Seine Beute: zwei Stufen für einen wachen Zauber bis Stufe 5, noch vor dem Aufstieg und ohne Neumischen. Gibt es keinen, heilt sie ganz', () => {

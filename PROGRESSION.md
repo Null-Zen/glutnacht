@@ -145,14 +145,14 @@ Der Einwand des Nutzers (31.12.2026): Bei uns führt jede Entscheidung zu einer 
 
 Der Nutzer wollte an zweiter Stelle noch eine solche Entscheidung (01.01.2027). Vorgeschlagen war eine glühende Karte in der Truhe, neben den Linsen. Besser ist seine Idee: ein Ereignis, vor dem man fliehen kann.
 
-- **Die Regel:** In Minute 8 kommt ein Anführer, der glüht. Besiegt bringt er einem wachen Zauber bis Stufe 5 zwei Stufen, welchem, wählt man. Gibt es keinen, heilt er ganz. Sobald er ganz aus dem Bild verschwunden ist, ist man ihm entkommen (vom Nutzer). Bleibt er in der Nähe, ist seine Glut nach 45 Sekunden erloschen und er vergeht.
+- **Die Regel:** In Minute 8 kommt ein Anführer, der glüht. Besiegt bringt er einem wachen Zauber bis Stufe 5 zwei Stufen, welchem, wählt man. Gibt es keinen, heilt er ganz. Sobald er ganz aus dem Bild verschwunden ist, ist man ihm entkommen (vom Nutzer). Bis Fassung 164 erlosch seine Glut nach 45 Sekunden. Seit Fassung 165 hat er keine Frist mehr (vom Nutzer): Man sah ihn vergehen und wusste nicht, ob man ihn besiegt hatte. Nach der Wahl sagt das Spiel an, welcher Zauber gestiegen ist.
 - **Warum so:** Man zahlt mit Gefahr und nicht mit einer Linse, die Linsenwahl bleibt für sich. Entschieden wird mit den Füßen. Er trägt keine der drei Eigenarten: Einem flinken Vampir könnte man nicht davonlaufen, ein eisiger bremst.
-- **Gemessen** (geübte Hand, je 160 Nächte mit sechs Talenten auf Rang 3, in Klammern je 320 erste Nächte ohne Talente):
+- **Gemessen, noch mit der Frist** (geübte Hand, je 160 Nächte mit sechs Talenten auf Rang 3, in Klammern je 320 erste Nächte ohne Talente):
   - Wer in seiner Nähe bleibt, besiegt ihn in 81 % (76 %) der Fälle, nach rund 20 Sekunden.
   - In den 45 Sekunden ab seinem Auftritt fällt, wer kämpft, in 12 % (27 %), wer flieht, in 5 % (24 %). Ohne ihn wären es 4 % (15 %).
   - Auf der Flucht kommt fast aller Schaden von der Menge, nicht von ihm. Als nur die 45 Sekunden zählten, lohnte sich die Flucht kaum: 10 % statt 12 %. Die Regel des Nutzers mit dem Bildrand hat das gelöst, außer in den ersten Nächten.
   - In die ersten Nächte kommt er selten: Minute 8 erreicht man dort in gut 40 % der Fälle. Wie lange die Nächte dauern und wie oft man den Endgegner erreicht, ändert sich nicht messbar.
-- **Beobachten:** Wie oft der Nutzer kämpft, flieht oder dabei fällt. Der Nachtbericht nennt es unter „Glühender Anführer“. Stellschrauben sind sein Leben und die 45 Sekunden.
+- **Beobachten:** Wie oft der Nutzer kämpft, flieht oder dabei fällt. Der Nachtbericht nennt es unter „Glühender Anführer“. Stellschraube ist sein Leben.
 
 ### Am Anfang offen
 
@@ -361,6 +361,10 @@ Gemessen mit den Taten, am 30.12.2026. Mit den Scherben davor waren es fast dies
 - **Der Hinweis des Nutzers hat einen Fehler aufgedeckt:** In der ersten Abstimmung gewann die fehlerfreie Hand schon jede vierte erste Nacht und wurde danach kaum besser. Seitdem sind die Gegner härter. Auch die Talente wurden stärker, das ist seit dem 01.01.2027 zurückgenommen.
 - **Der Endkampf** ist eine eigene Hürde: Mit üblicher Ausrüstung gewinnt ihn die gewohnte Hand in 11 von 30 Fällen, die geübte in 18 von 32. Ein Sieg dauert rund 40 Sekunden.
 - **Die Frostwelle war ein Ausreißer:** Mit Talenten hielt sie Gegner fast ohne Pause fest. Sie kommt jetzt seltener und trifft dafür härter. Vorn liegt nun die Flutwelle, der Feuerball hinten.
+- **Gleichmäßige Wellen (vom Nutzer, 01.01.2027, Fassung 165):** Die Wellen der Frostwelle kamen 0,35 Sekunden nacheinander, dann war über zwei Sekunden Pause. Jetzt verteilen sie sich gleichmäßig über den Cooldown. Der Schaden bleibt gleich, der Schutz wird besser.
+  In je 260 Nächten mit der Frostwelle als Startzauber hielt sie im Schnitt 10,2 statt 9,1 Minuten durch, vier andere Startzauber liegen bei 8 bis 9,5.
+  Darum erstarren Gegner 0,5 statt 0,6 Sekunden, und Stufe 8 verlängert es nicht mehr. In 100 Nächten damit waren es weiter 10,2 Minuten: Geschützt wird durch den gleichmäßigen Abstand, nicht durch die Dauer. **Beobachten**, ob sie zu sicher wird.
+  Der Scherbenfrost schlägt alle 3,2 statt 1,8 Sekunden zu, dafür mit 365 statt 230, der Schaden je Sekunde ist gleich.
 
 **Ersetzen Talente das Können?** Vor dem Umbau gemessen: Mit allen 18 Talenten gewann man fast von allein, mit den sechs aus Level 1 nicht. Das spricht für wenige Talente, die man dafür spürt.
 
