@@ -64,7 +64,7 @@
     },
     weihwasser: {
       name: 'Weihwasser', element: 'wasser', art: 'bahn', text: 'Fläschchen zerbrechen in einer Spirale wie bei einer Muschel, erst weit draußen, dann immer näher. Wer hineinläuft, verätzt sich.',
-      werte: zauber({ schaden: 18, takt: 1.4, anzahl: 1, radius: 80, dauer: 3.6, weihe: 1.5, kreis: 200 }, { dauer: 1 }, { radius: 20 }, { anzahl: 1 }, { anzahl: 1 }, { schaden: 3 }, { radius: 12 }, { anzahl: 1 }),
+      werte: zauber({ schaden: 22, takt: 1.4, anzahl: 1, radius: 80, dauer: 2.6, weihe: 1.5, kreis: 200 }, { takt: -0.2 }, { radius: 20, takt: -0.1 }, { anzahl: 1 }, { anzahl: 1 }, { schaden: 4 }, { radius: 10 }, { anzahl: 1 }),
       zeilen: w => [[je('becken'), f0(w.schaden)], ['Fläschchen', w.anzahl], ['Umkreis', 'bis ' + f0(w.radius)], ['Bleibt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     geisterklinge: {

@@ -175,6 +175,9 @@ test('Weihwasser: fällt in einer Muschel, acht Würfe im Uhrzeigersinn, jeder n
     // Mit den Stufen schließt sich die Muschel: am Anfang Lücken zwischen den äußeren, auf Stufe 8 überlappen sich alle Nachbarn
     const luecke = k => Math.hypot(l[k][0] - l[k + 1][0], l[k][1] - l[k + 1][1]) - l[k][2] - l[k + 1][2]; if (rang < 3) assert.ok(luecke(0) > 0, was); if (rang === 8) for (let k = 0; k < 7; k++) assert.ok(luecke(k) < 0, was);
   }
+  // Von einzelnen Würfen zum geschlossenen Bild (vom Nutzer): So viele Becken liegen zugleich, acht sind eine ganze Muschel. Zwischen zwei Würfen vergeht dabei nie mehr Zeit als auf der Stufe davor
+  const W = [1, 2, 3, 4, 5, 6, 7, 8].map(r => Zb.ZAUBER.weihwasser.werte(r)), zugleich = W.map(w => w.anzahl * w.dauer / w.takt), pause = W.map(w => w.takt / w.anzahl);
+  assert.ok(zugleich.slice(0, 3).every(n => n < 3) && zugleich[3] < 6 && zugleich[6] < 8 && zugleich[7] > 8, String(zugleich)); for (let i = 1; i < 8; i++) assert.ok(pause[i] <= pause[i - 1], 'Stufe ' + (i + 1)); assert.ok(pause[1] < pause[0] && pause[2] < pause[1]);
   // Sie fällt auch neben eine laufende Zauberin in derselben Form, und die Becken sind so groß wie ihr Platz
   const u = feld('weihwasser', { rang: 8, gegner: [[90, 0]] }), U = u.nacht, v = werte(u), alt = new Set(); for (let i = 0, k = 0; i < 200; i++) { N.schritt(u, { x: 1, y: 0 }); for (const p of U.wirkungen) if (p.art === 'flasche' && p.warte <= 0 && !alt.has(p)) { alt.add(p); if (k++ === 0) assert.ok(Math.abs(Math.hypot(p.zx - U.x, p.zy - U.y) - v.kreis) < 12); } }
   assert.ok(new Set(U.wirkungen.filter(p => p.art === 'becken').map(p => p.gross.toFixed(3))).size >= 6);
