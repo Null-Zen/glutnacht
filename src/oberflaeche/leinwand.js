@@ -11,7 +11,7 @@
   };
   // Je Element: Farbe der Schadenszahlen, Schein der Fenster, Farben der Splitter
   const ZAHLFARBE = { feuer: '#ffb35c', eis: '#a9e8ff', blitz: '#d8c9ff', wasser: '#7df0d6', licht: '#ffe97a', klinge: '#e8eefb', vergeltung: '#ff86ba' };
-  const { truhe, schrein, engel, sarg, ...FENSTERLICHT } = G.Grafik.RANDFARBE;   // Farben der Fenster je Element
+  const { truhe, schrein, engel, sarg, schlaf, ...FENSTERLICHT } = G.Grafik.RANDFARBE;   // Farben der Fenster je Element
   const EIS = ['#d9f7ff', '#8fe4ff', '#4fb8f0'], FEUER = ['#ffe08a', '#ff9a2b', '#e8480f', '#ffc53d'], GOLD = ['#ffcf45', '#ffe08a', '#c9762f'], ROT = ['#ff8fa0', '#ff2f4f', '#fff0d8'];
   const SPLITTER = { feuer: FEUER, eis: EIS, blitz: ['#fff6c9', '#b9a0ff', '#8f7bff'], wasser: ['#d9fff6', '#7df0d6', '#1fae94'], licht: ['#fffbe0', '#ffe97a', '#f0a92c'], klinge: ['#f4f8ff', '#a9bbdc', '#ffcf45'], gabe: GOLD };
   const fensterart = o => o.birgt ? G.Zauber.FORMEN[o.birgt].element : o.element;
@@ -113,13 +113,15 @@
     for (const [n, k] of [['ball', 1], ['flamme', 0.8], ['walze', 1], ['scherbe', 1], ['wolke', 1], ['flasche', 0.9], ['becken', 1], ['flut', 1], ['tsunami', 1], ['schwert', 1], ['sturm1', 1], ['sturm2', 1.5], ['sturm3', 1.8], ['sichel', 1], ['geist', 1.1], ['vogel', 1.02], ['zapfen', 1]]) nimm(n, backen(Gr.wirkung(n), Gr.WIRKUNG[n][0] * k, Gr.WIRKUNG[n][1] * k));
     for (const o in Gr.ORTE) { const g = o === 'truhe' || o === 'schrein' ? 1.35 : 0.9; nimm(o, backen(Gr.ort(o), (Gr.ORTE[o][0] + 8) * g, (Gr.ORTE[o][1] + 8) * g, o === 'truhe' ? '#ffcf45' : o === 'schrein' ? '#7de0ff' : null)); }
     for (const f in FENSTERLICHT) for (const g of [0, 1]) nimm('fenster_' + f + g, backen(Gr.ruinenfenster(f, g), Gr.RUINE[0] * 1.7, Gr.RUINE[1] * 1.7, FENSTERLICHT[f], g ? 16 : 9));
-    for (const f of ['truhe', 'schrein', 'engel', 'sarg']) nimm('rand_' + f, backen(Gr.randzeichen(f), 44, 44)); for (const f in FENSTERLICHT) nimm('rand_' + f, backen(Gr.randzeichen('fenster', FENSTERLICHT[f]), 48, 48));
+    for (const f of ['truhe', 'schrein', 'engel', 'sarg']) nimm('rand_' + f, backen(Gr.randzeichen(f), 44, 44)); nimm('rubin', backen(Gr.rubin(), 16, 16)); for (const l of G.Linsen.LISTE) nimm('linse_' + l, backen(Gr.medaillon(l), 42, 42));
+    for (const f in FENSTERLICHT) nimm('rand_' + f, backen(Gr.randzeichen('fenster', FENSTERLICHT[f]), 48, 48));
     await Promise.all(auf);
     const grosse = (n, u, treffer = '#ffffff') => { T[n] = u; T[n + '_w'] = toenen(u, treffer, 0.6); T[n + '_e'] = toenen(u, '#8fe4ff', 0.45); T[n + '_k'] = toenen(u, '#5fb8ff', 0.2); };   // Anführer und Wächter in allen Zuständen
     for (const a in Gr.FIGUREN) {
       T[a + '_w'] = toenen(T[a], '#ffffff', 0.7); T[a + '_e'] = toenen(T[a], '#8fe4ff', 0.55); T[a + '_k'] = toenen(T[a], '#5fb8ff', 0.22);
       const gross = T[a + '!']; if (!gross) continue;
       if (G.Regie.FUEHREN.includes(a)) grosse(a + '!!', umranden(durchgluehen(gross), '#ffa53c', 3), '#ffb04a');   // der glühende
+      if (G.Regie.FUEHREN.includes(a)) T[a + '!_s'] = toenen(umranden(gross, '#8fa6e8', 2.2), '#0a1030', 0.62);   // der schlafende
       grosse(a + '!', umranden(gross, '#ffcf45', 2.2));
     }
     T.boden = boden(); T.licht = schein('#ff9a3a', 230); T.glutschein = schein('#ff7a1c', 60); T.jagdschein = schein('#ff6a1a', 120); T.goldschein = schein('#ffb52e', 90);
@@ -401,7 +403,7 @@
     const mitte = { x: X, y: Y, a };
     Zauberbild.jetzt(cx, B, uhr); Zauberbild.malen(Zauberbild.GRUND, S, mitte, da); Zauberbild.malen(Zauberbild.UNTEN, S, mitte, da);
     // Fenster, Glut und Münzen liegen unter allen Figuren, ebenso der Schein von Truhen, Schreinen und Sammelsteinen. Die Dinge selbst malt schaetze()
-    const muenzen = [], seltene = [], schaetzeDa = S.orte.filter(o => o.art !== 'fenster' && da(o.x, o.y, 130) && !(fall && o.x === fall.x && o.y === fall.y));   // die Truhe des Wächters erst, wenn er zersprungen ist
+    const muenzen = [], seltene = [], schaetzeDa = S.orte.filter(o => o.art !== 'fenster' && o.art !== 'schlaf' && da(o.x, o.y, 130) && !(fall && o.x === fall.x && o.y === fall.y));   // die Truhe des Wächters erst, wenn er zersprungen ist
     for (const o of S.orte) if (o.art === 'fenster' && da(o.x, o.y, 330)) {   // glimmt zerbrochen und strahlt, wenn es wieder ganz ist
       const f = fensterart(o), ganz = o.ganz && !(fall && fall.t < FALL.ganz && o.x === fall.fx && o.y === fall.fy), R = ganz ? 320 : 180 + 16 * Math.sin(uhr * (o.waechter ? 7 : 2)), l = B[Zauberbild.SCHEIN[f]] || B.goldschein;
       cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = ganz ? 0.9 : 0.55; cx.drawImage(l.c, o.x - R, o.y - 80 - R, 2 * R, 2 * R); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; st(B['fenster_' + f + (ganz ? 1 : 0)], o.x, o.y - 80);
@@ -413,6 +415,7 @@
     for (const f of seltene) if (f.rot) leuchten(B.rot, ip(f, 'x'), ip(f, 'y'), 34 + 14 * f.groesse, 0.55 + 0.25 * Math.sin(uhr * 4 + f.n));
 
     Zauberbild.malen(Zauberbild.BODEN, S, mitte, da);
+    for (const o of S.orte) if (o.art === 'schlaf' && da(o.x, o.y, 120)) schlafend(o);
     effekte(true, dt);
 
     // Figuren von hinten nach vorn: erst die Menge, darüber Truhen, Schreine, Tränke, Sog und Sammelsteine, damit man sie im Gedränge findet,
@@ -510,7 +513,19 @@
     }
     const b = 46; cx.fillStyle = BLEI; cx.fillRect(x - b / 2 - 2, fuss - 3, b + 4, 10); cx.fillStyle = '#ff3b57'; cx.fillRect(x - b / 2, fuss - 1, b * Math.max(0, S.leben / S.W.leben), 6);
   }
-  // Pfeile am Rand zeigen auf schlafende Fenster, Schreine und den Endgegner, von allen Truhen aber nur auf die nächste
+  // Was ein schlafender Anführer bewacht und wie stark er ist: seine Linsen, darunter ein bis drei Rubine. So steht es über ihm und am Rand des Bildes
+  function beschriftung(o, x, y) {
+    o.linsen.forEach((l, i) => st(B['linse_' + l], x + (i - (o.linsen.length - 1) / 2) * 32, y));
+    for (let i = 0; i <= o.stark; i++) st(B.rubin, x + (i - o.stark / 2) * 15, y + 23);
+  }
+  // Er sitzt dunkel da und atmet langsam. Der Kreis zeigt, ab wo er erwacht
+  function schlafend(o) {
+    const s = B[o.wer + '!_s'], atem = Math.sin(uhr * 1.5 + o.x), R = 96, fuss = o.y + s.h * 0.44;
+    cx.globalAlpha = 0.5; cx.drawImage(B.schatten.c, o.x - 46, fuss - 20, 92, 36); cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.4 + 0.1 * atem; cx.drawImage(B.eisschein.c, o.x - R, o.y - R, 2 * R, 2 * R); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
+    cx.beginPath(); cx.arc(o.x, o.y, G.Regie.SCHLAF.weck, 0, 6.2832); cx.setLineDash([10, 12]); cx.strokeStyle = '#ff5a7255'; cx.lineWidth = 2.5; cx.stroke(); cx.setLineDash([]);
+    stDreh(s, o.x, fuss - s.h / 2 * (0.94 + 0.025 * atem), 0, 1.02, 0.94 + 0.025 * atem); beschriftung(o, o.x, fuss - s.h - 36 + 2 * atem);
+  }
+  // Pfeile am Rand zeigen auf schlafende Anführer, schlafende Fenster, Schreine und den Endgegner, von allen Truhen aber nur auf die nächste
   function gezeigt(S) {
     const weit = o => (o.x - S.x) ** 2 + (o.y - S.y) ** 2, truhe = S.orte.filter(o => o.art === 'truhe').sort((a, b) => weit(a) - weit(b))[0];
     return S.orte.filter(o => !o.ganz && !o.waechter && (o.art !== 'truhe' || o === truhe));
@@ -526,23 +541,24 @@
   }
   function zeiger(S, X, Y, ho) {
     randOben += (randZiel - randOben) * 0.15;
-    const ziele = gezeigt(S).map(o => o.art === 'fenster' ? [o.x, o.y - 60, fensterart(o)] : [o.x, o.y, o.art]);
+    const ziele = gezeigt(S).map(o => o.art === 'fenster' ? [o.x, o.y - 60, fensterart(o)] : [o.x, o.y, o.art, o]);
     const e = S.endgegner && S.gegner.find(g => g.nr === S.endgegner); if (e) ziele.push([e.x, e.y, 'engel']);
     for (const e of S.gegner) if (e.art === 'sarg') ziele.push([e.x, e.y, 'sarg']);
     zeichen = [];
-    for (const [x, y, art] of ziele) {
+    for (const [x, y, art, o] of ziele) {
       const platz = randplatz((x - X) * zoom + breit / 2, (y - Y + ho) * zoom); if (!platz) continue;
       const [zx, zy, w] = platz, s = B['rand_' + art]; zeichen.push([zx, zy]); const spitze = (d, a) => [zx + Math.cos(w + a) * d, zy + Math.sin(w + a) * d];
       vieleck(cx, [spitze(PFEIL, 0), spitze(27, 0.36), spitze(27, -0.36)]); cx.fillStyle = G.Grafik.RANDFARBE[art]; cx.fill(); cx.strokeStyle = BLEI; cx.lineWidth = 2; cx.stroke();
-      cx.drawImage(s.c, zx - s.w / 2, zy - s.h / 2, s.w, s.h);
+      if (art === 'schlaf') beschriftung(o, grenze2(zx, o.linsen.length > 1 ? 52 : 36, breit), zy - 6); else cx.drawImage(s.c, zx - s.w / 2, zy - s.h / 2, s.w, s.h);
     }
   }
+  const grenze2 = (x, r, b) => Math.max(r, Math.min(b - r, x));   // zwei Linsen nebeneinander ragen sonst aus dem Bild
   // Der freie Teil des Bildes, in den ein ferner roter Stein springt, von der Zauberin aus in Welteinheiten: ohne Anzeige oben, Rand und Leiste unten. Zeichen am Rand und der Finger sind zu meiden
-  // hand: so viele Evolutionen liegen unten rechts bereit
+  // hand: so viele Evolutionen liegen unten rechts bereit. ruf: unten links hängt die Glocke
   const RAND = 12, LEISTE = 34;
-  function freiraum(hand = 0) {
+  function freiraum(hand = 0, ruf = false) {
     const mx = breit / 2, my = hoch * MITTE, um = (x, y, r) => ({ x: (x - mx) / zoom, y: (y - my) / zoom, r: r / zoom }), oben = randZiel - PFEIL - 6;
-    return { l: (RAND - mx) / zoom, r: (mx - RAND) / zoom, o: (oben + RAND - my) / zoom, u: (hoch - LEISTE - RAND - my) / zoom, meiden: zeichen.map(z => um(z[0], z[1], 34)).concat(stick.an ? [um(stick.kx, stick.ky, 44)] : [], Array.from({ length: hand }, (_, i) => um(breit - 50, hoch - 92 - 78 * i, 46))) };
+    return { l: (RAND - mx) / zoom, r: (mx - RAND) / zoom, o: (oben + RAND - my) / zoom, u: (hoch - LEISTE - RAND - my) / zoom, meiden: zeichen.map(z => um(z[0], z[1], 34)).concat(stick.an ? [um(stick.kx, stick.ky, 44)] : [], ruf ? [um(50, hoch - 92, 46)] : [], Array.from({ length: hand }, (_, i) => um(breit - 50, hoch - 92 - 78 * i, 46))) };
   }
   const leeren = () => { zeichen = []; licht.stoss = 0; licht.nacht = null; fx = []; scherben = []; beben = 0; schmerz = 0; abgang = fall = gefallen = null; };
 

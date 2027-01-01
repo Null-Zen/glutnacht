@@ -1,15 +1,24 @@
 # Progression – Fahrplan
 
-Stand 01.01.2027. Level 1 ist gebaut (ab Fassung 1.0.118), Level 2 und 3 sind nur grob geplant. Mit „Alles offen“ unter „Mehr“ lässt sich weiter alles testen.
-Im Mittelpunkt steht Level 1: was es dort gibt, **wie** man es sich verdient und wie eine Nacht abläuft.
+Stand 01.01.2027. Level 1 ist gebaut (ab Fassung 1.0.118), Level 2 und 3 ebenso (ab Fassung 1.0.166). Diese beiden hat noch kein Mensch gespielt. Mit „Alles offen“ unter „Mehr“ lässt sich alles sofort testen.
+Erst kommt Level 1: was es dort gibt, **wie** man es sich verdient und wie eine Nacht abläuft. Danach Level 2 und 3.
 
 ## Kurz
 
 - **Drei Level:** Zwielicht, Mitternacht, Schwarznacht. Jedes bringt eine eigene neue Mechanik, nicht nur härtere Gegner. Ein Level ist eine Nacht, die man mehrmals spielt.
+- **Das Fenster wächst mit den Leveln, jedes stellt eine neue Frage** (vom Nutzer, 01.01.2027), siehe die Tabelle unten.
 - **Der Inhalt richtet sich nach dem Level, nicht umgekehrt** (vom Nutzer). Alle Zauber und Evolutionen bleiben. Talente und Linsen kommen nur dazu, wenn ein Level sie braucht, die übrigen warten.
 - **Level 1** beginnt mit vier Zaubern, drei Linsen und drei Talenten und endet mit acht, sechs und sechs.
 - **Eine Nacht dauert 20 Minuten** (vom Nutzer), in jedem Level. Sie hat fünf deutlich verschiedene Phasen. Am Anfang scheitert man viel früher, das ist gewollt.
 - **Freigeschaltet wird mit Taten** (vom Nutzer): Im Lager steht ein zerbrochenes Kirchenfenster. Jede Scheibe verlangt eine Tat und bringt dafür einen Zauber, eine Linse oder ein Talent.
+
+| Level | Felder | Anführer | Frage | Neu dabei |
+| --- | --- | --- | --- | --- |
+| 1, Zwielicht | 4, ganz spät 5 | kommen zu ihr | Wann zünde ich? | – |
+| 2, Mitternacht | 4, dann 5 | schlafen verstreut, sie geht hin | Wohin gehe ich? | Feuerwalze, Gewitterwolke, Elementlinse, Vielfaltlinse |
+| 3, Schwarznacht | 4, dann 5 und 6 | sie ruft sie, jeder wird stärker | Wie viel wage ich? | Eispanzer, Sonnenuhr |
+
+Gleich bleiben in jedem Level: 20 Minuten, fünf Phasen, acht Stufen, Fenster mit Wächter, Evolutionen, die man selbst zündet, und der Endgegner.
 
 ## Regeln
 
@@ -166,29 +175,56 @@ Der Nutzer wollte an zweiter Stelle noch eine solche Entscheidung (01.01.2027). 
 - Der sechste Platz, Neu mischen, der Fluch.
 - Goldene Hand und Wissensdurst. Sie sollte man überdenken: Wer sie nicht zuerst kauft, macht einen Fehler, und in der Nacht spürt man sie kaum.
 
-### Evolutionen selbst zünden, als Versuch
+### Evolutionen selbst zünden
 
-Vorschlag vom 01.01.2027, vom Nutzer als Schalter zum Testen freigegeben. Nach dem Fenster hält man die Evolution in der Hand und zündet sie, wann man will. Dabei fallen die gewöhnlichen Gegner ringsum, danach gilt sie für den Rest der Nacht. Zwanzig Minuten, acht Stufen und das Fenster mit Wächter bleiben.
+Vorschlag vom 01.01.2027, erst ein Schalter zum Testen, seit Fassung 1.0.166 fest in allen Leveln (vom Nutzer). Nach dem Fenster hält man die Evolution in der Hand und zündet sie, wann man will. Dabei fallen die gewöhnlichen Gegner ringsum, danach gilt sie für den Rest der Nacht. Zwanzig Minuten, acht Stufen und das Fenster mit Wächter bleiben.
 
 - **Wozu:** Evolutionen sollen die Rettung in großer Not sein. Bisher kam sie genau dann, wenn der Wächter schon besiegt und die Not vorbei war. Jetzt entscheidet man: gleich stärker sein oder sie für den Notfall aufheben.
 - **Bedingung des Nutzers:** Man muss am Anfang auf Evolutionen hinarbeiten und früh scheitern dürfen. Sie dürfen nicht zu früh zu zünden sein, sonst sind sie kein Lohn für die Mühe. Darum ist der Weg bis dahin unverändert.
 - **Gemessen** (Test-KI, geübte Hand, je 200 Nächte, sie zündet in Not): Die Nacht dauert 13,3 statt 13,5 Minuten, den Endgegner erreichen in beiden Fällen 17 %, besiegt wird er in 14 statt 15 %. Die erste Evolution wirkt ab Minute 7,3 statt 6,0. Je Zündung fallen im Schnitt 27 Gegner.
 - **Zu prüfen beim Spielen:** Hebt man sie wirklich auf, oder zündet man immer sofort? Dann wäre der Knopf nur ein Griff mehr.
 
-## Level 2 und 3, nur grob
+## Level 2: Wohin gehe ich?
 
-Beide werden erst geplant, wenn Level 1 Spaß macht.
+Drei Anführer schlafen verstreut, je einer jeder Stärke. Am Rand des Bildes sieht man, wie stark sie sind und welche Linse sie bewachen. Je Stärke kommen zwei in einer Nacht.
 
-**Richtung (01.01.2027, für den Nutzer interessant, noch nicht beschlossen):** Jedes Level stellt eine neue Frage. Level 1 fragt „Wann?“, man zündet seine Evolution selbst. Level 2 fragt „Wohin?“, Anführer schlafen verstreut, und man sieht von weitem, wie stark sie sind und welche Linse sie bewachen.
-Level 3 fragt „Wie viel wage ich?“, man ruft die Anführer selbst, und jeder Ruf macht den nächsten stärker. Linsen, die auf benachbarte Zauber wirken, frühestens in Level 2.
+- **Leicht:** 500 Leben, 800 bis 1050 entfernt, so stark wie in Minute 3.
+- **Schwer:** 12.000 Leben, 1100 bis 1400 entfernt, so stark wie in Minute 8.
+- **Sehr schwer:** 75.000 Leben, 1350 bis 1700 entfernt, so stark wie in Minute 14. Er bewacht zwei Linsen.
 
-- **Vom Nutzer dazu:** Das Spiel besteht nicht nur aus Level 1. Dort muss man nicht so schnell übermächtig werden. Die meisten Nächte der ersten Spiele enden früh.
-- **Verworfen:** Nächte von zwölf Minuten und vier statt acht Stufen. Jede Stufe ist selbst schon eine kleine Belohnung (vom Nutzer).
+Dazu kommt die Zähigkeit des Levels. Die offenen Punkte der Idee vom 30.12.2026 sind so gelöst:
 
-- **Level 2, Mitternacht:** der fünfte Platz schon nach dem zweiten Anführer, Feuerwalze und Gewitterwolke, Elementlinse und Vielfaltlinse. Neue Mechanik: Linsen schleifen (siehe unten). Eigene Phasen. Welcher Gegner dort neu ist, ist offen.
-- **Level 3, Schwarznacht:** der sechste Platz, Eispanzer und Sonnenuhr. Alles zusammen, dazu ein Wagnis wie der Fluch.
-- Jedes Level bekommt sein eigenes großes Fenster. Der Anfang von Level 2 ist nicht viel schwerer als das Ende von Level 1.
-- Danach ist Platz für weitere Level, wenn es neue Ideen gibt.
+- **Wer gut ist, holt alle früh:** Den stärksten schafft man erst spät, und jeder hat nur, was er sichtbar bewacht.
+- **Wer nicht hingeht, bekommt nichts:** Das ist so gewollt, der leichte liegt aber nah und ist schnell besiegt.
+- **Die Nacht verliert ihren Takt:** Phasen und Ereignisse laufen weiter nach der Uhr, statt des glühenden Anführers kommt der Sarg.
+- **Zwei Ziele in der Ferne:** Anführer liegen in einer anderen Richtung als das Fenster. So ist auch das eine Entscheidung.
+
+## Level 3: Wie viel wage ich?
+
+Unten links hängt eine Glocke. Jeder Ruf bringt sofort einen Anführer mit Truhe.
+
+- Der erste ist so stark wie in Minute 2, jeder weitere rund zweieinhalb Minuten weiter: 250, 2500, 6000, 17.000, 31.000, 80.000, 140.000 und 210.000 Leben, danach je 40 Prozent mehr.
+- Der zweite und dritte besiegte setzt das fünfte und sechste Feld ein. Jeder Ruf bringt 20 Gold mehr als der vorige.
+
+## Level 2 und 3: gemessen und offen
+
+Beide entstanden am 01.01.2027 als eigenes Spiel „Glutnacht 2“ und wurden noch am selben Tag hier eingebaut. Gemessen mit der Test-KI und der Hand eines geübten Menschen. **Noch hat sie niemand gespielt**, die Werte sagen nur, dass nichts völlig danebenliegt.
+
+- **Level 2**, 16 Laufbahnen zu fünf Nächten mit 4000 Gold für Talente: 7 bis 10 Minuten. Den Endgegner erreichen höchstens 6 Prozent, keiner besiegt ihn. Wer sich zwei Minuten früher an die Anführer traut, lebt kürzer und siegt in bis zu 13 Prozent der Nächte. Wer drei Minuten wartet, siegt nie.
+- **Level 3**, zwölf Laufbahnen zu vier Nächten mit 5000 Gold: 6 bis 8 Minuten, etwa jede siebte Nacht erreicht den Endgegner und besiegt ihn dann meist auch.
+- **Auffällig:** In Level 3 stirbt die Test-KI früher als in Level 2, gewinnt aber öfter. Frühe Rufe bringen schnell Linsen und Felder, und wer die erste Hälfte übersteht, ist stark. Doppelt so zähe Anführer ab dem dritten Ruf änderten daran nichts.
+  Liegt es beim Spielen auch so, brauchen die späten Phasen in Level 3 mehr Biss. Leben und Schaden der Gegner je Level sind noch nicht angepasst (`GRADE`), abgestimmt wird erst nach dem Spielen (vom Nutzer).
+
+Was offen ist, entscheidet der Nutzer:
+
+- **Linsen zwischen zwei Nachbarn:** Im runden Fenster liegen Felder nebeneinander. Eine Linse könnte auf beide wirken, dann zählt, welcher Zauber wo sitzt. Frühestens ab Level 2. Bisher wirkt jede nur im eigenen Feld.
+- **Was Level 2 und 3 noch freischalten:** Die übrigen acht Linsen und Talente wie Neu mischen und der Fluch warten unter „Alles offen“. Das große Fenster im Lager mit seinen Taten gibt es nur für Level 1.
+- **Eigene Gegner und Phasen** für Level 2 und 3.
+- **Sondermodi** für alte Level: eine geänderte Regel statt nur mehr Leben für die Gegner. Als Lohn nichts, was stärker macht.
+- **Kathedrale:** Jede Nacht hinterlässt dort ihr Fenster.
+
+Der Nutzer dazu: Das Spiel besteht nicht nur aus Level 1. Dort muss man nicht so schnell übermächtig werden. Die meisten Nächte der ersten Spiele enden früh.
+Verworfen: Nächte von zwölf Minuten und vier statt acht Stufen. Jede Stufe ist selbst schon eine kleine Belohnung (vom Nutzer).
 
 ## Idee: Linsen schleifen
 
@@ -199,15 +235,6 @@ eine Berstlinse, die weiter reicht, oder eine, die öfter zündet. Es gilt nur f
 - **Dagegen:** Jede Linse braucht zwei Schliffe, die gleich gut sind.
 - **Erst ab Level 2:** In Level 1 reichen die vier Truhen gerade für vier Zauber, zum Schleifen bliebe keine übrig.
 - **Nicht dauerhaft:** Sonst sammelt man Stärke an wie bei den Talenten, und das Können zählt weniger.
-
-## Idee: Anführer, zu denen man hinläuft
-
-Idee des Nutzers für Level 2 (30.12.2026), noch nicht beschlossen: Die Anführer kommen nicht mehr zu festen Zeiten, sondern sind über das Feld verstreut, und man wandert zu ihnen. Damit fällt auch die Zeitschranke für Linsen und Evolutionen weg.
-
-- **Dafür spricht:** Wann man sich herantraut, entscheidet man selbst. Level 2 spielt sich dadurch anders als Level 1, und das Laufen bekommt ein Ziel.
-- **Zu klären:** Wer gut ist, holte sich alle früh und wäre dann zu stark. Wer nicht hingeht, bekommt keine Linsen und keine weiteren Plätze. Die Nacht verliert ihren Takt. Mit den Fenstern gäbe es zwei Ziele in der Ferne.
-- **Bevorzugte Fassung** (Vorschlag, gefällt dem Nutzer besser, 30.12.2026): Sie schlafen wie die Wächter, bis man näher kommt. Jeder hat seine feste Stärke, vom leichten bis zum sehr schweren, und man sieht von weitem, welcher es ist
-  und welche Linsen er bewacht.
 
 ## Idee: Weihlinse
 
@@ -224,15 +251,6 @@ Vom Nutzer am 01.01.2027: Dornen, die Schaden auf Angreifer zurückwerfen, sind 
 - **Erst wieder ansprechen, wenn Fähigkeiten mit Dornenschaden gebaut werden.** Bis dahin nicht daran erinnern (vom Nutzer).
 - **Vorbild:** In Vampire Survivors verstärkt Armor nebenbei einen versteckten Wert, der nur bei bestimmter Ausrüstung mit solchem Schaden wirkt.
 - **Nicht verwechseln:** Die Vergeltungslinse gibt es schon. Sie speichert eingesteckten Schaden und löst in der Not eine Welle aus.
-
-## Idee: Jedes Level verdient Linsen anders
-
-Überlegung des Nutzers (30.12.2026), noch nicht beschlossen: Die Level unterscheiden sich auch darin, wie man an Linsen kommt. Irgendwann sind alle Evolutionen entdeckt, und alte Level sollen sich trotzdem lohnen, im Zweifel in härteren Sondermodi.
-
-- **Dafür spricht:** Linsen braucht man jede Nacht neu, das nutzt sich nicht ab wie das Entdecken. Ein altes Level ist dann nicht die leichtere Fassung des neuen, sondern spielt sich anders.
-- **Vorschlag, was gleich bleibt:** Linsen liegen immer in der Truhe eines Anführers. Nur der Weg zu ihm ändert sich. Level 1: Sie kommen zu einem. Level 2: Man geht zu ihnen. Level 3: Man ruft sie selbst, und jeder Ruf macht den nächsten stärker.
-- **Allein reicht es nicht:** Sind alle Zauber mit Linsen besetzt, ist der Unterschied verbraucht. Jedes Level braucht weiter eigene Phasen und Gegner.
-- **Sondermodi, Vorschlag:** eine geänderte Regel statt nur mehr Leben für die Gegner. Als Lohn nichts, was stärker macht.
 
 ## Wie lange bis zum Endgegner?
 
@@ -403,7 +421,7 @@ Vom Nutzer am 31.12.2026: Die Talente scheinen ihm später zu stark zu werden, a
 1. Level 1 spielen. Danach wird genau eingemessen, denn wie stark ein Zauber ist, hängt von den Gegnern, den Plätzen und dem Tempo ab. Es spielt auch jemand, der Glutnacht noch nicht kennt, ohne Erklärung. Wo er stockt,
    muss das Spiel besser werden, nicht er.
 2. Prüfen, ob Level 1 abwechslungsreich genug ist (Hinweis des Nutzers): Andere Spiele haben am Anfang mehr zu entdecken, oft auch mehrere Figuren. Fehlt etwas, kommen neue Mechaniken dazu, Level 1 muss nicht mit dem heutigen Material auskommen.
-3. Erst wenn Level 1 für sich allein ein gutes Spiel ist, folgen Level 2 und 3. Vorher werden die Talente umgebaut (siehe „Vorgemerkt: Talente umbauen“). Neue Ideen werden bis dahin gesammelt, nicht gebaut.
+3. Level 2 und 3 über „Alles offen“ ausprobieren und danach die Berichte ansehen (`node werkzeuge/auswertung.js`): Wann zündet er, zu welchen Anführern geht er, wie oft ruft er? Erst dann wird abgestimmt.
 
 ## Lehren aus drei Spielen mit 20 Minuten
 

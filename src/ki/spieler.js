@@ -1,7 +1,7 @@
 // Eine einfache Spielerin für Tests und Balance: weicht aus, sammelt, wählt Karten und kauft Talente.
 (function (G) {
   'use strict';
-  const { Heldin, Nacht, Talente, Fortschritt } = G, { laenge } = G.Feld;
+  const { Heldin, Nacht, Talente, Fortschritt, Regie } = G, { laenge } = G.Feld;
 
   const sucht = { fenster: true };   // zum Messen abschaltbar
 
@@ -31,7 +31,10 @@
     for (const f of S.funde) naeher(f, laenge(f.x - S.x, f.y - S.y) / (f.art === 'trank' ? (S.leben < S.W.leben * 0.6 ? 6 : 0.5) : 1 + f.n * 0.05));
     for (const o of S.orte) {
       const d = laenge(o.x - S.x, o.y - S.y);
-      if (o.art !== 'fenster') naeher(o, d / (o.art === 'truhe' ? 6 : 5));
+      if (o.art === 'schlaf') {   // wen sie nicht will, um den macht sie einen Bogen
+        if (holt(S, o)) naeher(o, 50 + d / 1e4); else if (d < Regie.SCHLAF.weck + 110) { const k = 1.5 * (1 - (d - Regie.SCHLAF.weck) / 110); x -= (o.x - S.x) / d * k; y -= (o.y - S.y) / d * k; }
+      }
+      else if (o.art !== 'fenster') naeher(o, d / (o.art === 'truhe' ? 6 : 5));
       // Zerbrochene Fenster: hinlaufen, solange es ihr gut geht und nichts Besseres nahe liegt. Der Wächter kommt dann von selbst
       else if (sucht.fenster && !o.ganz && !o.waechter && !S.endgegner && S.leben > S.W.leben * 0.4) naeher(o, 60 + d / 1e4);
     }
@@ -58,6 +61,13 @@
     });
     return best;
   }
+
+  // Wohin? Zu einem schlafenden Anführer geht sie, wenn es ihr gut geht, gerade keiner wach ist und er nicht stärker ist, als die Nacht es schon ist
+  const frisch = S => S.leben > S.W.leben * 0.6 && !S.gegner.some(e => e.elite) && !S.endgegner && !S.regie.ring;
+  function holt(S, o) { return frisch(S) && Regie.SCHLAF.staerken[o.stark].minute <= Regie.minute(S) + mut.vor; }
+  // Wie viel wagt sie? Sie ruft den nächsten Anführer nach demselben Maß. mut.vor: so viele Minuten darf er ihr voraus sein
+  const mut = { vor: 0 };
+  const ruft = S => Regie.rufbar(S) && frisch(S) && Regie.rufstaerke(S.rufe).minute <= Regie.minute(S) + mut.vor;
 
   // Hält sie eine Evolution in der Hand, zündet sie, wenn es eng wird, oder sobald die nächste verdient ist
   function zuendet(S) {
@@ -93,12 +103,13 @@
     const S = stand.nacht;
     for (let i = 0; i < 30 * 60 * 25 && S.phase !== 'ende'; i++) {
       if (S.phase === 'karten') { Nacht.waehlen(stand, karte(stand)); continue; }
-      const ev = Nacht.schritt(stand, Object.assign({ zuenden: zuendet(S) }, weg(S)));
+      const ev = Nacht.schritt(stand, Object.assign({ zuenden: zuendet(S), rufen: ruft(S) }, weg(S)));
       if (bei) bei(stand, ev);
     }
+    if (S.phase !== 'ende') Nacht.aufgeben(stand);   // nach 25 Minuten ohne Entscheidung gegen den Endgegner lässt sie es
     return S;
   }
 
   G.KI = G.KI || {};
-  G.KI.spieler = { sucht, hand, bewegung, karte, lager, nacht };
+  G.KI.spieler = { sucht, mut, hand, bewegung, karte, zuendet, ruft, lager, nacht };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

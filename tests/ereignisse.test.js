@@ -8,7 +8,7 @@ const { G, allesOffen } = require('./hilfe');
 const stille = (beginn, mehr = {}, entdeckt = {}) => { const st = allesOffen(3); st.profil.entdeckt = entdeckt; st.profil.grad = 2; G.Nacht.neu(st, 4, beginn); Object.assign(st.nacht, mehr); G.Nacht.werteNeu(st); Object.assign(st.nacht.regie, { naechste: 1e4, schrein: 1e4, i: 99 }); return st; };
 const fensterBei = (x, y = 0) => ({ art: 'fenster', x, y, segen: '', nr: 0, element: 'feuer', birgt: '', waechter: 0, ganz: false });
 
-test('Fenster: hinlaufen, Wächter wecken und besiegen, Evolution wählen, der Zauber verwandelt sich, dann geht der Aufstieg vor sich', { timeout: 60000 }, async () => {
+test('Fenster: hinlaufen, Wächter wecken und besiegen, Evolution wählen, dann geht der Aufstieg vor sich, und gezündet verwandelt sich der Zauber', { timeout: 60000 }, async () => {
   const st = stille('feuerball', { raenge: { feuerball: 8 }, linse: { feuerball: 'bannlinse' } }); st.nacht.orte = [fensterBei(520)]; const s = await starten({ stand: G.Stand.schreiben(st) }), { p, finger, tippen, lesen } = s;
   try {
     await tippen('[data-tat=fortsetzen]'); await p.waitForTimeout(200); await finger.runter(214, 640); await finger.zu(300, 640, 8);
@@ -19,10 +19,10 @@ test('Fenster: hinlaufen, Wächter wecken und besiegen, Evolution wählen, der Z
     await p.waitForTimeout(500); assert.deepEqual(await lesen(() => [Glutnacht.App.A.stand.nacht.zeit, Glutnacht.App.A.stand.nacht.leben]), halt.slice(1));
     await p.waitForSelector('.aus-fenster .karte.evo'); assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht.zeit), halt[1]); assert.equal(await p.locator('.karte.evo').count(), 2); assert.match(await p.textContent('#fenster'), /Evolution.*Feuerball entwickelt sich.*aus Feuerball.*Neu/s);
     await finger.hoch(); assert.equal(await lesen(() => Glutnacht.App.A.fenster), 'karten', 'Loslassen wählt nichts');
-    await p.waitForTimeout(400); await tippen('.karte:has-text("Sternenfall")'); assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht.W.zauber.feuerball.form), 'sternenfall'); assert.match(await p.textContent('#ansage'), /Sternenfall/); assert.ok(await lesen(() => JSON.parse(localStorage.getItem('glutnacht.stand')).profil.entdeckt.sternenfall), 'gleich gesichert');
-    // Solange die Rosette blüht, steht die Nacht still, erst danach kommt der Aufstieg
-    const blueht = () => lesen(() => { const A = Glutnacht.App.A; return [!!A.fund, A.fenster, A.stand.nacht.zeit]; }), an = await blueht(); assert.deepEqual(an.slice(0, 2), [true, null]); await p.waitForTimeout(500); assert.deepEqual(await blueht(), an);
-    await p.waitForSelector('.aus-aufstieg .karte'); assert.equal((await blueht())[2], an[2]); await p.waitForTimeout(400); await tippen('[data-tat="karte:0"]'); assert.equal(await lesen(() => Glutnacht.App.A.fenster), null); await p.waitForTimeout(900);
+    await p.waitForTimeout(400); await tippen('.karte:has-text("Sternenfall")'); assert.deepEqual(await lesen(() => Glutnacht.App.A.stand.nacht.hand), ['sternenfall']); assert.match(await p.textContent('#ansage'), /Zünde Sternenfall, wann du willst/); assert.ok(await lesen(() => JSON.parse(localStorage.getItem('glutnacht.stand')).profil.entdeckt.sternenfall), 'gleich gesichert');
+    await p.waitForSelector('.aus-aufstieg .karte'); assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht.zeit), halt[1]); await p.waitForTimeout(400); await tippen('[data-tat="karte:0"]'); assert.equal(await lesen(() => Glutnacht.App.A.fenster), null); await lesen(() => { Glutnacht.App.A.stand.nacht.schon = 1e4; });
+    // Gezündet: Einen Augenblick lang steht die Nacht still, und der Zauber hat seine neue Gestalt
+    await p.waitForSelector('#hand button'); await tippen('#hand button'); await p.waitForFunction(() => Glutnacht.App.A.stand.nacht.W.zauber.feuerball.form === 'sternenfall'); await p.waitForFunction(() => !Glutnacht.App.A.fund);
     await tippen('[data-tat=pause]'); await tippen('[data-tat="unter:zauber"]'); assert.match(await p.textContent('.plaetze'), /Sternenfall.*Evolution/s); await lesen(() => Glutnacht.App.TATEN.aufgeben()); assert.match(await p.textContent('.voll.ende'), /Entdeckt: Sternenfall/); assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });
@@ -33,30 +33,31 @@ test('Zwei reife Zauber am Fenster: drei Evolutionen zur Wahl. Danach leuchtet f
   try {
     await tippen('[data-tat=fortsetzen]'); await besiegen(); await p.waitForSelector('.karte.evo'); assert.equal(await p.locator('.karte.evo').count(), 3); const text = await p.textContent('#fenster'); assert.match(text, /Welcher\?/); assert.match(text, /aus Feuerball/); assert.match(text, /aus Sonnenuhr/); assert.match(text, /Bannlinse bleibt darin/);
     await p.waitForTimeout(400); await tippen('.karte:has-text("aus Feuerball")'); await p.waitForFunction(() => /leuchtet ein Fenster/.test(document.querySelector('#ansage').textContent), null, { timeout: 15000 });
-    assert.deepEqual(await lesen(() => { const S = Glutnacht.App.A.stand.nacht; return [Object.keys(S.evo), S.raenge.feuerball, S.orte.filter(o => o.art === 'fenster' && !o.birgt).map(o => o.element)]; }), [['feuerball'], G.Zauber.HOECHSTRANG, ['licht']]); assert.deepEqual(s.fehler, []);
+    assert.deepEqual(await lesen(() => { const S = Glutnacht.App.A.stand.nacht; return [S.hand.map(e => Glutnacht.Zauber.EVOLUTIONEN[e].von), S.orte.filter(o => o.art === 'fenster' && !o.birgt).map(o => o.element)]; }), [['feuerball'], ['licht']], 'auch ungezündet'); assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });
 
-test('Plätze: Der zweite und der dritte besiegte Anführer öffnen je einen, das Spiel sagt es an', { timeout: 40000 }, async () => {
+test('Das Fenster wächst: Der zweite und der dritte besiegte Anführer setzen je ein Feld ein, das Spiel sagt es an, und die Pause zeigt es', { timeout: 40000 }, async () => {
   const st = stille('sonnenrad', { anfuehrer: 1 }); const s = await starten({ stand: G.Stand.schreiben(st) }), { p, tippen, lesen } = s;
   try {
     await tippen('[data-tat=fortsetzen]');
-    for (const text of [/Ein neuer Platz für einen Zauber/, /Noch ein Platz für einen Zauber/]) { await lesen(() => { const S = Glutnacht.App.A.stand.nacht; S.orte = []; S.schon = 1e4; Glutnacht.Nacht.gegnerNeu(S, 'daemon', S.x + 300, S.y, 'flink').leben = -1; }); await p.waitForFunction(t => new RegExp(t).test(document.querySelector('#ansage').textContent), text.source, { timeout: 8000 }); }
-    await tippen('[data-tat=pause]'); await tippen('[data-tat="unter:zauber"]'); assert.match(await p.textContent('.plaetze'), /Noch 5 Plätze frei/); assert.deepEqual(s.fehler, []);
+    const plan = async () => { await tippen('[data-tat=pause]'); await tippen('[data-tat="unter:zauber"]'); assert.ok(await p.locator('.meinfenster').isVisible()); return p.textContent('.plaetze'); }; assert.match(await plan(), /Noch 3 Felder frei\. Dein Fenster wächst mit dem zweiten und dritten besiegten Anführer/); await tippen('.voll [data-tat="unter:"]'); await tippen('[data-tat=weiter]');
+    for (const n of [5, 6]) { await lesen(() => { document.querySelector('#ansage').textContent = ''; const S = Glutnacht.App.A.stand.nacht; S.orte = []; S.schon = 1e4; Glutnacht.Nacht.gegnerNeu(S, 'daemon', S.x + 300, S.y, 'flink').leben = -1; }); await p.waitForFunction(() => /Dein Fenster wächst: Platz für einen Zauber/.test(document.querySelector('#ansage').textContent), null, { timeout: 8000 }); assert.equal(await lesen(() => Glutnacht.Nacht.plaetze(Glutnacht.App.A.stand.nacht)), n); }
+    const text = await plan(); assert.match(text, /Noch 5 Felder frei/); assert.doesNotMatch(text, /wächst/); assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });
-test('Plätze im ersten Level: Nach der dritten Evolution sagt das Spiel erst ihren Namen und dann den neuen Platz an', { timeout: 40000 }, async () => {
+test('Das Fenster im ersten Level: vier Felder, und mit der dritten gezündeten Evolution ein fünftes. Das Spiel sagt erst ihren Namen und dann das neue Feld an', { timeout: 40000 }, async () => {
   const evo = Object.fromEntries(['feuerball', 'frostwelle'].map(id => [id, G.Zauber.ZAUBER[id].evolutionen[0]])), st = stille('flutwelle', { raenge: { flutwelle: 8, feuerball: 10, frostwelle: 10, sonnenrad: 3 }, evo }); st.profil.grad = st.nacht.grad = 0; const s = await starten({ stand: G.Stand.schreiben(st) }), { p, tippen, lesen } = s;
   try {
     const ansage = t => p.waitForFunction(t => document.querySelector('#ansage').classList.contains('an') && document.querySelector('#ansage').textContent === t, t, { timeout: 9000 });
-    await tippen('[data-tat=fortsetzen]'); await tippen('[data-tat=pause]'); await tippen('[data-tat="unter:zauber"]'); assert.match(await p.textContent('.plaetze'), /Ein weiterer Platz öffnet sich nach der dritten Evolution/); await tippen('.voll [data-tat="unter:"]'); await tippen('[data-tat=weiter]');
+    await tippen('[data-tat=fortsetzen]'); await tippen('[data-tat=pause]'); await tippen('[data-tat="unter:zauber"]'); assert.match(await p.textContent('.plaetze'), /Dein Fenster wächst mit der dritten gezündeten Evolution/); await tippen('.voll [data-tat="unter:"]'); await tippen('[data-tat=weiter]');
     await lesen(() => { const A = Glutnacht.App.A, S = A.stand.nacht; S.schon = 1e4; Object.assign(S, { phase: 'karten', aus: 'fenster', wahl: ['tsunami'], orte: [{ art: 'fenster', x: S.x + 200, y: S.y, segen: '', nr: 0, element: 'wasser', birgt: '', waechter: 0, ganz: true, nah: true }] }); A.fenster = 'karten'; Glutnacht.App.zeigen(); });
-    assert.match(await p.textContent('.einleitung'), /Flutwelle entwickelt sich\. Wähle die neue Gestalt/); await p.waitForTimeout(400); await tippen('.karte.evo'); await ansage('Tsunami'); await ansage('Ein neuer Platz für einen Zauber'); assert.equal(await lesen(() => Glutnacht.Nacht.plaetze(Glutnacht.App.A.stand.nacht)), 5); assert.deepEqual(s.fehler, []);
+    assert.match(await p.textContent('.einleitung'), /Flutwelle entwickelt sich, sobald du es willst\. Wähle die neue Gestalt/); await p.waitForTimeout(400); await tippen('.karte.evo'); await ansage('Zünde Tsunami, wann du willst'); await tippen('#hand button'); await ansage('Tsunami'); await ansage('Dein Fenster wächst: Platz für einen Zauber'); assert.equal(await lesen(() => Glutnacht.Nacht.plaetze(Glutnacht.App.A.stand.nacht)), 5);
+    await tippen('[data-tat=pause]'); await tippen('[data-tat="unter:zauber"]'); const text = await p.textContent('.plaetze'); assert.match(text, /Noch ein Feld frei/); assert.doesNotMatch(text, /wächst/); assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });
-
 test('Ein Anführer wird angekündigt, und die Ansage wartet, solange eine Auswahl offen ist', { timeout: 40000 }, async () => {
-  const st = G.Stand.neu(3); G.Nacht.neu(st, 4, 'feuerball'); const N = st.nacht; st.profil.bilanz.naechte = 1; N.zeit = G.Nacht.REGIE[0][0] * 60 * G.Nacht.SCHRITTE - 5; Object.assign(N.regie, { naechste: 1e4, schrein: 1e4, i: 0 });
+  const st = G.Stand.neu(3); G.Nacht.neu(st, 4, 'feuerball'); const N = st.nacht; st.profil.bilanz.naechte = 1; N.zeit = G.Nacht.REGIE[0][0][0] * 60 * G.Nacht.SCHRITTE - 5; Object.assign(N.regie, { naechste: 1e4, schrein: 1e4, i: 0 });
   const s = await starten({ stand: G.Stand.schreiben(st) }), { p, tippen, lesen } = s, an = () => lesen(() => document.querySelector('#ansage').classList.contains('an'));
   try {
     await tippen('[data-tat=fortsetzen]'); await p.waitForFunction(() => /^Ein (flinker|dorniger|eisiger) Anführer naht$/.test(document.querySelector('#ansage').textContent)); assert.ok(await lesen(() => { const S = Glutnacht.App.A.stand.nacht, e = S.gegner.find(e => e.elite); S.schon = 1e4; return { flink: 'flinker', dornig: 'dorniger', eisig: 'eisiger' }[e.elite] === document.querySelector('#ansage').textContent.split(' ')[1]; }));
@@ -68,7 +69,7 @@ test('Ein Anführer wird angekündigt, und die Ansage wartet, solange eine Auswa
 test('Der glühende Anführer: Die Ansage nennt beide Wege, besiegt liegen glühende Karten da, ohne Knopf zum Mischen', { timeout: 40000 }, async () => {
   const st = stille('sonnenrad', { raenge: { sonnenrad: 5, flutwelle: 2, feuerball: 7 } }); const s = await starten({ stand: G.Stand.schreiben(st) }), { p, tippen, lesen } = s, ansage = t => p.waitForFunction(t => new RegExp(t).test(document.querySelector('#ansage').textContent), t, { timeout: 8000 });
   try {
-    await tippen('[data-tat=fortsetzen]'); await lesen(() => { const N = Glutnacht.Nacht, S = Glutnacht.App.A.stand.nacht; S.schon = 1e4; S.zeit = 8 * 1800 - 5; S.regie.i = N.REGIE.findIndex(r => r[1] === 'gluehend'); }); await ansage('glühender Anführer: Besieg ihn für zwei Stufen oder häng ihn ab!');
+    await tippen('[data-tat=fortsetzen]'); await lesen(() => { const N = Glutnacht.Nacht, S = Glutnacht.App.A.stand.nacht; S.schon = 1e4; S.zeit = 8 * 1800 - 5; S.grad = 0; S.regie.i = N.REGIE[0].findIndex(r => r[1] === 'gluehend'); }); await ansage('glühender Anführer: Besieg ihn für zwei Stufen oder häng ihn ab!');
     await lesen(() => { Glutnacht.App.A.stand.nacht.gegner.find(e => e.elite === 'gluehend').leben = -1; }); await p.waitForSelector('.karte.glueht'); assert.match(await p.textContent('.tafel h2'), /Glut des Anführers/); assert.equal(await p.locator('.karte').count(), 2); assert.equal(await p.locator('.karte.glueht').count(), 2); assert.equal(await p.locator('[data-tat=mischen]').count(), 0);
     await p.waitForTimeout(700); await tippen('.karte:has-text("Sonnenrad")'); assert.equal(await lesen(() => Glutnacht.App.A.stand.nacht.raenge.sonnenrad), 7); assert.equal(await p.textContent('#ansage'), 'Sonnenrad steigt auf Stufe 7'); assert.equal(await lesen(() => [...document.querySelectorAll('#h-zauber span')].findIndex(e => e.classList.contains('steigt'))), 0, 'sein Zeichen oben leuchtet auf');
     await lesen(() => { const N = Glutnacht.Nacht, S = Glutnacht.App.A.stand.nacht; Object.assign(N.gegnerNeu(S, 'daemon', S.x + N.SICHT_X + 60, S.y, 'gluehend'), { gesehen: true }); }); await ansage('Du bist ihm entkommen'); assert.deepEqual(s.fehler, []);
@@ -96,7 +97,7 @@ test('Ableben: erst zerspringt die Zauberin, dann kommt das Ergebnis', { timeout
 test('Der letzte Kampf: Der Endgegner zerspringt, das Spiel sagt den Sieg groß an, das nächste Level wird frei', { timeout: 120000 }, async () => {
   // Starke Zauberin kurz vor Mitternacht ihrer ersten Nacht
   const st = G.Stand.neu(3), P = st.profil; for (const id of G.Talente.LISTE) if (id !== 'fluch') P.talente[id] = G.Talente.TALENTE[id].preise.length;
-  G.Nacht.neu(st, 4); Object.assign(st.nacht, { raenge: { feuerball: 10, kettenblitz: 10, geisterklinge: 10, frostwelle: 10 }, evo: { feuerball: 'sternenfall', kettenblitz: 'donnerkeil', geisterklinge: 'klingenmuehle', frostwelle: 'eisbruch' }, linse: { feuerball: 'strudellinse' } }); G.Nacht.werteNeu(st); st.nacht.zeit = 30 * (G.Nacht.DAUER - 63); st.nacht.regie.i = G.Nacht.REGIE.length - 2;
+  G.Nacht.neu(st, 4); Object.assign(st.nacht, { raenge: { feuerball: 10, kettenblitz: 10, geisterklinge: 10, frostwelle: 10 }, evo: { feuerball: 'sternenfall', kettenblitz: 'donnerkeil', geisterklinge: 'klingenmuehle', frostwelle: 'eisbruch' }, linse: { feuerball: 'strudellinse' } }); G.Nacht.werteNeu(st); st.nacht.zeit = 30 * (G.Nacht.DAUER - 63); st.nacht.regie.i = G.Nacht.REGIE[0].length - 2;
   const s = await starten({ stand: G.Stand.schreiben(st) }), { p, finger, tippen, lesen } = s;
   try {
     await tippen('[data-tat=fortsetzen]'); await lesen(() => { Glutnacht.App.A.tempo = 6; Glutnacht.App.A.stand.nacht.schon = 1e6; });   // unverwundbar: hier geht es um den Ablauf, nicht ums Überleben
@@ -169,7 +170,8 @@ test('Eine Truhe geht auf: Alles steht still, ihre Linsen kreisen, dann liegen g
 });
 
 test('Selbst zünden: Die Evolution wartet unten rechts. Ziehen lenkt, ein kurzer Tipp zündet, und ein zweiter Finger zündet sofort, während der erste weiterlenkt', { timeout: 60000 }, async t => {
-  const st = stille('feuerball', { raenge: { feuerball: 8, frostwelle: 7 } }); st.optionen.zuenden = true; st.nacht.orte = [Object.assign(fensterBei(60), { ganz: true })]; G.Nacht.weiter(st); st.nacht.wahl = ['sternenfall', 'phoenixschwarm']; const s = await starten({ stand: G.Stand.schreiben(st) }), { p, finger, tippen, lesen } = s;
+  const st = stille('feuerball', { zeit: 90, raenge: { feuerball: 8, frostwelle: 7 } }); st.nacht.orte = [Object.assign(fensterBei(60), { ganz: true })]; G.Nacht.weiter(st);   // nach dem ersten Hinweis zur Glocke, sonst verdrängt er die Ansage
+  st.nacht.wahl = ['sternenfall', 'phoenixschwarm']; const s = await starten({ stand: G.Stand.schreiben(st) }), { p, finger, tippen, lesen } = s;
   const lage = () => lesen(() => { const { A } = Glutnacht.App, S = A.stand.nacht; return { hand: S.hand, evo: S.evo, geht: S.geht, x: S.x }; }), knopf = async i => { const b = await p.locator('#hand button').nth(i).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
   try {
     await tippen('[data-tat=fortsetzen]'); assert.match(await p.textContent('#fenster'), /sobald du es willst/); await p.waitForTimeout(400); await tippen('.karte:has-text("Sternenfall")'); assert.match(await p.textContent('#ansage'), /Zünde Sternenfall, wann du willst/); await p.waitForSelector('#hand button'); assert.deepEqual(await lage().then(l => [l.hand, l.evo]), [['sternenfall'], {}]);
@@ -182,6 +184,24 @@ test('Selbst zünden: Die Evolution wartet unten rechts. Ziehen lenkt, ein kurze
     const cdp = await s.c.newCDPSession(p), [a, b] = await knopf(0), finger2 = (type, punkte) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: punkte.map(([x, y], id) => ({ x, y, id })) });
     await finger2('touchStart', [[150, 600]]); await finger2('touchMove', [[90, 600]]); await finger2('touchStart', [[90, 600], [a, b]]); await p.waitForFunction(() => Glutnacht.App.A.stand.nacht.evo.frostwelle === 'scherbenfrost'); await finger2('touchMove', [[88, 600]]); await p.waitForFunction(() => !Glutnacht.App.A.fund); const v = await lage(); await p.waitForTimeout(300); const n = await lage();
     assert.ok(n.geht && n.x < v.x - 10, 'der erste lenkt weiter'); await finger2('touchEnd', []); await p.waitForTimeout(200); assert.equal((await lage()).geht, false); assert.equal(await p.locator('#hand button').count(), 0); assert.deepEqual(s.fehler, []);
+  } finally { await s.ende(); }
+});
+
+test('Level 2: Am Rand stehen die schlafenden Anführer mit ihrer Linse. Wer hingeht, weckt einen, und in seiner Truhe liegt genau diese Linse', { timeout: 60000 }, async () => {
+  const st = allesOffen(3); st.profil.grad = 1; G.Nacht.neu(st, 4, 'feuerball'); Object.assign(st.nacht.regie, { naechste: 1e4, schrein: 1e4, i: 99 }); Object.assign(st.nacht, { raenge: { feuerball: 3, frostwelle: 2 }, schon: 1e4 }); const s = await starten({ stand: G.Stand.schreiben(st) }), { p, tippen, lesen } = s, ansage = t => p.waitForFunction(t => new RegExp(t).test(document.querySelector('#ansage').textContent), t, { timeout: 8000 });
+  try {
+    await tippen('[data-tat=fortsetzen]'); await ansage('In der Ferne schlafen Anführer'); assert.equal(await lesen(() => Glutnacht.Leinwand.gezeigt(Glutnacht.App.A.stand.nacht).filter(o => o.art === 'schlaf').length), 3); assert.equal(await lesen(() => Glutnacht.Leinwand.freiraum().meiden.length), 3, 'drei Zeichen am Rand'); assert.equal(await p.locator('#ruf button').count(), 0, 'rufen kann sie hier nicht');
+    const linse = await lesen(() => { const S = Glutnacht.App.A.stand.nacht, o = S.orte.find(o => o.stark === 1); Object.assign(o, { x: S.x + 200, y: S.y }); return o.linsen[0]; }); await ansage('Der Anführer erwacht'); await lesen(() => { const S = Glutnacht.App.A.stand.nacht; Object.assign(S.gegner.find(e => e.stark === 1), { x: S.x + 20, y: S.y, leben: -1 }); });
+    await p.waitForSelector('.aus-truhe .karte', { timeout: 15000 }); assert.equal(await p.locator('.karte').count(), 2); assert.match(await p.textContent('.einleitung'), new RegExp(G.Linsen.LINSEN[linse].name + ': In welchen Zauber\\?')); await p.waitForTimeout(400); await tippen('.karte:has-text("für Frostwelle")'); assert.deepEqual(await lesen(() => Glutnacht.App.A.stand.nacht.linse), { frostwelle: linse }); assert.deepEqual(s.fehler, []);
+  } finally { await s.ende(); }
+});
+test('Level 3: Die Glocke unten links ruft Anführer. Ziehen lenkt, ein kurzer Tipp ruft, und die Zahl sagt, der wievielte es wäre', { timeout: 60000 }, async () => {
+  const st = stille('feuerball', { schon: 1e4 }), s = await starten({ stand: G.Stand.schreiben(st) }), { p, finger, tippen, lesen } = s, lage = () => lesen(() => { const S = Glutnacht.App.A.stand.nacht; return [S.rufe, S.gegner.filter(e => e.ruf).length]; }), zahl = () => p.textContent('#ruf i');
+  try {
+    await tippen('[data-tat=fortsetzen]'); await p.waitForSelector('#ruf button'); assert.equal(await zahl(), '1'); const b = await p.locator('#ruf button').boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2; assert.ok(x < 100 && y > 700);
+    await finger.runter(x, y); await finger.zu(x + 50, y); await finger.zu(x + 90, y); await p.waitForTimeout(300); assert.ok(await lesen(() => Glutnacht.App.A.stand.nacht.geht)); await finger.hoch(); await p.waitForTimeout(150); assert.deepEqual(await lage(), [0, 0], 'ziehen ruft nicht');
+    await finger.runter(x, y); await finger.hoch(); await p.waitForFunction(() => Glutnacht.App.A.stand.nacht.rufe === 1); assert.match(await p.textContent('#ansage'), /^Ein (flinker|dorniger|eisiger) Anführer folgt deinem Ruf$/); await p.waitForFunction(() => document.querySelector('#ruf i').textContent === '2'); await finger.runter(x, y); await finger.hoch(); await p.waitForTimeout(200); assert.deepEqual(await lage(), [1, 1], 'sie ruht kurz');
+    await p.waitForFunction(() => !document.querySelector('#ruf .ruht'), null, { timeout: 15000 }); await finger.runter(x, y); await finger.hoch(); await p.waitForFunction(() => Glutnacht.App.A.stand.nacht.rufe === 2); await tippen('[data-tat=pause]'); assert.ok(await p.locator('#ruf').isHidden()); assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });
 

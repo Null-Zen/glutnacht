@@ -15,8 +15,8 @@
   }
   // ---------- Zustand ----------
   const wach = S => LISTE.filter(id => S.raenge[id]);
-  // Die Nacht beginnt mit vier Plätzen. Im ersten Level öffnet die dritte Evolution einen fünften, damit spät in der Nacht noch etwas zu wählen ist (vom Nutzer). In den nächsten machen der zweite und der dritte
-  // besiegte Anführer je einen mehr frei. Was dann erst erwacht, beginnt höher, damit es noch mithält
+  // Das Fenster der Zauberin: Jede Nacht beginnt mit vier Feldern. Im ersten Level kommt mit der dritten Evolution ein fünftes dazu, damit spät in der Nacht noch etwas zu wählen ist (vom Nutzer).
+  // In den nächsten setzen der zweite und der dritte besiegte Anführer je eines ein. Was dann erst erwacht, beginnt höher, damit es noch mithält
   const plaetze = S => { const g = Heldin.GRADE[S.grad]; return Math.min(g.plaetze, PLAETZE.anfang + (g.ab ? +(Object.keys(S.evo).length >= g.ab) : Math.max(0, S.anfuehrer - 1))); };
   const platzFrei = S => wach(S).length < plaetze(S);
   const beginnrang = S => 1 + plaetze(S) - PLAETZE.anfang;
@@ -51,8 +51,13 @@
   // Jede offene Linse für jeden wachen Zauber, außer der, die schon darin steckt
   const passend = stand => wach(stand.nacht).flatMap(id => Fortschritt.offen(stand.profil, 'linse').filter(x => stand.nacht.linse[id] !== x).map(x => x + ':' + id));
   // Truhe: drei verschiedene Linsen, am ehesten für Zauber, die noch keine haben. Haben alle eine, liegt eine Gabe dabei. Eine neue ersetzt die alte
+  // Hat ein schlafender Anführer die Linse bewacht (S.bewacht), steht sie fest, und man wählt ihren Zauber: Es liegen alle wachen da. Neu mischen tauscht sie gegen eine andere
   function truheLegenKarten(stand, alt = []) {
-    const S = stand.nacht, wahl = []; let l = passend(stand); const alle = wach(S).every(id => S.linse[id]), n = alle ? 2 : 3;
+    const S = stand.nacht, wahl = []; let l = passend(stand); const alle = wach(S).every(id => S.linse[id]), n = alle ? 2 : 3, fest = S.bewacht.length && !Heldin.schalter(stand, 'linsenwahl');
+    if (fest) {
+      if (alt.length) S.bewacht[0] = Z.waehle(S, andereLinsen(stand));
+      l = l.filter(k => k.split(':')[0] === S.bewacht[0]); auslegen(S, alle || !l.length ? l.concat(GABEN[0]) : l, 'truhe', false); return;
+    }
     if (Heldin.schalter(stand, 'linsenwahl')) { S.wahl = alle ? l.concat(GABEN[0]) : l; S.aus = 'truhe'; S.phase = 'karten'; return; }   // zum Testen: jede Linse für jeden Zauber
     while (wahl.length < n && l.length) {
       ziehen(S, l, wahl, alt, k => S.linse[k.split(':')[1]] ? 1 : 5);
@@ -61,7 +66,9 @@
     auslegen(S, wahl, 'truhe', true);
   }
   // Liegt gerade alles da, statt weniger Karten? Gilt, bis gewählt ist, auch wenn der Schalter inzwischen aus ist
-  const freieTruhe = S => S.aus === 'truhe' && S.wahl.length > 4;
+  const freieTruhe = S => S.aus === 'truhe' && S.wahl.length > PLAETZE.hoechst + 1;
+  // Welche Linsen könnten statt der bewachten daliegen? Jede offene, die noch in einen wachen Zauber passt
+  const andereLinsen = stand => [...new Set(passend(stand).map(k => k.split(':')[0]))].filter(l => l !== stand.nacht.bewacht[0]);
   // Fenster: beide Evolutionen eines reifen Zaubers, dazu eine eines zweiten, wenn es einen gibt
   function fensterLegenKarten(stand, alt = []) {
     const S = stand.nacht, reif = Regie.reif(S), wahl = [], neu = e => Heldin.kennt(stand, e) ? 1 : 2, l = reif.flatMap(id => ZAUBER[id].evolutionen);
@@ -104,7 +111,7 @@
     if (Object.keys(S.evo).length === 1 && !P.erste[von]) { P.erste[von] = true; S.tat.erste = 1; }
     G.Nacht.werteNeu(stand); G.Wirken.gleich(S, von, vorher);
   }
-  // Zum Testen, Schalter „Evolutionen selbst zünden“: Die Evolution vom Fenster wartet in S.hand, bis die Spielerin sie zündet. Das fegt das Feld frei. Gewöhnliche Gegner fallen wie sonst auch,
+  // Wann zünde ich? Die Frage des ersten Levels, sie gilt in allen: Die Evolution vom Fenster wartet in S.hand, bis die Spielerin sie zündet. Das fegt das Feld frei. Gewöhnliche Gegner fallen wie sonst auch,
   // Anführer, Wächter, Endgegner und Sarg bleiben. Ihr Leben zählt nicht als Schaden des Zaubers, sonst sähe er in der Auswertung stärker aus, als er ist
   function zuenden(stand, id, ev) {
     const S = stand.nacht, i = S.hand.indexOf(id), vorher = plaetze(S); if (i < 0) return;
@@ -118,20 +125,19 @@
     const id = S.wahl[i], k = karteLesen(id), vorher = S.W.zauber[k.von];
     if (k.art === 'evo') {
       amFenster(S).birgt = id; if (!P.entdeckt[id]) { P.entdeckt[id] = true; S.entdeckt.push(id); }
-      if (stand.optionen.zuenden) S.hand.push(id); else entwickeln(stand, id);
-      weiter(stand); return true;
+      S.hand.push(id); weiter(stand); return true;
     }
     if (id === '*heilung') Funde.heilen(S, S.W.leben);
     else if (id === '*gold') S.gold += Funde.lohn(S, Funde.GOLD.gabe);
     else if (id === '*sog') Funde.heranziehen(S);
     else Object.assign(S, mitKarte(S, id));
-    if (S.aus === 'truhe') { S.truhen--; if (k.art === 'linse') S.ladung[k.von] = 0; } else if (S.aus === 'beute') S.beute--; else S.offen--;   // die alte Linse nimmt ihre Funken mit
+    if (S.aus === 'truhe') { S.truhen--; S.bewacht.shift(); if (k.art === 'linse') S.ladung[k.von] = 0; } else if (S.aus === 'beute') S.beute--; else S.offen--;   // die alte Linse nimmt ihre Funken mit
     G.Nacht.werteNeu(stand); if (k.art === 'rang') G.Wirken.gleich(S, k.von, vorher); weiter(stand);
     return true;
   }
   // Gibt es andere Karten als die, die gerade daliegen? Sonst lässt sich nicht mischen
   function andereKarten(stand) {
-    const S = stand.nacht, l = S.aus === 'beute' ? [] : S.aus === 'fenster' ? Regie.reif(S).flatMap(id => ZAUBER[id].evolutionen) : S.aus === 'truhe' ? passend(stand) : staerkbar(S).concat(weckbar(stand));
+    const S = stand.nacht, l = S.aus === 'beute' ? [] : S.aus === 'fenster' ? Regie.reif(S).flatMap(id => ZAUBER[id].evolutionen) : S.aus === 'truhe' ? S.bewacht.length && !freieTruhe(S) ? andereLinsen(stand) : passend(stand) : staerkbar(S).concat(weckbar(stand));
     return l.some(id => !S.wahl.includes(id));
   }
   function mischen(stand) {

@@ -68,9 +68,23 @@
   const ANFUEHRER = { leben: 15, schaden: 1.7, tempo: 1.1, flink: 1.7, groesse: 1.6, innehalten: 1, sprung: 310, dornen: 5.2 };
   const WAECHTER = { leben: 1, schaden: 1, tempo: 1 }, ALLE = { menge: 1, nachschub: 1, leben: 1, schaden: 1, tempo: 1 };   // nur zum Umstellen
   const VERGESSEN = 2 * BREITE;   // so weit weg verschwinden Schreine und ganze Fenster. Ein neuer Schrein verdrängt nie einen alten
-  // Der Takt der Nacht: [Minute, was]. Fenster stehen nicht darin, sie leuchten auf, sobald ein Zauber so weit ist, siehe fensterWachen.
-  // Zu den Anführern mit ihren Truhen kommt ein Ereignis je Phase ab der zweiten: erst der Schwarm, dann der glühende Anführer, dann wird ausgelost (los), am Ende die Einkreisung
-  const REGIE = [[2, 'anfuehrer'], [3.5, 'schwarm'], [7, 'anfuehrer'], [8, 'gluehend'], [11.5, 'anfuehrer'], [12.5, 'los'], [15.5, 'anfuehrer'], [18.5, 'kreis'], [DAUER / 60, 'endgegner']];
+  // Der Takt der Nacht, je Level: [Minute, was]. Fenster stehen nicht darin, sie leuchten auf, sobald ein Zauber so weit ist, siehe fensterWachen.
+  // In jeder Phase ab der zweiten geschieht etwas Besonderes, am Anfang immer der Schwarm, am Ende die Einkreisung, los: wird ausgelost. Nur im ersten Level kommen Anführer nach der Uhr, im zweiten schlafen sie, im dritten ruft man sie
+  const ENDE = [DAUER / 60, 'endgegner'], REGIE = [
+    [[2, 'anfuehrer'], [3.5, 'schwarm'], [7, 'anfuehrer'], [8, 'gluehend'], [11.5, 'anfuehrer'], [12.5, 'los'], [15.5, 'anfuehrer'], [18.5, 'kreis'], ENDE],
+    [[3.5, 'schwarm'], [8, 'sarg'], [12.5, 'los'], [18.5, 'kreis'], ENDE],
+    [[3.5, 'schwarm'], [8, 'los'], [12.5, 'los'], [18.5, 'kreis'], ENDE]];
+  const anfuehrer = S => Heldin.GRADE[S.grad].anfuehrer;   // kommen, schlafen oder rufen
+  // Zweites Level, „Wohin gehe ich?“: Anführer schlafen verstreut, von jeder Stärke einer. Fällt er, schläft anderswo noch einer derselben Stärke, je: so viele gibt es in einer Nacht.
+  // Ihre Stärke ist fest und hängt nicht von der Uhr ab: minute, so hart schlagen sie zu wie sonst einer in dieser Minute, leben: vor dem Faktor des Levels. linsen: so viele bewachen sie, und man sieht von weitem, welche.
+  // weit: Entfernung, weck: so nah erwacht er, vorher sieht man ihn schon schlafen, dann verfolgt er sie wie ein Wächter. fern: so weit zurückgelassen schläft er anderswo in ihrer Nähe
+  const SCHLAF = { je: 2, weck: 230, fern: 2600, staerken: [
+    { minute: 3, leben: 500, linsen: 1, weit: [800, 1050], wer: ['daemon'] },
+    { minute: 8, leben: 12000, linsen: 1, weit: [1100, 1400], wer: ['gargoyle', 'vampir'] },
+    { minute: 14, leben: 75000, linsen: 2, weit: [1350, 1700], wer: ['gargoyle', 'vampir'] }] };
+  // Drittes Level, „Wie viel wage ich?“: Sie ruft die Anführer selbst, wann und so oft sie will. Jeder Ruf macht den nächsten stärker, auch das hängt nicht von der Uhr ab.
+  // staerken: [Minute, Leben] wie oben, danach hat jeder mehr-mal so viel Leben. pause: Sekunden bis zum nächsten Ruf, damit ein Zittern des Fingers nicht zweimal ruft
+  const RUF = { staerken: [[2, 250], [4.5, 2500], [7, 6000], [9.5, 17000], [12, 31000], [15, 80000], [18, 140000], [21, 210000]], mehr: 1.4, pause: 2 };
   // Jedes Ereignis verlangt etwas anderes: Dem Schwarm weicht man aus, aus der Einkreisung bricht man aus, zum Sarg läuft man hin. Vor dem glühenden Anführer flieht man, oder man stellt sich ihm
   const EREIGNISSE = ['schwarm', 'kreis', 'sarg'];
   // Einkreisung: Gargoyles stehen Schulter an Schulter im Kreis, der sich langsam zuzieht. Sie lassen sich nicht beiseiteschieben, die
@@ -93,9 +107,10 @@
     const A = S.W.gegner[art], alle = S.W.gegner.alle, V = verlauf(m), g = Heldin.GRADE[S.grad], fluch = 1 + S.W.fluch;
     return { leben: A.leben * (art === 'engel' ? 1 : V.leben) * g.leben * fluch * alle.leben, v: A.v * V.tempo * fluch * alle.tempo, s: A.s * V.schaden * g.schaden * fluch * alle.schaden };
   }
-  function gegnerNeu(S, art, x, y, eigenart) {
+  // fest: { minute, leben } für Anführer, deren Stärke nicht von der Uhr abhängt
+  function gegnerNeu(S, art, x, y, eigenart, fest) {
     if (S.gegner.length >= MENGE) return null;
-    const A = S.W.gegner[art], K = S.W.gegner.anfuehrer, wie = staerke(S, art, minute(S));
+    const A = S.W.gegner[art], K = S.W.gegner.anfuehrer, wie = staerke(S, art, fest ? fest.minute : minute(S));
     const e = {
       nr: S.nr++, art, x, y, ax: x, ay: y, r: A.r,
       leben: wie.leben, voll: 0, v: wie.v * Z.zwischen(S, 0.9, 1.1), s: wie.s,
@@ -103,6 +118,7 @@
       starr: 0, lang: 0, eis: 0, kalt: 0, weihe: 0, brand: 0, brandvon: '', von: '', sx: 0, sy: 0, wellen: 0   // von: welcher Zauber ihn besiegt hat, wellen: welche Frostwellen ihn schon getroffen haben
     };
     if (eigenart) { e.elite = eigenart; e.leben *= K.leben; e.r *= K.groesse; e.s *= K.schaden; e.v *= eigenart === 'flink' ? K.flink : K.tempo; e.tt = 0; }
+    if (fest) { e.minute = fest.minute; e.leben = fest.leben * K.leben / ANFUEHRER.leben * Heldin.GRADE[S.grad].leben * (1 + S.W.fluch) * S.W.gegner.alle.leben; }
     e.voll = e.leben;
     S.gegner.push(e);
     return e;
@@ -167,10 +183,46 @@
     }
     if (S.gegner.some(e => e.weg)) S.gegner = S.gegner.filter(e => !e.weg);
   }
-  const truheLegen = (S, x, y) => S.orte.push({ art: 'truhe', x, y, segen: '' });
+  // Die Truhe des Anführers e. linsen: was er bewacht hat, ruf: der wievielte Ruf ihn holte. Fehlt beides, entscheidet der Zufall
+  const truheLegen = (S, e) => S.orte.push(Object.assign({ art: 'truhe', x: e.x, y: e.y, segen: '' }, e.linsen && { linsen: e.linsen }, e.ruf && { ruf: e.ruf }));
+
+  // ---------- Schlafende Anführer ----------
+  // Ein Ort in dieser Entfernung, möglichst in einer anderen Richtung als alles, was sonst noch in der Ferne liegt. So ist „wohin“ eine echte Wahl
+  function abseits(S, [von, bis]) {
+    const da = S.orte.filter(o => o.art === 'schlaf' || (o.art === 'fenster' && !o.ganz)).map(o => Math.atan2(o.y - S.y, o.x - S.x)); let w = 0, bw = -1;
+    for (let i = 0; i < 6; i++) { const a = Z.zwischen(S, 0, Math.PI * 2), frei = Math.min(Math.PI, ...da.map(b => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))))); if (frei > bw) { bw = frei; w = a; } }
+    const d = Z.zwischen(S, von, bis); return { x: S.x + Math.cos(w) * d, y: S.y + Math.sin(w) * d };
+  }
+  function schlaefer(stand, ev) {
+    const S = stand.nacht, R = S.regie; if (anfuehrer(S) !== 'schlafen') return;
+    if (S.zeit === 1) ev.push({ a: 'ansage', text: 'In der Ferne schlafen Anführer' });
+    SCHLAF.staerken.forEach((A, stark) => {
+      if (R.schlaf[stark] >= SCHLAF.je || S.orte.some(o => o.art === 'schlaf' && o.stark === stark) || S.gegner.some(e => e.stark === stark)) return;
+      const offen = G.Fortschritt.offen(stand.profil, 'linse'), fremd = S.orte.flatMap(o => o.art === 'schlaf' ? o.linsen : []), linsen = [];
+      while (linsen.length < A.linsen) { const l = offen.filter(x => !linsen.includes(x)), neu = l.filter(x => !fremd.includes(x)); linsen.push(Z.waehle(S, neu.length ? neu : l)); }
+      R.schlaf[stark]++; S.orte.push(Object.assign({ art: 'schlaf', segen: '', stark, wer: Z.waehle(S, A.wer), eigenart: Z.waehle(S, EIGENART), linsen }, abseits(S, A.weit)));
+    });
+    for (const o of S.orte) {
+      if (o.art !== 'schlaf') continue;
+      const A = SCHLAF.staerken[o.stark], d = laenge(o.x - S.x, o.y - S.y); if (d > SCHLAF.fern) { Object.assign(o, abseits(S, A.weit)); continue; }
+      const e = d < SCHLAF.weck && gegnerNeu(S, o.wer, o.x, o.y, o.eigenart, A); if (!e) continue;
+      Object.assign(e, { stark: o.stark, linsen: o.linsen }); o.weg = true; ev.push({ a: 'anfuehrer', art: e.art, eigenart: e.elite, stark: o.stark + 1, x: o.x, y: o.y });
+    }
+    S.orte = S.orte.filter(o => !(o.art === 'schlaf' && o.weg));
+  }
+
+  // ---------- Gerufene Anführer ----------
+  const rufstaerke = n => { const l = RUF.staerken, [m, leben] = l[Math.min(n, l.length - 1)]; return { minute: m, leben: leben * RUF.mehr ** Math.max(0, n - l.length + 1) }; };
+  const rufbar = S => anfuehrer(S) === 'rufen' && S.rufpause <= 0;
+  function rufen(S, ev) {
+    if (!rufbar(S)) return; const [x, y] = rand(S), n = S.rufe++; S.rufpause = RUF.pause;
+    if (S.gegner.length >= MENGE) S.gegner.splice(S.gegner.findIndex(e => !e.elite && e.art !== 'engel'), 1);   // für ihn ist immer Platz
+    const e = gegnerNeu(S, Z.waehle(S, n ? FUEHREN : ['daemon']), x, y, Z.waehle(S, EIGENART), rufstaerke(n)); e.ruf = n + 1; ev.push({ a: 'anfuehrer', art: e.art, eigenart: e.elite, ruf: n + 1 });
+  }
 
   function regie(S, ev) {
-    const m = minute(S), R = S.regie, V = verlauf(m), W = S.W.gegner;
+    const m = minute(S), R = S.regie, V = verlauf(m), W = S.W.gegner, ablauf = REGIE[S.grad];
+    if (S.rufpause > 0) S.rufpause = Math.max(0, S.rufpause - DT); if (S.zeit === 1 && anfuehrer(S) === 'rufen') ev.push({ a: 'ansage', text: 'Rufe Anführer, wann du willst' });
     if (S.gegner.some(e => e.waechter)) R.wache = S.zeit;   // R.wache: bis hierhin war zuletzt einer wach
     if (R.wache !== undefined) { const q = Math.min(1, (S.zeit - R.wache) / (WACHE.zurueck * SCHRITTE)); V.hoechst *= WACHE.hoechst + (1 - WACHE.hoechst) * q; V.neue *= WACHE.neue + (1 - WACHE.neue) * q; }
     // Eine Phase ist überstanden. Der Glockenschlag dazu kommt aus der Oberfläche
@@ -190,8 +242,8 @@
         gegnerNeu(S, art, x, y);
       }
     }
-    while (R.i < REGIE.length && m >= REGIE[R.i][0]) {
-      let was = REGIE[R.i++][1]; if (was === 'los') was = Z.waehle(S, EREIGNISSE);
+    while (R.i < ablauf.length && m >= ablauf[R.i][0]) {
+      let was = ablauf[R.i++][1]; if (was === 'los') was = Z.waehle(S, EREIGNISSE);
       if (was === 'schwarm') {
         const w = Z.zwischen(S, 0, Math.PI * 2);
         for (let i = 0; i < (16 + m * 3) * mehr; i++) gegnerNeu(S, 'fledermaus', S.x + Math.cos(w) * 560 + Z.zwischen(S, -150, 150), S.y + Math.sin(w) * 800 + Z.zwischen(S, -150, 150));
@@ -228,5 +280,5 @@
     }
   }
 
-  G.Regie = { SCHRITTE, DAUER, MENGE, PHASEN, DORNEN, VERLAUF, DICHTE, WACHE, EREIGNISSE, SARG, ARTEN, ANFUEHRER, WAECHTER, ALLE, FUEHREN, EIGENART, GLUEHEND, RING, REGIE, FENSTER, VERGESSEN, minute, phase, phasenende, verlauf, staerke, gegnerNeu, sargStellen, rand, reif, fensterLegen, fensterWachen, fensterFrei, truheLegen, regie };
+  G.Regie = { SCHRITTE, DAUER, MENGE, PHASEN, DORNEN, VERLAUF, DICHTE, WACHE, EREIGNISSE, SARG, ARTEN, ANFUEHRER, WAECHTER, ALLE, FUEHREN, EIGENART, GLUEHEND, RING, REGIE, SCHLAF, RUF, FENSTER, VERGESSEN, minute, phase, phasenende, verlauf, staerke, gegnerNeu, sargStellen, rand, reif, fensterLegen, fensterWachen, fensterFrei, truheLegen, anfuehrer, schlaefer, rufstaerke, rufbar, rufen, regie };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

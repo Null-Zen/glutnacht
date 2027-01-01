@@ -19,7 +19,7 @@ function spur(seite, regler) {
   else if (seite !== 'alle') for (let i = 0; i < 3; i++) N.gegnerNeu(S, art, 180 + 50 * i, 40 * i).t = seite === 'succubus' ? i * 1.2 : 0;   // nacheinander, sonst werfen alle zugleich und keiner wartet
   if (seite === 'engel') S.gegner[2].leben /= 3;
   if (seite === 'sarg') { S.stufe = 25; S.gegner = S.gegner.filter(e => e.art !== 'sarg'); for (const alt of [0, 40]) { N.sargStellen(S, []); const e = S.gegner[S.gegner.length - 1]; e.rest -= alt; } }   // einer ist frisch, einer verschwindet gleich
-  if (seite === 'gargoyle') S.regie.i = N.REGIE.findIndex(r => r[1] === 'kreis'), S.zeit = 18.5 * 1800;
+  if (seite === 'gargoyle') S.regie.i = N.REGIE[0].findIndex(r => r[1] === 'kreis'), S.zeit = 18.5 * 1800;
   for (let i = 0; i < 30 * 16; i++) { S.schon = Math.min(S.schon, 0.1); N.schritt(s, seite === 'anfuehrer' ? { x: Math.cos(i / 90), y: Math.sin(i / 90) } : still); if (i === 240 && menge) for (const e of S.gegner) if (e.art === art) e.leben = 0; if (i % 10 === 0) spuren.push([S.gegner.length, S.leben, S.feind.length, S.funde.reduce((a, f) => a + f.n, 0), ...S.gegner.slice(0, 40).flatMap(e => [e.x, e.y, e.voll, e.r]), ...S.feind.map(p => p.x)].map(x => Math.round(x * 100)).join()); }
   return spuren.join('|');
 }

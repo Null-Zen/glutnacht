@@ -2,13 +2,15 @@
 (function (G) {
   'use strict';
   const { TALENTE, LISTE } = G.Talente;
-  // Die Level, im Code Grade. leben, schaden: Faktoren für alle Gegner. lohn: Faktor für das Gold. plaetze: so viele Zauber können hier höchstens wach sein, siehe Karten.plaetze.
-  // ab: Nach so vielen Evolutionen öffnet sich der weitere Platz (vom Nutzer). Wo es fehlt, öffnen ihn besiegte Anführer
-  // Ausgearbeitet ist bisher nur das erste (PROGRESSION.md), die anderen beiden haben denselben Ablauf mit stärkeren Gegnern
+  // Die Level, im Code Grade. Das Fenster der Zauberin wächst mit ihnen, und jedes stellt eine neue Frage (vom Nutzer). Die Fragen der früheren Level gelten weiter.
+  // leben, schaden: Faktoren für alle Gegner. lohn: Faktor für das Gold. plaetze: so viele Felder hat ihr Fenster hier höchstens, siehe Karten.plaetze.
+  // ab: Nach so vielen gezündeten Evolutionen kommt ein Feld dazu (vom Nutzer). Wo es fehlt, setzen besiegte Anführer es ein.
+  // anfuehrer: wie man an Anführer kommt, siehe regie.js. weg: dasselbe als Satz. frage: was es neu zu entscheiden gibt.
+  // neu: was mit dem Level dazukommt. Im ersten schaltet man es am großen Fenster frei, siehe fortschritt.js
   const GRADE = [
-    { id: 0, name: 'Zwielicht', leben: 1, schaden: 1, lohn: 1, plaetze: 5, ab: 3 },
-    { id: 1, name: 'Mitternacht', leben: 1.45, schaden: 1.3, lohn: 1.6, plaetze: 5 },
-    { id: 2, name: 'Schwarznacht', leben: 2.35, schaden: 1.85, lohn: 2.4, plaetze: 6 }
+    { id: 0, name: 'Zwielicht', leben: 1, schaden: 1, lohn: 1, plaetze: 5, ab: 3, anfuehrer: 'kommen', weg: 'Anführer kommen zu dir.', frage: 'Wann zünde ich?', neu: [] },
+    { id: 1, name: 'Mitternacht', leben: 1.45, schaden: 1.3, lohn: 1.6, plaetze: 5, anfuehrer: 'schlafen', weg: 'Du gehst zu den Anführern.', frage: 'Wohin gehe ich?', neu: ['feuerwalze', 'gewitterwolke', 'elementlinse', 'vielfaltlinse'] },
+    { id: 2, name: 'Schwarznacht', leben: 2.35, schaden: 1.85, lohn: 2.4, plaetze: 6, anfuehrer: 'rufen', weg: 'Du rufst sie selbst, jeder Ruf macht sie stärker.', frage: 'Wie viel wage ich?', neu: ['eispanzer', 'sonnenuhr'] }
   ];
 
   // entdeckt: Evolutionen, die sie schon einmal gewählt hat. geschenkt: Goldwert der Talente, die sie zum Testen umsonst bekam. taten, erste, weit: siehe fortschritt.js. bilanz: über alle Nächte

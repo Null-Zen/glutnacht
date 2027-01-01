@@ -5,7 +5,7 @@ const { Nacht: N, Stand, Heldin: H, Zauber: Zb, Linsen: Ln, Talente: Ta, Fortsch
 const still = { x: 0, y: 0 }, SCHEIBEN = Fo.SCHEIBEN;
 // Eine Nacht ohne Zauber und ohne Schaden, die bei Minute m beginnt. bei: nach jedem Schritt
 function lauf(stand, von, bis, bei) {
-  const S = stand.nacht; S.W.zauber = {}; S.stufe = 900; S.zeit = Math.round(von * 1800); S.regie.i = N.REGIE.filter(r => r[0] < von).length; S.regie.phase = N.phase(von);
+  const S = stand.nacht; S.W.zauber = {}; S.stufe = 900; S.zeit = Math.round(von * 1800); S.regie.i = N.REGIE[S.grad].filter(r => r[0] < von).length; S.regie.phase = N.phase(von);
   while (N.minute(S) < bis && S.phase !== 'ende') { S.leben = S.W.leben; S.erf = 0; const ev = N.schritt(stand, still); if (bei) bei(S, ev); }
   return S;
 }
@@ -35,7 +35,7 @@ test('Jede Tat gelingt genau am Ziel, in einer Nacht oder über mehrere, und hä
 });
 
 // Eine Nacht, in der sie die Zauber der Reihe nach entwickelt
-const entwickeln = (s, seed, zauber) => { const S = N.neu(s, seed, zauber[0]); S.raenge = Object.fromEntries(zauber.map(id => [id, Zb.REIF])); N.werteNeu(s); for (const id of zauber) { Object.assign(S, { phase: 'karten', aus: 'fenster', wahl: [Zb.ZAUBER[id].evolutionen[0]], orte: [{ art: 'fenster', x: 0, y: 0, segen: '', nr: 0, element: 'eis', birgt: '', waechter: 0, ganz: true }] }); assert.ok(N.waehlen(s, 0)); } N.aufgeben(s); s.nacht = null; return s.profil.taten.zaubertempo; };
+const entwickeln = (s, seed, zauber) => { const S = N.neu(s, seed, zauber[0]); S.raenge = Object.fromEntries(zauber.map(id => [id, Zb.REIF])); N.werteNeu(s); for (const id of zauber) { Object.assign(S, { phase: 'karten', aus: 'fenster', wahl: [Zb.ZAUBER[id].evolutionen[0]], orte: [{ art: 'fenster', x: 0, y: 0, segen: '', nr: 0, element: 'eis', birgt: '', waechter: 0, ganz: true }] }); assert.ok(N.waehlen(s, 0)); N.zuenden(s, S.hand[0], []); } N.aufgeben(s); s.nacht = null; return s.profil.taten.zaubertempo; };
 test('Flinke Finger: In vier Nächten muss jeweils ein anderer Zauber der erste sein, der sich entwickelt', () => {
   const s = Stand.neu(3); s.profil.bilanz.naechte = 1;
   assert.equal(entwickeln(s, 1, ['feuerball', 'flutwelle', 'sonnenrad']), 1, 'je Nacht zählt nur der erste'); assert.equal(entwickeln(s, 2, ['feuerball', 'flutwelle']), 1, 'derselbe zählt nicht noch einmal'); assert.deepEqual(Fo.TATEN.zaubertempo.schon(s.profil), ['Feuerball']);
@@ -56,7 +56,6 @@ test('Beim Umstieg trägt das Zauberbuch nach, was die gespeicherten Berichte wi
   assert.deepEqual([s.profil.weit, s.profil.erste, s.profil.taten.zaubertempo], [[{ feuerball: 3, flutwelle: Fo.SIEG }, {}, {}], { feuerball: true, sonnenrad: true }, 2]); assert.deepEqual([s.beiseite.weit, s.beiseite.erste, s.beiseite.taten.zaubertempo], [[{}, { kettenblitz: 1 }, {}], { kettenblitz: true }, 0]);
   Fo.erinnern({ profil: H.neu(1), beiseite: null }, [{ grad: 0, beginn: 'feuerball', t: 300, offen: 'alles', k: [] }]);
 });
-
 test('Was die Nacht für die Taten zählt: nur echte Heilung, Ruhe erst ab Minute 5 und nur ohne Schaden, viele Besiegte in zehn Sekunden', () => {
   const s = Stand.neu(3), S = N.neu(s, 1); S.W.zauber = {}; S.W.regen = 0; Object.assign(S.regie, { i: 99, naechste: 1e9, schrein: 1e9 }); S.gegner = [];
   G.Funde.heilen(S, 50); assert.equal(S.tat.geheilt, 0, 'bei vollem Leben heilt nichts'); S.leben -= 30; G.Funde.heilen(S, 50); assert.equal(S.tat.geheilt, 30);
@@ -107,7 +106,7 @@ test('Fünf Phasen: Jede bringt genau eine neue Art und dauert länger als die v
 });
 
 test('Ereignisse: in jeder Phase ab der zweiten eines, in Minute 12,5 ausgelost. Alle drei kommen vor', () => {
-  const zeiten = N.REGIE.filter(r => ['schwarm', 'gluehend', 'los', 'kreis'].includes(r[1])).map(r => N.phase(r[0])); assert.deepEqual(zeiten, [1, 2, 3, 4]); const da = new Set();
+  for (const l of N.REGIE) assert.deepEqual(l.filter(r => ['schwarm', 'gluehend', 'sarg', 'los', 'kreis'].includes(r[1])).map(r => N.phase(r[0])), [1, 2, 3, 4], 'in jedem Level'); const da = new Set();
   for (let seed = 1; seed <= 24; seed++) { const s = allesOffen(seed); N.neu(s, seed); const l = []; lauf(s, 12.49, 12.52, (S, ev) => ev.forEach(e => { if (e.a === 'ansage' && R.EREIGNISSE.includes(e.was)) l.push(e.was); })); assert.equal(l.length, 1); da.add(l[0]); }
   assert.deepEqual([...da].sort(), R.EREIGNISSE.slice().sort());
 });

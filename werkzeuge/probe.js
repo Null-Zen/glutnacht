@@ -6,7 +6,7 @@ const G = require('./regeln-laden'), { Zauber, Nacht, Stand } = G;
 const wunsch = +process.argv[2] || 5, ab = +process.argv[3] || 3.5, mal = +process.argv[4] || 5, linse = process.argv[5], nur = { zauber: Zauber.ZAUBER, evo: Zauber.EVOLUTIONEN }[process.argv[6]];
 function aufstellen(form, seed) {
   const stand = Stand.neu(seed), id = Zauber.grundzauber(form), S = Nacht.neu(stand, seed, id), F = Zauber.FORMEN[form];
-  S.raenge[id] = F.von ? Zauber.HOECHSTRANG : Math.min(wunsch, Zauber.REIF); S.zeit = Math.round(ab * 1800); S.regie.i = Nacht.REGIE.filter(r => r[0] < ab).length; S.stufe = 900;   // kein Aufstieg unterbricht die Probe
+  S.raenge[id] = F.von ? Zauber.HOECHSTRANG : Math.min(wunsch, Zauber.REIF); S.zeit = Math.round(ab * 1800); S.regie.i = Nacht.REGIE[S.grad].filter(r => r[0] < ab).length; S.stufe = 900;   // kein Aufstieg unterbricht die Probe
   if (F.von) S.evo[id] = form;
   if (G.Linsen.LINSEN[linse]) S.linse[id] = linse;
   Nacht.werteNeu(stand);

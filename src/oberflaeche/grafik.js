@@ -261,6 +261,8 @@
     fluch: () => glas([['#e9dff2', 'M24 5Q42 6 41 22Q41 30 34 32L33 41H24Z'], ['#b9a5d0', 'M24 5Q6 6 7 22Q7 30 14 32L15 41H24Z']], 4.5, 1.6) + glas([['#ff3b57', '12,20 21,23 18,29 13,27'], ['#ff3b57', '36,20 27,23 30,29 35,27']], 2.6, 1.1) + glas([['#141826', '24,28 27,34 21,34']], 1.5, 0.6) + '<path d="M20 36v5M24 36v5M28 36v5" stroke="' + BLEI + '" stroke-width="1.6"/>',
     weihrauch: () => glas([['#d9c9ff', 'M24 21Q15 16 21 10Q25 6 22 2Q31 7 28 13Q26 17 30 20Z'], ['#b39cf0', 'M14 20Q8 16 11 11Q17 14 18 20Z'], ['#b39cf0', 'M34 20Q40 16 37 11Q31 14 30 20Z']], 3.4, 1.3) + glas([['#ffe08a', '8,22 24,22 24,30 11,30'], ['#ffcf45', '24,22 40,22 37,30 24,30'], ['#f0a92c', '11,30 24,30 24,39 17,38'], ['#c9762f', '24,30 37,30 31,38 24,39'], ['#ffb52e', '16,39 32,39 36,45 12,45']], 4.5, 1.6) + glas([['#e8480f', '24,24 28,28.5 24,33 20,28.5']], 2, 1),
     mischen: () => glas([['#8f7bff', '5,13 21,5 32,33 16,41'], ['#5a45d0', '9,16 19,11 27,30 17,35']], 4, 1.5) + glas([['#fff3b8', '23,9 41,14 34,42 16,37'], ['#ffc53d', '26,15 36,18 31,36 21,33']], 4, 1.5) + glas([['#e8480f', '28.5,20 32,26 28.5,31 25,25']], 2, 1),
+    // Glocke, mit der sie im dritten Level Anführer ruft
+    '*ruf': () => glas([['#ffcf45', 'M24 7Q14.5 8 13.5 20Q13 30 7.5 35H24Z'], ['#f0a92c', 'M24 7Q33.5 8 34.5 20Q35 30 40.5 35H24Z'], ['#ffe9a8', 'M19.5 12Q16.8 15 16.6 21L16 28L19.6 28.6Z']], 4.5, 1.5) + glas([['#c9762f', '6,34 42,34 43,39 5,39']], 4, 1.5) + glas([['#ff5a72', 'M24 39.5a4 4 0 1 0 .01 0Z'], ['#fff3b8', 'M24 2.6a3 3 0 1 0 .01 0Z']], 3.4, 1.2),
     '*heilung': () => '<g transform="translate(3 2) scale(1.32)">' + KLEIN.trank() + '</g>',
     '*gold': () => '<g transform="translate(3 3) scale(1.32)">' + KLEIN.gold() + '</g>',
     '*sog': () => '<g transform="translate(3 3) scale(1.32)">' + KLEIN.sog() + '</g>'
@@ -272,7 +274,7 @@
   };
   // Medaillon: Zauberzeichen in einem Kranz aus Scheiben in der Farbe des Elements. prunk: Evolutionen tragen dazu einen Kranz aus goldenen Zacken
   const medaillon = (id, element, matt, prunk) => {
-    const f = matt ? ['#2c3140', '#3a4152', '#262a37'] : FARBEN[element] || ['#8a6a1f', '#c9992e', '#6b5015'];
+    const f = matt ? ['#2c3140', '#3a4152', '#262a37'] : FARBEN[element] || (element === 'ruf' && ['#8a1745', '#c21f45', '#6b1036']) || ['#8a6a1f', '#c9992e', '#6b5015'];
     return '<g' + (matt ? ' opacity=".5"' : '') + '><circle cx="36" cy="36" r="27" fill="#141826"/>' + (prunk && !matt ? glas(strahlen(36, 36, 26, 35.4, 12, ['#ffc02e', '#ffe28a'], 0), 1.8, 0.9) + glas(kranz(36, 36, 24, 29.5, 12, f, 0.26), 3.2, 1.3) : glas(kranz(36, 36, 26, 33, 12, f, 0.26), 4, 1.5)) +
       '<g transform="translate(9.6 9.6) scale(1.1)">' + ZEICHEN[id]() + '</g></g>';
   };
@@ -331,6 +333,18 @@
       '<circle cx="' + M + '" cy="' + M + '" r="' + (r[2] + 1) + '" fill="none" stroke="#c9992e" stroke-width="2"/>' +
       glas(kranz(M, M, 48, 65, 18, ['#c21f45', '#8a1745', '#a01238'], 0), 6, 1.6) + glas(kranz(M, M, 32, 48, 12, ['#ffc53d', '#ff7a1c', '#ffe08a', '#ff9a2b'], 0), 6, 1.6) + '<circle cx="' + M + '" cy="' + M + '" r="32" fill="#141826"/><g transform="translate(' + (M - 25) + ' ' + (M - 25) + ') scale(1.04)">' + ZEICHEN['*zauber']() + '</g>';
   }
+  // Das Fenster der Zauberin, 400 × 400 (vom Nutzer: es wächst mit den Levels). Innen brennt das Feuer, ringsum hat jeder Platz für einen Zauber ein Feld in der Farbe seines Elements, entwickelt leuchtet es.
+  // felder: je Platz { id, element, evo, linse }, { element } ohne Medaillon, {} noch frei oder { zu: true } noch nicht eingesetzt. matt: das ganze Fenster ist noch verschlossen
+  function levelfenster(felder, matt) {
+    const M = 200, n = felder.length, T = Math.PI * 2 / n, teile = n < 6 ? 4 : 3, l = [], p = (r, a) => (M + Math.cos(a) * r).toFixed(1) + ' ' + (M + Math.sin(a) * r).toFixed(1), da = (r, i, inhalt, g) => { const a = -Math.PI / 2 + (i + 0.5) * T; return `<g transform="translate(${(M + Math.cos(a) * r - g / 2).toFixed(1)} ${(M + Math.sin(a) * r - g / 2).toFixed(1)}) scale(${(g / 72).toFixed(3)})">${inhalt}</g>`; };
+    const TON = { leer: [1, 1.15, 0.9, 1.05, 1.2, 1], wach: [0.72, 0.56, 0.64, 0.8, 0.6, 0.7], evo: [1.12, 0.96, 1.04, 1.18, 1, 1.08] };
+    felder.forEach((f, i) => { const farbe = f.zu ? '#0d101b' : f.element ? FARBEN[f.element][1] : '#24345f', ts = f.evo || (f.element && !f.id) ? TON.evo : f.element ? TON.wach : TON.leer;
+      [[62, 122], [122, 184]].forEach(([r0, r1], q) => { for (let j = 0; j < teile; j++) { const a0 = -Math.PI / 2 + i * T + T * j / teile, a1 = a0 + T / teile; l.push([matt ? ['#232a3c', '#1b2132', '#2a3247'][(i + q + j) % 3] : ton(farbe, ts[(q * 3 + j) % 6]), `M${p(r0, a0)}L${p(r1, a0)}A${r1} ${r1} 0 0 1 ${p(r1, a1)}L${p(r0, a1)}A${r0} ${r0} 0 0 0 ${p(r0, a0)}Z`]); } }); });
+    const speichen = felder.map((f, i) => `<path d="M${p(60, -Math.PI / 2 + i * T)}L${p(186, -Math.PI / 2 + i * T)}" stroke="${BLEI}" stroke-width="10"/><path d="M${p(64, -Math.PI / 2 + i * T)}L${p(186, -Math.PI / 2 + i * T)}" stroke="${matt ? '#39435f' : '#8b7433'}" stroke-width="3"/>`).join('');
+    const herz = matt ? ['#39415a', '#2c3349', '#333b52'] : ['#ffcf45', '#ff8a1f', '#e8480f'];
+    return `<circle cx="200" cy="200" r="194" fill="${matt ? '#39435f' : '#5d6b91'}" stroke="${BLEI}" stroke-width="5"/>` + glas(l, 7, 2) + speichen + glas(kranz(M, M, 30, 58, 12, herz, 0.1).concat([[matt ? '#4a5470' : '#fff3b8', `M${M} ${M - 28}a28 28 0 1 0 .01 0Z`]]), 6, 1.6) + `<circle cx="200" cy="200" r="190" fill="none" stroke="${matt ? '#4f5a78' : '#c9992e'}" stroke-width="5"/>` +
+      felder.map((f, i) => f.id ? (f.evo ? da(f.linse ? 106 : 122, i, '<circle cx="36" cy="36" r="44" fill="#ffe08a" opacity=".35"/>', 74) : '') + da(f.linse ? 106 : 122, i, medaillon(f.id, f.element, false, f.evo), 74) + (f.linse ? da(163, i, medaillon(f.linse), 44) : '') : f.zu || f.element || matt ? '' : da(122, i, '<circle cx="36" cy="36" r="27" fill="#10131f" stroke="#8d99b8" stroke-width="2.6" stroke-dasharray="7 6"/>', 74)).join('');
+  }
   // Wie weit sie mit einem Startzauber kam (vom Nutzer): fünf Bögen um sein Medaillon, im Uhrzeigersinn leuchtet einer je überstandener Phase. Ist der Endgegner besiegt, steckt oben ein Stern
   const STERN = (x, y, r) => 'M' + Array.from({ length: 10 }, (_, i) => { const a = (i / 10 - 0.25) * 2 * Math.PI, q = i % 2 ? r * 0.45 : r; return (x + Math.cos(a) * q).toFixed(1) + ' ' + (y + Math.sin(a) * q).toFixed(1); }).join('L') + 'Z';
   function phasenrand(n, sieg) {
@@ -377,7 +391,7 @@
 
   // Zeichen am Rand des Bildes: Jede Art hat ihre eigene Form, damit man sie aus dem Augenwinkel erkennt.
   // Truhe: Quadrat, Sarg: Sarg, Schrein: leuchtende Kugel auf einem Sockel wie im Feld, Fenster: Spitzbogen in der Farbe des Elements, Endgegner: Stern
-  const RANDFARBE = { truhe: '#ffc53d', schrein: '#6fd3ff', engel: '#ff3b30', sarg: '#d07bff', feuer: '#ff8a2b', eis: '#5fd0ff', blitz: '#a98bff', wasser: '#2fd6b0', licht: '#ffe14d', klinge: '#b9c9ee', gabe: '#ffcf45' };
+  const RANDFARBE = { truhe: '#ffc53d', schrein: '#6fd3ff', engel: '#ff3b30', schlaf: '#ff5a72', sarg: '#d07bff', feuer: '#ff8a2b', eis: '#5fd0ff', blitz: '#a98bff', wasser: '#2fd6b0', licht: '#ffe14d', klinge: '#b9c9ee', gabe: '#ffcf45' };
   const zacken = Array.from({ length: 20 }, (_, i) => { const r = i % 2 ? 18 : 27, a = i * Math.PI / 10 - Math.PI / 2; return (28 + Math.cos(a) * r).toFixed(1) + ' ' + (28 + Math.sin(a) * r).toFixed(1); }).join('L');
   const RANDFORM = {
     truhe: ['M8 8H48V48H8Z', '<path d="M14 25Q14 15 24 15H32Q42 15 42 25Z M14 29H42V42H14Z"/><path d="M25 25H31V34H25Z" fill="#fff3b8"/>'],
@@ -401,6 +415,7 @@
     ort: n => huelle(ORTE[n][0] + 8, ORTE[n][1] + 8, ORTE[n][2](), '-4 -4 ' + (ORTE[n][0] + 8) + ' ' + (ORTE[n][1] + 8)),
     medaillon: (id, element, matt, prunk) => huelle(72, 72, medaillon(id, element, matt, prunk)),
     grossfenster, grossort, fensterzeichen: () => huelle(34, 34, fensterzeichen(), '-31 -3 162 162'),
+    levelfenster: (felder, matt) => huelle(400, 400, levelfenster(felder, matt)), rubin: () => huelle(20, 20, glas([['#ff3b57', '10,1 18,10 10,10'], ['#ff8a9c', '10,1 2,10 10,10'], ['#b3123f', '18,10 10,19 10,10'], ['#e0284a', '2,10 10,19 10,10']], 3, 1)),
     phasenrand, rosette: felder => huelle(ROSETTE.breite, ROSETTE.breite, rosette(felder)),
     titel: (b, h) => huelle(b, h, titel(b, h)),
     symbol: () => huelle(512, 512, symbol()),

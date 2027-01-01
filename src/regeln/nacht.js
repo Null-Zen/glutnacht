@@ -23,10 +23,12 @@
       // Zauber: raenge nennt die wachen mit ihrem Rang, evo ihre Evolution, linse die Linse in ihnen. folge zählt ihre Einsätze, stelle: wohin der nächste geht, siehe wirken.js
       raenge: { [beginn]: 1 }, evo: {}, linse: {}, takt: {}, folge: {}, stelle: {}, ladung: {}, seelen: {}, violett: 0, panzer: 0, quellt: 0, wirkungen: [],
       // Aufstieg: offen, truhen und beute zählen Auswahlen, die noch ausstehen. aus: woher die Karten in wahl stammen.
-      stufe: 1, erf: 0, offen: 0, truhen: 0, beute: 0, wahl: null, aus: '', mischen: 0, entdeckt: [],
+      // bewacht: die Linsen aus Truhen schlafender Anführer, in der Reihenfolge, in der sie zur Wahl stehen
+      stufe: 1, erf: 0, offen: 0, truhen: 0, bewacht: [], beute: 0, wahl: null, aus: '', mischen: 0, entdeckt: [],
       hand: [],   // verdiente Evolutionen, die noch zu zünden sind, siehe zuenden in karten.js
       gegner: [], feind: [], funde: [], orte: [],
-      regie: { naechste: 1, i: 0, phase: 0, schrein: 35, fenster: 0 }, endgegner: 0,   // phase: so viele sind überstanden
+      regie: { naechste: 1, i: 0, phase: 0, schrein: 35, fenster: 0, schlaf: Regie.SCHLAF.staerken.map(() => 0) }, endgegner: 0,   // phase: so viele sind überstanden, schlaf: so viele Anführer jeder Stärke gab es schon
+      rufe: 0, rufpause: 0,   // so viele Anführer hat sie schon gerufen, und so viele Sekunden dauert es bis zum nächsten Ruf
       besiegt: 0, anfuehrer: 0, waechter: 0, steine: 0, tat: Fortschritt.zaehler(), gold: 0, schadenNach: {}, erlitten: {}, letzter: '', W: null, ergebnis: null
     };
     werteNeu(stand);
@@ -164,7 +166,7 @@
   }
 
   // ---------- Ein Zeitschritt ----------
-  // eingabe: wohin sie läuft (x, y), und welche Evolution aus S.hand sie gerade zündet (zuenden)
+  // eingabe: wohin sie läuft (x, y), welche Evolution aus S.hand sie gerade zündet (zuenden) und ob sie einen Anführer ruft (rufen)
   // bild: welcher Teil des Bildes frei ist, siehe BILD in funde.js. Fehlt es, gilt das iPhone 13 Pro Max
   function schritt(stand, eingabe, bild) {
     const S = stand.nacht, ev = [];
@@ -188,7 +190,7 @@
     }
     heilen(S, W.regen * DT);
 
-    Regie.regie(S, ev); Regie.fensterWachen(S, ev);
+    Regie.regie(S, ev); Regie.fensterWachen(S, ev); Regie.schlaefer(stand, ev); if (eingabe.rufen) Regie.rufen(S, ev);
     rastern(S);   // erst jetzt, damit auch die Neuen darin stehen
     gegnerZiehen(S, ev); feindeFliegen(S, ev);
     if (eingabe.zuenden) Karten.zuenden(stand, eingabe.zuenden, ev);

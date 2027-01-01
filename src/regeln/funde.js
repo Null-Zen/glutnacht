@@ -8,7 +8,7 @@
     fuelle: { name: 'Schrein der Fülle', text: 'Doppelte Glut' }, schutz: { name: 'Schrein der Ruhe', text: 'Halber Schaden' }
   };
   const SEGENSDAUER = 25;
-  const GOLD = { truhe: [30, 50], gabe: 60, sieg: 200 };
+  const GOLD = { truhe: [30, 50], ruf: 20, gabe: 60, sieg: 200 };   // ruf: So viel mehr liegt in der Truhe eines gerufenen Anführers, je Ruf davor
   const FUNDARTEN = ['glut', 'gold', 'trank', 'sog', 'seele'];   // seele: nur mit der Erntelinse, von nennt ihren Zauber
   const FUNDE = { gold: 0.0125, trank: 0.0055, sog: 0.001 };   // Chance je besiegtem Gegner
   const ERSTES = 40;         // der wievielte Gegner sicher Gold fallen lässt, damit keine Nacht leer ausgeht
@@ -37,7 +37,7 @@
     for (let i = 0; i <= 8; i++) for (let k = 0; k <= 16; k++) {
       const x = l + (r - l) * i / 8, y = o + (u - o) * k / 16, d = laenge(x, y), voraus = x * S.lx + y * S.ly, wx = S.x + x, wy = S.y + y;
       if (d <= frei || d > GLUT.umkreis || (voraus > 0 && Math.abs(x * S.ly - y * S.lx) < frei)) continue;
-      if (S.orte.some(q => laenge(q.x - wx, (q.art === 'fenster' ? q.y - 60 : q.y) - wy) < (q.art === 'fenster' ? 150 : 95)) || bild.meiden.some(q => laenge(q.x - x, q.y - y) < q.r + STEIN)) continue;
+      if (S.orte.some(q => laenge(q.x - wx, (q.art === 'fenster' ? q.y - 60 : q.y) - wy) < (q.art === 'fenster' ? 150 : q.art === 'schlaf' ? 130 : 95)) || bild.meiden.some(q => laenge(q.x - x, q.y - y) < q.r + STEIN)) continue;
       const seite = x >= bild.r * 2 / 3 || x <= bild.l * 2 / 3, wert = (seite ? 0 : 10) + Math.acos(Math.max(-1, Math.min(1, voraus / d)));
       if (wert < bw - 1e-9) { bw = wert; best = [wx, wy]; }
     }
@@ -70,9 +70,10 @@
     if (e.art === 'sarg') { const n = Math.ceil(bedarf(S.stufe) * S.W.gegner.sarg.glut / Regie.SARG.stuecke); for (let i = 0; i < Regie.SARG.stuecke; i++) glut(e.x + streu() * 1.6, e.y + streu() * 1.6, n); return; }
     if (e.elite) {
       // Der Weg zum Fenster kostet Zeit. Sein Wächter lässt darum mehr Glut zurück
-      for (let i = 0; i < (e.waechter ? 10 : 6); i++) glut(e.x + streu(), e.y + streu(), e.waechter ? 6 + Math.floor(minute(S) * 3) : 5 + Math.floor(minute(S)));
+      const m = e.minute === undefined ? minute(S) : e.minute;   // wer eine feste Stärke hat, bringt auch die Glut dieser Stärke
+      for (let i = 0; i < (e.waechter ? 10 : 6); i++) glut(e.x + streu(), e.y + streu(), e.waechter ? 6 + Math.floor(m * 3) : 5 + Math.floor(m));
       if (e.waechter) { Regie.fensterFrei(S, e, ev); return; }
-      const plaetze = G.Karten.plaetze(S); S.anfuehrer++; if (e.elite === Regie.GLUEHEND.art) beute(S, ev); else truheLegen(S, e.x, e.y); if (G.Karten.plaetze(S) > plaetze) ev.push({ a: 'platz', n: G.Karten.plaetze(S) });
+      const plaetze = G.Karten.plaetze(S); S.anfuehrer++; if (e.elite === Regie.GLUEHEND.art) beute(S, ev); else truheLegen(S, e); if (G.Karten.plaetze(S) > plaetze) ev.push({ a: 'platz', n: G.Karten.plaetze(S) });
       if (Z.chance(S, 0.5)) fund(S, 'trank', e.x + streu(), e.y + streu());
       return;
     }
@@ -111,9 +112,12 @@
     for (const o of S.orte) {
       const d = laenge(o.x - S.x, o.y - S.y);
       if (d > VERGESSEN && (o.art === 'schrein' || o.birgt)) o.weg = true;   // ein ganzes Fenster bleibt, bis sie gewählt hat
-      if (d > 46 || o.art === 'fenster') continue;
+      if (d > 46 || o.art === 'fenster' || o.art === 'schlaf') continue;
       o.weg = true;
-      if (o.art === 'truhe') { S.truhen += Z.chance(S, W.doppelt) ? 2 : 1; const n = lohn(S, Z.ganz(S, ...GOLD.truhe)); S.gold += n; ev.push({ a: 'truhe', x: o.x, y: o.y, n }); }
+      if (o.art === 'truhe') {
+        const l = o.linsen || [], mehr = Z.chance(S, W.doppelt) ? 1 : 0; S.truhen += Math.max(1, l.length) + mehr; if (l.length) S.bewacht.push(...l, ...l.slice(0, mehr));   // der doppelte Fund bringt die erste Linse noch einmal
+        const n = lohn(S, Z.ganz(S, ...GOLD.truhe) + GOLD.ruf * Math.max(0, (o.ruf || 1) - 1)); S.gold += n; ev.push({ a: 'truhe', x: o.x, y: o.y, n });
+      }
       else { S.segen[o.segen] = SEGENSDAUER + W.segen; ev.push({ a: 'schrein', segen: o.segen, x: o.x, y: o.y }); }
     }
     S.orte = S.orte.filter(o => !o.weg);

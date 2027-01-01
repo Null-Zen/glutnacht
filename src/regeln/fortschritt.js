@@ -31,13 +31,15 @@
   const art = id => Object.keys(LISTEN).find(a => LISTEN[a].includes(id)), name = id => NAMEN[art(id)][id].name;
 
   const neu = () => Object.fromEntries(SCHEIBEN.map(id => [id, 0]));
+  // Was ein späteres Level mitbringt, ist da, sobald es offen ist. level: in welchem etwas dazukommt, -1 = in keinem
+  const geschenkt = P => G.Heldin.GRADE.slice(0, P.freierGrad + 1).flatMap(g => g.neu), level = id => G.Heldin.GRADE.findIndex(g => g.neu.includes(id));
   const getan = (P, id) => P.taten[id] >= TATEN[id].ziel, fertig = P => SCHEIBEN.filter(id => getan(P, id)), voll = P => SCHEIBEN.every(id => getan(P, id));
   // Wie viele Stücke einer Scheibe stecken, wenn sie n von ihrem Ziel geschafft hat. Das letzte erst, wenn die Tat getan ist
   const stuecke = (id, n) => Math.min(TATEN[id].stuecke, Math.floor(n / TATEN[id].ziel * TATEN[id].stuecke + 1e-9));
   // alles: der Stand zum Testen, siehe tauschen in stand.js. Dort ist nichts verschlossen, und Taten zählen nicht
   const zaehlt = P => !P.alles && !voll(P);
   // Was offen ist, in der Reihenfolge der Listen. was: zauber, linse oder talent
-  function offen(P, was) { if (P.alles) return LISTEN[was].slice(); const l = ANFANG[was].concat(fertig(P)); return LISTEN[was].filter(id => l.includes(id)); }
+  function offen(P, was) { if (P.alles) return LISTEN[was].slice(); const l = ANFANG[was].concat(fertig(P), geschenkt(P)); return LISTEN[was].filter(id => l.includes(id)); }
   const istOffen = (P, id) => { const a = art(id); return !!a && offen(P, a).includes(id); };
   // Mit welchen Zaubern die nächste Nacht beginnen kann
   const beginn = P => P.alles || P.bilanz.naechte ? offen(P, 'zauber') : [ERSTER];
@@ -79,5 +81,5 @@
   // Aus einem Spielstand: Unsinniges fällt weg
   function pruefen(roh) { const t = neu(); if (roh && typeof roh === 'object') for (const id of SCHEIBEN) if (Object.hasOwn(roh, id) && Number.isFinite(roh[id])) t[id] = Math.max(0, Math.min(TATEN[id].ziel, Math.floor(roh[id]))); return t; }
 
-  G.Fortschritt = { ANFANG, ERSTER, FENSTER, SCHEIBEN, TATEN, RUHE_AB, SCHUB, art, name, neu, getan, fertig, voll, stuecke, zaehlt, offen, istOffen, beginn, handel, zaehler, nacht, stand, messen, gutschreiben, SIEG, weit, startzauber, merken, erinnern, pruefen };
+  G.Fortschritt = { ANFANG, ERSTER, FENSTER, SCHEIBEN, TATEN, RUHE_AB, SCHUB, art, name, level, neu, getan, fertig, voll, stuecke, zaehlt, offen, istOffen, beginn, handel, zaehler, nacht, stand, messen, gutschreiben, SIEG, weit, startzauber, merken, erinnern, pruefen };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

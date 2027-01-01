@@ -43,7 +43,7 @@
     $('lager').hidden = !lager; $('anzeige').hidden = lager; $('feld').style.visibility = lager ? 'hidden' : 'visible';
     $('lager').innerHTML = lager ? M.lager(A.stand, A) : '';
     $('fenster').innerHTML = A.fenster ? M[A.fenster](A.stand, A) : '';
-    $('fenster').hidden = !A.fenster; $('ansage').hidden = $('hand').hidden = lager || !!A.fenster;
+    $('fenster').hidden = !A.fenster; $('ansage').hidden = $('hand').hidden = $('ruf').hidden = lager || !!A.fenster;
     $('blatt').innerHTML = M.blatt(A.stand, A); $('blatt').hidden = !$('blatt').innerHTML;
     document.querySelectorAll('.rollen').forEach((e, i) => { e.scrollTop = rollen[(e.dataset.rolle || '') + A.reiter + A.unter + i] || 0; });
     if (!lager) anzeige(true); else if (A.reiter === 'grossfenster') A.tatenAlt = null;
@@ -65,7 +65,7 @@
     setzen('h-erf', Math.min(1, S.erf / N.bedarf(S.stufe)).toFixed(3), 'breite');
     setzen('h-stufe', String(S.stufe)); setzen('h-zauber', M.leiste(S), 'html'); setzen('h-zeit', M.zeit(S.zeit / N.SCHRITTE)); setzen('h-gold', M.zahl(S.gold));
     const k = S.endgegner && S.gegner.find(e => e.nr === S.endgegner);
-    setzen('hand', M.hand(S), 'html');
+    setzen('hand', M.hand(S), 'html'); setzen('ruf', M.glocke(S), 'html');
     setzen('h-gegner', !k, 'weg'); if (k) setzen('h-gegnerleben', Math.max(0, k.leben / k.voll).toFixed(3), 'breite');
     setzen('h-segen', Object.keys(S.segen).map(s => `<span>${N.SEGEN[s].text} <b>${Math.ceil(S.segen[s])}</b></span>`).join(''), 'html');
     // Die Zeichen am Rand bleiben unter der Anzeige. Gemessen wird nur, wenn sich ihre Höhe ändert
@@ -95,8 +95,8 @@
   function pausieren() { if (A.ansicht === 'nacht' && !A.fenster && !abgang && !A.fund && A.stand.nacht) { A.fenster = 'pause'; A.unter = ''; stickAus(); zeigen(); speichern(); } }
 
   let gefallen = 0;   // Sekunden, seit der Wächter am Fenster besiegt ist. So lange steht alles still, dann erscheinen die Karten
-  // Auch nach der Wahl einer Evolution steht alles still, bis die Rosette verblüht ist. Zündet man sie selbst, mitten im Lauf, nur einen Augenblick
-  const BLUETE = 1.5, ZUENDUNG = 0.6;
+  // Zündet man eine Evolution, steht mitten im Lauf für einen Augenblick alles still
+  const ZUENDUNG = 0.6;
   function bluehen(dt) {
     L.malen(A.stand, 1, dt); A.fund.rest -= dt;
     if (A.fund.rest <= 0) { A.fund = null; letzte = performance.now(); if (A.stand.nacht.phase === 'karten') auswaehlen(); }
@@ -144,7 +144,7 @@
     zaehler = dauer = 0;
   }
   let rest = 0, letzte = 0, seitSpeichern = 0, oeffnung = 0, hudUhr = 0;
-  const eingabe = { x: 0, y: 0, zuenden: '' }, tasten = {};
+  const eingabe = { x: 0, y: 0, zuenden: '', rufen: false }, tasten = {};
   const quer = window.matchMedia('(orientation: landscape) and (max-height: 500px) and (pointer: coarse)');
   function schleife(t) {
     requestAnimationFrame(schleife);
@@ -161,7 +161,7 @@
       if (!A.fenster) {
         rest += dt * A.tempo; let n = Math.floor(rest / N.DT); rest -= n * N.DT;
         tastatur();
-        while (n-- > 0 && S.phase === 'lauf' && !A.fund) { const ev = N.schritt(A.stand, eingabe, L.freiraum(S.hand.length)); eingabe.zuenden = ''; if (A.protokoll) Pr.schritt(A.protokoll, A.stand, ev); for (const e of ev) ereignis(e, S); }
+        while (n-- > 0 && S.phase === 'lauf' && !A.fund) { const ev = N.schritt(A.stand, eingabe, L.freiraum(S.hand.length, N.anfuehrer(S) === 'rufen')); eingabe.zuenden = ''; eingabe.rufen = false; if (A.protokoll) Pr.schritt(A.protokoll, A.stand, ev); for (const e of ev) ereignis(e, S); }
         if (S.phase === 'ende') { A.fund = null; abgehen(S.ergebnis.sieg); return; }
         if (!A.fund && S.phase === 'karten') auswaehlen();
         seitSpeichern += dt; if (seitSpeichern > 4) { seitSpeichern = 0; speichern(); }
@@ -178,20 +178,21 @@
   function oeffnen(f) { A.fenster = f; A.unter = ''; oeffnung = performance.now(); stickAus(); zeigen(); }
   // Eine Tat ist gelungen: Was sie freischaltet, leuchtet oben im Bild kurz auf. Das Spiel läuft weiter. Gelingen zwei zugleich, stehen sie nebeneinander
   function tatZeigen(id) { const e = $('h-taten'); e.insertAdjacentHTML('beforeend', M.tatbild(id)); const neu = e.lastElementChild; neu.addEventListener('animationend', () => neu.remove()); T.spielen('tat'); }
-  const NEUERPLATZ = 'Ein neuer Platz für einen Zauber';
+  const NEUERPLATZ = 'Dein Fenster wächst: Platz für einen Zauber';
   function ereignis(e, S) {
     L.ereignis(e, S, A.stand.optionen); T.ereignis(e);
     if (e.a === 'ansage') ansagen(e.text); else if (e.a === 'tat') tatZeigen(e.id);
     else if (e.a === 'anfuehrer' && e.eigenart === N.GLUEHEND.art) ansagen(`Ein glühender Anführer: Besieg ihn für ${N.gluehbar(S).length ? 'zwei Stufen' : 'volle Heilung'} oder häng ihn ab!`, 'gefahr');
     else if (e.a === 'entkommen') ansagen('Du bist ihm entkommen');
-    else if (e.a === 'anfuehrer') ansagen(`Ein ${{ flink: 'flinker', dornig: 'dorniger', eisig: 'eisiger' }[e.eigenart]} Anführer naht`, 'gefahr');
+    else if (e.a === 'anfuehrer' && e.stark) ansagen('Der Anführer erwacht', 'gefahr');
+    else if (e.a === 'anfuehrer') ansagen(`Ein ${{ flink: 'flinker', dornig: 'dorniger', eisig: 'eisiger' }[e.eigenart]} Anführer ${e.ruf ? 'folgt deinem Ruf' : 'naht'}`, 'gefahr');
     else if (e.a === 'endgegner') ansagen('Der Himmel reißt auf', 'gross');
     else if (e.a === 'waechter') ansagen('Der Wächter erwacht', 'gefahr');
     else if (e.a === 'fensterfrei') { A.fund = e; gefallen = 0; stickAus(); anzeige(); speichern(); }
     else if (e.a === 'gezuendet') { A.fund = { a: 'gezuendet', rest: ZUENDUNG }; ansagen(G.Zauber.EVOLUTIONEN[e.id].name, 'gross'); if (e.platz) danach = NEUERPLATZ; anzeige(); speichern(); }   // der Finger lenkt weiter
     else if (e.a === 'truhe') neueTruhe = true;
     else if (e.a === 'rekord') ansagen('So lange hast du noch nie überlebt');
-    else if (e.a === 'platz') ansagen(e.n > G.Zauber.PLAETZE.anfang + 1 ? 'Noch ein Platz für einen Zauber' : NEUERPLATZ);
+    else if (e.a === 'platz') ansagen(NEUERPLATZ);
     else if (e.a === 'schrein') ansagen(N.SEGEN[e.segen].name + ': ' + N.SEGEN[e.segen].text);
     else if (e.a === 'glut' && e.rot) { rotSumme = $('ansage').className === 'an rot' ? rotSumme + e.n : e.n; ansagen(`+${M.zahl(rotSumme)} Glut`, 'rot'); }   // zählt kurz nacheinander Geholtes zusammen. Geht gleich eine Auswahl auf, wartet der Text
     else if (e.a === 'wiederkehr') ansagen('Du stehst wieder auf');
@@ -205,11 +206,14 @@
   const gesperrt = () => !!(A.fenster || abgang || A.fund);
   function greifen(e) { finger = e.pointerId; try { $('feld').setPointerCapture(finger); } catch (x) { /* egal */ } const [x, y] = stelle(e); st.an = true; st.x = st.kx = x; st.y = st.ky = y; eingabe.x = eingabe.y = 0; }
   // Evolution unten rechts: Lenkt schon ein Finger, zündet der zweite sofort. Sonst könnte es der Daumen sein, der gleich lenken will: Dann zündet nur ein kurzer Tipp,
-  // und wer zieht, läuft los wie überall. So zündet man nie aus Versehen. tipp: was ein kurzer Tipp zünden würde
+  // und wer zieht, läuft los wie überall. So zündet man nie aus Versehen. tipp: was ein kurzer Tipp bewirken würde
   function zuenden(id) { if (!gesperrt() && A.stand.nacht.hand.includes(id)) eingabe.zuenden = id; }
+  // Ebenso die Glocke unten links, die einen Anführer ruft
+  function rufen() { if (!gesperrt() && N.rufbar(A.stand.nacht)) eingabe.rufen = true; }
+  const tun = k => k.rufen ? rufen() : zuenden(k.zuenden);
   const TIPP = { dauer: 350, weit: 12 };
-  function anfassen(e) { const b = e.target.closest('[data-zuenden]'); T.wecken(); if (!b || gesperrt()) return; const id = b.dataset.zuenden; if (finger != null) { zuenden(id); return; } greifen(e); tipp = { id, t: performance.now(), x: e.clientX, y: e.clientY }; }
-  function loslassen(e) { const z = tipp; stickAus(); if (z && performance.now() - z.t < TIPP.dauer && Math.hypot(e.clientX - z.x, e.clientY - z.y) < TIPP.weit) zuenden(z.id); }
+  function anfassen(e) { const b = e.target.closest('[data-zuenden],[data-rufen]'); T.wecken(); if (!b || gesperrt()) return; const k = Object.assign({}, b.dataset); if (finger != null) { tun(k); return; } greifen(e); tipp = { k, t: performance.now(), x: e.clientX, y: e.clientY }; }
+  function loslassen(e) { const z = tipp; stickAus(); if (z && performance.now() - z.t < TIPP.dauer && Math.hypot(e.clientX - z.x, e.clientY - z.y) < TIPP.weit) tun(z.k); }
   function stelle(e) { const r = $('feld').getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
   function fuehren(e) {
     const [x, y] = stelle(e); let dx = x - st.x, dy = y - st.y; const d = Math.hypot(dx, dy);
@@ -220,7 +224,7 @@
   function eingaben() {
     const f = $('feld');
     f.addEventListener('pointerdown', e => { T.wecken(); if (gesperrt() || finger != null) return; greifen(e); if ($('ansage').className === 'an lang') setTimeout(() => { if ($('ansage').className === 'an lang') $('ansage').className = ''; }, 900); });
-    $('hand').addEventListener('pointerdown', anfassen);
+    $('hand').addEventListener('pointerdown', anfassen); $('ruf').addEventListener('pointerdown', anfassen);
     // Am ganzen Spiel statt nur am Feld: So lenkt auch ein Finger weiter, der auf einer Evolution aufgesetzt hat
     $('spiel').addEventListener('pointermove', e => { if (e.pointerId === finger) fuehren(e); });
     $('spiel').addEventListener('pointerup', e => { if (e.pointerId === finger) loslassen(e); });
@@ -236,7 +240,7 @@
     document.addEventListener('gesturestart', e => e.preventDefault());
     // Nur Listen dürfen rollen, sonst zieht iOS die ganze Seite
     document.addEventListener('touchmove', e => { if (!e.target.closest('.rollen')) e.preventDefault(); }, { passive: false });
-    window.addEventListener('keydown', e => { tasten[e.key.toLowerCase()] = true; if (e.key === ' ' && A.ansicht === 'nacht' && A.stand.nacht && A.stand.nacht.hand.length) zuenden(A.stand.nacht.hand[0]); if (e.key === 'Escape') { if (A.blatt) TATEN.zu(); else if (A.fenster === 'pause') TATEN.weiter(); else pausieren(); } });
+    window.addEventListener('keydown', e => { tasten[e.key.toLowerCase()] = true; if (e.key === ' ' && A.ansicht === 'nacht' && A.stand.nacht && A.stand.nacht.hand.length) zuenden(A.stand.nacht.hand[0]); if (e.key === 'r' && !e.repeat && A.ansicht === 'nacht' && A.stand.nacht) rufen(); if (e.key === 'Escape') { if (A.blatt) TATEN.zu(); else if (A.fenster === 'pause') TATEN.weiter(); else pausieren(); } });
     window.addEventListener('keyup', e => { delete tasten[e.key.toLowerCase()]; });
     window.addEventListener('blur', () => { for (const k in tasten) delete tasten[k]; });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { pausieren(); speichern(); T.schlafen(); } else pruefen(); });
@@ -280,17 +284,14 @@
     // Nach der Nacht geht es zum großen Fenster, wenn sie etwas freigeschaltet hat
     abschluss() { const E = A.stand.nacht.ergebnis; A.stand.nacht = null; TATEN.insLager(); A.tatenAlt = E.vorher; if (E.frei.length) { A.scheibe = E.frei[0]; A.reiter = 'grossfenster'; zeigen(); } T.spielen(E.frei.length ? 'fenster' : 'tippen'); },
     scheibe(id) { T.spielen('tippen'); A.scheibe = id; zeigen(); },
-    alles() { if (!Stand.tauschen(A.stand)) return; A.tatenAlt = null; T.spielen('tippen'); speichern(); zeigen(); melden(A.stand.profil.alles ? 'Alles ist offen' : 'Zurück in Level 1'); },
+    alles() { if (!Stand.tauschen(A.stand)) return; A.tatenAlt = null; T.spielen('tippen'); speichern(); zeigen(); melden(A.stand.profil.alles ? 'Alles ist offen' : 'Zurück in deinem Fortschritt'); },
     aufgeben() { N.aufgeben(A.stand); protokollieren(); A.blatt = null; A.ansicht = 'nacht'; oeffnen('ende'); speichern(); },
     karte(i) {
       const S = A.stand.nacht; if (performance.now() - oeffnung < 350 || !S.wahl) return;
-      const id = S.wahl[+i], neu = G.Zauber.EVOLUTIONEN[id], { wahl, aus } = S, glut = N.gluehende(S), plaetze = N.plaetze(S); if (!N.waehlen(A.stand, +i)) return; A.ziel = '';
+      const id = S.wahl[+i], neu = G.Zauber.EVOLUTIONEN[id], { wahl, aus } = S, glut = N.gluehende(S); if (!N.waehlen(A.stand, +i)) return; A.ziel = '';
       if (A.protokoll) Pr.karte(A.protokoll, A.stand, aus, wahl, +i, glut);
-      const bereit = S.hand.includes(id); T.spielen(neu && !bereit ? 'verwandlung' : 'karte'); if (bereit) ansagen(`Zünde ${neu.name}, wann du willst`);
-      if (neu && !bereit) {
-        const e = A.fund = { a: 'entwickelt', element: neu.element, dauer: BLUETE, rest: BLUETE };
-        ansagen(neu.name, 'gross'); if (N.plaetze(S) > plaetze) danach = NEUERPLATZ; L.ereignis(e, S, A.stand.optionen); stickAus(); A.fenster = null; zeigen();
-      } else if (S.phase === 'karten') auswaehlen(); else { A.fenster = null; letzte = performance.now(); zeigen(); }
+      T.spielen('karte'); if (neu) ansagen(`Zünde ${neu.name}, wann du willst`);
+      if (S.phase === 'karten') auswaehlen(); else { A.fenster = null; letzte = performance.now(); zeigen(); }
       if (aus === 'beute') gestiegen(S, id);
       speichern();
     },

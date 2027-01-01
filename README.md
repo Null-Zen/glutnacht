@@ -3,6 +3,12 @@
 Ein Überlebens-Roguelite fürs Handy. Eine Zauberin übersteht eine Nacht in einer Burgruine und entwickelt
 dabei ihre Zauber. Hochformat, ein Finger, läuft ohne Internet.
 
+Das Fenster wächst mit den Leveln, jedes stellt eine neue Frage:
+
+- **Level 1, Zwielicht:** vier Felder, ganz spät ein fünftes. Anführer kommen zu dir. *Wann zünde ich?*
+- **Level 2, Mitternacht:** fünf Felder. Du gehst zu den Anführern. *Wohin gehe ich?*
+- **Level 3, Schwarznacht:** sechs Felder. Du rufst sie selbst, jeder Ruf macht sie stärker. *Wie viel wage ich?*
+
 ![Symbol](symbole/symbol-192.png)
 
 ## Aufs iPhone holen
@@ -25,12 +31,15 @@ aktuellen Browser, aktualisiert sich aber nicht selbst.
 ## Bedienung
 
 - **Laufen:** Finger irgendwo aufs Feld legen und ziehen. Nur die Richtung zählt, das Tempo ist immer voll. Am PC gehen auch WASD und die Pfeiltasten.
-- **Zaubern:** geht von allein. Es gibt zwölf Zauber mit je zwei Evolutionen und 16 Linsen. In Level 1 hat die Nacht vier Plätze, nach der dritten Evolution fünf. Was man wählt, wirkt sofort.
-- **Stärker werden:** Der Aufstieg weckt Zauber und hebt sie Stufe für Stufe. Führt eine Karte auf Stufe 8, glühen die anderen bis Stufe 5 und bringen zwei Stufen: eine Evolution jetzt oder zwei Stufen für einen anderen Zauber. Zwei Stufen bringt auch der glühende Anführer, wenn man sich ihm stellt, statt zu fliehen. Truhen setzen Linsen ein. Hat ein Zauber Stufe 8 erreicht, leuchtet ein zerbrochenes Fenster auf. Wer dort den Wächter besiegt, wählt eine Evolution. Zum Testen lässt sich unter „Mehr“ einstellen, dass man sie selbst zündet: Sie wartet dann unten rechts, und ein kurzer Tipp fegt das Feld frei.
+- **Zaubern:** geht von allein. Es gibt zwölf Zauber mit je zwei Evolutionen und 16 Linsen. Jedes Feld deines Fensters fasst einen Zauber. Eine Nacht beginnt mit vier. In Level 1 bringt die dritte Evolution ein fünftes, ab Level 2 setzen besiegte Anführer weitere ein. Was man wählt, wirkt sofort.
+- **Stärker werden:** Der Aufstieg weckt Zauber und hebt sie Stufe für Stufe. Führt eine Karte auf Stufe 8, glühen die anderen bis Stufe 5 und bringen zwei Stufen: eine Evolution jetzt oder zwei Stufen für einen anderen Zauber. Zwei Stufen bringt auch der glühende Anführer, wenn man sich ihm stellt, statt zu fliehen. Truhen setzen Linsen ein. Hat ein Zauber Stufe 8 erreicht, leuchtet ein zerbrochenes Fenster auf. Wer dort den Wächter besiegt, wählt eine Evolution.
+- **Zünden:** Die Evolution wartet unten rechts, bis du sie antippst. Sie fegt das Feld frei und bleibt für den Rest der Nacht.
+- **Anführer:** In Level 2 zeigen Zeichen am Bildrand, wo sie schlafen, wie stark sie sind und welche Linse sie bewachen. In Level 3 rufst du sie mit der Glocke unten links.
 - **Freischalten:** Im Lager steht ein zerbrochenes Fenster. Jede Scheibe verlangt eine Tat, zum Beispiel drei Minuten überstehen oder insgesamt 6.000 Gegner besiegen, und bringt dafür einen neuen Zauber, eine Linse oder ein Talent.
 - **Pause:** Knopf oben rechts. Dort stehen auch die Zauber dieser Nacht mit allen Werten.
 
-Alle Regeln stehen im Spiel unter „Mehr“ und in der Pause.
+Alle Regeln stehen im Spiel unter „Mehr“ und in der Pause. Zum Ausprobieren öffnet im Lager unter „Mehr“
+der Schalter „Alles offen“ alle Level, der eigene Fortschritt bleibt dabei unberührt.
 
 ## Entwickeln
 
@@ -42,7 +51,7 @@ Es braucht Node 22 oder neuer. Für die Oberflächentests zusätzlich `npm ci` u
 | `npm run bauen` | baut nach `dist/`: `Glutnacht.html` und `seite/` für den Home-Bildschirm |
 | `npm test` | alle Tests |
 | `npm run test:regeln` | nur die Tests ohne Browser |
-| `npm run balance` | spielt Laufbahnen ab der ersten Nacht und zeigt, wann der Endgegner fällt |
+| `npm run balance` | spielt Laufbahnen ab der ersten Nacht und zeigt, wann der Endgegner fällt, mit `-- 8 12 mitternacht` oder `schwarznacht` in Level 2 oder 3 |
 | `node werkzeuge/probe.js` | misst jede Gestalt der Zauber einzeln |
 | `node werkzeuge/auswertung.js` | fasst gesendete Auswertungen echter Nächte zusammen |
 | `npm run symbole` | malt die App-Symbole neu |
@@ -59,7 +68,8 @@ Zum Ausprobieren ohne Build genügt es, `src/index.html` im Browser zu öffnen.
 | `tests/` | automatische Tests |
 
 Jede Änderung auf `main` wird in GitHub Actions geprüft. Nur wenn alle Tests bestehen, entstehen ein
-neues Release und die neue Fassung der Seite. Die Grundsätze des Projekts stehen in [CLAUDE.md](CLAUDE.md).
+neues Release und die neue Fassung der Seite. Die Grundsätze des Projekts stehen in [CLAUDE.md](CLAUDE.md),
+der Plan für die Level in [PROGRESSION.md](PROGRESSION.md).
 
 ## Schriften
 

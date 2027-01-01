@@ -61,6 +61,16 @@ test('Gegner einstellen: eigene Seite für jeden, ziehen und tippen, mit einem T
   } finally { await s.ende(); }
 });
 
+test('Levelwahl: Jedes Level ist ein Fenster mit vier, fünf und sechs Feldern, darunter steht seine Frage. Was noch zu ist, lässt sich nicht wählen', async () => {
+  const st = G.Stand.neu(3); st.profil.bilanz.naechte = 9; st.profil.freierGrad = 1; const s = await starten({ stand: G.Stand.schreiben(st) }), { p, tippen, lesen } = s, frage = () => p.textContent('.frage-des-levels');
+  try {
+    assert.equal(await p.locator('.grad img').count(), 3); assert.deepEqual(await p.locator('.grad').evaluateAll(l => l.map(e => [e.disabled, /(\d) Felder/.exec(e.getAttribute('aria-label'))[1]])), [[false, '4'], [false, '5'], [true, '6']]); assert.match(await frage(), /Anführer kommen zu dir.*Wann zünde ich\?/);
+    await tippen('[data-tat="grad:1"]'); assert.match(await frage(), /Du gehst zu den Anführern.*Wohin gehe ich\?/); assert.equal((await lesen(profil)).grad, 1);
+    // Mit dem Level kommt Neues dazu, und was noch fehlt, sagt das Zauberbuch
+    await tippen('[data-tat="reiter:zauber"]'); await tippen('[data-tat="zauber:feuerwalze"]'); assert.doesNotMatch(await p.textContent('.zauberinfo'), /Kommt mit/); await tippen('[data-tat="zauber:eispanzer"]'); assert.match(await p.textContent('.zauberinfo'), /Kommt mit Level 3, Schwarznacht/); await tippen('[data-tat="buch:linsen"]'); await tippen('[data-tat="zauber:jagdlinse"]'); assert.match(await p.textContent('.zauberinfo'), /bisher nur unter „Alles offen“/); assert.deepEqual(s.fehler, []);
+  } finally { await s.ende(); }
+});
+
 test('Alter Spielstand: Hinweis auf den Neuanfang, Töne bleiben aus, danach nie wieder', async () => {
   // Über eine Webadresse wie auf dem Handy: Bei Datei-Adressen verliert der Testbrowser beim Neuladen manchmal seinen Speicher, auch ohne das Spiel
   const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'glutnacht-alt-')); bauen(ordner, 'v-Test'); const seite = fs.readFileSync(path.join(ordner, 'Glutnacht.html'));
@@ -77,7 +87,6 @@ test('Stand aus der Zeit vor dem Umbau: Hinweis, Level 1 beginnt von vorne, der 
   try { assert.match(await s.p.textContent('#blatt'), /Level 1 ist neu.*bisheriger Stand ist nicht weg.*Alles offen/s); await s.tippen('#blatt [data-tat=zu] >> text=Verstanden'); const P = await s.lesen(profil); assert.deepEqual([P.gold, P.entdeckt, P.alles], [0, {}, false]); assert.equal(await s.lesen(() => Glutnacht.App.A.stand.nacht), null);
     await s.tippen('[data-tat="reiter:mehr"]'); assert.equal(await s.p.locator('[data-tat="option:gratis"], [data-tat="option:evolutionen"]').count(), 0, 'übrige Schalter nur, wenn alles offen ist'); await s.tippen('[data-tat=alles]'); const Q = await s.lesen(profil); assert.deepEqual([Q.gold, Q.entdeckt, Q.alles], [5000, { sternenfall: true }, true]); await s.tippen('[data-tat=alles]'); assert.deepEqual(await s.lesen(profil), P, 'und zurück'); assert.deepEqual(s.fehler, []); } finally { await s.ende(); }
 });
-
 test('Unlesbarer Spielstand: Hinweis, neuer Stand, der alte bleibt aufgehoben', async () => {
   const s = await starten({ stand: '{kaputt' });
   try { await s.p.waitForTimeout(3000); assert.match(await s.p.textContent('#blatt'), /nicht lesbar/, 'bleibt stehen, bis man ihn antippt'); await s.tippen('#blatt [data-tat=zu] >> text=Verstanden'); assert.equal(await s.p.locator('#blatt').isHidden(), true); assert.equal((await s.lesen(profil)).gold, 0); assert.equal(await s.lesen(() => localStorage.getItem('glutnacht.alt')), '{kaputt'); } finally { await s.ende(); }
