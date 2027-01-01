@@ -356,6 +356,22 @@ Wer gezielt auf Evolutionen spielt und einige Talente hat, merkt mehr: Den Endge
 
 Für später notiert: eine Vorwarnung, welches Ereignis in Minute 12,5 kommt, und einmal je Nacht an einer Truhe einen Zauber tauschen.
 
+### Lehren aus Mad Forest, dem ersten Level von Vampire Survivors, 01.01.2027
+
+Anlass: ein Video, das der Nutzer geschickt hat ([FFM TV](https://youtu.be/lSi4YwPrdFE)). Abspielen ließ es sich hier nicht, ausgewertet sind vier Standbilder daraus und die [Wellentabelle des Wikis](https://vampire.survivors.wiki/w/Mad_Forest). **Gebaut ist davon nichts**, der Nutzer entscheidet.
+
+- **Zähigkeit hängt an der Art, nicht an der Uhr:** Fledermaus 1 bis 5 Leben, Zombie 10, Skelett 15, Schlammwesen 70 und 150, Werwolf 180, Riesenfledermaus 270, Gottesanbeterin 500. Alte Arten kommen schwach zurück, in Minute 11 füllt das Spiel sofort auf 300 Skelette auf.
+  Bei uns hat derselbe Dämon am Anfang 7 und in Minute 12 über 600 Leben und sieht gleich aus.
+- **Besiegt je Minute:** im Video rund 200 bis Minute 7:41 (Stufe 17), danach im Schnitt 780 (Stufe 56 bei 18:27). In den 14 Nächten des Nutzers ab Fassung 125: 511 in Minute 4, rund 600 in Minute 12 und 13, danach 300 bis 400. Aufstiege je Minute: 2,2 in Minute 2 bis 4, ab Minute 14 weniger als einer.
+- **Takt:** Jede Minute eine neue Mischung, volle und fast leere Minuten wechseln sich ab (10, 300, 20, 150, 20). Zähe neue Arten kommen zuerst in einer leeren Minute.
+- **Schwärme** fliegen fünfmal so schnell wie Fledermäuse geradeaus über das Feld, mehrmals hintereinander, und schieben andere mit. Unserer fliegt wie jede Fledermaus auf die Zauberin zu und fällt neben den vielen anderen kaum auf.
+- **Die Blütenmauer** kommt in Minute 5, 10 und 15 wieder. An demselben Ereignis merkt man, wie stark man geworden ist.
+- **Das nächste Level** öffnet sich mit Stufe 20, nicht mit einem Sieg.
+- **Versuch „Flut“** (je 96 Nächte, geübte Hand): In Minute 10, 13 und 16,5 kommen eine Minute lang bis zu 200 Dämonen und Fledermäuse, so zäh wie in Minute 3, die anderen pausieren fast. In dieser Minute fallen 1.600 bis 2.000 Gegner statt rund 500.
+  Bis Minute 10 ändert sich nichts, den Endgegner erreichen 8 bis 10 statt 3 von 96. In der Flut selbst steckt sie nur 9 statt 51 Leben ein, das wäre zu harmlos. Leere Minuten ohne Flut bringen das nicht.
+- **Wann Level 2 aufginge** (je zwölf Laufbahnen zu zwölf Nächten): Mit dem Sieg bei 5 (geübt) und 1 (gewohnt), mit vier überstandenen Phasen bei 12 und 9, geübt in der Mitte in Nacht 5.
+- **Nicht übernehmen:** Evolutionen aus Truhen, einen Boss fast jede Minute, 30 Minuten.
+
 ### Für später: die Einkreisung ausbauen
 
 Idee des Nutzers, noch nicht geplant: eigene Figuren für den Kreis, und vielleicht ein etwas stärkerer Boss, der im Kreis angreift, knapp unter einem Miniboss oder sogar als einer.
