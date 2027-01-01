@@ -25,7 +25,7 @@
   // Donnerschritt: Jeder Einsatz geht auf die nächste Diagonale im Uhrzeigersinn, zuerst nach rechts oben
   const diagonale = (S, id) => ((S.folge[id] || 0) % 4 * 2 - 1) * KREIS / 8;
   // Wohin der Donnerschritt, die Sonnenuhr und ihre Evolutionen als Nächstes gehen
-  const schritt = w => w.turm ? sprung(strahlen(w)) : STUNDE, richtung = (S, w, id) => w.form === 'klingensturm' ? Math.atan2(S.ly, S.lx) : w.form === 'weihwasser' ? ab(stelle(S, id, guss(S, w, id).schritt)) : w.schritte ? diagonale(S, id) : ab(stelle(S, id, schritt(w)));
+  const schritt = w => w.turm ? sprung(strahlen(w)) : STUNDE, richtung = (S, w, id) => w.form === 'klingensturm' ? Math.atan2(S.ly, S.lx) : w.form === 'weihwasser' ? guss(S, w, id).a : w.schritte ? diagonale(S, id) : ab(stelle(S, id, schritt(w)));
   const bisZumRand = r => Math.min(SICHT_X / Math.max(0.01, Math.abs(Math.cos(r))), SICHT_Y / Math.max(0.01, Math.abs(Math.sin(r)))) + 45;
   const kegel = (w, weit) => w.radius * (0.4 + 0.6 * Math.max(0, weit) / SICHT_X);   // halbe Breite: schmal an der Lampe, am seitlichen Bildrand so breit wie der Umkreis
   const zeiger = (S, tempo) => S.zeit * DT * tempo;
@@ -89,10 +89,14 @@
   // Eissplitter nach allen Seiten, immer in dieselben Richtungen, der erste nach oben: So weiß man vor jedem Einsatz, wo man stehen muss
   function splittern(S, id, x, y, n, mehr) { for (let i = 0; i < n; i++) { const w = (i / n - 0.25) * KREIS; dazu(S, 'splitter', id, Object.assign({ x, y, vx: Math.cos(w) * SPLITTER, vy: Math.sin(w) * SPLITTER, traf: [], mal: 1 }, mehr)); } }
 
-  // Weihwasser (vom Nutzer): Ein Fläschchen allein geht reihum nach oben, rechts, unten und links, immer nah. Ab zweien wechseln zwei feste Kreise, einer nah, einer weit draußen.
-  // Jeder Einsatz rückt 90 Grad, geteilt durch ihre Anzahl, im Uhrzeigersinn weiter. So fällt jeder Kreis beim nächsten Mal mitten in seine eigenen Lücken. FERN: so oft der Abstand des nahen
-  const FERN = 2.2;
-  const guss = (S, w, id) => { const schritt = 90 / w.anzahl; return { schritt, weit: w.kreis * (w.anzahl > 1 && Math.round(stelle(S, id, schritt) / schritt) % 2 ? FERN : 1) }; };
+  // Weihwasser, eine Muschel (vom Nutzer): Ein Fläschchen nach dem anderen fällt im Uhrzeigersinn, das erste weit draußen, jedes weitere näher und kleiner. Nichts dreht sich, die Becken bleiben liegen.
+  // Jede neue Muschel beginnt 45 Grad weiter rechts herum, die erste oben (vom Nutzer). Nur die äußeren Flächen wachsen mit den Stufen: Zuerst bleiben Lücken, am Ende ist die Muschel geschlossen.
+  // plaetze: Würfe je Muschel, grad: von einem zum nächsten, innen: So viel vom Abstand bleibt beim letzten, umkreis: Umkreis des letzten als Teil des größten Abstands, weiter: von einer Muschel zur nächsten
+  const MUSCHEL = { plaetze: 8, grad: 56, innen: 0.42, umkreis: 0.28, weiter: 45 }, PLATZ = MUSCHEL.weiter / MUSCHEL.plaetze;   // PLATZ: So zählt S.stelle die Würfe, nach 360 steht wieder der erste oben
+  const guss = (S, w, id, i = 0) => {
+    const wurf = Math.round(stelle(S, id, PLATZ) / PLATZ) + i, n = wurf % MUSCHEL.plaetze, k = n / (MUSCHEL.plaetze - 1);
+    return { a: ab((wurf - n) * PLATZ + n * MUSCHEL.grad), weit: w.kreis * MUSCHEL.innen ** k, gross: (MUSCHEL.umkreis * w.kreis / w.radius) ** k };
+  };
   // Geysire (vom Nutzer): drei feste Kreise um die Zauberin, reihum von innen nach außen. Zusammen liegen sie wie Bienenwaben und decken die ganze Fläche.
   // [wie oft der Abstand des innersten, um welchen Teil einer Lücke gedreht], der erste Geysir jedes Kreises steht oben oder gleich rechts davon
   const QUELLEN = [[1, 0], [Math.sqrt(3), 0.5], [2, 0]];
@@ -188,8 +192,11 @@
     sturmauge(S, w, id) { dazu(S, 'auge', id, { rest: w.dauer, dauer: w.dauer, t: 0.1 }); },
     // ---------- Wasser ----------
     weihwasser(S, w, id, ev) {
-      const { schritt, weit } = guss(S, w, id);
-      wuerfe(S, id, w.anzahl, (a, i) => { dazu(S, 'flasche', id, { zx: S.x + Math.cos(a) * weit, zy: S.y + Math.sin(a) * weit, rest: 0.42, dauer: 0.42, warte: i * 0.09 }); }, schritt);
+      for (let i = 0; i < w.anzahl; i++) {   // gleichmäßig über den Cooldown verteilt, so reißt die Muschel nie ab
+        const { a, weit, gross } = guss(S, w, id, i), dx = Math.cos(a) * weit, dy = Math.sin(a) * weit;
+        dazu(S, 'flasche', id, { gross, dx, dy, zx: S.x + dx, zy: S.y + dy, rest: 0.42, dauer: 0.42, warte: i * w.takt / w.anzahl });
+      }
+      S.stelle[id] = (stelle(S, id, PLATZ) + w.anzahl * PLATZ) % 360;
       ev.push({ a: 'wurf', element: 'wasser' });
     },
     // Der Gral versiegt nie. Jeder Einsatz schickt Wellen durch ihn hindurch
@@ -421,10 +428,10 @@
     // ---------- Wasser ----------
     flasche(S, p, w, ev) {
       zumZiel(p); if (p.rest > 0) return;
-      dazu(S, 'becken', p.id, { x: p.zx, y: p.zy, rest: w.dauer, dauer: w.dauer }); ev.push({ a: 'zerbricht', x: p.zx, y: p.zy, r: w.radius });
+      dazu(S, 'becken', p.id, { gross: p.gross, x: p.zx, y: p.zy, rest: w.dauer, dauer: w.dauer }); ev.push({ a: 'zerbricht', x: p.zx, y: p.zy, r: w.radius * p.gross });
     },
-    becken(S, p, w, ev) {   // mal: Teil des Schadens in der Pfütze eines Geysirs
-      einschlag(S, w, p.id, p.x, p.y, zone(S, p.x, p.y, w.radius, p, w, ev, p.mal ? { mal: p.mal, wirkt: { weihe: w.weihe } } : null));
+    becken(S, p, w, ev) {   // gross: Anteil vom Umkreis, je nach Platz in der Muschel, mal: Teil des Schadens in der Pfütze eines Geysirs
+      einschlag(S, w, p.id, p.x, p.y, zone(S, p.x, p.y, w.radius * (p.gross || 1), p, w, ev, p.mal ? { mal: p.mal, wirkt: { weihe: w.weihe } } : null));
     },
     quelle(S, p, w) { mitgehen(S, p); S.quellt = w.heilung || 0; },
     puls(S, p, w, ev) { mitgehen(S, p); if (p.los) return; p.los = true; einschlag(S, w, p.id, S.x, S.y, flaeche(S, S.x, S.y, w.radius, p.id, w, ev), true); },
@@ -547,7 +554,7 @@
     for (let i = 0; i < n; i++) {
       const p = S.wirkungen[i], w = werteVon(S, p);
       if (!w) { p.rest = 0; continue; }
-      if (p.warte > 0) { p.warte -= DT; if (p.mit || p.zx != null) { p.x = S.x; p.y = S.y; if (p.quer != null) ausrichten(S, p); } p.ax = p.x; p.ay = p.y; continue; }
+      if (p.warte > 0) { p.warte -= DT; if (p.mit || p.zx != null) { p.x = S.x; p.y = S.y; if (p.dx != null) { p.zx = S.x + p.dx; p.zy = S.y + p.dy; } if (p.quer != null) ausrichten(S, p); } p.ax = p.x; p.ay = p.y; continue; }
       p.ax = p.x; p.ay = p.y; if (p.w != null) p.aw = p.w;
       p.rest -= DT; p.t += DT; LAUF[p.art](S, p, w, ev);
     }

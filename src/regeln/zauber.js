@@ -63,9 +63,9 @@
       zeilen: w => [['Schaden', f0(w.schaden)], ['Blitze', w.anzahl], ['Trifft je Blitz', w.spruenge + 1], ['Alle', s(w.takt)]]
     },
     weihwasser: {
-      name: 'Weihwasser', element: 'wasser', art: 'bahn', text: 'Fläschchen zerbrechen reihum um dich, ab Stufe 4 abwechselnd nah und weit draußen. Wer hineinläuft, verätzt sich.',
-      werte: zauber({ schaden: 14, takt: 2.6, anzahl: 1, radius: 60, dauer: 4.4, weihe: 1.5, kreis: 84 }, { schaden: 3, takt: -0.2 }, { radius: 6, kreis: 6, takt: -0.2 }, { anzahl: 1 }, { anzahl: 1 }, { schaden: 5 }, { radius: 6, kreis: 6 }, { anzahl: 1 }),
-      zeilen: w => [[je('becken'), f0(w.schaden)], ['Fläschchen', w.anzahl], ['Umkreis', f0(w.radius)], ['Bleibt', s(w.dauer)], ['Alle', s(w.takt)]]
+      name: 'Weihwasser', element: 'wasser', art: 'bahn', text: 'Fläschchen zerbrechen in einer Spirale wie bei einer Muschel, erst weit draußen, dann immer näher. Wer hineinläuft, verätzt sich.',
+      werte: zauber({ schaden: 18, takt: 1.4, anzahl: 1, radius: 80, dauer: 3.6, weihe: 1.5, kreis: 200 }, { dauer: 1 }, { radius: 20 }, { anzahl: 1 }, { anzahl: 1 }, { schaden: 3 }, { radius: 12 }, { anzahl: 1 }),
+      zeilen: w => [[je('becken'), f0(w.schaden)], ['Fläschchen', w.anzahl], ['Umkreis', 'bis ' + f0(w.radius)], ['Bleibt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
     geisterklinge: {
       name: 'Geisterklinge', element: 'klinge', art: 'bahn', text: 'Ein Schwert schlägt zu der Seite, zu der du schaust, ab Stufe 2 danach auch zur anderen. Ab Stufe 5 schließen die Hiebe den Kreis.',

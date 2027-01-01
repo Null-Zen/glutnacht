@@ -250,10 +250,10 @@
         for (let i = 0; i < 3; i++) { const g = i * 2.1 + p.x, r = p.r * (0.2 + 0.2 * i), k = (0.8 + 0.12 * Math.sin(uhr * 9 + i * 2 + p.x)) * Math.min(1, p.r / 26); cx.globalAlpha = 0.92 * q; FL(p.x + Math.cos(g) * r, p.y + Math.sin(g) * r - 5, 0.14 * Math.sin(uhr * 7 + i), k * 0.85, k * q); }
       },
       becken(S, p, w, M, da) {
-        if (!da(p.x, p.y, w.radius)) return;
-        const q = auftauchen(p, 3) * beginnen(p, 5), s = w.radius * 2 / 152 * (0.9 + 0.1 * q);
+        const r = w.radius * (p.gross || 1); if (!da(p.x, p.y, r)) return;
+        const q = auftauchen(p, 3) * beginnen(p, 5), s = r * 2 / 152 * (0.9 + 0.1 * q);
         cx.globalAlpha = (p.mal ? 0.45 : 0.62) * q; stDreh(B.becken, p.x, p.y, uhr * 0.08, s, s);
-        for (const k of [0, 0.5]) { const r = (uhr * 0.7 + k) % 1; cx.globalAlpha = q * 0.6 * (1 - r); cx.strokeStyle = '#d9fff6'; cx.lineWidth = 2; cx.beginPath(); cx.arc(p.x, p.y, w.radius * r, 0, VOLL); cx.stroke(); }
+        for (const k of [0, 0.5]) { const weit = (uhr * 0.7 + k) % 1; cx.globalAlpha = q * 0.6 * (1 - weit); cx.strokeStyle = '#d9fff6'; cx.lineWidth = 2; cx.beginPath(); cx.arc(p.x, p.y, r * weit, 0, VOLL); cx.stroke(); }
       },
       quelle(S, p, w, M) {   // der Gral: eine Rosette aus Wasser und Gold, die mitgeht
         const q = auftauchen(p, 3), r = w.radius * (1 + 0.012 * Math.sin(uhr * 4)); flach(gralbild(), M.x, M.y, r, uhr * 0.22, 0.66 * q);

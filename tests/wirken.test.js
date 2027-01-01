@@ -161,18 +161,23 @@ test('Kettenblitz: Stufe 2 macht aus dem einzelnen Blitz eine Kette, die Karte z
   const K = Zb.ZAUBER.kettenblitz, trifft = r => K.zeilen(K.werte(r)).find(([n]) => n === 'Trifft je Blitz')[1]; assert.deepEqual([1, 2, 3, 4].map(trifft), [1, 3, 7, 7]);
   const a = K.werte(1), b = K.werte(2); assert.equal(a.schaden, b.schaden); assert.ok(b.takt < a.takt);
 });
-test('Weihwasser: Ein Fläschchen geht reihum nah um die Zauberin, ab zweien wechseln zwei feste Kreise, nah und weit draußen, jeder beim nächsten Mal in seinen eigenen Lücken', () => {
+test('Weihwasser: fällt in einer Muschel, acht Würfe im Uhrzeigersinn, jeder näher und kleiner, jede neue Muschel beginnt 45 Grad weiter', () => {
   for (const geschosse of [0, 1]) for (const rang of [1, 2, 3, 4, 5, 6, 7, 8]) {
-    const s = feld('weihwasser', { rang, talente: { geschosse }, gegner: [[90, 0]] }), S = s.nacht, w = werte(s), n = w.anzahl, da = new Set(), l = []; lauf(s, w.takt * 8 + 0.9, Q => { for (const p of Q.wirkungen) if (p.art === 'flasche' && !da.has(p)) { da.add(p); l.push([p.zx - S.x, p.zy - S.y]); } });
-    const was = `Stufe ${rang}, ${n}`, schritt = 90 / n; assert.ok(l.length >= 8 * n, was);
-    for (let k = 0; k < 8; k++) for (let i = 0; i < n; i++) {
-      const [x, y] = l[k * n + i], grad = Math.atan2(y, x) / Math.PI * 180 + 90, soll = k * schritt + i * 360 / n, weit = w.kreis * (n > 1 && k % 2 ? 2.2 : 1);
-      assert.ok(Math.abs(Math.sin((grad - soll) * Math.PI / 360)) < 1e-6, `${was}: Einsatz ${k} auf ${grad} statt ${soll}`); assert.ok(Math.abs(Math.hypot(x, y) - weit) < 1e-6, was);
+    const s = feld('weihwasser', { rang, talente: { geschosse }, gegner: [[90, 0]] }), S = s.nacht, w = werte(s), da = new Set(), l = [], was = `Stufe ${rang}, ${w.anzahl}`;
+    lauf(s, w.takt / w.anzahl * 68 + 1, Q => { for (const p of Q.wirkungen) if (p.art === 'flasche' && p.warte <= 0 && !da.has(p)) { da.add(p); l.push([p.zx - S.x, p.zy - S.y, p.gross * w.radius]); } });
+    assert.ok(l.length > 64, was + ': ' + l.length); const weit = l.map(([x, y]) => Math.hypot(x, y)), grad = l.map(([x, y]) => Math.atan2(y, x) / Math.PI * 180 + 90);
+    for (let k = 0; k < 64; k++) {
+      const n = k % 8, soll = (k - n) / 8 * 45 + n * 56; assert.ok(Math.abs(Math.sin((grad[k] - soll) * Math.PI / 360)) < 1e-6, `${was}: Wurf ${k} auf ${grad[k]} statt ${soll}`);
+      if (n) assert.ok(weit[k] < weit[k - 1] && l[k][2] < l[k - 1][2], was + ': jeder näher und kleiner'); else assert.ok(Math.abs(weit[k] - w.kreis) < 1e-6 && Math.abs(l[k][2] - w.radius) < 1e-6, was + ': der erste am weitesten und größten');
+      assert.ok(weit[k] - l[k][2] >= 24, was + ': sie selbst steht frei');
     }
-    assert.ok(w.kreis - w.radius >= 24, 'sie selbst steht frei');
-    // Alle Plätze zusammen schließen den Ring um sie ohne Lücke
-    for (let g = 0; g < 6.28; g += 0.05) assert.ok(l.some(([x, y]) => Math.hypot(x - Math.cos(g) * w.kreis, y - Math.sin(g) * w.kreis) < w.radius + 10), `${was}: Lücke bei ${g.toFixed(2)}`);
+    assert.ok(Math.abs(grad[64] - grad[0]) < 1e-6, was + ': nach acht Muscheln von vorn');
+    // Mit den Stufen schließt sich die Muschel: am Anfang Lücken zwischen den äußeren, auf Stufe 8 überlappen sich alle Nachbarn
+    const luecke = k => Math.hypot(l[k][0] - l[k + 1][0], l[k][1] - l[k + 1][1]) - l[k][2] - l[k + 1][2]; if (rang < 3) assert.ok(luecke(0) > 0, was); if (rang === 8) for (let k = 0; k < 7; k++) assert.ok(luecke(k) < 0, was);
   }
+  // Sie fällt auch neben eine laufende Zauberin in derselben Form, und die Becken sind so groß wie ihr Platz
+  const u = feld('weihwasser', { rang: 8, gegner: [[90, 0]] }), U = u.nacht, v = werte(u), alt = new Set(); for (let i = 0, k = 0; i < 200; i++) { N.schritt(u, { x: 1, y: 0 }); for (const p of U.wirkungen) if (p.art === 'flasche' && p.warte <= 0 && !alt.has(p)) { alt.add(p); if (k++ === 0) assert.ok(Math.abs(Math.hypot(p.zx - U.x, p.zy - U.y) - v.kreis) < 12); } }
+  assert.ok(new Set(U.wirkungen.filter(p => p.art === 'becken').map(p => p.gross.toFixed(3))).size >= 6);
   // Der Strudel der Strudellinse reißt genau dort auf, wo das nächste Fläschchen fällt
   const s = feld('weihwasser', { rang: 1, linse: 'strudellinse', gegner: [[90, 0]] }), S = s.nacht; let strudel, flasche; lauf(s, 9, Q => { strudel = strudel || Q.wirkungen.find(p => p.art === 'strudel'); if (strudel) flasche = flasche || Q.wirkungen.find(p => p.art === 'flasche'); });
   assert.ok(Math.hypot(strudel.x - flasche.zx, strudel.y - flasche.zy) < 1e-6);
