@@ -294,36 +294,34 @@ in denselben Fassungen mit denselben Talenten die gewohnte Hand 5,9, die geübte
 
 Gemessen mit den Taten, am 30.12.2026. Mit den Scherben davor waren es fast dieselben Werte.
 
-- **Der Hinweis des Nutzers hat einen Fehler aufgedeckt:** In der ersten Abstimmung gewann die fehlerfreie Hand schon jede vierte erste Nacht und wurde danach kaum besser. Die Gegner sind jetzt härter und die Talente wirksamer, so wächst der Abstand.
+- **Der Hinweis des Nutzers hat einen Fehler aufgedeckt:** In der ersten Abstimmung gewann die fehlerfreie Hand schon jede vierte erste Nacht und wurde danach kaum besser. Seitdem sind die Gegner härter. Auch die Talente wurden stärker, das ist seit dem 01.01.2027 zurückgenommen.
 - **Der Endkampf** ist eine eigene Hürde: Mit üblicher Ausrüstung gewinnt ihn die gewohnte Hand in 11 von 30 Fällen, die geübte in 18 von 32. Ein Sieg dauert rund 40 Sekunden.
 - **Die Frostwelle war ein Ausreißer:** Mit Talenten hielt sie Gegner fast ohne Pause fest. Sie kommt jetzt seltener und trifft dafür härter. Vorn liegt nun die Flutwelle, der Feuerball hinten.
 
 **Ersetzen Talente das Können?** Vor dem Umbau gemessen: Mit allen 18 Talenten gewann man fast von allein, mit den sechs aus Level 1 nicht. Das spricht für wenige Talente, die man dafür spürt.
 
-**Bringen die Talente genug?** Gemessen am 31.12.2026, je 128 Nächte mit geübter Hand und allen zehn Taten:
+**Bringen die Talente genug?** Gemessen am 01.01.2027 mit den Werten des Grundspiels (Fassung 147), je 128 Nächte, alle zehn Taten, Talente voll ausgebaut:
 
-- **Die sechs aus Level 1, voll ausgebaut:** 2,2-mal so viel Schaden, und man hält etwa 2- bis 2,4-mal so viel aus. Eine Nacht dauert in der Mitte 18,8 statt 6,7 Minuten, den Endgegner erreichen 48 statt 0 %.
-- **Nur Überleben oder nur Schaden:** je etwa 15 Minuten, 10 und 15 % erreichen den Endgegner. Beides zusammen zählt weit mehr als jedes für sich.
-- **Alle außer Fluch:** 3,6- bis 6,3-mal so viel Schaden, 7- bis 12-mal so viel ausgehalten. Damit gewinnt die geübte Hand 91 % der Nächte in Level 1 und 2 und 84 % in Level 3 (je 32 Nächte, alles offen). Das ist zu viel, siehe „Vorgemerkt: Talente umbauen“.
-- **Zum Vergleich Vampire Survivors**, aus den Werten der Wikis selbst gerechnet, noch ohne Omni und Defang: etwa 2,8-mal so viel Schaden am Anfang einer Runde, 1,7-mal am Ende, und knapp 2-mal so viel Überleben, mit dem Aufstehen 2,5- bis 3-mal.
+- **Die sechs aus Level 1:** Mit geübter Hand dauert eine Nacht in der Mitte 15 statt 8 Minuten, den Endgegner erreichen 13 statt 5 %. Mit gewohnter Hand sind es 2 %. Mit den Werten davor waren es 45 und 27 %.
+- **Alle außer Fluch:** 1,9- bis 3,1-mal so viel Schaden statt 3,6- bis 6,3-mal, 3,3- bis 6,5-mal so viel ausgehalten statt 6,7- bis 12-mal. Den Endgegner erreichen 55 % in Level 1 und 70 % in Level 3, vorher 91 und 88 %.
+- **Zum Vergleich das Grundspiel allein**, ohne was wir zusätzlich haben: 1,8- bis 2,9-mal so viel Schaden, 2,9- bis 3,6-mal so viel ausgehalten, 51 % in Level 1 und 59 % in Level 3. Zusätzlich haben wir den Schutzschleier, die Volltreffer des Glückskinds und Weihrauch.
 
 ### Vorgemerkt: Talente umbauen
 
-Vom Nutzer am 31.12.2026: Die Talente scheinen ihm später zu stark zu werden, an ihrem Umbau muss noch gefeilt werden. Wie, ist noch nicht beschlossen. Fällig ist es, bevor Level 2 an die Reihe kommt.
+Vom Nutzer am 31.12.2026: Die Talente scheinen ihm später zu stark zu werden, an ihrem Umbau muss noch gefeilt werden.
 
-- **Die sechs aus Level 1 passen**, solange die Gegner dort auf sie abgestimmt sind.
-- **Warum es so viel mehr ist als in Vampire Survivors** (gemessen am 31.12.2026, je 64 Nächte, geübte Hand):
-  - Unsere Ränge sind größer: Zauberkraft bringt 75 statt 25 %, Lebenskraft 100 statt 30 %, Flinke Finger 20 statt 5 %, Weiter Kreis 25 statt 10 %. Die Schonfrist nach einem Treffer verdoppeln wir, dort gibt es das nur als Gegenstand in der Runde. Alle Werte und Preise stehen in `VORBILD-TATEN.md`.
-  - Am 30.12.2026 wurden Zauberkraft verdreifacht sowie Lebenskraft und Genesung verdoppelt, weil in Level 1 sechs Talente die Arbeit von achtzehn tun. Die übrigen zwölf blieben, wie sie waren, und kommen später obendrauf.
-  - Dort zählen dauerhafte Boni und die Gegenstände einer Runde zusammen, der dauerhafte Teil verblasst also. Bei uns gibt es solche Gegenstände nicht, die Talente wirken die ganze Nacht voll.
-- **Mit den Werten von Vampire Survivors in unserem Spiel** (am 01.01.2027 mit der vollständigen Liste neu gerechnet, samt Omni und Defang) bringen alle Talente 2,1- bis 3,5-mal so viel Schaden statt 3,6- bis 6,3-mal, und man hält 3,4- bis 4,1-mal so viel aus statt 6,7- bis 12-mal. Den Endgegner erreichen damit 64 % in Level 1 und 75 % in Level 3, mit unseren 91 und 88 %. Ohne Omni und Defang waren es 63 und 58 %.
-- **Es ist die Summe, kein einzelnes Talent** (Level 3, geübte und gewohnte Hand): alle 88 und 86 %, ohne Dornenhaut, Schutzschleier und Wiederkehr 88 und 73 %, ohne Weiter Kreis, Langer Atem und Volle Hände 72 und 61 %. Ohne Wiederkehr, Schutzschleier und Volle Hände sind es
-  bei der geübten Hand noch 81 %. Einzelne abzuschwächen reicht also nicht.
-- **Level 3 ist heute nicht schwerer als Level 1:** Mit den sechs Talenten erreichen in beiden rund 45 % den Endgegner. Die zwei zusätzlichen Plätze gleichen die stärkeren Gegner aus.
+- **Erster Schritt am 01.01.2027 (vom Nutzer):** Werte und Ränge wie im Grundspiel von Vampire Survivors, Dornen gestrichen, Preise wie vor dem 30.12.2026 (60, 150, 350, 800, 1.800). Alle Werte stehen in `VORBILD-TATEN.md`.
+- **Warum nicht auch die Preise von dort:** Der erste Rang kostet dort 200 bis 900, eine erste Nacht bringt hier aber nur rund 190 Gold. Gemessen hält die gewohnte Hand damit auch in der 14. Nacht in der Mitte nur rund 9 Minuten durch.
+- **Was vorher galt:** Am 30.12.2026 wurden Zauberkraft von 5 auf 15 %, Lebenskraft von 10 auf 20 und Genesung von 0,2 auf 0,4 je Rang gehoben, ohne Absprache. Im selben Zug wurden die Gegner härter.
+- **Es ist die Summe, kein einzelnes Talent** (mit den Werten davor, Level 3): Einzelne abzuschwächen, auch drei auf einmal, änderte wenig.
+- **Dort verblasst der dauerhafte Teil**, weil in der Runde Gegenstände dazukommen, die auf dieselben Werte zählen. Bei uns gibt es solche Gegenstände nicht.
+- **Level 3 ist nicht schwerer als Level 1**, mit allen Talenten sogar leichter: Die zwei zusätzlichen Plätze gleichen die stärkeren Gegner mehr als aus. Level 2 und 3 brauchen härtere Gegner.
 - **Abgelehnt vom Nutzer (31.12.2026):** eine Grenze, nach der höchstens sechs Talente zugleich wirken.
-- **Die Änderung vom 30.12.2026 war nicht abgesprochen**, der Nutzer erfuhr davon nur in einem Halbsatz. Je Rang: Zauberkraft 5 auf 15 %, Lebenskraft 10 auf 20, Genesung 0,2 auf 0,4. Alle fünf Ränge eines Talents kosten seitdem 1.740 statt 3.160 Gold.
-  Mit den alten Werten erreichen die sechs in Level 1 bei der geübten Hand 34 statt 45 % den Endgegner, bei der gewohnten 14 statt 27 %. Ob sie bleibt, entscheidet der Nutzer.
-- **Danach nachmessen:** Volle Talente in Level 3 dürfen es nicht leichter machen als Level 1 mit seinen sechs.
+- **Offen: die Gegner in Level 1.** Sie wurden am 30.12.2026 auf stärkere Talente abgestimmt. Gemessen in je 24 Laufbahnen, gewohnte Hand 20 Nächte, geübte 12:
+  - **Wie es jetzt ist:** Die gewohnte Hand erreicht den Endgegner in der Hälfte der Laufbahnen, die übrigen sehen ihn in 20 Nächten nie. Die geübte erreicht ihn in der Mitte nach 1,9 Stunden, in den ersten drei Nächten fast nie.
+  - **Gegner mit 10 % weniger Leben und Schaden:** Die gewohnte Hand erreicht ihn nach 3,3 Stunden, die geübte nach 1,8. Dann steht aber ein Drittel der Geübten schon in den ersten drei Nächten vor ihm, das soll nicht sein.
+  - **Gegner mit 15 % weniger:** Die gewohnte Hand erreicht ihn nach 2,1 Stunden und besiegt ihn nach 2,9.
+  - **Vorschlag:** erst spielen, dann entscheiden. Geändert ist nichts.
 
 ## Zielwerte für Level 1
 
