@@ -35,7 +35,7 @@
       Polarlicht: ein Vorhang reihum nach oben, rechts, unten und links, zwei wie die Wogen.
     - Wechselndes Bild (vom Nutzer, 01.01.2027): Weihwasser und Geysire. Das Weihwasser ist die einfache Form davon (`guss`): Ein Fläschchen allein geht reihum nach oben, rechts, unten und links, immer nah.
       Ab zweien (Stufe 4) wechseln zwei feste Kreise, einer nah, der nächste in dessen Lücken und weiter draußen (`FERN`). Auf Stufe 8 schließt sich die Fläche um sie.
-      Weil feste Plätze seltener treffen als gesuchte, bleiben die Becken länger liegen und sind anfangs größer. Gemessen ist es auf Stufe 1 bis 3 so stark wie vorher oder knapp darunter, danach 10 bis 20 % stärker. Vorher war es einer der drei schwächsten Grundzauber.
+      Weil feste Plätze seltener treffen als gesuchte, bleiben die Becken länger liegen und sind anfangs größer. Gemessen ist es auf Stufe 1 bis 3 so stark wie vorher oder knapp darunter, danach 10 bis 20 % stärker. Vorher war es ab Stufe 4 einer der drei schwächsten Grundzauber, jetzt liegt es auf Platz 8 bis 10 von 12.
       Geysire: drei feste Kreise um die Zauberin (`QUELLEN`), reihum von innen nach außen. Zusammen liegen sie wie Bienenwaben und decken die Fläche ohne Lücke.
       Das dichteste Gedränge zu suchen gefiel ihm nicht. Ihre Aufgabe sind kleine, schwache und mittelstarke Gegner, für einzelne starke gibt es andere Zauber. Sie stoßen immer von der Zauberin weg, sonst schöbe der innere Kreis Nahe auf sie zu.
       Gemessen an laufenden Horden: gegen schwache Gegner ein Drittel über der Mitte aller Evolutionen, in dichten Horden in der Mitte, gegen wenige sehr zähe knapp darunter.
