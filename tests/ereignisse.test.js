@@ -91,7 +91,7 @@ test('Der letzte Kampf: Der Endgegner zerspringt, das Spiel sagt den Sieg groß 
   G.Nacht.neu(st, 4); Object.assign(st.nacht, { raenge: { feuerball: 10, kettenblitz: 10, geisterklinge: 10, frostwelle: 10 }, evo: { feuerball: 'sternenfall', kettenblitz: 'donnerkeil', geisterklinge: 'klingenmuehle', frostwelle: 'eisbruch' }, linse: { feuerball: 'strudellinse' } }); G.Nacht.werteNeu(st); st.nacht.zeit = 30 * (G.Nacht.DAUER - 63); st.nacht.regie.i = G.Nacht.REGIE.length - 2;
   const s = await starten({ stand: G.Stand.schreiben(st) }), { p, finger, tippen, lesen } = s;
   try {
-    await tippen('[data-tat=fortsetzen]'); await lesen(() => { Glutnacht.App.A.tempo = 6; setInterval(() => { const N = Glutnacht.App.A.stand.nacht; if (N && N.phase === 'lauf') N.leben = N.W.leben; }, 10); });   // hier geht es um den Ablauf, nicht ums Überleben
+    await tippen('[data-tat=fortsetzen]'); await lesen(() => { Glutnacht.App.A.tempo = 6; Glutnacht.App.A.stand.nacht.schon = 1e6; });   // unverwundbar: hier geht es um den Ablauf, nicht ums Überleben
     let w = 0, balken = false; const start = Date.now();
     for (;;) {
       const f = await lesen(() => Glutnacht.App.A.fenster); if (f === 'ende') break; assert.ok(Date.now() - start < 90000, 'Kampf endet nicht');
