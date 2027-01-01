@@ -144,9 +144,10 @@ test('Nur wer Gegner sucht, wartet auf sie. Alle anderen wirken in ihrem Cooldow
 });
 // Wie weit etwas im Bogenmaß gewandert ist
 const gewandert = (S, p, alt) => { const w = Math.atan2(p.y - S.y, p.x - S.x); let d = w - alt; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return [w, d]; };
-test('Die Gewitterwolken wandern in festem Abstand im Uhrzeigersinn um sie, jede Walze rollt ein Stück weiter als die letzte', () => {
-  const s = feld('gewitterwolke', { rang: 4, gegner: [[80, 0]] }), S = s.nacht, alt = new Map(); let n = 0;
-  for (let i = 0; i < 600; i++) { N.schritt(s, { x: 0, y: i % 60 < 30 ? 1 : -1 }); for (const p of S.wirkungen) { assert.ok(Math.abs(fern(p, S.x, S.y) - Wi.BAHN) < 1); if (alt.has(p)) { const [w, d] = gewandert(S, p, alt.get(p)); assert.ok(d > 0 && d < 0.1, 'ruckt nicht: ' + d); alt.set(p, w); n++; } else alt.set(p, Math.atan2(p.y - S.y, p.x - S.x)); } } assert.ok(n > 500);
+test('Die Gewitterwolken wandern im Uhrzeigersinn um sie, mal nah, mal weit und immer im Wechsel, jede Walze rollt ein Stück weiter als die letzte', () => {
+  const s = feld('gewitterwolke', { rang: 4, gegner: [[80, 0]] }), S = s.nacht, alt = new Map(), weit = [], { bahn, hub } = Wi.WOLKE; let n = 0;
+  for (let i = 0; i < 600; i++) { N.schritt(s, { x: 0, y: i % 60 < 30 ? 1 : -1 }); const je = S.wirkungen.map(p => fern(p, S.x, S.y)); weit.push(...je); if (je.length === 2) assert.ok(Math.abs(je[0] + je[1] - 2 * bahn) < 1, 'eine nah, die andere weit: ' + je); for (const p of S.wirkungen) { if (alt.has(p)) { const [w, d] = gewandert(S, p, alt.get(p)); assert.ok(d > 0 && d < 0.1, 'ruckt nicht: ' + d); alt.set(p, w); n++; } else alt.set(p, Math.atan2(p.y - S.y, p.x - S.x)); } } assert.ok(n > 500);
+  assert.ok(Math.abs(Math.min(...weit) - (bahn - hub)) < 1 && Math.abs(Math.max(...weit) - (bahn + hub)) < 1, `${Math.min(...weit)} bis ${Math.max(...weit)}`); assert.ok(bahn - hub > 110, 'nie über ihr selbst');
   const q = feld('feuerwalze', { rang: 1, gegner: [[80, 0]] }), l = []; lauf(q, 9, Q => { for (const p of Q.wirkungen) if (p.art === 'walze' && !l.includes(p)) l.push(p); }); assert.ok(l.length >= 3); for (let i = 1; i < l.length; i++) assert.ok(Math.abs(l[i].hin - l[i - 1].hin - Math.PI / 4) < 1e-9, 'jede 45 Grad weiter');
 });
 
@@ -160,12 +161,12 @@ test('Kettenblitz: Stufe 2 macht aus dem einzelnen Blitz eine Kette, die Karte z
   const K = Zb.ZAUBER.kettenblitz, trifft = r => K.zeilen(K.werte(r)).find(([n]) => n === 'Trifft je Blitz')[1]; assert.deepEqual([1, 2, 3, 4].map(trifft), [1, 3, 7, 7]);
   const a = K.werte(1), b = K.werte(2); assert.equal(a.schaden, b.schaden); assert.ok(b.takt < a.takt);
 });
-test('Weihwasser: Ein Fläschchen geht reihum nah um die Zauberin, ab zweien wechseln zwei feste Kreise, nah und in den Lücken weiter draußen', () => {
+test('Weihwasser: Ein Fläschchen geht reihum nah um die Zauberin, ab zweien wechseln zwei feste Kreise, nah und weit draußen, jeder beim nächsten Mal in seinen eigenen Lücken', () => {
   for (const geschosse of [0, 1]) for (const rang of [1, 2, 3, 4, 5, 6, 7, 8]) {
     const s = feld('weihwasser', { rang, talente: { geschosse }, gegner: [[90, 0]] }), S = s.nacht, w = werte(s), n = w.anzahl, da = new Set(), l = []; lauf(s, w.takt * 8 + 0.9, Q => { for (const p of Q.wirkungen) if (p.art === 'flasche' && !da.has(p)) { da.add(p); l.push([p.zx - S.x, p.zy - S.y]); } });
-    const was = `Stufe ${rang}, ${n}`, schritt = n === 1 ? 90 : n === 2 ? 45 : 180 / n; assert.ok(l.length >= 8 * n, was);
+    const was = `Stufe ${rang}, ${n}`, schritt = 90 / n; assert.ok(l.length >= 8 * n, was);
     for (let k = 0; k < 8; k++) for (let i = 0; i < n; i++) {
-      const [x, y] = l[k * n + i], grad = Math.atan2(y, x) / Math.PI * 180 + 90, soll = k * schritt + i * 360 / n, weit = w.kreis * (n > 1 && k % 2 ? 1.6 : 1);
+      const [x, y] = l[k * n + i], grad = Math.atan2(y, x) / Math.PI * 180 + 90, soll = k * schritt + i * 360 / n, weit = w.kreis * (n > 1 && k % 2 ? 2.2 : 1);
       assert.ok(Math.abs(Math.sin((grad - soll) * Math.PI / 360)) < 1e-6, `${was}: Einsatz ${k} auf ${grad} statt ${soll}`); assert.ok(Math.abs(Math.hypot(x, y) - weit) < 1e-6, was);
     }
     assert.ok(w.kreis - w.radius >= 24, 'sie selbst steht frei');

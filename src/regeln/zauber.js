@@ -63,7 +63,7 @@
       zeilen: w => [['Schaden', f0(w.schaden)], ['Blitze', w.anzahl], ['Trifft je Blitz', w.spruenge + 1], ['Alle', s(w.takt)]]
     },
     weihwasser: {
-      name: 'Weihwasser', element: 'wasser', art: 'bahn', text: 'Fläschchen zerbrechen reihum um dich, ab Stufe 4 abwechselnd nah und weiter draußen. Wer hineinläuft, verätzt sich.',
+      name: 'Weihwasser', element: 'wasser', art: 'bahn', text: 'Fläschchen zerbrechen reihum um dich, ab Stufe 4 abwechselnd nah und weit draußen. Wer hineinläuft, verätzt sich.',
       werte: zauber({ schaden: 14, takt: 2.6, anzahl: 1, radius: 60, dauer: 4.4, weihe: 1.5, kreis: 84 }, { schaden: 3, takt: -0.2 }, { radius: 6, kreis: 6, takt: -0.2 }, { anzahl: 1 }, { anzahl: 1 }, { schaden: 5 }, { radius: 6, kreis: 6 }, { anzahl: 1 }),
       zeilen: w => [[je('becken'), f0(w.schaden)], ['Fläschchen', w.anzahl], ['Umkreis', f0(w.radius)], ['Bleibt', s(w.dauer)], ['Alle', s(w.takt)]]
     },
@@ -105,7 +105,7 @@
       zeilen: w => [['Schaden', f0(w.schaden)], ['Schilde', w.schichten], ['Splitter', w.anzahl], ['Erstarrt', s(w.starr)], ['Alle', s(w.takt)]]
     },
     gewitterwolke: {
-      name: 'Gewitterwolke', element: 'blitz', art: 'rund', text: 'Eine Wolke zieht in weitem Kreis um dich. Ihre Blitze treffen, wer dir unter ihr am nächsten ist.',
+      name: 'Gewitterwolke', element: 'blitz', art: 'rund', text: 'Eine Wolke kreist um dich, mal nah, mal weit draußen. Ihre Blitze treffen, wer dir unter ihr am nächsten ist.',
       werte: zauber({ schaden: 14, takt: 4.4, anzahl: 1, radius: 125, dauer: 4.4, ziele: 2, starr: 0.25 }, { ziele: 2 }, { schaden: 7, ziele: 2 }, { anzahl: 1 }, { schaden: 6, ziele: 2, radius: 15 }, { schaden: 12 }, { ziele: 2 }, { schaden: 12, radius: 15 }),
       zeilen: w => [['Schaden je 0,3 s', f0(w.schaden)], ['Wolken', w.anzahl], ['Ziele', w.ziele], ['Umkreis', f0(w.radius)], ['Bleibt', s(w.dauer)], ['Alle', s(w.takt)]]
     },

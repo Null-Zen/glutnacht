@@ -34,8 +34,8 @@
       die Seiten aber offen. Ab drei schließen sie sich zum Ring und gehen im Sprung, die erste nach oben (vom Nutzer).
       Polarlicht: ein Vorhang reihum nach oben, rechts, unten und links, zwei wie die Wogen.
     - Wechselndes Bild (vom Nutzer, 01.01.2027): Weihwasser und Geysire. Das Weihwasser ist die einfache Form davon (`guss`): Ein Fläschchen allein geht reihum nach oben, rechts, unten und links, immer nah.
-      Ab zweien (Stufe 4) wechseln zwei feste Kreise, einer nah, der nächste in dessen Lücken und weiter draußen (`FERN`). Auf Stufe 8 schließt sich die Fläche um sie.
-      Weil feste Plätze seltener treffen als gesuchte, bleiben die Becken länger liegen und sind anfangs größer. Gemessen ist es auf Stufe 1 bis 3 so stark wie vorher oder knapp darunter, danach 10 bis 20 % stärker. Vorher war es ab Stufe 4 einer der drei schwächsten Grundzauber, jetzt liegt es auf Platz 8 bis 10 von 12.
+      Ab zweien (Stufe 4) wechseln zwei feste Kreise, einer nah, einer weit draußen (`FERN`). Jeder Einsatz rückt 90 Grad, geteilt durch die Anzahl, im Uhrzeigersinn weiter, so fällt jeder Kreis beim nächsten Mal mitten in seine eigenen Lücken. Der äußere liegt so weit weg (vom Nutzer, 01.01.2027), weil schon viele Grundzauber nah um die Zauberin wirken. Gemessen ist es damit gleich stark, auf Stufe 8 ist die Fläche dafür nicht in jedem Augenblick geschlossen.
+      Weil feste Plätze seltener treffen als gesuchte, bleiben die Becken länger liegen und sind anfangs größer. Gemessen ist es auf Stufe 1 bis 3 so stark wie vorher oder knapp darunter, danach 10 bis 20 % stärker. Vorher war es ab Stufe 4 einer der drei schwächsten Grundzauber, jetzt liegt es auf Platz 7 bis 10 von 12.
       Geysire: drei feste Kreise um die Zauberin (`QUELLEN`), reihum von innen nach außen. Zusammen liegen sie wie Bienenwaben und decken die Fläche ohne Lücke.
       Das dichteste Gedränge zu suchen gefiel ihm nicht. Ihre Aufgabe sind kleine, schwache und mittelstarke Gegner, für einzelne starke gibt es andere Zauber. Sie stoßen immer von der Zauberin weg, sonst schöbe der innere Kreis Nahe auf sie zu.
       Gemessen an laufenden Horden: gegen schwache Gegner ein Drittel über der Mitte aller Evolutionen, in dichten Horden in der Mitte, gegen wenige sehr zähe knapp darunter.
@@ -51,6 +51,7 @@
       Eisfestung, Mittagssonne. Flammenkreis und Eisfestung bleiben liegen, wo sie entstehen, die übrigen gehen von ihr aus oder mit ihr mit.
       Der Scherbenfrost zündet mit einer Welle um sie und springt dann von Gegner zu Gegner. Er sucht niemanden: Er beginnt immer bei ihr, wie weit er kommt, entscheidet, wie dicht sie stehen.
     - Kreisend: dreht sich um sie. Dauerhaft: Gewitterwolke, Klingenmühle. Im Cooldown: Sonnenrad, Kaleidoskop, Doppelmond.
+      Die Gewitterwolke zieht ihren Kreis dabei weiter und wieder enger (`WOLKE`, vom Nutzer, 01.01.2027), zwischen 130 und 270. Ist eine nah, ist die gegenüber weit draußen. In festem Abstand lief ihr auf den ersten Stufen ständig jemand unten durch.
   Höchstens gut ein Drittel der Gestalten sucht, sonst wird es unwichtig, wo man steht. Ein Test prüft das und dass den übrigen egal ist, wo Gegner stehen.
   Die Karten nennen weiter nur drei Arten (`art`), „Feste Bahn“ steht dort auch für den Flammenkreis und den Doppelmond. Nur beim Klingensturm steht „In Laufrichtung“.
 - **Kein Zufall (vom Nutzer):** Wohin ein Zauber geht und wen er trifft, ist nie Zufall. Entweder folgt er einem festen Ablauf und einer Bahn, oder er sucht Gegner
@@ -196,7 +197,7 @@
     vorher war er fast dieselbe Doppelwelle wie die ausgebaute Frostwelle, der Nutzer wollte kein Flickwerk): Die Welle vereist, wer nahe ist, aus dem Eis brechen im festen Takt (`EIS`) Scherben und vereisen
     jeden Nachbarn, Sprung um Sprung nach außen. Jeder kommt je Einsatz nur einmal dran, Volle Hände gibt einen Sprung mehr. Eine Kette dauert genau so lange wie ihr Cooldown.
     Im Bild birst das Eis einmal um jeden Gegner, und zu jedem Nächsten fliegt genau eine Scherbe. Unter der Zauberin liegt nichts. Größere Kränze und Eisblumen am Boden machten ihn zur teuersten Evolution beim Zeichnen.
-  - Blitz: Der Kettenblitz trifft sofort einzelne, die Gewitterwolke hält Abstand. Das Polarlicht zieht als Vorhang übers Feld.
+  - Blitz: Der Kettenblitz trifft sofort einzelne, die Gewitterwolke pendelt zwischen nah und fern. Das Polarlicht zieht als Vorhang übers Feld.
   - Wasser: Weihwasser macht Boden gefährlich, die Flutwelle schafft Platz. Nur Weihwasser, Gral und Geysire weihen, Flutwelle, Tsunami und Sturmflut nicht mehr (vom Nutzer): Man merkte es kaum, sie hielt damit 6 % länger durch. Eis und Wasser sind auch im Aussehen klar getrennt.
   - Licht: Die Sonnenuhr reicht weit und rückt Schlag auf Schlag weiter, das Sonnenrad ist nah und dreht sich. Beide gehen an und aus.
     Die Sonnenuhr schießt Salven kleiner Sonnen, keine Strahlen, sonst ist sie ihren Evolutionen zu ähnlich (vom Nutzer). Eine Salve beginnt genau auf ihrer Stunde,

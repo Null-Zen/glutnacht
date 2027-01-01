@@ -6,8 +6,9 @@
   const F = G.Feld, L = G.Linsen, { DT, SICHT_X, SICHT_Y, laenge, imKreis, naechste, nachbarn, zuSehen, stossen, treffen } = F, { einschlag, tragen, offenerStrudel } = L;
   const KREIS = Math.PI * 2, KRISTALL = 110;   // so weit draußen steht der Kristall des Prismas
   // Feste Bahnen: immer dieselben Richtungen, Einsatz für Einsatz reihum. Wohin die Zauberin läuft, spielt keine Rolle (vom Nutzer).
-  // BAHN: Abstand der Wolken, UMLAUF: ihr Tempo in Bogenmaß je Sekunde
-  const BAHN = 185, UMLAUF = KREIS / 9;
+  // Gewitterwolke (vom Nutzer): Sie kreist um die Zauberin und zieht dabei ihren Kreis weiter und wieder enger. bahn: mittlerer Abstand, hub: so viel näher und weiter, atem: Sekunden
+  // von nah zu nah. Ein Umlauf dauert etwas länger, darum kommt sie jedes Mal an einer anderen Stelle nah vorbei. UMLAUF: ihr Tempo in Bogenmaß je Sekunde
+  const WOLKE = { bahn: 200, hub: 70, atem: 7.2 }, UMLAUF = KREIS / 9;
   // S.stelle: wohin der nächste Einsatz eines Zaubers geht, der reihum geht, in Grad von oben im Uhrzeigersinn. Sie bleibt bei jeder neuen Stufe und Evolution (vom Nutzer): Er macht dort weiter, wo er war.
   // Ändert sich dabei der Schritt, gilt die nächste Stelle, die ins neue Muster passt, höchstens einen halben Schritt daneben. weiter: danach, schritt: um so viel
   const stelle = (S, id, schritt) => Math.round((S.stelle[id] || 0) / schritt) * schritt, ab = grad => grad * KREIS / 360 - KREIS / 4;
@@ -88,10 +89,10 @@
   // Eissplitter nach allen Seiten, immer in dieselben Richtungen, der erste nach oben: So weiß man vor jedem Einsatz, wo man stehen muss
   function splittern(S, id, x, y, n, mehr) { for (let i = 0; i < n; i++) { const w = (i / n - 0.25) * KREIS; dazu(S, 'splitter', id, Object.assign({ x, y, vx: Math.cos(w) * SPLITTER, vy: Math.sin(w) * SPLITTER, traf: [], mal: 1 }, mehr)); } }
 
-  // Weihwasser (vom Nutzer): Ein Fläschchen allein geht reihum nach oben, rechts, unten und links, immer nah. Ab zweien wechseln zwei feste Kreise,
-  // einer nah, der nächste in dessen Lücken und weiter draußen. FERN: so oft der Abstand des nahen
-  const FERN = 1.6;
-  const guss = (S, w, id) => { const schritt = w.anzahl > 1 ? sprung(w.anzahl) : 90; return { schritt, weit: w.kreis * (w.anzahl > 1 && stelle(S, id, schritt) / schritt % 2 ? FERN : 1) }; };
+  // Weihwasser (vom Nutzer): Ein Fläschchen allein geht reihum nach oben, rechts, unten und links, immer nah. Ab zweien wechseln zwei feste Kreise, einer nah, einer weit draußen.
+  // Jeder Einsatz rückt 90 Grad, geteilt durch ihre Anzahl, im Uhrzeigersinn weiter. So fällt jeder Kreis beim nächsten Mal mitten in seine eigenen Lücken. FERN: so oft der Abstand des nahen
+  const FERN = 2.2;
+  const guss = (S, w, id) => { const schritt = 90 / w.anzahl; return { schritt, weit: w.kreis * (w.anzahl > 1 && Math.round(stelle(S, id, schritt) / schritt) % 2 ? FERN : 1) }; };
   // Geysire (vom Nutzer): drei feste Kreise um die Zauberin, reihum von innen nach außen. Zusammen liegen sie wie Bienenwaben und decken die ganze Fläche.
   // [wie oft der Abstand des innersten, um welchen Teil einer Lücke gedreht], der erste Geysir jedes Kreises steht oben oder gleich rechts davon
   const QUELLEN = [[1, 0], [Math.sqrt(3), 0.5], [2, 0]];
@@ -267,7 +268,8 @@
     ['leuchtfeuer', 'prisma'], ['mittagssonne', 'sonnenrad'], ['mondsplitter', 'mondsichel']]) EINSATZ[evo] = EINSATZ[id];
 
   // Eine Wolke zieht in festem Abstand um die Zauberin. ab: ihr Vorsprung vor dem Zeiger, neu: steht eben erst da
-  function kreisen(S, p, neu) { const w = zeiger(S, UMLAUF) + p.ab; p.x = S.x + Math.cos(w) * BAHN; p.y = S.y + Math.sin(w) * BAHN; if (neu) { p.ax = p.x; p.ay = p.y; } }
+  // Ihr Atem hängt auch an ihrem Platz im Kreis: Ist eine nah, ist die gegenüber weit draußen
+  function kreisen(S, p, neu) { const w = zeiger(S, UMLAUF) + p.ab, weit = WOLKE.bahn - WOLKE.hub * Math.cos(zeiger(S, KREIS / WOLKE.atem) + p.ab); p.x = S.x + Math.cos(w) * weit; p.y = S.y + Math.sin(w) * weit; if (neu) { p.ax = p.x; p.ay = p.y; } }
   // Trifft alle auf einer Strecke ab (x, y) in Richtung r. Die Strecke ist 2 × breit, breit darf sich mit der Entfernung ändern
   function aufStrecke(S, x, y, r, lang, breit, fn) {
     const c = Math.cos(r), n = Math.sin(r), halb = typeof breit === 'function' ? breit : () => breit;
@@ -554,5 +556,5 @@
     if (S.quellt) G.Funde.heilen(S, S.quellt * DT);
   }
 
-  G.Wirken = { schwerter, QUELLEN, guss, WELLE, EINSATZ, LAUF, BAHN, KRISTALL, SONNE, SPALT, SPLITTER, NEU, VORHANG, MUSTER, sprung, richtung, sonne, bisZumRand, kegel, dazu, breite, kette, jaeger, splittern, spiegel, SPIEGEL, werteVon, faecher, scherben, zaubern, laufen, abfangen, EIS };
+  G.Wirken = { schwerter, QUELLEN, guss, WELLE, EINSATZ, LAUF, WOLKE, KRISTALL, SONNE, SPALT, SPLITTER, NEU, VORHANG, MUSTER, sprung, richtung, sonne, bisZumRand, kegel, dazu, breite, kette, jaeger, splittern, spiegel, SPIEGEL, werteVon, faecher, scherben, zaubern, laufen, abfangen, EIS };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});
