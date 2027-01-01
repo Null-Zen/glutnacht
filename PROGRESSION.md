@@ -297,7 +297,7 @@ Gemessen mit den Taten, am 30.12.2026. Mit den Scherben davor waren es fast dies
 - **Die sechs aus Level 1, voll ausgebaut:** 2,2-mal so viel Schaden, und man hält etwa 2- bis 2,4-mal so viel aus. Eine Nacht dauert in der Mitte 18,8 statt 6,7 Minuten, den Endgegner erreichen 48 statt 0 %.
 - **Nur Überleben oder nur Schaden:** je etwa 15 Minuten, 10 und 15 % erreichen den Endgegner. Beides zusammen zählt weit mehr als jedes für sich.
 - **Alle außer Fluch:** 3,6- bis 6,3-mal so viel Schaden, 7- bis 12-mal so viel ausgehalten. Damit gewinnt die geübte Hand 91 % der Nächte in Level 1 und 2 und 84 % in Level 3 (je 32 Nächte, alles offen). Das ist zu viel, siehe „Vorgemerkt: Talente umbauen“.
-- **Zum Vergleich Vampire Survivors**, aus den Werten der Wikis selbst gerechnet: etwa 2,8-mal so viel Schaden am Anfang einer Runde, 1,7-mal am Ende, und knapp 2-mal so viel Überleben, mit dem Aufstehen 2,5- bis 3-mal.
+- **Zum Vergleich Vampire Survivors**, aus den Werten der Wikis selbst gerechnet, noch ohne Omni und Defang: etwa 2,8-mal so viel Schaden am Anfang einer Runde, 1,7-mal am Ende, und knapp 2-mal so viel Überleben, mit dem Aufstehen 2,5- bis 3-mal.
 
 ### Vorgemerkt: Talente umbauen
 
@@ -305,10 +305,10 @@ Vom Nutzer am 31.12.2026: Die Talente scheinen ihm später zu stark zu werden, a
 
 - **Die sechs aus Level 1 passen**, solange die Gegner dort auf sie abgestimmt sind.
 - **Warum es so viel mehr ist als in Vampire Survivors** (gemessen am 31.12.2026, je 64 Nächte, geübte Hand):
-  - Unsere Ränge sind größer: Zauberkraft bringt 75 statt 25 %, Lebenskraft 100 statt 30 %, Flinke Finger 20 statt 5 %, Weiter Kreis 25 statt 10 %. Die Schonfrist nach einem Treffer verdoppeln wir, dort gibt es das nicht zu kaufen.
+  - Unsere Ränge sind größer: Zauberkraft bringt 75 statt 25 %, Lebenskraft 100 statt 30 %, Flinke Finger 20 statt 5 %, Weiter Kreis 25 statt 10 %. Die Schonfrist nach einem Treffer verdoppeln wir, dort gibt es das nur als Gegenstand in der Runde. Alle Werte und Preise stehen in `VORBILD-TATEN.md`.
   - Am 30.12.2026 wurden Zauberkraft verdreifacht sowie Lebenskraft und Genesung verdoppelt, weil in Level 1 sechs Talente die Arbeit von achtzehn tun. Die übrigen zwölf blieben, wie sie waren, und kommen später obendrauf.
   - Dort zählen dauerhafte Boni und die Gegenstände einer Runde zusammen, der dauerhafte Teil verblasst also. Bei uns gibt es solche Gegenstände nicht, die Talente wirken die ganze Nacht voll.
-- **Mit den Werten von Vampire Survivors in unserem Spiel** bringen alle Talente 1,8- bis 2,9-mal so viel Schaden statt 3,6- bis 6,3-mal, und man hält 2,9- bis 3,6-mal so viel aus statt 6,7- bis 12-mal. Den Endgegner erreichen damit 63 % in Level 1 und 58 % in Level 3, mit unseren 91 und 88 %.
+- **Mit den Werten von Vampire Survivors in unserem Spiel** (am 01.01.2027 mit der vollständigen Liste neu gerechnet, samt Omni und Defang) bringen alle Talente 2,1- bis 3,5-mal so viel Schaden statt 3,6- bis 6,3-mal, und man hält 3,4- bis 4,1-mal so viel aus statt 6,7- bis 12-mal. Den Endgegner erreichen damit 64 % in Level 1 und 75 % in Level 3, mit unseren 91 und 88 %. Ohne Omni und Defang waren es 63 und 58 %.
 - **Es ist die Summe, kein einzelnes Talent** (Level 3, geübte und gewohnte Hand): alle 88 und 86 %, ohne Dornenhaut, Schutzschleier und Wiederkehr 88 und 73 %, ohne Weiter Kreis, Langer Atem und Volle Hände 72 und 61 %. Ohne Wiederkehr, Schutzschleier und Volle Hände sind es
   bei der geübten Hand noch 81 %. Einzelne abzuschwächen reicht also nicht.
 - **Level 3 ist heute nicht schwerer als Level 1:** Mit den sechs Talenten erreichen in beiden rund 45 % den Endgegner. Die zwei zusätzlichen Plätze gleichen die stärkeren Gegner aus.
