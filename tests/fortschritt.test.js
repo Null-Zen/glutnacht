@@ -23,7 +23,7 @@ test('Das große Fenster: zehn Scheiben, jede verlangt eine Tat und schaltet etw
 // Was in der Nacht stehen muss, damit eine Tat bei n ist
 const LAGE = {
   frostwelle: (S, n) => { S.zeit = n * 30; }, tempo: (S, n) => { S.zeit = n * 30; }, mondsichel: (S, n) => { S.raenge = { geisterklinge: n }; }, kettenblitz: (S, n) => { S.besiegt = n; }, siegellinse: (S, n) => { S.anfuehrer = n; },
-  regen: (S, n) => { S.tat.geheilt = n; }, strudellinse: (S, n) => { S.tat.viele = n; }, weihwasser: (S, n) => { S.entdeckt = Zb.EVOLISTE.slice(0, n); }, zaubertempo: (S, n) => { S.evo = Object.fromEntries(Zb.LISTE.slice(0, n).map(z => [z, Zb.ZAUBER[z].evolutionen[0]])); }, risslinse: (S, n) => { S.tat.ruhe = n * 30; }
+  regen: (S, n) => { S.tat.geheilt = n; }, strudellinse: (S, n) => { S.tat.viele = n; }, weihwasser: (S, n) => { S.entdeckt = Zb.EVOLISTE.slice(0, n); }, zaubertempo: (S, n) => { S.tat.erste = n; }, risslinse: (S, n) => { S.tat.ruhe = n * 30; }
 };
 test('Jede Tat gelingt genau am Ziel, in einer Nacht oder über mehrere, und hängt an keiner anderen', () => {
   for (const id of SCHEIBEN) {
@@ -32,6 +32,29 @@ test('Jede Tat gelingt genau am Ziel, in einer Nacht oder über mehrere, und hä
     if (alle) assert.ok(nacht(1).frei.includes(id), 'über alle Nächte zusammen'); else { assert.ok(!nacht(1).frei.includes(id), 'muss in einer Nacht gelingen'); assert.equal(P.taten[id], ziel - 1, 'der Bestwert bleibt'); const E = nacht(ziel); assert.ok(E.frei.includes(id)); assert.equal(E.vorher[id], ziel - 1); }
     assert.ok(Fo.istOffen(P, id)); assert.equal(P.taten[id], ziel); assert.ok(!nacht(ziel).frei.includes(id), 'nur einmal'); assert.equal(P.taten[id], ziel, 'nie mehr als das Ziel');
   }
+});
+
+// Eine Nacht, in der sie die Zauber der Reihe nach entwickelt
+const entwickeln = (s, seed, zauber) => { const S = N.neu(s, seed, zauber[0]); S.raenge = Object.fromEntries(zauber.map(id => [id, Zb.REIF])); N.werteNeu(s); for (const id of zauber) { Object.assign(S, { phase: 'karten', aus: 'fenster', wahl: [Zb.ZAUBER[id].evolutionen[0]], orte: [{ art: 'fenster', x: 0, y: 0, segen: '', nr: 0, element: 'eis', birgt: '', waechter: 0, ganz: true }] }); assert.ok(N.waehlen(s, 0)); } N.aufgeben(s); s.nacht = null; return s.profil.taten.zaubertempo; };
+test('Flinke Finger: In vier Nächten muss jeweils ein anderer Zauber der erste sein, der sich entwickelt', () => {
+  const s = Stand.neu(3); s.profil.bilanz.naechte = 1;
+  assert.equal(entwickeln(s, 1, ['feuerball', 'flutwelle', 'sonnenrad']), 1, 'je Nacht zählt nur der erste'); assert.equal(entwickeln(s, 2, ['feuerball', 'flutwelle']), 1, 'derselbe zählt nicht noch einmal'); assert.deepEqual(Fo.TATEN.zaubertempo.schon(s.profil), ['Feuerball']);
+  assert.equal(entwickeln(s, 3, ['flutwelle', 'feuerball']), 2); assert.equal(entwickeln(s, 4, ['geisterklinge']), 3); assert.ok(!Fo.istOffen(s.profil, 'zaubertempo')); const r = Stand.lesen(Stand.schreiben(s), 1).stand; assert.deepEqual(r.profil.erste, s.profil.erste, 'übersteht das Speichern'); assert.equal(entwickeln(r, 5, ['sonnenrad']), 4); assert.ok(Fo.istOffen(r.profil, 'zaubertempo'));
+});
+test('Das Zauberbuch merkt sich je Level und Startzauber, wie weit sie kam. Es zählt auch, wenn alles offen ist', () => {
+  for (const s of [Stand.neu(3), allesOffen(3)]) {
+    const P = s.profil, nacht = (beginn, minute, sieg, grad = 0) => { P.bilanz.naechte = 1; P.freierGrad = P.grad = grad; const S = N.neu(s, 1, beginn); S.raenge.sonnenrad = 1; lauf(s, minute - 0.01, minute + 0.01); if (sieg) { const e = N.gegnerNeu(S, 'engel', S.x + 300, S.y); e.leben = 0; N.schritt(s, still); } else N.aufgeben(s); assert.equal(S.ergebnis.sieg, !!sieg); s.nacht = null; return Fo.weit(P, beginn, grad); };
+    assert.deepEqual([1.5, 2, 1, 4.9, 9, 14, 20].map(m => nacht('flutwelle', m)), [0, 1, 1, 1, 3, 4, 5], 'der Bestwert bleibt'); assert.equal(nacht('flutwelle', 20, true), Fo.SIEG); assert.equal(nacht('flutwelle', 3), Fo.SIEG);
+    assert.deepEqual(P.weit[0], { flutwelle: Fo.SIEG }, 'nur der Startzauber'); assert.equal(nacht('flutwelle', 5.1, false, 1), 2); assert.deepEqual(P.weit, [{ flutwelle: Fo.SIEG }, { flutwelle: 2 }, {}]); assert.equal(Fo.weit(P, 'flutwelle'), 2, 'gefragt ist das gewählte Level');
+    assert.deepEqual(Stand.lesen(Stand.schreiben(s), 1).stand.profil.weit, P.weit);
+  }
+});
+test('Beim Umstieg trägt das Zauberbuch nach, was die gespeicherten Berichte wissen', () => {
+  const s = Stand.neu(3); s.beiseite = H.neu(3, true); const evo = id => [500, 'f', Zb.ZAUBER[id].evolutionen, 1];
+  Fo.erinnern(s, [{ grad: 0, beginn: 'feuerball', t: 560, aus: 'tot', offen: {}, k: [[10, 'a', ['feuerball'], 0], evo('feuerball'), evo('flutwelle')] }, { grad: 0, beginn: 'flutwelle', t: 1250, aus: 'sieg', offen: {}, k: [evo('sonnenrad')] }, { grad: 0, beginn: 'flutwelle', t: 100, aus: 'tot', offen: {}, k: [evo('feuerball')] },
+    { grad: 1, beginn: 'kettenblitz', t: 130, aus: 'tot', offen: 'alles', k: [evo('kettenblitz')] }, { grad: 0, beginn: 'zunder', t: 900 }, { grad: 9, beginn: 'feuerball', t: 900 }, { grad: 0, beginn: 'sonnenrad', t: 119, aus: 'tot', offen: {} }]);
+  assert.deepEqual([s.profil.weit, s.profil.erste, s.profil.taten.zaubertempo], [[{ feuerball: 3, flutwelle: Fo.SIEG }, {}, {}], { feuerball: true, sonnenrad: true }, 2]); assert.deepEqual([s.beiseite.weit, s.beiseite.erste, s.beiseite.taten.zaubertempo], [[{}, { kettenblitz: 1 }, {}], { kettenblitz: true }, 0]);
+  Fo.erinnern({ profil: H.neu(1), beiseite: null }, [{ grad: 0, beginn: 'feuerball', t: 300, offen: 'alles', k: [] }]);
 });
 
 test('Was die Nacht für die Taten zählt: nur echte Heilung, Ruhe erst ab Minute 5 und nur ohne Schaden, viele Besiegte in zehn Sekunden', () => {
@@ -57,7 +80,7 @@ test('Schalter zum Testen gelten nur mit „Alles offen“', () => {
 });
 
 test('In der Nacht meldet sich eine Tat einmal, sobald sie gelingt. Das Neue gibt es ab der nächsten Nacht, auch wenn diese verloren geht', () => {
-  const s = Stand.neu(3); N.neu(s, 1); const l = []; const S = lauf(s, 0, 5.1, (S, ev) => ev.forEach(e => { if (e.a === 'tat') l.push([e.id, S.zeit / 30]); })); assert.deepEqual(l, [['frostwelle', 180], ['tempo', 300]]); assert.ok(!Fo.istOffen(s.profil, 'frostwelle'), 'in dieser Nacht noch nicht');
+  const s = Stand.neu(3); N.neu(s, 1); const l = []; const S = lauf(s, 0, 8.1, (S, ev) => ev.forEach(e => { if (e.a === 'tat') l.push([e.id, S.zeit / 30]); })); assert.deepEqual(l, [['frostwelle', 180], ['tempo', 480]]); assert.ok(!Fo.istOffen(s.profil, 'frostwelle'), 'in dieser Nacht noch nicht');
   const r = Stand.lesen(Stand.schreiben(s), 1); assert.equal(r.meldung, ''); N.schritt(r.stand, still); assert.deepEqual(r.stand.nacht.tat.getan, ['frostwelle', 'tempo'], 'nach dem Laden nicht noch einmal');
   N.aufgeben(s); assert.deepEqual(S.ergebnis.frei.slice().sort(), ['frostwelle', 'tempo']); assert.deepEqual(S.ergebnis.vorher, Fo.neu()); assert.ok(Fo.beginn(s.profil).includes('frostwelle')); s.nacht = null;
   const T = N.neu(s, 2); let n = 0; lauf(s, 2.9, 3.1, (S, ev) => { n += ev.filter(e => e.a === 'tat').length; }); assert.equal(n, 0, 'nie zweimal'); assert.deepEqual(T.tat.getan, []);
@@ -66,11 +89,11 @@ test('In der Nacht meldet sich eine Tat einmal, sobald sie gelingt. Das Neue gib
 });
 
 test('Der Bericht nennt zu jeder Tat, wie weit sie vorher war, was die Nacht brachte und wann sie gelang. Die Auswertung liest es', () => {
-  const s = Stand.neu(3), { Protokoll: Pr } = G, { bericht, auspacken } = require('../werkzeuge/auswertung'); s.profil.taten.kettenblitz = 2990; s.profil.taten.siegellinse = 1; N.neu(s, 1); const P = Pr.neu(s, 'a', 'v1.0.125'); assert.deepEqual(P.offen, { kettenblitz: 2990, siegellinse: 1 });
+  const s = Stand.neu(3), { Protokoll: Pr } = G, { bericht, auspacken } = require('../werkzeuge/auswertung'); s.profil.taten.kettenblitz = 5990; s.profil.taten.siegellinse = 1; N.neu(s, 1); const P = Pr.neu(s, 'a', 'v1.0.125'); assert.deepEqual(P.offen, { kettenblitz: 5990, siegellinse: 1 });
   const S = lauf(s, 0, 3.2, (S, ev) => { if (S.zeit === 900) S.besiegt += 25; Pr.schritt(P, s, ev); }); N.aufgeben(s); const l = JSON.parse(JSON.stringify(Pr.ende(P, s, null, '')));
   assert.deepEqual(Object.keys(l.tat).sort(), SCHEIBEN.slice().sort()); assert.deepEqual([l.tat.kettenblitz, l.tat.frostwelle, l.neu.slice().sort()], [S.besiegt, Math.floor(S.zeit / 30), ['frostwelle', 'kettenblitz']]); assert.deepEqual(l.e.filter(e => e[1] === 'tat').map(e => e[2]), ['kettenblitz', 'frostwelle']);
   assert.match(Pr.kurz(l), /Taten: 2 von 10, neu Frostwelle, Kettenblitz/); const da = auspacken('glutnacht-0:' + Buffer.from(JSON.stringify([l])).toString('base64url')); assert.equal(da.length, 1); const text = bericht(da);
-  assert.match(text, /2 von 10 Scheiben, neu: Frostwelle \(3:00\), Kettenblitz \(0:3[01]\)/); assert.match(text, /Siegellinse 1 von 3 \(diese Nacht 0\)/); assert.match(text, /Kettenblitz +Besiege insgesamt 3\.000 Gegner\. Gelungen in Nacht 1\./); assert.match(text, /Risslinse.*Noch offen/);
+  assert.match(text, /2 von 10 Scheiben, neu: Frostwelle \(3:00\), Kettenblitz \(0:3[01]\)/); assert.match(text, /Siegellinse 1 von 5 \(diese Nacht 0\)/); assert.match(text, /Kettenblitz +Besiege insgesamt 6\.000 Gegner\. Gelungen in Nacht 1\./); assert.match(text, /Risslinse.*Noch offen/);
   // Berichte aus der Zeit der Scherben und ohne Fenster bleiben lesbar
   for (const [mehr, muster] of [[{ art: 2, offen: [3, 2], sch: 2, tat: undefined, neu: undefined }, /vorher 3 und 2 Scherben, diese Nacht 2/], [{ offen: 'alles' }, /alles offen/], [{ art: 2, offen: undefined, tat: undefined, neu: undefined }, /Nacht 1/]]) { const b = bericht([Object.assign({}, l, mehr)]); assert.match(b, muster); assert.ok(!/Scheiben|Noch offen/.test(b)); }
 });

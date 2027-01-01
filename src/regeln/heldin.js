@@ -2,18 +2,19 @@
 (function (G) {
   'use strict';
   const { TALENTE, LISTE } = G.Talente;
-  // Die Level, im Code Grade. leben, schaden: Faktoren für alle Gegner. lohn: Faktor für das Gold. plaetze: so viele Zauber können hier wach sein, siehe Karten.plaetze.
+  // Die Level, im Code Grade. leben, schaden: Faktoren für alle Gegner. lohn: Faktor für das Gold. plaetze: so viele Zauber können hier höchstens wach sein, siehe Karten.plaetze.
+  // ab: Nach so vielen Evolutionen öffnet sich der weitere Platz (vom Nutzer). Wo es fehlt, öffnen ihn besiegte Anführer
   // Ausgearbeitet ist bisher nur das erste (PROGRESSION.md), die anderen beiden haben denselben Ablauf mit stärkeren Gegnern
   const GRADE = [
-    { id: 0, name: 'Zwielicht', leben: 1, schaden: 1, lohn: 1, plaetze: 4 },
+    { id: 0, name: 'Zwielicht', leben: 1, schaden: 1, lohn: 1, plaetze: 5, ab: 3 },
     { id: 1, name: 'Mitternacht', leben: 1.45, schaden: 1.3, lohn: 1.6, plaetze: 5 },
     { id: 2, name: 'Schwarznacht', leben: 2.35, schaden: 1.85, lohn: 2.4, plaetze: 6 }
   ];
 
-  // entdeckt: Evolutionen, die sie schon einmal gewählt hat. geschenkt: Goldwert der Talente, die sie zum Testen umsonst bekam. taten: siehe fortschritt.js. bilanz: über alle Nächte
+  // entdeckt: Evolutionen, die sie schon einmal gewählt hat. geschenkt: Goldwert der Talente, die sie zum Testen umsonst bekam. taten, erste, weit: siehe fortschritt.js. bilanz: über alle Nächte
   // alles: der Stand zum Testen, in dem nichts verschlossen ist, siehe tauschen in stand.js. Nur dort gelten auch die übrigen Schalter zum Testen, sonst verfälschten sie den echten Fortschritt
   const neu = (seed, alles) => ({
-    zufall: seed | 0, alles: !!alles, gold: 0, talente: {}, geschenkt: 0, entdeckt: {}, beginn: '', grad: 0, freierGrad: 0, taten: G.Fortschritt.neu(),
+    zufall: seed | 0, alles: !!alles, gold: 0, talente: {}, geschenkt: 0, entdeckt: {}, beginn: '', grad: 0, freierGrad: 0, taten: G.Fortschritt.neu(), erste: {}, weit: GRADE.map(() => ({})),
     bilanz: { naechte: 0, siege: 0, besiegt: 0, laengste: 0, waechter: 0, steine: 0 }
   });
   const gradOffen = (P, g) => P.alles || g <= P.freierGrad;

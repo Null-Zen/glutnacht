@@ -1,6 +1,6 @@
 # Progression – Fahrplan
 
-Stand 30.12.2026. Level 1 ist gebaut (ab Fassung 1.0.118), Level 2 und 3 sind nur grob geplant. Mit „Alles offen“ unter „Mehr“ lässt sich weiter alles testen.
+Stand 01.01.2027. Level 1 ist gebaut (ab Fassung 1.0.118), Level 2 und 3 sind nur grob geplant. Mit „Alles offen“ unter „Mehr“ lässt sich weiter alles testen.
 Im Mittelpunkt steht Level 1: was es dort gibt, **wie** man es sich verdient und wie eine Nacht abläuft.
 
 ## Kurz
@@ -42,17 +42,18 @@ Die Ziele stehen in `TATEN` in `src/regeln/fortschritt.js`. Die beiden letzten S
 | Scheibe | Tat | Zählt | Gewohnt | Geübt |
 |---|---|---|---|---|
 | Zauber **Frostwelle**: Man wurde überrannt, sie schützt | 3 Minuten überstehen | eine Nacht | 1 | 1 |
-| Talent **Leichtfuß**: besser davonkommen | 5 Minuten überstehen | eine Nacht | 1 (1–2) | 1 |
-| Zauber **Mondsichel**: die zweite Klinge, diesmal fern | die Geisterklinge auf Stufe 5 bringen | eine Nacht | 2 (1–8) | 2 (1–5) |
-| **Siegellinse**: Anführer und Wächter sind jetzt das Hindernis | 3 Anführer besiegen | alle Nächte | 3 (2–3) | 2 (1–3) |
-| Zauber **Kettenblitz**: das sechste Element, die Auswahl wird größer als die vier Plätze | 3.000 Gegner besiegen | alle Nächte | 2 (1–3) | 2 (1–2) |
-| Talent **Genesung**: Die Nächte werden länger, kleine Treffer summieren sich | 1.000 Leben heilen | alle Nächte | 4 (3–6) | 3 (2–4) |
-| **Strudellinse**: zieht zusammen, was andere treffen | 150 Gegner in 10 Sekunden besiegen | eine Nacht | 6 (2–9) | 3 (1–4) |
-| Talent **Flinke Finger**: etwas mehr Tempo für den Endspurt | 3 Evolutionen erreichen | eine Nacht | 9 (ab 3) | 5 (4–9) |
-| Zauber **Weihwasser**: macht Boden gefährlich, belohnt gutes Hinstellen | 6 verschiedene Evolutionen entdecken | alle Nächte | 8 (4–10) | 5 (4–8) |
-| **Risslinse**: hält das Hinstellen weiter wach | ab Minute 5 zwei Minuten lang keinen Schaden nehmen | eine Nacht | 10 (ab 3) | 6 (1–11) |
+| Talent **Leichtfuß**: besser davonkommen | 8 Minuten überstehen | eine Nacht | 3 (1–9) | 2 (1–4) |
+| Zauber **Mondsichel**: die zweite Klinge, diesmal fern | die Geisterklinge auf Stufe 5 bringen | eine Nacht | 3 (1–9) | 2 (1–4) |
+| **Siegellinse**: Anführer und Wächter sind jetzt das Hindernis | 5 Anführer besiegen | alle Nächte | 4 (2–5) | 3 (2–4) |
+| Zauber **Kettenblitz**: das sechste Element, die Auswahl wird größer als die Plätze am Anfang | 6.000 Gegner besiegen | alle Nächte | 4 (2–6) | 3 (1–4) |
+| Talent **Genesung**: Die Nächte werden länger, kleine Treffer summieren sich | 1.000 Leben heilen | alle Nächte | 4 (3–7) | 3 (2–4) |
+| **Strudellinse**: zieht zusammen, was andere treffen | 180 Gegner in 10 Sekunden besiegen | eine Nacht | 14 (ab 6) | 8 (ab 2) |
+| Talent **Flinke Finger**: etwas mehr Tempo für den Endspurt | in 4 Nächten jeweils einen anderen Zauber zuerst entwickeln | alle Nächte | 10 (ab 5) | 7 (4–11) |
+| Zauber **Weihwasser**: macht Boden gefährlich, belohnt gutes Hinstellen | 8 verschiedene Evolutionen entdecken | alle Nächte | 12 (ab 8) | 7 (3–12) |
+| **Risslinse**: hält das Hinstellen weiter wach | ab Minute 5 zwei Minuten lang keinen Schaden nehmen | eine Nacht | 7 (1–10) | 2 (1–7) |
 
-„Ab“ heißt: Nicht jeder der 16 gewohnten Laufbahnen gelang die Tat in 14 Nächten, bei Flinke Finger fehlte sie zweien, bei der Risslinse dreien.
+Gemessen am 01.01.2027 mit den gestreckten Zielen, je 16 Laufbahnen: gewohnt zu 14 Nächten, geübt zu 24. „Ab“ heißt: Nicht jeder Laufbahn gelang die Tat. Gewohnt fehlte die Strudellinse sieben, Weihwasser zweien und Flinke Finger einer, geübt fehlte die Strudellinse einer.
+Nach drei Nächten sind gewohnt 3,6 und geübt 6,2 Scheiben frei, mit den alten Zielen waren es geübt 6,7. Der Abstand wird erst danach größer: Nach fünf Nächten sind es 7,8 statt 9,1.
 
 **Warum so und nicht anders**
 
@@ -112,7 +113,7 @@ Der Takt dazu:
 **Vier Ereignisse, jedes verlangt etwas anderes:** Dem Schwarm weicht man aus. Aus der Einkreisung bricht man aus. Zum **Sarg** läuft man hin: Er steht irgendwo im Feld, und Fledermäuse strömen heraus, bis man
 ihn zerbricht. Darin liegt viel Glut. Hingehen oder abwarten ist die Entscheidung, und er kündigt den Vampir an. Vor dem **glühenden Anführer** flieht man, oder man stellt sich ihm.
 
-**Vier Plätze, vier Truhen, vier Fenster.** Wer bis zum Ende kommt, kann vier Zauber entwickelt haben, jeden mit einer Linse darin. Dafür braucht es 31 der rund 36 Aufstiege, jedes genommene Nachglühen spart einen, der glühende Anführer zwei.
+**Vier Plätze, ein fünfter nach der dritten Evolution, vier Truhen.** Wer bis zum Ende kommt, kann vier oder fünf Zauber entwickelt haben, vier davon mit einer Linse darin. Vier brauchen 31 der rund 36 Aufstiege, der fünfte beginnt auf Stufe 2 und braucht sieben weitere. Jedes genommene Nachglühen spart einen, der glühende Anführer zwei.
 
 ### Warum Evolutionen später kommen
 
@@ -162,14 +163,14 @@ Der Nutzer wollte an zweiter Stelle noch eine solche Entscheidung (01.01.2027). 
 
 ### Bewusst nicht in Level 1
 
-- Der fünfte und der sechste Platz, Neu mischen, der Fluch.
+- Der sechste Platz, Neu mischen, der Fluch.
 - Goldene Hand und Wissensdurst. Sie sollte man überdenken: Wer sie nicht zuerst kauft, macht einen Fehler, und in der Nacht spürt man sie kaum.
 
 ## Level 2 und 3, nur grob
 
 Beide werden erst geplant, wenn Level 1 Spaß macht.
 
-- **Level 2, Mitternacht:** der fünfte Platz, Feuerwalze und Gewitterwolke, Elementlinse und Vielfaltlinse. Neue Mechanik: Linsen schleifen (siehe unten). Eigene Phasen. Welcher Gegner dort neu ist, ist offen.
+- **Level 2, Mitternacht:** der fünfte Platz schon nach dem zweiten Anführer, Feuerwalze und Gewitterwolke, Elementlinse und Vielfaltlinse. Neue Mechanik: Linsen schleifen (siehe unten). Eigene Phasen. Welcher Gegner dort neu ist, ist offen.
 - **Level 3, Schwarznacht:** der sechste Platz, Eispanzer und Sonnenuhr. Alles zusammen, dazu ein Wagnis wie der Fluch.
 - Jedes Level bekommt sein eigenes großes Fenster. Der Anfang von Level 2 ist nicht viel schwerer als das Ende von Level 1.
 - Danach ist Platz für weitere Level, wenn es neue Ideen gibt.
@@ -181,7 +182,7 @@ eine Berstlinse, die weiter reicht, oder eine, die öfter zündet. Es gilt nur f
 
 - **Dafür:** Truhen bleiben auch spät etwas wert. Wenige Linsen ergeben viele Möglichkeiten, neue braucht es dann seltener. Man kennt das Muster schon von den Evolutionen.
 - **Dagegen:** Jede Linse braucht zwei Schliffe, die gleich gut sind.
-- **Erst ab Level 2:** In Level 1 füllen die vier Truhen gerade die vier Plätze, zum Schleifen bliebe keine übrig.
+- **Erst ab Level 2:** In Level 1 reichen die vier Truhen gerade für vier Zauber, zum Schleifen bliebe keine übrig.
 - **Nicht dauerhaft:** Sonst sammelt man Stärke an wie bei den Talenten, und das Können zählt weniger.
 
 ## Idee: Anführer, zu denen man hinläuft
@@ -290,13 +291,30 @@ Gespielt mit Fassung 1.0.147 ohne Talente, 9:57, 14:44 und 11:44 Minuten. Anlass
 - **Umgesetzt (vom Nutzer, „erstmal über 20 Sekunden“):** Der Nachschub steigt nach jedem Wächter über 20 Sekunden auf das volle Maß. Gemessen in 107 Nächten sind es beim vierten nach zehn Sekunden 104 statt 137 Gegner, nach 40 Sekunden gleich viele wie vorher. In den 45 Sekunden danach enden 7 statt 15 % der Nächte, den Endgegner erreichen wie vorher rund 25 %. Die Wand bleibt, sie kommt nur nicht mehr auf einen Schlag.
 - **Wächter und Anführer zugleich:** in Nacht 3 von 11:30 bis 11:44, sie endete damit.
 
-### Vorgemerkt: Ziele der Taten strecken
+### Zwei Designkritiken, geprüft am 01.01.2027
 
-Vorschlag, vom Nutzer zurückgestellt (30.12.2026): „Behalten wir im Hinterkopf, erinner mich daran.“ Also bei der nächsten Auswertung wieder ansprechen.
+Der Nutzer brachte zwei Designkritiken von außen mit und ergänzte, dass er nicht am jetzigen Stand hängt, wenn es das Spiel verbessert. Geprüft wurde, was nützt, gemessen mit geübter Hand und teils ausgebauten Talenten in je 200 Nächten.
 
-- Leichtfuß 8 statt 5 Minuten, Kettenblitz 6.000 statt 3.000 Gegner, Siegellinse 5 statt 3 Anführer, Weihwasser 8 statt 6 Evolutionen, Strudellinse 180 statt 150 Gegner in 10 Sekunden (gemessen sind 200, das war zu schwer).
-- In seinen ersten vier Nächten wären damit 3, 1, 2 und 1 Taten gelungen statt 5, 0, 2 und 2.
-- Beim Einbau muss offen bleiben, was schon freigeschaltet ist.
+Umgesetzt (vom Nutzer freigegeben, Fassung 163):
+
+- **Klarere Texte:** Die Karten beim Aufstieg sagen, was neu ist. Die Ansage des glühenden Anführers nennt beide Wege und den Lohn.
+- **Der gewählte Zauber wirkt sofort:** Vorher wartete man im Schnitt 1,2 Sekunden auf das, was man gerade gewählt hatte.
+- **Fünfter Platz nach der dritten Evolution:** Vorher kamen in 40 % der Nächte vier Evolutionen zusammen, danach waren im Schnitt acht Aufstiege leer, fast vier Minuten lang. Fünf Plätze von Anfang an wären schlechter, dann verteilen sich die Stufen und es gibt nur halb so viele Evolutionen.
+- **Ziele von sechs Taten gestreckt:** siehe Tabelle oben. An den zwölf gespielten Nächten nachgerechnet wären nach drei Nächten fünf bis sechs Scheiben frei statt sechs bis neun.
+- **Zauberbuch mit Gedächtnis:** Nach dem Freischalten bleibt etwas zu erreichen, ohne dass jemand stärker wird.
+
+Geprüft und verworfen:
+
+- **Talente auf acht Ränge kürzen:** Voll ausgebaut dauert eine Nacht dann 10,8 statt 14 Minuten. Die Wand würde härter statt weicher.
+- **Fünf offene Zauber ab der ersten Nacht:** Die erste Nacht wird dadurch schwerer, bis zu den Dornen kommen 23 statt 30 %. Und es bleibt weniger freizuschalten.
+- **Das Nachglühen vorerst aussetzen:** Es macht niemanden zu stark: Wer absichtlich auf Stufe 7 wartet, erreicht den Endgegner genauso selten. Und es ist beim Aufstieg die einzige Wahl zwischen jetzt und später.
+- **Eine ganz neue Liste von Taten:** Die jetzigen hängen schon an dem, was man ohnehin tut. Nur die Ziele waren zu nah.
+
+**Was es an der Schwierigkeit ändert:** In ganzen Laufbahnen mit geübter Hand (16 zu je 24 Nächten) kaum etwas. Den Endgegner erreichen 16 statt 15 % der Nächte, besiegt wird er in 12 statt 11 %, zum ersten Mal erreicht nach 1,7 statt 1,8 Spielstunden.
+Wer gezielt auf Evolutionen spielt und einige Talente hat, merkt mehr: Den Endgegner erreichen dann 25 statt 13 % der Nächte, besiegt wird er in 19 statt 10 %, leer bleiben zwei statt acht Aufstiege.
+1,7 Spielstunden sind früher als der Richtwert von zwei bis drei, das war auch vorher schon so. Gegner werden deswegen nicht ungefragt geändert, erst zählen gespielte Nächte.
+
+Für später notiert: eine Vorwarnung, welches Ereignis in Minute 12,5 kommt, und einmal je Nacht an einer Truhe einen Zauber tauschen.
 
 ### Für später: die Einkreisung ausbauen
 
@@ -316,7 +334,7 @@ in denselben Fassungen mit denselben Talenten die gewohnte Hand 5,9, die geübte
 | Scheiben am Fenster | 5 nach drei Nächten, 9 nach zehn | 7 nach drei Nächten, alle 10 nach elf |
 | Endgegner zum ersten Mal | in 4 von 16 Laufbahnen, ab Nacht 12 | in der Mitte nach 2,9 Spielstunden, besiegt nach 3,1 |
 
-Gemessen mit den Taten, am 30.12.2026. Mit den Scherben davor waren es fast dieselben Werte.
+Gemessen mit den Taten, am 30.12.2026. Mit den Scherben davor waren es fast dieselben Werte. Neuere Zahlen stehen unter „Zwei Designkritiken“.
 
 - **Der Hinweis des Nutzers hat einen Fehler aufgedeckt:** In der ersten Abstimmung gewann die fehlerfreie Hand schon jede vierte erste Nacht und wurde danach kaum besser. Seitdem sind die Gegner härter. Auch die Talente wurden stärker, das ist seit dem 01.01.2027 zurückgenommen.
 - **Der Endkampf** ist eine eigene Hürde: Mit üblicher Ausrüstung gewinnt ihn die gewohnte Hand in 11 von 30 Fällen, die geübte in 18 von 32. Ein Sieg dauert rund 40 Sekunden.

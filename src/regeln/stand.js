@@ -2,7 +2,7 @@
 // beiseite: das andere Profil. Mit „Alles offen“ spielt man zum Testen auf einem eigenen, damit der echte Fortschritt unberührt bleibt, siehe tauschen
 (function (G) {
   'use strict';
-  const VERSION = 42;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 43;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 7;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const NEUANFANG = 12;      // Stände aus älteren Versionen beginnen von vorn, nur ihre Einstellungen bleiben
   const UMBAU = 38;          // seitdem gibt es das große Fenster. Wer von davor kommt, erfährt es einmal
@@ -39,6 +39,11 @@
       }
       s.talenteNeu = weg; if (objekt(s.nacht) && objekt(s.nacht.schadenNach)) delete s.nacht.schadenNach.vergeltung;   // die Dornen der Dornenhaut gibt es nicht mehr
       return s;
+    },
+    42: s => {   // Sechs Taten verlangen mehr oder etwas anderes. Was frei war, bleibt frei, auch was in der angefangenen Nacht schon gelungen ist
+      const ALT = { tempo: 300, kettenblitz: 3000, siegellinse: 3, strudellinse: 150, weihwasser: 6, zaubertempo: 3 }, gelang = objekt(s.nacht) && objekt(s.nacht.tat) && Array.isArray(s.nacht.tat.getan) ? s.nacht.tat.getan : [];
+      for (const P of [s.profil, s.beiseite]) if (objekt(P) && objekt(P.taten)) for (const id in ALT) { const da = zahl(P.taten[id], 0) >= ALT[id] || (P === s.profil && gelang.includes(id)); if (da) P.taten[id] = Fortschritt.TATEN[id].ziel; else if (id === 'zaubertempo') P.taten[id] = 0; }
+      return s;
     }
   };
 
@@ -66,7 +71,8 @@
     P.geschenkt = Math.floor(zahl(roh.geschenkt, 0));
     for (const e of Zauber.EVOLISTE) if (entdeckt[e] === true) P.entdeckt[e] = true;
     for (const k in P.bilanz) P.bilanz[k] = Math.floor(zahl(b[k], 0));
-    P.beginn = Fortschritt.beginn(P).includes(roh.beginn) ? roh.beginn : '';
+    P.beginn = Fortschritt.beginn(P).includes(roh.beginn) ? roh.beginn : ''; const erste = objekt(roh.erste) ? roh.erste : {};
+    for (const id of Zauber.LISTE) { if (erste[id] === true) P.erste[id] = true; P.weit.forEach((w, g) => { const r = Array.isArray(roh.weit) && objekt(roh.weit[g]) ? Math.floor(zahl(roh.weit[g][id], 0, 0, Fortschritt.SIEG)) : 0; if (r) w[id] = r; }); }
     return P;
   }
 
@@ -74,7 +80,7 @@
   function nachtPruefen(S) {
     const N = G.Nacht, { ZAUBER, EVOLUTIONEN } = Zauber, evo = e => kennt(EVOLUTIONEN, e), alle = (o, fn) => Object.entries(o).every(([k, x]) => fn(k, x)), wach = id => kennt(S.raenge, id);
     if (!objekt(S) || S.v !== NACHTVERSION) return null;
-    if (S.beute === undefined) S.beute = 0;   // kam mit Fassung 161 dazu
+    if (S.beute === undefined) S.beute = 0; if (objekt(S.tat) && S.tat.erste === undefined) S.tat.erste = 0;   // kamen mit Fassung 161 und 163 dazu
     for (const k of ['zufall', 'nr', 'zeit', 'grad', 'x', 'y', 'leben', 'schon', 'lang', 'panzer', 'stufe', 'erf', 'offen', 'truhen', 'beute', 'mischen', 'endgegner', 'besiegt', 'anfuehrer', 'waechter', 'steine', 'gold']) if (!Number.isFinite(S[k])) return null;
     // Unsinnig große Zähler ließen das Spiel endlos nachrechnen
     if (Math.abs(S.erf) > 1e6 || S.stufe < 1 || S.stufe > 1000 || S.offen < 0 || S.offen > 100 || S.truhen < 0 || S.truhen > 100 || S.beute < 0 || S.beute > 100 || S.zeit < 0 || S.zeit > N.SCHRITTE * 86400) return null;
@@ -87,7 +93,7 @@
     delete S.glueht;   // von Fassung 145 bis 159 glühte ein Zauber bis zu einem späteren Aufstieg nach, solche Nächte gehen ohne weiter
     if (!alle(S.stelle, (id, n) => kennt(ZAUBER, id) && Number.isFinite(n) && n >= 0 && n < 360)) return null;
     if (!(Number.isInteger(S.violett) && S.violett >= 0 && S.violett <= 1e6)) return null;
-    const t = S.tat; if (!['geheilt', 'heil', 'ruhe', 'viele'].every(k => Number.isFinite(t[k]) && t[k] >= 0 && t[k] < 1e9) || !Array.isArray(t.schub) || !t.schub.length || t.schub.length > Fortschritt.SCHUB + 1 || !t.schub.every(n => Number.isInteger(n)) || !Array.isArray(t.getan) || !t.getan.every(id => kennt(Fortschritt.TATEN, id))) return null;
+    const t = S.tat; if (!['geheilt', 'heil', 'ruhe', 'viele', 'erste'].every(k => Number.isFinite(t[k]) && t[k] >= 0 && t[k] < 1e9) || !Array.isArray(t.schub) || !t.schub.length || t.schub.length > Fortschritt.SCHUB + 1 || !t.schub.every(n => Number.isInteger(n)) || !Array.isArray(t.getan) || !t.getan.every(id => kennt(Fortschritt.TATEN, id))) return null;
     const takte = Object.keys(ZAUBER).flatMap(id => [id, 'linse:' + id]).concat('panzer');
     if (!alle(S.takt, (id, t) => takte.includes(id) && Number.isFinite(t)) || !['seelen', 'folge', 'ladung'].every(k => alle(S[k], (id, n) => kennt(ZAUBER, id) && Number.isInteger(n) && Math.abs(n) < 1e6))) return null;
     // Was im Feld ist

@@ -144,6 +144,7 @@
     S.funde = [];
     P.gold += S.gold; const vorher = Object.assign({}, P.taten), frei = Fortschritt.gutschreiben(P, S);
     P.bilanz.naechte++; for (const k of ['besiegt', 'waechter', 'steine']) P.bilanz[k] += S[k];
+    Fortschritt.merken(P, S.grad, Fortschritt.startzauber(S), sieg ? Fortschritt.SIEG : S.regie.phase);
     P.bilanz.laengste = Math.max(P.bilanz.laengste, Math.floor(S.zeit / SCHRITTE));
     let neuerGrad = false;
     if (sieg) { P.bilanz.siege++; if (!P.alles && S.grad === P.freierGrad && P.freierGrad < Heldin.GRADE.length - 1) { P.freierGrad++; neuerGrad = true; } }

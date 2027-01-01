@@ -51,7 +51,17 @@ test('Zwei Profile: Das echte und das zum Testen verändern sich nie gegenseitig
 });
 test('Taten: Unsinn fällt weg, der Rest bleibt', () => {
   const lesen = taten => { const s = Stand.neu(4); s.profil.taten = taten; return Stand.lesen(Stand.schreiben(s), 1).stand.profil.taten; }, leer = G.Fortschritt.neu();
-  for (const x of [null, 5, 'x', [], {}, { quatsch: 3, toString: 1 }, { regen: 'x', tempo: -4, kettenblitz: null }]) assert.deepEqual(lesen(x), leer); assert.deepEqual(lesen({ kettenblitz: 1e99, regen: 12.7 }), Object.assign({}, leer, { kettenblitz: 3000, regen: 12 }));
+  for (const x of [null, 5, 'x', [], {}, { quatsch: 3, toString: 1 }, { regen: 'x', tempo: -4, kettenblitz: null }]) assert.deepEqual(lesen(x), leer); assert.deepEqual(lesen({ kettenblitz: 1e99, regen: 12.7 }), Object.assign({}, leer, { kettenblitz: 6000, regen: 12 }));
+});
+test('Das Gedächtnis des Zauberbuchs: Unsinn fällt weg, der Rest bleibt', () => {
+  const lesen = (erste, weit) => { const s = Stand.neu(4); Object.assign(s.profil, { erste, weit }); const r = Stand.lesen(Stand.schreiben(s), 1); assert.equal(r.meldung, ''); return [r.stand.profil.erste, r.stand.profil.weit]; }, leer = [{}, [{}, {}, {}]];
+  for (const x of [null, undefined, 5, 'x', [], {}, { quatsch: 3, feuerball: 'x' }, [null, 5, 'x']]) assert.deepEqual(lesen(x, x), leer); assert.deepEqual(lesen({ feuerball: true, flutwelle: 1 }, [{ feuerball: 99, flutwelle: -3, quatsch: 2, sonnenrad: 2.7, frostwelle: 'x' }, null, { eispanzer: 1 }, { feuerball: 4 }]), [{ feuerball: true }, [{ feuerball: 6, sonnenrad: 2 }, {}, { eispanzer: 1 }]]);
+});
+test('Version 43: Die Ziele von sechs Taten sind neu. Was frei war, bleibt frei, auch was in der angefangenen Nacht schon gelang', () => {
+  const Fo = G.Fortschritt, alt = (taten, nacht = null) => { const s = Stand.neu(4); s.profil.taten = Object.assign(Fo.neu(), taten); s.beiseite = Object.assign(G.Heldin.neu(4, true), { taten: Object.assign(Fo.neu(), taten) }); if (nacht) { N.neu(s, 2, 'feuerball'); s.nacht.tat.getan = nacht; delete s.nacht.tat.erste; } const o = JSON.parse(Stand.schreiben(s)); o.version = 42; const r = Stand.lesen(JSON.stringify(o), 1); assert.equal(r.meldung, ''); assert.equal(r.von, 42); return r.stand; };
+  const frei = { tempo: 300, kettenblitz: 3000, siegellinse: 3, strudellinse: 150, weihwasser: 6, zaubertempo: 3 }, s = alt(frei); for (const P of [s.profil, s.beiseite]) assert.deepEqual(Fo.fertig(P).sort(), Object.keys(frei).sort());
+  const knapp = alt({ tempo: 299, kettenblitz: 2999, siegellinse: 2, strudellinse: 149, weihwasser: 5, zaubertempo: 2, frostwelle: 180, regen: 40 }).profil.taten; assert.deepEqual(knapp, Object.assign(Fo.neu(), { tempo: 299, kettenblitz: 2999, siegellinse: 2, strudellinse: 149, weihwasser: 5, zaubertempo: 0, frostwelle: 180, regen: 40 }), 'Gezähltes gilt weiter, nur die neue Tat beginnt von vorn');
+  const mitten = alt({ kettenblitz: 2900 }, ['tempo', 'zaubertempo']); assert.ok(mitten.nacht); assert.equal(mitten.nacht.tat.erste, 0); assert.deepEqual(Fo.fertig(mitten.profil).sort(), ['tempo', 'zaubertempo']); assert.deepEqual(Fo.fertig(mitten.beiseite), []);
 });
 test('Version 38: Aus Scherben werden Taten. Was frei war, bleibt frei, Gezähltes gilt weiter, die angefangene Nacht geht zu Ende', () => {
   const Fo = G.Fortschritt, alt = (profil, mehr) => Stand.lesen(JSON.stringify(Object.assign({ version: 38, profil: Object.assign({ gold: 60, bilanz: { naechte: 4, besiegt: 1200, laengste: 200 } }, profil), nacht: null, beiseite: null }, mehr)), 1);

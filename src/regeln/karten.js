@@ -15,8 +15,9 @@
   }
   // ---------- Zustand ----------
   const wach = S => LISTE.filter(id => S.raenge[id]);
-  // Im ersten Level bleibt es bei vier Plätzen. In den nächsten machen der zweite und der dritte besiegte Anführer je einen mehr frei. Was dann erst erwacht, beginnt höher, damit es noch mithält
-  const plaetze = S => Math.min(Heldin.GRADE[S.grad].plaetze, PLAETZE.anfang + Math.max(0, S.anfuehrer - 1));
+  // Die Nacht beginnt mit vier Plätzen. Im ersten Level öffnet die dritte Evolution einen fünften, damit spät in der Nacht noch etwas zu wählen ist (vom Nutzer). In den nächsten machen der zweite und der dritte
+  // besiegte Anführer je einen mehr frei. Was dann erst erwacht, beginnt höher, damit es noch mithält
+  const plaetze = S => { const g = Heldin.GRADE[S.grad]; return Math.min(g.plaetze, PLAETZE.anfang + (g.ab ? +(Object.keys(S.evo).length >= g.ab) : Math.max(0, S.anfuehrer - 1))); };
   const platzFrei = S => wach(S).length < plaetze(S);
   const beginnrang = S => 1 + plaetze(S) - PLAETZE.anfang;
   const grenze = (S, id) => Zauber.grenze(S.evo[id]);
@@ -99,16 +100,17 @@
   function waehlen(stand, i) {
     const S = stand.nacht, P = stand.profil;
     if (!S || S.phase !== 'karten' || !S.wahl[i]) return false;
-    const id = S.wahl[i], k = karteLesen(id);
+    const id = S.wahl[i], k = karteLesen(id), vorher = S.W.zauber[k.von];
     if (id === '*heilung') Funde.heilen(S, S.W.leben);
     else if (id === '*gold') S.gold += Funde.lohn(S, Funde.GOLD.gabe);
     else if (id === '*sog') Funde.heranziehen(S);
     else Object.assign(S, mitKarte(S, id));
     if (k.art === 'evo') {   // räumt auf, was die alte Gestalt noch im Feld hat
-      S.wirkungen = S.wirkungen.filter(p => p.id !== k.von); S.takt[k.von] = 0.3; S.folge[k.von] = 0; amFenster(S).birgt = id; verwandelt(S);
+      S.wirkungen = S.wirkungen.filter(p => p.id !== k.von); S.folge[k.von] = 0; amFenster(S).birgt = id; verwandelt(S);
       if (!P.entdeckt[id]) { P.entdeckt[id] = true; S.entdeckt.push(id); }
+      if (Object.keys(S.evo).length === 1 && !P.erste[k.von]) { P.erste[k.von] = true; S.tat.erste = 1; }
     } else if (S.aus === 'truhe') { S.truhen--; if (k.art === 'linse') S.ladung[k.von] = 0; } else if (S.aus === 'beute') S.beute--; else S.offen--;   // die alte Linse nimmt ihre Funken mit
-    G.Nacht.werteNeu(stand); weiter(stand);
+    G.Nacht.werteNeu(stand); if (k.art === 'rang' || k.art === 'evo') G.Wirken.gleich(S, k.von, vorher); weiter(stand);
     return true;
   }
   // Gibt es andere Karten als die, die gerade daliegen? Sonst lässt sich nicht mischen

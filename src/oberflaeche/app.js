@@ -24,8 +24,8 @@
   function laden() {
     let text = null;
     try { text = localStorage.getItem(SCHLUESSEL); } catch (e) { /* kein Speicher verfügbar */ }
-    const { stand, meldung } = Stand.lesen(text, same());
-    A.stand = stand;
+    const { stand, meldung, von } = Stand.lesen(text, same());
+    A.stand = stand; if (von < 43) try { Fo.erinnern(stand, Aw.alle().map(x => x.n)); } catch (e) { console.error(e); }   // Das Zauberbuch trägt nach, was die gespeicherten Berichte noch wissen
     if (['neuanfang', 'umbau', 'talenteNeu'].includes(meldung)) A.blatt = { was: meldung };
     if (meldung === 'defekt' || meldung === 'zukunft') {
       // Den unlesbaren Stand aufheben, statt ihn zu überschreiben
@@ -53,10 +53,10 @@
     while (m.children.length > 3) m.firstChild.remove();
     setTimeout(() => e.remove(), 2600);
   }
-  let ansageRest = 0, rotSumme = 0;
+  let ansageRest = 0, rotSumme = 0, danach = '';   // danach: kommt, sobald die Ansage von eben fort ist
   // Steht so lange im Bild, wie die Nacht läuft: Öffnet sich eine Auswahl, wartet der Text und ist danach noch zu lesen
   function ansagen(text, kl) { const e = $('ansage'); e.textContent = text; e.className = 'an ' + (kl || ''); ansageRest = kl === 'lang' ? Infinity : kl === 'gefahr' ? 3.2 : 2.4; }
-  function ansageAltern(dt) { if (ansageRest > 0 && (ansageRest -= dt) <= 0) $('ansage').className = ''; }
+  function ansageAltern(dt) { if (ansageRest > 0 && (ansageRest -= dt) <= 0) { $('ansage').className = ''; if (danach) ansagen(danach); danach = ''; } }
 
   const alt = {}; let hudLage = '';
   function setzen(id, wert, art) { if (alt[id] === wert) return; alt[id] = wert; const e = $(id); if (art === 'breite') e.style.transform = 'scaleX(' + wert + ')'; else if (art === 'html') e.innerHTML = wert; else if (art === 'weg') e.hidden = wert; else e.textContent = wert; }
@@ -76,7 +76,7 @@
     const P = A.stand.profil;
     const wahl = Fo.beginn(P); if (!wahl.includes(beginn)) { if (wahl.length > 1) { A.fenster = 'beginn'; zeigen(); return; } beginn = wahl[0]; }
     N.neu(A.stand, same(), beginn); A.messung = null; A.protokoll = null; betreten();
-    if (!P.bilanz.naechte) ansagen('Ziehe den Finger, um zu laufen', 'lang');
+    danach = ''; if (!P.bilanz.naechte) ansagen('Ziehe den Finger, um zu laufen', 'lang');
   }
   function betreten() {
     A.ansicht = 'nacht'; A.unter = ''; A.blatt = null; A.fund = null; L.leeren(); stickAus(); abgang = 0; $('anzeige').classList.remove('fort'); $('h-taten').textContent = '';
@@ -156,17 +156,18 @@
   function oeffnen(f) { A.fenster = f; A.unter = ''; oeffnung = performance.now(); stickAus(); zeigen(); }
   // Eine Tat ist gelungen: Was sie freischaltet, leuchtet oben im Bild kurz auf. Das Spiel läuft weiter. Gelingen zwei zugleich, stehen sie nebeneinander
   function tatZeigen(id) { const e = $('h-taten'); e.insertAdjacentHTML('beforeend', M.tatbild(id)); const neu = e.lastElementChild; neu.addEventListener('animationend', () => neu.remove()); T.spielen('tat'); }
+  const NEUERPLATZ = 'Ein neuer Platz für einen Zauber';
   function ereignis(e, S) {
     L.ereignis(e, S, A.stand.optionen); T.ereignis(e);
     if (e.a === 'ansage') ansagen(e.text); else if (e.a === 'tat') tatZeigen(e.id);
-    else if (e.a === 'anfuehrer' && e.eigenart === N.GLUEHEND.art) ansagen('Ein glühender Anführer: besieg ihn oder flieh!', 'gefahr');
+    else if (e.a === 'anfuehrer' && e.eigenart === N.GLUEHEND.art) ansagen(`Ein glühender Anführer: Besieg ihn für ${N.gluehbar(S).length ? 'zwei Stufen' : 'volle Heilung'} oder häng ihn ab!`, 'gefahr');
     else if (e.a === 'entkommen') ansagen('Du bist ihm entkommen');
     else if (e.a === 'erloschen') ansagen('Seine Glut ist erloschen');
     else if (e.a === 'anfuehrer') ansagen(`Ein ${{ flink: 'flinker', dornig: 'dorniger', eisig: 'eisiger' }[e.eigenart]} Anführer naht`, 'gefahr');
     else if (e.a === 'endgegner') ansagen('Der Himmel reißt auf', 'gross');
     else if (e.a === 'waechter') ansagen('Der Wächter erwacht', 'gefahr');
     else if (e.a === 'fensterfrei') { A.fund = e; gefallen = 0; stickAus(); anzeige(); speichern(); }
-    else if (e.a === 'platz') ansagen(e.n > G.Zauber.PLAETZE.anfang + 1 ? 'Noch ein Platz für einen Zauber' : 'Ein neuer Platz für einen Zauber');
+    else if (e.a === 'platz') ansagen(e.n > G.Zauber.PLAETZE.anfang + 1 ? 'Noch ein Platz für einen Zauber' : NEUERPLATZ);
     else if (e.a === 'schrein') ansagen(N.SEGEN[e.segen].name + ': ' + N.SEGEN[e.segen].text);
     else if (e.a === 'glut' && e.rot) { rotSumme = $('ansage').className === 'an rot' ? rotSumme + e.n : e.n; ansagen(`+${M.zahl(rotSumme)} Glut`, 'rot'); }   // zählt kurz nacheinander Geholtes zusammen. Geht gleich eine Auswahl auf, wartet der Text
     else if (e.a === 'wiederkehr') ansagen('Du stehst wieder auf');
@@ -247,12 +248,12 @@
     aufgeben() { N.aufgeben(A.stand); protokollieren(); A.blatt = null; A.ansicht = 'nacht'; oeffnen('ende'); speichern(); },
     karte(i) {
       const S = A.stand.nacht; if (performance.now() - oeffnung < 350 || !S.wahl) return;
-      const id = S.wahl[+i], neu = G.Zauber.EVOLUTIONEN[id], { wahl, aus } = S, glut = N.gluehende(S); if (!N.waehlen(A.stand, +i)) return; A.ziel = '';
+      const id = S.wahl[+i], neu = G.Zauber.EVOLUTIONEN[id], { wahl, aus } = S, glut = N.gluehende(S), plaetze = N.plaetze(S); if (!N.waehlen(A.stand, +i)) return; A.ziel = '';
       if (A.protokoll) Pr.karte(A.protokoll, A.stand, aus, wahl, +i, glut);
       T.spielen(neu ? 'verwandlung' : 'karte');
       if (neu) {
         const e = A.fund = { a: 'entwickelt', element: neu.element, dauer: BLUETE, rest: BLUETE };
-        ansagen(neu.name, 'gross'); L.ereignis(e, S, A.stand.optionen); stickAus(); A.fenster = null; zeigen();
+        ansagen(neu.name, 'gross'); if (N.plaetze(S) > plaetze) danach = NEUERPLATZ; L.ereignis(e, S, A.stand.optionen); stickAus(); A.fenster = null; zeigen();
       } else if (S.phase === 'karten') oeffnen('karten'); else { A.fenster = null; letzte = performance.now(); zeigen(); }
       speichern();
     },

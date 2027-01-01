@@ -6,6 +6,16 @@ const { G, allesOffen } = require('./hilfe');
 function erfahren() { const st = allesOffen(21), P = st.profil; P.gold = 5000; P.freierGrad = 2; P.bilanz.naechte = 9; P.bilanz.waechter = 3; P.entdeckt = { feuersturm: true }; return st; }
 const profil = () => Glutnacht.App.A.stand.profil;
 
+test('Zauberbuch: Der Rand eines Startzaubers zeigt, wie weit man mit ihm kam. Beim Umstieg trägt es die gespeicherten Berichte nach', { timeout: 40000 }, async () => {
+  const st = G.Stand.neu(3); st.profil.bilanz.naechte = 4; st.version = 42; st.profil.weit = [{ geisterklinge: 2 }]; const s = await starten(), { p, tippen, lesen } = s, info = () => p.textContent('.zauberinfo');
+  try {
+    await p.addInitScript(([t, l]) => { if (!sessionStorage.alt) { sessionStorage.alt = 1; localStorage.setItem('glutnacht.stand', t); localStorage.setItem('glutnacht.auswertungen', l); } }, [G.Stand.schreiben(st).replace(/"version":\d+/, '"version":42'), JSON.stringify([{ n: { id: 'a', grad: 0, beginn: 'feuerball', t: 1300, aus: 'sieg', offen: {}, k: [[400, 'f', ['phoenixschwarm', 'sternenfall'], 0]] }, weg: true }])]);
+    await p.reload(); await p.waitForFunction(() => Glutnacht.Leinwand.bereit()); assert.deepEqual(await lesen(() => { const P = Glutnacht.App.A.stand.profil; return [P.weit[0], P.erste, P.taten.zaubertempo]; }), [{ feuerball: 6, geisterklinge: 2 }, { feuerball: true }, 1]);
+    await tippen('[data-tat="reiter:zauber"]'); assert.equal(await p.locator('.knoten .weite').count(), 4, 'nur um offene'); assert.deepEqual(await lesen(() => ['feuerball', 'geisterklinge', 'flutwelle'].map(id => { const k = document.querySelector(`[data-tat="zauber:${id}"]`); return [k.querySelectorAll('.weite path[stroke="#ffcf45"]').length, k.querySelectorAll('.weite path[fill="#fff1c4"]').length, k.getAttribute('aria-label')]; })), [[5, 1, 'Feuerball, Endgegner besiegt'], [2, 0, 'Geisterklinge, bis Minute 5'], [0, 0, 'Flutwelle, noch keine Phase überstanden']]);
+    await tippen('[data-tat="zauber:geisterklinge"]'); assert.match(await info(), /Als Startzauber:2:005:009:0014:0020:00★/); assert.equal(await p.locator('.weit .an').count(), 2); await tippen('[data-tat="zauber:eispanzer"]'); assert.equal(await p.locator('.weit').count(), 0);
+    await tippen('[data-tat="reiter:grossfenster"]'); await tippen('.gross [data-tat="scheibe:zaubertempo"]'); assert.match(await p.textContent('.scheibe'), /Entwickle in 4 Nächten jeweils einen anderen Zauber zuerst.*Bisher 1 von 4: Feuerball/s); assert.deepEqual(s.fehler, []);
+  } finally { await s.ende(); }
+});
 test('Lager: Zauberbuch, Talente, Einstellungen, Regeln, löschen', { timeout: 60000 }, async () => {
   const s = await starten({ stand: G.Stand.schreiben(erfahren()) }), { p, tippen, lesen } = s, info = () => p.textContent('.zauberinfo');
   try {

@@ -311,7 +311,7 @@
   }
   // Das Zauberbuch als rundes Kirchenfenster: innen die zwölf Zauber, außen zu jedem seine beiden Evolutionen.
   // felder: je Zauber { element, zu: noch verschlossen, evo: [entdeckt, entdeckt] }. Was entdeckt ist, leuchtet. innen, aussen: wo die Knöpfe sitzen, r: die Ringe
-  const ROSETTE = { breite: 396, mitte: 198, innen: 94, aussen: 167, r: [66, 128, 194] };
+  const ROSETTE = { breite: 396, mitte: 198, innen: 97, aussen: 167, r: [66, 128, 194] };
   function rosette(felder) {
     const { mitte: M, r } = ROSETTE, l = [], T = Math.PI / 180, je = 360 / felder.length, ab = -90 - je / 2, aus = ['#1b2132', '#161b2a', '#1e2437'];
     const p = (q, a) => (M + Math.cos(a * T) * q).toFixed(2) + ' ' + (M + Math.sin(a * T) * q).toFixed(2);
@@ -324,6 +324,13 @@
     return glas(l, 4, 2) + '<circle cx="' + M + '" cy="' + M + '" r="' + r[1] + '" fill="none" stroke="' + BLEI + '" stroke-width="5"/>' + speichen +
       '<circle cx="' + M + '" cy="' + M + '" r="' + (r[2] + 1) + '" fill="none" stroke="#c9992e" stroke-width="2"/>' +
       glas(kranz(M, M, 48, 65, 18, ['#c21f45', '#8a1745', '#a01238'], 0), 6, 1.6) + glas(kranz(M, M, 32, 48, 12, ['#ffc53d', '#ff7a1c', '#ffe08a', '#ff9a2b'], 0), 6, 1.6) + '<circle cx="' + M + '" cy="' + M + '" r="32" fill="#141826"/><g transform="translate(' + (M - 25) + ' ' + (M - 25) + ') scale(1.04)">' + ZEICHEN['*zauber']() + '</g>';
+  }
+  // Wie weit sie mit einem Startzauber kam (vom Nutzer): fünf Bögen um sein Medaillon, im Uhrzeigersinn leuchtet einer je überstandener Phase. Ist der Endgegner besiegt, steckt oben ein Stern
+  const STERN = (x, y, r) => 'M' + Array.from({ length: 10 }, (_, i) => { const a = (i / 10 - 0.25) * 2 * Math.PI, q = i % 2 ? r * 0.45 : r; return (x + Math.cos(a) * q).toFixed(1) + ' ' + (y + Math.sin(a) * q).toFixed(1); }).join('L') + 'Z';
+  function phasenrand(n, sieg) {
+    const p = a => { const w = (a / 360 - 0.25) * 2 * Math.PI; return (27 + Math.cos(w) * 22.6).toFixed(2) + ' ' + (27 + Math.sin(w) * 22.6).toFixed(2); };
+    const bogen = (i, f) => `<path d="M${p(i * 72 + 6)}A22.6 22.6 0 0 1 ${p(i * 72 + 66)}" fill="none" stroke="${f}" stroke-width="3"/>`;
+    return `<svg class="weite" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="22.6" fill="none" stroke="${BLEI}" stroke-width="6"/>${[0, 1, 2, 3, 4].map(i => bogen(i, i < n ? '#ffcf45' : '#465070')).join('')}${sieg ? `<path d="${STERN(27, 5, 8.6)}" fill="#fff1c4" stroke="${BLEI}" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke"/>` : ''}</svg>`;
   }
   // Das große Fenster im Lager: zwei Bahnen aus je fünf Scheiben, darüber der Mond, der nach dem Sieg über den Endgegner leuchtet. Jede Scheibe ist zerbrochen und füllt sich mit dem Fortschritt ihrer Tat.
   // bahnen: je Bahn von unten nach oben { id, name, farbe, n: Stücke, da: davon eingesetzt, alt: so viele steckten schon beim letzten Blick }. Die übrigen leuchten nacheinander auf (Klasse neu)
@@ -387,7 +394,7 @@
     ort: n => huelle(ORTE[n][0] + 8, ORTE[n][1] + 8, ORTE[n][2](), '-4 -4 ' + (ORTE[n][0] + 8) + ' ' + (ORTE[n][1] + 8)),
     medaillon: (id, element, matt, prunk) => huelle(72, 72, medaillon(id, element, matt, prunk)),
     grossfenster, grossort, fensterzeichen: () => huelle(34, 34, fensterzeichen(), '-31 -3 162 162'),
-    rosette: felder => huelle(ROSETTE.breite, ROSETTE.breite, rosette(felder)),
+    phasenrand, rosette: felder => huelle(ROSETTE.breite, ROSETTE.breite, rosette(felder)),
     titel: (b, h) => huelle(b, h, titel(b, h)),
     symbol: () => huelle(512, 512, symbol()),
     ruinenfenster: (art, ganz) => huelle(RUINE[0], RUINE[1], ruinenfenster(art, ganz)), RUINE

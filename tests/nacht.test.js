@@ -66,6 +66,29 @@ test('Nachglühen: Hebt eine Karte einen Zauber auf die letzte Stufe, glühen di
   liegt(['feuerball', 'sonnenuhr']); assert.equal(nimm('sonnenuhr'), 2);
 });
 
+test('Plätze im ersten Level: vier, und einen fünften ab der dritten Evolution. Was dort erwacht, beginnt auf Stufe 2', () => {
+  const vier = ['feuerball', 'frostwelle', 'sonnenuhr', 'flutwelle'], s = stille(6, 'feuerball'), S = setzen(s, reif(...vier)), legen = () => { S.offen = 1; N.aufstiegLegen(s); return S.wahl.slice(); };
+  vier.forEach((id, i) => { assert.deepEqual([N.plaetze(S), N.platzFrei(S)], i < 3 ? [4, false] : [5, true], i + ' Evolutionen'); setzen(s, { orte: [offenesFenster()], phase: 'karten', aus: 'fenster', offen: 0, wahl: [Zb.ZAUBER[id].evolutionen[0]] }); assert.ok(N.waehlen(s, 0)); });
+  const l = legen(); assert.ok(l.length === 3 && l.every(id => Zb.ZAUBER[id] && !vier.includes(id)), 'sind alle vier entwickelt, liegen nur neue da: ' + l); assert.ok(N.waehlen(s, 0)); assert.equal(S.raenge[l[0]], 2); assert.equal(N.platzFrei(S), false);
+  assert.ok(Stand.lesen(Stand.schreiben(s), 1).stand.nacht, 'fünf wache Zauber überstehen das Speichern');
+});
+// Liefert, wie viele Sekunden nach der Wahl der Zauber wieder wirkt
+const gewaehlt = (s, id) => { const S = s.nacht; Object.assign(S, { offen: 1, phase: 'karten', aus: 'aufstieg', wahl: [id] }); assert.ok(N.waehlen(s, 0)); S.phase = 'lauf'; const takt = S.takt[id]; for (let i = 1; i < 300; i++) { const vor = S.takt[id]; N.schritt(s, still); S.erf = 0; if (S.takt[id] > vor) return i / 30; } return Infinity; };
+test('Der gewählte Zauber wirkt sofort, ob er erwacht, aufsteigt oder sich entwickelt. Nur ein Rad, das noch steht, bekommt kein zweites dazu', () => {
+  for (const id of Zb.LISTE) for (const r of [0, 1, 2, 3, 6, 7]) {
+    const s = stille(6, id === 'feuerball' ? 'frostwelle' : 'feuerball'), S = s.nacht; if (r) S.raenge[id] = r; N.werteNeu(s); stell(S, 'gargoyle', 90, 0, '', { leben: 1e9, voll: 1e9 }); const t = gewaehlt(s, id); assert.ok(t <= 0.35, `${id} ${r}: ${t}`);
+    for (const evo of r === 7 ? Zb.ZAUBER[id].evolutionen : []) { setzen(s, { orte: [offenesFenster()], phase: 'karten', aus: 'fenster', offen: 0, wahl: [evo] }); S.takt[id] = 1e3; assert.ok(N.waehlen(s, 0)); S.phase = 'lauf'; assert.ok(S.takt[id] <= 0.3, evo); }
+  }
+  const s = stille(6, 'sonnenrad'), S = setzen(s, { raenge: { sonnenrad: 2 } }); S.takt.sonnenrad = 0; N.schritt(s, still); const raeder = () => S.wirkungen.filter(p => p.art === 'rad').length; for (let i = 0; i < 30; i++) N.schritt(s, still); const takt = S.takt.sonnenrad;
+  Object.assign(S, { offen: 1, phase: 'karten', aus: 'aufstieg', wahl: ['sonnenrad'] }); N.waehlen(s, 0); assert.equal(S.takt.sonnenrad, takt); for (let i = 0; i < 45; i++) { N.schritt(s, still); assert.equal(raeder(), 1); } assert.equal(S.W.zauber.sonnenrad.anzahl, 3, 'es dreht sich schon mit drei Strahlen');
+});
+test('Kommt eine zweite Wolke dazu, lösen die neuen die alte an ihrem Ort ab. Fläschchen einer alten Spirale fallen nicht mehr', () => {
+  const s = stille(6, 'gewitterwolke'), S = setzen(s, { raenge: { gewitterwolke: 3 } }); S.takt.gewitterwolke = 0; for (let i = 0; i < 50; i++) N.schritt(s, still); const alt = S.wirkungen.find(p => p.art === 'wolke'), da = () => S.wirkungen.filter(p => p.art === 'wolke' && p.rest > 0); let hoch = 0;
+  Object.assign(S, { offen: 1, phase: 'karten', aus: 'aufstieg', wahl: ['gewitterwolke'] }); N.waehlen(s, 0); for (let i = 0; i < 12; i++) { N.schritt(s, still); hoch = Math.max(hoch, da().length); assert.ok(da().length, 'nie ohne Wolke'); } assert.ok(hoch <= 3); assert.equal(da().length, 2); assert.ok(da().some(p => Math.hypot(p.x - alt.x, p.y - alt.y) < 12), 'eine steht, wo die alte stand');
+  const t = S.takt.gewitterwolke; Object.assign(S, { offen: 1, phase: 'karten', aus: 'aufstieg', wahl: ['gewitterwolke'] }); N.waehlen(s, 0); assert.equal(S.takt.gewitterwolke, t, 'ohne weitere Wolke bleibt alles im Takt');
+  for (const warten of [1, 8, 20]) for (const rang of [3, 4, 7]) { const s = stille(6, 'weihwasser'), S = setzen(s, { raenge: { weihwasser: rang } }); S.takt.weihwasser = 0; for (let i = 0; i < warten; i++) N.schritt(s, still); const offen = () => S.wirkungen.filter(p => p.art === 'flasche' && p.warte > 0).length, n = offen(), vor = S.stelle.weihwasser; Object.assign(S, { offen: 1, phase: 'karten', aus: 'aufstieg', wahl: ['weihwasser'] }); N.waehlen(s, 0); assert.equal(offen(), 0); assert.ok(Math.abs(((vor - S.stelle.weihwasser) % 360 + 360) % 360 - n * 45 / 8) < 1e-6, `${rang}: ${n} Würfe zurück`); }
+});
+
 test('Plätze: vier von Anfang an. Ab Level 2 öffnet der zweite Anführer einen fünften, ab Level 3 der dritte einen sechsten. Was dort erwacht, beginnt höher', () => {
   for (const [grad, folge] of [[0, [[], [], [], [], 4]], [1, [[], [5], [], [], 5]]]) { const s = stille(6, 'feuerball', { grad }), S = s.nacht; assert.deepEqual([1, 2, 3, 4].map(() => { stell(S, 'gargoyle', 400, 0, 'flink', tot); return N.schritt(s, still).filter(e => e.a === 'platz').map(e => e.n); }).concat(N.plaetze(S)), folge); }
   const s = stille(6, 'feuerball', { grad: 2 }), S = s.nacht, ab = () => { stell(S, 'gargoyle', 400, 0, 'flink', tot); return N.schritt(s, still).filter(e => e.a === 'platz').map(e => e.n); };

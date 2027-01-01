@@ -25,9 +25,9 @@ aktuellen Browser, aktualisiert sich aber nicht selbst.
 ## Bedienung
 
 - **Laufen:** Finger irgendwo aufs Feld legen und ziehen. Nur die Richtung zählt, das Tempo ist immer voll. Am PC gehen auch WASD und die Pfeiltasten.
-- **Zaubern:** geht von allein. Es gibt zwölf Zauber mit je zwei Evolutionen und 16 Linsen. In Level 1 hat die Nacht vier Plätze.
+- **Zaubern:** geht von allein. Es gibt zwölf Zauber mit je zwei Evolutionen und 16 Linsen. In Level 1 hat die Nacht vier Plätze, nach der dritten Evolution fünf. Was man wählt, wirkt sofort.
 - **Stärker werden:** Der Aufstieg weckt Zauber und hebt sie Stufe für Stufe. Führt eine Karte auf Stufe 8, glühen die anderen bis Stufe 5 und bringen zwei Stufen: eine Evolution jetzt oder zwei Stufen für einen anderen Zauber. Zwei Stufen bringt auch der glühende Anführer, wenn man sich ihm stellt, statt zu fliehen. Truhen setzen Linsen ein. Hat ein Zauber Stufe 8 erreicht, leuchtet ein zerbrochenes Fenster auf. Wer dort den Wächter besiegt, wählt eine Evolution.
-- **Freischalten:** Im Lager steht ein zerbrochenes Fenster. Jede Scheibe verlangt eine Tat, zum Beispiel drei Minuten überstehen oder insgesamt 3.000 Gegner besiegen, und bringt dafür einen neuen Zauber, eine Linse oder ein Talent.
+- **Freischalten:** Im Lager steht ein zerbrochenes Fenster. Jede Scheibe verlangt eine Tat, zum Beispiel drei Minuten überstehen oder insgesamt 6.000 Gegner besiegen, und bringt dafür einen neuen Zauber, eine Linse oder ein Talent.
 - **Pause:** Knopf oben rechts. Dort stehen auch die Zauber dieser Nacht mit allen Werten.
 
 Alle Regeln stehen im Spiel unter „Mehr“ und in der Pause.

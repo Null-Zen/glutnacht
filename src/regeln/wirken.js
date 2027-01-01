@@ -534,6 +534,17 @@
       if (S.takt[id] <= 1e-9) { const rest = Math.min(0, Math.max(S.takt[id], -DT)); S.takt[id] = EINSATZ[w.form](S, w, id, ev) === false ? 0.15 : L.pause(S, w, id) + rest; }
     }
   }
+  // Nach einer neuen Stufe oder Evolution wirkt der Zauber sofort, damit man gleich sieht, was sie bringt (vom Nutzer). GLEICH: Sekunden bis dahin, so findet das Auge erst ins Spiel zurück. vorher: seine Werte bis eben.
+  // Ein Rad, das gerade steht, hat die neuen Strahlen schon, ein zweites täuschte mehr vor, als es kann. Kommt eine Wolke dazu, lösen die neuen die alte an derselben Stelle ab.
+  // Fläschchen, die noch nicht geworfen sind, fallen nicht mehr: Die neue Spirale setzt in der Richtung fort, in der die alte abbricht
+  const GLEICH = 0.3;
+  function gleich(S, id, vorher) {
+    const w = S.W.zauber[id], da = S.wirkungen.filter(p => p.id === id && !p.klein && p.rest > GLEICH), wolken = da.filter(p => p.art === 'wolke'), wartet = da.filter(p => p.art === 'flasche' && p.warte > 0).length;
+    if (da.some(p => p.art === 'rad') || (wolken.length && vorher.anzahl >= w.anzahl)) return;
+    for (const p of wolken) p.rest = GLEICH;
+    if (wartet) { S.wirkungen = S.wirkungen.filter(p => !(p.id === id && p.art === 'flasche' && p.warte > 0)); S.stelle[id] = ((S.stelle[id] - wartet * PLATZ) % 360 + 360) % 360; }
+    S.takt[id] = Math.min(S.takt[id] == null ? GLEICH : S.takt[id], GLEICH);
+  }
   // Eispanzer: Schicht um Schicht wächst nach. S.panzer: wie viele gerade da sind
   const NEU = 5.5;
   function wachsen(S, w, ev) {
@@ -563,5 +574,5 @@
     if (S.quellt) G.Funde.heilen(S, S.quellt * DT);
   }
 
-  G.Wirken = { schwerter, QUELLEN, guss, WELLE, EINSATZ, LAUF, WOLKE, KRISTALL, SONNE, SPALT, SPLITTER, NEU, VORHANG, MUSTER, sprung, richtung, sonne, bisZumRand, kegel, dazu, breite, kette, jaeger, splittern, spiegel, SPIEGEL, werteVon, faecher, scherben, zaubern, laufen, abfangen, EIS };
+  G.Wirken = { schwerter, QUELLEN, guss, WELLE, EINSATZ, LAUF, WOLKE, KRISTALL, SONNE, SPALT, SPLITTER, NEU, VORHANG, MUSTER, sprung, richtung, sonne, bisZumRand, kegel, dazu, breite, kette, jaeger, splittern, spiegel, SPIEGEL, werteVon, faecher, scherben, zaubern, gleich, GLEICH, laufen, abfangen, EIS };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

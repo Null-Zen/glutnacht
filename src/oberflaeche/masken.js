@@ -78,7 +78,7 @@
   const ding = id => { const a = Fo.art(id); return a === 'zauber' ? { name: ZAUBER[id].name, was: 'Zauber', farbe: ZAUBER[id].element, text: ZAUBER[id].text } : a === 'linse' ? { name: LINSEN[id].name, was: 'Linse', farbe: 'linse', text: LINSEN[id].text } : { name: TALENTE[id].name, was: 'Talent', farbe: 'talent', text: Ta.zeilen(id, 1).map(([n, w]) => `${n} ${w} je Rang`).join(', ') + '. Die Händlerin verkauft es.' }; };
   const tat = id => Fo.TATEN[id].text(Fo.TATEN[id].ziel);
   // Wie weit eine Tat ist. Was nicht über alle Nächte zählt, muss in einer einzigen gelingen
-  const standDerTat = (P, id) => { const t = Fo.TATEN[id], n = P.taten[id], w = t.zeit ? zeit : zahl; return `${t.alle ? 'Bisher' : 'Bestwert'} <b>${w(n)}</b> von ${w(t.ziel)}${t.dazu ? ', ' + t.dazu : ''}`; };
+  const standDerTat = (P, id) => { const t = Fo.TATEN[id], n = P.taten[id], w = t.zeit ? zeit : zahl; return `${t.alle ? 'Bisher' : 'Bestwert'} <b>${w(n)}</b> von ${w(t.ziel)}${t.dazu ? ', ' + t.dazu : ''}${t.schon && n < t.ziel && t.schon(P).length ? ': ' + liste(t.schon(P)) : ''}`; };
   function grossfenster(stand, A) {
     const P = stand.profil, frei = Fo.fertig(P).length, alt = A.tatenAlt || P.taten, mond = P.alles || P.freierGrad > 0;
     const bahnen = Fo.FENSTER.map(l => l.map(id => { const n = Fo.TATEN[id].stuecke, da = P.alles ? n : Fo.stuecke(id, P.taten[id]); return Object.assign({ id, n, da, alt: P.alles ? n : Fo.stuecke(id, alt[id] || 0) }, ding(id)); }));
@@ -112,7 +112,7 @@
     const an = id => wahl === id ? ' aria-pressed="true"' : '';
     const knoten = RUND.map((id, i) => {
       const z = ZAUBER[id], w = i * je - 90;
-      return `<button class="knoten" style="${ort(w, R.innen, 46)}" data-tat="zauber:${id}"${an(id)} aria-label="${z.name}${frei.includes(id) ? '' : ', noch verschlossen'}">${medaillon(id, 46, !frei.includes(id))}</button>`
+      return `<button class="knoten" style="${ort(w, R.innen, 46)}" data-tat="zauber:${id}"${an(id)} aria-label="${z.name}${frei.includes(id) ? ', ' + weitwort(stand.profil, id) : ', noch verschlossen'}">${medaillon(id, 42, !frei.includes(id))}${frei.includes(id) ? Gr.phasenrand(Math.min(5, Fo.weit(stand.profil, id)), Fo.weit(stand.profil, id) === Fo.SIEG) : ''}</button>`
         + z.evolutionen.map((e, k) => `<button class="knoten evo" style="${ort(w + (k - 0.5) * je / 2, R.aussen, 42)}" data-tat="zauber:${e}"${an(e)} aria-label="${da(e) ? EVOLUTIONEN[e].name : 'Unbekannte Evolution'} von ${z.name}">${da(e) ? medaillon(e, 42) : medaillon('*unbekannt', 42, true)}</button>`).join('');
     }).join('');
     const felder = RUND.map(id => ({ element: ZAUBER[id].element, zu: !frei.includes(id), evo: ZAUBER[id].evolutionen.map(da) }));
@@ -121,6 +121,9 @@
       ${EVOLUTIONEN[wahl] ? evoinfo(stand, wahl) : zauberinfo(stand, wahl)}`;
   }
   // Was einem Zauber zur Evolution noch fehlt (vom Nutzer: nur das, kein Rezept). Leer, wenn er so weit ist
+  // Wie weit sie kam, wenn sie mit ihm begann: ein Stück je Phase, dahinter der Endgegner
+  const weitwort = (P, id) => { const n = Fo.weit(P, id); return n === Fo.SIEG ? 'Endgegner besiegt' : n ? `bis Minute ${N.phasenende(n - 1)}` : 'noch keine Phase überstanden'; };
+  const weite = (P, id) => `<p class="syn">Als Startzauber${P.freierGrad ? ' in der ' + H.GRADE[P.grad].name : ''}:</p><div class="weit" role="img" aria-label="${weitwort(P, id)}">${N.PHASEN.map((_, i) => `<i${Fo.weit(P, id) > i ? ' class="an"' : ''}>${zeit(N.phasenende(i) * 60)}</i>`).join('')}<i${Fo.weit(P, id) === Fo.SIEG ? ' class="an"' : ''}>★</i></div>`;
   const fehlt = rang => rang < REIF ? `Evolution: noch ${rang === REIF - 1 ? 'eine Stufe' : REIF - rang + ' Stufen'}` : '';
   const werteliste = l => `<ul>${l.map(([k, a, b]) => `<li>${k} ${a != null ? `<b>${a}</b>` : ''}${b != null && String(b) !== String(a) ? `<em>${b}</em>` : ''}</li>`).join('')}</ul>`;
   // Werte einer Gestalt auf zwei Stufen, mit allen Talenten. Sind sie gleich, stehen sie einmal da
@@ -130,7 +133,7 @@
   const verschlossen = (P, id) => Fo.istOffen(P, id) ? '' : `<p class="freigabe tat">${Fo.TATEN[id] ? 'Tat: ' + tat(id) : 'Kommt mit einem späteren Level.'}</p>`;
   function zauberinfo(stand, id) {
     const P = stand.profil, z = ZAUBER[id], da = z.evolutionen.filter(e => H.kennt(stand, e)).map(e => EVOLUTIONEN[e].name);
-    return tafelinfo(z.element, z.name, ELEMENTE[z.element].name, `${artzeile(z)}<p>${z.text}</p>${verschlossen(P, id)}<p class="syn">${ELEMENTE[z.element].merkmal}</p>${spanne(P, id, 1, REIF)}
+    return tafelinfo(z.element, z.name, ELEMENTE[z.element].name, `${artzeile(z)}<p>${z.text}</p>${verschlossen(P, id) || weite(P, id)}<p class="syn">${ELEMENTE[z.element].merkmal}</p>${spanne(P, id, 1, REIF)}
       <p class="syn">Werte von Stufe 1 bis ${REIF}. Danach geht es nur mit einer Evolution weiter. ${!da.length ? 'Beide sind noch unentdeckt.' : `Du kennst: ${da.join(' und ')}.${da.length < 2 ? ' Eine ist noch unentdeckt.' : ''}`}</p>`);
   }
   function evoinfo(stand, e) {
@@ -206,13 +209,13 @@
       <h3>Fünf Phasen</h3><p>Eine Nacht hat fünf Phasen. Jede bringt eine neue Art von Gegnern und dauert länger als die vorige. Ein Glockenschlag sagt dir, dass du eine überstanden hast: nach Minute ${liste(N.PHASEN.map((_, i) => String(N.phasenende(i))))}.</p>
       <h3>Das große Fenster</h3><p>Im Lager steht ein zerbrochenes Fenster. Jede Scheibe verlangt eine Tat und schaltet dafür einen Zauber, eine Linse oder ein Talent frei. Tippst du sie an, siehst du die Tat und wie weit du bist. Alle Taten stehen dir von Anfang an offen, die Reihenfolge bestimmst du.</p><p>Es zählt auch, was du in einer verlorenen Nacht geschafft hast. Das Neue bekommst du ab der nächsten Nacht. Die runde Scheibe oben öffnet das nächste Level.</p>
       <h3>Was wovon kommt</h3><ul class="arten"><li>${klein('glut', 46)}<span><b>Aufstieg.</b> Weckt Zauber und hebt sie Stufe für Stufe.</span></li><li>${img('ortruhe', () => Gr.ort('truhe'), 50, 44)}<span><b>Truhen der Anführer.</b> Setzen Linsen in deine Zauber.</span></li><li>${img('randfenster', () => Gr.randzeichen('fenster', Gr.RANDFARBE.feuer), 46, 46)}<span><b>Zerbrochene Fenster.</b> Entwickeln einen Zauber.</span></li></ul>
-      <h3>Zauber</h3><p>Mit einem beginnst du, weitere weckst du beim Aufstieg. In der ersten Nacht ist es der ${ZAUBER[Fo.ERSTER].name}, danach wählst du unter allen, die offen sind. ${gross(wort(N_PLAETZE.anfang))} Zauber können zugleich wach sein. In der ${H.GRADE[1].name} öffnet der zweite besiegte Anführer einen Platz mehr, in der ${H.GRADE[2].name} auch der dritte. Was erst dort erwacht, beginnt auf einer höheren Stufe. Zauber stärken sich nie gegenseitig, jeder wirkt für sich.</p>
+      <h3>Zauber</h3><p>Mit einem beginnst du, weitere weckst du beim Aufstieg. In der ersten Nacht ist es der ${ZAUBER[Fo.ERSTER].name}, danach wählst du unter allen, die offen sind. ${gross(wort(N_PLAETZE.anfang))} Zauber können zugleich wach sein. Im ${H.GRADE[0].name} öffnet die dritte Evolution einen Platz mehr, in der ${H.GRADE[1].name} der zweite besiegte Anführer, in der ${H.GRADE[2].name} auch der dritte. Was dann erst erwacht, beginnt auf einer höheren Stufe. Zauber stärken sich nie gegenseitig, jeder wirkt für sich.</p><p>Im Zauberbuch siehst du am Rand eines Zaubers, wie weit du schon gekommen bist, wenn du mit ihm begonnen hast: ein Stück für jede überstandene Phase und ein Stern, wenn du den Endgegner besiegt hast.</p>
       <ul class="arten">${Object.keys(ARTEN).map(arten).join('')}</ul>
       <h3>Cooldown und Dauer</h3><p>Zauber wirken von selbst und immer weiter, auch wenn kein Gegner in der Nähe ist. Nur wer Gegner sucht, wartet, bis einer in Reichweite kommt.</p><p>„Alle 4,4 s“ auf seiner Karte ist der Cooldown: So lange dauert es von einem Einsatz bis zum nächsten, egal ob der letzte noch wirkt. Dauert ein Einsatz genauso lange, ist der Zauber immer da. Dauert er länger, sind mehrere zugleich da, und der neue füllt die Lücken.</p>
       <p>Wer in eine Fläche gerät, wird sofort getroffen, danach in festem Abstand, zum Beispiel „je ${Zb.f1(Zb.SPERRE.becken / N.SCHRITTE)} s“. ${TALENTE.zaubertempo.name} verkürzt den Cooldown, ${TALENTE.dauer.name} verlängert die Dauer. Schüsse fliegen immer gleich schnell, daran ändert kein Talent etwas.</p>
       <h3>Sechs Elemente</h3><ul class="arten">${Object.keys(ELEMENTE).map(e => m(LISTE.find(id => ZAUBER[id].element === e), `<b>${ELEMENTE[e].name}.</b> ${ELEMENTE[e].merkmal}`)).join('')}</ul>
-      <h3>Aufstieg</h3><p>Besiegte Gegner lassen Glut fallen. Ist der Balken oben voll, steigst du auf und wählst eine von drei Karten: Sie weckt einen neuen Zauber oder hebt einen wachen um eine Stufe. Jede Stufe bringt etwas anderes, die Karte zeigt, was sich ändert.</p>
-      <p>Ein Zauber geht bis Stufe ${REIF}. Danach hilft ihm nur noch eine Evolution. Was ihm dafür fehlt, steht unten auf seinen Karten.</p><p>Oben links siehst du deine wachen Zauber. Die ${wort(REIF)} Kästchen darunter zeigen die Stufe. Nach der Evolution wird daraus ein goldener Streifen. Gestrichelte Kreise sind freie Plätze.</p><p>Gibt es nichts mehr zu stärken, bringt der Aufstieg Heilung, Gold oder einen Sog.</p>
+      <h3>Aufstieg</h3><p>Besiegte Gegner lassen Glut fallen. Ist der Balken oben voll, steigst du auf und wählst eine von drei Karten: Sie weckt einen neuen Zauber oder hebt einen wachen um eine Stufe. Jede Stufe bringt etwas anderes, die Karte zeigt, was sich ändert. Der Zauber, den du gewählt hast, wirkt danach sofort.</p>
+      <p>Ein Zauber geht bis Stufe ${REIF}. Danach hilft ihm nur noch eine Evolution. Wie viele Stufen ihm dafür fehlen, zeigen die Kästchen auf seinen Karten.</p><p>Oben links siehst du deine wachen Zauber. Die ${wort(REIF)} Kästchen darunter zeigen die Stufe. Nach der Evolution wird daraus ein goldener Streifen. Gestrichelte Kreise sind freie Plätze.</p><p>Gibt es nichts mehr zu stärken, bringt der Aufstieg Heilung, Gold oder einen Sog.</p>
       <h3>Glühende Karten</h3><p>Liegt eine Karte da, die einen Zauber auf Stufe ${REIF} hebt, glühen die anderen Zauber. Eine glühende Karte bringt zwei Stufen auf einmal. Du wählst also: jetzt eine Evolution oder zwei Stufen für einen anderen. Damit du alles abwägen kannst, liegen dann alle wachen Zauber da, die noch steigen können. Ist noch ein Platz frei, liegt auch ein neuer dabei. Glühen kann ein Zauber nur bis Stufe ${REIF - 3}. Mit deiner Wahl erlischt das Glühen.</p><p>Auch der glühende Anführer bringt glühende Karten.</p>
       <h3>Zerbrochene Fenster</h3><p>Hat ein Zauber Stufe ${REIF} erreicht, leuchtet in der Ferne ein zerbrochenes Fenster auf. Kommst du näher, erwacht der Wächter des Fensters. Er verfolgt dich, bis einer von euch fällt. Solange er wach ist, kommen nur halb so viele neue Gegner nach. Fällt er, werden es nach und nach wieder mehr.</p>
       <p>Besiegst du ihn, setzt sich das Fenster zusammen, und der Zauber entwickelt sich. Wozu, wählst du. Jeder hat zwei Evolutionen, in einer Nacht geht nur eine davon. Sie ist sofort ganz da und hat keine Stufen mehr. Welche du schon entdeckt hast, zeigt das Zauberbuch.</p>
@@ -255,11 +258,13 @@
     const { form, rang, vorher, nachher } = N.vorschau(stand, id), z = FORMEN[form], element = z.element, neu = z.zeilen(nachher), linse = S.linse[k.von];
     // Was sich an den Werten ändert, solange die Gestalt dieselbe bleibt
     const anders = () => { const alt = z.zeilen(vorher); return neu.map(([n, v], j) => [n, alt[j][1], v]).filter(x => String(x[1]) !== String(x[2])).slice(0, 4); };
-    const aussicht = r => fehlt(r) || `Bereit zur Evolution. ${S.orte.some(o => o.art === 'fenster' && !o.ganz) ? 'Ein Fenster wartet schon.' : 'Ein Fenster leuchtet auf.'}`;
+    const aussicht = r => fehlt(r) || `Bereit zur Evolution. ${S.orte.some(o => o.art === 'fenster' && !o.ganz) ? 'Ein Fenster wartet schon.' : 'Ein Fenster leuchtet auf.'} Besiege dort den Wächter.`;
+    // Ändert sich das Bild des Zaubers, sagt es ein Satz. Wie viele Stufen noch fehlen, zeigen dann die Kästchen
+    const bild = () => z.neu(vorher, nachher).filter(Boolean).map(t => t + '<br>').join('');
     // Was glüht, trägt einen warmen Schein und sagt, was es bringt
     const glut = N.glueht(S, id), kl = glut ? 'glueht' : '', nach = glut ? '<b>Glüht: zwei Stufen auf einmal</b>' : '';
     if (k.art === 'rang' && !vorher) return karte({ tat, bild: medaillon(form, 76), element, kl, name: z.name, marke: rang > 1 ? `Neu, Stufe <strong>${rang}</strong>` : 'Neu', art: artname(z), text: z.text, hinweis: nach });
-    if (k.art === 'rang') return karte({ tat, bild: `<span class="steht">${medaillon(form, 76)}${linse ? `<span class="drin" role="img" aria-label="mit ${LINSEN[linse].name}">${medaillon(linse, 32)}</span>` : ''}${stufen(S, k.von, rang)}</span>`, element, kl, name: z.name, marke: `Stufe ${S.raenge[id]} → <strong>${rang}</strong>`, zeilen: anders(), hinweis: (nach && nach + '<br>') + aussicht(rang) });
+    if (k.art === 'rang') return karte({ tat, bild: `<span class="steht">${medaillon(form, 76)}${linse ? `<span class="drin" role="img" aria-label="mit ${LINSEN[linse].name}">${medaillon(linse, 32)}</span>` : ''}${stufen(S, k.von, rang)}</span>`, element, kl, name: z.name, marke: `Stufe ${S.raenge[id]} → <strong>${rang}</strong>`, zeilen: anders(), hinweis: (nach && nach + '<br>') + (rang < REIF && bild() || aussicht(rang)) });
     if (k.art === 'evo') return karte({ tat, bild: medaillon(form, 88), element, kl: 'evo', name: z.name, marke: H.kennt(stand, id) ? '' : 'Neu', art: `<u>aus ${ZAUBER[k.von].name}</u>${artname(z)}`, text: z.text, zeilen: neu.slice(0, 3).map(([n, v]) => [n, null, v]), hinweis: linse ? `Die ${LINSEN[linse].name} bleibt darin.` : '' });
     const L = LINSEN[k.id];
     return karte({ tat, element, kl: 'mitlinse', bild: medaillon(k.id, 62) + `<span class="fuer">${medaillon(form, 40)}${stufen(S, k.von)}</span>`, name: L.name, marke: 'für ' + z.name, text: L.bei(form), zeilen: L.zeilen ? L.zeilen(nachher).map(([n, v]) => [n, null, v]) : anders(), warnung: linse ? `Ersetzt die ${LINSEN[linse].name}.` : '' });
@@ -277,7 +282,7 @@
     const S = stand.nacht, neue = N.andereKarten(stand), frei = N.plaetze(S) - N.wach(S).length, wach = N.wach(S);
     const satt = S.wahl.every(id => id[0] === '*'), reif = N.reif(S);
     const [titel, zeile] = S.aus === 'truhe' ? ['Truhe', S.truhen > 1 ? '<b>Doppelter Fund!</b> Du darfst zweimal wählen.' : 'Setze eine Linse in einen deiner Zauber.']
-      : S.aus === 'fenster' ? ['Evolution', reif.length > 1 ? 'Einer deiner Zauber entwickelt sich. Welcher?' : `${ZAUBER[reif[0]].name} entwickelt sich. Wähle seine neue Gestalt.`]
+      : S.aus === 'fenster' ? ['Evolution', reif.length > 1 ? 'Einer deiner Zauber entwickelt sich. Welcher?' : `${ZAUBER[reif[0]].name} entwickelt sich. Wähle die neue Gestalt.`]
       : S.aus === 'beute' ? ['Glut des Anführers', S.wahl.length > 1 ? 'Sie geht in einen deiner Zauber über. In welchen?' : 'Sie geht in deinen Zauber über.']
       : ['Aufstieg', satt ? wach.every(id => S.evo[id]) ? 'Alle deine Zauber haben sich entwickelt.' : 'Weiter geht es an einem Fenster.' : N.gluehende(S).length ? 'Evolution oder zwei Stufen für einen anderen?' : S.wahl.length > 3 ? '<b>Glück gehabt!</b> Eine vierte Karte.' : frei ? `Noch ${frei === 1 ? 'ein Platz' : frei + ' Plätze'} für neue Zauber.` : ''];
     return `<div class="tafel unten rollen aus-${S.aus}"><h2>${titel}</h2>${zeile ? `<p class="einleitung">${zeile}</p>` : ''}<div class="karten">${S.wahl.map((id, i) => auswahl(stand, id, i)).join('')}</div>${S.aus === 'beute' ? '' : `<div class="knoepfe">${knopf('mischen', !S.mischen ? 'Nichts mehr zu mischen' : neue ? `Neu mischen (${S.mischen})` : 'Keine anderen Karten', 'still', !S.mischen || !neue)}</div>`}</div>`;
@@ -295,7 +300,7 @@
       const f = N.form(S, id), z = FORMEN[f], w = S.W.zauber[id], L = LINSEN[S.linse[id]];
       return `<div class="platz a-${z.element}"><div class="zk">${medaillon(f, 56)}<h3>${z.name}</h3><span>${S.evo[id] ? 'Evolution' : `Stufe ${S.raenge[id]}/${REIF}`}</span><span class="sitz${L ? '' : ' leer'}">${L ? medaillon(S.linse[id], 38) : ''}</span></div>${werteliste(z.zeilen(w))}
         ${L ? `<p class="syn"><b>${L.name}.</b> ${L.bei(f)}${L.zeilen ? ' ' + L.zeilen(w).map(([n, x]) => `${n} <b>${x}</b>`).join(', ') + '.' : ''}</p>` : '<p class="syn">Noch ohne Linse.</p>'}${zukunft(stand, id)}</div>`;
-    }).join('') + (frei || spaeter ? `<p class="syn">${frei ? `Noch ${frei === 1 ? 'ein Platz' : frei + ' Plätze'} frei. ` : ''}${spaeter ? `${spaeter === 1 ? 'Ein weiterer Platz öffnet' : 'Zwei weitere Plätze öffnen'} sich mit besiegten Anführern.` : ''}</p>` : '');
+    }).join('') + (frei || spaeter ? `<p class="syn">${frei ? `Noch ${frei === 1 ? 'ein Platz' : frei + ' Plätze'} frei. ` : ''}${spaeter ? `${spaeter === 1 ? 'Ein weiterer Platz öffnet' : 'Zwei weitere Plätze öffnen'} sich ${H.GRADE[S.grad].ab ? 'nach der dritten Evolution' : 'mit besiegten Anführern'}.` : ''}</p>` : '');
   }
   function pause(stand, A) {
     const S = stand.nacht, zurueck = `<div class="unterfuss">${knopf('unter:', 'Zurück', 'glut')}</div>`;
