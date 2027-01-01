@@ -130,9 +130,9 @@ for (const groesse of [IPHONE, { width: 375, height: 667 }]) test(`Darstellung b
       await alleKarten({ raenge: je(() => 3) }, teil.concat(linsen), 'truhe'); await alleKarten({ raenge: je(() => 8), linse: je(() => 'strudellinse') }, teil.flatMap(id => Zb.ZAUBER[id].evolutionen), 'fenster');
       for (const k of [0, 1]) { await alleKarten({ raenge: je(() => 10), evo: je(z => z.evolutionen[k]), linse: je(() => 'vergeltungslinse') }, teil.concat(linsen.filter(l => !l.startsWith('vergeltung'))), 'aufstieg'); await lesen(() => { const A = Glutnacht.App.A; A.fenster = 'pause'; A.unter = 'zauber'; Glutnacht.App.zeigen(); }); await pruefen('diese Nacht ' + k); }
     }
-    // Beim Aufstieg steht es auch dort, dazu die Linse, die darin steckt. Was noch schläft, hat beides nicht
-    await legen({ raenge: { feuerball: 3, geisterklinge: 7 }, linse: { geisterklinge: 'bannlinse' } }, ['feuerball', 'geisterklinge', 'frostwelle'], 'aufstieg');
-    assert.deepEqual(await lesen(() => [...document.querySelectorAll('.karte')].map(k => [k.querySelectorAll('.stufen .an').length, k.querySelector('.drin')?.getAttribute('aria-label') || ''])), [[3, ''], [7, 'mit Bannlinse'], [0, '']]);
+    // Beim Aufstieg steht es auch dort, dazu grün, was die Karte bringt, und die Linse, die darin steckt. Was noch schläft, hat beides nicht
+    await legen({ raenge: { feuerball: 3, geisterklinge: 7 }, linse: { geisterklinge: 'bannlinse' }, glueht: 'feuerball' }, ['feuerball', 'geisterklinge', 'frostwelle'], 'aufstieg');
+    assert.deepEqual(await lesen(() => [...document.querySelectorAll('.karte')].map(k => [k.querySelectorAll('.stufen .an').length, k.querySelectorAll('.stufen .dazu').length, k.querySelector('.drin')?.getAttribute('aria-label') || ''])), [[3, 2, ''], [7, 1, 'mit Bannlinse'], [0, 0, '']]);
     // An der Truhe steht unter jedem Zauber, wie weit er ist: ein Kästchen je Stufe, nach der Evolution ein goldener Balken
     await legen({ raenge: { feuerball: 3, geisterklinge: 8, frostwelle: 10 }, evo: { frostwelle: 'scherbenfrost' } }, ['berstlinse:feuerball', 'bannlinse:geisterklinge', 'glutlinse:frostwelle'], 'truhe');
     assert.deepEqual(await lesen(() => [...document.querySelectorAll('.karte .fuer .stufen')].map(e => [e.querySelectorAll('.an').length, e.getAttribute('aria-label'), e.className])), [[3, 'Stufe 3', 'stufen'], [8, 'Stufe 8', 'stufen reif'], [8, 'Evolution', 'stufen evo']]);

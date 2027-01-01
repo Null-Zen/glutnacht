@@ -242,7 +242,7 @@
     return `<div class="voll beginn"><header class="kopf"><h2>Womit beginnst du?</h2>${knopf('weiter', 'Zurück', 'still klein')}</header><div class="rollen">${gruppe('Wie letztes Mal', '', da.filter(id => id === P.beginn))}${Object.keys(ARTEN).map(a => gruppe(ARTEN[a].name, ARTEN[a].text, da.filter(id => ZAUBER[id].art === a && id !== P.beginn))).join('')}</div></div>`;
   }
   // Ein Kästchen je Stufe, in der Nacht oben und an der Truhe unter dem Zauber
-  const stufen = (S, id) => { const n = Math.min(REIF, S.raenge[id]); return `<i class="stufen${S.evo[id] ? ' evo' : n >= REIF ? ' reif' : ''}" role="img" aria-label="${S.evo[id] ? 'Evolution' : 'Stufe ' + n}">${'<u class="an"></u>'.repeat(n)}${'<u></u>'.repeat(REIF - n)}</i>`; };
+  const stufen = (S, id, auf = 0) => { const n = Math.min(REIF, S.raenge[id]), dazu = Math.max(0, Math.min(REIF, auf) - n); return `<i class="stufen${S.evo[id] ? ' evo' : n >= REIF ? ' reif' : ''}" role="img" aria-label="${S.evo[id] ? 'Evolution' : 'Stufe ' + n}">${'<u class="an"></u>'.repeat(n)}${'<u class="dazu"></u>'.repeat(dazu)}${'<u></u>'.repeat(REIF - n - dazu)}</i>`; };   // auf: Stufe nach dem Aufstieg, was dazukommt, ist grün
   // zeilen: [Beschriftung, vorher oder null, nachher], art: wie der Zauber seinen Ort findet, rechts: kleine Bilder in der oberen Ecke
   const schild = () => klein('schild', 19);
   // Eiskarten tragen ein Schild. Bei einem neuen Zauber steht dabei, wie Eis schützt
@@ -258,7 +258,7 @@
     // Was nachglüht, trägt einen warmen Schein und sagt, was es bringt
     const glut = S.aus === 'aufstieg' && S.glueht === id, kl = glut ? 'glueht' : '', nach = glut ? '<b>Glüht nach: zwei Stufen auf einmal</b>' : '';
     if (k.art === 'rang' && !vorher) return karte({ tat, bild: medaillon(form, 76), element, kl, name: z.name, marke: rang > 1 ? `Neu, Stufe ${rang}` : 'Neu', art: artname(z), text: z.text, hinweis: nach });
-    if (k.art === 'rang') return karte({ tat, bild: `<span class="steht">${medaillon(form, 76)}${linse ? `<span class="drin" role="img" aria-label="mit ${LINSEN[linse].name}">${medaillon(linse, 32)}</span>` : ''}${stufen(S, k.von)}</span>`, element, kl, name: z.name, marke: `Stufe ${S.raenge[id]} → ${rang}`, zeilen: anders(), hinweis: (nach && nach + '<br>') + aussicht(rang) });
+    if (k.art === 'rang') return karte({ tat, bild: `<span class="steht">${medaillon(form, 76)}${linse ? `<span class="drin" role="img" aria-label="mit ${LINSEN[linse].name}">${medaillon(linse, 32)}</span>` : ''}${stufen(S, k.von, rang)}</span>`, element, kl, name: z.name, marke: `Stufe ${S.raenge[id]} → ${rang}`, zeilen: anders(), hinweis: (nach && nach + '<br>') + aussicht(rang) });
     if (k.art === 'evo') return karte({ tat, bild: medaillon(form, 88), element, kl: 'evo', name: z.name, marke: H.kennt(stand, id) ? '' : 'Neu', art: `<u>aus ${ZAUBER[k.von].name}</u>${artname(z)}`, text: z.text, zeilen: neu.slice(0, 3).map(([n, v]) => [n, null, v]), hinweis: linse ? `Die ${LINSEN[linse].name} bleibt darin.` : '' });
     const L = LINSEN[k.id];
     return karte({ tat, element, kl: 'mitlinse', bild: medaillon(k.id, 62) + `<span class="fuer">${medaillon(form, 40)}${stufen(S, k.von)}</span>`, name: L.name, marke: 'für ' + z.name, text: L.bei(form), zeilen: L.zeilen ? L.zeilen(nachher).map(([n, v]) => [n, null, v]) : anders(), warnung: linse ? `Ersetzt die ${LINSEN[linse].name}.` : '' });
