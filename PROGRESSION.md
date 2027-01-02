@@ -502,6 +502,41 @@ Nebenbei behoben: Fluten und Wolken begannen oben zum Teil schon im Bild, weil s
 Dem Nutzer kam er auf Stufe 5 zu früh. Strahlen je Stufe jetzt 1, 2, 2, 3, 4, 4, 5, 5 (vorher 1, 2, 3, 4, 5, 5, 6, 6), Schaden je Treffer 17, 19, 26, 28, 35, 50, 50, 62 (vorher 17, 19, 19, 21, 28, 40, 40, 52). Der Gesamtschaden auf ein volles Feld bleibt gleich bis auf Stufe 3 (8 % weniger) und Stufe 7 (6 % mehr).
 160 Nächte enden im Mittel nach 10,3 statt 10,5 Minuten (± 0,8), der Endgegner kam in 11 statt 14. Das ist kein Unterschied.
 
+### Dramaturgie von Mad Forest, aus dem Video gelesen, 02.01.2027
+
+Der Nutzer hat seinen eigenen Verlauf beschrieben und gebeten, die Dramaturgie aus dem Video (siehe oben) herauszulesen. Uhr, Zähler und Lebensbalken sind zweimal je Sekunde ausgelesen, alle 30 Minuten. **Gebaut ist davon nichts**, der Nutzer entscheidet.
+
+**Das Muster: Wand, Belohnung, Ernte.** Der Nutzer: „Die Kombination aus zähen Gegnern und Blütenmauer ist da wohl das Konzept.“ Das stimmt, laut [Wellentabelle](https://vampire.survivors.wiki/w/Mad_Forest) fällt die Mauer immer auf eine Minute nur mit zähen Gegnern (5, 10 und 15).
+
+| Minute | Was geschieht | Besiegt je Minute |
+|---|---|---|
+| 0 bis 4 | schwache Gegner, in Minute 2 drei Wolken | 69 bis 384 |
+| 5 und 6 | erste Wand: wenige zähe, Mauer 30 Sekunden lang, Anführer | 67 und 116 |
+| 7 und 8 | Ernte: Fledermäuse, Zombies, viele Wolken | 492 und 446 |
+| 9 und 10 | zweite Wand: zähe, Mauer 60 Sekunden lang, großer Anführer | 120 und 79 |
+| 11 bis 13 | Die Truhe des Anführers bringt bei 11:08 die erste Evolution, genau zur Flut aus 300 Skeletten | 1.147, 724, 1.228 |
+| 14 bis 16 | dritte Wand: große zähe Masse. Der Spieler flieht in Minute 15 und 16 je gut vier Bildbreiten weit | 476, 196, 220 |
+| 17 | Ruhe, höchstens 20 zähe | 31 |
+| 18 und 19 | wieder mehr zähe | 214, 322 |
+| 20 | gefährlichster Augenblick (21 % Leben): bis zu 42 Wolken schieben die Zähen auf ihn | 1.047 |
+| 21 bis 26 | Plateau: Bild voll, fast immer dasselbe, nie unter 75 % Leben. In Minute 25 sechs Mauern hintereinander | 91 bis 130 |
+| 27 bis 29 | Finale: Geister- und Fledermauswolken alle 3 Sekunden, am Ende nur noch Fledermäuse wie am Anfang | 844, 309, 764 |
+
+- **Bei uns** gibt es die Ernten schon (Minute 7, 8, 11, 13, 17), die Wände davor fehlen: Vor Minute 12 besteht keine Welle überwiegend aus zähen Gegnern, in Minute 10 fallen 1.008 statt 79. Die Einkreisung kommt fest erst bei 18,5 und ist nach 12 Sekunden vorbei.
+- **Wolken** schieben bei uns niemanden mit, gemessen 0 bis 5 Einheiten in 6 Sekunden. In VS schieben sie.
+- **Nicht übernehmen:** das Plateau in Minute 21 bis 26.
+- **Versuch in einer Kopie:** Minute 5 nur Gargoyles (14), 6 Gargoyles und Skelette (35), 9 Blutfledermäuse und Dämonen (45), 10 Aschdämonen und Gargoyles (20), 14 Werwölfe und Blutfledermäuse (110). Dazu Einkreisungen in Minute 5, 10 und 15, 30 Sekunden lang, 80 Leben je Stufe, danach verschwinden sie. Wolken schieben.
+
+| je 160 Nächte | Mittel (± 0,8) | Mitte | Endgegner |
+|---|---|---|---|
+| heute (Fassung 171) | 10,3 Minuten | 8,6 | 11 |
+| nur Wolken schieben | 10,9 | 9,2 | 16 |
+| nur zähe Minuten | 10,2 | 7,2 | 13 |
+| dazu Einkreisungen | 10,0 | 7,2 | 9 |
+| alles | 9,8 | 7,3 | 13 |
+
+  Der Rhythmus entsteht (Minute 10: 213 statt 1.008), die Nächte dauern im Mittel etwa gleich lang. Die erste Wand ist so noch zu hart: In Minute 6 enden 24 von 70 Nächten statt 9 von 68. Ohne Evolution enden 47 statt 31 von 80. Laufbahnen sind noch nicht gemessen.
+
 ### Für später: die Einkreisung ausbauen
 
 Idee des Nutzers, noch nicht geplant: eigene Figuren für den Kreis, und vielleicht ein etwas stärkerer Boss, der im Kreis angreift, knapp unter einem Miniboss oder sogar als einer.
