@@ -492,9 +492,15 @@ Nebenbei behoben: Fluten und Wolken begannen oben zum Teil schon im Bild, weil s
 | Bis ein neuer Gegner zu sehen ist (Mitte) | 0,8 Sekunden | 2,8 Sekunden |
 | Im Bild, Minute 12: stehend, zur Seite rennend | 200 und 104 | 171 und 87 |
 | Glut im Kampf, Minute 3 und 8 | 246 und 746 | 216 und 555 |
-| Nacht 4 bis 7: Mitte, Endgegner erreicht | 13,9 Minuten, 10 von 52 | 7,7 Minuten, 4 von 61 |
-| Endgegner in acht Nächten erreicht | 11 von 16 Laufbahnen | 5 von 16 |
+| 160 einzelne Nächte: Mittel, Endgegner erreicht | 11,5 Minuten (± 0,8), 19 | 10,5 Minuten (± 0,8), 14 |
 | Ungeübte Hand, erste Nacht | nicht gemessen | 5,3 Minuten, keine unter einer Minute |
+
+**Berichtigt:** Mit 16 Laufbahnen sah die zufällige Weite viel schwerer aus (Nacht 4 bis 7: 7,7 statt 13,9 Minuten). Mit 160 Nächten ist es nur rund eine Minute. 16 Laufbahnen streuen zu stark für solche Vergleiche, auch die Werte für Nacht 4 bis 7 in den Tabellen darüber sind darum nur grob.
+
+### Gebaut: Sonnenrad, der fünfte Strahl erst auf Stufe 7, 02.01.2027 (Fassung 171)
+
+Dem Nutzer kam er auf Stufe 5 zu früh. Strahlen je Stufe jetzt 1, 2, 2, 3, 4, 4, 5, 5 (vorher 1, 2, 3, 4, 5, 5, 6, 6), Schaden je Treffer 17, 19, 26, 28, 35, 50, 50, 62 (vorher 17, 19, 19, 21, 28, 40, 40, 52). Der Gesamtschaden auf ein volles Feld bleibt gleich bis auf Stufe 3 (8 % weniger) und Stufe 7 (6 % mehr).
+160 Nächte enden im Mittel nach 10,3 statt 10,5 Minuten (± 0,8), der Endgegner kam in 11 statt 14. Das ist kein Unterschied.
 
 ### Für später: die Einkreisung ausbauen
 
