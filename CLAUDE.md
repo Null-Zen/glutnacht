@@ -235,6 +235,8 @@ Level 2 und 3 entstanden am 01.01.2027 als eigenes Spiel „Glutnacht 2“ und s
   - Blitz: Der Kettenblitz trifft sofort einzelne, die Gewitterwolke pendelt zwischen nah und fern. Das Polarlicht zieht als Vorhang übers Feld.
   - Wasser: Weihwasser macht Boden gefährlich, die Flutwelle schafft Platz. Nur Weihwasser, Gral und Geysire weihen, Flutwelle, Tsunami und Sturmflut nicht mehr (vom Nutzer): Man merkte es kaum, sie hielt damit 6 % länger durch. Eis und Wasser sind auch im Aussehen klar getrennt.
   - Licht: Die Sonnenuhr reicht weit und rückt Schlag auf Schlag weiter, das Sonnenrad ist nah und dreht sich. Beide gehen an und aus.
+    Das Sonnenrad hat auf Stufe 1 bis 8 einen, zwei, zwei, drei, vier, vier, fünf und fünf Strahlen: Zwei auf Stufe 2 sind gut, der fünfte kommt erst auf Stufe 7 (vom Nutzer, 02.01.2027, vorher auf 5 und auf 7 schon sechs).
+    Dafür trifft jeder Strahl härter, denn beim Schaden liegt es nur auf Platz 9 von 12. Auf Stufe 3 werden die Strahlen länger.
     Die Sonnenuhr schießt Salven kleiner Sonnen, keine Strahlen, sonst ist sie ihren Evolutionen zu ähnlich (vom Nutzer). Eine Salve beginnt genau auf ihrer Stunde,
     jede Sonne fliegt 6 Grad weiter im Uhrzeigersinn und bis zum Bildrand. Die Dauer bestimmt, wie viele Sonnen eine Salve hat (`SALVE` je Sekunde), ein Rest geht
     in die nächste über. Auf Stufe 1 ist es eine einzige Sonne, auf Stufe 5 sind es zweimal fünf (vom Nutzer), auf Stufe 8 zweimal sieben. Eine Sonne erlischt am ersten Gegner, ab Stufe 3 durchschlägt sie einen, ab Stufe 5 zwei, ab Stufe 7 drei (`durch`).

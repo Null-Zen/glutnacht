@@ -124,7 +124,7 @@
     },
     sonnenrad: {
       name: 'Sonnenrad', element: 'licht', art: 'rund', text: 'Strahlen leuchten auf, drehen sich um dich wie die Speichen eines runden Fensters und verblassen wieder.',
-      werte: zauber({ schaden: 17, takt: 5, anzahl: 1, radius: 156, dauer: 3.2 }, { schaden: 2, anzahl: 1 }, { anzahl: 1, radius: 26 }, { schaden: 2, anzahl: 1 }, { schaden: 7, anzahl: 1 }, { schaden: 12 }, { anzahl: 1 }, { radius: 14, schaden: 12 }),
+      werte: zauber({ schaden: 17, takt: 5, anzahl: 1, radius: 156, dauer: 3.2 }, { schaden: 2, anzahl: 1 }, { schaden: 7, radius: 26 }, { schaden: 2, anzahl: 1 }, { schaden: 7, anzahl: 1 }, { schaden: 15 }, { anzahl: 1 }, { radius: 14, schaden: 12 }),   // der fünfte Strahl erst auf Stufe 7 (vom Nutzer, 02.01.2027)
       neu: (v, w) => [mehr(v, w, 'anzahl', n => `Jetzt leuchten ${n} Strahlen.`)],
       zeilen: w => [[je('rad'), f0(w.schaden)], ['Strahlen', w.anzahl], ['Umkreis', f0(w.radius)], ['Dreht sich', s(w.dauer)], ['Alle', s(w.takt)]]
     }

@@ -79,7 +79,7 @@ test('Der gewählte Zauber wirkt sofort, ob er erwacht, aufsteigt oder sich entw
     const s = stille(6, id === 'feuerball' ? 'frostwelle' : 'feuerball'), S = s.nacht; if (r) S.raenge[id] = r; N.werteNeu(s); stell(S, 'gargoyle', 90, 0, '', { leben: 1e9, voll: 1e9 }); const t = gewaehlt(s, id); assert.ok(t <= 0.35, `${id} ${r}: ${t}`);
     for (const evo of r === 7 ? Zb.ZAUBER[id].evolutionen : []) { setzen(s, { orte: [offenesFenster()], phase: 'karten', aus: 'fenster', offen: 0, wahl: [evo] }); S.takt[id] = 1e3; assert.ok(N.waehlen(s, 0)); S.phase = 'lauf'; N.zuenden(s, evo, []); assert.ok(S.takt[id] <= 0.3, evo); }
   }
-  const s = stille(6, 'sonnenrad'), S = setzen(s, { raenge: { sonnenrad: 2 } }); S.takt.sonnenrad = 0; N.schritt(s, still); const raeder = () => S.wirkungen.filter(p => p.art === 'rad').length; for (let i = 0; i < 30; i++) N.schritt(s, still); const takt = S.takt.sonnenrad;
+  const s = stille(6, 'sonnenrad'), S = setzen(s, { raenge: { sonnenrad: 3 } }); S.takt.sonnenrad = 0; N.schritt(s, still); const raeder = () => S.wirkungen.filter(p => p.art === 'rad').length; for (let i = 0; i < 30; i++) N.schritt(s, still); const takt = S.takt.sonnenrad;
   Object.assign(S, { offen: 1, phase: 'karten', aus: 'aufstieg', wahl: ['sonnenrad'] }); N.waehlen(s, 0); assert.equal(S.takt.sonnenrad, takt); for (let i = 0; i < 45; i++) { N.schritt(s, still); assert.equal(raeder(), 1); } assert.equal(S.W.zauber.sonnenrad.anzahl, 3, 'es dreht sich schon mit drei Strahlen');
 });
 test('Kommt eine zweite Wolke dazu, lösen die neuen die alte an ihrem Ort ab. Fläschchen einer alten Spirale fallen nicht mehr', () => {
