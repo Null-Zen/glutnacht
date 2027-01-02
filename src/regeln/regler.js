@@ -16,7 +16,7 @@
   const koerper = (leben, schritt) => [['v', 'Geschwindigkeit', TEMPO, 10, 200, 1], ['s', 'Angriffsstärke', 'Leben je Treffer', 0, 60, 0.5], ['leben', 'Leben', '', schritt, leben, schritt]];
   const menge = [['r', 'Größe', WEIT, 5, 40, 1, 'Halbe Breite des Körpers. Das Bild wächst mit'], ['oft', 'Häufigkeit', '%', 0, 400, 10, 'Bei 0 % kommt keiner mehr mit der Menge'], ['glut', 'Glut', '', 0, 10, 1, 'So viel bleibt von jedem liegen']];
   const ZEILEN = {
-    alle: [['tempo', 'Geschwindigkeit', '%', 50, 200, 5], ['schaden', 'Angriffsstärke', '%', 0, 300, 5], ['leben', 'Leben', '%', 10, 400, 5], ['menge', 'Höchstens zugleich', '%', 10, 200, 5, `Nie mehr als ${G.Regie.MENGE}`], ['nachschub', 'Nachschub', '%', 10, 300, 5, 'Wie schnell neue nachkommen']],
+    alle: [['tempo', 'Geschwindigkeit', '%', 50, 200, 5], ['schaden', 'Angriffsstärke', '%', 0, 300, 5], ['leben', 'Leben', '%', 10, 400, 5], ['menge', 'So viele zugleich', '%', 10, 200, 5, `Im ${G.Heldin.GRADE[0].name} die Mindestzahl jeder Welle, sonst die Höchstzahl`], ['nachschub', 'Nachschub', '%', 10, 300, 5, 'Wie schnell neue nachkommen']],
     daemon: [...koerper(80, 0.5), ...menge],
     fledermaus: [...koerper(60, 0.5), ...menge],
     succubus: [...koerper(200, 1), ['dornkraft', 'Dorn: Angriffsstärke', '%', 0, 300, 5, 'Gemessen an der Angriffsstärke'], ['dorntempo', 'Dorn: Geschwindigkeit', TEMPO, 40, 300, 5], ['pause', 'Dorn: Pause zwischen Würfen', SEK, 0.5, 15, 0.1], ['weit', 'Dorn: Reichweite', WEIT, 100, 700, 10, 'Aus dieser Entfernung fliegt er los'], ['dornen', 'Dornen zugleich in der Luft', '', 0, 20, 1, 'Fliegen schon so viele, warten alle'], ['hoechst', 'Höchstens zugleich im Feld', '', 0, 20, 1, 'In der Phase der Dornen doppelt so viele'], ...menge],

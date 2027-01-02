@@ -52,6 +52,7 @@ Es braucht Node 22 oder neuer. Für die Oberflächentests zusätzlich `npm ci` u
 | `npm test` | alle Tests |
 | `npm run test:regeln` | nur die Tests ohne Browser |
 | `npm run balance` | spielt Laufbahnen ab der ersten Nacht und zeigt, wann der Endgegner fällt, mit `-- 8 12 mitternacht` oder `schwarznacht` in Level 2 oder 3 |
+| `npm run wellen` | zeigt, was in [WELLEN.md](WELLEN.md) anders steht als im Spiel, mit `-- --neu` schreibt es die Tabellen neu |
 | `node werkzeuge/probe.js` | misst jede Gestalt der Zauber einzeln |
 | `node werkzeuge/auswertung.js` | fasst gesendete Auswertungen echter Nächte zusammen |
 | `npm run symbole` | malt die App-Symbole neu |
@@ -69,7 +70,8 @@ Zum Ausprobieren ohne Build genügt es, `src/index.html` im Browser zu öffnen.
 
 Jede Änderung auf `main` wird in GitHub Actions geprüft. Nur wenn alle Tests bestehen, entstehen ein
 neues Release und die neue Fassung der Seite. Die Grundsätze des Projekts stehen in [CLAUDE.md](CLAUDE.md),
-der Plan für die Level in [PROGRESSION.md](PROGRESSION.md).
+der Plan für die Level in [PROGRESSION.md](PROGRESSION.md). Alle Wellen, Gegner und Ereignisse von Level 1 stehen
+als Tabellen zum Ändern in [WELLEN.md](WELLEN.md).
 
 ## Schriften
 

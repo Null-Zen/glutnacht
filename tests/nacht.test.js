@@ -496,7 +496,7 @@ test('Protokoll: liest nur mit, stimmt mit der Nacht überein und kommt beim Aus
 });
 test('Die erste Minute ist ruhig, danach wird es stetig voller und die Gegner stärker', () => {
   const s = nacht(11), S = s.nacht, da = []; for (let i = 1; i <= 2700; i++) { S.leben = S.W.leben; S.erf = 0; S.takt.feuerball = S.takt[Object.keys(S.raenge)[0]] = 1e4; N.schritt(s, { x: 0, y: 0 }); if (i % 900 === 0) da.push(S.gegner.filter(e => !e.elite).length); }
-  assert.ok(da[0] <= 18, 'nach 30 Sekunden ' + da[0]); assert.ok(da[1] <= 27, 'nach einer Minute ' + da[1]); assert.ok(da[2] > da[1], 'nach 90 Sekunden ' + da[2]);
+  assert.ok(da[0] < da[1] && da[1] < da[2] && da[0] < 50, 'auch ohne einen Treffer füllt es sich nur langsam: ' + da);
   const { VERLAUF: V, DICHTE: D, PHASEN } = G.Regie; for (let i = 1; i < V.length; i++) { assert.ok(V[i][0] > V[i - 1][0]); for (let k = 1; k <= 3; k++) assert.ok(V[i][k] >= V[i - 1][k], 'Zeile ' + i + ' Spalte ' + k); }
   // Jede Phase beginnt leerer, als die vorige aufhört, und wird voller als sie
   for (let i = 1; i < D.length; i++) assert.ok(D[i][0] > D[i - 1][0]); const voll = p => Math.max(...D.filter(z => z[0] >= PHASEN[p].ab && z[0] < G.Regie.phasenende(p)).map(z => z[1]));
@@ -527,12 +527,31 @@ test('Level 1: Anführer, Wächter, Endgegner, Sarg und Einkreisung richten ihr 
   const s = stille(3), S = s.nacht; S.stufe = 10; const e = N.gegnerNeu(S, 'gargoyle', 200, 0, 'flink'), voll = e.voll; S.stufe = 20; N.schritt(s, still); assert.equal(e.voll, voll);
 });
 test('Level 1: Wellen wechseln zwischen ruhig und Flut, und stärkere Arten kommen nach und nach', () => {
-  const W = G.Regie.WELLEN[0], erst = {}; W.forEach((w, i) => { assert.equal(w.ab, i, 'jede Minute eine'); assert.ok(w.voll <= N.MENGE); for (const a in w.aus) { assert.ok(N.ARTEN[a], a); if (!(a in erst)) erst[a] = i; } });
-  for (const i of [5, 9, 14]) assert.ok(W[i].voll < W[i - 1].voll / 3, 'nach Minute ' + i + ' ist erst einmal Ruhe'); for (const i of [11, 17]) assert.ok(W[i].voll >= 300 && W[i].front, 'Flut in Minute ' + i);
+  const W = G.Regie.WELLEN[0], erst = {}; W.forEach((w, i) => { assert.equal(w.ab, i, 'jede Minute eine'); assert.ok(w.mindest < N.GRENZE.welle); assert.ok(!i || w.takt <= W[i - 1].takt, 'der Takt wird nie langsamer'); for (const a in w.aus) { assert.ok(N.ARTEN[a], a); if (!(a in erst)) erst[a] = i; } });
+  assert.deepEqual([W[0].takt, W[19].takt], [1, 0.1]); for (const i of [5, 9, 14]) assert.ok(W[i].mindest < W[i - 1].mindest * 0.6, 'in Minute ' + i + ' ist erst einmal Ruhe'); for (const i of [11, 17]) assert.ok(W[i].mindest >= 250 && W[i].front, 'Flut in Minute ' + i);
   const folge = ['skelett', 'gargoyle', 'succubus', 'aschdaemon', 'werwolf', 'vampir', 'lavagargoyle', 'ritter', 'fuerst'].map(a => erst[a]); assert.deepEqual(folge, folge.slice().sort((a, b) => a - b));
   // Eine Wolke zieht geradeaus vorbei, folgt der Zauberin nicht und verschwindet
   const s = stille(3), S = s.nacht; N.ziehen(S, 'fledermaus', 30); assert.equal(S.gegner.length, 30); const w = S.gegner[0].zug, vor = S.gegner.map(e => [e.x, e.y]); S.leben = S.W.leben = 1e6; S.x += 250; for (let i = 0; i < 30; i++) N.schritt(s, still);
   S.gegner.slice(0, 5).forEach((e, i) => assert.ok(Math.abs(Math.atan2(e.y - vor[i][1], e.x - vor[i][0]) - w) < 0.2, 'gerade')); for (let i = 0; i < 300; i++) N.schritt(s, still); assert.equal(S.gegner.length, 0);
+});
+// Ablauf vom Nutzer, 02.01.2027, nach Vampire Survivors
+test('Level 1: Unter der Mindestzahl füllt der nächste Takt sofort auf, darüber kommt je Takt einer von jeder Art, ab 300 keiner mehr und ab 500 gar nichts', () => {
+  const { WELLEN: [W], GRENZE, WACHE } = G.Regie; assert.deepEqual(GRENZE, { welle: 300, alle: 500 });
+  const stelle = m => { const s = stille(4), S = s.nacht; Object.assign(S.regie, { i: 99, schrein: 1e9, naechste: 0, phase: N.phase(m) }); S.zeit = m * 1800 + 60; S.gegner = []; S.W.zauber = {}; S.W.leben = S.leben = 1e9; return s; };
+  const takt = s => { N.schritt(s, still); return s.nacht.gegner.length; }, warten = s => { s.nacht.regie.naechste = 0; return takt(s); };
+  for (const m of [0, 4, 8, 11, 16]) {
+    const s = stelle(m), S = s.nacht, arten = Object.keys(W[m].aus).length; assert.equal(takt(s), W[m].mindest, 'Minute ' + m + ': sofort die Mindestzahl');
+    assert.ok(Math.abs(S.regie.naechste - W[m].takt) <= N.DT + 1e-9); assert.equal(takt(s), W[m].mindest, 'dazwischen keiner');
+    S.gegner.splice(0, 7); assert.equal(warten(s), W[m].mindest, 'genau wieder aufgefüllt'); const nr = S.nr; assert.equal(warten(s), W[m].mindest + arten); assert.deepEqual(new Set(S.gegner.filter(e => e.nr >= nr).map(e => e.art)), new Set(Object.keys(W[m].aus)), 'einer von jeder Art');
+    while (S.gegner.length < GRENZE.welle - 1) N.gegnerNeu(S, 'daemon', 300, 300); assert.equal(warten(s), GRENZE.welle); assert.equal(warten(s), GRENZE.welle, 'die Wellen ruhen');
+  }
+  // Jede Sekunde einer in Minute 0, zehnmal so viele in Minute 19
+  const s = stelle(0); takt(s); for (let i = 0; i < 300; i++) takt(s); assert.ok(Math.abs(s.nacht.gegner.length - W[0].mindest - 10) <= 1, String(s.nacht.gegner.length));
+  // Ereignisse und Anführer kommen auch dann noch, aber nie mehr als 500. Für den Endgegner ist immer Platz
+  const v = stelle(11), V = v.nacht; while (V.gegner.length < GRENZE.welle) N.gegnerNeu(V, 'daemon', 300, 300); N.ziehen(V, 'gespenst', 60); assert.equal(V.gegner.length, 360); assert.ok(N.gegnerNeu(V, 'vampir', 300, 300, 'flink')); for (let i = 0; i < 6; i++) N.ziehen(V, 'gespenst', 60); assert.equal(V.gegner.length, GRENZE.alle); assert.equal(N.gegnerNeu(V, 'daemon', 0, 0), null);
+  V.zeit = 20 * 1800; V.regie.i = N.REGIE[0].length - 1; N.schritt(v, still); assert.ok(V.gegner.some(e => e.art === 'engel')); assert.ok(V.gegner.length <= GRENZE.alle);
+  // Ein wacher Wächter senkt die Mindestzahl und verdoppelt den Takt. Danach steigt beides über 20 Sekunden zurück
+  const w = stelle(8), U = w.nacht; U.regie.wache = U.zeit; takt(w); assert.equal(U.gegner.length, Math.round(W[8].mindest * WACHE.hoechst)); assert.ok(Math.abs(U.regie.naechste - W[8].takt / WACHE.neue) <= 0.05);
 });
 test('Weihrauch verlängert den Segen der Schreine um 3 Sekunden je Rang, Glückskind lässt Gegner öfter Gold verlieren', () => {
   for (let r = 0; r <= 3; r++) { const s = stille(6), S = s.nacht; s.profil.talente.weihrauch = r; N.werteNeu(s); S.orte.push({ art: 'schrein', x: S.x, y: S.y, segen: 'eile' }); N.schritt(s, { x: 0, y: 0 }); assert.ok(Math.abs(S.segen.eile - 25 - 3 * r) < 0.05, r + ': ' + S.segen.eile); }

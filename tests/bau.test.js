@@ -21,3 +21,11 @@ test('GitHub prüft jede Testdatei: einmal bei den Regeln oder einmal je Browser
   assert.deepEqual([...teile('regeln'), ...teile('webkit')].sort(), fs.readdirSync(__dirname).filter(f => f.endsWith('.test.js')).map(f => f.slice(0, -8)).sort());
   assert.ok(ablauf.includes(`playwright:v${paket.devDependencies.playwright}-noble`)); for (const j of ['release', 'seite']) assert.match(ablauf.split(`\n  ${j}:\n`)[1], /^[^]{0,60}needs: \[regeln, chromium, webkit\]/, j);
 });
+// WELLEN.md darf der Nutzer auf GitHub ändern. Darum prüft kein Test, ob sie gerade zum Spiel passt, nur, dass jede Änderung auffällt
+test('Das Werkzeug für WELLEN.md nennt genau, was in den Tabellen geändert, ergänzt oder gestrichen wurde', () => {
+  const { text, unterschiede } = require('../werkzeuge/wellen.js'), t = text(), G = globalThis.Glutnacht, W = G.Regie.WELLEN[0]; assert.deepEqual(unterschiede(t), []); assert.deepEqual(unterschiede(t.replace(/ \| /g, '|').replace(/\n/g, '\r\n')), [], 'Leerzeichen zählen nicht');
+  for (const w of W) assert.match(t, new RegExp(`\\n\\| ${w.ab} \\| ${w.mindest} \\| ${String(w.takt).replace('.', ',')} \\| `)); for (const a of Object.keys(G.Nacht.ARTEN)) assert.ok(fs.existsSync(path.join(__dirname, '../entwuerfe/gegner', a + '.svg')), a); assert.doesNotMatch(t, /undefined|NaN/);
+  const um = (a, b) => { assert.ok(t.includes(a), a); return unterschiede(t.replace(a, b)); };
+  assert.deepEqual(um(`| 11 | ${W[11].mindest} |`, '| 11 | 320 |'), [`Wellen, Minute 11, Mindestzahl: ${W[11].mindest} → 320`]); assert.deepEqual(um('| Ritter | 14000 |', '| Ritter | 9000 |'), ['Gegner, Gegner Ritter, Leben: 14000 → 9000']);
+  assert.deepEqual(um('\n\n### Sarg', '\n\nBitte mehr davon.\n\n### Sarg'), ['Text neu: Bitte mehr davon.']); const neu = um('\n\nMinute 20 gilt', '\n| 21 | 99 | 0,1 | Ritter 1 | überall | – |\n\nMinute 20 gilt'); assert.equal(neu.length, 5); assert.ok(neu.every(z => z.startsWith('neu: Wellen, Minute 21, ')));
+});

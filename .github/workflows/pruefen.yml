@@ -3,6 +3,8 @@ name: Prüfen und veröffentlichen
 on:
   push:
     branches: [main]
+    # Ändert der Nutzer nur die Tabellen, bleibt das Spiel gleich. Eingebaut wird es später
+    paths-ignore: [WELLEN.md]
   workflow_dispatch:
 permissions:
   contents: read

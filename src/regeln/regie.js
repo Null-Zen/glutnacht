@@ -3,7 +3,9 @@
   'use strict';
   const Z = G.Zufall, F = G.Feld, { Zauber, Heldin } = G, { DT, laenge, BREITE, SICHT_X, SICHT_Y } = F;
   const SCHRITTE = 30, DAUER = 1200;    // Der Endgegner kommt nach 20 Minuten
-  const MENGE = 440;                    // so viele Gegner stehen höchstens im Feld
+  const MENGE = 440;                    // so viele Gegner stehen in Level 2 und 3 höchstens im Feld
+  // Level 1 (vom Nutzer): Leben so viele wie welle, kommt mit den Wellen keiner mehr nach, nur noch Anführer, Wächter und Ereignisse. Bei alle ist ganz Schluss
+  const GRENZE = { welle: 300, alle: 500 }, hoechstens = S => festes(S) ? GRENZE.alle : MENGE;
   const minute = S => S.zeit / SCHRITTE / 60;
 
   // Fünf Phasen: Jede bringt genau eine neue Art und dauert länger als die vorige. Der Anfang ist kurz, weil man ihn am häufigsten spielt.
@@ -71,38 +73,39 @@
   };
   // Level 1 (vom Nutzer, 02.01.2027): Derselbe Gegner ist immer gleich stark und gleich schnell, in Minute 1 wie in Minute 19. Schwerer wird die Nacht, weil stärkere Arten kommen.
   // So stark sind hier die Arten, die es auch in den anderen Leveln gibt. Die übrigen haben ihre festen Werte schon in ARTEN
-  const FEST = { daemon: { leben: 16, v: 48, s: 10 }, fledermaus: { leben: 10, v: 84, s: 9 }, succubus: { leben: 450, v: 53, s: 34 }, gargoyle: { leben: 700, v: 39, s: 36 }, vampir: { leben: 6000, v: 66, s: 38 }, engel: { v: 55, s: 95 } };
+  const FEST = { daemon: { leben: 16, v: 48, s: 8 }, fledermaus: { leben: 10, v: 84, s: 9 }, succubus: { leben: 450, v: 53, s: 34 }, gargoyle: { leben: 350, v: 39, s: 36 }, vampir: { leben: 6000, v: 66, s: 38 }, engel: { v: 55, s: 95 } };
   // Ausgenommen sind Anführer, Wächter, Endgegner, Sarg und Einkreisung (vom Nutzer): Ihr Leben richtet sich nach der Stufe der Zauberin in dem Augenblick, in dem sie erscheinen. Hier steht, wie viel je Stufe.
   // kommt: wer ab welcher Minute Anführer sein kann. Die Stärkeren kündigen an, was später in Mengen kommt. waechter: einer je Fenster, ab dem vierten immer der letzte
   const JE_STUFE = {
     kommt: [{ ab: 0, wer: ['daemon', 'skelett'], leben: 45 }, { ab: 5, wer: ['gargoyle', 'vampir'], leben: 520 }, { ab: 10, wer: ['aschdaemon', 'vampir', 'lavagargoyle'], leben: 1700 }, { ab: 14, wer: ['ritter', 'fuerst'], leben: 3600 }],
     waechter: [['gargoyle', 440], ['vampir', 1100], ['aschdaemon', 900], ['lavagargoyle', 2700]], engel: 2800, sarg: 700, kreis: 200
   };
-  // Die Wellen in Level 1, jede Minute eine andere. ab: Minute, voll: so viele stehen höchstens im Feld, neue: so viele kommen je Takt dazu, aus: wer, mit seinem Gewicht.
+  // Die Wellen in Level 1, jede Minute eine andere (Ablauf vom Nutzer, nach Vampire Survivors). ab: Minute, mindest: so viele sollen es mindestens sein, takt: Sekunden bis zum nächsten Nachschub, er sinkt im Lauf der Nacht von 1 auf 0,1. aus: wer, mit seinem Gewicht.
+  // Leben weniger als mindest, füllt der nächste Takt auf einen Schlag bis dahin auf, gemischt nach den Gewichten. Wer schnell tötet, bekommt also schnell Nachschub. Sind es genug, kommt je Takt nur einer von jeder Art der Welle, bis zur Grenze, siehe GRENZE.
   // Mühe und Macht wechseln sich ab: Neue, zähe Arten kommen zuerst in einer ruhigen Minute, danach folgt oft eine Flut schwacher (nach Mad Forest, siehe PROGRESSION.md).
   // front: dieser Teil kommt als geschlossene Masse, siehe FRONT. ecke: von zwei benachbarten Seiten zugleich, die beiden anderen bleiben offen. zug: [Art, wie viele, wie oft, Sekunden dazwischen], siehe ziehen
   const WELLEN = [[
-    { ab: 0, voll: 10, neue: 2.4, aus: { daemon: 1 } },
-    { ab: 1, voll: 25, neue: 3.4, aus: { daemon: 1 } },
-    { ab: 2, voll: 30, neue: 4, aus: { fledermaus: 3, daemon: 1 }, zug: ['fledermaus', 20, 3, 4] },
-    { ab: 3, voll: 55, neue: 5.5, aus: { fledermaus: 2, daemon: 1 } },
-    { ab: 4, voll: 95, neue: 8.5, aus: { skelett: 3, daemon: 1 }, front: 0.5 },
-    { ab: 5, voll: 28, neue: 3, aus: { skelett: 9, gargoyle: 1 } },
-    { ab: 6, voll: 65, neue: 6, aus: { skelett: 8, gespenst: 4, gargoyle: 0.9 } },
-    { ab: 7, voll: 100, neue: 8, aus: { fledermaus: 3, gespenst: 1 }, zug: ['fledermaus', 45, 4, 12] },
-    { ab: 8, voll: 190, neue: 17, aus: { skelett: 20, daemon: 10, gargoyle: 1 }, front: 0.7 },
-    { ab: 9, voll: 50, neue: 5, aus: { succubus: 1, gargoyle: 2, gespenst: 6 } },
-    { ab: 10, voll: 160, neue: 13, aus: { blutfledermaus: 2, aschdaemon: 2, skelett: 3, gargoyle: 0.3 } },
-    { ab: 11, voll: 300, neue: 40, aus: { skelett: 1 }, front: 0.8, ecke: true },
-    { ab: 12, voll: 185, neue: 15, aus: { aschdaemon: 6, gargoyle: 2, succubus: 1 } },
-    { ab: 13, voll: 250, neue: 28, aus: { gespenst: 3, werwolf: 1 }, front: 0.5, zug: ['gespenst', 60, 4, 12] },
-    { ab: 14, voll: 45, neue: 4.5, aus: { vampir: 1, werwolf: 3, skelett: 3 } },
-    { ab: 15, voll: 180, neue: 14, aus: { werwolf: 3, blutfledermaus: 3, vampir: 1 } },
-    { ab: 16, voll: 210, neue: 16, aus: { aschdaemon: 6, lavagargoyle: 1, vampir: 1 } },
-    { ab: 17, voll: 320, neue: 42, aus: { skelett: 7, daemon: 4, fledermaus: 3, vampir: 1 }, front: 0.8, ecke: true },
-    { ab: 18, voll: 190, neue: 14, aus: { werwolf: 5, ritter: 2 } },
-    { ab: 19, voll: 300, neue: 28, aus: { gespenst: 5, werwolf: 4, blutfledermaus: 3, ritter: 2, fuerst: 2 }, front: 0.5, zug: ['gespenst', 50, 3, 14] },
-    { ab: 20, voll: 170, neue: 14, aus: { werwolf: 4, aschdaemon: 4, ritter: 1 } }
+    { ab: 0, mindest: 8, takt: 1, aus: { daemon: 1 } },
+    { ab: 1, mindest: 22, takt: 0.95, aus: { daemon: 1 } },
+    { ab: 2, mindest: 32, takt: 0.9, aus: { fledermaus: 3, daemon: 1 }, zug: ['fledermaus', 20, 3, 4] },
+    { ab: 3, mindest: 45, takt: 0.85, aus: { fledermaus: 2, daemon: 1 } },
+    { ab: 4, mindest: 70, takt: 0.8, aus: { skelett: 3, daemon: 1 }, front: 0.5 },
+    { ab: 5, mindest: 40, takt: 0.75, aus: { skelett: 4, gargoyle: 1 } },
+    { ab: 6, mindest: 70, takt: 0.7, aus: { skelett: 3, gespenst: 2, gargoyle: 0.4 } },
+    { ab: 7, mindest: 90, takt: 0.65, aus: { fledermaus: 3, gespenst: 1 }, zug: ['fledermaus', 45, 4, 12] },
+    { ab: 8, mindest: 150, takt: 0.6, aus: { skelett: 20, daemon: 10, gargoyle: 1 }, front: 0.7 },
+    { ab: 9, mindest: 60, takt: 0.55, aus: { succubus: 1, gargoyle: 2, gespenst: 6 } },
+    { ab: 10, mindest: 200, takt: 0.5, aus: { blutfledermaus: 2, aschdaemon: 2, skelett: 3, gargoyle: 0.3 } },
+    { ab: 11, mindest: 280, takt: 0.45, aus: { skelett: 1 }, front: 0.8, ecke: true },
+    { ab: 12, mindest: 220, takt: 0.4, aus: { aschdaemon: 6, gargoyle: 2, succubus: 1 } },
+    { ab: 13, mindest: 260, takt: 0.35, aus: { gespenst: 3, werwolf: 1 }, front: 0.5, zug: ['gespenst', 60, 4, 12] },
+    { ab: 14, mindest: 60, takt: 0.3, aus: { vampir: 1, werwolf: 3, skelett: 3 } },
+    { ab: 15, mindest: 200, takt: 0.25, aus: { werwolf: 3, blutfledermaus: 3, vampir: 1 } },
+    { ab: 16, mindest: 220, takt: 0.2, aus: { aschdaemon: 6, lavagargoyle: 1, vampir: 1 } },
+    { ab: 17, mindest: 290, takt: 0.17, aus: { skelett: 7, daemon: 4, fledermaus: 3, vampir: 1 }, front: 0.8, ecke: true },
+    { ab: 18, mindest: 220, takt: 0.13, aus: { werwolf: 5, ritter: 2 } },
+    { ab: 19, mindest: 260, takt: 0.1, aus: { gespenst: 5, werwolf: 4, blutfledermaus: 3, ritter: 2, fuerst: 2 }, front: 0.5, zug: ['gespenst', 50, 3, 14] },
+    { ab: 20, mindest: 140, takt: 0.1, aus: { werwolf: 4, aschdaemon: 4, ritter: 1 } }
   ], null, null];
   const festes = S => !!WELLEN[S.grad], welle = (S, m) => { const l = WELLEN[S.grad]; let i = 0; while (i < l.length - 1 && m >= l[i + 1].ab) i++; return l[i]; };
   const FRONT = 15;          // so viele Sekunden kommt die Masse von derselben Seite. So hat sie eine klare Kante, und man sieht, wohin man laufen kann
@@ -170,7 +173,7 @@
   const kommt = m => JE_STUFE.kommt.filter(k => m >= k.ab).pop();
   // fest: { minute, leben } für Anführer, deren Stärke nicht von der Uhr abhängt
   function gegnerNeu(S, art, x, y, eigenart, fest) {
-    if (S.gegner.length >= MENGE) return null;
+    if (S.gegner.length >= hoechstens(S)) return null;
     const A = S.W.gegner[art], K = S.W.gegner.anfuehrer, wie = staerke(S, art, fest ? fest.minute : minute(S));
     const e = {
       nr: S.nr++, art, x, y, ax: x, ay: y, r: A.r,
@@ -293,30 +296,36 @@
   const rufbar = S => anfuehrer(S) === 'rufen' && S.rufpause <= 0;
   function rufen(S, ev) {
     if (!rufbar(S)) return; const [x, y] = rand(S), n = S.rufe++; S.rufpause = RUF.pause;
-    if (S.gegner.length >= MENGE) S.gegner.splice(S.gegner.findIndex(e => !e.elite && e.art !== 'engel'), 1);   // für ihn ist immer Platz
+    if (S.gegner.length >= hoechstens(S)) S.gegner.splice(S.gegner.findIndex(e => !e.elite && e.art !== 'engel'), 1);   // für ihn ist immer Platz
     const e = gegnerNeu(S, Z.waehle(S, n ? FUEHREN : ['daemon']), x, y, Z.waehle(S, EIGENART), rufstaerke(n)); e.ruf = n + 1; ev.push({ a: 'anfuehrer', art: e.art, eigenart: e.elite, ruf: n + 1 });
   }
 
   function regie(S, ev) {
-    const m = minute(S), R = S.regie, W = S.W.gegner, ablauf = REGIE[S.grad], jetzt = festes(S) && welle(S, m), V = jetzt ? { hoechst: jetzt.voll, neue: jetzt.neue } : verlauf(m);
+    const m = minute(S), R = S.regie, W = S.W.gegner, ablauf = REGIE[S.grad], jetzt = festes(S) && welle(S, m), V = jetzt ? null : verlauf(m);
     if (S.rufpause > 0) S.rufpause = Math.max(0, S.rufpause - DT); if (S.zeit === 1 && anfuehrer(S) === 'rufen') ev.push({ a: 'ansage', text: 'Rufe Anführer, wann du willst' });
     if (S.gegner.some(e => e.waechter)) R.wache = S.zeit;   // R.wache: bis hierhin war zuletzt einer wach
-    if (R.wache !== undefined) { const q = Math.min(1, (S.zeit - R.wache) / (WACHE.zurueck * SCHRITTE)); V.hoechst *= WACHE.hoechst + (1 - WACHE.hoechst) * q; V.neue *= WACHE.neue + (1 - WACHE.neue) * q; }
+    const q = R.wache === undefined ? 1 : Math.min(1, (S.zeit - R.wache) / (WACHE.zurueck * SCHRITTE)), ruhig = k => WACHE[k] + (1 - WACHE[k]) * q;
     // Eine Phase ist überstanden. Der Glockenschlag dazu kommt aus der Oberfläche
     while (R.phase < PHASEN.length && m >= phasenende(R.phase)) { R.phase++; ev.push({ a: 'phase', n: R.phase }); }
     const mehr = 1 + S.W.fluch;   // der Fluch lockt mehr an, außer Anführern und dem Endgegner
     if (R.ring) { R.ring.r -= W.gargoyle.zu * DT; if (R.ring.r <= RING.bis || laenge(S.x - R.ring.x, S.y - R.ring.y) > R.ring.r + 40) delete R.ring; }
     R.naechste -= DT;
     if (R.naechste <= 0) {
-      R.naechste = WELLE;
-      const liste = mischung(S, m), n = liste.length ? Math.min(V.hoechst * mehr * W.alle.menge - S.gegner.length, V.neue * mehr * W.alle.nachschub) : 0;
-      let succubus = 0;
+      const liste = mischung(S, m), da = S.gegner.length; let succubus = 0;
       for (const e of S.gegner) if (e.art === 'succubus') succubus++;
-      for (let i = 0; i < n; i++) {
-        let art = Z.gewichtet(S, liste, a => a[1])[0];
-        if (art === 'succubus' && succubus++ >= W.succubus.hoechst * (phase(m) === DORNEN ? 2 : 1)) { if (jetzt || !W.daemon.oft) continue; art = 'daemon'; }
-        const [x, y] = jetzt && jetzt.front ? front(S, jetzt.front, jetzt.ecke) : rand(S);
-        gegnerNeu(S, art, x, y);
+      const zuviel = art => art === 'succubus' && succubus++ >= W.succubus.hoechst * (phase(m) === DORNEN ? 2 : 1);
+      if (jetzt) {   // siehe WELLEN
+        R.naechste += jetzt.takt / (ruhig('neue') * mehr * W.alle.nachschub);
+        const fehlen = Math.min(GRENZE.welle, Math.round(jetzt.mindest * ruhig('hoechst') * mehr * W.alle.menge)) - da;
+        const kommen = fehlen > 0 && liste.length ? Array.from({ length: fehlen }, () => Z.gewichtet(S, liste, a => a[1])[0]) : liste.map(a => a[0]);
+        for (const art of kommen) if (S.gegner.length < GRENZE.welle && !zuviel(art)) gegnerNeu(S, art, ...(jetzt.front ? front(S, jetzt.front, jetzt.ecke) : rand(S)));
+      } else {
+        R.naechste = WELLE;
+        const n = liste.length ? Math.min(V.hoechst * ruhig('hoechst') * mehr * W.alle.menge - da, V.neue * ruhig('neue') * mehr * W.alle.nachschub) : 0;
+        for (let i = 0; i < n; i++) {
+          let art = Z.gewichtet(S, liste, a => a[1])[0]; if (zuviel(art)) { if (!W.daemon.oft) continue; art = 'daemon'; }
+          gegnerNeu(S, art, ...rand(S));
+        }
       }
     }
     // Züge einer Welle kommen zu festen Sekunden. R.schwarm: die Züge des Ereignisses, die noch ausstehen
@@ -330,7 +339,7 @@
         else for (let i = 0; i < (16 + m * 3) * mehr; i++) gegnerNeu(S, 'fledermaus', S.x + Math.cos(w) * 560 + Z.zwischen(S, -150, 150), S.y + Math.sin(w) * 800 + Z.zwischen(S, -150, 150));
         ev.push({ a: 'ansage', was: 'schwarm', text: 'Ein Schwarm zieht auf' });
       } else if (was === 'kreis') {
-        const zahl = W.gargoyle.kreis; let platz = MENGE - zahl; S.gegner = S.gegner.filter(e => e.elite || platz-- > 0);   // der Kreis hat nie Lücken
+        const zahl = W.gargoyle.kreis; let platz = hoechstens(S) - zahl; S.gegner = S.gegner.filter(e => e.elite || platz-- > 0);   // der Kreis hat nie Lücken
         for (const e of S.gegner) delete e.ring;
         R.ring = { x: S.x, y: S.y, r: RING.von };
         for (let i = 0; i < zahl; i++) {
@@ -344,7 +353,7 @@
         const e = gegnerNeu(S, art, x, y, was === GLUEHEND.art ? was : Z.waehle(S, EIGENART)); if (!e) continue;
         ev.push({ a: 'anfuehrer', art, eigenart: e.elite });
       } else {
-        S.gegner = S.gegner.slice(0, MENGE - 1);   // für ihn ist immer Platz
+        S.gegner = S.gegner.slice(0, hoechstens(S) - 1);   // für ihn ist immer Platz
         S.endgegner = gegnerNeu(S, 'engel', S.x, S.y - SICHT_Y * 0.9).nr;
         ev.push({ a: 'endgegner' });
       }
@@ -361,5 +370,5 @@
     }
   }
 
-  G.Regie = { SCHRITTE, DAUER, MENGE, PHASEN, DORNEN, VERLAUF, DICHTE, FEST, JE_STUFE, WELLEN, FRONT, ZUG, SPRINGER, GROSSE, festes, welle, kommt, jeStufe, ziehen, WACHE, EREIGNISSE, SARG, ARTEN, ANFUEHRER, WAECHTER, ALLE, FUEHREN, EIGENART, GLUEHEND, RING, REGIE, SCHLAF, RUF, FENSTER, VERGESSEN, minute, phase, phasenende, verlauf, staerke, gegnerNeu, sargStellen, rand, reif, fensterLegen, fensterWachen, fensterFrei, truheLegen, anfuehrer, schlaefer, rufstaerke, rufbar, rufen, regie };
+  G.Regie = { SCHRITTE, DAUER, MENGE, GRENZE, hoechstens, PHASEN, DORNEN, VERLAUF, DICHTE, FEST, JE_STUFE, WELLEN, FRONT, ZUG, SPRINGER, GROSSE, festes, welle, kommt, jeStufe, ziehen, WACHE, EREIGNISSE, SARG, ARTEN, ANFUEHRER, WAECHTER, ALLE, FUEHREN, EIGENART, GLUEHEND, RING, REGIE, SCHLAF, RUF, FENSTER, VERGESSEN, minute, phase, phasenende, verlauf, staerke, gegnerNeu, sargStellen, rand, reif, fensterLegen, fensterWachen, fensterFrei, truheLegen, anfuehrer, schlaefer, rufstaerke, rufbar, rufen, regie };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

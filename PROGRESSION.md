@@ -432,6 +432,34 @@ Die Namen stehen nur hier und im Code, nie im Spiel.
 - **Ungeprüft:** ob 300 Gegner auf dem iPhone flüssig bleiben. Auch vorher waren bis zu 270 im Feld.
 - **Nicht übernommen:** Die Einkreisung kommt im Video dreimal (Minute 5, 10 und 15), das erste Mal mit einem Anführer darin. Bei uns bleibt es bei einem Ereignis je Phase (vom Nutzer).
 
+### Gebaut: Nachschub nach Mindestzahl und Takt, 02.01.2027 (Fassung 168)
+
+Nach Fassung 167 schrieb der Nutzer: „Das Gefühl ist noch nicht so gut“ und gab den Ablauf von Vampire Survivors vor, erst einmal nur für Level 1. Jede Minute startet eine Welle mit Gegnertypen, Takt und Mindestzahl. Der Takt sinkt von 1 auf 0,1 Sekunden. Unter der Mindestzahl füllt der nächste Takt auf, darüber kommt nur noch einer von jedem Typ. Ab 300 ruhen die Wellen, ab 500 kommt nichts mehr.
+
+Fluten von einer Seite und Wolken bleiben, sie legen nur fest, woher die Gegner kommen. Alle Werte stehen in `WELLEN.md`. Dort kann der Nutzer sie ändern (sein Wunsch).
+
+**Was sich beim Abstimmen gezeigt hat** (Test-KI, geübte Hand):
+
+- **Zähe kommen viel öfter als vorher.** In Minute 5 sind es 80 statt 22 Gargoyles je Minute, mit 700 Leben eine Mauer: 21 von 24 Nächten endeten vor Minute 8. Darum hat der Gargoyle jetzt 350 Leben.
+- **Der Anfang braucht Ruhe.** Mit zwölf Dämonen zum Start starb eine ungeübte Hand in 13 von 96 ersten Nächten vor der ersten Minute. Mit acht und 8 statt 10 Schaden je Treffer in keiner, die Mitte liegt bei 5,2 Minuten. Alle anderen festen Werte sind unverändert.
+- **Mehr Masse am Anfang macht es leichter.** Mit Mindestzahlen von 80 und 130 in Minute 3 und 4 dauerten die ersten drei Nächte in der Mitte 13,7 Minuten, mit 45 und 70 sind es 7. Mehr Schwache heißt mehr Glut und frühere Stufen.
+- **Halb so zähe späte Gegner** ließen den Endgegner in den ersten drei Nächten 5-mal von 35 erreichen. Das war zu leicht, darum blieben sie, wie sie waren.
+
+**Gemessen:**
+
+| | Fassung 167 | Fassung 168 |
+|---|---|---|
+| Nacht 1 bis 3: Mitte, Endgegner erreicht | 7,1 Minuten, 1 von 48 | 7,2 Minuten, 0 von 48 |
+| Nacht 4 bis 7 | 13,5 Minuten, 7 von 61 | 9,8 Minuten, 5 von 59 |
+| Nacht 8 und 9 (Fassung 168: nur 8) | 15,8 Minuten, 5 von 26 | 15,5 Minuten, 3 von 12 |
+| Erste Evolution | Minute 7,4 | Minute 7,3 |
+| Besiegt in Minute 11 und 17 | 1.717 und 1.764 | 2.191 und 1.832 |
+| Fällt beim ersten Treffer, Minute 11 und 17 | 88 % und 87 % | 86 % und 83 % |
+| Zum ersten Mal erreicht, besiegt (Test, 10 Laufbahnen) | um Nacht 8 und 10 | um Nacht 9 und 11 |
+
+- **Malen** kostet im Testbrowser bei 300 Gegnern 1,4-mal so viel wie bei 150, bei 500 1,8-mal so viel. Auf dem iPhone ist das ungeprüft.
+- **Nachteil:** Das Gewicht zählt nur beim Auffüllen. In späten Wellen sammeln sich die Zähesten an, denn sie fallen am langsamsten: In Minute 18 waren im Bild 103 von 143 Ritter.
+
 ### Für später: die Einkreisung ausbauen
 
 Idee des Nutzers, noch nicht geplant: eigene Figuren für den Kreis, und vielleicht ein etwas stärkerer Boss, der im Kreis angreift, knapp unter einem Miniboss oder sogar als einer.
