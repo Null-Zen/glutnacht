@@ -282,7 +282,7 @@ test('Jagdlinse: Das Licht kriecht zum Stärksten, wächst an jedem, den es stre
   const [a, n, g] = lauf1(true), [b, m] = lauf1(false); assert.ok(n >= 3 && m <= 1 && g > 0); assert.ok(a > b * 1.5, a + ' ' + b);
 });
 test('Fadenlinse: Was einen verletzt, spüren die anderen zum Teil mit, auch von anderen Zaubern. Danach reißen die Fäden', () => {
-  const s = feld('feuerball', { rang: 1, linse: 'fadenlinse', gegner: [[60, 0], [160, 0], [160, 60], [900, 0]] }), S = s.nacht, p = erste(s, 'faden'), [a, b, c, d] = S.gegner; S.takt.feuerball = 1e4; assert.deepEqual([a, b, c].map(e => e.faden), [p.bund, p.bund, p.bund]); assert.equal(d.faden, undefined);
+  const s = feld('feuerball', { rang: 1, linse: 'fadenlinse', gegner: [[60, 0], [160, 0], [160, 60], [0, 900]] }), S = s.nacht, p = erste(s, 'faden'), [a, b, c, d] = S.gegner; S.takt.feuerball = 1e4; assert.deepEqual([a, b, c].map(e => e.faden), [p.bund, p.bund, p.bund]); assert.equal(d.faden, undefined);
   S.gegner.forEach(e => { e.leben = 1e6; e.brand = 0; }); F.schaden(S, a, 100, 'frostwelle', [], { nach: true }); assert.deepEqual([a, b, c, d].map(e => Math.round(weh(e))), [100, 40, 40, 0]); assert.ok(Math.abs(werte(s).faden - 0.4) < 1e-9);
   a.leben = 10; b.leben = 1e6; F.schaden(S, a, 1e5, 'frostwelle', [], { nach: true }); assert.equal(Math.round(weh(b)), 4, 'nie mehr, als er noch hatte'); lauf(s, 4); assert.ok(!S.gegner.some(e => e.faden === p.bund));
 });
@@ -630,7 +630,7 @@ test('Seelenlinse: Immer wieder steigt ein Besiegter auf und wirkt den Zauber be
 });
 test('Berstlinse: Wen der Zauber besiegt, der zerspringt und verletzt alle ringsum, höchstens einer je Sekunde und nie der Nächste durch ihn', () => {
   for (const form of ALLE) {
-    const id = Zb.grundzauber(form), s = feld(form, { linse: 'berstlinse', gegner: [[400, 0, { leben: 0, von: id }], [440, 0], [440, 40, { leben: 1 }], [470, 40], [600, 0]] }), S = s.nacht, w = werte(s); S.takt[id] = 1e4; S.takt['linse:' + id] = 0; S.panzer = 0;
+    const id = Zb.grundzauber(form), s = feld(form, { linse: 'berstlinse', gegner: [[400, 0, { leben: 0, von: id }], [440, 0], [440, 40, { leben: 1 }], [470, 40], [400, 200]] }), S = s.nacht, w = werte(s); S.takt[id] = 1e4; S.takt['linse:' + id] = 0; S.panzer = 0;
     S.wirkungen = []; const weite = w.berstkreis; assert.ok(weite > 80 && weite < 95); const ev = lauf(s, 0.9), b = ev.filter(e => e.a === 'berst'); assert.equal(b.length, 1, form + ': nur einer'); assert.equal(b[0].x, 400);
     assert.ok(Math.abs(weh(S.gegner[0]) - w.berst) < w.berst * 0.6 + 1, form + ' trifft'); assert.equal(weh(S.gegner[S.gegner.length - 1]), 0, form + ': so weit reicht es nicht'); assert.ok(!S.gegner.some(e => e.x === 440 && e.y === 40), form + ': der Schwache fällt, zerspringt aber nicht'); assert.equal(Object.keys(S.schadenNach).join(), id);
   }
@@ -662,7 +662,7 @@ test('Glutlinse: Aufgehobene Glut steckt als Funke im Zauber. Trifft er, springe
     const b = feld(form, { linse: 'glutlinse', gegner: um }), c = feld(form, { gegner: um }); lauf(b, 9, Q => { Q.ladung[id] = voll; Q.erf = 0; }); lauf(c, 9); assert.equal(b.nacht.folge[id], c.nacht.folge[id], form); assert.ok(w.funkentakt >= 1);
   }
   // Die Funken gehen an verschiedene Gegner, tragen das Element und kosten jeden genau ihren Schaden
-  const f = feld('feuerball', { rang: 1, linse: 'glutlinse', gegner: [[200, 0], [260, 60], [260, -60], [300, 0], [900, 0]] }), F0 = f.nacht; F0.takt.feuerball = 1e4; N.schritt(f, ruhe); F0.takt['linse:feuerball'] = 0; F0.ladung.feuerball = 4; Ln.einschlag(F0, werte(f), 'feuerball', 200, 0, 1); let ev = lauf(f, 1);
+  const f = feld('feuerball', { rang: 1, linse: 'glutlinse', gegner: [[200, 0], [260, 60], [260, -60], [300, 0], [0, 900]] }), F0 = f.nacht; F0.takt.feuerball = 1e4; N.schritt(f, ruhe); F0.takt['linse:feuerball'] = 0; F0.ladung.feuerball = 4; Ln.einschlag(F0, werte(f), 'feuerball', 200, 0, 1); let ev = lauf(f, 1);
   assert.equal(ev.filter(e => e.a === 'glutfunke').length, 4); for (const e of F0.gegner.slice(0, 4)) assert.ok(weh(e) >= werte(f).funke * 0.99 && e.brand > 0, String(weh(e))); assert.equal(weh(F0.gegner[4]), 0, 'so weit springt keiner');
   // Auch mit immer neuer Glut nur einmal je Sekunde
   const oft = feld('klingenmuehle', { linse: 'glutlinse', gegner: ringsum }), id = Zb.grundzauber('klingenmuehle'); let los = 0; lauf(oft, 10, Q => { if (!Q.ladung[id]) { los++; Q.ladung[id] = voll; } }); assert.ok(los >= 8 && los <= 11, String(los));

@@ -48,6 +48,9 @@ Minute 20 gilt, bis der Endgegner besiegt ist.
 | --- | --- |
 | Ab so vielen Gegnern kommen keine Wellen mehr, nur noch Anführer, Wolken und Ereignisse | 300 |
 | Ab so vielen Gegnern kommt gar nichts mehr (für den Endgegner ist immer Platz) | 500 |
+| Gegner erscheinen so weit hinter dem Bildrand, an allen vier Seiten gleich (in % der Bildbreite) | 5 % |
+| Eine Flut steht dabei gestaffelt bis zu dieser Weite | 14 % |
+| Läufst du ihnen davon, verschwinden sie so weit hinter dem Bildrand, und die Welle füllt mit frischen auf (Anführer, Wächter und Endgegner verschwinden nie) | 30 % |
 | Eine Flut wechselt die Seite nach so vielen Sekunden | 15 |
 | Tempo einer Wolke (die Zauberin läuft 120) | 270 |
 | Solange ein Wächter wach ist, sinkt die Mindestzahl auf | 60 % |

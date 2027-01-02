@@ -3,10 +3,11 @@
 //   node werkzeuge/wellen.js --neu   schreibt die Datei nach dem Stand des Spiels neu, samt den Bildern der Gegner. Erst, wenn seine Änderungen übernommen sind
 const fs = require('fs'), path = require('path'), ORT = path.join(__dirname, '..'), DATEI = path.join(ORT, 'WELLEN.md'), BILDER = 'entwuerfe/gegner';
 const G = require('./regeln-laden'); require('../src/oberflaeche/daemonen.js');
-const N = G.Nacht, R = G.Regie, { ARTEN, FEST, JE_STUFE, WELLEN: [WELLEN], ANFUEHRER: A, RING, SARG, ZUG, GRENZE, WACHE, FRONT } = R;
+const N = G.Nacht, R = G.Regie, { ARTEN, FEST, JE_STUFE, WELLEN: [WELLEN], ANFUEHRER: A, RING, SARG, ZUG, GRENZE, WACHE, FRONT, ABSTAND } = R;
 
 const NAME = { daemon: 'Dämon', fledermaus: 'Fledermaus', skelett: 'Skelett', gargoyle: 'Gargoyle', gespenst: 'Gespenst', succubus: 'Succubus', blutfledermaus: 'Blutfledermaus', aschdaemon: 'Aschdämon', werwolf: 'Werwolf', vampir: 'Vampir', lavagargoyle: 'Lavagargoyle', ritter: 'Ritter', fuerst: 'Vampirfürst', sarg: 'Sarg', engel: 'Endgegner' };
 const BESONDERES = { daemon: '–', fledermaus: 'flattert in Wellenlinien', skelett: '–', gargoyle: '–', gespenst: 'gleitet durch andere hindurch', succubus: `hält Abstand, wirft alle ${zahl(ARTEN.succubus.pause)} s einen Dorn, höchstens ${ARTEN.succubus.hoechst} zugleich (Minute 9 bis 13: ${2 * ARTEN.succubus.hoechst})`, blutfledermaus: '–', aschdaemon: '–', werwolf: '–', vampir: `zerfällt in ${ARTEN.vampir.zerfall} Fledermäuse`, lavagargoyle: '–', ritter: '–', fuerst: `zerfällt in ${ARTEN.fuerst.zerfall} Fledermäuse` };
+const prozent = x => Math.round(x * 100) + ' %';
 function zahl(x) { return String(Math.round(x * 1000) / 1000).replace('.', ','); }
 const MEHRERE = { fledermaus: 'Fledermäuse', blutfledermaus: 'Blutfledermäuse', gespenst: 'Gespenster', daemon: 'Dämonen', skelett: 'Skelette' };
 const liste = l => l.map(a => NAME[a]).join(', '), wolke = ([art, n, oft, pause]) => `${n} ${MEHRERE[art] || NAME[art]}, ${oft}-mal, alle ${pause} s`;
@@ -43,6 +44,9 @@ Minute ${WELLEN.at(-1).ab} gilt, bis der Endgegner besiegt ist.
 ${tafel(['Regel', 'Wert'], [
     ['Ab so vielen Gegnern kommen keine Wellen mehr, nur noch Anführer, Wolken und Ereignisse', GRENZE.welle],
     ['Ab so vielen Gegnern kommt gar nichts mehr (für den Endgegner ist immer Platz)', GRENZE.alle],
+    ['Gegner erscheinen so weit hinter dem Bildrand, an allen vier Seiten gleich (in % der Bildbreite)', prozent(ABSTAND.neu)],
+    ['Eine Flut steht dabei gestaffelt bis zu dieser Weite', prozent(ABSTAND.flut)],
+    ['Läufst du ihnen davon, verschwinden sie so weit hinter dem Bildrand, und die Welle füllt mit frischen auf (Anführer, Wächter und Endgegner verschwinden nie)', prozent(ABSTAND.weg)],
     ['Eine Flut wechselt die Seite nach so vielen Sekunden', FRONT],
     ['Tempo einer Wolke (die Zauberin läuft ' + N.LAUF + ')', ZUG.tempo],
     ['Solange ein Wächter wach ist, sinkt die Mindestzahl auf', Math.round(WACHE.hoechst * 100) + ' %'],

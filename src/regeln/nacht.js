@@ -79,8 +79,8 @@
       schiessen(e, w, v, mal) { if (S.feind.length < 24) S.feind.push({ x: e.x, y: e.y, ax: e.x, ay: e.y, vx: Math.cos(w) * v, vy: Math.sin(w) * v, s: kraft(e) * mal, rest: 5, von: quelle(e, 'dorn') }); },
       rufen(art, x, y) { gegnerNeu(S, art, x, y); }
     };
-    const n = S.gegner.length, bremst = Linsen.zonen(S), lockt = Linsen.lockt(S);
-    let kalt = false, hieb = null, wucht = 0;
+    const n = S.gegner.length, bremst = Linsen.zonen(S), lockt = Linsen.lockt(S), festes = Regie.festes(S);
+    let kalt = false, hieb = null, wucht = 0, fort = false;
     for (let i = 0; i < n; i++) {
       const e = S.gegner[i];
       e.ax = e.x; e.ay = e.y;
@@ -103,10 +103,12 @@
         if (e.elite === 'dornig') { const T = S.W.gegner.anfuehrer.dornen; e.tt += DT * zeit; if (e.tt > T && S.feind.length >= 4) e.tt = T - 1.5; if (e.tt > T) { e.tt = 0; if (d < 450) for (let k = -1; k < 2; k++) mittel.schiessen(e, Math.atan2(dy, dx) + k * 0.35, 125, 0.6); } }
         if (e.elite === 'eisig' && d < 138) kalt = true;
       }
-      // Zu weit abgehängt: auf der anderen Seite wieder auftauchen, Anführer und Wächter ein Stück näher
-      if (!steht(e) && e.art !== 'sarg' && (Math.abs(dx) > SICHT_X + 190 || Math.abs(dy) > SICHT_Y + 190)) {
-        if (e.zug !== undefined) { e.weg = true; continue; }   // vorübergezogen
-        if (e.elite || e.art === 'engel') { e.x += dx * 0.45; e.y += dy * 0.45; } else { const p = rand(S); e.x = p[0]; e.y = p[1]; }
+      // Zu weit abgehängt: Anführer, Wächter und Endgegner rücken ein Stück näher. In Level 1 verschwinden gewöhnliche Gegner, und die Welle füllt mit frischen auf
+      // (vom Nutzer, siehe ABSTAND). In Level 2 und 3 tauchen sie auf einer anderen Seite wieder auf
+      const grosser = e.elite || e.art === 'engel', geht = festes && !grosser;
+      if (!steht(e) && e.art !== 'sarg' && (geht ? Regie.abgehaengt(S, e) : Math.abs(dx) > SICHT_X + 190 || Math.abs(dy) > SICHT_Y + 190)) {
+        if (geht) { e.weg = fort = true; continue; }
+        if (grosser) { e.x += dx * 0.45; e.y += dy * 0.45; } else { const p = rand(S); e.x = p[0]; e.y = p[1]; }
         e.ax = e.x; e.ay = e.y; continue;
       }
       // Berührung
@@ -125,6 +127,7 @@
     }
     S.lang = kalt ? 0.3 : Math.max(0, S.lang - DT);
     F.auseinander(S, n);
+    if (fort) S.gegner = S.gegner.filter(e => !e.weg);   // gleich, damit der nächste Takt schon auffüllt
   }
   function feindeFliegen(S, ev) {
     for (const p of S.feind) {

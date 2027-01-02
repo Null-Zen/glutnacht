@@ -553,6 +553,29 @@ test('Level 1: Unter der Mindestzahl füllt der nächste Takt sofort auf, darüb
   // Ein wacher Wächter senkt die Mindestzahl und verdoppelt den Takt. Danach steigt beides über 20 Sekunden zurück
   const w = stelle(8), U = w.nacht; U.regie.wache = U.zeit; takt(w); assert.equal(U.gegner.length, Math.round(W[8].mindest * WACHE.hoechst)); assert.ok(Math.abs(U.regie.naechste - W[8].takt / WACHE.neue) <= 0.05);
 });
+// Weiten vom Nutzer, 02.01.2027
+test('Level 1: Gegner erscheinen knapp hinter dem Bildrand und verschwinden, wenn die Zauberin ihnen davonläuft. Anführer und Wächter bleiben ihr auf den Fersen', () => {
+  const { ABSTAND, SCHIRM, WELLEN: [W] } = G.Regie; assert.deepEqual([ABSTAND.neu, ABSTAND.weg], [0.05, 0.3]);
+  const weit = (S, e) => Math.max(Math.abs(e.x - S.x) - SCHIRM.x, S.y - SCHIRM.oben - e.y, e.y - S.y - SCHIRM.unten) / N.BREITE;
+  const stelle = (m, grad = 0) => { const s = stille(4); if (grad) { s.profil.freierGrad = 2; s.nacht.grad = grad; N.werteNeu(s); } const S = s.nacht; Object.assign(S.regie, { i: 99, schrein: 1e9, naechste: 0, phase: N.phase(m) }); S.zeit = m * 1800 + 60; S.gegner = []; S.W.zauber = {}; S.W.leben = S.leben = 1e9; return s; };
+  // In jeder Welle stehen sie gleich weit hinter dem Rand, an allen vier Seiten. Eine Flut ist gestaffelt, eine Wolke beginnt ganz dahinter
+  for (let m = 0; m < 20; m++) {
+    const S = stelle(m).nacht; G.Regie.regie(S, []); const l = S.gegner.filter(e => e.zug === undefined).map(e => weit(S, e)); assert.ok(l.length > W[m].mindest / 2);   // weniger als die Mindestzahl, wo Succubi zu viele wären
+    assert.ok(Math.min(...l) > ABSTAND.neu - 1e-6 && Math.max(...l) < (W[m].front ? ABSTAND.flut : ABSTAND.neu) + 1e-6, `Minute ${m}: ${Math.min(...l)} bis ${Math.max(...l)}`);
+    if (m > 9) { const seiten = new Set(S.gegner.map(e => e.y < S.y - SCHIRM.oben ? 'oben' : e.y > S.y + SCHIRM.unten ? 'unten' : e.x < S.x ? 'links' : 'rechts')); assert.equal(seiten.size, 4, 'Minute ' + m); }
+  }
+  for (const nr of [0, 1]) { const S = stelle(3).nacht; N.ziehen(S, 'gespenst', 60, nr); assert.ok(S.gegner.every(e => weit(S, e) > ABSTAND.neu - 1e-6 && weit(S, e) < ABSTAND.weg)); }
+  // Knapp davor bleibt einer da, knapp dahinter verschwindet er, auf jeder Seite. Das zählt nicht als Sieg und lässt nichts zurück
+  for (const [x, y] of [[1, 0], [-1, 0], [0, -1], [0, 1]]) for (const [teil, da] of [[ABSTAND.weg - 0.02, true], [ABSTAND.weg + 0.02, false]]) {
+    const s = stelle(6), S = s.nacht; S.regie.naechste = 1e9; const r = teil * N.BREITE, e = N.gegnerNeu(S, 'skelett', S.x + x * (SCHIRM.x + r), S.y + y * ((y < 0 ? SCHIRM.oben : SCHIRM.unten) + r)); N.schritt(s, still); N.schritt(s, still);
+    assert.equal(S.gegner.includes(e), da, [x, y, teil].join()); assert.equal(S.besiegt, 0); assert.equal(S.funde.length, 0);
+  }
+  // Was fehlt, füllt der nächste Takt mit Gegnern der laufenden Welle auf
+  const s = stelle(6), S = s.nacht; for (let i = 0; i < 70; i++) N.gegnerNeu(S, 'ritter', S.x + 900, S.y); N.schritt(s, still); S.regie.naechste = 0; N.schritt(s, still); assert.equal(S.gegner.length, W[6].mindest); assert.ok(S.gegner.every(e => e.art in W[6].aus && weit(S, e) < 0.06));
+  // Anführer und Wächter rücken nach, und in Level 2 taucht jeder auf einer anderen Seite wieder auf
+  const a = stelle(6), A = a.nacht, f = N.gegnerNeu(A, 'gargoyle', A.x + 1200, A.y, 'flink'); N.schritt(a, still); N.schritt(a, still); assert.ok(A.gegner.includes(f) && weit(A, f) < ABSTAND.weg + 0.2);
+  const b = stelle(6, 1), U = b.nacht, g = N.gegnerNeu(U, 'daemon', U.x + 900, U.y); U.regie.naechste = 1e9; N.schritt(b, still); N.schritt(b, still); assert.ok(U.gegner.includes(g) && Math.abs(g.x - U.x) < 400);
+});
 test('Weihrauch verlängert den Segen der Schreine um 3 Sekunden je Rang, Glückskind lässt Gegner öfter Gold verlieren', () => {
   for (let r = 0; r <= 3; r++) { const s = stille(6), S = s.nacht; s.profil.talente.weihrauch = r; N.werteNeu(s); S.orte.push({ art: 'schrein', x: S.x, y: S.y, segen: 'eile' }); N.schritt(s, { x: 0, y: 0 }); assert.ok(Math.abs(S.segen.eile - 25 - 3 * r) < 0.05, r + ': ' + S.segen.eile); }
   const gold = r => { const s = stille(6), S = s.nacht; s.profil.talente.glueck = r; N.werteNeu(s); S.besiegt = 1e3; for (let i = 0; i < 40000; i++) G.Funde.hinterlassen(S, { x: 0, y: 0, art: 'daemon' }, []); return S.funde.filter(f => f.art === 'gold').length; };

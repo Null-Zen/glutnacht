@@ -460,6 +460,40 @@ Fluten von einer Seite und Wolken bleiben, sie legen nur fest, woher die Gegner 
 - **Malen** kostet im Testbrowser bei 300 Gegnern 1,4-mal so viel wie bei 150, bei 500 1,8-mal so viel. Auf dem iPhone ist das ungeprüft.
 - **Nachteil:** Das Gewicht zählt nur beim Auffüllen. In späten Wellen sammeln sich die Zähesten an, denn sie fallen am langsamsten: In Minute 18 waren im Bild 103 von 143 Ritter.
 
+### Gebaut: Spawnen bei 5 %, Verschwinden bei 30 %, 02.01.2027 (Fassung 169)
+
+Der Nutzer fragte, wie weit draußen Gegner erscheinen und verschwinden sollten: Er hatte von „kurz hinter dem sichtbaren Bildschirm“ bis „bis zu 50 % dahinter“ gelesen. Bis Fassung 168 verschwand niemand. Wer zurückblieb, tauchte auf einer anderen Seite wieder auf. Für Level 1 gilt jetzt, in Teilen der Bildbreite und an allen vier Seiten gleich: erscheinen 5 % hinter dem Rand, verschwinden 30 % dahinter. Danach füllt der Takt mit frischen Gegnern auf. Anführer, Wächter und Endgegner rücken weiter nach.
+
+Nebenbei behoben: Fluten und Wolken begannen oben zum Teil schon im Bild, weil sie an der Sichtweite der Zauber gemessen waren, nicht am sichtbaren Bild.
+
+**Warum 30 %** (eine Minute zur Seite rennen, Minute 12, Gegner im Bild von allen): bei 17 % 130 von 209, bei 30 % 110 von 210, bei 50 % 80 von 213. Bei 17 % ist ein Langsamer schon nach gut einer Sekunde weg, das fällt beim Umdrehen auf. Bei 50 % läuft der größte Teil unsichtbar hinterher.
+
+**Gemessen** (Test-KI, geübte Hand, 16 Laufbahnen mit 8 Nächten):
+
+| | Fassung 168 | Fassung 169 |
+|---|---|---|
+| Nacht 1 bis 3: Mitte, Endgegner erreicht | 7,2 Minuten, 0 von 48 | 7,8 Minuten, 2 von 47 |
+| Nacht 4 bis 7 | 9,8 Minuten, 5 von 59 | 13,9 Minuten, 10 von 52 |
+| Nacht 8 | 15,5 Minuten, 3 von 12 | 14,9 Minuten, 2 von 10 |
+| Gargoyles zugleich, Minute 5, immer geradeaus nach oben | 39 | 10 |
+| Ritter zugleich, Minute 18, mal laufen, mal stehen | 218 von 299 | 192 von 294 |
+
+- **Es ist etwas leichter,** etwa wie in Fassung 167. Die Mindestzahlen blieben, damit der Nutzer erst nur die neuen Weiten spürt. Wird es zu leicht, sie anheben, am Anfang aber vorsichtig: Mehr Schwache bringen mehr Glut.
+- **Die Zähen sammeln sich spät weiter an,** wenn man nicht weit in eine Richtung läuft. Die Hauptursache ist der Takt: Von jeder Art kommt gleich oft einer, egal wie klein ihr Gewicht ist.
+
+**Was Weglaufen kostet** (vom Nutzer: Sicherheit gegen Erfahrung). Eine Minute blind zur Seite rennen bringt in Minute 3 28 statt 246 Glut, in Minute 8 87 statt 746. Sicherer ist es nur, wenn man dabei ausweicht: Wer blind rennt, läuft in die hinein, die vorn erscheinen, und nimmt mehr Schaden als im Kampf (43 statt 25 und 68 statt 24).
+
+**Versuch: zufällige Weite von 5 bis 30 %** (Idee des Nutzers, noch nicht eingebaut). Verschwinden weiter bei 30 %.
+
+| | fest 5 % | zufällig 5 bis 30 % |
+|---|---|---|
+| Wie es aussieht, wenn eine Welle beginnt | gerade Reihen wie ein Rahmen | lockere Masse ohne Linien |
+| Neu im Bild je Sekunde, Beginn von Minute 12, stehend (Sekunde 2, 3, 4) | 143, 73, 9 | 11, 54, 54 |
+| Bis ein neuer Gegner zu sehen ist (Mitte) | 0,8 Sekunden | 2,8 Sekunden |
+| Im Bild, Minute 12: stehend, zur Seite rennend | 200 und 104 | 171 und 87 |
+| Glut im Kampf, Minute 3 und 8 | 246 und 746 | 216 und 555 |
+| Nacht 4 bis 7: Mitte, Endgegner erreicht | 13,9 Minuten, 10 von 52 | 7,7 Minuten, 4 von 61 |
+
 ### Für später: die Einkreisung ausbauen
 
 Idee des Nutzers, noch nicht geplant: eigene Figuren für den Kreis, und vielleicht ein etwas stärkerer Boss, der im Kreis angreift, knapp unter einem Miniboss oder sogar als einer.
