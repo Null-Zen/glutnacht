@@ -14,13 +14,20 @@
 
   const VERHALTEN = {
     daemon: (S, e) => zu(S, e, e.v),
-    gargoyle: (S, e) => zu(S, e, e.v),
+    gargoyle: (S, e) => zu(S, e, e.v), lavagargoyle: (S, e) => zu(S, e, e.v), aschdaemon: (S, e) => zu(S, e, e.v), skelett: (S, e) => zu(S, e, e.v), werwolf: (S, e) => zu(S, e, e.v), ritter: (S, e) => zu(S, e, e.v),
     sarg: () => [0, 0],   // steht nur da, was herauskommt, steht in regie.js
 
     // Flattert in Wellenlinien heran
     fledermaus(S, e, dt) {
       e.t += dt;
       const [vx, vy] = zu(S, e, e.v), s = Math.sin(e.t * 5 + e.nr) * 0.8;
+      return [vx - vy * s, vy + vx * s];
+    },
+
+    // Gleitet in weiten, ruhigen Bögen heran. Andere Gegner halten ihn nicht auf, siehe auseinander in feld.js
+    gespenst(S, e, dt) {
+      e.t += dt;
+      const [vx, vy] = zu(S, e, e.v), s = Math.sin(e.t * 1.6 + e.nr) * 0.55;
       return [vx - vy * s, vy + vx * s];
     },
 
@@ -98,6 +105,7 @@
       return [0, 0];
     }
   };
+  VERHALTEN.blutfledermaus = VERHALTEN.fledermaus; VERHALTEN.fuerst = VERHALTEN.vampir;
   G.KI = G.KI || {};
   G.KI.gegner = VERHALTEN; G.KI.SPRUNG = SPRUNG;
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

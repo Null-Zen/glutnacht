@@ -374,13 +374,63 @@ Anlass: ein Video, das der Nutzer geschickt hat ([FFM TV](https://youtu.be/lSi4Y
 
 ### Wellen und Gegner nach dem zweiten Video, 01.01.2027
 
-Der Nutzer hat ein ganzes Video einer Nacht in Mad Forest mit neuem Spielstand geschickt. Ihm geht es um Wellen und Gegnerverhalten: „Bei unserem Spiel kommt wegen Mitwachsens kein Bullet-Heaven-Feeling auf.“ Die Vorschläge Flut, frühere Level und Strom in der Form von oben hat er abgelehnt. **Gebaut ist auch hiervon nichts**, der Versuch lief in einer Kopie.
+Der Nutzer hat ein ganzes Video einer Nacht in Mad Forest mit neuem Spielstand geschickt. Ihm geht es um Wellen und Gegnerverhalten: „Bei unserem Spiel kommt wegen Mitwachsens kein Bullet-Heaven-Feeling auf.“ Die Vorschläge Flut, frühere Level und Strom in der Form von oben hat er abgelehnt. Der Versuch lief zuerst in einer Kopie, gebaut ist er seit Fassung 167, siehe unten.
 
 - **Besiegt je Minute im Video,** ab Minute 0: 69, 142, 365, 217, 197, 79, 127, 472, 424, 147, 103, 1.107, 830, 1.075, 544, 197, 215, 40, 210, 376. Mühe und Machtgefühl wechseln sich ab. Bei uns liegt jede Minute ab der dritten zwischen 300 und 630.
 - **Beim ersten Treffer fallen** bei uns (Test-KI, geübte Hand) 93 % in Minute 2, 48 % in Minute 5, 8 % in Minute 11 und keiner ab Minute 14. Dann braucht es 14 Treffer, in Minute 18 fast 40. Daran liegt es, dass man sich nie stark fühlt.
 - **Bewegung:** Fast alle laufen stur geradeaus und schieben sich zu einer Masse zusammen, mit klarem Rand und klaren Lücken. Die Masse steht meist auf einer Seite, dort schlägt man Schneisen. Bei uns tröpfeln die Gegner gleichmäßig von allen Seiten.
 - **Versuch „Festes Leben“** (je 96 Nächte): Jede Art behält ihr Leben, Dämon 20, Fledermaus 10, Succubus 500, Gargoyle 800, Vampir 7.000. Jede Minute hat ihre eigene Mischung und Menge. In vollen Minuten kommen bis zu drei Viertel von einer Seite. Zähere Gestalten von Dämon, Fledermaus und Gargoyle kommen ab Minute 10 dazu. Der Schaden der Gegner wächst weiter mit der Zeit.
   Besiegt je Minute 190 bis 2.255, in der Flut in Minute 11 fallen 91 % beim ersten Treffer. Die erste Evolution kommt wie bisher (Minute 7,2 statt 7,1), die mittlere Nacht dauert 9,6 statt 8,7 Minuten. Den Endgegner erreichen 10 statt 3, das ist noch zu leicht.
+
+### Gebaut: feste Gegner und Wellen in Level 1, 02.01.2027 (Fassung 167)
+
+Der Nutzer wollte nicht, dass der Schaden derselben Gegner weiterwächst: „Normale Standard-Gegner behalten grundsätzlich ihre festen Basiswerte, während im Verlauf der Runde einfach immer stärkere Gegner-Typen spawnen.“ Ausgenommen sind Bosse, Minibosse und besondere Wellen (Leben mal Stufe) und umgefärbte Varianten, die eigene Typen sind. Auch das Tempo ist je Art fest. Die Grundsätze daraus stehen in `CLAUDE.md`.
+
+**Was das Video dazu zeigt:**
+
+- Dieselbe Gestalt ist die ganze Nacht gleich stark: Die Skelette aus Minute 3 fallen in Minute 11 zu Hunderten beim ersten Treffer.
+- Alle paar Minuten kommt eine stärkere Art dazu. Das Leben steigt von Art zu Art: 1, 10, 15, 70, 150, 180, 270, 500.
+- Umgefärbt und größer: kleine schwarze und große rote Fledermaus (5 und 270), grüner und brauner Schlamm (70 und 150).
+- Anführer sind anderthalbmal so groß wie ihre Art und haben Leben mal Stufe (50, 150 und 200 je Stufe), ihr Schaden ist fest. Auch der Blumenkreis hat Leben mal Stufe (30).
+- Oft kommt erst der Anführer einer Art und einige Minuten später dieselbe Art in Mengen.
+
+**Unsere Arten in Level 1** (Leben, Schaden je Treffer, Tempo; die Zauberin läuft 120). Mit * sind neu, mit ° umgefärbt:
+
+| Art | Leben | Treffer | Tempo | ab Minute |
+|---|---|---|---|---|
+| Dämon | 16 | 10 | 48 | 0 |
+| Fledermaus | 10 | 9 | 84 | 2 |
+| Skelett * | 24 | 15 | 50 | 4 |
+| Gargoyle | 700 | 36 | 39 | 5 |
+| Gespenst * | 18 | 15 | 76 | 6 |
+| Succubus | 450 | 34 | 53 | 9 |
+| Aschdämon ° | 700 | 34 | 54 | 10 |
+| Blutfledermaus ° | 300 | 26 | 92 | 10 |
+| Werwolf * | 1.100 | 44 | 84 | 13 |
+| Vampir | 6.000 | 38 | 66 | 14 |
+| Lavagargoyle ° | 10.000 | 50 | 40 | 16 |
+| Ritter * | 14.000 | 56 | 36 | 18 |
+| Vampirfürst ° | 12.000 | 48 | 70 | 19 |
+
+Die Namen stehen nur hier und im Code, nie im Spiel.
+
+**Gemessen** (Test-KI, geübte Hand, 96 Nächte wie oben):
+
+| | vorher | Versuch | gebaut |
+|---|---|---|---|
+| Mittlere Nacht | 8,7 Minuten | 9,6 | 9,4 |
+| Erste Evolution | Minute 7,1 | 7,2 | 7,4 |
+| Endgegner erreicht, besiegt | 3, 2 | 10, 9 | 8, 3 |
+| Besiegt in Minute 11 und 17 | 523 und 455 | 1.881 und 2.255 | 1.717 und 1.764 |
+| Fällt beim ersten Treffer, Minute 11 und 17 | 8 % und 0 % | 91 % und 88 % | 88 % und 87 % |
+
+- **Laufbahnen** von der ersten Nacht an (16 zu je 9 Nächten, geübte Hand): In den ersten drei Nächten erreicht den Endgegner eine von 48, bis zur neunten Nacht 9 von 16, besiegt haben ihn bis dahin 4.
+- **Der Endgegner** hatte vorher festes Leben (52.000), aber Schaden, der mit der Uhr wuchs (rund 108). Jetzt hat er 2.800 mal Stufe und trifft immer mit 95. Der Kampf dauert rund 100 statt 40 Sekunden.
+- **Anführer** haben je nach Zeit 45, 520, 1.700 oder 3.600 Leben mal Stufe, die Wächter der Fenster 440, 1.100, 900 und dann immer 2.700. Kein Anführer vor Minute 10 tötet mit einem Treffer aus vollem Leben.
+- **Abgestimmt** ist vor allem über die Masse. Die Fluten von nur einer oder zwei Seiten machten es leichter, darum kommen in den Minuten 8 bis 16 mehr.
+- **Aufgefallen, nicht geändert:** In der Skelettflut (Minute 11) macht der Gral nur 0,7-mal so viel Schaden wie das Weihwasser auf Stufe 8. In Minuten mit zähen Gegnern ist er 1,1- bis 1,4-mal so stark.
+- **Ungeprüft:** ob 300 Gegner auf dem iPhone flüssig bleiben. Auch vorher waren bis zu 270 im Feld.
+- **Nicht übernommen:** Die Einkreisung kommt im Video dreimal (Minute 5, 10 und 15), das erste Mal mit einem Anführer darin. Bei uns bleibt es bei einem Ereignis je Phase (vom Nutzer).
 
 ### Für später: die Einkreisung ausbauen
 

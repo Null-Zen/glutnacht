@@ -27,6 +27,41 @@
    teil([['#6b2a86','M51 22L99 18L98 66L62 58L25 62Z'],['#8a3aa8','M25 62L62 58L60 118L33 122Z'],['#54206c','M62 58L98 66L97 124L60 118Z'],['#7a3196','M33 122L60 118L62 187L43 186Z'],['#461a5c','M60 118L97 124L97 188L62 187Z']],{a:2,lot:'M51 22L62 58'})+
    teil([['#ffcf45','M62 74L70 84L92 76L88 96L76 94L64 112L54 94L40 98L34 82L54 86Z']],{a:2.4})+
    teil([['#ffcf45','M57 134L69 136L68 166L58 165Z'],['#ffe08a','M46 144L80 147L80 155L46 152Z']],{a:2.4})],
+  // Ein Gerippe in Lumpen: die Masse, die in Fluten kommt
+  skelett:[150,190,1.6,({teil,paar,lot,glutpaar})=>
+   paar([['#d8c8a4','M70 138L56 140L54 160L44 178L64 182L66 164L72 150Z']],{lot:'M54 160L66 163M50 180l2-5M57 181l1-5'})+
+   paar([['#6a2440','M75 116L50 112L42 140L52 136L58 152L66 142L75 156Z']],{lot:'M62 116L60 138'})+
+   paar([['#efe2c2','M75 80C58 78 46 86 44 98L52 104L50 112L75 118Z'],['#2a1a2c','M75 92L58 92L56 96L75 98ZM75 102L60 102L60 106L75 109Z']],{lot:'M75 80V118'})+
+   paar([['#e2d3ae','M46 86C32 84 24 96 26 110L22 128L34 130L38 112L50 100Z'],['#d8c8a4','M22 126L10 136L16 138L10 148L20 144L22 154L30 142L34 128Z']],{lot:'M26 110L38 112'})+
+   paar([['#fff4d8','M75 10C44 10 30 28 32 50C33 62 40 68 46 72L48 84L75 86Z'],['#d8c8a4','M32 50C33 62 40 68 46 72L48 84L75 86L75 76L54 70L40 56Z']],{n:1,d:.84})+
+   paar([['#1c0f1e','M66 44C54 38 42 42 42 54C44 64 58 66 66 58Z'],['#1c0f1e','M75 58L69 68L75 70Z']],{a:2,i:.6})+
+   glutpaar('M50 50L60 54L52 58Z','#ff8a2a',3)+lot('M54 80V86M62 77V87M70 77V87M80 77V87M88 77V87M96 80V86',1.3)],
+  // Gleitet durch alle anderen hindurch
+  gespenst:[170,190,1.6,({teil,paar,lot,glutpaar})=>
+   paar([['#5fae86','M85 60L40 92C34 124 26 150 14 172C26 174 34 168 40 158C42 172 50 182 62 184C64 174 68 168 74 164C78 172 80 180 85 186Z'],['#8fd8ac','M85 70L54 96C50 124 46 142 40 158C48 156 56 150 60 140C64 154 70 162 74 164C78 160 82 156 85 156Z']],{lot:'M66 100C62 122 62 130 60 140'})+
+   paar([['#a9e8c0','M60 76C40 72 24 62 12 42L4 50L10 56L0 62L10 68L4 78L18 76C30 92 46 102 60 104Z']],{lot:'M18 60L10 56M22 68L10 68'})+
+   paar([['#c8f5d4','M85 8C52 8 40 34 42 62C44 82 56 98 85 104Z'],['#8fd8ac','M42 62C44 82 56 98 85 104L85 92C66 88 54 78 50 58Z']],{n:1,d:.86})+
+   paar([['#10332a','M80 48C68 38 54 42 54 56C56 70 74 72 80 60Z']],{a:2,i:.6})+'<path d="M85 74C76 74 73 82 76 92C79 99 91 99 94 92C97 82 94 74 85 74Z" fill="#10332a" stroke="'+B+'" stroke-width="2"/>'+
+   glutpaar('M63 53L72 57L64 61Z','#f4ffd0',3)],
+  // Läuft schneller als jeder andere, der nicht fliegt
+  werwolf:[230,200,1.9,({teil,paar,lot,glutpaar})=>
+   paar([['#5a3820','M104 142C80 136 62 146 60 166L68 180L58 194L102 194L104 180L112 166Z']],{lot:'M68 194l3-8M80 194l2-8M92 194v-8'})+
+   paar([['#7d5230','M115 74C88 68 66 78 62 100C66 126 84 148 104 160L115 162Z'],['#c39a68','M115 104L98 100L92 118L100 142L115 152Z']],{lot:'M98 112L115 120M100 126L115 134'})+
+   paar([['#8a5c36','M74 66C48 60 26 78 24 108L18 138L46 146L54 122L84 104L90 78Z'],['#5a3820','M18 136L6 168L16 162L20 178L30 164L42 174L46 144Z']],{lot:'M40 84L58 92M32 104L50 110M26 124L48 130'})+
+   paar([['#5a3820','M100 44L70 2L68 52L86 64Z'],['#d86a5a','M94 42L76 18L76 46Z']],{i:1})+
+   paar([['#a06c40','M115 30C92 28 78 42 78 60C80 76 92 84 104 86L115 88Z'],['#7d5230','M78 58L64 74L82 74L76 88L94 82Z']],{n:1,d:.84,lot:'M115 30L108 46L115 54'})+
+   paar([['#d8b384','M115 66C104 64 98 72 100 84L106 102L115 106Z'],['#1c0f10','M115 64L105 66L109 75L115 77Z']],{i:1})+
+   glutpaar('M88 54L104 61C101 68 91 66 88 54Z','#ffd83a',3)+'<path d="M103 88L127 88L122 100L108 100Z" fill="#2a070c" stroke="'+B+'" stroke-width="2"/><path d="M104 88l4 10 4-10zM118 88l4 10 4-10z" fill="#fff6dc"/>'],
+  // Eine leere Rüstung: langsam, kaum aufzuhalten
+  ritter:[200,250,2.1,({teil,paar,lot,glut,glutpaar})=>
+   paar([['#7c1a34','M100 84L58 76C44 120 40 176 24 222L44 212L56 232L74 214L100 220Z']],{d:.76,lot:'M68 96C60 140 56 180 44 212'})+
+   paar([['#464e66','M98 164L72 164L70 216L54 236L98 236L100 190Z'],['#d9a63c','M98 164L72 164L71 178L98 180Z']],{lot:'M70 206L98 208'})+
+   paar([['#5a6480','M100 86L66 90L60 122L72 168L100 172Z'],['#d9a63c','M100 128L66 124L70 142L100 148Z']],{lot:'M100 86V128M82 96L84 124'})+
+   paar([['#6b7694','M70 80C44 74 26 90 26 112L42 122L66 112L76 94Z'],['#464e66','M32 116L24 148L30 166L50 164L50 142L58 114Z'],['#d9a63c','M26 112L42 122L66 112L64 104L42 112L28 104Z']],{lot:'M26 148L50 148'})+
+   teil([['#aab4cc','M30 150L40 150L44 232L35 248L26 232Z'],['#d9a63c','M14 150L56 148L56 158L14 160Z'],['#7c1a34','M30 134L40 134L40 150L30 150Z']],{lot:'M35 162V238'})+
+   teil([['#c0284a','M100 26C92 4 108 -4 132 2C154 8 160 28 152 44C146 30 134 26 120 30Z']],{lot:'M108 20C122 12 138 16 148 30'})+
+   paar([['#6b7694','M100 22C74 22 64 40 66 62L70 88L88 98L100 98Z'],['#464e66','M66 62L70 88L88 98L100 98L100 84L80 78Z']],{n:1,d:.84})+
+   '<path d="M70 56L130 56L126 72L104 70L104 92L96 92L96 70L74 72Z" fill="#12101c" stroke="'+B+'" stroke-width="2.6"/>'+glutpaar('M77 60L94 62L92 68L79 68Z','#ff4a2a',3)+lot('M100 22V54',2.2,'#d9a63c')],
   daemon:[170,176,1.6,({teil,paar,lot,glut,glutpaar})=>
    teil([['#a01c26','M96 140C124 150 150 138 150 112C150 100 144 92 138 86L144 84C158 96 164 112 158 128C150 152 120 162 94 152Z'],['#ff6a2a','M130 92L134 66L156 82L144 86Z']])+
    paar([['#c22a30','M74 134C56 124 38 134 38 150L46 162L38 170L66 170L68 160L62 152L78 148Z']],{lot:'M46 170l2-6M55 170l1-6'})+
@@ -97,10 +132,16 @@
    glutpaar('M192 95L207 101C204 109 195 107 192 95Z','#ff5a2a',2.2)+lot('M194 104L190 124M226 104L230 124',1,'#ff5a2a')+lot('M203 118Q210 115 217 118',.9)+
    paar([['#e0a83a','M210 76L196 80L186 58L200 66L210 44Z']],{a:3,d:.8})+'</g>';}]
   };
+  // Umgefärbte Gestalten (vom Nutzer): dieselbe Zeichnung mit anderem Glas, im Spiel eine eigene, viel stärkere Art
+  const um=(n,f)=>{const m=c=>f[c]||c,t=l=>l.map(([c,d])=>[m(c),d]);return [W[n][0],W[n][1],W[n][2],z=>W[n][3]({...z,teil:(l,o)=>z.teil(t(l),o),paar:(l,o)=>z.paar(t(l),o),lot:(d,b,c)=>z.lot(d,b,c&&m(c)),glut:(d,c,k)=>z.glut(d,m(c),k),glutpaar:(d,c,k)=>z.glutpaar(d,m(c),k)})];};
+  W.aschdaemon=um('daemon',{'#a01c26':'#2c2836','#ff6a2a':'#ffb52e','#c22a30':'#38333f','#e0383a':'#4d4756','#ff7a4a':'#ff8a1e','#ef4640':'#5d5668','#f0e2b8':'#ffc63a','#ffe24a':'#ffdf5a'});
+  W.blutfledermaus=um('fledermaus',{'#7a3bd0':'#a81e2c','#a44cf0':'#e8343c','#8a3fe0':'#c6282f','#6a2fb8':'#84141f','#4a2a78':'#3a1016','#5f3a94':'#5a1620','#ff5f8a':'#ffb13a','#6b43a6':'#74202a','#ff3b3b':'#ffe24a'});
+  W.lavagargoyle=um('gargoyle',{'#4a596d':'#1f1822','#5d6d82':'#2e2430','#505f72':'#251c28','#5a697d':'#2a202c','#768697':'#453647','#8795a4':'#4f3e50','#404e62':'#191319','#6f7e91':'#3b2d3d','#909daa':'#5a475a','#5ff0ff':'#ff8a1e'});
+  W.fuerst=um('vampir',{'#2b2f52':'#6e6a80','#c81e3c':'#e8e2ee','#23263f':'#3a1a4a','#3a3f6b':'#5c2a78','#7d1430':'#c99a2e','#4a1226':'#8a6a1e','#ff2f4a':'#b04cff','#ff2336':'#b04cff'});
   const defs=()=>'<defs><radialGradient id="g" cx=".34" cy=".2" r="1"><stop offset="0" stop-color="#fff" stop-opacity=".36"/><stop offset=".42" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#05030c" stop-opacity=".42"/></radialGradient></defs>';
   const inhalt=n=>defs()+W[n][3](werk(W[n][2],n==='engel'?420:W[n][0]));
   // Höhe im Spiel, die Breite ergibt sich
-  const HOEHE={sarg:104,daemon:52,fledermaus:36,gargoyle:70,succubus:72,vampir:72,engel:190};
+  const HOEHE={sarg:104,daemon:52,fledermaus:36,gargoyle:70,succubus:72,vampir:72,engel:190,skelett:54,gespenst:56,werwolf:62,ritter:84,aschdaemon:58,blutfledermaus:48,lavagargoyle:78,fuerst:80};
   G.Daemonen = {};
   for (const n in HOEHE) {
     const m = HOEHE[n] / W[n][1];

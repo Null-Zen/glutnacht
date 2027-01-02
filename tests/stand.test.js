@@ -188,3 +188,10 @@ test('Evolutionen in der Hand überstehen das Speichern. Ältere Nächte gehen o
 test('Eine Truhe, in der alles liegt, übersteht das Speichern', () => {
   const s = allesOffen(4), S = N.neu(s, 1, 'feuerball'); s.optionen.linsenwahl = true; S.truhen = 1; N.truheLegenKarten(s); const r = Stand.lesen(Stand.schreiben(s), 1); assert.equal(r.stand.optionen.linsenwahl, true); assert.deepEqual(r.stand.nacht.wahl, S.wahl); r.stand.optionen.linsenwahl = false; assert.ok(N.freieTruhe(r.stand.nacht)); assert.ok(N.waehlen(r.stand, 0)); assert.equal(r.stand.nacht.phase, 'lauf');
 });
+test('Wolken, die noch ausstehen oder gerade vorbeiziehen, überstehen das Speichern. Unsinn darin verwirft nur die Nacht', () => {
+  const s = Stand.neu(4), S = N.neu(s, 1, 'feuerball'); N.ziehen(S, 'gespenst', 6); S.regie.schwarm = { nr: 1, rest: 3, warte: 40 }; const r = Stand.lesen(Stand.schreiben(s), 1);
+  assert.equal(r.meldung, ''); assert.equal(r.stand.version, Stand.VERSION); assert.deepEqual(r.stand.nacht.regie.schwarm, S.regie.schwarm); assert.deepEqual(r.stand.nacht.gegner.map(e => e.zug), S.gegner.map(e => e.zug)); N.schritt(r.stand, { x: 0, y: 0 });
+  for (const kaputt of [S => { S.gegner[0].zug = 'links'; }, S => { S.regie.schwarm.nr = 7; }, S => { S.regie.schwarm.rest = 1e9; }, S => { S.regie.schwarm = 5; }]) { const o = JSON.parse(Stand.schreiben(s)); kaputt(o.nacht); const k = Stand.lesen(JSON.stringify(o), 1); assert.equal(k.stand.nacht, null); assert.ok(k.stand.profil); }
+  // Eine Nacht aus der Fassung davor (Version 44) geht weiter
+  const alt = JSON.parse(Stand.schreiben(s)); alt.version = 44; delete alt.nacht.regie.schwarm; alt.nacht.gegner = []; const q = Stand.lesen(JSON.stringify(alt), 1).stand; assert.ok(q.nacht); for (let i = 0; i < 60; i++) N.schritt(q, { x: 0, y: 0 });
+});

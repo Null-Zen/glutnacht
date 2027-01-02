@@ -279,8 +279,8 @@ test('Sieg gibt den nächsten Grad frei; das Gold bleibt auch bei einer Niederla
 });
 
 test('Grad und Fluch: Gegner zäher, stärker, schneller, und dafür mehr Gold', () => {
-  const einer = mehr => { const s = stille(4, '', mehr), S = s.nacht; S.zufall = 9; const e = N.gegnerNeu(S, 'gargoyle', 300, 0); S.funde = [{ art: 'gold', x: 0, y: 0, ax: 0, ay: 0, zu: 0, n: 100 }]; N.schritt(s, still); return [e.voll, e.s, e.v, S.gold]; }, a = einer(), fluch = einer({ talente: { fluch: 2 } }), grad = einer({ grad: 2, freierGrad: 2 });
-  [1.1, 1.1, 1.1, 1.4].forEach((f, i) => assert.ok(Math.abs(fluch[i] / a[i] - f) < 1e-9, 'Fluch ' + i)); const g = H.GRADE[2], g0 = H.GRADE[0]; [g.leben / g0.leben, g.schaden / g0.schaden, 1, g.lohn / g0.lohn].forEach((f, i) => assert.ok(Math.abs(grad[i] / a[i] - f) < 1e-9, 'Grad ' + i));
+  const einer = mehr => { const s = stille(4, '', mehr), S = s.nacht; S.zufall = 9; const e = N.gegnerNeu(S, 'gargoyle', 300, 0); S.funde = [{ art: 'gold', x: 0, y: 0, ax: 0, ay: 0, zu: 0, n: 100 }]; N.schritt(s, still); return [e.voll, e.s, e.v, S.gold]; }, a = einer(), fluch = einer({ talente: { fluch: 2 } }), grad = einer({ grad: 2, freierGrad: 2 }), zwei = einer({ grad: 1, freierGrad: 1 });
+  [1.1, 1.1, 1.1, 1.4].forEach((f, i) => assert.ok(Math.abs(fluch[i] / a[i] - f) < 1e-9, 'Fluch ' + i)); const g = H.GRADE[2], g0 = H.GRADE[1]; [g.leben / g0.leben, g.schaden / g0.schaden, 1, g.lohn / g0.lohn].forEach((f, i) => assert.ok(Math.abs(grad[i] / zwei[i] - f) < 1e-9, 'Grad ' + i));   // Level 1 hat eigene, feste Werte
 });
 
 test('Volles Tempo vom ersten Schritt an, gleich wie weit der Finger zieht', () => {
@@ -318,7 +318,7 @@ test('Vampire springen nur als Anführer. Die anderen laufen heran und zerfallen
 test('Die Nacht zählt mit, welcher Gegner wie viel Schaden gemacht hat und wer zuletzt traf', () => {
   const s = umringt(1), S = s.nacht, weiter = () => { S.schon = 0; S.gegner[0].hieb = 0; S.gegner[0].x = S.x + 5; S.gegner[0].y = S.y; const vor = S.leben; N.schritt(s, still); return vor - S.leben; };
   let summe = weiter(); summe += weiter(); assert.deepEqual(Object.keys(S.erlitten), ['daemon::nah']); assert.equal(S.erlitten['daemon::nah'].n, 2);
-  Object.assign(S.gegner[0], { art: 'vampir', elite: 'flink', tt: 0, z: 2, w: 0 }); summe += weiter(); assert.equal(S.letzter, 'vampir:anfuehrer:wucht');
+  Object.assign(S.gegner[0], { art: 'vampir', elite: 'flink', tt: 0, z: 2, w: 0, t: 0 }); summe += weiter(); assert.equal(S.letzter, 'vampir:anfuehrer:wucht');
   Object.assign(S.gegner[0], { art: 'gargoyle', z: 0, elite: 'flink', tt: 0 }); summe += weiter(); S.gegner[0].waechter = true; summe += weiter();
   S.gegner = []; S.schon = 0; S.feind.push({ x: S.x, y: S.y, ax: 0, ay: 0, vx: 0, vy: 0, s: 50, rest: 1, von: 'succubus::dorn' }); const vor = S.leben; N.schritt(s, still); summe += vor - S.leben;
   assert.deepEqual(Object.keys(S.erlitten), ['daemon::nah', 'vampir:anfuehrer:wucht', 'gargoyle:anfuehrer:nah', 'gargoyle:waechter:nah', 'succubus::dorn']); assert.equal(S.letzter, 'succubus::dorn');
@@ -476,7 +476,7 @@ test('Auswertung: Nächte aus der Zeit mit zwei Linsen bleiben lesbar', () => {
 test('Protokoll: liest nur mit, stimmt mit der Nacht überein und kommt beim Auswerten unverändert an', () => {
   const spielen = mit => {
     const s = Stand.neu(11); s.profil.talente = { schaden: 2, regen: 1 }; N.neu(s, 77, 'feuerball'); s.nacht.raenge.feuerball = 6; N.werteNeu(s); const P = mit && G.Protokoll.neu(s, 'abc', 'v1'), S = s.nacht;
-    for (let i = 0; i < 30 * 60 * 20 && S.phase !== 'ende'; i++) {
+    for (let i = 0; i < 30 * 60 * 30 && S.phase !== 'ende'; i++) {
       if (S.phase === 'karten') { if (S.mischen && i % 3 === 0) { const { wahl, aus } = S, glut = N.gluehende(S); N.mischen(s); if (P) G.Protokoll.karte(P, s, aus, wahl, -1, glut); } const { wahl, aus } = S, glut = N.gluehende(S), n = i % wahl.length; assert.ok(N.waehlen(s, n)); if (P) G.Protokoll.karte(P, s, aus, wahl, n, glut); continue; }
       const ev = N.schritt(s, Object.assign({ zuenden: S.hand[0] }, G.KI.spieler.bewegung(S))); if (P) G.Protokoll.schritt(P, s, ev);
     }
@@ -502,6 +502,38 @@ test('Die erste Minute ist ruhig, danach wird es stetig voller und die Gegner st
   for (let i = 1; i < D.length; i++) assert.ok(D[i][0] > D[i - 1][0]); const voll = p => Math.max(...D.filter(z => z[0] >= PHASEN[p].ab && z[0] < G.Regie.phasenende(p)).map(z => z[1]));
   for (let p = 1; p < PHASEN.length; p++) { assert.ok(N.verlauf(PHASEN[p].ab).hoechst < voll(p - 1), 'Phase ' + p); assert.ok(voll(p) > voll(p - 1), 'Phase ' + p); }
 });
+// Vom Nutzer, 02.01.2027: Gewöhnliche Gegner sind in Level 1 immer gleich stark. Schwerer wird es durch stärkere Arten
+test('Level 1: Jede gewöhnliche Art hat die ganze Nacht dasselbe Leben, denselben Schaden und dasselbe Tempo, ohne Streuung', () => {
+  const R = G.Regie, s = nacht(5), S = s.nacht, da = {}; for (const a in N.ARTEN) for (const m of [1, 7.5, 13, 19.9]) assert.deepEqual(N.staerke(S, a, m), N.staerke(S, a, 0), a);
+  for (let i = 0; i < 30 * 60 * 20 - 5; i++) {
+    S.leben = S.W.leben; S.erf = 0; S.zeit % 300 === 0 && (S.gegner = S.gegner.filter(e => e.elite)); for (const id in S.raenge) S.takt[id] = 1e4; if (S.phase === 'karten') { N.waehlen(s, 0); continue; } N.schritt(s, { x: Math.cos(i / 200), y: Math.sin(i / 200) });
+    for (const e of S.gegner) if (!e.elite && e.ring === undefined && e.zug === undefined && e.art !== 'sarg') (da[e.art] = da[e.art] || new Set()).add([e.voll, e.s, e.v].join());
+  }
+  assert.deepEqual(Object.keys(da).sort(), Object.keys(N.ARTEN).filter(a => a !== 'engel' && a !== 'sarg').sort(), 'alle Arten kommen vor'); for (const a in da) assert.equal(da[a].size, 1, a + ': ' + [...da[a]].join(' | '));
+  // Die Arten unterscheiden sich im Tempo, aber keine holt die Zauberin ein. Umgefärbte sind größer und viel stärker als ihr Vorbild
+  const w = a => N.staerke(S, a, 0); assert.ok(new Set(Object.keys(da).map(a => w(a).v)).size >= 8); for (const a in da) assert.ok(w(a).v < N.LAUF * 0.85, a);
+  for (const [neu, alt] of [['aschdaemon', 'daemon'], ['blutfledermaus', 'fledermaus'], ['lavagargoyle', 'gargoyle'], ['fuerst', 'vampir']]) { assert.ok(w(neu).leben >= 2 * w(alt).leben && w(neu).s > w(alt).s && w(neu).v >= w(alt).v, neu); assert.ok(N.ARTEN[neu].r > N.ARTEN[alt].r, neu); }
+  // Kein Anführer vor Minute 10 tötet mit einem Treffer, auch nicht im Sprung
+  for (const k of R.JE_STUFE.kommt.filter(k => k.ab < 10)) for (const a of k.wer) assert.ok(w(a).s * N.ANFUEHRER.schaden * (N.ARTEN[a].wucht || 1) < 100, a);
+  // In den anderen Leveln bleibt es, wie es war
+  const z = nacht(5, '', { grad: 1, freierGrad: 1 }).nacht; assert.ok(N.staerke(z, 'daemon', 15).leben > 20 * N.staerke(z, 'daemon', 1).leben); assert.ok(!N.festes(z) && N.festes(S));
+});
+test('Level 1: Anführer, Wächter, Endgegner, Sarg und Einkreisung richten ihr Leben nach der Stufe, in der sie erscheinen, ihr Schaden bleibt fest', () => {
+  const R = G.Regie, wer = { anfuehrer: S => N.gegnerNeu(S, 'daemon', 90, 0, 'flink'), engel: S => N.gegnerNeu(S, 'engel', 90, 0), sarg: S => { N.sargStellen(S, []); return S.gegner[S.gegner.length - 1]; } };
+  const messen = (fn, stufe) => { const s = stille(3), S = s.nacht; S.stufe = stufe; const e = fn(S); return [e.voll, e.leben, e.s]; };
+  for (const k in wer) { const [a, , s1] = messen(wer[k], 5), [b, l, s2] = messen(wer[k], 20); assert.ok(Math.abs(b / a - 4) < 1e-9, k); assert.equal(l, b, k); assert.equal(s1, s2, k); }
+  const kreis = stufe => { const s = stille(3), S = s.nacht; S.stufe = stufe; S.zeit = 18.5 * 1800; S.regie.i = N.REGIE[0].findIndex(r => r[1] === 'kreis'); N.schritt(s, still); return S.gegner.filter(e => e.ring !== undefined)[0]; }; assert.ok(Math.abs(kreis(30).voll / kreis(10).voll - 3) < 1e-9); assert.equal(kreis(30).s, kreis(10).s);
+  // Steigt sie danach auf, ändert sich an ihnen nichts mehr
+  const s = stille(3), S = s.nacht; S.stufe = 10; const e = N.gegnerNeu(S, 'gargoyle', 200, 0, 'flink'), voll = e.voll; S.stufe = 20; N.schritt(s, still); assert.equal(e.voll, voll);
+});
+test('Level 1: Wellen wechseln zwischen ruhig und Flut, und stärkere Arten kommen nach und nach', () => {
+  const W = G.Regie.WELLEN[0], erst = {}; W.forEach((w, i) => { assert.equal(w.ab, i, 'jede Minute eine'); assert.ok(w.voll <= N.MENGE); for (const a in w.aus) { assert.ok(N.ARTEN[a], a); if (!(a in erst)) erst[a] = i; } });
+  for (const i of [5, 9, 14]) assert.ok(W[i].voll < W[i - 1].voll / 3, 'nach Minute ' + i + ' ist erst einmal Ruhe'); for (const i of [11, 17]) assert.ok(W[i].voll >= 300 && W[i].front, 'Flut in Minute ' + i);
+  const folge = ['skelett', 'gargoyle', 'succubus', 'aschdaemon', 'werwolf', 'vampir', 'lavagargoyle', 'ritter', 'fuerst'].map(a => erst[a]); assert.deepEqual(folge, folge.slice().sort((a, b) => a - b));
+  // Eine Wolke zieht geradeaus vorbei, folgt der Zauberin nicht und verschwindet
+  const s = stille(3), S = s.nacht; N.ziehen(S, 'fledermaus', 30); assert.equal(S.gegner.length, 30); const w = S.gegner[0].zug, vor = S.gegner.map(e => [e.x, e.y]); S.leben = S.W.leben = 1e6; S.x += 250; for (let i = 0; i < 30; i++) N.schritt(s, still);
+  S.gegner.slice(0, 5).forEach((e, i) => assert.ok(Math.abs(Math.atan2(e.y - vor[i][1], e.x - vor[i][0]) - w) < 0.2, 'gerade')); for (let i = 0; i < 300; i++) N.schritt(s, still); assert.equal(S.gegner.length, 0);
+});
 test('Weihrauch verlängert den Segen der Schreine um 3 Sekunden je Rang, Glückskind lässt Gegner öfter Gold verlieren', () => {
   for (let r = 0; r <= 3; r++) { const s = stille(6), S = s.nacht; s.profil.talente.weihrauch = r; N.werteNeu(s); S.orte.push({ art: 'schrein', x: S.x, y: S.y, segen: 'eile' }); N.schritt(s, { x: 0, y: 0 }); assert.ok(Math.abs(S.segen.eile - 25 - 3 * r) < 0.05, r + ': ' + S.segen.eile); }
   const gold = r => { const s = stille(6), S = s.nacht; s.profil.talente.glueck = r; N.werteNeu(s); S.besiegt = 1e3; for (let i = 0; i < 40000; i++) G.Funde.hinterlassen(S, { x: 0, y: 0, art: 'daemon' }, []); return S.funde.filter(f => f.art === 'gold').length; };
@@ -511,6 +543,6 @@ test('Weihrauch verlängert den Segen der Schreine um 3 Sekunden je Rang, Glück
 test('Von den Succubi fliegen nie mehr als zwei Dornen zugleich, auch wenn alle im selben Moment werfen könnten', () => {
   const s = stille(6), S = s.nacht; setzen(s, { leben: 1e6 }); let meiste = 0, geworfen = 0;
   for (let i = 0; i < 4; i++) Object.assign(N.gegnerNeu(S, 'succubus', S.x + 230 * Math.cos(i * Math.PI / 2), S.y + 230 * Math.sin(i * Math.PI / 2)), { t: 9, leben: 1e6 });
-  for (let i = 0; i < 30 * 40; i++) { const vor = S.feind.length; N.schritt(s, still); meiste = Math.max(meiste, S.feind.length); geworfen += Math.max(0, S.feind.length - vor); }
+  for (let i = 0; i < 30 * 40; i++) { S.leben = S.W.leben; const vor = S.feind.length; N.schritt(s, still); meiste = Math.max(meiste, S.feind.length); geworfen += Math.max(0, S.feind.length - vor); }
   assert.equal(meiste, S.W.gegner.succubus.dornen); assert.ok(geworfen >= 8, geworfen + ' Würfe');
 });

@@ -155,11 +155,11 @@ Level 2 und 3 entstanden am 01.01.2027 als eigenes Spiel „Glutnacht 2“ und s
 - **Nachglühen (vom Nutzer, 31.12.2026, neu gefasst am 01.01.2027)** (`glueht` in `src/regeln/karten.js`): Liegt beim Aufstieg eine Karte da, die einen Zauber auf Stufe 8 hebt, glühen die anderen Zauber bis Stufe 5 und bringen sofort zwei Stufen. Die Wahl lautet: jetzt eine Evolution oder zwei Stufen für einen anderen.
   - Dann liegen alle wachen Zauber da, die noch steigen können, und ein schlafender, wenn ein Platz frei ist, damit nicht der Zufall entscheidet. Ab Stufe 6 glüht keiner (vom Nutzer, 01.01.2027): Von dort spränge er selbst auf Stufe 8 und wäre neben einem auf Stufe 7 immer die bessere Karte. Gaben glühen auch nicht. Mit der Wahl ist es vorbei, gespeichert wird dafür nichts.
   - **Wozu:** Bei uns führt jede Karte zu einer Evolution. Das Nachglühen soll kommen, wenn es wichtig wird (vom Nutzer). Bis Fassung 159 glühte eine liegen gelassene Karte bis zum nächsten Mal nach, das war oft und selten eine Entscheidung.
-  - Der Wächter wird dafür nicht eigens stärker: Er wächst ohnehin mit der Zeit, wer wartet, zahlt also schon. Nimmt der Nutzer laut Berichten immer die zwei Stufen, wieder ansprechen.
+  - Der Wächter wird dafür nicht eigens stärker: Er wächst ohnehin, in Level 1 mit der Stufe der Zauberin, sonst mit der Zeit, wer wartet, zahlt also schon. Nimmt der Nutzer laut Berichten immer die zwei Stufen, wieder ansprechen.
   - Die Karte trägt einen weichen warmen Schein ohne harte Kante und sagt „Glüht: zwei Stufen auf einmal“. Der Nachtbericht zählt mit, wie oft geglüht und was genommen wurde.
 - **Eine Nacht** dauert in jedem Level 20 Minuten (vom Nutzer), dann kommt der Endgegner (`src/regeln/regie.js`). Der ganze Plan mit seinen Gründen steht in `PROGRESSION.md`.
-  - Fünf deutlich verschiedene Phasen (`PHASEN`) ab Minute 0, 2, 5, 9 und 14: Stille, Jagd, Gedränge, Dornen, letzte Stunde. Jede bringt genau eine neue Gegnerart und dauert länger als die vorige.
-    Mit jeder Phase wird es kurz leerer, dann voller als zuvor (`DICHTE`). Eine Glocke und anderes Licht zeigen den Wechsel, kein Text, keine Pause.
+  - Fünf deutlich verschiedene Phasen (`PHASEN`) ab Minute 0, 2, 5, 9 und 14: Stille, Jagd, Gedränge, Dornen, letzte Stunde. Jede bringt neue Gegner und dauert länger als die vorige.
+    In Level 2 und 3 ist es genau eine neue Art, und mit jeder Phase wird es kurz leerer, dann voller als zuvor (`DICHTE`). Level 1 hat Wellen, siehe „Gegner und Wellen in Level 1“. Eine Glocke und anderes Licht zeigen den Wechsel, kein Text, keine Pause.
   - Die erste Minute ist ruhig (vom Nutzer): Höchstens 8 Gegner zu Beginn, damit Zeit bleibt, sich hinzustellen und Glut zu sammeln.
   - Der Takt (`REGIE`, je Level eine Liste): In Level 1 kommen Anführer mit Truhe in Minute 2, 7, 11,5 und 15,5. Zerbrochene Fenster haben keine festen Zeiten (vom Nutzer, 30.12.2026).
   - Ein Fenster leuchtet auf, sobald ein Zauber Stufe 8 hat (`fensterWachen`), immer nur eines, in der Farbe des Zaubers. Kommt sie näher, erwacht dort ein Wächter, jeder stärker als der letzte. Er
@@ -168,7 +168,7 @@ Level 2 und 3 entstanden am 01.01.2027 als eigenes Spiel „Glutnacht 2“ und s
     Keine festen Obergrenzen für seine Zähigkeit (vom Nutzer, 31.12.2026): Das wäre zu leicht und nähme dem Spiel eine faire Wand.
     Ist er besiegt, setzt sich das Fenster zusammen, und man wählt: beide Evolutionen eines reifen Zaubers, dazu eine eines zweiten. Ist danach noch einer reif, leuchtet gleich das nächste auf. Fenster verfallen nie, sie rücken nach.
   - Ein Ereignis je Phase ab der zweiten (vom Nutzer): in Minute 3,5 der Schwarm, in Minute 8 in Level 1 der glühende Anführer, in Level 2 der Sarg und in Level 3 ein ausgelostes, in Minute 12,5 wird unter Schwarm, Einkreisung und Sarg ausgelost, in Minute 18,5 die Einkreisung. Jedes verlangt etwas anderes:
-    - Schwarm: ausweichen.
+    - Schwarm: ausweichen. In Level 1 sind es mehrere dichte Wolken (`ZUG`), die geradeaus durchs Bild ziehen.
     - Einkreisung: ausbrechen. Ein dichter Kreis aus Gargoyles zieht sich langsam zu. Sie lassen sich als einzige Gegner nicht beiseiteschieben. Ist die Zauberin draußen oder der Kreis eng, löst er sich auf.
     - Sarg: hinlaufen. Fledermäuse strömen heraus, bis man ihn zerbricht. Darin liegt viel Glut. Er verschwindet nach 45 Sekunden von selbst.
     - Glühender Anführer (`GLUEHEND`, vom Nutzer, 01.01.2027): kämpfen oder fliehen. Die Ansage nennt beides und was es bringt: „Besieg ihn für zwei Stufen oder häng ihn ab!“ Er ist so zäh wie jeder Anführer, aber weder flink noch eisig noch dornig, damit man ihm davonlaufen kann. War er im Bild und ist ganz daraus verschwunden, ist man ihm sofort entkommen (vom Nutzer). Eine Frist hat er nicht (vom Nutzer, 01.01.2027): Er jagt sie, bis er fällt oder sie ihn abhängt. Bis Fassung 164 erlosch er nach 45 Sekunden, das sah aus wie ein Sieg ohne Lohn.
@@ -300,7 +300,19 @@ Level 2 und 3 entstanden am 01.01.2027 als eigenes Spiel „Glutnacht 2“ und s
   Dicke Haut (`ruestung`) nimmt jedem Treffer einen festen Betrag, mindestens 1 kommt durch. Dornen hat sie nicht mehr (vom Nutzer). Werden Fähigkeiten mit Dornenschaden gebaut, den Nutzer an die Idee dazu erinnern, vorher nicht (`PROGRESSION.md`, „Zurückgestellt: Dornenschaden“).
   Weihrauch verlängert den Segen der Schreine um 3 Sekunden je Rang. Glückskind lässt Gegner auch öfter Gold verlieren, bringt aber deutlich weniger als die Goldene Hand (vom Nutzer).
 - **Gold kauft die Grundlage, nie das Beste (vom Nutzer).**
-- **Schwierigkeit:** Leben und Schaden der Gegner steigen mit der Zeit. Die Kleinen im Schwarm schlagen mild zu, hart trifft,
+- **Gegner und Wellen in Level 1 (vom Nutzer, 02.01.2027, Lehren aus Vampire Survivors, Mad Forest).** Vorher wuchsen alle mit der Uhr mit, ab Minute 14 fiel kein Gegner mehr beim ersten Treffer, und man fühlte sich nie stark. Die Gründe und Messungen stehen in `PROGRESSION.md`.
+  - **Gewöhnliche Gegner wachsen nie mit.** Jede Art hat festes Leben, festen Schaden und festes Tempo, in Minute 1 wie in Minute 19, ohne Streuung (`FEST` und `ARTEN` in `src/regeln/regie.js`). Im Tempo unterscheiden sich die Arten, innerhalb einer Art ist es gleich.
+  - **Schwerer wird es durch stärkere Arten und durch Masse.** Ist ein Abschnitt zu leicht oder zu schwer, zuerst Menge und Mischung ändern (`WELLEN`), dann eine Art austauschen oder eine neue bauen, zuletzt ihren festen Wert ändern. Nie einen Faktor über die Zeit einführen.
+  - **Umfärben ist erlaubt,** macht aber eine eigene Art: andere Farben, etwas größer, mindestens doppelt so viel Leben wie das Vorbild.
+  - **Ausgenommen sind nur Anführer, Wächter, Endgegner, Sarg und Einkreisung:** Ihr Leben ist ein fester Wert mal Stufe der Zauberin in dem Augenblick, in dem sie erscheinen (`JE_STUFE`). Ihr Schaden bleibt fest.
+  - **Mühe und Macht wechseln sich ab.** Jede Minute hat ihre eigene Welle. Auf eine ruhige mit wenigen Zähen folgt eine Flut von Schwachen, die reihenweise fallen. Gleichmäßiger Druck fühlt sich nach nichts an.
+  - **Neues zuerst in Ruhe.** Eine zähe Art kommt zum ersten Mal, wenn wenig los ist, oder einzeln als Anführer. Erst danach kommt sie in Mengen.
+  - **Schwache kommen wieder.** Was in Minute 4 noch Mühe machte, kommt später zu Hunderten und fällt beim ersten Treffer. Daran merkt man, wie stark man geworden ist.
+  - **Gewöhnliche laufen einfach auf die Zauberin zu** und schieben sich zu einer Masse mit klarem Rand zusammen. Keine Taktik, kein Ausweichen. Eine Art hat höchstens eine Eigenheit: flattern, rennen, durch andere hindurchgleiten.
+  - **Eine Flut kommt geschlossen von einer oder zwei benachbarten Seiten** und bleibt dort 15 Sekunden (`FRONT`). Die anderen Seiten bleiben offen, damit man entscheiden kann, wohin man läuft. Nur ein Rest tröpfelt von überall.
+  - **Eine Wolke zieht geradeaus durchs Bild** (`ZUG`), gut doppelt so schnell wie die Zauberin, und folgt ihr nicht. Sie kommt der Länge nach, abwechselnd von oben und unten, damit man sie auf dem Handy rechtzeitig sieht.
+  - Level 2 und 3 wachsen noch mit der Zeit (`VERLAUF`). Ob sie das auch bekommen, entscheidet der Nutzer.
+- **Schwierigkeit:** In Level 2 und 3 steigen Leben und Schaden der Gegner mit der Zeit, in Level 1 kommen stärkere Arten. Die Kleinen im Schwarm schlagen mild zu, hart trifft,
   wen man kommen sieht. Springen und stürmen mit roter Warnung dürfen nur Anführer, Wächter und der Endgegner, gewöhnliche Gegner
   drängen einfach heran. Die Warnung vor einem Sprung liegt sofort fest und dreht sich nicht mit, danach bleiben 0,7 Sekunden zum Ausweichen (vom Nutzer, 30.12.2026). Geschosse der Gegner bleiben die Ausnahme. Nach einem Treffer schützt eine kurze Schonfrist.
 - **Ausrüstung** gibt es nicht und ist nicht mehr geplant. Was Gegner fallen lassen, wirkt sofort und nur in dieser Nacht.

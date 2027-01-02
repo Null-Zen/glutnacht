@@ -40,13 +40,13 @@
   function auseinander(S, n) {
     for (let i = S.zeit & 1; i < n; i += 2) {
       const e = S.gegner[i];
-      if (e.leben <= 0 || fest(e)) continue;
+      if (e.leben <= 0 || fest(e) || e.art === 'gespenst') continue;
       const cx = zx[i], cy = zy[i];
       for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
         for (let j = kopf[fach(cx + a, cy + b)]; j >= 0; j = weiter[j]) {
           if (j === i || zx[j] !== cx + a || zy[j] !== cy + b) continue;
           const o = S.gegner[j], dx = e.x - o.x, dy = e.y - o.y, R = (e.r + o.r) * 0.86, q = dx * dx + dy * dy;
-          if (q >= R * R || o.leben <= 0) continue;
+          if (q >= R * R || o.leben <= 0 || o.art === 'gespenst') continue;
           const d = Math.sqrt(q) || 0.01, s = (R - d) * (o.r > e.r ? 0.45 : 0.28);
           e.x += dx / d * s; e.y += (dy || 0.01) / d * s;
         }
@@ -55,6 +55,7 @@
   }
   // Der Endgegner und der Sarg lassen sich nicht verschieben, heranziehen oder anlocken
   const fest = e => e.art === 'engel' || e.art === 'sarg';
+  const schwer = e => e.art === 'gargoyle' || e.art === 'lavagargoyle' || e.art === 'ritter';   // lässt sich nur wenig stoßen
   const sichtbar = (S, e) => Math.abs(e.x - S.x) < SICHT_X && Math.abs(e.y - S.y) < SICHT_Y;
   // Alle lebenden Gegner im Bild, auf Wunsch nur bis zu einem Abstand
   const zuSehen = (S, weite) => S.gegner.filter(e => e.leben > 0 && sichtbar(S, e) && (!weite || laenge(e.x - S.x, e.y - S.y) < weite));
@@ -96,7 +97,7 @@
   // Stößt einen Gegner sanft weg, weg von (x, y). Wer schwer ist, bewegt sich kaum
   function stossen(e, x, y, weite) {
     if (fest(e)) return;
-    const dx = e.x - x, dy = e.y - y, d = laenge(dx, dy) || 1, k = weite * (e.elite ? 0.25 : e.art === 'gargoyle' ? 0.6 : 1);
+    const dx = e.x - x, dy = e.y - y, d = laenge(dx, dy) || 1, k = weite * (e.elite ? 0.25 : schwer(e) ? 0.6 : 1);
     e.sx = dx / d * k; e.sy = dy / d * k;
   }
 
@@ -149,5 +150,5 @@
     for (const g of l) { g.brand += e.brand / l.length; g.brandvon = e.brandvon; }
   }
 
-  G.Feld = { DT, laenge, BREITE, SICHT_X, SICHT_Y, VOLLTREFFER, WEIHE, LANGSAM, rastern, imKreis, auseinander, fest, sichtbar, zuSehen, naechste, nachbarn, gedraenge, bremsen, erstarren, stossen, treffen, schaden, brennen, ueberspringen };
+  G.Feld = { DT, laenge, BREITE, SICHT_X, SICHT_Y, VOLLTREFFER, WEIHE, LANGSAM, rastern, imKreis, auseinander, fest, schwer, sichtbar, zuSehen, naechste, nachbarn, gedraenge, bremsen, erstarren, stossen, treffen, schaden, brennen, ueberspringen };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

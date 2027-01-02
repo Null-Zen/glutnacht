@@ -101,8 +101,8 @@ test('Fünf Phasen: Jede bringt genau eine neue Art und dauert länger als die v
   const kannte = new Set(); let lang = 0;
   for (const [p, P] of R.PHASEN.entries()) { const neu = Object.keys(P.mischung).filter(a => !kannte.has(a)); assert.equal(neu.length, 1, 'Phase ' + (p + 1)); neu.forEach(a => kannte.add(a)); const d = R.phasenende(p) - P.ab; assert.ok(d > lang); lang = d; }
   assert.equal(R.phasenende(4), 20);
-  // Im Feld ist nur, was zur Phase gehört. Anführer dürfen von jeder Art sein, der Sarg zählt nicht
-  for (const [von, erlaubt] of [[1, ['daemon']], [3, ['daemon', 'fledermaus']], [7.5, ['daemon', 'fledermaus', 'gargoyle']]]) { const s = allesOffen(5); N.neu(s, 2); s.nacht.regie.schrein = 1e9; const da = new Set(); lauf(s, von, von + 0.4, S => { S.gegner.forEach(e => { if (!e.elite && e.art !== 'sarg') da.add(e.art); }); }); assert.deepEqual([...da].sort(), erlaubt); }
+  // In Level 2 und 3 ist im Feld nur, was zur Phase gehört. Anführer dürfen von jeder Art sein, der Sarg zählt nicht. Level 1 hat eigene Wellen, siehe nacht.test.js
+  for (const [von, erlaubt] of [[1, ['daemon']], [3, ['daemon', 'fledermaus']], [7.5, ['daemon', 'fledermaus', 'gargoyle']]]) { const s = allesOffen(5); Object.assign(s.profil, { grad: 1, freierGrad: 1 }); N.neu(s, 2); s.nacht.regie.schrein = 1e9; const da = new Set(); lauf(s, von, von + 0.4, S => { S.gegner.forEach(e => { if (!e.elite && e.art !== 'sarg') da.add(e.art); }); }); assert.deepEqual([...da].sort(), erlaubt); }
 });
 
 test('Ereignisse: in jeder Phase ab der zweiten eines, in Minute 12,5 ausgelost. Alle drei kommen vor', () => {
@@ -120,7 +120,7 @@ test('Der glühende Anführer: Er kommt in Minute 8, ist langsamer als die Zaube
     S.gegner = [e]; Object.assign(S.regie, { naechste: 1e9, schrein: 1e9 }); for (let t = 0; t < 2700; t++) { S.leben = S.W.leben; N.schritt(s, still); assert.equal(S.lang, 0); }
     assert.ok(S.gegner.includes(e), 'nach anderthalb Minuten ist er noch da'); assert.deepEqual([S.phase, S.anfuehrer, S.orte.length], ['lauf', 0, 0]);
   }
-  assert.deepEqual([...arten].sort(), R.FUEHREN.slice().sort());
+  assert.deepEqual([...arten].sort(), R.kommt(8).wer.slice().sort());
 });
 
 test('Die Flucht vor ihm zählt sofort, wenn er aus dem Bild verschwunden ist, aber erst, nachdem er darin war', () => {

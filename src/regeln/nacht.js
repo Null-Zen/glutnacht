@@ -97,7 +97,7 @@
         let f = 1;
         if (e.lang > 0) { e.lang -= DT; f = F.LANGSAM; }
         const zeit = bremst ? bremst(e) : 1, zu = lockt && !steht(e) ? lockt(e) : null; f *= zeit;   // im Rosenbusch vergeht für ihn weniger Zeit. zu: der Schatten, der ihn anlockt
-        const [vx, vy] = steht(e) ? einreihen(e, S.regie.ring) : zu ? herbei(e, zu) : G.KI.gegner[e.art](S, e, DT * zeit, mittel);
+        const [vx, vy] = steht(e) ? einreihen(e, S.regie.ring) : zu ? herbei(e, zu) : e.zug !== undefined ? [Math.cos(e.zug) * e.v, Math.sin(e.zug) * e.v] : G.KI.gegner[e.art](S, e, DT * zeit, mittel);
         e.x += vx * f * DT; e.y += vy * f * DT;
         // Dornige Anführer werfen nach sichtbarem Ausholen drei Dornen im Fächer auf die Zauberin. Fliegt schon genug, warten sie
         if (e.elite === 'dornig') { const T = S.W.gegner.anfuehrer.dornen; e.tt += DT * zeit; if (e.tt > T && S.feind.length >= 4) e.tt = T - 1.5; if (e.tt > T) { e.tt = 0; if (d < 450) for (let k = -1; k < 2; k++) mittel.schiessen(e, Math.atan2(dy, dx) + k * 0.35, 125, 0.6); } }
@@ -105,6 +105,7 @@
       }
       // Zu weit abgehängt: auf der anderen Seite wieder auftauchen, Anführer und Wächter ein Stück näher
       if (!steht(e) && e.art !== 'sarg' && (Math.abs(dx) > SICHT_X + 190 || Math.abs(dy) > SICHT_Y + 190)) {
+        if (e.zug !== undefined) { e.weg = true; continue; }   // vorübergezogen
         if (e.elite || e.art === 'engel') { e.x += dx * 0.45; e.y += dy * 0.45; } else { const p = rand(S); e.x = p[0]; e.y = p[1]; }
         e.ax = e.x; e.ay = e.y; continue;
       }

@@ -3,7 +3,8 @@
 // Angezeigt, gespeichert und berichtet wird immer dieselbe Zahl, damit eine Rückmeldung sofort zu verstehen ist. Nur „%“ heißt hier 100 statt 1.
 (function (G) {
   'use strict';
-  const { ARTEN, PHASEN, ANFUEHRER, WAECHTER, ALLE, RING } = G.Regie, KOMMT = PHASEN.flatMap(p => Object.keys(p.mischung));   // Arten, die mit der Menge kommen
+  const { ARTEN, PHASEN, WELLEN, ANFUEHRER, WAECHTER, ALLE, RING } = G.Regie;
+  const KOMMT = [...PHASEN.map(p => p.mischung), ...WELLEN.flatMap(l => l || []).map(w => w.aus)].flatMap(Object.keys);   // Arten, die mit der Menge kommen
   const TEMPO = 'Punkte/s', MAL = '-mal', SEK = 's', WEIT = 'Punkte';
 
   // Der Standard aller Werte. oft: wie häufig eine Art in der Mischung ist
@@ -21,6 +22,14 @@
     succubus: [...koerper(200, 1), ['dornkraft', 'Dorn: Angriffsstärke', '%', 0, 300, 5, 'Gemessen an der Angriffsstärke'], ['dorntempo', 'Dorn: Geschwindigkeit', TEMPO, 40, 300, 5], ['pause', 'Dorn: Pause zwischen Würfen', SEK, 0.5, 15, 0.1], ['weit', 'Dorn: Reichweite', WEIT, 100, 700, 10, 'Aus dieser Entfernung fliegt er los'], ['dornen', 'Dornen zugleich in der Luft', '', 0, 20, 1, 'Fliegen schon so viele, warten alle'], ['hoechst', 'Höchstens zugleich im Feld', '', 0, 20, 1, 'In der Phase der Dornen doppelt so viele'], ...menge],
     gargoyle: [...koerper(300, 1), ['kreis', 'Einkreisung: wie viele', '', 40, 100, 1, 'Weniger als 60 lassen Lücken'], ['zu', 'Einkreisung: zieht sich zu', TEMPO, 5, 80, 1], ...menge],
     vampir: [...koerper(300, 1), ['zerfall', 'Zerfällt beim Sterben', '', 0, 10, 1, 'In so viele Kleine'], ...menge],
+    skelett: [...koerper(200, 1), ...menge],
+    gespenst: [...koerper(200, 1), ...menge],
+    werwolf: [...koerper(10000, 10), ...menge],
+    ritter: [...koerper(60000, 100), ...menge],
+    aschdaemon: [...koerper(10000, 10), ...menge],
+    blutfledermaus: [...koerper(5000, 10), ...menge],
+    lavagargoyle: [...koerper(60000, 100), ...menge],
+    fuerst: [...koerper(60000, 100), ['zerfall', 'Zerfällt beim Sterben', '', 0, 10, 1, 'In so viele Kleine'], ...menge],
     anfuehrer: [['tempo', 'Geschwindigkeit', MAL, 0.5, 3, 0.05, 'Alles hier gemessen an einem gewöhnlichen Gegner'], ['flink', 'Geschwindigkeit der Flinken', MAL, 0.5, 3, 0.05], ['schaden', 'Angriffsstärke', MAL, 0, 5, 0.1], ['leben', 'Leben', MAL, 1, 60, 0.5], ['groesse', 'Größe', MAL, 1, 3, 0.1], ['innehalten', 'Hält nach einem Treffer inne', SEK, 0, 4, 0.1], ['sprung', 'Sprung: Geschwindigkeit', TEMPO, 100, 600, 10], ['dornen', 'Dornige: Pause zwischen Würfen', SEK, 2, 15, 0.1]],
     waechter: [['tempo', 'Geschwindigkeit', '%', 50, 200, 5, 'Alles hier kommt zu den Werten der Anführer dazu'], ['schaden', 'Angriffsstärke', '%', 0, 300, 5], ['leben', 'Leben', '%', 10, 500, 5]],
     sarg: [['leben', 'Leben', '', 10, 2000, 10], ['takt', 'Pause zwischen zwei Schüben', SEK, 0.4, 8, 0.1], ['zahl', 'Fledermäuse je Schub', '', 0, 20, 1], ['dauer', 'Steht so lange', SEK, 5, 120, 5], ['glut', 'Glut darin', '%', 0, 500, 10, 'Gemessen am nächsten Aufstieg']],

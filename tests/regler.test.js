@@ -12,14 +12,15 @@ test('Der Standard liegt auf dem Raster, und ohne Änderung gilt überall der St
 
 // Eine Nacht ohne Zauber, die alles zeigt, was die Regler einer Seite betrifft. Liefert eine Spur aus allem, was im Feld geschah
 function spur(seite, regler) {
-  const s = allesOffen(3), spuren = []; Object.assign(s.regler, regler); N.neu(s, 11, 'feuerball'); const S = s.nacht, art = N.ARTEN[seite] ? seite : 'vampir', menge = seite === 'alle' || N.ARTEN[seite] && seite !== 'engel';
-  S.takt.feuerball = 1e9; S.leben = S.W.leben = 1e9; const minute = { alle: 7, succubus: 12 }[seite] || 17; S.zeit = minute * 1800; Object.assign(S.regie, { i: 99, phase: N.phase(minute), schrein: 1e9, naechste: menge ? 0 : 1e9 });
+  const s = allesOffen(3), spuren = [], grad = seite === 'gargoyle' ? 1 : 0; Object.assign(s.regler, regler); Object.assign(s.profil, { grad, freierGrad: 1 });   // in Level 2 kommen Gargoyles auch dann mit der Menge, wenn sie einkreisen
+  N.neu(s, 11, 'feuerball'); const S = s.nacht, art = N.ARTEN[seite] ? seite : 'vampir', menge = seite === 'alle' || N.ARTEN[seite] && seite !== 'engel';
+  S.takt.feuerball = 1e9; S.leben = S.W.leben = 1e9; const minute = seite === 'alle' ? 7 : Math.max(0, G.Regie.WELLEN[0].findLastIndex(w => w.aus[seite])) || 17; S.zeit = minute * 1800; Object.assign(S.regie, { i: 99, phase: N.phase(minute), schrein: 1e9, naechste: menge ? 0 : 1e9 });
   if (seite === 'waechter') { S.raenge.feuerball = G.Zauber.REIF; S.linse.feuerball = 'bannlinse'; N.werteNeu(s); S.W.leben = 1e9; S.takt.feuerball = 1e9; N.fensterLegen(S, []); Object.assign(S.orte[0], { x: 200, y: 0 }); }
   else if (seite === 'anfuehrer') for (const [i, e] of N.EIGENART.entries()) N.gegnerNeu(S, art, 150 + 60 * i, 90 * i, e);
   else if (seite !== 'alle') for (let i = 0; i < 3; i++) N.gegnerNeu(S, art, 180 + 50 * i, 40 * i).t = seite === 'succubus' ? i * 1.2 : 0;   // nacheinander, sonst werfen alle zugleich und keiner wartet
   if (seite === 'engel') S.gegner[2].leben /= 3;
   if (seite === 'sarg') { S.stufe = 25; S.gegner = S.gegner.filter(e => e.art !== 'sarg'); for (const alt of [0, 40]) { N.sargStellen(S, []); const e = S.gegner[S.gegner.length - 1]; e.rest -= alt; } }   // einer ist frisch, einer verschwindet gleich
-  if (seite === 'gargoyle') S.regie.i = N.REGIE[0].findIndex(r => r[1] === 'kreis'), S.zeit = 18.5 * 1800;
+  if (seite === 'gargoyle') S.regie.i = N.REGIE[grad].findIndex(r => r[1] === 'kreis'), S.zeit = 18.5 * 1800;
   for (let i = 0; i < 30 * 16; i++) { S.schon = Math.min(S.schon, 0.1); N.schritt(s, seite === 'anfuehrer' ? { x: Math.cos(i / 90), y: Math.sin(i / 90) } : still); if (i === 240 && menge) for (const e of S.gegner) if (e.art === art) e.leben = 0; if (i % 10 === 0) spuren.push([S.gegner.length, S.leben, S.feind.length, S.funde.reduce((a, f) => a + f.n, 0), ...S.gegner.slice(0, 40).flatMap(e => [e.x, e.y, e.voll, e.r]), ...S.feind.map(p => p.x)].map(x => Math.round(x * 100)).join()); }
   return spuren.join('|');
 }
@@ -28,9 +29,10 @@ test('Jeder einzelne Regler bewirkt etwas, nach unten und nach oben', () => {
     for (const x of [Math.max(r.min, r.normal / 2), Math.min(r.max, r.normal * 2 + r.schritt)]) { const o = {}; R.setzen(o, id, x); if (Object.keys(o).length) assert.notEqual(spur(r.seite, o), normal[r.seite], `${id} = ${o[id]}`); } }
 });
 test('Bei 0 % Häufigkeit kommt eine Art nicht mehr mit der Menge, bei allen auf 0 bleibt das Feld leer', () => {
-  const lauf = regler => { const s = Stand.neu(3); Object.assign(s.regler, regler); N.neu(s, 5, 'feuerball'); const S = s.nacht; S.zeit = 17 * 1800; Object.assign(S.regie, { i: 99, phase: 4 }); S.leben = S.W.leben = 1e9; S.takt.feuerball = 1e9; for (let i = 0; i < 600; i++) N.schritt(s, still); return new Set(S.gegner.map(e => e.art)); };
-  const oft = arten => Object.fromEntries(arten.map(a => [a + '.oft', 0])), arten = Object.keys(N.ARTEN).filter(a => a !== 'engel' && a !== 'sarg');
-  assert.deepEqual(lauf({}), new Set(arten)); assert.deepEqual(lauf(oft(['daemon', 'fledermaus', 'gargoyle', 'vampir'])), new Set(['succubus'])); assert.deepEqual(lauf(oft(arten)), new Set());
+  const lauf = (regler, grad = 1, minute = 17) => { const s = allesOffen(3); Object.assign(s.profil, { grad, freierGrad: 1 }); Object.assign(s.regler, regler); N.neu(s, 5, 'feuerball'); const S = s.nacht; S.zeit = minute * 1800; Object.assign(S.regie, { i: 99, phase: N.phase(minute) }); S.leben = S.W.leben = 1e9; S.takt.feuerball = 1e9; for (let i = 0; i < 600; i++) N.schritt(s, still); return new Set(S.gegner.map(e => e.art)); };
+  const oft = arten => Object.fromEntries(arten.map(a => [a + '.oft', 0])), arten = Object.keys(N.ARTEN).filter(a => a !== 'engel' && a !== 'sarg'), fruehere = ['daemon', 'fledermaus', 'succubus', 'gargoyle', 'vampir'];
+  for (const [i, w] of G.Regie.WELLEN[0].entries()) { const da = Object.keys(w.aus); assert.ok([...lauf({}, 0, i)].every(a => da.includes(a)), 'Welle ' + i); assert.deepEqual(lauf(oft(da.slice(1)), 0, i), new Set(da.slice(0, 1)), 'Welle ' + i); assert.deepEqual(lauf(oft(arten), 0, i), new Set(), 'Welle ' + i); }
+  assert.deepEqual(lauf({}), new Set(fruehere)); assert.deepEqual(lauf(oft(['daemon', 'fledermaus', 'gargoyle', 'vampir'])), new Set(['succubus'])); assert.deepEqual(lauf(oft(arten)), new Set());
 });
 
 test('Der Spielstand merkt sich nur Änderungen, Unsinn fällt weg, und ohne Angabe gilt der Standard', () => {

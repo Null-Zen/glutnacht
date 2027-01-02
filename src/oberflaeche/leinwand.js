@@ -7,7 +7,9 @@
   const KACHEL = 780;
   const FARBEN = {
     daemon: ['#ef4640', '#c22a30', '#ff7a4a'], fledermaus: ['#a44cf0', '#6a2fb8', '#ff5f8a'], gargoyle: ['#8ba0b8', '#50617a', '#5ff0ff'],
-    succubus: ['#e04aa6', '#7a45c4', '#ffc24a'], vampir: ['#c81e3c', '#3a3f6b', '#f4e4e6'], engel: ['#474d78', '#8089bd', '#ff7a1e', '#e0a83a'], sarg: ['#8a3aa8', '#54206c', '#ffcf45', '#8c93b4']
+    succubus: ['#e04aa6', '#7a45c4', '#ffc24a'], vampir: ['#c81e3c', '#3a3f6b', '#f4e4e6'], engel: ['#474d78', '#8089bd', '#ff7a1e', '#e0a83a'],
+    skelett: ['#fff4d8', '#d8c8a4', '#6a2440'], gespenst: ['#c8f5d4', '#8fd8ac', '#5fae86'], werwolf: ['#a06c40', '#5a3820', '#d8b384'], ritter: ['#aab4cc', '#5a6480', '#d9a63c', '#c0284a'],
+    aschdaemon: ['#4d4756', '#2c2836', '#ffb52e'], blutfledermaus: ['#e8343c', '#84141f', '#ffb13a'], lavagargoyle: ['#4f3e50', '#251c28', '#ff8a1e'], fuerst: ['#e8e2ee', '#5c2a78', '#c99a2e'], sarg: ['#8a3aa8', '#54206c', '#ffcf45', '#8c93b4']
   };
   // Je Element: Farbe der Schadenszahlen, Schein der Fenster, Farben der Splitter
   const ZAHLFARBE = { feuer: '#ffb35c', eis: '#a9e8ff', blitz: '#d8c9ff', wasser: '#7df0d6', licht: '#ffe97a', klinge: '#e8eefb', vergeltung: '#ff86ba' };
@@ -103,7 +105,7 @@
     for (const a in Gr.FIGUREN) {
       const [w, h] = Gr.masse(a);
       nimm(a, backen(Gr.figur(a), w * K, h * K));
-      if (!['zauberin', 'engel', 'sarg'].includes(a)) nimm(a + '!', backen(Gr.figur(a), w * K * 1.65, h * K * 1.65));
+      if (G.Regie.GROSSE.includes(a)) nimm(a + '!', backen(Gr.figur(a), w * K * 1.65, h * K * 1.65));
     }
     nimm('glut1', backen(Gr.klein('glut'), 19, 19, '#ff7a1c')); nimm('glut2', backen(Gr.klein('glut'), 25, 25, '#ff7a1c')); nimm('glut3', backen(Gr.klein('glut'), 33, 33, '#ffb52e', 10));
     [30, 41, 54].forEach((g, i) => nimm('glutrot' + (i + 1), backen(Gr.klein('glutrot'), g, g, '#ff5a70', 9 + i * 4)));   // Sammelsteine: klein, halb, voll
@@ -117,10 +119,11 @@
     for (const f in FENSTERLICHT) nimm('rand_' + f, backen(Gr.randzeichen('fenster', FENSTERLICHT[f]), 48, 48));
     await Promise.all(auf);
     const grosse = (n, u, treffer = '#ffffff') => { T[n] = u; T[n + '_w'] = toenen(u, treffer, 0.6); T[n + '_e'] = toenen(u, '#8fe4ff', 0.45); T[n + '_k'] = toenen(u, '#5fb8ff', 0.2); };   // Anführer und Wächter in allen Zuständen
+    const GLUEHT = [...G.Regie.FUEHREN, ...G.Regie.kommt(8).wer, ...G.Regie.kommt(12.5).wer];   // wer glühen kann: in Level 1 Minute 8 und 12,5
     for (const a in Gr.FIGUREN) {
       T[a + '_w'] = toenen(T[a], '#ffffff', 0.7); T[a + '_e'] = toenen(T[a], '#8fe4ff', 0.55); T[a + '_k'] = toenen(T[a], '#5fb8ff', 0.22);
       const gross = T[a + '!']; if (!gross) continue;
-      if (G.Regie.FUEHREN.includes(a)) grosse(a + '!!', umranden(durchgluehen(gross), '#ffa53c', 3), '#ffb04a');   // der glühende
+      if (GLUEHT.includes(a)) grosse(a + '!!', umranden(durchgluehen(gross), '#ffa53c', 3), '#ffb04a');   // der glühende
       if (G.Regie.FUEHREN.includes(a)) T[a + '!_s'] = toenen(umranden(gross, '#8fa6e8', 2.2), '#0a1030', 0.62);   // der schlafende
       grosse(a + '!', umranden(gross, '#ffcf45', 2.2));
     }
@@ -352,7 +355,7 @@
   const streu = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   // Bahn eines Anführers, der sich zum Sprung duckt oder gerade springt: [Richtung, Länge, wie weit er ausgeholt hat], sonst null
   function sprungbahn(S, e) {
-    if (e.art !== 'vampir' || !e.z || e.leben <= 0) return null;
+    if (!G.Regie.SPRINGER.includes(e.art) || !e.z || e.leben <= 0) return null;
     const P = G.KI.SPRUNG, v = S.W.gegner.anfuehrer.sprung * (e.lang > 0 ? G.Feld.LANGSAM : 1);
     return e.z === 1 ? [e.w, v * P.dauer, Math.min(1, e.t / P.ducken)] : [e.w, v * Math.max(0, P.dauer - e.t), 1];
   }
@@ -442,11 +445,14 @@
       }
       const u = e.starr > 0 || G.Nacht.haelt(e) ? 0 : uhr, wuchs = Math.min(1, (S.zeit - e.seit + a) / 9);
       let w = 0, sx = 1, sy = 1, dy = 0;
-      if (e.art === 'fledermaus') { sx = 0.72 + 0.28 * Math.abs(Math.sin(u * 11 + e.nr)); dy = -6 + Math.sin(u * 4 + e.nr) * 3; }
-      else if (e.art === 'vampir') { if (e.z === 1) { sy = 0.8; sx = 1.1; } else w = e.z === 2 ? Math.cos(e.w) * 0.4 : Math.sin(u * 7 + e.nr) * 0.06; }   // duckt sich, dann springt er
+      if (e.art === 'fledermaus' || e.art === 'blutfledermaus') { sx = 0.72 + 0.28 * Math.abs(Math.sin(u * 11 + e.nr)); dy = -6 + Math.sin(u * 4 + e.nr) * 3; }
+      else if (G.Regie.SPRINGER.includes(e.art)) { if (e.z === 1) { sy = 0.8; sx = 1.1; } else w = e.z === 2 ? Math.cos(e.w) * 0.4 : Math.sin(u * 7 + e.nr) * 0.06; }   // duckt sich, dann springt er
       else if (e.art === 'engel') { w = e.z === 1 ? zufall(-0.03, 0.03) : Math.sin(u * 2.4) * 0.035; sy = 1 + Math.sin(u * 3) * 0.02; if (e.z === 3) sx = sy = 1 + 0.18 * Math.min(1, e.t / 0.7); }
       else if (e.art === 'sarg') { const A = S.W.gegner.sarg; w = !abgang && e.t > A.takt - 0.35 ? zufall(-0.035, 0.035) : 0; sy = grenze(e.rest / 0.8); }   // rüttelt, bevor der nächste Schub kommt, am Ende versinkt er
       else if (e.art === 'succubus') { dy = -4 + Math.sin(u * 3.4 + e.nr) * 3; if (e.z === 1) sx = sy = 1 + 0.12 * Math.min(1, e.t / 0.5); }
+      else if (e.art === 'gespenst') { dy = -5 + Math.sin(u * 2.6 + e.nr) * 4; w = Math.sin(u * 1.6 + e.nr) * 0.1; }   // schwebt
+      else if (e.art === 'werwolf') { const l = u * 9 + e.nr; dy = -5 * Math.abs(Math.sin(l)); w = Math.sin(l) * 0.07; }   // rennt in Sätzen
+      else if (e.art === 'ritter') { w = Math.sin(u * 3.2 + e.nr) * 0.05; dy = -2 * Math.abs(Math.sin(u * 3.2 + e.nr)); }   // schreitet
       else { w = Math.sin(u * 5.5 + e.nr) * 0.09; sy = 1 + Math.sin(u * 11 + e.nr) * 0.04; }
       const holt = S.W.gegner.anfuehrer.dornen - 1.4; if (e.elite === 'dornig' && e.tt > holt) { const q = 1 + 0.25 * Math.min(1, (e.tt - holt) / 0.5); sx *= q; sy *= q; }
       const my = y + fuss - hoehe / 2 * sy + dy;

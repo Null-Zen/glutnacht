@@ -446,7 +446,7 @@
         const dx = e.x - p.x, dy = e.y - p.y, l = dx * c + dy * n;
         if (l < -14 || l > 20 + e.r || Math.abs(dy * c - dx * n) > b + e.r) return;
         if (!p.traf.includes(e.nr)) { p.traf.push(e.nr); treffen(S, e, p.id, w, ev); }
-        if (!F.fest(e)) { const k = v * DT * (e.elite ? 0.2 : e.art === 'gargoyle' ? 0.55 : 0.95); e.x += c * k; e.y += n * k; }
+        if (!F.fest(e)) { const k = v * DT * (e.elite ? 0.2 : F.schwer(e) ? 0.55 : 0.95); e.x += c * k; e.y += n * k; }
       });
       if (w.lache) spur(S, p, b * 0.8, w.lache, 0.1, true, w.radius);
       if (!p.brach && (p.rest <= 0 || p.dauer - p.rest >= BRICHT)) { p.brach = true; einschlag(S, w, p.id, p.x, p.y, p.traf.length); }

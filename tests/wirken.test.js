@@ -691,8 +691,8 @@ test('Donnerkeil und Sternenfall haben verschiedene Aufgaben: Im Gedränge besie
   const faellt = {}; for (const form of ['donnerkeil', 'sternenfall']) { faellt[form] = 0; leistung(form, undefined, 7.5, null, S => { faellt[form] += S.besiegt; }); } assert.ok(faellt.sternenfall > 1.25 * faellt.donnerkeil, JSON.stringify(faellt));
 });
 test('Jede Evolution ist deutlich mächtiger als ihr Zauber auf seiner letzten Stufe', () => {
-  // Minute 9 und 14 zusammen: nach dem ersten Fenster und in der dichtesten Phase der Mitte. Beide sind so stark, dass zeitweise niemand mehr übrig ist, darum zählt schon ein Fünftel mehr
-  const beide = form => leistung(form, undefined, 9) + leistung(form, undefined, 14);
+  // Minute 12 und 16 zusammen, wenn viele Zähe kommen. In ruhigen Minuten fehlen die Gegner, in einer Flut fällt auch ohne Evolution jeder beim ersten Treffer. Evolutionen sind so stark, dass zeitweise niemand mehr übrig ist, darum zählt schon ein Fünftel mehr
+  const beide = form => leistung(form, undefined, 12.1) + leistung(form, undefined, 16.1);
   const schwach = []; for (const id of Zb.LISTE) { const vor = beide(id); for (const e of Zb.ZAUBER[id].evolutionen) { const f = beide(e) / vor; if (process.env.ZEIGEN) console.log(e, f.toFixed(2)); if (!(f > 1.2)) schwach.push(`${e} ${f.toFixed(2)}`); } } assert.deepEqual(schwach, []);
 });
 test('Viele Einsätze auf einmal füllen das Feld nicht mit Spuren, und danach brennt der Boden wieder', () => {
