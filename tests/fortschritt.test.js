@@ -105,10 +105,10 @@ test('Fünf Phasen: Jede bringt genau eine neue Art und dauert länger als die v
   for (const [von, erlaubt] of [[1, ['daemon']], [3, ['daemon', 'fledermaus']], [7.5, ['daemon', 'fledermaus', 'gargoyle']]]) { const s = allesOffen(5); Object.assign(s.profil, { grad: 1, freierGrad: 1 }); N.neu(s, 2); s.nacht.regie.schrein = 1e9; const da = new Set(); lauf(s, von, von + 0.4, S => { S.gegner.forEach(e => { if (!e.elite && e.art !== 'sarg') da.add(e.art); }); }); assert.deepEqual([...da].sort(), erlaubt); }
 });
 
-test('Ereignisse: in jeder Phase ab der zweiten eines, in Minute 12,5 ausgelost. Alle drei kommen vor', () => {
-  for (const l of N.REGIE) assert.deepEqual(l.filter(r => ['schwarm', 'gluehend', 'sarg', 'los', 'kreis'].includes(r[1])).map(r => N.phase(r[0])), [1, 2, 3, 4], 'in jedem Level'); const da = new Set();
+test('Ereignisse: in jeder Phase ab der zweiten mindestens eines, in Minute 12,5 ausgelost. Was zur Wahl steht, kommt alles vor', () => {
+  for (const l of N.REGIE) assert.deepEqual([...new Set(l.filter(r => ['schwarm', 'gluehend', 'sarg', 'los', 'kreis', 'wand'].includes(r[1])).map(r => N.phase(r[0])))], [1, 2, 3, 4], 'in jedem Level'); const da = new Set();
   for (let seed = 1; seed <= 24; seed++) { const s = allesOffen(seed); N.neu(s, seed); const l = []; lauf(s, 12.49, 12.52, (S, ev) => ev.forEach(e => { if (e.a === 'ansage' && R.EREIGNISSE.includes(e.was)) l.push(e.was); })); assert.equal(l.length, 1); da.add(l[0]); }
-  assert.deepEqual([...da].sort(), R.EREIGNISSE.slice().sort());
+  assert.deepEqual([...da].sort(), R.LOSE[0].slice().sort()); assert.ok(!R.LOSE[0].includes('kreis'), 'in Level 1 kreisen schon die Wände ein'); for (const g of [1, 2]) assert.deepEqual(R.LOSE[g], R.EREIGNISSE); assert.ok([1, 2].every(g => !N.REGIE[g].some(r => r[1] === 'wand')), 'Wände gibt es nur in Level 1');
 });
 
 test('Der glühende Anführer: Er kommt in Minute 8, ist langsamer als die Zauberin, bremst sie nicht und jagt ohne Frist, solange sie in seiner Nähe bleibt', () => {

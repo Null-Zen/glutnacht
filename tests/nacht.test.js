@@ -401,8 +401,10 @@ test('Neu mischen bringt nie dasselbe Ergebnis, solange andere Karten möglich s
   }
 });
 test('Einkreisung: dichter Kreis, zieht sich langsam zu, hält sie auf und löst sich auf, wenn sie draußen ist', () => {
-  const beginnen = () => { const s = stille(4), S = s.nacht; S.W.zauber = {}; S.gegner = []; S.stufe = 900; S.zeit = 18.5 * 1800; Object.assign(S.regie, { i: N.REGIE[0].findIndex(r => r[1] === 'kreis'), naechste: 1e4, schrein: 1e4 }); N.schritt(s, still); return { s, S, im: () => S.gegner.filter(e => e.ring !== undefined) }; };
-  const { s, S, im } = beginnen(); assert.equal(im().length, N.RING.zahl); assert.ok(S.regie.ring.r > N.RING.von - 2);
+  const beginnen = () => { const s = stille(4), S = s.nacht; S.W.zauber = {}; S.gegner = []; S.stufe = 900; S.zeit = 18.5 * 1800; Object.assign(S.regie, { i: N.REGIE[0].findIndex(r => r[1] === 'kreis'), naechste: 1e4, schrein: 1e4 }); N.schritt(s, still); const im = () => S.gegner.filter(e => e.ring !== undefined);
+    // Keiner taucht im Bild auf: Der Kreis beginnt außerhalb und ist in wenigen Sekunden da
+    const B = G.Regie.SCHIRM; assert.ok(im().every(e => Math.abs(e.x) - e.r > B.x || e.y + e.r < -B.oben || e.y - e.r > B.unten), 'außerhalb des Bildes'); let t = 0; while (S.regie.ring.r > N.RING.von) { S.leben = S.W.leben; N.schritt(s, still); t++; } assert.ok(t * N.DT > 1.5 && t * N.DT < 3, 'Anmarsch ' + t * N.DT); return { s, S, im }; };
+  const { s, S, im } = beginnen(); assert.equal(im().length, N.RING.zahl); assert.ok(S.regie.ring.r > N.RING.von - 6);
   const luecke = () => { const g = im().sort((a, b) => a.ring - b.ring); return Math.max(...g.map((e, i) => { const o = g[(i + 1) % g.length]; return Math.hypot(e.x - o.x, e.y - o.y); })); }; assert.ok(luecke() < 2 * (im()[0].r + 11), 'niemand passt hindurch');
   // Sie läuft nach rechts gegen die Wand und kommt nicht durch
   for (let i = 0; i < 200; i++) { S.leben = S.W.leben; N.schritt(s, { x: 1, y: 0 }); } assert.ok(S.regie.ring); assert.ok(S.x < S.regie.ring.r && S.x > S.regie.ring.r - 60, 'steht an der Wand'); assert.ok(luecke() < 58);
@@ -411,6 +413,23 @@ test('Einkreisung: dichter Kreis, zieht sich langsam zu, hält sie auf und löst
   for (const e of im()) if (Math.abs(e.y - S.y) < 90 && e.x > 0) e.leben = 0; for (let i = 0; i < 60 && S.regie.ring; i++) { S.leben = S.W.leben; N.schritt(s, { x: 1, y: 0 }); } assert.ok(!S.regie.ring, 'ausgebrochen'); assert.ok(im().length > 40);
   // Wer nichts tut, steht am Ende im engen Kreis, dann läuft jeder wieder für sich
   const b = beginnen(); let zeit = 0; while (b.S.regie.ring) { b.S.leben = b.S.W.leben; N.schritt(b.s, still); zeit++; } assert.ok(zeit > 300 && zeit < 420); for (let i = 0; i < 150; i++) { b.S.leben = b.S.W.leben; N.schritt(b.s, still); } assert.ok(b.im().some(e => Math.hypot(e.x - b.S.x, e.y - b.S.y) < 60), 'rücken nach');
+});
+// Vom Nutzer, 02.01.2027: „Die Kombination aus zähen Gegnern und Blütenmauer ist da wohl das Konzept“
+test('Level 1: Eine Wand kreist sie ein, hält eine halbe Minute und zerfällt dann, ohne jemanden zurückzulassen', () => {
+  const wande = N.REGIE[0].filter(r => r[1] === 'wand').map(r => r[0]); assert.deepEqual(wande, [6.25, 10.25, 15.25]);
+  for (const m of wande) {
+    const s = stille(4), S = s.nacht; S.W.zauber = {}; S.gegner = []; S.stufe = 20; S.zeit = m * 1800 - 1; S.regie.phase = N.phase(m); S.regie.i = N.REGIE[0].findIndex(r => r[0] === m); S.leben = S.W.leben = 1e9; const im = () => S.gegner.filter(e => e.ring !== undefined);
+    const ev = N.schritt(s, still); assert.ok(ev.some(e => e.a === 'ansage' && e.was === 'wand')); assert.equal(im().length, N.RING.wand.zahl); const g = im(), B = G.Regie.SCHIRM; assert.ok(g.every((e, i) => { const o = g[(i + 1) % g.length]; return Math.hypot(e.x - o.x, e.y - o.y) < 2 * (e.r + 11); }), 'von Anfang an lückenlos'); assert.ok(g.every(e => Math.abs(e.x) - e.r > B.x || e.y + e.r < -B.oben || e.y - e.r > B.unten), 'keiner erscheint im Bild'); assert.equal(im()[0].voll, N.RING.wand.leben * 20); assert.ok(N.RING.wand.leben < G.Regie.JE_STUFE.kreis, 'weniger zäh als die späte');
+    { const r = Stand.lesen(Stand.schreiben(s), 1); assert.equal(r.meldung, ''); assert.deepEqual(r.stand.nacht.regie.ring, S.regie.ring); const k = JSON.parse(Stand.schreiben(s)); k.nacht.regie.ring.wand = 'x'; assert.equal(Stand.lesen(JSON.stringify(k), 1).stand.nacht, null); }
+    const fremd = N.gegnerNeu(S, 'daemon', 200, 0).nr; let t = 0, ende = null; while (S.regie.ring) { const l = N.schritt(s, still); t++; if (!ende) ende = l.find(e => e.a === 'zerfallen') || null; } assert.ok(Math.abs(t * N.DT - 30) < 1, 'Minute ' + m + ': ' + t * N.DT);
+    assert.equal(im().length, 0); assert.equal(ende.orte.length, N.RING.wand.zahl); assert.ok(S.gegner.some(e => e.nr === fremd), 'die anderen bleiben'); assert.equal(S.besiegt, 0, 'zerfallen heißt nicht besiegt');
+  }
+});
+test('Level 1: Eine Wolke schiebt gewöhnliche Gegner mit, auch auf sie zu. Anführer, Endgegner und der stehende Kreis bleiben, wo sie sind', () => {
+  const weit = (art, mehr, mit = true) => { const s = stille(3), S = s.nacht; S.W.zauber = {}; S.leben = S.W.leben = 1e9; if (mehr && mehr.ring !== undefined) S.regie.ring = { x: 0, y: 0, r: 1e4 }; const e = N.gegnerNeu(S, art, 0, -300, mehr && mehr.elite); Object.assign(e, { v: 0 }, mehr && mehr.ring !== undefined ? { ring: mehr.ring } : {});
+    if (mit) for (let i = 0; i < 24; i++) { const f = N.gegnerNeu(S, 'fledermaus', (i % 6 - 2.5) * 16, -420 - Math.floor(i / 6) * 22); Object.assign(f, { zug: Math.PI / 2, v: G.Regie.ZUG.tempo }); } const y = e.y; for (let i = 0; i < 45; i++) N.schritt(s, still); return e.y - y; };
+  for (const art of ['skelett', 'gargoyle', 'ritter']) assert.ok(weit(art) > 60, art + ' ' + weit(art)); assert.ok(Math.abs(weit('skelett', null, false)) < 1, 'ohne Wolke steht es');
+  assert.ok(weit('daemon', { elite: 'flink' }) < weit('skelett') / 3, 'ein Anführer wird nur wie immer beiseitegedrückt'); assert.ok(weit('gargoyle', { ring: 0 }) < 20, 'der Kreis hält'); for (const art of ['gespenst', 'engel']) assert.equal(weit(art), 0, art);
 });
 test('Talente in der Nacht: Schutzschleier, Dicke Haut, Freie Wahl, Goldene Hand, Langer Arm, Wissensdurst, Leichtfuß', () => {
   const s = umringt(12, { schonfrist: 0.25 }), S = s.nacht, wann = []; for (let t = 0; t < 60; t++) { const vor = S.leben; N.schritt(s, still); if (S.leben < vor) wann.push(t); }
@@ -528,8 +547,14 @@ test('Level 1: Anführer, Wächter, Endgegner, Sarg und Einkreisung richten ihr 
 });
 test('Level 1: Wellen wechseln zwischen ruhig und Flut, und stärkere Arten kommen nach und nach', () => {
   const W = G.Regie.WELLEN[0], erst = {}; W.forEach((w, i) => { assert.equal(w.ab, i, 'jede Minute eine'); assert.ok(w.mindest < N.GRENZE.welle); assert.ok(!i || w.takt <= W[i - 1].takt, 'der Takt wird nie langsamer'); for (const a in w.aus) { assert.ok(N.ARTEN[a], a); if (!(a in erst)) erst[a] = i; } });
-  assert.deepEqual([W[0].takt, W[19].takt], [1, 0.1]); for (const i of [5, 9, 14]) assert.ok(W[i].mindest < W[i - 1].mindest * 0.6, 'in Minute ' + i + ' ist erst einmal Ruhe'); for (const i of [11, 17]) assert.ok(W[i].mindest >= 250 && W[i].front, 'Flut in Minute ' + i);
+  assert.deepEqual([W[0].takt, W[19].takt], [1, 0.1]); for (const i of [9, 14]) assert.ok(W[i].mindest < W[i - 1].mindest * 0.6, 'in Minute ' + i + ' ist erst einmal Ruhe'); for (const i of [11, 17]) assert.ok(W[i].mindest >= 250 && W[i].front, 'Flut in Minute ' + i);
   const folge = ['skelett', 'gargoyle', 'succubus', 'aschdaemon', 'werwolf', 'vampir', 'lavagargoyle', 'ritter', 'fuerst'].map(a => erst[a]); assert.deepEqual(folge, folge.slice().sort((a, b) => a - b));
+  // Der Bogen: Auf jede Wand folgen ein Anführer und eine Flut von Schwachen, am Ende steht das Wolkenfinale
+  const zaeh = w => { let z = 0, alle = 0; for (const a in w.aus) { alle += w.aus[a]; if ((G.Regie.FEST[a] || N.ARTEN[a]).leben >= 200) z += w.aus[a]; } return z / alle; }, R = N.REGIE[0], SCHWACH = [7, 8, 11, 17];
+  // Die Mauer versperrt den Weg erst, wenn die Zähen schon da sind (vom Nutzer, 02.01.2027)
+  for (const [m] of R.filter(r => r[1] === 'wand')) { const k = Math.floor(m); assert.ok(zaeh(W[k]) > 0.15, 'Zähe bei der Mauer in Minute ' + m); assert.ok(m > k || zaeh(W[k - 1]) > 0.15, 'Die Zähen kommen vor der Mauer, Minute ' + m); }
+  for (const [wand, danach, teil] of [[6, [7, 8], 0.15], [10, [11, 13], 0.25], [16, [17], 0.25]]) { assert.ok(zaeh(W[wand]) >= teil, 'Wand in Minute ' + wand + ': ' + zaeh(W[wand])); assert.ok(R.some(r => r[1] === 'anfuehrer' && r[0] > wand - 1 && r[0] < wand + 2), 'Belohnung nach Minute ' + wand); assert.ok(danach.every(m => zaeh(W[m]) <= 0.3), 'Ernte nach Minute ' + wand); } for (const m of SCHWACH) assert.ok(zaeh(W[m]) < 0.1, 'Minute ' + m);
+  assert.deepEqual([W[19].zug[0], W[19].zug[2] >= 10, W[19].zug[3] <= 4], ['fledermaus', true, true]); assert.ok(W[19].zug[2] * W[19].zug[3] + 6 <= 60, 'die letzte Wolke kommt vor dem Endgegner');
   // Eine Wolke zieht geradeaus vorbei, folgt der Zauberin nicht und verschwindet
   const s = stille(3), S = s.nacht; N.ziehen(S, 'fledermaus', 30); assert.equal(S.gegner.length, 30); const w = S.gegner[0].zug, vor = S.gegner.map(e => [e.x, e.y]); S.leben = S.W.leben = 1e6; S.x += 250; for (let i = 0; i < 30; i++) N.schritt(s, still);
   S.gegner.slice(0, 5).forEach((e, i) => assert.ok(Math.abs(Math.atan2(e.y - vor[i][1], e.x - vor[i][0]) - w) < 0.2, 'gerade')); for (let i = 0; i < 300; i++) N.schritt(s, still); assert.equal(S.gegner.length, 0);

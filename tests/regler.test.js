@@ -31,7 +31,8 @@ test('Jeder einzelne Regler bewirkt etwas, nach unten und nach oben', () => {
 test('Bei 0 % Häufigkeit kommt eine Art nicht mehr mit der Menge, bei allen auf 0 bleibt das Feld leer', () => {
   const lauf = (regler, grad = 1, minute = 17) => { const s = allesOffen(3); Object.assign(s.profil, { grad, freierGrad: 1 }); Object.assign(s.regler, regler); N.neu(s, 5, 'feuerball'); const S = s.nacht; S.zeit = minute * 1800; Object.assign(S.regie, { i: 99, phase: N.phase(minute) }); S.leben = S.W.leben = 1e9; S.takt.feuerball = 1e9; for (let i = 0; i < 600; i++) N.schritt(s, still); return new Set(S.gegner.map(e => e.art)); };
   const oft = arten => Object.fromEntries(arten.map(a => [a + '.oft', 0])), arten = Object.keys(N.ARTEN).filter(a => a !== 'engel' && a !== 'sarg'), fruehere = ['daemon', 'fledermaus', 'succubus', 'gargoyle', 'vampir'];
-  for (const [i, w] of G.Regie.WELLEN[0].entries()) { const da = Object.keys(w.aus); assert.ok([...lauf({}, 0, i)].every(a => da.includes(a)), 'Welle ' + i); assert.deepEqual(lauf(oft(da.slice(1)), 0, i), new Set(da.slice(0, 1)), 'Welle ' + i); assert.deepEqual(lauf(oft(arten), 0, i), new Set(), 'Welle ' + i); }
+  for (const [i, w] of G.Regie.WELLEN[0].entries()) { const da = [...new Set([...Object.keys(w.aus), ...(w.zug ? [w.zug[0]] : [])])];   // auch wer nur in Wolken kommt
+     assert.ok([...lauf({}, 0, i)].every(a => da.includes(a)), 'Welle ' + i); assert.deepEqual(lauf(oft(da.slice(1)), 0, i), new Set(da.slice(0, 1)), 'Welle ' + i); assert.deepEqual(lauf(oft(arten), 0, i), new Set(), 'Welle ' + i); }
   assert.deepEqual(lauf({}), new Set(fruehere)); assert.deepEqual(lauf(oft(['daemon', 'fledermaus', 'gargoyle', 'vampir'])), new Set(['succubus'])); assert.deepEqual(lauf(oft(arten)), new Set());
 });
 

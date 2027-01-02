@@ -2,7 +2,7 @@
 // beiseite: das andere Profil. Mit „Alles offen“ spielt man zum Testen auf einem eigenen, damit der echte Fortschritt unberührt bleibt, siehe tauschen
 (function (G) {
   'use strict';
-  const VERSION = 45;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
+  const VERSION = 46;        // erhöhen, wenn sich das Format ändert, und unten umwandeln
   const NACHTVERSION = 7;    // erhöhen, wenn laufende Nächte nicht mehr passen: nur die Nacht wird verworfen
   const NEUANFANG = 12;      // Stände aus älteren Versionen beginnen von vorn, nur ihre Einstellungen bleiben
   const UMBAU = 38;          // seitdem gibt es das große Fenster. Wer von davor kommt, erfährt es einmal
@@ -49,6 +49,9 @@
       const S = s.nacht; if (!objekt(S)) return s;
       Object.assign(S, { bewacht: [], rufe: 0, rufpause: 0 }); if (!objekt(S.regie)) return s;
       S.regie.schlaf = Regie.SCHLAF.staerken.map(() => 0); if (S.grad > 0 && Regie.REGIE[S.grad]) S.regie.i = Regie.REGIE[S.grad].filter(r => r[0] <= Regie.minute(S)).length; return s;
+    },
+    45: s => {   // In Level 1 kommen drei Einkreisungen dazu. Die angefangene Nacht geht weiter, was vor ihrer Minute liegt, gilt als geschehen
+      const S = s.nacht; if (objekt(S) && objekt(S.regie) && !S.grad) S.regie.i = Regie.REGIE[0].filter(r => r[0] <= Regie.minute(S)).length; return s;
     }
   };
 
@@ -124,7 +127,7 @@
     if (!['naechste', 'i', 'phase', 'schrein', 'fenster'].every(k => Number.isFinite(S.regie[k]) && Math.abs(S.regie[k]) < 1e5) || !(Number.isInteger(S.regie.phase) && S.regie.phase >= 0 && S.regie.phase <= N.PHASEN.length) || !(Array.isArray(S.regie.schlaf) && S.regie.schlaf.length === N.SCHLAF.staerken.length && S.regie.schlaf.every(n => Number.isInteger(n) && n >= 0))) return null;
     if (!S.gegner.every(e => e.art !== 'sarg' || (Number.isFinite(e.rest) && Number.isFinite(e.t)))) return null;
     const wache = S.regie.wache; if (wache !== undefined && !(Number.isFinite(wache) && wache >= 0 && wache <= S.zeit)) return null;
-    const ring = S.regie.ring; if (ring !== undefined && !(objekt(ring) && ['x', 'y', 'r'].every(k => Number.isFinite(ring[k]) && klein(ring[k])))) return null;
+    const ring = S.regie.ring; if (ring !== undefined && !(objekt(ring) && ['x', 'y', 'r'].every(k => Number.isFinite(ring[k]) && klein(ring[k])) && (ring.wand === undefined || ring.wand === 1))) return null;
     if (!S.gegner.every(e => ['ring', 'zug'].every(k => e[k] === undefined || Number.isFinite(e[k])))) return null;
     const zug = S.regie.schwarm; if (zug !== undefined && !(objekt(zug) && N.ZUG.schwarm[zug.nr] && ['rest', 'warte'].every(k => Number.isInteger(zug[k]) && zug[k] >= 0 && zug[k] < 1e4))) return null;   // Wolken, die noch ausstehen
     if (!alle(S.erlitten, (q, l) => N.quelleLesen(q) && objekt(l) && ['n', 'summe', 'max'].every(k => Number.isFinite(l[k])))) return null;

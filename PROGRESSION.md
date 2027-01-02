@@ -430,7 +430,7 @@ Die Namen stehen nur hier und im Code, nie im Spiel.
 - **Abgestimmt** ist vor allem über die Masse. Die Fluten von nur einer oder zwei Seiten machten es leichter, darum kommen in den Minuten 8 bis 16 mehr.
 - **Aufgefallen, nicht geändert:** In der Skelettflut (Minute 11) macht der Gral nur 0,7-mal so viel Schaden wie das Weihwasser auf Stufe 8. In Minuten mit zähen Gegnern ist er 1,1- bis 1,4-mal so stark.
 - **Ungeprüft:** ob 300 Gegner auf dem iPhone flüssig bleiben. Auch vorher waren bis zu 270 im Feld.
-- **Nicht übernommen:** Die Einkreisung kommt im Video dreimal (Minute 5, 10 und 15), das erste Mal mit einem Anführer darin. Bei uns bleibt es bei einem Ereignis je Phase (vom Nutzer).
+- **Nicht übernommen:** Die Einkreisung kommt im Video dreimal (Minute 5, 10 und 15), das erste Mal mit einem Anführer darin. Bei uns blieb es zunächst bei einem Ereignis je Phase (vom Nutzer, am 02.01.2027 von ihm gestrichen, seit Fassung 172 gibt es drei Wände mit Einkreisung).
 
 ### Gebaut: Nachschub nach Mindestzahl und Takt, 02.01.2027 (Fassung 168)
 
@@ -504,7 +504,7 @@ Dem Nutzer kam er auf Stufe 5 zu früh. Strahlen je Stufe jetzt 1, 2, 2, 3, 4, 4
 
 ### Dramaturgie von Mad Forest, aus dem Video gelesen, 02.01.2027
 
-Der Nutzer hat seinen eigenen Verlauf beschrieben und gebeten, die Dramaturgie aus dem Video (siehe oben) herauszulesen. Uhr, Zähler und Lebensbalken sind zweimal je Sekunde ausgelesen, alle 30 Minuten. **Gebaut ist davon nichts**, der Nutzer entscheidet.
+Der Nutzer hat seinen eigenen Verlauf beschrieben und gebeten, die Dramaturgie aus dem Video (siehe oben) herauszulesen. Uhr, Zähler und Lebensbalken sind zweimal je Sekunde ausgelesen, alle 30 Minuten. Gebaut ist es seit Fassung 172, siehe unten.
 
 **Das Muster: Wand, Belohnung, Ernte.** Der Nutzer: „Die Kombination aus zähen Gegnern und Blütenmauer ist da wohl das Konzept.“ Das stimmt, laut [Wellentabelle](https://vampire.survivors.wiki/w/Mad_Forest) fällt die Mauer immer auf eine Minute nur mit zähen Gegnern (5, 10 und 15).
 
@@ -536,6 +536,32 @@ Der Nutzer hat seinen eigenen Verlauf beschrieben und gebeten, die Dramaturgie a
 | alles | 9,8 | 7,3 | 13 |
 
   Der Rhythmus entsteht (Minute 10: 213 statt 1.008), die Nächte dauern im Mittel etwa gleich lang. Die erste Wand ist so noch zu hart: In Minute 6 enden 24 von 70 Nächten statt 9 von 68. Ohne Evolution enden 47 statt 31 von 80. Laufbahnen sind noch nicht gemessen.
+
+### Gebaut: drei Wände, schiebende Wolken, Wolkenfinale, 02.01.2027 (Fassung 172)
+
+Freigegeben mit „Ja baue um“. Dazu hat der Nutzer die Regel „ein Ereignis je Phase“ gestrichen („Mir ist die Gesamtdramaturgie wichtiger“) und als Grundsatz bestimmt, dass jedes Level seine eigene Dramaturgie hat.
+
+- **Die Mauer im Video, nachgemessen:** Sie ist kein Kreis, sondern ein Oval in der Form des Bildes. Bei 5:13 ist sie etwa 1,15-mal so hoch wie das Bild, bei 5:25 noch 0,97-mal. Zurückgerechnet beginnt sie bei rund dem 1,35-Fachen. Nach 30 Sekunden ist sie fort. Unsere ist ein hohes Oval, das beim Anderthalbfachen beginnt, damit auch in den Ecken keiner im Bild auftaucht, und beim 0,9-Fachen endet.
+- **Engerer Kreis verworfen:** Im ersten Versuch zog sich ein Kreis im Bild von 480 auf 165 zu. Der Nutzer: „Er soll nur die schnelle Flucht erschweren.“
+- **Erst die Zähen, dann das Oval:** Der Nutzer fragte nach, ob die Ovale bei VS nicht immer kurz nach dem Erscheinen zäher Gegner kommen. So ist es: In Minute 10 und 15 sind sie seit Minute 9 und 14 da, in Minute 5 kommen beide zugleich. Im ersten Entwurf stand unsere erste Mauer bei 5:00 noch ohne Zähe da. Jetzt schließen sich alle drei eine Viertelminute nach Beginn der Minute 6, 10 und 15.
+- **Erste Wand weicher:** Kommen die Gargoyles schon in Minute 5, enden dort 27 bis 45 von 55 ersten Nächten, bisher waren es 40 von 57. In Minute 6 mit 60 Gegnern enden 41 von 53, mit 45 Gegnern und weniger Gargoyles 32 von 53. So ist es gebaut. Nach fünf Nächten enden in Minute 6 noch 6 von 60, in Minute 7 16 von 54.
+- **Zähe bei der Mauer:** etwa 10 bei der ersten, 40 bei der zweiten, 60 bis 90 bei der dritten.
+- **Zweite Wand:** Mit Blutfledermäusen oder Aschdämonen in Minute 9 endeten dort 12 von 42 Nächten. Mit Gargoyles und Geistern waren es 9 von 41, und die Wand steigert sich von 9 auf 10.
+- **Finale:** 45 Fledermäuse je Wolke gingen in der Masse unter, jetzt sind es 80, alle drei Sekunden.
+- **Auch zähe Arten kommen je Takt.** Eine Minute nur aus Zähen bringt trotzdem 80 und mehr, weil von jeder Art immer einer kommt. Wer eine Wand weicher machen will, nimmt Arten heraus.
+
+Der Rhythmus, je 80 Nächte nach fünf gespielten, besiegt je Minute:
+
+| Minute | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Fassung 171 | 345 | 189 | 292 | 583 | 829 | 344 | 1.008 | 1.555 | 908 | 2.058 | 560 | 968 | 791 | 1.855 | 823 | 1.353 |
+| Fassung 172 | 337 | 263 | 209 | 590 | 807 | 273 | 314 | 1.593 | 898 | 1.937 | 450 | 1.062 | 602 | 1.547 | 633 | 1.767 |
+
+Je 160 einzelne Nächte mit demselben Profil: im Mittel 11,8 statt 10,3 Minuten (± 0,8 und 0,7), Mitte 10,2 statt 8,6, Endgegner 18 statt 11, Siege 10 statt 6. Die Nächte sind also etwas länger geworden, nicht schwerer.
+
+Wo sie enden (80 Nächte, Anteil derer, die die Minute erreichen): in Minute 6 12 von 78, in Minute 7 20 von 66, in Minute 9 11 von 44, in Minute 10 8 von 33. In Fassung 171 waren es in Minute 5 12 von 80, in Minute 7 17 von 59 und in Minute 9 6. Die zweite Wand ist also spürbar härter als vorher. Die erste Evolution kommt im Mittel nach 8,1 statt 7,7 Minuten.
+
+**Beim Zerfallen der Mauer** bleiben gewöhnliche Gargoyles stehen, die sich von außen an ihr gestaut haben. Sie sehen kurz aus wie ein Rest der Mauer.
 
 ### Für später: die Einkreisung ausbauen
 

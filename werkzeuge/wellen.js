@@ -16,7 +16,7 @@ const wert = (art, k) => zahl(FEST[art] && k in FEST[art] ? FEST[art][k] : ARTEN
 
 function text() {
   const arten = Object.keys(NAME).filter(a => WELLEN.some(w => w.aus[a])), minuten = a => WELLEN.filter(w => w.aus[a]).map(w => w.ab).join(', ');
-  const E = { anfuehrer: 'Anführer', schwarm: 'Schwarm', gluehend: 'Glühender Anführer', los: 'Schwarm, Einkreisung oder Sarg, ausgelost', kreis: 'Einkreisung', endgegner: 'Endgegner' };
+  const E = { anfuehrer: 'Anführer', schwarm: 'Schwarm', gluehend: 'Glühender Anführer', los: 'Schwarm oder Sarg, ausgelost', wand: 'Wand mit Einkreisung', kreis: 'Einkreisung', endgegner: 'Endgegner' };
   return `# Wellen, Gegner und Ereignisse in Level 1
 
 Hier stehen alle Werte so, wie sie gerade im Spiel gelten. **Du kannst sie ändern:** Datei auf GitHub öffnen, auf den Stift tippen, Zahlen oder Wörter in den Tabellen ändern, unten „Commit changes“. Danach sagst du Claude: „Übernimm meine Änderungen in WELLEN.md“.
@@ -33,7 +33,7 @@ Jede Minute startet eine neue Welle.
 - **Takt:** Sekunden zwischen zwei Nachschüben. Sind genug Gegner da, kommt je Takt nur einer von jeder Art der Welle.
 - **Gegner:** Die Zahl dahinter ist der Anteil beim Auffüllen. „Skelett 3, Dämon 1“ heißt: drei Skelette auf einen Dämon.
 - **Woher:** „überall“ heißt von allen Seiten. „Flut 80 %“ heißt: 80 % kommen als geschlossene Masse von einer Seite, der Rest von überall. „über Eck“ heißt von zwei benachbarten Seiten zugleich.
-- **Wolke:** ein dichter Schwarm, der geradeaus durchs Bild zieht, abwechselnd von oben und unten. Er verfolgt dich nicht. Der erste kommt 6 Sekunden nach Beginn der Minute.
+- **Wolke:** ein dichter Schwarm, der geradeaus durchs Bild zieht, abwechselnd von oben und unten. Er verfolgt dich nicht, schiebt aber alle mit, durch die er zieht, auch auf dich zu. Nur Anführer, Wächter, Endgegner, Sarg, Gespenster und ein Kreis bleiben stehen. Der erste kommt 6 Sekunden nach Beginn der Minute.
 
 ${tafel(['Minute', 'Mindestzahl', 'Takt (s)', 'Gegner', 'Woher', 'Wolke'], WELLEN.map(w => [w.ab, w.mindest, zahl(w.takt), Object.entries(w.aus).map(([a, n]) => `${NAME[a]} ${zahl(n)}`).join(', '), w.front ? `Flut ${Math.round(w.front * 100)} %${w.ecke ? ', über Eck' : ''}` : 'überall', w.zug ? wolke(w.zug) : '–']))}
 
@@ -101,7 +101,9 @@ ${tafel(['Schwarm', 'Wolken'], [['Bis Minute ' + R.PHASEN[R.DORNEN].ab, wolke(ZU
 
 Gargoyles stehen Schulter an Schulter im Kreis um dich, der sich langsam zuzieht. Man muss sich eine Lücke schlagen. Bist du draußen oder ist der Kreis eng, löst er sich auf.
 
-${tafel(['Einkreisung', 'Wert'], [['Wie viele', RING.zahl], ['Leben je Stufe', JE_STUFE.kreis], ['Schaden, Teil eines gewöhnlichen Gargoyles', Math.round(RING.schaden * 100) + ' %'], ['Umkreis am Anfang', RING.von], ['Umkreis am Ende', RING.bis], ['Zieht sich je Sekunde zu um', RING.zu], ['Glut von jedem', RING.glut]])}
+In einer Wand kommt der Kreis, kurz nachdem die zähen Gegner da sind, und erschwert die schnelle Flucht. Er ist größer, ein Oval in der Form des Bildes, rückt langsam heran, ist weniger zäh und hält eine halbe Minute. Zur Mindestzahl der Welle zählt er nicht. Löst er sich auf, zerfallen seine Gargoyles zu Stein. Die späte Einkreisung ist zäher und zieht sich schneller zu, und wer davon übrig bleibt, verfolgt dich.
+
+${tafel(['Einkreisung', 'In einer Wand', 'Späte'], [['Wie viele', RING.wand.zahl, RING.zahl], ['Leben je Stufe', RING.wand.leben, JE_STUFE.kreis], ['Schaden, Teil eines gewöhnlichen Gargoyles', ...Array(2).fill(Math.round(RING.schaden * 100) + ' %')], ['Beginnt außerhalb des Bildes, mit halber Höhe', RING.wand.von, RING.weit], ['Breite, gemessen an der Höhe', Math.round(RING.wand.form * 100) + ' %', '100 %'], ['Rückt zuerst rasch heran bis', '–', RING.von], ['Halbe Höhe am Ende', RING.wand.bis, RING.bis], ['Zieht sich je Sekunde zu um', zahl(RING.wand.zu), RING.zu], ['Glut von jedem, den du besiegst', RING.glut, RING.glut]])}
 
 ### Sarg
 

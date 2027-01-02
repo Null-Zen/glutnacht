@@ -90,21 +90,21 @@
     { ab: 2, mindest: 32, takt: 0.9, aus: { fledermaus: 3, daemon: 1 }, zug: ['fledermaus', 20, 3, 4] },
     { ab: 3, mindest: 45, takt: 0.85, aus: { fledermaus: 2, daemon: 1 } },
     { ab: 4, mindest: 70, takt: 0.8, aus: { skelett: 3, daemon: 1 }, front: 0.5 },
-    { ab: 5, mindest: 40, takt: 0.75, aus: { skelett: 4, gargoyle: 1 } },
-    { ab: 6, mindest: 70, takt: 0.7, aus: { skelett: 3, gespenst: 2, gargoyle: 0.4 } },
+    { ab: 5, mindest: 45, takt: 0.75, aus: { skelett: 3, gespenst: 1 } },
+    { ab: 6, mindest: 45, takt: 0.7, aus: { skelett: 4, gespenst: 1, gargoyle: 1 } },
     { ab: 7, mindest: 90, takt: 0.65, aus: { fledermaus: 3, gespenst: 1 }, zug: ['fledermaus', 45, 4, 12] },
     { ab: 8, mindest: 150, takt: 0.6, aus: { skelett: 20, daemon: 10, gargoyle: 1 }, front: 0.7 },
-    { ab: 9, mindest: 60, takt: 0.55, aus: { succubus: 1, gargoyle: 2, gespenst: 6 } },
-    { ab: 10, mindest: 200, takt: 0.5, aus: { blutfledermaus: 2, aschdaemon: 2, skelett: 3, gargoyle: 0.3 } },
+    { ab: 9, mindest: 45, takt: 0.55, aus: { gargoyle: 2, gespenst: 4, succubus: 1 } },
+    { ab: 10, mindest: 70, takt: 0.5, aus: { aschdaemon: 2, blutfledermaus: 1 } },
     { ab: 11, mindest: 280, takt: 0.45, aus: { skelett: 1 }, front: 0.8, ecke: true },
     { ab: 12, mindest: 220, takt: 0.4, aus: { aschdaemon: 6, gargoyle: 2, succubus: 1 } },
     { ab: 13, mindest: 260, takt: 0.35, aus: { gespenst: 3, werwolf: 1 }, front: 0.5, zug: ['gespenst', 60, 4, 12] },
-    { ab: 14, mindest: 60, takt: 0.3, aus: { vampir: 1, werwolf: 3, skelett: 3 } },
-    { ab: 15, mindest: 200, takt: 0.25, aus: { werwolf: 3, blutfledermaus: 3, vampir: 1 } },
+    { ab: 14, mindest: 110, takt: 0.3, aus: { werwolf: 2, vampir: 1 }, front: 0.5 },
+    { ab: 15, mindest: 170, takt: 0.25, aus: { werwolf: 1, blutfledermaus: 1 } },
     { ab: 16, mindest: 220, takt: 0.2, aus: { aschdaemon: 6, lavagargoyle: 1, vampir: 1 } },
     { ab: 17, mindest: 290, takt: 0.17, aus: { skelett: 7, daemon: 4, fledermaus: 3, vampir: 1 }, front: 0.8, ecke: true },
     { ab: 18, mindest: 220, takt: 0.13, aus: { werwolf: 5, ritter: 2 } },
-    { ab: 19, mindest: 260, takt: 0.1, aus: { gespenst: 5, werwolf: 4, blutfledermaus: 3, ritter: 2, fuerst: 2 }, front: 0.5, zug: ['gespenst', 50, 3, 14] },
+    { ab: 19, mindest: 150, takt: 0.1, aus: { werwolf: 3, ritter: 1, fuerst: 1 }, zug: ['fledermaus', 80, 17, 3] },
     { ab: 20, mindest: 140, takt: 0.1, aus: { werwolf: 4, aschdaemon: 4, ritter: 1 } }
   ], null, null];
   const festes = S => !!WELLEN[S.grad], welle = (S, m) => { const l = WELLEN[S.grad]; let i = 0; while (i < l.length - 1 && m >= l[i + 1].ab) i++; return l[i]; };
@@ -131,7 +131,7 @@
   // Der Takt der Nacht, je Level: [Minute, was]. Fenster stehen nicht darin, sie leuchten auf, sobald ein Zauber so weit ist, siehe fensterWachen.
   // In jeder Phase ab der zweiten geschieht etwas Besonderes, am Anfang immer der Schwarm, am Ende die Einkreisung, los: wird ausgelost. Nur im ersten Level kommen Anführer nach der Uhr, im zweiten schlafen sie, im dritten ruft man sie
   const ENDE = [DAUER / 60, 'endgegner'], REGIE = [
-    [[2, 'anfuehrer'], [3.5, 'schwarm'], [7, 'anfuehrer'], [8, 'gluehend'], [11.5, 'anfuehrer'], [12.5, 'los'], [15.5, 'anfuehrer'], [18.5, 'kreis'], ENDE],
+    [[2, 'anfuehrer'], [3.5, 'schwarm'], [6.25, 'wand'], [7, 'anfuehrer'], [8, 'gluehend'], [10.25, 'wand'], [11.5, 'anfuehrer'], [12.5, 'los'], [15.25, 'wand'], [15.5, 'anfuehrer'], [18.5, 'kreis'], ENDE],
     [[3.5, 'schwarm'], [8, 'sarg'], [12.5, 'los'], [18.5, 'kreis'], ENDE],
     [[3.5, 'schwarm'], [8, 'los'], [12.5, 'los'], [18.5, 'kreis'], ENDE]];
   const anfuehrer = S => Heldin.GRADE[S.grad].anfuehrer;   // kommen, schlafen oder rufen
@@ -146,12 +146,23 @@
   // staerken: [Minute, Leben] wie oben, danach hat jeder mehr-mal so viel Leben. pause: Sekunden bis zum nächsten Ruf, damit ein Zittern des Fingers nicht zweimal ruft
   const RUF = { staerken: [[2, 250], [4.5, 2500], [7, 6000], [9.5, 17000], [12, 31000], [15, 80000], [18, 140000], [21, 210000]], mehr: 1.4, pause: 2 };
   // Jedes Ereignis verlangt etwas anderes: Dem Schwarm weicht man aus, aus der Einkreisung bricht man aus, zum Sarg läuft man hin. Vor dem glühenden Anführer flieht man, oder man stellt sich ihm
-  const EREIGNISSE = ['schwarm', 'kreis', 'sarg'];
+  const EREIGNISSE = ['schwarm', 'kreis', 'sarg'], LOSE = [['schwarm', 'sarg'], EREIGNISSE, EREIGNISSE];   // LOSE: was je Level ausgelost wird. Im ersten kreisen schon die Wände ein
   // Einkreisung: Gargoyles stehen Schulter an Schulter im Kreis, der sich langsam zuzieht. Sie lassen sich nicht beiseiteschieben, die
   // Zauberin muss sich eine Lücke schlagen. Ist sie draußen oder der Kreis eng, löst er sich auf und jeder läuft wieder für sich.
-  // von, bis: Umkreis am Anfang und am Ende, zu: wie schnell er schrumpft, tempo: wie schnell jeder auf seinen Platz rückt,
+  // weit: Er beginnt ganz außerhalb des Bildes und taucht nicht aus dem Nichts auf (vom Nutzer, 02.01.2027). Bis von rückt er rasch heran (anmarsch) und steht dann lückenlos,
+  // von da an zieht er sich langsam zu (zu), bis er am Ende bei bis ist. tempo: wie schnell jeder dabei auf seinen Platz rückt,
   // schaden: gemessen an gewöhnlichen Gargoyles, glut: was jeder hinterlässt
-  const RING = { zahl: 66, von: 480, bis: 165, zu: 26, tempo: 95, schaden: 0.5, glut: 2 };
+  const RING = { zahl: 66, weit: 890, anmarsch: 175, von: 480, bis: 165, zu: 26, tempo: 95, schaden: 0.5, glut: 2,
+    // Wand (nur Level 1, vom Nutzer, 02.01.2027): In einer Minute mit zähen Gegnern soll sie nur die schnelle Flucht erschweren. Wie die Blütenmauer in Mad Forest (im Video gemessen) ist sie ein Oval in
+    // der Form des Bildes, beginnt außerhalb, rückt langsam heran und ist nach einer halben Minute knapp so groß wie das Bild. Dann zerfällt sie. von, bis: halbe Höhe, form: Breite gemessen an der Höhe,
+    // zu: wie schnell sie schrumpft, leben: je Stufe. Sie steht von Anfang an lückenlos. Zur Mindestzahl der Welle zählt sie nicht
+    wand: { zahl: 94, von: 1130, bis: 680, form: 0.46, zu: 15, leben: 60 } };
+  // Form eines stehenden Kreises, 1 heißt rund. imRing: Abstand von seiner Mitte, am Rand gleich ring.r. ringPlaetze: n Winkel, mit denen alle gleich weit auseinanderstehen, auch im Oval
+  const form = ring => ring.wand ? RING.wand.form : 1, imRing = (ring, x, y) => laenge((x - ring.x) / form(ring), y - ring.y);
+  function ringPlaetze(n, f) {
+    const M = 720, weg = [0]; for (let i = 1; i <= M; i++) { const w = (i - 0.5) / M * 6.2832; weg.push(weg[i - 1] + laenge(f * Math.sin(w), Math.cos(w))); }
+    return Array.from({ length: n }, (_, k) => { const z = k / n * weg[M]; let i = 1; while (weg[i] < z) i++; return (i - 1 + (z - weg[i - 1]) / (weg[i] - weg[i - 1])) / M * 6.2832; });
+  }
   // Sarg: Er steht in Sichtweite, und Fledermäuse strömen heraus, bis man ihn zerbricht oder er wieder versinkt. In ihm liegt viel Glut, die Fledermäuse selbst lassen keine
   // zurück, sonst wäre es besser, ihn stehen zu lassen. weit: so weit von ihr steht er, takt: Sekunden zwischen zwei Schüben, zahl: wie viele je Schub, dauer: so lange steht er,
   // glut: Teil dessen, was der nächste Aufstieg braucht, auf stuecke verteilt
@@ -306,6 +317,12 @@
     const e = gegnerNeu(S, Z.waehle(S, n ? FUEHREN : ['daemon']), x, y, Z.waehle(S, EIGENART), rufstaerke(n)); e.ruf = n + 1; ev.push({ a: 'anfuehrer', art: e.art, eigenart: e.elite, ruf: n + 1 });
   }
 
+  // Der Kreis löst sich auf, und jeder läuft wieder für sich. Der einer Wand zerfällt zu Stein und hinterlässt nichts, sonst stünde man danach vor 66 Gegnern
+  function ringEnde(S, ev) {
+    const wand = S.regie.ring.wand; delete S.regie.ring; if (!wand) return;
+    const orte = []; S.gegner = S.gegner.filter(e => { if (e.ring === undefined || e.elite) return true; orte.push([e.x, e.y]); return false; }); ev.push({ a: 'zerfallen', orte });
+  }
+
   function regie(S, ev) {
     const m = minute(S), R = S.regie, W = S.W.gegner, ablauf = REGIE[S.grad], jetzt = festes(S) && welle(S, m), V = jetzt ? null : verlauf(m);
     if (S.rufpause > 0) S.rufpause = Math.max(0, S.rufpause - DT); if (S.zeit === 1 && anfuehrer(S) === 'rufen') ev.push({ a: 'ansage', text: 'Rufe Anführer, wann du willst' });
@@ -314,11 +331,11 @@
     // Eine Phase ist überstanden. Der Glockenschlag dazu kommt aus der Oberfläche
     while (R.phase < PHASEN.length && m >= phasenende(R.phase)) { R.phase++; ev.push({ a: 'phase', n: R.phase }); }
     const mehr = 1 + S.W.fluch;   // der Fluch lockt mehr an, außer Anführern und dem Endgegner
-    if (R.ring) { R.ring.r -= W.gargoyle.zu * DT; if (R.ring.r <= RING.bis || laenge(S.x - R.ring.x, S.y - R.ring.y) > R.ring.r + 40) delete R.ring; }
+    if (R.ring) { R.ring.r -= (R.ring.wand ? W.gargoyle.zu * RING.wand.zu / RING.zu : R.ring.r > RING.von ? RING.anmarsch : W.gargoyle.zu) * DT; if (R.ring.r <= (R.ring.wand ? RING.wand : RING).bis || imRing(R.ring, S.x, S.y) > R.ring.r + 40) ringEnde(S, ev); }
     R.naechste -= DT;
     if (R.naechste <= 0) {
-      const liste = mischung(S, m), da = S.gegner.length; let succubus = 0;
-      for (const e of S.gegner) if (e.art === 'succubus') succubus++;
+      const liste = mischung(S, m), wand = R.ring && R.ring.wand; let succubus = 0, da = S.gegner.length;
+      for (const e of S.gegner) if (e.art === 'succubus') succubus++; else if (wand && e.ring !== undefined) da--;
       const zuviel = art => art === 'succubus' && succubus++ >= W.succubus.hoechst * (phase(m) === DORNEN ? 2 : 1);
       if (jetzt) {   // siehe WELLEN
         R.naechste += jetzt.takt / (ruhig('neue') * mehr * W.alle.nachschub);
@@ -338,21 +355,21 @@
     if (jetzt && jetzt.zug) { const [art, zahl, oft, pause] = jetzt.zug, t = S.zeit - jetzt.ab * 60 * SCHRITTE - 6 * SCHRITTE, k = t / (pause * SCHRITTE); if (k >= 0 && k < oft && Number.isInteger(k) && W[art].oft) ziehen(S, art, zahl * mehr, k); }
     if (R.schwarm && --R.schwarm.warte <= 0) { const Q = R.schwarm, [art, zahl, , pause] = ZUG.schwarm[Q.nr]; ziehen(S, art, zahl * mehr, Q.rest); Q.warte = pause * SCHRITTE; if (--Q.rest <= 0) delete R.schwarm; }
     while (R.i < ablauf.length && m >= ablauf[R.i][0]) {
-      let was = ablauf[R.i++][1]; if (was === 'los') was = Z.waehle(S, EREIGNISSE);
+      let was = ablauf[R.i++][1]; if (was === 'los') was = Z.waehle(S, LOSE[S.grad]);
       if (was === 'schwarm') {
         const w = Z.zwischen(S, 0, Math.PI * 2);
         if (jetzt) { const nr = m < PHASEN[DORNEN].ab ? 0 : 1; R.schwarm = { nr, rest: ZUG.schwarm[nr][2], warte: 1 }; }   // spät in der Nacht sind es Geister
         else for (let i = 0; i < (16 + m * 3) * mehr; i++) gegnerNeu(S, 'fledermaus', S.x + Math.cos(w) * 560 + Z.zwischen(S, -150, 150), S.y + Math.sin(w) * 800 + Z.zwischen(S, -150, 150));
         ev.push({ a: 'ansage', was: 'schwarm', text: 'Ein Schwarm zieht auf' });
-      } else if (was === 'kreis') {
-        const zahl = W.gargoyle.kreis; let platz = hoechstens(S) - zahl; S.gegner = S.gegner.filter(e => e.elite || platz-- > 0);   // der Kreis hat nie Lücken
+      } else if (was === 'kreis' || was === 'wand') {
+        const zahl = was === 'wand' ? Math.round(W.gargoyle.kreis * RING.wand.zahl / RING.zahl) : W.gargoyle.kreis; let platz = hoechstens(S) - zahl; S.gegner = S.gegner.filter(e => e.elite || platz-- > 0);   // der Kreis hat nie Lücken
         for (const e of S.gegner) delete e.ring;
-        R.ring = { x: S.x, y: S.y, r: RING.von };
-        for (let i = 0; i < zahl; i++) {
-          const w = i / zahl * 6.2832, e = gegnerNeu(S, 'gargoyle', S.x + Math.cos(w) * RING.von, S.y + Math.sin(w) * RING.von); if (!e) break;
-          e.ring = w; e.s *= RING.schaden; if (jetzt) e.leben = e.voll = jeStufe(S, JE_STUFE.kreis, W.gargoyle.leben / ARTEN.gargoyle.leben);
+        const ring = R.ring = { x: S.x, y: S.y, r: was === 'wand' ? RING.wand.von : RING.weit }; if (was === 'wand') ring.wand = 1;
+        for (const w of ringPlaetze(zahl, form(ring))) {
+          const e = gegnerNeu(S, 'gargoyle', S.x + Math.cos(w) * ring.r * form(ring), S.y + Math.sin(w) * ring.r); if (!e) break;
+          e.ring = w; e.s *= RING.schaden; if (jetzt) e.leben = e.voll = jeStufe(S, was === 'wand' ? RING.wand.leben : JE_STUFE.kreis, W.gargoyle.leben / ARTEN.gargoyle.leben);
         }
-        ev.push({ a: 'ansage', was: 'kreis', text: 'Sie kreisen dich ein, brich durch!' });
+        ev.push({ a: 'ansage', was, text: was === 'wand' ? 'Sie kreisen dich ein!' : 'Sie kreisen dich ein, brich durch!' });
       } else if (was === 'sarg') sargStellen(S, ev);
       else if (was === 'anfuehrer' || was === GLUEHEND.art) {
         const [x, y] = rand(S), art = Z.waehle(S, jetzt ? kommt(m).wer : m < 3 ? ['daemon'] : FUEHREN);
@@ -376,5 +393,5 @@
     }
   }
 
-  G.Regie = { SCHRITTE, DAUER, MENGE, GRENZE, hoechstens, PHASEN, DORNEN, VERLAUF, DICHTE, FEST, JE_STUFE, WELLEN, FRONT, ABSTAND, SCHIRM, draussen, abgehaengt, ZUG, SPRINGER, GROSSE, festes, welle, kommt, jeStufe, ziehen, WACHE, EREIGNISSE, SARG, ARTEN, ANFUEHRER, WAECHTER, ALLE, FUEHREN, EIGENART, GLUEHEND, RING, REGIE, SCHLAF, RUF, FENSTER, VERGESSEN, minute, phase, phasenende, verlauf, staerke, gegnerNeu, sargStellen, rand, reif, fensterLegen, fensterWachen, fensterFrei, truheLegen, anfuehrer, schlaefer, rufstaerke, rufbar, rufen, regie };
+  G.Regie = { SCHRITTE, DAUER, MENGE, GRENZE, hoechstens, PHASEN, DORNEN, VERLAUF, DICHTE, FEST, JE_STUFE, WELLEN, FRONT, ABSTAND, SCHIRM, draussen, abgehaengt, ZUG, SPRINGER, GROSSE, festes, welle, kommt, jeStufe, ziehen, WACHE, EREIGNISSE, LOSE, form, imRing, SARG, ARTEN, ANFUEHRER, WAECHTER, ALLE, FUEHREN, EIGENART, GLUEHEND, RING, REGIE, SCHLAF, RUF, FENSTER, VERGESSEN, minute, phase, phasenende, verlauf, staerke, gegnerNeu, sargStellen, rand, reif, fensterLegen, fensterWachen, fensterFrei, truheLegen, anfuehrer, schlaefer, rufstaerke, rufbar, rufen, regie };
 })(globalThis.Glutnacht = globalThis.Glutnacht || {});

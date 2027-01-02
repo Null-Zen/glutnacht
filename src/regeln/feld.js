@@ -37,16 +37,21 @@
     }
   }
   // Schiebt Gegner auseinander, die ineinanderstehen, je Schritt die Hälfte
+  // Eine Wolke schiebt alle mit, durch die sie zieht (vom Nutzer, 02.01.2027, wie in Vampire Survivors), nur nicht Anführer, Wächter, Endgegner, Sarg, den stehenden Kreis und Geister.
+  // SCHUB: wie viel ihres Tempos sie weitergibt, doppelt, denn jeder ist nur in jedem zweiten Schritt an der Reihe
+  const SCHUB = 1.2;
   function auseinander(S, n) {
     for (let i = S.zeit & 1; i < n; i += 2) {
       const e = S.gegner[i];
       if (e.leben <= 0 || fest(e) || e.art === 'gespenst') continue;
-      const cx = zx[i], cy = zy[i];
+      const cx = zx[i], cy = zy[i]; let mit = e.zug === undefined && !e.elite && (e.ring === undefined || !S.regie.ring);
       for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
         for (let j = kopf[fach(cx + a, cy + b)]; j >= 0; j = weiter[j]) {
           if (j === i || zx[j] !== cx + a || zy[j] !== cy + b) continue;
           const o = S.gegner[j], dx = e.x - o.x, dy = e.y - o.y, R = (e.r + o.r) * 0.86, q = dx * dx + dy * dy;
-          if (q >= R * R || o.leben <= 0 || o.art === 'gespenst') continue;
+          if (q >= R * R || o.leben <= 0) continue;
+          if (mit && o.zug !== undefined) { mit = false; const k = o.v * SCHUB * DT; e.x += Math.cos(o.zug) * k; e.y += Math.sin(o.zug) * k; }
+          if (o.art === 'gespenst') continue;
           const d = Math.sqrt(q) || 0.01, s = (R - d) * (o.r > e.r ? 0.45 : 0.28);
           e.x += dx / d * s; e.y += (dy || 0.01) / d * s;
         }

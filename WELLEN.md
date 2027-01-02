@@ -14,7 +14,7 @@ Jede Minute startet eine neue Welle.
 - **Takt:** Sekunden zwischen zwei Nachschüben. Sind genug Gegner da, kommt je Takt nur einer von jeder Art der Welle.
 - **Gegner:** Die Zahl dahinter ist der Anteil beim Auffüllen. „Skelett 3, Dämon 1“ heißt: drei Skelette auf einen Dämon.
 - **Woher:** „überall“ heißt von allen Seiten. „Flut 80 %“ heißt: 80 % kommen als geschlossene Masse von einer Seite, der Rest von überall. „über Eck“ heißt von zwei benachbarten Seiten zugleich.
-- **Wolke:** ein dichter Schwarm, der geradeaus durchs Bild zieht, abwechselnd von oben und unten. Er verfolgt dich nicht. Der erste kommt 6 Sekunden nach Beginn der Minute.
+- **Wolke:** ein dichter Schwarm, der geradeaus durchs Bild zieht, abwechselnd von oben und unten. Er verfolgt dich nicht, schiebt aber alle mit, durch die er zieht, auch auf dich zu. Nur Anführer, Wächter, Endgegner, Sarg, Gespenster und ein Kreis bleiben stehen. Der erste kommt 6 Sekunden nach Beginn der Minute.
 
 | Minute | Mindestzahl | Takt (s) | Gegner | Woher | Wolke |
 | --- | --- | --- | --- | --- | --- |
@@ -23,21 +23,21 @@ Jede Minute startet eine neue Welle.
 | 2 | 32 | 0,9 | Fledermaus 3, Dämon 1 | überall | 20 Fledermäuse, 3-mal, alle 4 s |
 | 3 | 45 | 0,85 | Fledermaus 2, Dämon 1 | überall | – |
 | 4 | 70 | 0,8 | Skelett 3, Dämon 1 | Flut 50 % | – |
-| 5 | 40 | 0,75 | Skelett 4, Gargoyle 1 | überall | – |
-| 6 | 70 | 0,7 | Skelett 3, Gespenst 2, Gargoyle 0,4 | überall | – |
+| 5 | 45 | 0,75 | Skelett 3, Gespenst 1 | überall | – |
+| 6 | 45 | 0,7 | Skelett 4, Gespenst 1, Gargoyle 1 | überall | – |
 | 7 | 90 | 0,65 | Fledermaus 3, Gespenst 1 | überall | 45 Fledermäuse, 4-mal, alle 12 s |
 | 8 | 150 | 0,6 | Skelett 20, Dämon 10, Gargoyle 1 | Flut 70 % | – |
-| 9 | 60 | 0,55 | Succubus 1, Gargoyle 2, Gespenst 6 | überall | – |
-| 10 | 200 | 0,5 | Blutfledermaus 2, Aschdämon 2, Skelett 3, Gargoyle 0,3 | überall | – |
+| 9 | 45 | 0,55 | Gargoyle 2, Gespenst 4, Succubus 1 | überall | – |
+| 10 | 70 | 0,5 | Aschdämon 2, Blutfledermaus 1 | überall | – |
 | 11 | 280 | 0,45 | Skelett 1 | Flut 80 %, über Eck | – |
 | 12 | 220 | 0,4 | Aschdämon 6, Gargoyle 2, Succubus 1 | überall | – |
 | 13 | 260 | 0,35 | Gespenst 3, Werwolf 1 | Flut 50 % | 60 Gespenster, 4-mal, alle 12 s |
-| 14 | 60 | 0,3 | Vampir 1, Werwolf 3, Skelett 3 | überall | – |
-| 15 | 200 | 0,25 | Werwolf 3, Blutfledermaus 3, Vampir 1 | überall | – |
+| 14 | 110 | 0,3 | Werwolf 2, Vampir 1 | Flut 50 % | – |
+| 15 | 170 | 0,25 | Werwolf 1, Blutfledermaus 1 | überall | – |
 | 16 | 220 | 0,2 | Aschdämon 6, Lavagargoyle 1, Vampir 1 | überall | – |
 | 17 | 290 | 0,17 | Skelett 7, Dämon 4, Fledermaus 3, Vampir 1 | Flut 80 %, über Eck | – |
 | 18 | 220 | 0,13 | Werwolf 5, Ritter 2 | überall | – |
-| 19 | 260 | 0,1 | Gespenst 5, Werwolf 4, Blutfledermaus 3, Ritter 2, Vampirfürst 2 | Flut 50 % | 50 Gespenster, 3-mal, alle 14 s |
+| 19 | 150 | 0,1 | Werwolf 3, Ritter 1, Vampirfürst 1 | überall | 80 Fledermäuse, 17-mal, alle 3 s |
 | 20 | 140 | 0,1 | Werwolf 4, Aschdämon 4, Ritter 1 | überall | – |
 
 Minute 20 gilt, bis der Endgegner besiegt ist.
@@ -65,14 +65,14 @@ Die Werte sind fest: Jeder Gegner einer Art ist die ganze Nacht gleich stark und
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Dämon | 16 | 8 | 48 | 13 | 1 | – | 0, 1, 2, 3, 4, 8, 17 |
 | Fledermaus | 10 | 9 | 84 | 10 | 1 | flattert in Wellenlinien | 2, 3, 7, 17 |
-| Skelett | 24 | 15 | 50 | 12 | 1 | – | 4, 5, 6, 8, 10, 11, 14, 17 |
-| Gargoyle | 350 | 36 | 39 | 18 | 4 | – | 5, 6, 8, 9, 10, 12 |
-| Gespenst | 18 | 15 | 76 | 12 | 1 | gleitet durch andere hindurch | 6, 7, 9, 13, 19 |
+| Skelett | 24 | 15 | 50 | 12 | 1 | – | 4, 5, 6, 8, 11, 17 |
+| Gargoyle | 350 | 36 | 39 | 18 | 4 | – | 6, 8, 9, 12 |
+| Gespenst | 18 | 15 | 76 | 12 | 1 | gleitet durch andere hindurch | 5, 6, 7, 9, 13 |
 | Succubus | 450 | 34 | 53 | 13 | 3 | hält Abstand, wirft alle 4 s einen Dorn, höchstens 2 zugleich (Minute 9 bis 13: 4) | 9, 12 |
-| Blutfledermaus | 300 | 26 | 92 | 13 | 2 | – | 10, 15, 19 |
+| Blutfledermaus | 300 | 26 | 92 | 13 | 2 | – | 10, 15 |
 | Aschdämon | 700 | 34 | 54 | 14 | 2 | – | 10, 12, 16, 20 |
 | Werwolf | 1100 | 44 | 84 | 15 | 3 | – | 13, 14, 15, 18, 19, 20 |
-| Vampir | 6000 | 38 | 66 | 14 | 1 | zerfällt in 2 Fledermäuse | 14, 15, 16, 17 |
+| Vampir | 6000 | 38 | 66 | 14 | 1 | zerfällt in 2 Fledermäuse | 14, 16, 17 |
 | Lavagargoyle | 10000 | 50 | 40 | 20 | 6 | – | 16 |
 | Ritter | 14000 | 56 | 36 | 17 | 8 | – | 18, 19, 20 |
 | Vampirfürst | 12000 | 48 | 70 | 16 | 4 | zerfällt in 2 Fledermäuse | 19 |
@@ -149,10 +149,13 @@ Sie kommen zu festen Zeiten und zusätzlich zu den Wellen.
 | --- | --- |
 | 2 | Anführer |
 | 3,5 | Schwarm |
+| 6,25 | Wand mit Einkreisung |
 | 7 | Anführer |
 | 8 | Glühender Anführer |
+| 10,25 | Wand mit Einkreisung |
 | 11,5 | Anführer |
-| 12,5 | Schwarm, Einkreisung oder Sarg, ausgelost |
+| 12,5 | Schwarm oder Sarg, ausgelost |
+| 15,25 | Wand mit Einkreisung |
 | 15,5 | Anführer |
 | 18,5 | Einkreisung |
 | 20 | Endgegner |
@@ -170,15 +173,19 @@ Mehrere dichte Wolken ziehen kurz nacheinander geradeaus durchs Bild, abwechseln
 
 Gargoyles stehen Schulter an Schulter im Kreis um dich, der sich langsam zuzieht. Man muss sich eine Lücke schlagen. Bist du draußen oder ist der Kreis eng, löst er sich auf.
 
-| Einkreisung | Wert |
-| --- | --- |
-| Wie viele | 66 |
-| Leben je Stufe | 200 |
-| Schaden, Teil eines gewöhnlichen Gargoyles | 50 % |
-| Umkreis am Anfang | 480 |
-| Umkreis am Ende | 165 |
-| Zieht sich je Sekunde zu um | 26 |
-| Glut von jedem | 2 |
+In einer Wand kommt der Kreis, kurz nachdem die zähen Gegner da sind, und erschwert die schnelle Flucht. Er ist größer, ein Oval in der Form des Bildes, rückt langsam heran, ist weniger zäh und hält eine halbe Minute. Zur Mindestzahl der Welle zählt er nicht. Löst er sich auf, zerfallen seine Gargoyles zu Stein. Die späte Einkreisung ist zäher und zieht sich schneller zu, und wer davon übrig bleibt, verfolgt dich.
+
+| Einkreisung | In einer Wand | Späte |
+| --- | --- | --- |
+| Wie viele | 94 | 66 |
+| Leben je Stufe | 60 | 200 |
+| Schaden, Teil eines gewöhnlichen Gargoyles | 50 % | 50 % |
+| Beginnt außerhalb des Bildes, mit halber Höhe | 1130 | 890 |
+| Breite, gemessen an der Höhe | 46 % | 100 % |
+| Rückt zuerst rasch heran bis | – | 480 |
+| Halbe Höhe am Ende | 680 | 165 |
+| Zieht sich je Sekunde zu um | 15 | 26 |
+| Glut von jedem, den du besiegst | 2 | 2 |
 
 ### Sarg
 

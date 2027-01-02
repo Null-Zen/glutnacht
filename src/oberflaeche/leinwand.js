@@ -316,6 +316,7 @@
       case 'tod': if (e.waechter || e.art === 'engel') { gefallen = e; return; } if (e.art === 'sarg') { splitterring(e.x, e.y, 120, GOLD, 0.5, 22); splittern(e.x, e.y, FARBEN.sarg, 34, 260, 10); beben = Math.max(beben, 7); return; } if (e.verbrannt) Zauberbild.verbrennen(e); splittern(e.x, e.y, FARBEN[e.art], e.elite ? 26 : 6, e.elite ? 220 : 130, e.elite ? 9 : 6); if (e.elite) beben = Math.max(beben, 5); if (e.art === 'engel') beben = 14; return;
       case 'phase': licht.stoss = 1; return;
       case 'sarg': splittern(e.x, e.y + 30, ['#3a4560', '#5a6186', '#2e374e'], 20, 170, 8); beben = Math.max(beben, 6); return;
+      case 'zerfallen': for (const [x, y] of e.orte) splittern(x, y, FARBEN.gargoyle, 3, 90, 7); return;
       case 'sargweg': splittern(e.x, e.y + 40, ['#3a4560', '#5a6186', '#2e374e'], 14, 110, 7); return;
       case 'ende': {
         abgang = { t: 0, sieg: e.sieg, r: 0, weg: new Set() }; schmerz = e.sieg ? 0 : 1; if (!e.sieg) return;

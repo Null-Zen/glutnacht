@@ -688,7 +688,7 @@ test('Die Karte sagt für jede Gestalt, was die Linse dort tut', () => { for (co
 // Schaden in 20 Sekunden im Gedränge dieser Minute: gleiche Nächte, gleiche Laufstrecken. Acht davon, damit nicht der Zufall entscheidet
 const leistung = (form, rang, minute, linse, danach) => { let sum = 0; for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) { const s = feld(form, { rang, linse }), S = s.nacht, weg = zufallslauf(seed); S.zufall = seed; S.zeit = 1800 * minute; Object.assign(S.regie, { naechste: 0, i: 99 }); S.stufe = 900; for (let i = 0; i < 600; i++) { S.leben = S.W.leben; S.erf = 0; S.orte = []; N.schritt(s, weg()); } sum += S.schadenNach[Zb.grundzauber(form)]; if (danach) danach(S); } return sum; };
 test('Donnerkeil und Sternenfall haben verschiedene Aufgaben: Im Gedränge besiegt der Sternenfall deutlich mehr', () => {
-  const faellt = {}; for (const form of ['donnerkeil', 'sternenfall']) { faellt[form] = 0; leistung(form, undefined, 7.5, null, S => { faellt[form] += S.besiegt; }); } assert.ok(faellt.sternenfall > 1.25 * faellt.donnerkeil, JSON.stringify(faellt));
+  const faellt = {}; for (const form of ['donnerkeil', 'sternenfall']) { faellt[form] = 0; for (const minute of [7.5, 12.1]) leistung(form, undefined, minute, null, S => { faellt[form] += S.besiegt; }); } assert.ok(faellt.sternenfall > 1.25 * faellt.donnerkeil, JSON.stringify(faellt));
 });
 test('Jede Evolution ist deutlich mächtiger als ihr Zauber auf seiner letzten Stufe', () => {
   // Minute 12 und 16 zusammen, wenn viele Zähe kommen. In ruhigen Minuten fehlen die Gegner, in einer Flut fällt auch ohne Evolution jeder beim ersten Treffer. Evolutionen sind so stark, dass zeitweise niemand mehr übrig ist, darum zählt schon ein Fünftel mehr

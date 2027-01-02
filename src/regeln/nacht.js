@@ -68,7 +68,7 @@
   const haelt = e => !!e.elite && e.hieb > 0;   // hat gerade getroffen und hält inne. Auch Wächter tragen eine Eigenart
   // Weg zu seinem Platz im Kreis
   function einreihen(e, ring) {
-    const x = ring.x + Math.cos(e.ring) * ring.r - e.x, y = ring.y + Math.sin(e.ring) * ring.r - e.y, d = laenge(x, y), v = Math.min(RING.tempo, d / DT);
+    const x = ring.x + Math.cos(e.ring) * ring.r * Regie.form(ring) - e.x, y = ring.y + Math.sin(e.ring) * ring.r - e.y, d = laenge(x, y), v = Math.min(!ring.wand && ring.r > RING.von - 10 ? RING.anmarsch * 1.2 : RING.tempo, d / DT);
     return d < 0.01 ? [0, 0] : [x / d * v, y / d * v];
   }
   // Geradewegs auf einen Schatten der Schattenlinse zu, bis er dicht davor steht
