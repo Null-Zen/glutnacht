@@ -522,7 +522,7 @@ Der Nutzer hat seinen eigenen Verlauf beschrieben und gebeten, die Dramaturgie a
 | 21 bis 26 | Plateau: Bild voll, fast immer dasselbe, nie unter 75 % Leben. In Minute 25 sechs Mauern hintereinander | 91 bis 130 |
 | 27 bis 29 | Finale: Geister- und Fledermauswolken alle 3 Sekunden, am Ende nur noch Fledermäuse wie am Anfang | 844, 309, 764 |
 
-- **Bei uns** gibt es die Ernten schon (Minute 7, 8, 11, 13, 17), die Wände davor fehlen: Vor Minute 12 besteht keine Welle überwiegend aus zähen Gegnern, in Minute 10 fallen 1.008 statt 79. Die Einkreisung kommt fest erst bei 18,5 und ist nach 12 Sekunden vorbei.
+- **Bei uns** gibt es die Ernten schon (Minute 7, 8, 11, 13, 17), die Wände davor fehlen: Vor Minute 12 besteht keine Welle nur aus zähen Gegnern, in Minute 10 fallen 1.008 statt 79. Die Einkreisung kommt fest erst bei 18,5 und ist nach 12 Sekunden vorbei.
 - **Wolken** schieben bei uns niemanden mit, gemessen 0 bis 5 Einheiten in 6 Sekunden. In VS schieben sie.
 - **Nicht übernehmen:** das Plateau in Minute 21 bis 26.
 - **Versuch in einer Kopie:** Minute 5 nur Gargoyles (14), 6 Gargoyles und Skelette (35), 9 Blutfledermäuse und Dämonen (45), 10 Aschdämonen und Gargoyles (20), 14 Werwölfe und Blutfledermäuse (110). Dazu Einkreisungen in Minute 5, 10 und 15, 30 Sekunden lang, 80 Leben je Stufe, danach verschwinden sie. Wolken schieben.
