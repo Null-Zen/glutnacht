@@ -44,8 +44,8 @@ Minute ${WELLEN.at(-1).ab} gilt, bis der Endgegner besiegt ist.
 ${tafel(['Regel', 'Wert'], [
     ['Ab so vielen Gegnern kommen keine Wellen mehr, nur noch Anführer, Wolken und Ereignisse', GRENZE.welle],
     ['Ab so vielen Gegnern kommt gar nichts mehr (für den Endgegner ist immer Platz)', GRENZE.alle],
-    ['Gegner erscheinen so weit hinter dem Bildrand, an allen vier Seiten gleich (in % der Bildbreite)', prozent(ABSTAND.neu)],
-    ['Eine Flut steht dabei gestaffelt bis zu dieser Weite', prozent(ABSTAND.flut)],
+    ['Gegner erscheinen zufällig weit hinter dem Bildrand, mindestens so weit (in % der Bildbreite, an allen vier Seiten gleich)', prozent(ABSTAND.von)],
+    ['Gegner erscheinen höchstens so weit hinter dem Bildrand', prozent(ABSTAND.bis)],
     ['Läufst du ihnen davon, verschwinden sie so weit hinter dem Bildrand, und die Welle füllt mit frischen auf (Anführer, Wächter und Endgegner verschwinden nie)', prozent(ABSTAND.weg)],
     ['Eine Flut wechselt die Seite nach so vielen Sekunden', FRONT],
     ['Tempo einer Wolke (die Zauberin läuft ' + N.LAUF + ')', ZUG.tempo],

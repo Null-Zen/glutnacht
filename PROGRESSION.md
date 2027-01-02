@@ -483,7 +483,7 @@ Nebenbei behoben: Fluten und Wolken begannen oben zum Teil schon im Bild, weil s
 
 **Was Weglaufen kostet** (vom Nutzer: Sicherheit gegen Erfahrung). Eine Minute blind zur Seite rennen bringt in Minute 3 28 statt 246 Glut, in Minute 8 87 statt 746. Sicherer ist es nur, wenn man dabei ausweicht: Wer blind rennt, läuft in die hinein, die vorn erscheinen, und nimmt mehr Schaden als im Kampf (43 statt 25 und 68 statt 24).
 
-**Versuch: zufällige Weite von 5 bis 30 %** (Idee des Nutzers, noch nicht eingebaut). Verschwinden weiter bei 30 %.
+**Zufällige Weite von 5 bis 30 %** (Idee des Nutzers, seit Fassung 170 eingebaut). Verschwinden weiter bei 30 %. Näher als 5 % geht nicht, sonst ragen die Figuren schon ins Bild.
 
 | | fest 5 % | zufällig 5 bis 30 % |
 |---|---|---|
@@ -493,6 +493,8 @@ Nebenbei behoben: Fluten und Wolken begannen oben zum Teil schon im Bild, weil s
 | Im Bild, Minute 12: stehend, zur Seite rennend | 200 und 104 | 171 und 87 |
 | Glut im Kampf, Minute 3 und 8 | 246 und 746 | 216 und 555 |
 | Nacht 4 bis 7: Mitte, Endgegner erreicht | 13,9 Minuten, 10 von 52 | 7,7 Minuten, 4 von 61 |
+| Endgegner in acht Nächten erreicht | 11 von 16 Laufbahnen | 5 von 16 |
+| Ungeübte Hand, erste Nacht | nicht gemessen | 5,3 Minuten, keine unter einer Minute |
 
 ### Für später: die Einkreisung ausbauen
 

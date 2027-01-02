@@ -110,8 +110,8 @@
   const festes = S => !!WELLEN[S.grad], welle = (S, m) => { const l = WELLEN[S.grad]; let i = 0; while (i < l.length - 1 && m >= l[i + 1].ab) i++; return l[i]; };
   // Wo gewöhnliche Gegner in Level 1 erscheinen und wo sie verschwinden, wenn die Zauberin ihnen davonläuft: so weit hinter dem Bildrand, als Teil der Bildbreite, an allen vier Seiten gleich
   // (vom Nutzer, 02.01.2027). SCHIRM: so weit sieht man von ihr aus zur Seite, nach oben und nach unten. Sie steht etwas unter der Mitte (iPhone 13 Pro Max).
-  // flut: bis dorthin staffelt sich eine Flut, sonst stünden Hunderte in einer Linie
-  const ABSTAND = { neu: 0.05, flut: 0.14, weg: 0.3 }, SCHIRM = { x: BREITE / 2, oben: 776, unten: 717 };
+  // Jeder erscheint zufällig zwischen von und bis (vom Nutzer): Bei fester Weite marschieren sie in geraden Reihen ins Bild
+  const ABSTAND = { von: 0.05, bis: 0.3, weg: 0.3 }, SCHIRM = { x: BREITE / 2, oben: 776, unten: 717 };
   const draussen = teil => [SCHIRM.x + teil * BREITE, SCHIRM.oben + teil * BREITE, SCHIRM.unten + teil * BREITE];
   const abgehaengt = (S, e) => { const [X, oben, unten] = draussen(ABSTAND.weg), y = e.y - S.y; return Math.abs(e.x - S.x) > X || y < -oben || y > unten; };
   const FRONT = 15;          // so viele Sekunden kommt die Masse von derselben Seite. So hat sie eine klare Kante, und man sieht, wohin man laufen kann
@@ -197,20 +197,20 @@
   // Dasselbe für eine Masse: teil von ihr kommt geschlossen von einer Seite, mit ecke auch von der daneben
   function front(S, teil, ecke) {
     if (!Z.chance(S, teil)) return rand(S);
-    const seite = (Math.floor(S.zeit / SCHRITTE / FRONT) + (ecke && Z.chance(S, 0.5) ? 1 : 0)) % 4, [X, oben, unten] = draussen(ABSTAND.neu), t = Z.zwischen(S, 0, (ABSTAND.flut - ABSTAND.neu) * BREITE), q = Z.zwischen(S, -1, 1), vor = seite < 2 ? -1 : 1;
+    const seite = (Math.floor(S.zeit / SCHRITTE / FRONT) + (ecke && Z.chance(S, 0.5) ? 1 : 0)) % 4, [X, oben, unten] = draussen(ABSTAND.von), t = Z.zwischen(S, 0, (ABSTAND.bis - ABSTAND.von) * BREITE), q = Z.zwischen(S, -1, 1), vor = seite < 2 ? -1 : 1;
     return seite % 2 ? [S.x - vor * (X + t), S.y + q * (q < 0 ? oben : unten) * 0.7] : [S.x + q * X, S.y + (vor < 0 ? -oben - t : unten + t)];
   }
   // Schickt eine Wolke los, siehe ZUG. Die geraden kommen von oben, die ungeraden von unten: Nach jeder weiß man, woher die nächste kommt
   function ziehen(S, art, zahl, nr = 0) {
-    const oben = nr % 2 ? -1 : 1, w = Math.atan2(oben, Z.zwischen(S, -ZUG.schraeg, ZUG.schraeg)), R = ZUG.dicht * Math.sqrt(zahl), weit = (draussen(ABSTAND.neu)[oben > 0 ? 1 : 2] + R) / Math.abs(Math.sin(w));   // auch ihr vorderster ist noch nicht im Bild
+    const oben = nr % 2 ? -1 : 1, w = Math.atan2(oben, Z.zwischen(S, -ZUG.schraeg, ZUG.schraeg)), R = ZUG.dicht * Math.sqrt(zahl), weit = (draussen(ABSTAND.von)[oben > 0 ? 1 : 2] + R) / Math.abs(Math.sin(w));   // auch ihr vorderster ist noch nicht im Bild
     for (let i = 0; i < zahl; i++) {
       const a = Z.zwischen(S, 0, 6.283), d = R * Math.sqrt(Z.zahl(S)), e = gegnerNeu(S, art, S.x - Math.cos(w) * weit + Math.cos(a) * d, S.y - Math.sin(w) * weit + Math.sin(a) * d); if (!e) return;
       e.zug = w; e.v = ZUG.tempo * S.W.gegner.alle.tempo;
     }
   }
-  // Ein Punkt knapp außerhalb der Sicht
+  // Ein Punkt außerhalb der Sicht
   function rand(S) {
-    const [X, oben, unten] = festes(S) ? draussen(ABSTAND.neu) : [SICHT_X + 25, SICHT_Y + 95, SICHT_Y + 95];
+    const [X, oben, unten] = festes(S) ? draussen(Z.zwischen(S, ABSTAND.von, ABSTAND.bis)) : [SICHT_X + 25, SICHT_Y + 95, SICHT_Y + 95];
     // Oben und unten etwas häufiger, damit nicht alles von den Seiten kommt
     if (Z.chance(S, 0.45)) return [S.x + Z.zwischen(S, -X, X), S.y + (Z.chance(S, 0.5) ? -oben : unten)];
     return [S.x + (Z.chance(S, 0.5) ? -X : X), S.y + Z.zwischen(S, -oben, unten) * 0.8];
